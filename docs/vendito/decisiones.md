@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Noviembre de 2026
 
+- **28 nov · God's Home no compite en palabras clave:** «solo son mensajes de
+  Dios para que la gente se sienta mejor». Su auditoría se enfoca en eso (que
+  el mensaje llegue rápido, ayude y se comparta), en inglés y en español.
+
 - **28 nov · JuditoADS, sus palabras clave:** «publicidad en Meta» y
   «publicidad en redes sociales». La auditoría del 28 nov (PDF fuera del
   repo) mide contra esas dos.

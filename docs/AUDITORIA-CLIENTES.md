@@ -281,6 +281,19 @@ revisa **cada página** a ojo:
 - **Una página dentro de un dominio también se audita** (JuditoADS en
   /juditoads/es): `medir.mjs` acepta la URL completa. Si la competencia trae
   precios largos, va en su propia hoja.
+- **No todo negocio compite en búsquedas.** God's Home son mensajes de Dios
+  para que la gente se sienta mejor: Junior pidió auditar eso, sin palabras
+  clave (28 nov 2026). Se auditan la experiencia (llegar rápido al mensaje,
+  compartir, saber si ayuda) y lo que lo hace llegar a más personas.
+  `datos.json` puede traer `BUSQUEDAS`, `SEO_CHECKS`, `IA_CHECKS` y
+  `COMPETENCIA` vacíos (esas hojas no salen), y sus propios textos:
+  `PORTADA_LEAD`, `PORTADA_NOTA`, `RESUMEN_TEXTO` (con `{META}`), `CIFRAS`,
+  `BLOQUE_WEB`, `BLOQUE_FUERA`, `TITULO_AREAS`, `TITULO_FUERA` y `MEDIMOS`.
+  Antes de medir, se pregunta qué quiere lograr el negocio.
+- **Dos idiomas son dos carpetas** (`<cliente>/es` y `<cliente>/en`), cada
+  una con su `datos.json`, su `fuera.json` y sus capturas en ese idioma. La
+  traducción la puede hacer un agente con la regla de mantener la estructura,
+  los ids y los números.
 - **Lo interno de Judo no va en el PDF del cliente.** La medición de Delivery
   Rush encontró el correo personal de Junior en el código público del sitio.
   Eso se le dice a Junior y se arregla; no se publica en el informe.

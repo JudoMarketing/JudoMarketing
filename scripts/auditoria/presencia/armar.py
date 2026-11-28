@@ -94,7 +94,10 @@ def medidor(valor, tam=180, grosor=18, color_=None, fondo="#E9E5F5", texto="#171
 
 def barras(filas, ancho=704):
     filas = [f for f in filas if aplica(f)]
-    fila, ini = 25, 210; alto = fila * len(filas) + 30; largo = ancho - ini - 40
+    # La columna de nombres crece con el nombre más largo (God's Home: «Iglesias y
+    # ministerios que lo recomiendan» se cortaba).
+    ini = max(210, min(330, int(16 + 6.4 * max(len(str(f[1])) for f in filas))))
+    fila = 25; alto = fila * len(filas) + 30; largo = ancho - ini - 40
     s = [f'<svg viewBox="0 0 {ancho} {alto}" width="{ancho}" height="{alto}">']
     for i, d in enumerate(filas):
         nombre, hoy, meta = d[1], d[2], d[3]; y = 6 + i * fila
@@ -123,6 +126,9 @@ def tabla_areas(filas):
 paginas = []
 def pagina(c, clase=""): paginas.append((c, clase))
 
+# Textos que cada informe puede cambiar en datos.json (God's Home, 28 nov
+# 2026: no compite en búsquedas, se audita la experiencia y el alcance).
+X = lambda k, defecto: D.get(k) or defecto
 # Portada
 nota = (T(f"Puntaje de presencia en línea: la mitad es tu website (9 áreas) y la mitad lo que pasa fuera de él ({sum(1 for f in FUERA if aplica(f))} áreas).", f"Online presence score: half is your website (9 areas), half is everything outside it ({sum(1 for f in FUERA if aplica(f))} areas).")
         if FUERA else T("Puntaje de presencia en línea: el promedio de 9 áreas, cada una medida por separado.", "Online presence score: the average of 9 areas, each measured separately."))
@@ -132,44 +138,44 @@ pagina(f'''
 <div class="portada-centro">
   <p class="kicker-claro">{T("Auditoría de presencia en línea", "Online presence audit")} · {MES}</p>
   <h1>{e(NOMBRE)}<br><span>{e(DOMINIO)}</span></h1>
-  <p class="portada-lead">{T("Dónde estás hoy en Google, Bing, la inteligencia artificial, las redes y los directorios, qué te falta y cómo mejorarlo en 12 meses.", "Where you stand today on Google, Bing, AI search, social media and directories, what's missing, and how to improve it over the next 12 months.")}</p>
+  <p class="portada-lead">{X("PORTADA_LEAD", T("Dónde estás hoy en Google, Bing, la inteligencia artificial, las redes y los directorios, qué te falta y cómo mejorarlo en 12 meses.", "Where you stand today on Google, Bing, AI search, social media and directories, what's missing, and how to improve it over the next 12 months."))}</p>
   <div class="portada-medidores">
     <div>{medidor(HOY, 210, 20, texto="#FFFFFF", fondo="rgba(255,255,255,.14)", sub=T("de 100 · hoy", "out of 100 · today"))}</div>
     <div class="flecha-portada">→</div>
     <div>{medidor(META, 210, 20, color_="#A855F7", texto="#FFFFFF", fondo="rgba(255,255,255,.14)", sub=T("de 100 · meta", "out of 100 · goal"))}</div>
   </div>
-  <p class="portada-nota">{nota}</p>
+  <p class="portada-nota">{X("PORTADA_NOTA", nota)}</p>
 </div>
 <footer class="portada-pie"><span>{e(PARA)}</span><span>{T("Medido el", "Measured on")} {FECHA}</span></footer>
 ''', "portada")
 
 # Resumen
+cifras = "".join(f"<div><b>{e(str(a))}</b><span>{e(str(b))}</span></div>" for a, b in D["CIFRAS"]) if D.get("CIFRAS") else f'''
+  <div><b>{encontrado} {T("de", "of")} {len(BUS)}</b><span>{T("búsquedas donde apareces", "searches where you show up")}</span></div>
+  <div><b>{SEO_P:g} {T("de", "of")} {len(SEO)}</b><span>{T("revisiones de SEO técnico", "technical SEO checks passed")}</span></div>
+  <div><b>{IA_P:g} {T("de", "of")} {len(IA)}</b><span>{T("puntos listos para la IA", "AI-readiness checks passed")}</span></div>'''
 top = (HALL[:3] + HALL_F[:2]) if HALL_F else HALL[:5]
 bloques = ""
 if FUERA:
     bloques = f'''<div class="dos-bloques">
-  <div><span>{T("Tu website", "Your website")}</span><b style="color:{color(HOY_WEB)}">{HOY_WEB}</b><small>{T("meta", "goal")} {META_WEB}</small></div>
-  <div><span>{T("Fuera del website", "Outside your website")}</span><b style="color:{color(HOY_FUERA)}">{HOY_FUERA}</b><small>{T("meta", "goal")} {META_FUERA}</small></div>
+  <div><span>{X("BLOQUE_WEB", T("Tu website", "Your website"))}</span><b style="color:{color(HOY_WEB)}">{HOY_WEB}</b><small>{T("meta", "goal")} {META_WEB}</small></div>
+  <div><span>{X("BLOQUE_FUERA", T("Fuera del website", "Outside your website"))}</span><b style="color:{color(HOY_FUERA)}">{HOY_FUERA}</b><small>{T("meta", "goal")} {META_FUERA}</small></div>
 </div>'''
 pagina(f'''
 <p class="kicker">{T("En resumen", "At a glance")}</p>
 <h2>{T(f"Tu presencia en línea hoy: {HOY} de 100.", f"Your online presence today: {HOY} out of 100.")}</h2>
 <div class="resumen-top">
   <div class="tarjeta-puntaje">{medidor(HOY, 190, 18, sub=T("de 100 hoy", "out of 100 today"))}<p>{T("Meta a 12 meses", "12-month goal")}: <b class="morado">{META}</b></p></div>
-  <div class="resumen-texto"><p class="grande">{T(f"Medimos {N_AREAS} áreas con las mismas herramientas que usan Google y los buscadores con IA. Con el plan de este informe, la meta es {META}.", f"We measured {N_AREAS} areas with the same tools Google and AI search engines use. With the plan in this report, the goal is {META}.")}</p>{bloques}</div>
+  <div class="resumen-texto"><p class="grande">{X("RESUMEN_TEXTO", T(f"Medimos {N_AREAS} áreas con las mismas herramientas que usan Google y los buscadores con IA. Con el plan de este informe, la meta es {{META}}.", f"We measured {N_AREAS} areas with the same tools Google and AI search engines use. With the plan in this report, the goal is {{META}}.")).replace("{META}", str(META))}</p>{bloques}</div>
 </div>
-<div class="cifras-banda">
-  <div><b>{encontrado} {T("de", "of")} {len(BUS)}</b><span>{T("búsquedas donde apareces", "searches where you show up")}</span></div>
-  <div><b>{SEO_P:g} {T("de", "of")} {len(SEO)}</b><span>{T("revisiones de SEO técnico", "technical SEO checks passed")}</span></div>
-  <div><b>{IA_P:g} {T("de", "of")} {len(IA)}</b><span>{T("puntos listos para la IA", "AI-readiness checks passed")}</span></div>
-</div>
+<div class="cifras-banda">{cifras}</div>
 <div class="caja roja"><h3>{T("Lo que más te está costando hoy", "What's costing you most today")}</h3><ol>{"".join(f"<li>{e(str(h))}</li>" for h in top)}</ol></div>
 ''')
 
 # Website, área por área
 pagina(f'''
-<p class="kicker">{T("Tu website, área por área", "Your website, area by area")}</p>
-<h2>{T(f"Nueve áreas del website: {HOY_WEB} de 100.", f"Nine website areas: {HOY_WEB} out of 100.")}</h2>
+<p class="kicker">{X("TITULO_AREAS", T("Tu website, área por área", "Your website, area by area"))}</p>
+<h2>{T(f"Nueve áreas: {HOY_WEB} de 100.", f"Nine areas: {HOY_WEB} out of 100.")}</h2>
 <div class="grafico-dim">{barras(DIM)}</div>
 {tabla_areas(DIM)}
 ''')
@@ -178,7 +184,7 @@ pagina(f'''
 def chip(est):
     return f'<span class="chip rojo">{T("No aparece", "Not found")}</span>' if no_aparece(est) else f'<span class="chip ambar">{T("Posición", "Position")} {e(str(est))}</span>'
 filas = "".join(f'<tr><td class="consulta">“{e(b[0])}”{f"<small>{e(b[1])}</small>" if b[1] else ""}</td><td>{chip(b[2])}</td><td class="quien">{e(str(b[3]))}</td></tr>' for b in BUS)
-pagina(f'''
+if BUS: pagina(f'''
 <p class="kicker">{T("Cómo te encuentran hoy", "How customers find you today")}</p>
 <h2>{T("Buscamos como lo haría tu cliente.", "We searched the way your customer would.")}</h2>
 <table class="tabla busquedas"><thead><tr><th>{T("Búsqueda", "Search")}</th><th>{e(NOMBRE)}</th><th>{T("Quién sale en su lugar", "Who shows up instead")}</th></tr></thead><tbody>{filas}</tbody></table>
@@ -190,8 +196,8 @@ pagina(f'''
 <p class="kicker">{T("Tu website", "Your website")}</p>
 <h2>{T("Así lo ve tu cliente, en la computadora y en el teléfono.", "What your customer sees, on a computer and on a phone.")}</h2>
 <div class="capturas-dos"><img src="{CARPETA}/home-desk.jpg" alt=""><img src="{CARPETA}/home-tel.jpg" alt="" class="tel"></div>
-<h3 class="textos">{T("Cuánto hay que leer", "How much there is to read")}</h3>
-<table class="tabla"><thead><tr><th>{T("Página", "Page")}</th><th>{T("Palabras", "Words")}</th><th>{T("Minutos de lectura", "Minutes to read")}</th><th>{T("Párrafo más largo (palabras)", "Longest paragraph (words)")}</th></tr></thead><tbody>
+{"" if not D.get("PAGINAS_TEXTO") else f'<h3 class="textos">{T("Cuánto hay que leer", "How much there is to read")}</h3>'}
+<table class="tabla" style="{"" if D.get("PAGINAS_TEXTO") else "display:none"}"><thead><tr><th>{T("Página", "Page")}</th><th>{T("Palabras", "Words")}</th><th>{T("Minutos de lectura", "Minutes to read")}</th><th>{T("Párrafo más largo (palabras)", "Longest paragraph (words)")}</th></tr></thead><tbody>
 {"".join(f"<tr><td>{e(str(t[0]))}</td><td class='centro'>{t[1]}</td><td class='centro'>{t[2]}</td><td class='centro'>{t[3] if len(t) > 3 else VACIO}</td></tr>" for t in D.get("PAGINAS_TEXTO", []))}
 </tbody></table>
 ''')
@@ -207,7 +213,7 @@ pagina(f'''
 
 # SEO técnico
 filas = "".join(f"<tr><td>{icono(c[1])}</td><td><b>{e(c[0])}</b></td><td>{e(c[2] if len(c) > 2 else '')}</td></tr>" for c in SEO)
-pagina(f'''
+if SEO: pagina(f'''
 <p class="kicker">{T("SEO técnico", "Technical SEO")}</p>
 <h2>{T(f"{SEO_P:g} de {len(SEO)} revisiones básicas aprobadas.", f"{SEO_P:g} of {len(SEO)} basic checks passed.")}</h2>
 <table class="tabla seo"><tbody>{filas}</tbody></table>
@@ -226,14 +232,14 @@ if RESENAS: cab_comp.append(T("Reseñas", "Reviews"))
 filas_c = "".join(f"<tr><td><b>{e(c[0])}</b></td><td>{celda(c[2])}</td><td class='centro'>{celda(c[3])}</td><td class='centro'>{celda(c[4])}</td><td class='centro'>{celda(c[5])}</td>{f'<td>{celda(c[6])}</td>' if RESENAS else ''}</tr>" for c in COMP)
 comp_html = f'''<h3>{T("Contra tu competencia", "Against your competitors")}</h3>
 <table class="tabla comp"><thead><tr>{"".join(f"<th>{e(x)}</th>" for x in cab_comp)}</tr></thead><tbody>{filas_c}</tbody></table>'''
-pagina(f'''
+if IA: pagina(f'''
 <p class="kicker">{T("Inteligencia artificial y competencia", "AI search and competitors")}</p>
 <h2>{T(f"Lista para la IA: {IA_P:g} de {len(IA)}.", f"Ready for AI search: {IA_P:g} of {len(IA)}.")}</h2>
 <table class="tabla seo ia">{filas_ia}</table>
 {comp_html if len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480 else ""}
 ''')
 # Con precios largos la competencia no cabe junto a la IA (JuditoADS): va sola.
-if not (len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480):
+if COMP and (not IA or not (len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480)):
     pagina(f'''
 <p class="kicker">{T("Competencia", "Competitors")}</p>
 <h2>{T("Contra quién compites, medidos igual.", "Who you compete with, measured the same way.")}</h2>
@@ -243,8 +249,8 @@ if not (len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480):
 # Fuera del website
 if FUERA:
     pagina(f'''
-<p class="kicker">{T("Fuera del website", "Outside your website")}</p>
-<h2>{T(f"Lo que el cliente ve antes de llegar: {HOY_FUERA} de 100.", f"What customers see before they reach you: {HOY_FUERA} out of 100.")}</h2>
+<p class="kicker">{X("TITULO_FUERA", T("Fuera del website", "Outside your website"))}</p>
+<h2>{T(f"{X('TITULO_FUERA', 'Lo que el cliente ve antes de llegar')}: {HOY_FUERA} de 100.", f"{X('TITULO_FUERA', 'What customers see before they reach you')}: {HOY_FUERA} out of 100.")}</h2>
 <div class="grafico-dim">{barras(FUERA)}</div>
 {tabla_areas(FUERA)}
 ''')
@@ -257,7 +263,7 @@ if FUERA:
         parte = FUERA[k:k + 4]
         if parte:
             pagina(f'''
-<p class="kicker">{T("Fuera del website, revisión por revisión", "Outside your website, check by check")}</p>
+<p class="kicker">{X("TITULO_FUERA", T("Fuera del website", "Outside your website"))} · {T("revisión por revisión", "check by check")}</p>
 <div class="areas-f">{"".join(tarjeta(d) for d in parte)}</div>
 ''')
 
@@ -303,7 +309,7 @@ pagina(f'''
 <p class="kicker">{T("El plan", "The plan")}</p>
 <h2>{titulo_plan}</h2>
 <div class="fases-v">{html_fases(fases)}</div>
-<div class="caja verde"><h3>{T("Cómo lo medimos", "How we'll measure it")}</h3><p>{T("Search Console, Bing Webmaster, Lighthouse, el Perfil de Google y las mismas búsquedas de este informe, cada mes. La meta es un objetivo, no una garantía.", "Search Console, Bing Webmaster, Lighthouse, the Google Business Profile and the same searches in this report, every month. The goal is a target, not a guarantee.")}</p></div>
+<div class="caja verde"><h3>{T("Cómo lo medimos", "How we'll measure it")}</h3><p>{X("MEDIMOS", T("Search Console, Bing Webmaster, Lighthouse, el Perfil de Google y las mismas búsquedas de este informe, cada mes. La meta es un objetivo, no una garantía.", "Search Console, Bing Webmaster, Lighthouse, the Google Business Profile and the same searches in this report, every month. The goal is a target, not a guarantee."))}</p></div>
 ''', "plan")
 
 # Método y contacto
