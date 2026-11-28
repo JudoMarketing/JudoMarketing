@@ -27,6 +27,7 @@ archivo directo desde otro proyecto: una sola mano lo mantiene coherente.
 
 | Fecha | Qué cambió |
 | --- | --- |
+| 2026-11-28 | **Los errores de las auditorías, convertidos en reglas (sección 2, reglas 18 a 31, y el checklist de la sección 7).** Salieron al auditar cinco sitios nuestros (The Notes, Delivery Rush, JuditoADS, God's Home y HR Gutters): datos de Judo en sitios de clientes, un correo personal en el código, páginas con el mismo HTML, canónica contra el dominio real, idiomas sin dirección ni `lang` correcto, sin imagen para compartir, precios viejos, privacidad que no coincide, eventos sin nombre, promesas sin número, dominios sin correo y negocios sin Perfil de Google ni reseñas. |
 | 2026-11-27 | **Auditorías de presencia para clientes (sección 12).** Miden el website (9 áreas) y lo de fuera (10 áreas: Perfil de Google, reseñas, directorios, redes, qué responde la IA, medición, anuncios, autoridad, contacto y confianza), con el mismo peso. Solo diagnóstico y plan. La rutina está en `AUDITORIA-CLIENTES.md` y en la skill `judo-auditoria`; los scripts, en `scripts/auditoria/presencia/` (`medir.mjs`, `armar.py`), y `rastrear.mjs --origen` sirve para cualquier sitio. Salió de The Notes y Delivery Rush. |
 | 2026-11-14 | **Precios nuevos en judomarketing.net y el Full Diagnostic de $99.** Website Esencial $250 al mes y Apps para Teléfonos $450 al mes, cada uno con $500 de inicio una sola vez; el año completo de una vez cuesta 10 meses y no lleva cuota ($2,500 y $4,500). Se quitó el precio tachado. Los Websites Complejos se siguen cotizando, sin cuota. Servicio nuevo: el **Full Diagnostic**, $99 de un solo pago, el informe en PDF del website y la presencia en internet en 3 días hábiles, con su página (`/diagnostic`, `/es/diagnostico`) y su cobro en Stripe (pide el website y las redes en el mismo pago). Todo sale de `src/content/pricing.json`: el sitio, el pago, los contratos, la política (fecha efectiva 11/14/2026), el chatbot, los correos de prospección y el guion de ventas. Los clientes que ya firmaron conservan su precio. Los PDF de Latinoamérica («Desde Miami» y «Desde $50 al mes») no cambian. |
 | 2026-11-12 | **Todo sitio hecho por Judo lleva al fondo «Site built by Judo Marketing»** (regla 17 de la sección 2): discreta, del color del pie, enlazada a judomarketing.net. Ya está en todos los sitios que tenemos en GitHub (Paradise Ranch espera su publicación en Cloudflare); JudiWEB y el prompt de website nuevo la traen de fábrica. Se revisa con `node scripts/auditoria/firma.mjs`. |
@@ -239,6 +240,85 @@ protagonista que dice la acción del negocio: "Ordenar", "Quick Estimate",
       de la pantalla de perfil o de la portada, igual de pequeña.
     - Se revisa en vivo con
       `node scripts/auditoria/firma.mjs <sitio> [<sitio>...]`.
+
+**Lo que encontraron las auditorías en nuestros propios sitios** (The Notes,
+Delivery Rush, JuditoADS, God's Home y HR Gutters, 27 y 28 nov 2026). Cada
+regla es un error que ya salió en un sitio entregado:
+
+18. **Los datos son del cliente, en todas partes.** En Delivery Rush, el
+    `legalName` del JSON-LD era «Judo Marketing LLC» y el teléfono era el de
+    Judo. En el Facebook de HR Gutters también estaba el teléfono de Judo.
+    Google y la IA terminan mezclando los dos negocios. Nombre, teléfono,
+    correo y dirección del cliente en el sitio, el JSON-LD, sus redes y su
+    Perfil de Google. **Un solo teléfono** en todo el sitio: HR Gutters
+    mostraba dos.
+19. **Nada personal en el código público.** El Gmail personal de Junior
+    salió en el JavaScript de Delivery Rush, en una lista de
+    administradores. Los permisos van en la base o en variables del
+    servidor, nunca en el código que baja el navegador.
+20. **Cada página con su propio HTML desde el servidor.** Delivery Rush
+    mandaba el mismo título, H1, descripción y canónica en sus 4 páginas, y
+    una dirección inventada daba 200 en vez de 404: Google veía una sola
+    página. Título, descripción, H1 y canónica propios en cada ruta, y 404
+    de verdad. `node scripts/auditoria/rastrear.mjs --origen <sitio>`
+    avisa de títulos repetidos.
+21. **La canónica, el sitemap y el dominio dicen lo mismo.** En HR Gutters,
+    la canónica y el sitemap decían «sin www» y el sitio redirigía a www.
+    Se toma el dominio final (el que contesta 200) y de ahí salen la
+    canónica, el sitemap, el `og:url` y el JSON-LD.
+22. **Cada idioma es una dirección, con hreflang en la página y en el
+    sitemap.** The Notes cambiaba el idioma con un botón, sin /en: Google
+    nunca vio el inglés. En JuditoADS, /juditoads/es no estaba en el sitemap
+    ni enlazada con el inglés, y el registro llegaba en inglés. En God's
+    Home, las páginas en inglés decían `lang="es"`. Cada página declara el
+    `lang` del texto que trae.
+23. **Imagen para compartir en todas las páginas.** HR Gutters no tenía
+    `og:image` en ninguna, y en The Notes todas compartían la del inicio. Al
+    mandar el enlace por WhatsApp salía sin foto. Una foto real del negocio
+    por página, o al menos la general en todas.
+24. **El texto importante, en el HTML; la animación, después.** La portada
+    de God's Home es una animación en canvas: los robots ven 25 palabras, el
+    teléfono saca 35 en Lighthouse y la persona ve «Cargando…» varios
+    segundos. Lo primero que se ve es texto real y el botón principal; la
+    animación llega después y más liviana en el teléfono.
+25. **El precio vive en un solo lugar.** JuditoADS decía $20 en la página,
+    la FAQ, el JSON-LD, la descripción y los términos cuando el precio
+    decidido era $40. Todo precio sale de un archivo o de la base, y al
+    cambiarlo se busca en todo el repo (`grep`) antes de publicar.
+26. **La privacidad dice la verdad sobre lo que el sitio carga.** The Notes
+    decía que solo guardaba el idioma, pero cargaba GA4 con sus cookies. Si
+    se agrega analítica o un píxel, se actualiza la privacidad el mismo día.
+    Y la privacidad y los términos se enlazan desde el pie: en God's Home y
+    en Delivery Rush no se encontraban.
+27. **Se mide lo que importa, con nombres claros.** En HR Gutters, llamar,
+    WhatsApp, el formulario y la cita llegaban a GA4 con el mismo nombre
+    («Activadores»), más un evento basura en cada página. En God's Home no
+    se contaba la respuesta a «¿te sientes mejor?», ni los mensajes
+    recibidos o compartidos. JuditoADS, un producto de anuncios, no tenía
+    analítica ni píxel. Cada acción que vale tiene su evento con su nombre:
+    `click_llamar`, `click_whatsapp`, `formulario_enviado`, `cita_reservada`,
+    `mensaje_recibido`.
+28. **Lo que se promete se puede comprobar en la misma página.**
+    - «Licensed & insured» lleva el número de licencia o de póliza (HR
+      Gutters no lo traía).
+    - Las reseñas del sitio enlazan a Google.
+    - Nada de «HIPAA compliant» o «sobrevive cualquier auditoría» sin
+      respaldo (The Notes).
+    - Nada de «mejores resultados» o «en tiempo real» sin prueba (JuditoADS).
+29. **Correo con el dominio del cliente.** HR Gutters no tenía MX y usaba un
+    Gmail; su Facebook ponía un correo del dominio que no recibía. Se crea
+    el correo del dominio con SPF, DKIM y DMARC, o no se publica uno que no
+    existe.
+30. **El negocio sale a la calle con el sitio.** Ninguno de los cinco tenía
+    reseñas, y HR Gutters ni siquiera tenía Perfil de Google. Un sitio
+    nuevo se entrega con:
+    - Perfil de Google (si recibe o visita clientes);
+    - Search Console y Bing verificados;
+    - redes con la misma bio y el mismo teléfono que el sitio;
+    - un enlace para pedir reseñas.
+31. **Una marca, un nombre.** God's Home usa tres nombres: el dominio, «Dios
+    tiene la respuesta a todo» y godhome.app (sin la «s»). La marca va en el
+    `<title>` y es la misma en el dominio, las redes y el JSON-LD.
 
 ---
 
@@ -479,6 +559,21 @@ código y sus trampas), `VERIFICACION.md` (los scripts de comprobación),
       empieza arriba, ningún campo hace zoom (16 px), nada se sale por el
       lado, el viewport deja hacer zoom con los dedos.
 - [ ] Lighthouse móvil de 85 o más en las páginas principales.
+- [ ] Lo que encontraron las auditorías (sección 2, reglas 18 a 31):
+  - nombre, teléfono y correo del cliente en el sitio, el JSON-LD y sus
+    redes, nunca los de Judo; un solo teléfono;
+  - ningún correo ni dato personal en el código público;
+  - título, descripción, H1 y canónica propios por página, y 404 de verdad
+    (`rastrear.mjs --origen` sin repetidos);
+  - canónica, sitemap, `og:url` y JSON-LD con el dominio final;
+  - cada idioma en su dirección, con su `lang` y su hreflang;
+  - `og:image` en todas las páginas;
+  - el precio igual en página, FAQ, JSON-LD y términos;
+  - privacidad al día con lo que el sitio carga, y enlazada desde el pie;
+  - un evento con nombre claro por cada acción que vale;
+  - licencia, seguro y reseñas con su número o su enlace;
+  - correo del dominio con SPF, DKIM y DMARC;
+  - Perfil de Google, Search Console, Bing y redes con los mismos datos.
 - [ ] Seguridad (sección 9):
   - `npm audit --omit=dev` sin críticas ni altas;
   - `.github/workflows/seguridad.yml` en el repo y en verde;
