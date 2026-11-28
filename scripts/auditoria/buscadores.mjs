@@ -171,6 +171,17 @@ function probar(sitio) {
     const x = traer(raiz + ruta + "/", ua);
     r.robotsIA[nombre] = x.estado;
     if (x.estado !== 200) r.avisos.push(`${nombre} recibe ${x.estado || "nada"} en la portada (¿cortafuegos?)`);
+    // Next 15.2+ manda el título y la descripción en streaming (dentro del
+    // body) a todo robot que no esté en htmlLimitedBots: le pasó a JuditoADS
+    // con Googlebot y OAI-SearchBot (28 nov 2026).
+    const fin = (x.texto || "").search(/<\/head>/i);
+    const desc = (x.texto || "").search(/<meta[^>]+name=["']description["']/i);
+    if (x.estado === 200 && fin > 0 && desc > fin) r.avisos.push(`${nombre} recibe la descripción fuera del <head> (metadatos en streaming de Next: htmlLimitedBots)`);
+  }
+  {
+    const g = traer(raiz + ruta + "/", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)");
+    const fin = (g.texto || "").search(/<\/head>/i), desc = (g.texto || "").search(/<meta[^>]+name=["']description["']/i);
+    if (g.estado === 200 && fin > 0 && desc > fin) r.avisos.push("Googlebot recibe la descripción fuera del <head> (metadatos en streaming de Next: htmlLimitedBots)");
   }
 
   const host = new URL(raiz).host;

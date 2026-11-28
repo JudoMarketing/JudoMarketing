@@ -809,6 +809,15 @@ Los errores de diseño de los sitios están en la sección 2 y en
     a mano lo detectó antes de que llegara al PDF.
   - Regla: un «no» automático se comprueba a mano antes de ser hallazgo. El
     script ya cubre esos tres casos.
+- **El script de medición le contó etiquetas ajenas a JuditoADS**
+  (2026-11-28).
+  - Qué pasó: `medir.mjs` siguió escuchando la red mientras visitaba
+    /contact y sumó a JuditoADS el GA4 y el Ads de judomarketing.net. El
+    agente que midió a mano dijo lo contrario, y una prueba de red le dio la
+    razón.
+  - Regla: cada página se mide sola y se mueve el ratón antes de contar. Si
+    el script y la medición a mano no coinciden, gana una prueba de red, no
+    el script.
 - **Medir solo el website** (2026-11-27). Las primeras auditorías miraban 9
   áreas del sitio. Junior pidió evaluar todo lo que hace fuerte la presencia,
   y fuera del sitio salieron los problemas más caros: un Perfil de Google
@@ -1301,6 +1310,15 @@ desde afuera, como un buscador, sin ejecutar JavaScript:
 - `llms.txt`.
 
 Va en el checklist de entrega (sección 7) y en la auditoría de los lunes.
+
+**Next.js 15.2 o más nuevo y los metadatos en streaming.** Para los
+navegadores y para todo robot que no esté en su lista `htmlLimitedBots`,
+Next manda el `<title>` y la descripción dentro del body, no en el `<head>`.
+Esa lista no incluye a Googlebot ni a OAI-SearchBot, Claude-SearchBot o
+PerplexityBot. Pasó en JuditoADS y en Behavior for Happiness (28 nov 2026);
+judomarketing.net no lo tiene. El arreglo, en `next.config`:
+`htmlLimitedBots: /Googlebot|Bingbot|OAI-SearchBot|ChatGPT-User|Claude|Perplexity|Applebot|facebookexternalhit/i`.
+`buscadores.mjs` lo avisa.
 
 ## 12. Auditorías de presencia para clientes
 

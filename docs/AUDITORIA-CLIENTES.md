@@ -267,6 +267,20 @@ revisa **cada página** a ojo:
   botones del pie), ni consentimiento de SMS (estaba en /register y /apply).
   Ya busca el id G- en el código, lee los botones y visita las páginas de
   datos del sitemap, pero un «no» sigue siendo una pregunta, no un hallazgo.
+- **Las etiquetas de una página no son las de otra.** `medir.mjs` le contó
+  a JuditoADS el GA4 y el Ads del /contact de judomarketing.net, porque
+  seguía escuchando mientras visitaba esas páginas (28 nov 2026). Ahora
+  cuenta solo lo que cargó la página medida.
+- **Muchas etiquetas esperan a que la persona se mueva.** En Delivery Rush,
+  GA4 y Ads cargan solo después de mover el ratón o bajar la página.
+  `medir.mjs` ahora se mueve antes de contar.
+- **Next.js 15.2 o más nuevo manda el título y la descripción dentro del
+  body** a Googlebot y a los robots de IA que no estén en `htmlLimitedBots`
+  (JuditoADS y Behavior for Happiness). Bing los recibe bien. Lighthouse lo
+  marca como «sin meta description», y `buscadores.mjs` ahora lo avisa.
+- **Una página dentro de un dominio también se audita** (JuditoADS en
+  /juditoads/es): `medir.mjs` acepta la URL completa. Si la competencia trae
+  precios largos, va en su propia hoja.
 - **Lo interno de Judo no va en el PDF del cliente.** La medición de Delivery
   Rush encontró el correo personal de Junior en el código público del sitio.
   Eso se le dice a Junior y se arregla; no se publica en el informe.

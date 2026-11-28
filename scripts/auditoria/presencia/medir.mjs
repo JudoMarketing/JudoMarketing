@@ -52,7 +52,7 @@ const rdap = async () => {
 const FIRMAS = {
   // GA4 puede venir dentro de la etiqueta de Google Ads o del código del sitio
   // (Delivery Rush): se busca también el id G- en los scripts y en las visitas.
-  ga4: /gtag\/js\?id=G-|google-analytics\.com\/g\/collect|[?&]tid=G-|["'`]G-[A-Z0-9]{8,}["'`]/,
+  ga4: /gtag\/js\?id=G-|(google-analytics|analytics\.google)\.com\/g\/collect|[?&]tid=G-|["'`]G-[A-Z0-9]{8,}["'`]/,
   tag_manager: /googletagmanager\.com\/gtm\.js/,
   google_ads: /googleadservices\.com|gtag\/js\?id=AW-|googleads\.g\.doubleclick\.net/,
   pixel_meta: /connect\.facebook\.net\/.*fbevents\.js|facebook\.com\/tr\?/,
@@ -77,6 +77,11 @@ p.on("response", async (r) => {
 const res = await p.goto(url, { waitUntil: "networkidle", timeout: 60000 }).catch(() => null);
 await p.waitForTimeout(2500);
 await p.screenshot({ path: `${carpeta}/home-desk.jpg`, type: "jpeg", quality: 85 });
+// Muchas etiquetas esperan a que la persona se mueva (Delivery Rush): se
+// mueve el ratón, se baja y se usa el teclado antes de contar.
+await p.mouse.move(200, 300); await p.mouse.wheel(0, 1500); await p.keyboard.press("Tab");
+await p.waitForTimeout(6000);
+await p.evaluate(() => scrollTo(0, 0));
 const html = await p.content();
 const enPagina = await p.evaluate(() => {
   const a = [...document.querySelectorAll("a[href]")].map((x) => ({ href: x.href, texto: x.innerText.trim().slice(0, 60) }));
@@ -98,6 +103,10 @@ const enPagina = await p.evaluate(() => {
     palabras: cuerpo.split(/\s+/).filter(Boolean).length,
   };
 });
+// Lo que cargó la página medida, antes de visitar otras: si no, las etiquetas
+// de otra página (el /contact de judomarketing.net) se le cuentan a esta
+// (JuditoADS salió con GA4 y Ads que no tiene, 28 nov 2026).
+const pedidasPagina = [...pedidas], codigoPagina = [...codigo];
 // Las páginas donde el cliente deja sus datos: ahí van los formularios y el
 // consentimiento de SMS (en Delivery Rush no estaban en el inicio).
 // Los sitios que se arman en el navegador usan botones, no enlaces: se suma el sitemap.
@@ -136,7 +145,7 @@ const redes = {};
 for (const [red, re] of Object.entries({ instagram: /instagram\.com\//, facebook: /facebook\.com\//, tiktok: /tiktok\.com\/@/, linkedin: /linkedin\.com\/(company|in)\//, youtube: /youtube\.com\//, x: /(twitter|x)\.com\//, yelp: /yelp\.com\/biz/, google: /(g\.page|maps\.app\.goo\.gl|google\.com\/maps|search\.google\.com\/local)/ })) {
   const h = hrefs.find((x) => re.test(x)); if (h) redes[red] = h;
 }
-const todo = html + "\n" + pedidas.join("\n") + "\n" + codigo.join("\n");
+const todo = html + "\n" + pedidasPagina.join("\n") + "\n" + codigoPagina.join("\n");
 const medicion = Object.fromEntries(Object.entries(FIRMAS).map(([k, re]) => [k, re.test(todo)]));
 const txt = (await dns(dominio, "TXT")) || [];
 const cab = res ? res.headers() : {};
