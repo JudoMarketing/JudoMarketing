@@ -13,7 +13,7 @@
  *     SMS; JSON-LD (tipos y legalName); encabezados de seguridad.
  * No llena formularios ni crea cuentas.
  *
- *   node scripts/auditoria/presencia/medir.mjs <dominio> <carpeta> [es|en]
+ *   node scripts/auditoria/presencia/medir.mjs <dominio o URL de la página> <carpeta> [es|en]
  * Escribe <carpeta>/medicion.json. Se corre desde la raíz del repo.
  */
 import { createRequire } from "node:module";
@@ -23,7 +23,10 @@ const [, , dominioArg, carpeta, idioma = "en"] = process.argv;
 if (!dominioArg || !carpeta) { console.error("uso: node medir.mjs <dominio> <carpeta> [es|en]"); process.exit(1); }
 mkdirSync(carpeta, { recursive: true });
 const dominio = dominioArg.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
-const url = "https://" + dominio + "/";
+// Acepta un dominio o una página dentro de él (JuditoADS vive en
+// judomarketing.net/juditoads/es): se mide esa página, el DNS es del dominio.
+const url = /^https?:\/\//.test(dominioArg) ? dominioArg : "https://" + dominio + "/";
+const raiz = new URL(url).origin + "/";
 const locale = idioma === "es" ? "es-US" : "en-US";
 
 const dns = async (nombre, tipo) => {
@@ -98,7 +101,7 @@ const enPagina = await p.evaluate(() => {
 // Las páginas donde el cliente deja sus datos: ahí van los formularios y el
 // consentimiento de SMS (en Delivery Rush no estaban en el inicio).
 // Los sitios que se arman en el navegador usan botones, no enlaces: se suma el sitemap.
-const delSitemap = (((await (await fetch(url + "sitemap.xml").catch(() => null))?.text().catch(() => "")) || "").match(/<loc>([^<]+)<\/loc>/g) || []).map((x) => x.replace(/<\/?loc>/g, ""));
+const delSitemap = (((await (await fetch(raiz + "sitemap.xml").catch(() => null))?.text().catch(() => "")) || "").match(/<loc>([^<]+)<\/loc>/g) || []).map((x) => x.replace(/<\/?loc>/g, ""));
 const internas = [...new Set([...enPagina.enlaces.map((x) => x.href), ...delSitemap].map((h) => h.split("#")[0]).filter((h) => { try { return new URL(h).hostname.replace(/^www\./, "") === dominio; } catch { return false; } }))]
   .filter((h) => /(register|sign-?up|apply|contact|contacto|comenzar|start|request|order|book|agendar|cita|quote|cotiza)/i.test(new URL(h).pathname)).slice(0, 5);
 const paginasDatos = [];
