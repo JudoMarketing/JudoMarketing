@@ -64,6 +64,17 @@ def pts(v):
     except Exception: return 0.0
 def no_aparece(v): return str(v).strip().lower() in ("no", "0", "", "none") or str(v).strip().lower().startswith("no ")
 SEO_P = sum(pts(c[1]) for c in SEO); IA_P = sum(pts(c[1]) for c in IA)
+# El puntaje de SEO técnico y de IA sale de sus revisiones, no se escribe a
+# mano (God's Home decía 10.5 de 16 con 13 aprobadas, 28 nov 2026).
+for d in DIM:
+    if d[0] == "seo" and SEO: d[2] = round(100 * SEO_P / len(SEO))
+    if d[0] == "ai" and IA: d[2] = round(100 * IA_P / len(IA))
+    if d[0] in ("seo", "ai") and SEO and IA:
+        import re as _re
+        n, tot = (SEO_P, len(SEO)) if d[0] == "seo" else (IA_P, len(IA))
+        d[4] = _re.sub(r"(Pasa|Passes) [\d.]+ (de|of) \d+", lambda m: f"{m.group(1)} {n:g} {m.group(2)} {tot}", d[4])
+HOY_WEB = prom(DIM, 2)
+HOY = round((HOY_WEB + HOY_FUERA) / 2) if FUERA else HOY_WEB
 encontrado = sum(1 for b in BUS if not no_aparece(b[2]))
 
 def color(v): return "#DC2626" if v < 40 else "#D97706" if v < 70 else "#0E9F6E"
