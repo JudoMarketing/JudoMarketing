@@ -213,12 +213,20 @@ cab_comp = T(["Competidor", "Modelo / precio", "Velocidad móvil", "Datos para G
 RESENAS = any(len(c) >= 8 for c in COMP)
 if RESENAS: cab_comp.append(T("Reseñas", "Reviews"))
 filas_c = "".join(f"<tr><td><b>{e(c[0])}</b></td><td>{celda(c[2])}</td><td class='centro'>{celda(c[3])}</td><td class='centro'>{celda(c[4])}</td><td class='centro'>{celda(c[5])}</td>{f'<td>{celda(c[6])}</td>' if RESENAS else ''}</tr>" for c in COMP)
+comp_html = f'''<h3>{T("Contra tu competencia", "Against your competitors")}</h3>
+<table class="tabla comp"><thead><tr>{"".join(f"<th>{e(x)}</th>" for x in cab_comp)}</tr></thead><tbody>{filas_c}</tbody></table>'''
 pagina(f'''
 <p class="kicker">{T("Inteligencia artificial y competencia", "AI search and competitors")}</p>
 <h2>{T(f"Lista para la IA: {IA_P:g} de {len(IA)}.", f"Ready for AI search: {IA_P:g} of {len(IA)}.")}</h2>
 <table class="tabla seo ia">{filas_ia}</table>
-<h3>{T("Contra tu competencia", "Against your competitors")}</h3>
-<table class="tabla comp"><thead><tr>{"".join(f"<th>{e(x)}</th>" for x in cab_comp)}</tr></thead><tbody>{filas_c}</tbody></table>
+{comp_html if len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480 else ""}
+''')
+# Con precios largos la competencia no cabe junto a la IA (JuditoADS): va sola.
+if not (len(COMP) <= 6 and sum(len(str(c[2])) for c in COMP) < 480):
+    pagina(f'''
+<p class="kicker">{T("Competencia", "Competitors")}</p>
+<h2>{T("Contra quién compites, medidos igual.", "Who you compete with, measured the same way.")}</h2>
+{comp_html.split("</h3>", 1)[1]}
 ''')
 
 # Fuera del website
@@ -328,6 +336,7 @@ EXTRA = '''
 .fase-v .fase-cuando { font-family: Poppins; font-weight: 700; color: var(--morado); font-size: 14px; }
 .plan .lista-simple li { font-size: 11.2px; line-height: 1.35; }
 .metodo p { margin: 0 0 8px; }
+.tabla.comp td { font-size: 11px; line-height: 1.3; }
 '''
 CSS = open(os.path.join(AQUI, "estilo.css")).read().replace("FUENTES", FUENTES).replace("INTERDIR", os.path.join(AQUI, "fuentes")) + EXTRA
 total = len(paginas)

@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Noviembre de 2026
 
+- **28 nov · JuditoADS, sus palabras clave:** «publicidad en Meta» y
+  «publicidad en redes sociales». La auditoría del 28 nov (PDF fuera del
+  repo) mide contra esas dos.
+
 - **27 nov · Auditorías de presencia en línea de The Notes (thenotes.net) y
   Delivery Rush Florida:** dos PDF con el método de NV Labs, **solo
   diagnóstico y plan, sin página de precio**. The Notes en español (negocio
