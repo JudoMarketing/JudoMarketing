@@ -191,6 +191,18 @@ if BUS: pagina(f'''
 <p class="nota">{T("Búsquedas hechas desde Estados Unidos con un buscador web el", "Searches run from the United States with a web search engine on")} {FECHA}. {T("Las posiciones exactas de Google se confirman en Search Console.", "Exact Google positions are confirmed in Search Console.")}</p>
 ''')
 
+# Palabras clave (VanVenture, 30 nov 2026: «¿mejorar keywords?»). Opcional:
+# KEYWORDS = [[palabra, idioma, intención, quién gana hoy, qué página hace falta]]
+KW = D.get("KEYWORDS") or []
+if KW:
+    filas_kw = "".join(f"<tr><td class='consulta'>“{e(str(k[0]))}”<small>{e(str(k[1]))} · {e(str(k[2]))}</small></td><td class='quien'>{e(str(k[3]))}</td><td>{e(str(k[4]))}</td></tr>" for k in KW)
+    pagina(f'''
+<p class="kicker">{T("Palabras clave", "Keywords")}</p>
+<h2>{T("Las búsquedas que pueden traer clientes, en orden.", "The searches that can bring customers, in order.")}</h2>
+<table class="tabla busquedas kw"><thead><tr><th>{T("Búsqueda", "Search")}</th><th>{T("Quién gana hoy", "Who wins today")}</th><th>{T("Qué página hace falta", "Page needed")}</th></tr></thead><tbody>{filas_kw}</tbody></table>
+<p class="nota">{T("Ordenadas por lo pronto que pueden traer clientes: primero las de nicho y con intención de compra. Sin volúmenes inventados.", "Ordered by how soon they can bring customers: niche, buying-intent searches first. No made-up volumes.")}</p>
+''')
+
 # Capturas y texto
 pagina(f'''
 <p class="kicker">{T("Tu website", "Your website")}</p>
@@ -353,6 +365,7 @@ EXTRA = '''
 .fase-v .fase-cuando { font-family: Poppins; font-weight: 700; color: var(--morado); font-size: 14px; }
 .plan .lista-simple li { font-size: 11.2px; line-height: 1.35; }
 .metodo p { margin: 0 0 8px; }
+.tabla.kw td { font-size: 10.8px; line-height: 1.3; padding-top: 4px; padding-bottom: 4px; }
 .tabla.comp td { font-size: 11px; line-height: 1.3; }
 '''
 CSS = open(os.path.join(AQUI, "estilo.css")).read().replace("FUENTES", FUENTES).replace("INTERDIR", os.path.join(AQUI, "fuentes")) + EXTRA
