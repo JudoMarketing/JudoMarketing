@@ -294,6 +294,11 @@ revisa **cada página** a ojo:
   una con su `datos.json`, su `fuera.json` y sus capturas en ese idioma. La
   traducción la puede hacer un agente con la regla de mantener la estructura,
   los ids y los números.
+- **Cuando el dueño pregunta por palabras clave** (VanVenture, 30 nov 2026),
+  el agente devuelve también `KEYWORDS` en `busquedas-comp.json`: 12 a 15
+  búsquedas ordenadas por lo pronto que traen clientes (nicho y compra
+  primero), con quién gana hoy y qué página hace falta. El armador les da
+  su propia hoja. Sin volúmenes de búsqueda inventados.
 - **Lo interno de Judo no va en el PDF del cliente.** La medición de Delivery
   Rush encontró el correo personal de Junior en el código público del sitio.
   Eso se le dice a Junior y se arregla; no se publica en el informe.
