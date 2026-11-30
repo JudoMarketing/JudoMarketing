@@ -134,7 +134,7 @@ ningún cortafuegos los bloquea.
 | johanmorenotailor.com | **26** | Sastrería | 7 | **La IA ve una página vacía** (`<div id="root">`, React sin servidor) y no hay h1. |
 | juniorosorio.com | 155 | ninguno | **no** | Canónica, imagen para compartir, robots.txt y sitemap. |
 | melanieosorio.com | 1.449 | Salón, FAQ | 25 | Canónica e imagen para compartir en la portada. |
-| pachypinchos.com | 97 | WebSite | 3 | Es de Hostinger Website Builder, no código nuestro. |
+| pachypinchos.com | 988 | Restaurante, WebSite | 2, con hreflang | Desde el 30 de nov ya es código nuestro en Vercel. **www.pachypinchos.com no redirige** a pachypinchos.com: Google ve dos sitios. |
 | paradiseranch22.com | **42** | **ninguno** | 1 | Casi sin texto en el HTML, sin h1 ni JSON-LD, y **paradiseranch22.com (sin www) no redirige**: Google ve dos sitios. |
 | rbtcorner.com | 1.115 | Escuela, WebSite | 24, sin hreflang | El hreflang en el sitemap. |
 | thenotes.net | 2.145 | Organización, WebSite, servicio, FAQ | 7 | Nada. |
