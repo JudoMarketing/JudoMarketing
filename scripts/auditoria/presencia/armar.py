@@ -198,7 +198,7 @@ pagina(f'''
 <div class="capturas-dos"><img src="{CARPETA}/home-desk.jpg" alt=""><img src="{CARPETA}/home-tel.jpg" alt="" class="tel"></div>
 {"" if not D.get("PAGINAS_TEXTO") else f'<h3 class="textos">{T("Cuánto hay que leer", "How much there is to read")}</h3>'}
 <table class="tabla" style="{"" if D.get("PAGINAS_TEXTO") else "display:none"}"><thead><tr><th>{T("Página", "Page")}</th><th>{T("Palabras", "Words")}</th><th>{T("Minutos de lectura", "Minutes to read")}</th><th>{T("Párrafo más largo (palabras)", "Longest paragraph (words)")}</th></tr></thead><tbody>
-{"".join(f"<tr><td>{e(str(t[0]))}</td><td class='centro'>{t[1]}</td><td class='centro'>{t[2]}</td><td class='centro'>{t[3] if len(t) > 3 else VACIO}</td></tr>" for t in D.get("PAGINAS_TEXTO", []))}
+{"".join(f"<tr><td>{e(str(t[0]))}</td><td class='centro'>{VACIO if t[1] is None else t[1]}</td><td class='centro'>{VACIO if t[2] is None else t[2]}</td><td class='centro'>{t[3] if len(t) > 3 and t[3] is not None else VACIO}</td></tr>" for t in D.get("PAGINAS_TEXTO", []))}
 </tbody></table>
 ''')
 

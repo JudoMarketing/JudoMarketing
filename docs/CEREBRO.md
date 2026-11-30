@@ -317,6 +317,17 @@ regla es un error que ya salió en un sitio entregado:
     - Search Console y Bing verificados;
     - redes con la misma bio y el mismo teléfono que el sitio;
     - un enlace para pedir reseñas.
+32. **Los datos de salud no van a cualquier formulario.** Denali manda
+    elegibilidad, admisión y empleo (seguro, diagnóstico) a Google Forms, y
+    su `assets/js/config.js` público mostraba 3 correos personales del
+    equipo (30 nov 2026). Un sitio de salud guarda esos datos en un servicio
+    con acuerdo de HIPAA (BAA) firmado, o en nuestra base con acceso
+    cerrado. No carga píxeles de anuncios en esas páginas, y los correos del
+    equipo viven en el servidor, nunca en un archivo que baja el navegador.
+33. **Las fechas del sitio se vencen.** El menú de Denali seguía diciendo
+    que el curso RBT «abre el 1 de octubre» el 30 de noviembre. Una fecha
+    publicada lleva quién la cambia y cuándo; si no, se escribe sin fecha
+    («inscripciones abiertas»).
 31. **Una marca, un nombre.** God's Home usa tres nombres: el dominio, «Dios
     tiene la respuesta a todo» y godhome.app (sin la «s»). La marca va en el
     `<title>` y es la misma en el dominio, las redes y el JSON-LD.
@@ -560,7 +571,7 @@ código y sus trampas), `VERIFICACION.md` (los scripts de comprobación),
       empieza arriba, ningún campo hace zoom (16 px), nada se sale por el
       lado, el viewport deja hacer zoom con los dedos.
 - [ ] Lighthouse móvil de 85 o más en las páginas principales.
-- [ ] Lo que encontraron las auditorías (sección 2, reglas 18 a 31):
+- [ ] Lo que encontraron las auditorías (sección 2, reglas 18 a 33):
   - nombre, teléfono y correo del cliente en el sitio, el JSON-LD y sus
     redes, nunca los de Judo; un solo teléfono;
   - ningún correo ni dato personal en el código público;
@@ -575,6 +586,8 @@ código y sus trampas), `VERIFICACION.md` (los scripts de comprobación),
   - licencia, seguro y reseñas con su número o su enlace;
   - correo del dominio con SPF, DKIM y DMARC;
   - Perfil de Google, Search Console, Bing y redes con los mismos datos.
+  - datos de salud solo en un servicio con BAA, sin píxeles en esas páginas;
+  - ninguna fecha vencida en el menú ni en las páginas.
 - [ ] Seguridad (sección 9):
   - `npm audit --omit=dev` sin críticas ni altas;
   - `.github/workflows/seguridad.yml` en el repo y en verde;
