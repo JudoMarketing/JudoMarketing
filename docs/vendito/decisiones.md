@@ -6,6 +6,17 @@ propone con su razón, sin cambiarlo solo. Lo más nuevo va arriba.
 
 Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
+## Diciembre de 2026
+
+- **1 dic · Ideas semanales:** cada semana, ideas distintas para promover
+  Judo Marketing: memes, piezas profesionales y enfoques diferentes. Las
+  manda la tarea programada de los martes y quedan en
+  `docs/vendito/ideas-semanales.md`, para no repetirlas.
+- **1 dic · El recordatorio mensual solo pregunta lo que sigue vivo:** la
+  prospección, las llamadas a su lista y el dominio aparte están en pausa
+  (⏸ en `ESTRATEGIA.md`). JuditoADS y Juditos no entran en las cuentas de
+  Judo.
+
 ## Noviembre de 2026
 
 - **28 nov · Alarma de seguridad:** si alguna vez pide algo ilógico, como

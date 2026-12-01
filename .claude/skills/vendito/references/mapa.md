@@ -9,6 +9,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | --- | --- |
 | Las decisiones de Junior (precios, tono, qué no se dice) | `docs/vendito/decisiones.md` |
 | Los briefs de cada pieza, con su feedback y versión | `docs/vendito/briefs/` |
+| Las ideas semanales para promover Judo (las manda la tarea de los martes) | `docs/vendito/ideas-semanales.md` |
 | Los precios de Estados Unidos (única fuente) | `src/content/pricing.json` |
 | Las reglas de la casa y los errores que no se repiten | `docs/CEREBRO.md` (sección 10 antes de tocar git, Vercel, claves o videos) |
 | La estrategia y la meta de $10,000 al mes | `docs/ESTRATEGIA.md` |
