@@ -8,6 +8,11 @@ de los lunes y cualquier sesión que toque ventas.
 **La meta:** $10,000 al mes. **La meta de fondo:** que Judo Marketing sea
 un referente, no un proveedor más (Junior, 25 de septiembre de 2026).
 
+**Lo que ya no se hace** (1 dic 2026): JuditoADS y Juditos son negocios
+aparte que Judo administra, no entran en estas cuentas ni en lo que se le
+ofrece a un cliente de Judo (25 nov 2026). Las partes con ⏸ están en pausa:
+el recordatorio mensual no pregunta por ellas hasta que Junior las reactive.
+
 **Cómo se usa:** cada parte tiene estado, dueño y cómo se mide. Una parte se
 cierra cuando está en producción y medida, no cuando está escrita. Lo que
 dependa de una decisión de Junior lo dice arriba, con la pregunta exacta.
@@ -21,14 +26,14 @@ Con los precios de hoy (`src/content/pricing.json`), una mezcla que llega:
 | Fuente | Cuántos | Al mes |
 | --- | --- | --- |
 | Websites de suscripción a $250 (el Esencial desde el 14 de noviembre de 2026; antes $150) | 30 | $7,500 |
-| Asistente o JuditoADS como extra | 15 | $900 |
 | Cuotas de inicio de $500 (Esencial y Apps) de los clientes nuevos que pagan mes a mes | 3 a 4 | $1,500 a $2,000 |
 | Anuncios manejados por nosotros, si se aprueba (parte 6) | 6 a $400 | $2,400 |
 | Websites Complejos y apps, cotizados | 3 a 4 | $1,500 a $2,000 |
-| **Total** | | **cerca de $14,000** (con los precios del 14 de noviembre de 2026, la meta de $10,000 llega con menos clientes) |
+| **Total** | | **cerca de $13,000** (con los precios del 14 de noviembre de 2026, la meta de $10,000 llega con menos clientes) |
 
-La prospección por correo sola trae 1 o 2 clientes al mes: hacen falta las
-llamadas, los referidos y el nicho para cerrar más rápido.
+La prospección por correo está en pausa desde el 26 de octubre de 2026. Lo
+que trae clientes hoy: referidos, el nicho de salud mental, las auditorías
+como puerta (el diagnóstico de $99) y el contenido en redes.
 
 **Punto de partida:** lo que entra hoy al mes se ve en la pestaña Dinero del
 portal (`/admin`). Junior lo anota aquí la primera vez: `$____ al mes, ___
@@ -43,13 +48,13 @@ clientes activos, fecha ____`.
 | 1 | Cuota de inicio y precios claros | ✅ En producción (2 oct 2026) | Hecho |
 | 2 | Prospección que encuentra a quien no rankea, con precios en el correo | ⏸ Pausada desde el 26 oct 2026 (Junior: «muchos errores»; `PAUSADA = true` en `/api/leads/cron`). Antes, en producción con fuentes gratis (12 oct 2026) | Rutina diaria |
 | 3 | Nicho de salud mental: página, keywords y prospección | ✅ En producción (2 oct 2026) | Rutina diaria |
-| 4 | Llamadas diarias a la lista de la rutina | ⏳ Empieza Junior | Junior |
+| 4 | Llamadas diarias a la lista de la rutina | ⏸ En pausa: la lista salía de la prospección, pausada desde el 26 oct 2026 | Junior |
 | 5 | Programa de referidos | ❓ Espera decisión | Junior decide, Claude construye |
 | 6 | Anuncios manejados por nosotros | ❓ Espera decisión de precio | Junior decide, Claude construye |
 | 7 | Casos de éxito con números | ❓ Espera datos de 3 clientes | Junior entrega, Claude escribe |
 | 8 | Socios que ven negocios nuevos | ❓ Espera decisión | Junior decide |
 | 9 | Presencia propia: Google, reseñas, directorios | ⏳ Pendiente de Junior | Junior, con la auditoría |
-| 10 | Dominio aparte para la prospección | 🕒 Cuando el volumen suba | Junior compra, Claude configura |
+| 10 | Dominio aparte para la prospección | ⏸ En pausa con la prospección | Junior compra, Claude configura |
 
 ### 1. Precios claros ✅
 
@@ -90,7 +95,7 @@ agendadas que vienen de ahí, y puesto en Google de las keywords del nicho.
 ABA for Happiness entró como cuarta referencia el 4 de octubre de 2026,
 confirmado por Junior.
 
-### 4. Llamadas diarias ⏳
+### 4. Llamadas diarias ⏸ (en pausa con la prospección)
 
 Cada informe de la rutina trae "negocios con teléfono y sin correo". Diez
 llamadas al día, de lunes a viernes, con el guion de ventas
@@ -132,7 +137,7 @@ Empresa de Google como negocio de área de servicio, 15 reseñas de clientes
 actuales, LinkedIn, directorios, DMARC en `quarantine`. Una agencia que
 critica la presencia de otros tiene que tener la suya en orden.
 
-### 10. Dominio aparte para la prospección 🕒
+### 10. Dominio aparte para la prospección ⏸
 
 Con 20 correos al día no hace falta. Si se sube el volumen, la prospección
 se muda a un dominio aparte para que un mal día no afecte los correos de
@@ -141,6 +146,9 @@ clientes. Detalle en `LEADS.md`, "Entregabilidad".
 ---
 
 ## El marcador (se llena cada lunes)
+
+Mientras la prospección esté en pausa, las columnas de correos, clics,
+respuestas y llamadas no se piden.
 
 | Semana | Ingreso mensual | Clientes activos | Correos enviados | Clics | Respuestas | Llamadas | Citas | Clientes nuevos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
