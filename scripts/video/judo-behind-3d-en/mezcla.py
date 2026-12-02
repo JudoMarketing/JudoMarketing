@@ -62,6 +62,17 @@ CUES = [
 ]
 
 
+def inicio(f):
+    """Segundo donde empieza a sonar el efecto (salta el silencio del principio)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-af", "silencedetect=noise=-40dB:d=0.02", "-f", "null", "-"], capture_output=True, text=True).stderr
+    import re
+    m = re.search(r"silence_start: (-?[0-9.]+)", r)
+    e = re.search(r"silence_end: ([0-9.]+)", r)
+    if m and e and float(m.group(1)) <= 0.01:
+        return min(float(e.group(1)), 0.6)
+    return 0.0
+
+
 def ff(args):
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], check=True)
 
@@ -91,7 +102,8 @@ def main():
         inputs += ["-i", str(f)]
         idx = len(inputs) // 2 - 1
         ms = int(round(t * 1000))
-        trim = f",atrim=0:{dmax},afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else ""
+        ini = inicio(f)
+        trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
         filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
         labels.append(f"[s{k}]")
     filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
