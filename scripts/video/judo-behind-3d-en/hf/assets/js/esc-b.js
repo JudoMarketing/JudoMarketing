@@ -235,9 +235,11 @@ export async function gigantes(ctx) {
     });
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.9;
-    // Cámara
-    const p = key(t, [[22.4, [-1.2, 1.3, 4.4]], [24.0, [-0.9, 1.8, 6.2], E.inOut], [26.4, [0.0, 2.2, 7.8], E.inOutSine], [27.7, [1.0, 1.5, 9.0], E.inOut], [29.0, [0.6, 1.7, 11.0], E.inOut], [32.3, [1.0, 2.6, 10.4], E.inOutSine], [34.6, [0.3, 5.0, 11.2], E.inOut]]);
-    const tg = key(t, [[22.4, [-1.9, 0.75, 0.8]], [24.0, [-1.5, 0.9, 0.7], E.inOut], [26.4, [-0.9, 1.0, 0.6], E.inOutSine], [27.7, [0.3, 2.6, -1.0], E.inOut], [29.0, [0.4, 4.2, -1.4], E.inOut], [32.3, [0.3, 2.2, 0.3], E.inOutSine], [34.6, [0.2, 4.4, 0.2], E.inOut]]);
+    // Cámara. Desde las 30.0 los engranajes quedan en la mitad de arriba del
+    // cuadro, por encima de la banda de subtítulos (antes TECH y STRATEGY
+    // quedaban detrás del texto); las tiendas suben hacia ellos.
+    const p = key(t, [[22.4, [-1.2, 1.3, 4.4]], [24.0, [-0.9, 1.8, 6.2], E.inOut], [26.4, [0.0, 2.2, 7.8], E.inOutSine], [27.7, [1.0, 1.5, 9.0], E.inOut], [29.0, [0.6, 1.7, 11.0], E.inOut], [30.0, [0.9, 1.2, 11.4], E.inOut], [32.3, [1.0, 1.25, 11.2], E.inOutSine], [34.6, [0.3, 1.4, 12.0], E.inOut]]);
+    const tg = key(t, [[22.4, [-1.9, 0.75, 0.8]], [24.0, [-1.5, 0.9, 0.7], E.inOut], [26.4, [-0.9, 1.0, 0.6], E.inOutSine], [27.7, [0.3, 2.6, -1.0], E.inOut], [29.0, [0.4, 4.2, -1.4], E.inOut], [30.0, [0.4, 0.9, 0.0], E.inOut], [32.3, [0.3, 0.9, 0.3], E.inOutSine], [34.6, [0.2, 1.0, 0.2], E.inOut]]);
     const [sx, sy] = shake(t, T.rise, 0.06, 1.3);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(...tg);

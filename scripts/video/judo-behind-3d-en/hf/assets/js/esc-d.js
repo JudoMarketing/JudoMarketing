@@ -222,23 +222,28 @@ export async function escalones(ctx) {
     pin.position.y = TOPY + 1.25 + lerp(3.0, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.05 : 0); pin.visible = t > T.pin; pin.rotation.y = Math.sin(t * 1.8) * 0.3;
     burstAt(pinSp, t, T.pin + 0.45, new THREE.Vector3(TOPX + 0.55, TOPY + 2.0, -0.5), 1.1);
     checks.forEach((c, i) => { const ti = i < 2 ? T.plan + i * 0.4 : 62.1; const k = seg(t, ti, ti + 0.25, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
-    // Monedas que llueven y forman una pila a su lado (el presupuesto). Caen lejos
-    // de su cara, de sus manos y de la etiqueta YOU, y se quedan apiladas.
-    const SPX = N * SX + 1.05, SPZ = 0.62;
+    // Monedas que forman una pila al frente de la plataforma (el presupuesto).
+    // Cada una aparece con un brillo justo encima de la pila y se asienta: no
+    // cruzan el pin ni la tienda (están detrás), ni la cara, las manos o la
+    // etiqueta YOU. La cámara mira desde arriba para que la pila quede delante
+    // de la tienda y por encima de la banda de subtítulos.
+    const SPX = N * SX + 0.8, SPZ = 0.82;
     coins.forEach((c, i) => {
-      const t0 = T.coins + i * 0.17, k = clamp((t - t0) / 0.45);
+      const t0 = T.coins + i * 0.17, k = clamp((t - t0) / 0.22);
       const yPila = TOPY + 0.02 + i * 0.036;
       c.visible = t > t0;
-      c.position.set(SPX + Math.sin(i * 2.3) * 0.015, lerp(TOPY + 3.4, yPila, E.in(k)), SPZ + Math.cos(i * 1.7) * 0.015);
-      if (k < 1) c.rotation.set(t * 6 + i, t * 4, 0);
-      else c.rotation.set(-Math.PI / 2, i * 0.7, 0);
+      c.scale.setScalar(Math.max(0.001, seg(t, t0, t0 + 0.1, E.out)));
+      c.position.set(SPX + Math.sin(i * 2.3) * 0.015, lerp(yPila + 0.2, yPila, E.in(k)), SPZ + Math.cos(i * 1.7) * 0.015);
+      // Acostada (giro en su propio plano y después -90° en x): cae casi plana,
+      // con un leve balanceo, y queda plana sobre la anterior.
+      c.rotation.set(-Math.PI / 2 + (1 - k) * 0.5 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 2.5);
     });
-    const lastCoin = coins.reduce((acc, _, i) => (t > T.coins + i * 0.17 + 0.45 ? T.coins + i * 0.17 + 0.45 : acc), -10);
+    const lastCoin = coins.reduce((acc, _, i) => (t > T.coins + i * 0.17 + 0.22 ? T.coins + i * 0.17 + 0.22 : acc), -10);
     burstAt(glint, t, lastCoin, new THREE.Vector3(SPX, TOPY + 0.35, SPZ), 0.6);
     // Cámara que sube con el cliente
     const follow = new THREE.Vector3(client.position.x, client.position.y, 0);
-    const p = key(t, [[55.8, [-2.0, 1.9, 7.4]], [58.0, [-0.4, 2.8, 7.6], E.inOutSine], [59.6, [2.0, 4.6, 7.6], E.inOut], [63.0, [2.6, 5.0, 8.0], E.inOutSine]]);
-    const tg = key(t, [[55.8, [0.2, 1.2, -0.2]], [58.0, [follow.x, follow.y + 1.0, -0.2]], [59.6, [TOPX, TOPY + 0.9, -0.1], E.inOut], [63.0, [TOPX, TOPY + 1.0, -0.1], E.inOutSine]]);
+    const p = key(t, [[55.8, [-2.0, 1.9, 7.4]], [58.0, [-0.4, 2.8, 7.6], E.inOutSine], [59.6, [2.0, 4.6, 7.6], E.inOut], [61.0, [2.4, TOPY + 2.6, 8.0], E.inOutSine], [63.0, [2.6, TOPY + 2.9, 8.2], E.inOutSine]]);
+    const tg = key(t, [[55.8, [0.2, 1.2, -0.2]], [58.0, [follow.x, follow.y + 1.0, -0.2]], [59.6, [TOPX, TOPY + 0.9, -0.1], E.inOut], [61.0, [TOPX, TOPY - 0.2, -0.1], E.inOutSine], [63.0, [TOPX, TOPY - 0.2, -0.1], E.inOutSine]]);
     camera.position.set(...p); camera.lookAt(...tg);
     camera.fov = key(t, [[55.8, 50], [59.6, 52]]); camera.updateProjectionMatrix();
   }

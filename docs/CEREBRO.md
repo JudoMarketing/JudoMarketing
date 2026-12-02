@@ -1435,6 +1435,27 @@ las trampas técnicas.
     precio sobre el piso). Lo que se cruza, pasa con aire de por medio. Nada
     nace atravesando el suelo: aparece encima. Todo está parado sobre algo.
 
+- **Subtítulos encimados y objetos escondidos detrás de ellos** (2026-12-02,
+  «Behind the screen 3D» v2 con voz).
+  - Qué pasó: el render completo (68 min) salió con tres fallas que las
+    capturas de antes no vieron:
+    - en el cambio de un clip de voz al siguiente, el último subtítulo
+      seguía hasta 0,36 s encima del primero del clip nuevo («of Judo
+      Marketing» con «Why Judo?»);
+    - los engranajes TECH y STRATEGY pasaban detrás del subtítulo;
+    - las monedas atravesaban el pin (estaban en la misma línea de la
+      cámara) y su pila quedaba tapada por el subtítulo.
+  - Costó: un segundo render completo.
+  - Regla:
+    - Un subtítulo termina de irse antes de que entre el siguiente, también
+      entre clips (`index.html` lo calcula con el inicio del siguiente).
+    - Antes del render se toman cuadros en cada cruce entre clips y en cada
+      momento clave. Se mira la banda de subtítulos (1096 a 1190 px): ahí no
+      va ningún objeto con texto ni la pieza que cuenta la idea.
+    - Para saber si dos cosas chocan en pantalla, se mira desde la cámara,
+      no desde el suelo: dos objetos separados en el mundo se tapan si
+      quedan en la misma línea de la cámara.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y
