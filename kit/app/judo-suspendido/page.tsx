@@ -6,7 +6,7 @@
  */
 
 export const metadata = {
-  title: "Temporalmente deshabilitado",
+  title: "Temporalmente Desactivado",
   robots: { index: false, follow: false },
 };
 
@@ -98,11 +98,11 @@ export default function JudoSuspendidoPage() {
 
   return (
     <main style={styles.page}>
-      <h1 style={styles.title}>Temporalmente deshabilitado</h1>
+      <h1 style={styles.title}>Temporalmente Desactivado</h1>
       <p style={styles.subtitle}>
         Este website está temporalmente fuera de servicio.
         <br />
-        This website is temporarily disabled.
+        This website is temporarily deactivated.
       </p>
       <div style={styles.linkWrap}>
         <SadMascot />

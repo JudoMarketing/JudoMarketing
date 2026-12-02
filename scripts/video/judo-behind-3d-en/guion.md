@@ -20,7 +20,7 @@ caricatura, pero no copian a ningún personaje.
 | 10 | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. | Un muñeco sube escalones mientras le caen monedas del cielo en las manos. |
 | 11 | Just tell me what your business needs, and I'll propose simple, practical solutions focused on growth. | Engranajes rotos y quietos. Un muñeco chatea (burbujas de mensaje) y aparecen de la nada engranajes morados y negros. Encajan con los rotos y todo empieza a girar. |
 | 12 | Our services run on a monthly subscription, so we don't disappear after we deliver the project. Security, maintenance, updates and fixes are on us. | Un muñeco le entrega a un cliente un documento y un pendrive. En vez de irse, chocan la mano y caminan juntos. Alrededor flotan un escudo, una llave y una flecha circular. |
-| 13 | We want to grow with you, because your prosperity is ours too. | Se alejan caminando y aparece la frase. Cierre con el logo, «Get your $99 diagnostic», judomarketing.net y 305-934-9981 (sin el +1). |
+| 13 | We want to grow with you, because your prosperity is ours too. | Se alejan caminando y aparece la frase. Cierre con el logo, «Get your $99 diagnostic» y judomarketing.net. Sin teléfono: Junior no quiere llamadas. |
 
 **Largo:** unas 200 palabras, entre 80 y 90 segundos leídas con calma.
 
@@ -32,5 +32,5 @@ caricatura, pero no copian a ningún personaje.
   - «Todos los problemas futuros» promete más que eso.
 - El camión de la escena 7 va sin conductor, para que la caída sea de
   caricatura y nadie salga herido.
-- Al final agregué la tarjeta de cierre con el diagnóstico, la web y el
-  teléfono, como en la versión anterior.
+- Al final agregué la tarjeta de cierre con el diagnóstico y la web. Junior
+  pidió quitar el teléfono (2 dic): no quiere llamadas.

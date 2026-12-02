@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **2 dic · Los websites que no pagan se desactivan.** La página que ven
+  dice «Temporalmente Desactivado». Antes de apagar se revisa en Stripe a qué
+  sitio pertenece cada cobro, y se cumple el contrato: factura, recordatorio,
+  aviso de corte y 7 días de gracia. Junior confirma la lista antes de apagar.
+- **2 dic · Behind the screen 3D:** solo vertical, en inglés, con la voz
+  «Junior English» de ElevenLabs. El cierre no lleva teléfono (no quiere
+  llamadas): logo, «Get your $99 diagnostic» y judomarketing.net.
 - **1 dic · Ideas semanales:** cada semana, ideas distintas para promover
   Judo Marketing: memes, piezas profesionales y enfoques diferentes. Las
   manda la tarea programada de los martes y quedan en

@@ -1199,6 +1199,21 @@ Los errores de diseño de los sitios están en la sección 2 y en
   trabajo del video.
   - Regla: después de crear un enlace, se lista con `ls -l`.
 
+### Cobros y Stripe
+
+- **El aviso de Stripe apuntaba a una dirección cortada** (2026-12-02).
+  - Qué pasó: el webhook del sitio apuntaba a `/api/stripe/webho` en vez de
+    `/api/stripe/webhook` y daba 404.
+  - Qué costó: desde al menos el 23 nov no salieron los correos de «Tu pago
+    no pasó», ni al cliente ni a Junior (HR Gutters y Johan).
+  - Regla: después de crear o cambiar un webhook se manda un evento de
+    prueba desde Stripe y se confirma que responde 200.
+- **El interruptor de apagado no estaba instalado en ningún cliente** (2026-12-02).
+  - Qué pasó: Junior pidió desactivar a los que no pagan, y ningún sitio
+    tenía el kit (`kit/README.md`).
+  - Regla: el kit se instala el día que el sitio sale a producción. Los
+    sitios estáticos (Vite, Cloudflare) necesitan otra forma de apagarse.
+
 ### Rendimiento: el código que pesa
 
 Medido en el showcase el 2026-10-26. Lighthouse en computadora pasó de 54
@@ -1372,6 +1387,17 @@ las trampas técnicas.
       `build.py`): el CSS entra al storyboard en `armar.py`.
 
 ---
+
+- **Video 3D con la cámara demasiado cerca y la luz quemada** (2026-12-02,
+  «Behind the screen 3D»).
+  - Qué pasó: Junior vio los personajes enormes y mucho brillo. En three.js
+    el FOV de la cámara es vertical: en 9:16 el horizontal es solo el 58%,
+    y el tono ACES con bloom de umbral bajo quemaba los blancos.
+  - Regla: en vertical, los planos abiertos usan 50 a 55° de FOV vertical y
+    el personaje ocupa del 25 al 40% del alto del cuadro. Tono neutro
+    (`NeutralToneMapping`), bloom solo en lo que emite luz (umbral sobre
+    1.0) y cada ambiente con utilería y fondo. La guía está en
+    `scripts/video/judo-behind-3d-en/direccion-de-arte.md`.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
