@@ -78,7 +78,8 @@ def ff(args):
 
 
 def main():
-    musica = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    # La 2 es la elegida: Whisper no encontró voces en ella (2 dic 2026).
+    musica = int(sys.argv[1]) if len(sys.argv) > 1 else 2
     sfx = A / "sfx"
     out = A / "mezcla.wav"
     inputs, filt = [], []
