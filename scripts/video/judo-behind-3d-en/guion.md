@@ -13,8 +13,8 @@ caricatura, pero no copian a ningún personaje.
 | 3 | My name is Junior. I'm from Venezuela, and I'm the director of Judo Marketing. | El muñeco se gira a cámara y saluda. Del monitor sale el logo de Judo Marketing en 3D. |
 | 4 | Why Judo? In judo, the biggest fighter doesn't win. The one who turns the opponent's momentum to their advantage does. | «Why Judo?» en grande. Dos judokas de juguete sobre el tatami: el grande carga, el pequeño gira, usa su impulso y lo proyecta (cámara lenta en el giro, una flecha de luz marca el impulso). |
 | 5 | Judo Marketing was born from that philosophy: we help small and medium businesses compete against giants, using technology, artificial intelligence and strategy as leverage. | Una tienda pequeña frente a un rascacielos gigante. Entran tres engranajes, Technology, AI y Strategy, en morado, negro y plata. Encajan uno con otro y empiezan a mover la tienda. |
-| 6 | We don't try to stop the big players head-on. | Un toro carga de frente contra un camión: choque y el toro rebota mareado, con estrellas de caricatura. |
-| 7 | We build strategies so your business has less friction, more agility, and can scale its online presence. | La escena se rebobina suave. El mismo toro, ahora con capa roja de torero, esquiva el camión. El camión, sin conductor, se pasa de largo y cae por un abismo. Aparecen «Less friction · More agility · Scale». |
+| 6 | We don't try to stop the big players head-on. | Un tablero de ajedrez gigante sobre una mesa. Un peón morado empuja de frente a un rey negro enorme: suda, no lo mueve y rebota mareado. |
+| 7 | We build strategies so your business has less friction, more agility, and can scale its online presence. | Al peón se le prende un bombillo y el tablero ilumina su plan. Se desliza sin fricción, salta como caballo sobre las piezas y llega al final: se corona reina del tamaño del rey, con íconos de web, mapa y estrellas alrededor. Salen «Less friction · More agility · Scale». |
 | 8 | For just $99, I'll evaluate your business and its online presence. | «$99» enorme cae con impacto. Una lupa recorre un teléfono con la ficha de un negocio en internet (mapa, web, estrellas) y van saliendo marcas de revisión. |
 | 9 | If you don't have anything yet, we build it from scratch, based on what you need. | Unas manos vacías. El muñeco de la computadora les pone tuercas y tornillos, y con ellos se arma una tienda o website pequeño. |
 | 10 | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. | Un muñeco sube escalones mientras le caen monedas del cielo en las manos. |
@@ -30,7 +30,8 @@ caricatura, pero no copian a ningún personaje.
   - La política (sección 2) cubre las actualizaciones menores del plan,
     pero no páginas nuevas, rediseños ni integraciones.
   - «Todos los problemas futuros» promete más que eso.
-- El camión de la escena 7 va sin conductor, para que la caída sea de
-  caricatura y nadie salga herido.
+- Las escenas 6 y 7 eran un toro contra un camión. Junior pidió cambiarlas
+  (2 dic): ahora son una partida de ajedrez, que cuenta el mismo mensaje con
+  estrategia literal y no repite el dojo.
 - Al final agregué la tarjeta de cierre con el diagnóstico y la web. Junior
   pidió quitar el teléfono (2 dic): no quiere llamadas.
