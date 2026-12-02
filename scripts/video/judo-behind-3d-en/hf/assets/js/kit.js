@@ -1,0 +1,516 @@
+// Kit 3D de «Behind the screen 3D»: utilidades, materiales, personajes de
+// juguete y utilería. Todo es función del tiempo (HyperFrames busca cada
+// cuadro por separado): nada de Math.random ni relojes.
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
+
+// ---------- tiempo y azar sembrado ----------
+export function prng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const lerp = (a, b, k) => a + (b - a) * k;
+export const smooth = (k) => k * k * (3 - 2 * k);
+export const E = {
+  lin: (k) => k,
+  inOut: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+  out: (k) => 1 - Math.pow(1 - k, 3),
+  in: (k) => k * k * k,
+  outBack: (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+  outElastic: (k) => (k === 0 ? 0 : k === 1 ? 1 : Math.pow(2, -10 * k) * Math.sin((k * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
+  outBounce: (x) => {
+    const n1 = 7.5625, d1 = 2.75;
+    if (x < 1 / d1) return n1 * x * x;
+    if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+    if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+    return n1 * (x -= 2.625 / d1) * x + 0.984375;
+  },
+  outQuint: (k) => 1 - Math.pow(1 - k, 5),
+  inOutSine: (k) => -(Math.cos(Math.PI * k) - 1) / 2,
+};
+// Progreso 0..1 entre a y b con curva.
+export const seg = (t, a, b, ease = E.inOut) => ease(clamp((t - a) / (b - a)));
+// Fotogramas clave: [[t, valor, curva?], ...] (la curva es la del tramo que termina en ese punto).
+export function key(t, ks) {
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 1; i < ks.length; i++) {
+    const [t1, v1, ez] = ks[i];
+    if (t <= t1) {
+      const [t0, v0] = ks[i - 1];
+      const k = (ez || E.inOut)(clamp((t - t0) / (t1 - t0)));
+      return Array.isArray(v0) ? v0.map((v, j) => lerp(v, v1[j], k)) : lerp(v0, v1, k);
+    }
+  }
+  return ks[ks.length - 1][1];
+}
+
+// ---------- materiales ----------
+const cacheMat = new Map();
+export function mat(color, o = {}) {
+  const k = color + JSON.stringify(o);
+  if (cacheMat.has(k) && !o.unique) return cacheMat.get(k);
+  const m = new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.55, metalness: o.m ?? 0, ...(o.emissive ? { emissive: o.emissive, emissiveIntensity: o.ei ?? 1 } : {}), ...(o.map ? { map: o.map } : {}), transparent: o.opacity != null && o.opacity < 1, opacity: o.opacity ?? 1, ...(o.side ? { side: o.side } : {}), envMapIntensity: o.env ?? 0.8 });
+  if (o.map) o.map.colorSpace = THREE.SRGBColorSpace;
+  if (!o.unique) cacheMat.set(k, m);
+  return m;
+}
+export const C = {
+  purple: "#7b2dff", lilac: "#a855f7", ink: "#12111d", ink2: "#1b1928", white: "#f5f5f7",
+  gold: "#f5b301", orange: "#ff5a1f", skin: "#c98b5c", skin2: "#b8794c", hair: "#231710",
+};
+
+// ---------- geometrías ----------
+export const G = {
+  box: (w, h, d, r = 0.06, s = 4) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, Math.min(w, h, d) / 2 - 0.001)),
+  cap: (r, l, s = 12) => new THREE.CapsuleGeometry(r, l, 6, s),
+  sph: (r, s = 32) => new THREE.SphereGeometry(r, s, Math.round(s * 0.75)),
+  cyl: (rt, rb, h, s = 32) => new THREE.CylinderGeometry(rt, rb, h, s),
+};
+export function mesh(geo, material, shadow = true) {
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+export function at(obj, x = 0, y = 0, z = 0) { obj.position.set(x, y, z); return obj; }
+
+// ---------- texturas de canvas ----------
+export function canvasTex(w, h, draw, opt = {}) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  if (opt.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(opt.repeat[0], opt.repeat[1]); }
+  return t;
+}
+export function camoTex(seed = 7) {
+  const r = prng(seed);
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = "#ff5a1f"; g.fillRect(0, 0, w, h);
+    const cols = ["#15151a", "#3b3b46", "#15151a", "#e04a14"];
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = cols[i % cols.length];
+      const x = r() * w, y = r() * h, s = 30 + r() * 70;
+      g.beginPath();
+      for (let a = 0; a < Math.PI * 2; a += 0.5) {
+        const rr = s * (0.6 + r() * 0.5);
+        const px = x + Math.cos(a) * rr * 1.3, py = y + Math.sin(a) * rr * 0.8;
+        a === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+  }, { repeat: [1.4, 1.4] });
+}
+export function textTex(lines, o = {}) {
+  const w = o.w ?? 1024, h = o.h ?? 256;
+  return canvasTex(w, h, (g) => {
+    if (o.bg) { g.fillStyle = o.bg; roundRect(g, 0, 0, w, h, o.radius ?? 40); g.fill(); }
+    g.fillStyle = o.color ?? "#fff";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const size = o.size ?? 120;
+    g.font = `${o.weight ?? 700} ${size}px Poppins`;
+    const L = Array.isArray(lines) ? lines : [lines];
+    L.forEach((s, i) => g.fillText(s, w / 2, h / 2 + (i - (L.length - 1) / 2) * size * 1.08));
+  });
+}
+export function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+// ---------- cielo degradado y escena base ----------
+export function sky(top, bottom, r = 80) {
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(top) }, bottom: { value: new THREE.Color(bottom) } },
+    vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float k = smoothstep(-0.25, 0.65, vP.y); gl_FragColor = vec4(mix(bottom, top, k), 1.); }",
+  });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), m);
+  s.renderOrder = -1;
+  return s;
+}
+export function stage(o) {
+  const scene = new THREE.Scene();
+  scene.add(sky(o.top, o.bottom));
+  if (o.fog) scene.fog = new THREE.Fog(o.fog, o.fogNear ?? 12, o.fogFar ?? 60);
+  const hemi = new THREE.HemisphereLight(o.hemiTop ?? "#cfd8ff", o.hemiBottom ?? "#3a2a1a", o.hemi ?? 0.6);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(o.keyColor ?? "#ffe2c0", o.key ?? 2.6);
+  key.position.set(...(o.keyPos ?? [5, 9, 6]));
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  const s = o.shadowSize ?? 8;
+  Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.5, far: 40 });
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(o.rimColor ?? "#8a7dff", o.rim ?? 1.4);
+  rim.position.set(...(o.rimPos ?? [-6, 5, -6]));
+  scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(o.fov ?? 34, 1080 / 1920, 0.05, 200);
+  return { scene, camera, key, rim, hemi };
+}
+export function look(cam, p, target) { cam.position.set(...p); cam.lookAt(...target); }
+
+// ---------- personaje de juguete ----------
+// Pies en y = 0, unos 2 de alto. pose() mueve las articulaciones por nombre.
+export function toy(o = {}) {
+  // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
+  const skinKey = "skin" + (o.skin ?? C.skin);
+  if (!cacheMat.has(skinKey)) cacheMat.set(skinKey, new THREE.MeshPhysicalMaterial({ color: o.skin ?? C.skin, roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#ffd9c0"), sheenRoughness: 0.5, envMapIntensity: 0.8 }));
+  const skin = cacheMat.get(skinKey);
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body); // rebote y giro general
+  const hips = at(new THREE.Group(), 0, 0.62, 0); body.add(hips);
+  const shirtMat = o.shirtMap ? mat("#ffffff", { map: o.shirtMap, r: 0.7, unique: true }) : mat(o.shirt ?? "#3b82f6", { r: 0.65 });
+  const pantsMat = mat(o.pants ?? "#2b2f3a", { r: 0.7 });
+  const shoeMat = mat(o.shoes ?? "#17171c", { r: 0.5 });
+  // piernas
+  const legs = {};
+  for (const s of [-1, 1]) {
+    const hip = at(new THREE.Group(), 0.17 * s, 0, 0); hips.add(hip);
+    const thigh = at(mesh(G.cap(0.14, 0.18), pantsMat), 0, -0.16, 0); hip.add(thigh);
+    const knee = at(new THREE.Group(), 0, -0.3, 0); hip.add(knee);
+    const shin = at(mesh(G.cap(0.13, 0.12), pantsMat), 0, -0.1, 0); knee.add(shin);
+    const foot = at(mesh(G.box(0.24, 0.13, 0.36, 0.06), shoeMat), 0, -0.25, 0.06); knee.add(foot);
+    legs[s] = { hip, knee };
+  }
+  // torso
+  const spine = at(new THREE.Group(), 0, 0.05, 0); hips.add(spine);
+  const torso = at(mesh(G.cap(0.36, 0.34, 20), shirtMat), 0, 0.33, 0); torso.scale.set(1, 1, 0.82); spine.add(torso);
+  const belt = at(mesh(G.cyl(0.355, 0.36, 0.09), mat(o.belt ?? "#26201a", { r: 0.5 })), 0, 0.02, 0); belt.scale.set(1, 1, 0.82); spine.add(belt);
+  // brazos
+  const arms = {};
+  const sleeve = o.sleeve === "skin" ? skin : shirtMat;
+  for (const s of [-1, 1]) {
+    const sh = at(new THREE.Group(), 0.43 * s, 0.6, 0); spine.add(sh);
+    const up = at(mesh(G.cap(0.11, 0.2), sleeve), 0, -0.16, 0); sh.add(up);
+    const el = at(new THREE.Group(), 0, -0.34, 0); sh.add(el);
+    const fore = at(mesh(G.cap(0.1, 0.16), skin), 0, -0.13, 0); el.add(fore);
+    const hand = at(new THREE.Group(), 0, -0.3, 0); el.add(hand);
+    hand.add(mesh(G.sph(0.115, 20), skin));
+    const thumb = at(mesh(G.cap(0.045, 0.06), skin), -0.07 * s, 0.02, 0.06); thumb.rotation.z = 0.6 * s; hand.add(thumb);
+    arms[s] = { sh, el, hand };
+  }
+  // cabeza
+  const neck = at(new THREE.Group(), 0, 0.72, 0); spine.add(neck);
+  neck.add(at(mesh(G.cyl(0.11, 0.12, 0.14), skin), 0, 0.04, 0));
+  const head = at(new THREE.Group(), 0, 0.42, 0); neck.add(head);
+  const skull = mesh(G.sph(0.46, 40), skin); skull.scale.set(1, 1.02, 0.96); head.add(skull);
+  for (const s of [-1, 1]) { const ear = at(mesh(G.sph(0.09, 16), skin), 0.44 * s, -0.02, 0); ear.scale.set(0.5, 1, 0.8); head.add(ear); }
+  const eyeMat = mat("#0d0b10", { r: 0.15 });
+  const shine = mat("#ffffff", { emissive: "#ffffff", ei: 0.6 });
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    const eye = at(new THREE.Group(), 0.16 * s, 0.05, 0.4); head.add(eye);
+    const e = mesh(G.sph(0.062, 20), eyeMat, false); e.scale.set(0.85, 1.15, 0.6); eye.add(e);
+    eye.add(at(mesh(G.sph(0.018, 10), shine, false), 0.02, 0.03, 0.035));
+    const brow = at(mesh(G.cap(0.022, 0.12, 8), mat(o.hairColor ?? C.hair, { r: 0.8 }), false), 0, 0.13, 0.02); brow.rotation.z = Math.PI / 2 + 0.12 * s; eye.add(brow);
+    eyes.push({ eye, brow, s });
+  }
+  const nose = at(mesh(G.sph(0.07, 16), mat(o.skin2 ?? C.skin2, { r: 0.6 })), 0, -0.05, 0.45); nose.scale.set(1, 0.85, 0.8); head.add(nose);
+  // Boca: media luna oscura pegada a la cara (sonrisa de juguete).
+  const mouth = at(mesh(new THREE.CircleGeometry(0.075, 24, Math.PI, Math.PI), mat("#4a1616", { r: 0.6 }), false), 0, -0.165, 0.41);
+  mouth.scale.y = 0.75; mouth.rotation.x = -0.25; head.add(mouth);
+  const cheekM = mat("#e0705a", { r: 0.7, opacity: 0.35 });
+  for (const s of [-1, 1]) { const ch = at(mesh(G.sph(0.06, 12), cheekM, false), 0.26 * s, -0.1, 0.36); ch.scale.set(1, 0.6, 0.3); head.add(ch); }
+
+  // pelo, barba, lentes, casco
+  const hairMat = mat(o.hairColor ?? C.hair, { r: 0.75 });
+  if (o.hair === "wavy") {
+    // Gorro liso que cubre atrás y arriba, con la línea del pelo alta al frente.
+    const cap = at(mesh(new THREE.SphereGeometry(0.49, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat), 0, 0.02, -0.02);
+    cap.rotation.x = -0.28; head.add(cap);
+    // Volumen ondulado arriba: pocas formas grandes para que se lea liso.
+    for (const [x, y, z, sx, sy, sz, rz] of [
+      [0.0, 0.38, 0.14, 0.36, 0.2, 0.3, 0.0], [-0.2, 0.33, 0.02, 0.27, 0.2, 0.32, 0.35], [0.21, 0.34, 0.0, 0.27, 0.2, 0.32, -0.3],
+      [0.0, 0.34, -0.2, 0.4, 0.22, 0.32, 0.0], [0.08, 0.45, 0.05, 0.28, 0.14, 0.26, -0.15],
+    ]) {
+      const b = at(mesh(G.sph(1, 32), hairMat), x, y, z); b.scale.set(sx, sy, sz); b.rotation.z = rz; head.add(b);
+    }
+    // Onda del frente
+    const wave = at(mesh(new THREE.TorusGeometry(0.16, 0.075, 12, 24, Math.PI * 1.1), hairMat), 0.06, 0.4, 0.27);
+    wave.rotation.set(-0.35, 0.25, 2.6); head.add(wave);
+  } else if (o.hair === "short") {
+    const cap = at(mesh(new THREE.SphereGeometry(0.48, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat), 0, 0.03, -0.02);
+    head.add(cap);
+  }
+  if (o.beard) {
+    // Barba corta: banda de la mandíbula y la barbilla, bigote y patillas.
+    const bm = mat(o.hairColor ?? "#221812", { r: 0.95 });
+    head.add(mesh(new THREE.SphereGeometry(0.472, 40, 20, Math.PI * 0.04, Math.PI * 0.92, Math.PI * 0.665, Math.PI * 0.27), bm));
+    const stache = at(mesh(G.cap(0.036, 0.15, 8), bm), 0, -0.125, 0.43); stache.rotation.z = Math.PI / 2; head.add(stache);
+    mouth.position.set(0, -0.19, 0.418); mouth.scale.set(0.95, 0.7, 1);
+  }
+  if (o.mustache) {
+    const st = at(mesh(G.cap(0.045, 0.2, 8), hairMat), 0, -0.11, 0.44); st.rotation.z = Math.PI / 2; head.add(st);
+  }
+  if (o.glasses) {
+    const frameM = new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", roughness: 0.25, transmission: 0, transparent: true, opacity: 0.85, clearcoat: 1 });
+    const lensM = new THREE.MeshStandardMaterial({ color: "#ff8a1a", emissive: "#ff6a00", emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42 });
+    const gl = at(new THREE.Group(), 0, 0.05, 0.43); head.add(gl);
+    for (const s of [-1, 1]) {
+      const outer = new THREE.Shape(); rr(outer, -0.14, -0.09, 0.28, 0.18, 0.05);
+      const hole = new THREE.Path(); rr(hole, -0.115, -0.065, 0.23, 0.13, 0.035); outer.holes.push(hole);
+      const fr = at(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.035, bevelEnabled: false }), frameM, false), 0.165 * s, 0, 0); gl.add(fr);
+      const lens = at(mesh(G.box(0.235, 0.135, 0.012, 0.03, 2), lensM, false), 0.165 * s, 0, 0.018); gl.add(lens);
+      const temple = at(mesh(G.box(0.025, 0.035, 0.42, 0.01, 1), frameM, false), 0.3 * s, 0.02, -0.2); gl.add(temple);
+    }
+    gl.add(at(mesh(G.box(0.08, 0.03, 0.03, 0.01, 1), frameM, false), 0, 0.035, 0.015));
+  }
+  if (o.hardhat) {
+    const hm = mat(o.hardhat, { r: 0.28, env: 1.1 });
+    const dome = at(mesh(new THREE.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), hm), 0, 0.12, 0); dome.scale.set(1, 0.9, 1.05); head.add(dome);
+    const brim = at(mesh(G.cyl(0.6, 0.6, 0.05, 40), hm), 0, 0.12, 0.05); brim.scale.set(1, 1, 1.1); head.add(brim);
+    const band = at(mesh(G.cyl(0.47, 0.47, 0.06, 40), mat("#5a1fd0", { r: 0.4 })), 0, 0.16, 0); head.add(band);
+  }
+  if (o.vest) {
+    const vm = mat(o.vest, { r: 0.6 });
+    const vest = at(mesh(G.cap(0.375, 0.3, 20), vm), 0, 0.35, 0); vest.scale.set(1.02, 0.95, 0.86); spine.add(vest);
+    const stripeM = mat("#e8eef5", { r: 0.2, emissive: "#ffffff", ei: 0.15 });
+    for (const y of [0.25, 0.45]) { const st = at(mesh(G.cyl(0.39, 0.39, 0.05, 32), stripeM), 0, y, 0); st.scale.set(1, 1, 0.86); spine.add(st); }
+  }
+  if (o.apron) {
+    const ap = at(mesh(G.box(0.5, 0.62, 0.05, 0.03), mat(o.apron, { r: 0.7 })), 0, 0.22, 0.31); ap.rotation.x = -0.08; spine.add(ap);
+  }
+  if (o.gi) {
+    // Kimono de judo: el torso ya es blanco; cinturón de color.
+    belt.material = mat(o.gi, { r: 0.6 });
+    const lap = at(mesh(G.box(0.06, 0.5, 0.05, 0.02), mat("#e6e6ea", { r: 0.8 })), 0.05, 0.38, 0.3); lap.rotation.z = 0.35; spine.add(lap);
+  }
+
+  root.userData = { body, hips, spine, head, neck, legs, arms, eyes, mouth };
+  // Postura: valores en radianes; los que faltan quedan en cero.
+  root.pose = (p = {}) => {
+    body.position.y = p.y ?? 0; body.rotation.y = p.turn ?? 0; body.rotation.z = p.lean ?? 0; body.rotation.x = p.tilt ?? 0;
+    spine.rotation.x = p.bend ?? 0; spine.rotation.y = p.twist ?? 0; spine.rotation.z = p.side ?? 0;
+    neck.rotation.x = p.nod ?? 0; neck.rotation.y = p.look ?? 0; neck.rotation.z = p.cock ?? 0;
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      const A = arms[s];
+      A.sh.rotation.set(p["sh" + n + "x"] ?? 0, p["sh" + n + "y"] ?? 0, (p["sh" + n + "z"] ?? 0.12) * s);
+      A.el.rotation.set(p["el" + n] ?? -0.15, 0, 0);
+      const Lg = legs[s];
+      Lg.hip.rotation.set(p["hip" + n] ?? 0, 0, (p["hipz" + n] ?? 0) * s);
+      Lg.knee.rotation.x = p["kn" + n] ?? 0;
+    }
+    const blink = p.blink ?? 0;
+    for (const e of eyes) { e.eye.scale.y = 1 - blink * 0.9; e.brow.position.y = 0.13 + (p.brow ?? 0); }
+    mouth.scale.set(p.smileW ?? 1, p.smile ?? 1, 1);
+  };
+  root.pose({});
+  return root;
+}
+function rr(sh, x, y, w, h, r) {
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
+  sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+  sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+}
+export const roundedRectShape = (w, h, r) => { const s = new THREE.Shape(); rr(s, -w / 2, -h / 2, w, h, r); return s; };
+
+// Ciclo de caminar: devuelve campos de pose para la fase ph (en ciclos).
+export function walk(ph, amp = 1) {
+  const a = Math.sin(ph * Math.PI * 2) * 0.55 * amp;
+  return {
+    hipL: a, hipR: -a, knL: Math.max(0, -Math.sin(ph * Math.PI * 2 - 0.6)) * 0.9 * amp, knR: Math.max(0, Math.sin(ph * Math.PI * 2 + 0.6)) * 0.9 * amp,
+    shLx: -a * 0.8, shRx: a * 0.8, elL: -0.35, elR: -0.35, y: Math.abs(Math.cos(ph * Math.PI * 2)) * 0.05 * amp,
+  };
+}
+// Parpadeo determinista: cerrado unos 0.12 s cada ~3 s.
+export function blinkAt(t, seed = 0) {
+  const period = 3.1 + (seed % 5) * 0.37;
+  const ph = ((t + seed * 0.71) % period + period) % period;
+  return ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
+}
+
+// ---------- utilería ----------
+// Engranaje extruido.
+export function gearGeo(r, teeth = 12, depth = 0.25, hole = 0.25, missing = []) {
+  const s = new THREE.Shape();
+  const n = teeth * 4;
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const q = i % 4;
+    const broken = missing.includes(Math.floor(i / 4) % teeth);
+    const rad = (q === 1 || q === 2) && !broken ? r : r * 0.82;
+    const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+    i === 0 ? s.moveTo(x, y) : s.lineTo(x, y);
+  }
+  const h = new THREE.Path(); h.absarc(0, 0, r * hole, 0, Math.PI * 2, true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 6 });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+// Partículas de destellos (puntos) con posición calculada por tiempo.
+export function sparkles(count, color, size = 0.06, seed = 1) {
+  const r = prng(seed);
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color, size, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: dotTex(), sizeAttenuation: true });
+  const pts = new THREE.Points(geo, m);
+  pts.userData.seeds = Array.from({ length: count }, () => [r(), r(), r(), r()]);
+  pts.frustumCulled = false;
+  return pts;
+}
+let _dot;
+export function dotTex() {
+  if (_dot) return _dot;
+  _dot = canvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,.6)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  return _dot;
+}
+// Polvo: esferas suaves que crecen y se desvanecen.
+export function dustPuff(count, color = "#d8c4a8", seed = 3) {
+  const g = new THREE.Group();
+  const r = prng(seed);
+  for (let i = 0; i < count; i++) {
+    const m = mesh(G.sph(0.18, 12), mat(color, { r: 1, opacity: 0.6, unique: true }), false);
+    m.userData.d = [r() * 2 - 1, r() * 0.8 + 0.2, r() * 2 - 1, 0.6 + r() * 0.8];
+    g.add(m);
+  }
+  g.update = (k, spread = 1.4) => {
+    g.children.forEach((m) => {
+      const [dx, dy, dz, s] = m.userData.d;
+      const e = E.out(clamp(k));
+      m.position.set(dx * spread * e, dy * 0.8 * e, dz * spread * e);
+      m.scale.setScalar(Math.max(0.001, s * (0.3 + e * 1.4)));
+      m.material.opacity = 0.45 * (1 - clamp(k)) * (k > 0 ? 1 : 0);
+      m.visible = k > 0 && k < 1;
+    });
+  };
+  g.update(0);
+  return g;
+}
+// Moneda dorada.
+export function coin(r = 0.25) {
+  const g = new THREE.Group();
+  const gm = mat(C.gold, { r: 0.3, m: 0.85, env: 1.2 });
+  const body = mesh(G.cyl(r, r, r * 0.22, 40), gm); body.rotation.x = Math.PI / 2; g.add(body);
+  const rim = mesh(new THREE.TorusGeometry(r * 0.92, r * 0.06, 8, 40), mat("#ffd45a", { r: 0.25, m: 0.9 })); rim.position.z = r * 0.11; g.add(rim);
+  return g;
+}
+// Tuerca y tornillo.
+export function nut(r = 0.12, color = C.purple) {
+  const s = new THREE.Shape();
+  for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; i === 0 ? s.moveTo(Math.cos(a) * r, Math.sin(a) * r) : s.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const h = new THREE.Path(); h.absarc(0, 0, r * 0.45, 0, Math.PI * 2, true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth: r * 0.8, bevelEnabled: true, bevelSize: r * 0.08, bevelThickness: r * 0.08, bevelSegments: 2 });
+  g.translate(0, 0, -r * 0.4);
+  return mesh(g, mat(color, { r: 0.3, m: 0.6 }));
+}
+export function bolt(l = 0.45, color = "#2a2735") {
+  const g = new THREE.Group();
+  const m = mat(color, { r: 0.35, m: 0.7 });
+  const head = mesh(G.cyl(0.11, 0.11, 0.08, 6), m); head.position.y = l / 2; g.add(head);
+  const shaft = mesh(G.cyl(0.05, 0.05, l, 16), m); g.add(shaft);
+  for (let i = 0; i < 6; i++) { const th = mesh(new THREE.TorusGeometry(0.052, 0.012, 6, 16), m, false); th.rotation.x = Math.PI / 2; th.position.y = -l / 2 + 0.06 + i * 0.05; g.add(th); }
+  return g;
+}
+
+// Texto 3D centrado (Poppins Bold). Devuelve un Group con la malla adentro.
+export function text3d(font, str, o = {}) {
+  const geo = new TextGeometry(str, { font, size: o.size ?? 1, depth: o.depth ?? 0.3, curveSegments: 6, bevelEnabled: true, bevelThickness: o.bevel ?? 0.05, bevelSize: o.bevelSize ?? 0.035, bevelSegments: 3 });
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  geo.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, -(bb.max.z + bb.min.z) / 2);
+  const front = o.mat ?? mat(o.color ?? C.white, { r: 0.35, m: 0.1 });
+  const side = o.side ?? front;
+  const m = mesh(geo, [front, side]);
+  const g = new THREE.Group(); g.add(m);
+  g.userData.w = bb.max.x - bb.min.x;
+  return g;
+}
+// Temblor de cámara determinista que decae: devuelve [dx, dy].
+export function shake(t, t0, amp = 0.15, dur = 0.5) {
+  const k = (t - t0) / dur;
+  if (k < 0 || k > 1) return [0, 0];
+  const d = Math.pow(1 - k, 2) * amp;
+  return [Math.sin(t * 91.3) * d, Math.cos(t * 73.7) * d];
+}
+// Etiqueta plana (canvas) que mira a la cámara si se le pide.
+export function label(txt, o = {}) {
+  const tex = textTex(txt, o);
+  const w = o.width ?? 2, h = w * (o.h ?? 256) / (o.w ?? 1024);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  return m;
+}
+
+// Nube de juguete.
+export function cloud(seed = 1, s = 1) {
+  const r = prng(seed);
+  const g = new THREE.Group();
+  const m = mat("#ffffff", { r: 0.9, env: 0.5 });
+  for (let i = 0; i < 6; i++) {
+    const b = at(mesh(G.sph(0.5 + r() * 0.35, 20), m, false), (i - 2.5) * 0.45 + (r() - 0.5) * 0.2, r() * 0.25, (r() - 0.5) * 0.4);
+    b.scale.y = 0.75; g.add(b);
+  }
+  g.scale.setScalar(s);
+  return g;
+}
+function stripes(a, b, n = 8) {
+  return canvasTex(256, 64, (g, w, h) => { for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect((i * w) / n, 0, w / n + 1, h); } });
+}
+// Tienda pequeña con toldo, puerta, vitrina y letrero.
+export function tienda(o = {}) {
+  const g = new THREE.Group();
+  const w = o.w ?? 1.8, h = o.h ?? 1.5, d = o.d ?? 1.4;
+  const wallM = mat(o.wall ?? "#f3e6d6", { r: 0.8 });
+  g.add(at(mesh(G.box(w, h, d, 0.08), wallM), 0, h / 2, 0));
+  g.add(at(mesh(G.box(w + 0.12, 0.16, d + 0.12, 0.05), mat(o.roof ?? C.ink2, { r: 0.6 })), 0, h + 0.08, 0));
+  const awning = at(mesh(G.box(w + 0.1, 0.08, 0.55, 0.03), mat("#ffffff", { map: stripes(o.aw1 ?? C.purple, o.aw2 ?? "#ffffff"), r: 0.6, unique: true })), 0, h * 0.72, d / 2 + 0.25);
+  awning.rotation.x = 0.35; g.add(awning);
+  g.add(at(mesh(G.box(0.42, 0.75, 0.06, 0.03), mat(o.door ?? "#6b3fd1", { r: 0.5 })), -w * 0.25, 0.38, d / 2 + 0.02));
+  const glow = new THREE.MeshStandardMaterial({ color: "#ffe3a8", emissive: "#ffc46a", emissiveIntensity: o.lit ?? 0.6, roughness: 0.3 });
+  const win = at(mesh(G.box(w * 0.38, 0.55, 0.06, 0.03), glow), w * 0.2, 0.55, d / 2 + 0.02); g.add(win);
+  const sign = at(mesh(G.box(w * 0.7, 0.28, 0.06, 0.04), mat("#ffffff", { map: textTex(o.sign ?? "OPEN", { bg: o.signBg ?? C.ink2, color: "#fff", size: 150, w: 1024, h: 256, radius: 60 }), r: 0.5, unique: true })), 0, h * 0.9 + 0.1, d / 2 + 0.05);
+  g.add(sign);
+  g.userData = { win: glow, sign, awning };
+  return g;
+}
+// Edificio alto con ventanas.
+export function torre(o = {}) {
+  const g = new THREE.Group();
+  const w = o.w ?? 2.4, h = o.h ?? 9, d = o.d ?? 2.4;
+  const tex = canvasTex(256, 1024, (c, W, H) => {
+    c.fillStyle = o.color ?? "#2b3142"; c.fillRect(0, 0, W, H);
+    for (let y = 20; y < H - 10; y += 34) for (let x = 14; x < W - 10; x += 34) { c.fillStyle = (x * 7 + y * 3) % 5 ? "#5d6a86" : "#9fb2d6"; c.fillRect(x, y, 22, 22); }
+  });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.4 });
+  g.add(at(mesh(G.box(w, h, d, 0.08), m), 0, h / 2, 0));
+  g.add(at(mesh(G.box(w * 0.7, 0.5, d * 0.7, 0.06), mat("#20242f", { r: 0.5 })), 0, h + 0.25, 0));
+  g.add(at(mesh(G.cyl(0.04, 0.04, 1.4, 8), mat("#cfd3dc", { m: 0.8, r: 0.3 })), 0, h + 1.2, 0));
+  return g;
+}
+// Tubo que se dibuja a lo largo de una curva (para flechas de luz).
+export function tuboLuz(points, color = "#a855f7", r = 0.06) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const geo = new THREE.TubeGeometry(curve, 80, r, 10, false);
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.6) });
+  const tube = new THREE.Mesh(geo, m);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(r * 3, r * 7, 16), m);
+  const g = new THREE.Group(); g.add(tube, head);
+  const total = geo.index.count;
+  g.reveal = (k) => {
+    k = clamp(k);
+    tube.geometry.setDrawRange(0, Math.floor((total * k) / 6) * 6);
+    const p = curve.getPointAt(Math.max(0.001, k)), tg = curve.getTangentAt(Math.max(0.001, k));
+    head.position.copy(p); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tg);
+    g.visible = k > 0.001;
+  };
+  g.reveal(0);
+  return g;
+}

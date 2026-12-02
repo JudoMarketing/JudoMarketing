@@ -50,7 +50,7 @@ descargable de `/legal`; el que se firma es el del portal.
   primer año; con 12 pagos completos y cuenta al día, entrega por solicitud formal
   escrita a admin@judomarketing.net.
 - **Garantía de Entrega de 30 días** (§6): única excepción al no-reembolso.
-- **Página de suspensión** (§8): "Temporalmente deshabilitado" con marca de Judo y link a
+- **Página de suspensión** (§8): "Temporalmente Desactivado" con marca de Judo y link a
   www.judomarketing.net, sin publicidad, autorizada expresamente; sin recargos ni multas
   por mora — la suspensión es la única consecuencia.
 - **Canal de comunicación** (§14): el contacto del cliente es su vendedor asignado;

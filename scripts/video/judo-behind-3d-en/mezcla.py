@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Mezcla de «Behind the screen 3D»: voz + música + efectos, en su segundo.
+
+- La voz: los 13 clips de Junior English en su lugar (OFFSETS).
+- La música baja sola mientras hay voz (sidechain) y sube en los huecos.
+- Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3) entra en su segundo.
+- Salida a -14 LUFS con pico real de -1 dB: hf/assets/audio/mezcla.wav
+
+    python3 mezcla.py [variante_de_musica]
+"""
+import subprocess, sys
+from pathlib import Path
+
+AQUI = Path(__file__).parent
+A = AQUI / "hf" / "assets" / "audio"
+DUR = 88.3
+OFFSETS = [0.3, 5.45, 9.65, 15.05, 22.65, 34.85, 38.05, 45.65, 50.85, 56.05, 63.25, 70.05, 81.95]
+
+# (segundo, efecto, variante, dB, duración máxima o None)
+CUES = [
+    # Cantera
+    (0.93, "pico", 1, -7, None), (1.93, "pico", 2, -7, None), (2.83, "pico", 3, -7, None), (3.70, "pico", 4, -4, None),
+    (3.70, "impacto", 1, -12, None), (4.10, "roca", 1, -5, None), (4.33, "brillo", 1, -10, None),
+    (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
+    # Cuarto
+    (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
+    (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
+    # Dojo
+    (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -11, None),
+    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (22.15, "brillo", 3, -13, None),
+    # Las tiendas y el gigante
+    (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
+    (29.3, "engranaje", 1, -7, None), (30.55, "engranaje", 2, -7, None), (31.95, "engranaje", 3, -6, None),
+    (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
+    # Ajedrez
+    (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
+    (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
+    (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
+    (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
+    (43.45, "pop", 1, -11, None), (43.8, "pop", 2, -11, None), (44.15, "pop", 3, -11, None), (45.15, "whoosh", 3, -11, None),
+    # $99
+    (45.9, "impacto", 4, -3, None), (45.95, "monedas", 1, -12, None), (47.3, "whoosh", 4, -13, None),
+    (47.7, "pop", 4, -10, None), (48.35, "pop", 1, -10, None), (49.0, "pop", 2, -10, None), (49.6, "pop", 3, -10, None),
+    (50.35, "brillo", 1, -15, None),
+    # De cero
+    (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
+    (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
+    (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
+    # Escalones
+    (56.0, "pasos", 1, -11, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
+    (59.95, "monedas", 2, -9, None), (61.0, "monedas", 3, -10, None), (62.75, "whoosh", 4, -15, None),
+    # Engranajes y chat
+    (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
+    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -7, None),
+    (67.95, "mecanismo", 2, -9, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
+    # Entrega, choque de manos y caminata
+    (70.9, "whoosh", 4, -15, None), (71.5, "ding", 4, -11, None), (71.55, "subida", 1, -15, None),
+    (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
+    (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
+    (77.25, "pop", 1, -11, None), (77.85, "pop", 2, -11, None), (78.8, "pop", 3, -11, None), (79.7, "pop", 4, -11, None),
+    (85.35, "brillo", 3, -9, None), (85.4, "impacto", 2, -15, None),
+]
+
+
+def ff(args):
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], check=True)
+
+
+def main():
+    musica = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    sfx = A / "sfx"
+    out = A / "mezcla.wav"
+    inputs, filt = [], []
+    # Voz
+    for i, o in enumerate(OFFSETS):
+        inputs += ["-i", str(A / f"voz-{i + 1:02d}.mp3")]
+        ms = int(round(o * 1000))
+        filt.append(f"[{len(inputs)//2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{i}]")
+    filt.append("".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=2[voz][vozsc]")
+    # Música con fundidos y baja bajo la voz
+    inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
+    m = len(inputs) // 2 - 1
+    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
+    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=420:makeup=1[mus]")
+    # Efectos
+    labels = []
+    for k, (t, name, var, db, dmax) in enumerate(CUES):
+        f = sfx / f"{name}-{var}.mp3"
+        if not f.exists():
+            print("falta", f.name); continue
+        inputs += ["-i", str(f)]
+        idx = len(inputs) // 2 - 1
+        ms = int(round(t * 1000))
+        trim = f",atrim=0:{dmax},afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else ""
+        filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
+        labels.append(f"[s{k}]")
+    filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
+    filt.append(f"[voz][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
+    filt.append("[pre]loudnorm=I=-14:TP=-1.0:LRA=11[out]")
+    tmp = A / "_mezcla_pre.wav"
+    ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp)])
+    # Segunda pasada: limitador de pico para asegurar -1 dBTP
+    ff(["-i", str(tmp), "-af", "alimiter=limit=0.89:level=false", "-ar", "48000", str(out)])
+    tmp.unlink()
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    resumen = [l.strip() for l in r.splitlines() if l.strip().startswith(("I:", "Peak:", "LRA:"))]
+    print(out, *resumen[-3:], sep="\n")
+
+
+if __name__ == "__main__":
+    main()

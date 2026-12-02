@@ -5,7 +5,7 @@ App Router). Conectan el sitio al panel central de judomarketing.net:
 
 1. **Kill switch**: cada ~60 segundos el middleware consulta el estado del sitio.
    Si Administración lo marcó `deshabilitado`, todo el sitio muestra la página
-   "Temporalmente deshabilitado" con la mascota triste y el enlace a
+   "Temporalmente Desactivado" con la mascota triste y el enlace a
    www.judomarketing.net. **Fail-open**: si el panel central no responde, el
    sitio del cliente sigue funcionando normal (nunca se cae un cliente solvente
    por un fallo nuestro).
