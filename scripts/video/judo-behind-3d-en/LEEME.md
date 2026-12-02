@@ -10,7 +10,7 @@ Video 3D hecho con HyperFrames (local) y Three.js. Junior lo pidió el 2 dic
 | `direccion-de-arte.md` | La guía de calidad 3D (luz, cámara, materiales, ritmo) |
 | `hf/index.html` | La composición: lienzo 3D, subtítulos, fichas y cierre |
 | `hf/assets/js/` | `kit.js` (muñecos y utilería), `esc-*.js` (escenas), `ambientes.js`, `escenas.js` (orden y cortes), `main.js` (motor y efectos) |
-| `hf/assets/audio/voz-v4/` | Las 26 tomas de eleven_v4: dos por escena, con emociones |
+| `hf/assets/audio/voz-v4/` | Las 26 tomas de eleven_v4: dos por escena, con emociones (solo en local y en la Biblioteca: la voz no va a git) |
 | `voz-v4.py` | Elige la toma de cada escena, recorta silencios y empareja el volumen a medias; escribe `voz-01.mp3` a `voz-13.mp3` |
 | `subtitulos.py` | Subtítulos cortados por palabra (`--transcribir` saca los tiempos con Whisper a `voz-palabras.json`) |
 | `fuente3d.py` | Pasa Poppins Bold a texto 3D |
