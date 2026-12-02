@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **2 dic · Behind the screen 3D v2:** el video va sin voz (solo música y
+  efectos, más bajos); Junior le pone su voz después. Sus personajes llevan
+  una etiqueta discreta: «ME» sobre Junior y «YOU» sobre el cliente (camisa
+  verde, sin delantal). La escena de los escalones habla de crecimiento y
+  dinero: una gráfica que crece, monedas, el plan y el negocio arriba.
 - **2 dic · Los websites que no pagan se desactivan.** La página que ven
   dice «Temporalmente Desactivado». Antes de apagar se revisa en Stripe a qué
   sitio pertenece cada cobro, y se cumple el contrato: factura, recordatorio,

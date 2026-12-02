@@ -104,11 +104,13 @@ export function decoDojo(scene) {
 
 export function decoGigantes(scene) {
   const r = prng(304);
+  const ocupado = [];
   const roofs = ["#ff5a1f", "#7b2dff", "#3b82f6", "#2fa36b"];
   for (let i = 0; i < 7; i++) {
     const a = -2.4 + i * 0.5, R = 4.2 + r() * 1.2;
     const h = at(new THREE.Group(), Math.cos(a) * R, 0, Math.sin(a) * R * 0.7 - 0.5); scene.add(h);
-    if (Math.abs(h.position.x) < 2.8 && h.position.z > -1) continue;
+    if (Math.abs(h.position.x) < 2.8 && h.position.z > -1) { scene.remove(h); continue; }
+    ocupado.push([h.position.x, h.position.z, 0.75]);
     h.add(at(mesh(G.box(0.7, 0.6, 0.7, 0.05), mat("#fff3e6", { r: 0.8 })), 0, 0.3, 0));
     const rf = at(mesh(new THREE.ConeGeometry(0.6, 0.45, 4), mat(roofs[i % 4], { r: 0.6 })), 0, 0.82, 0); rf.rotation.y = Math.PI / 4; h.add(rf);
     h.add(at(mesh(G.box(0.18, 0.28, 0.02, 0.01), mat("#6b3fd1")), 0, 0.14, 0.36));
@@ -123,6 +125,8 @@ export function decoGigantes(scene) {
   }
   // Estanque
   const pond = at(mesh(G.cyl(0.9, 0.9, 0.04, 32), mat("#7fc8ff", { r: 0.15, m: 0.2 })), -3.6, 0.02, 2.4); pond.scale.z = 0.6; scene.add(pond);
+  ocupado.push([-3.6, 2.4, 1.0]);
+  return ocupado;
 }
 
 export function decoDiag(scene) {
@@ -136,14 +140,21 @@ export function decoDiag(scene) {
 
 export function decoEscalones(scene) {
   const r = prng(307);
-  // Ciudad abajo, entre las nubes
-  for (let i = 0; i < 26; i++) {
-    const h = 1.5 + r() * 5, w = 0.8 + r() * 1.2;
-    const b = at(mesh(G.box(w, h, w, 0.05), mat(["#5b4a9a", "#6d5bb0", "#4a3f86"][i % 3], { r: 0.7 })), -10 + i * 0.9 + r(), -6 + h / 2, -10 - r() * 8);
+  // Ciudad al fondo, sobre el mismo suelo
+  for (let i = 0; i < 22; i++) {
+    const h = 3 + r() * 7, w = 1.2 + r() * 1.4;
+    const b = at(mesh(G.box(w, h, w, 0.06), mat(["#8a7ac8", "#7d6bbd", "#9a8ad3"][i % 3], { r: 0.7 })), -11 + i * 1.3 + r(), h / 2, -10 - r() * 5);
     scene.add(b);
   }
-  const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.7) });
-  for (let i = 0; i < 60; i++) scene.add(at(mesh(G.box(0.12, 0.16, 0.02, 0.01), lit, false), -10 + r() * 24, -5 + r() * 4, -9.2 - r() * 0.5));
+  const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.2, 0.75) });
+  for (let i = 0; i < 70; i++) scene.add(at(mesh(G.box(0.16, 0.22, 0.02, 0.01), lit, false), -11 + r() * 28, 0.8 + r() * 6, -9.3 - r() * 0.3));
+  // Árboles y bancas en la plaza, lejos del camino
+  for (let i = 0; i < 6; i++) {
+    const x = i < 3 ? -5.5 + i * 1.6 : 7.5 + (i - 3) * 1.4, z = -4.2 - (i % 2) * 1.2;
+    const tr = at(new THREE.Group(), x, 0, z); scene.add(tr);
+    tr.add(at(mesh(G.cyl(0.1, 0.14, 1.0, 8), mat("#7a4a2a")), 0, 0.5, 0));
+    tr.add(at(mesh(G.sph(0.7, 16), mat(i % 2 ? "#4fb05a" : "#6cc35e", { r: 0.8 })), 0, 1.5, 0));
+  }
 }
 
 export function decoEngranajes(scene) {
@@ -166,7 +177,7 @@ export function decoEngranajes(scene) {
 // Taller detrás de las manos (escena «de cero»).
 export function decoTaller(scene) {
   const r = prng(309);
-  const bench = at(new THREE.Group(), 0, -0.9, 0.3); scene.add(bench);
+  const bench = at(new THREE.Group(), 0, -0.9, -0.3); scene.add(bench);
   bench.add(at(mesh(G.box(6.5, 0.25, 2.6, 0.05), mat("#a8693c", { r: 0.6 })), 0, 0, 0));
   for (const x of [-3, 3]) bench.add(at(mesh(G.box(0.2, 2.2, 0.2, 0.03), mat("#7a4a2a")), x, -1.2, 0.9));
   const board = at(mesh(G.box(8, 4.2, 0.1, 0.03), mat("#d9b88a", { r: 0.9 })), 0, 2.2, -2.2); scene.add(board);

@@ -50,7 +50,7 @@ export async function dojo(ctx) {
   const title = at(new THREE.Group(), 0, 4.1, 0.6); scene.add(title);
   title.add(at(why, 0, 0.6, 0), at(judoT, 0, -0.55, 0));
   // Flecha de impulso
-  const arrow = tuboLuz([new THREE.Vector3(2.4, 2.0, 1.3), new THREE.Vector3(1.0, 2.2, 1.3), new THREE.Vector3(-0.2, 3.5, 1.3), new THREE.Vector3(-1.4, 3.2, 1.3), new THREE.Vector3(-2.1, 1.6, 1.3)], C.lilac, 0.05);
+  const arrow = tuboLuz([new THREE.Vector3(1.7, 1.7, 0.6), new THREE.Vector3(0.5, 3.0, 0.0), new THREE.Vector3(-0.8, 5.0, -0.9), new THREE.Vector3(-2.6, 3.8, -0.5), new THREE.Vector3(-3.6, 1.3, 0.6)], C.lilac, 0.05);
   scene.add(arrow);
   const ring = mesh(new THREE.TorusGeometry(1, 0.06, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(2), transparent: true }), false);
   ring.rotation.x = Math.PI / 2; scene.add(ring);
@@ -58,6 +58,7 @@ export async function dojo(ctx) {
   const sp = sparkles(30, "#e6d4ff", 0.1, 5); scene.add(sp);
 
   const T = { title: 15.05, out: 15.95, flex: 16.45, charge: 18.35, pivot: 19.0, contact: 19.3, land: 20.85 };
+  const LX = -3.9; // donde cae el grande: lejos de los pies del pequeño
   function update(t) {
     // Título
     const tin = seg(t, T.title, T.title + 0.55, E.outBounce);
@@ -71,28 +72,30 @@ export async function dojo(ctx) {
     const guard = seg(t, 15.9, 16.3);
     const bob = Math.sin(t * 6) * 0.03 * guard;
     const turn = seg(t, T.pivot, T.contact + 0.05, E.inOut);
-    const throwK = seg(t, T.contact, 20.2, E.inOutSine) * (1 - seg(t, 20.9, 21.5));
+    const throwK = seg(t, T.contact - 0.1, 19.8, E.inOutSine) * (1 - seg(t, 20.9, 21.5));
     const bow2 = Math.sin(clamp((t - 21.55) / 0.8) * Math.PI) * 0.45;
     small.rotation.y = lerp(Math.PI / 2, -Math.PI / 2 + 0.2, turn);
     small.position.x = -0.6 + turn * 0.25 - seg(t, 20.9, 21.5) * 0.3;
     small.pose({
-      bend: bow + guard * 0.15 + throwK * 0.85 + bow2, nod: -guard * 0.1 - throwK * 0.4,
-      shLx: -guard * 0.9 - throwK * 1.6, shRx: -guard * 0.9 - throwK * 1.9, shLz: guard * 0.2, shRz: guard * 0.2 - throwK * 0.3,
-      elL: -0.4 - guard * 0.7 + throwK * 0.4, elR: -0.4 - guard * 0.7,
-      hipL: -guard * 0.25 - throwK * 0.3, hipR: guard * 0.2 + throwK * 0.2, knL: guard * 0.35 + throwK * 0.6, knR: guard * 0.3 + throwK * 0.5,
-      y: bob - throwK * 0.18, blink: blinkAt(t, 1), smile: 1 + seg(t, 21.0, 21.4) * 0.5, brow: -throwK * 0.03,
+      bend: bow + guard * 0.15 + throwK * 0.2 + bow2, nod: -guard * 0.1 - throwK * 0.35,
+      shLx: -guard * 0.9 - throwK * 1.75, shRx: -guard * 0.9 - throwK * 1.55, shLz: guard * 0.2 + throwK * 0.35, shRz: guard * 0.2 + throwK * 0.15,
+      elL: -0.4 - guard * 0.7 + throwK * 0.3, elR: -0.4 - guard * 0.7 + throwK * 0.2,
+      hipL: -guard * 0.25 - throwK * 0.25, hipR: guard * 0.2 + throwK * 0.15, knL: guard * 0.35 + throwK * 0.45, knR: guard * 0.3 + throwK * 0.35,
+      y: bob - throwK * 0.12, blink: blinkAt(t, 1), smile: 1 + seg(t, 21.0, 21.4) * 0.5, brow: -throwK * 0.03,
     });
     // Grande: saludo, se infla, carga y sale volando.
     const flex = seg(t, T.flex, T.flex + 0.35, E.outBack) * (1 - seg(t, 17.6, 18.0));
     const charging = t >= T.charge && t < T.contact;
     const chK = seg(t, T.charge, T.contact, E.in);
-    const bx = lerp(1.9, 0.5, chK);
+    const bx = lerp(1.9, 0.78, chK);
     const fly = t >= T.contact;
-    const x = key(t, [[T.contact, 0.5], [19.95, -0.35, E.inOutSine], [20.6, -1.35, E.inOutSine], [T.land, -1.7, E.in]]);
-    const y = key(t, [[T.contact, 1.0], [19.95, 2.35, E.out], [20.6, 1.45, E.inOutSine], [T.land, 0.36, E.in]]);
+    // Vuela en arco por encima y por detrás del pequeño (z más atrás), sin tocarlo.
+    const x = key(t, [[T.contact, 0.78], [19.95, -0.95, E.inOutSine], [20.6, -3.2, E.inOutSine], [T.land, LX, E.in]]);
+    const y = key(t, [[T.contact, 1.0], [19.95, 4.9, E.out], [20.6, 3.3, E.inOutSine], [T.land, 0.36, E.in]]);
+    const zArc = 0.6 - 1.65 * Math.sin(clamp((t - T.contact) / (T.land - T.contact)) * Math.PI);
     const rot = key(t, [[T.contact, 0], [19.95, Math.PI * 0.85, E.inOutSine], [20.6, Math.PI * 1.32, E.inOutSine], [T.land, Math.PI * 1.5, E.in]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.3) * Math.PI) * 0.08 : 0;
-    bigRoot.position.set(fly ? x : bx, 0, 0.6);
+    bigRoot.position.set(fly ? x : bx, 0, fly ? zArc : 0.6);
     flip.position.y = fly ? y + bounce : 1.0;
     flip.rotation.x = fly ? rot : 0.18 * chK;
     const run = charging ? walk((t - T.charge) * 2.6, 1.3) : {};
@@ -109,19 +112,19 @@ export async function dojo(ctx) {
     arrow.children.forEach((m) => { m.material.transparent = true; m.material.opacity = 1 - seg(t, 21.2, 21.8); });
     const ik = clamp((t - T.land) / 0.7);
     ring.visible = t > T.land && ik < 1;
-    ring.position.set(-1.7, 0.05, 0.6); ring.scale.setScalar(0.4 + E.out(ik) * 2.6); ring.material.opacity = 1 - ik;
-    dust.position.set(-1.7, 0.2, 0.6); dust.update(clamp((t - T.land) / 1.1), 1.8);
+    ring.position.set(LX + 1.0, 0.05, 0.6); ring.scale.setScalar(0.4 + E.out(ik) * 2.6); ring.material.opacity = 1 - ik;
+    dust.position.set(LX + 1.0, 0.2, 0.6); dust.update(clamp((t - T.land) / 1.1), 1.8);
     const ps = sp.geometry.attributes.position;
     sp.userData.seeds.forEach((s, i) => {
       const k = clamp((t - T.land - s[3] * 0.15) / 0.9);
       const a = s[0] * Math.PI * 2;
-      ps.setXYZ(i, -1.7 + Math.cos(a) * k * 2.2, 0.2 + s[1] * 1.6 * Math.sin(k * Math.PI), 0.6 + Math.sin(a) * k * 1.4);
+      ps.setXYZ(i, LX + 1.0 + Math.cos(a) * k * 2.2, 0.2 + s[1] * 1.6 * Math.sin(k * Math.PI), 0.6 + Math.sin(a) * k * 1.4);
     });
     ps.needsUpdate = true;
     sp.material.opacity = t > T.land ? 1 - clamp((t - T.land - 0.6) / 0.6) : 0;
     // Cámara
-    const p = key(t, [[14.8, [0.6, 4.0, 9.6]], [16.0, [0.9, 3.0, 9.6], E.inOut], [18.3, [2.0, 2.2, 8.8], E.inOutSine], [19.3, [-0.2, 1.7, 8.2], E.inOut], [20.9, [-2.4, 1.9, 7.9], E.inOutSine], [22.4, [-1.2, 3.6, 8.8], E.inOut]]);
-    const tg = key(t, [[14.8, [0.65, 3.3, 0.6]], [16.0, [0.65, 2.0, 0.6], E.inOut], [18.3, [0.7, 1.4, 0.6], E.inOutSine], [19.3, [0.1, 1.6, 0.6], E.inOut], [20.9, [-0.8, 1.3, 0.6], E.inOutSine], [22.4, [-1.0, 0.9, 0.6], E.inOut]]);
+    const p = key(t, [[14.8, [0.6, 4.0, 9.6]], [16.0, [0.9, 3.0, 9.6], E.inOut], [18.3, [2.0, 2.2, 8.8], E.inOutSine], [19.3, [-0.4, 2.6, 9.0], E.inOut], [20.9, [-2.2, 2.4, 8.6], E.inOutSine], [22.4, [-1.6, 3.6, 9.0], E.inOut]]);
+    const tg = key(t, [[14.8, [0.65, 3.3, 0.6]], [16.0, [0.65, 2.0, 0.6], E.inOut], [18.3, [0.7, 1.4, 0.6], E.inOutSine], [19.3, [-0.4, 2.8, 0.2], E.inOut], [20.9, [-1.8, 1.8, 0.4], E.inOutSine], [22.4, [-1.8, 0.9, 0.6], E.inOut]]);
     const [sx, sy] = shake(t, T.land, 0.12, 0.55);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(...tg);
@@ -152,8 +155,10 @@ export async function gigantes(ctx) {
   const r = prng(55);
   for (let i = 0; i < 9; i++) { const c = cloud(60 + i, 0.9 + r() * 0.8); c.position.set((r() - 0.5) * 30, 2 + r() * 10, -12 - r() * 14); scene.add(c); }
   for (let i = 0; i < 4; i++) { const c = cloud(80 + i, 0.6); c.position.set(-6 + i * 4, -1.5 - r(), 4 - r() * 3); scene.add(c); }
-  for (let i = 0; i < 16; i++) { const tr = at(new THREE.Group(), (r() - 0.5) * 10, 0, (r() - 0.5) * 8); if (Math.abs(tr.position.x) < 3.2 && tr.position.z > -3) continue; tr.add(at(mesh(G.cyl(0.06, 0.08, 0.5, 8), mat("#7a4a2a")), 0, 0.25, 0)); tr.add(at(mesh(G.sph(0.32, 16), mat("#4fb05a", { r: 0.8 })), 0, 0.7, 0)); scene.add(tr); }
-  decoGigantes(scene);
+  // Lugares ocupados (casas, estanque, torre, plataforma, engranajes): ahí no va un árbol.
+  const ocupado = decoGigantes(scene).concat([[1.6, -2.4, 2.1], [-1.05, 0.7, 2.0], [1.6, 0.9, 1.4]]);
+  const libre = (x, z) => ocupado.every(([ox, oz, or]) => Math.hypot(x - ox, z - oz) > or + 0.45);
+  for (let i = 0; i < 16; i++) { const tr = at(new THREE.Group(), (r() - 0.5) * 10, 0, (r() - 0.5) * 8); if ((Math.abs(tr.position.x) < 3.2 && tr.position.z > -3) || !libre(tr.position.x, tr.position.z)) continue; ocupado.push([tr.position.x, tr.position.z, 0.4]); tr.add(at(mesh(G.cyl(0.06, 0.08, 0.5, 8), mat("#7a4a2a")), 0, 0.25, 0)); tr.add(at(mesh(G.sph(0.32, 16), mat("#4fb05a", { r: 0.8 })), 0, 0.7, 0)); scene.add(tr); }
   // Plataforma que va a subir, con la tienda pequeña y la mediana.
   const lift = at(new THREE.Group(), -1.05, 0, 0.7); scene.add(lift);
   lift.add(at(mesh(G.box(3.0, 0.22, 2.2, 0.06), mat("#e8dcff", { r: 0.6 })), 0, 0.11, 0));
@@ -161,7 +166,9 @@ export async function gigantes(ctx) {
   const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(0.72); at(cafe, 0.2, 0.22, -0.05); lift.add(cafe);
   const shopLight = new THREE.PointLight("#ffc46a", 0, 3, 1.8); shopLight.position.set(-0.85, 0.8, 0.9); lift.add(shopLight);
   const pitch = 0.42;
-  const rk = rack(7.1, pitch); at(rk, 1.25, 2.6, 0.2); lift.add(rk);
+  const rk = rack(7.1, pitch); at(rk, 1.62, 2.6, 0.2); lift.add(rk);
+  // Ranura en el suelo por donde sale la cremallera.
+  scene.add(at(mesh(G.box(0.42, 0.03, 0.5, 0.01), mat("#2a2420", { r: 0.9 }), false), -1.05 + 1.62, 0.015, 0.9));
   // El gigante
   const tower = torre({ h: 10, w: 2.6, d: 2.6 }); at(tower, 1.6, 0, -2.4); scene.add(tower);
   // Engranajes: tecnología (morado), IA (negro) y estrategia (plata).
@@ -171,7 +178,7 @@ export async function gigantes(ctx) {
     { txt: "STRATEGY", r: 1.06, teeth: 15, m: mat("#c9ccd6", { r: 0.22, m: 0.9 }), lab: "#6b7080", at: 31.95 },
   ];
   // Posiciones que encajan: el primero toca la cremallera.
-  const c0 = new THREE.Vector3(-1.05 + 1.25 + 0.17 + 0.85 * 0.93, 1.45, 0.9);
+  const c0 = new THREE.Vector3(-1.05 + 1.62 + 0.17 + 0.85 * 0.93, 1.45, 0.9);
   const c1 = c0.clone().add(new THREE.Vector3(Math.cos(0.75), Math.sin(0.75), 0).multiplyScalar(0.91 * (0.85 + 0.64)));
   const c2 = c1.clone().add(new THREE.Vector3(Math.cos(2.0), Math.sin(2.0), 0).multiplyScalar(0.91 * (0.64 + 1.06)));
   const centers = [c0, c1, c2];

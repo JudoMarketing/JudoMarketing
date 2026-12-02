@@ -17,7 +17,7 @@ caricatura, pero no copian a ningún personaje.
 | 7 | We build strategies so your business has less friction, more agility, and can scale its online presence. | Al peón se le prende un bombillo y el tablero ilumina su plan. Se desliza sin fricción, salta como caballo sobre las piezas y llega al final: se corona reina del tamaño del rey, con íconos de web, mapa y estrellas alrededor. Salen «Less friction · More agility · Scale». |
 | 8 | For just $99, I'll evaluate your business and its online presence. | «$99» enorme cae con impacto. Una lupa recorre un teléfono con la ficha de un negocio en internet (mapa, web, estrellas) y van saliendo marcas de revisión. |
 | 9 | If you don't have anything yet, we build it from scratch, based on what you need. | Unas manos vacías. El muñeco de la computadora les pone tuercas y tornillos, y con ellos se arma una tienda o website pequeño. |
-| 10 | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. | Un muñeco sube escalones mientras le caen monedas del cielo en las manos. |
+| 10 | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. | El cliente («YOU») sube unas escaleras que son las barras de una gráfica que crece, cada una con su pila de monedas, con una flecha verde detrás. Arriba están su negocio con el pin, un tablero «PLAN» que se va marcando (Strategy, Position, Budget) y le caen monedas en las manos. |
 | 11 | Just tell me what your business needs, and I'll propose simple, practical solutions focused on growth. | Engranajes rotos y quietos. Un muñeco chatea (burbujas de mensaje) y aparecen de la nada engranajes morados y negros. Encajan con los rotos y todo empieza a girar. |
 | 12 | Our services run on a monthly subscription, so we don't disappear after we deliver the project. Security, maintenance, updates and fixes are on us. | Un muñeco le entrega a un cliente un documento y un pendrive. En vez de irse, chocan la mano y caminan juntos. Alrededor flotan un escudo, una llave y una flecha circular. |
 | 13 | We want to grow with you, because your prosperity is ours too. | Se alejan caminando y aparece la frase. Cierre con el logo, «Get your $99 diagnostic» y judomarketing.net. Sin teléfono: Junior no quiere llamadas. |
@@ -35,3 +35,17 @@ caricatura, pero no copian a ningún personaje.
   estrategia literal y no repite el dojo.
 - Al final agregué la tarjeta de cierre con el diagnóstico y la web. Junior
   pidió quitar el teléfono (2 dic): no quiere llamadas.
+
+**Versión 2 (2 dic, lo que pidió Junior al verla):**
+- Sin voz: solo música y efectos, más bajos. Él graba su voz encima
+  (`voz-tiempos.md` dice dónde entra cada frase).
+- «ME» sobre Junior y «YOU» sobre el cliente; el cliente ya no lleva delantal.
+- Nada se atraviesa:
+  - el judoka grande vuela por encima y por detrás del pequeño;
+  - las manos suben por delante de la mesa y la tienda se apoya en las palmas;
+  - el «$99» cae sobre el piso y el teléfono aparece de pie;
+  - los engranajes nuevos encajan sin meterse uno en otro;
+  - la cremallera va al borde de la plataforma.
+- Escalones con suelo y con sentido: la gráfica que crece, las monedas, el plan
+  y el negocio arriba.
+- Menos faroles en la caminata final.

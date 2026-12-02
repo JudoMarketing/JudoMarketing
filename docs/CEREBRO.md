@@ -1399,6 +1399,17 @@ las trampas técnicas.
     1.0) y cada ambiente con utilería y fondo. La guía está en
     `scripts/video/judo-behind-3d-en/direccion-de-arte.md`.
 
+- **Objetos que se atravesaban en el video 3D** (2026-12-02, «Behind the
+  screen 3D»).
+  - Qué pasó: Junior vio al judoka grande atravesar al pequeño, las manos
+    subir a través de la mesa, la tienda metida en las palmas, el teléfono
+    salir del piso y escaleras flotando. Las capturas sueltas no lo mostraban.
+  - Regla: antes de renderizar, cada escena se revisa con cuadros seguidos en
+    los momentos de contacto (golpes, lanzamientos, entregas, apariciones). Lo
+    que se apoya, se apoya en la superficie (la tienda sobre las palmas, el
+    precio sobre el piso). Lo que se cruza, pasa con aire de por medio. Nada
+    nace atravesando el suelo: aparece encima. Todo está parado sobre algo.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

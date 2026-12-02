@@ -289,6 +289,7 @@ export function toy(o = {}) {
   }
 
   root.userData = { body, hips, spine, head, neck, legs, arms, eyes, mouth };
+  if (o.tag) { const tg = etiqueta(o.tag); tg.position.y = 2.82; root.add(tg); root.userData.tag = tg; }
   // Postura: valores en radianes; los que faltan quedan en cero.
   root.pose = (p = {}) => {
     body.position.y = p.y ?? 0; body.rotation.y = p.turn ?? 0; body.rotation.z = p.lean ?? 0; body.rotation.x = p.tilt ?? 0;
@@ -513,4 +514,18 @@ export function tuboLuz(points, color = "#a855f7", r = 0.06) {
   };
   g.reveal(0);
   return g;
+}
+
+// Etiqueta discreta que siempre mira a la cámara («ME», «YOU»).
+export function etiqueta(txt) {
+  const tex = canvasTex(256, 104, (g, w, h) => {
+    g.fillStyle = "rgba(18,17,29,0.82)"; roundRect(g, 4, 4, w - 8, h - 8, (h - 8) / 2); g.fill();
+    g.lineWidth = 4; g.strokeStyle = "rgba(201,165,255,0.9)"; g.stroke();
+    g.fillStyle = "#ffffff"; g.font = "700 56px Poppins"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(txt, w / 2, h / 2 + 3);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: new THREE.Color(1.15, 1.15, 1.15) }));
+  sp.scale.set(0.62, 0.252, 1);
+  sp.renderOrder = 20;
+  return sp;
 }

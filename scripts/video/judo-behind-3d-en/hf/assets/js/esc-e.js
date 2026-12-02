@@ -57,8 +57,9 @@ export async function caminata(ctx) {
     if (r() > 0.5) tr.add(at(mesh(G.sph(cr * 0.7, 16), leaf[(i + 1) % 4]), cr * 0.5, h + cr * 1.2, 0));
   }
   const lampOn = new THREE.MeshStandardMaterial({ color: "#fff0d0", emissive: "#ffc46a", emissiveIntensity: 0 });
-  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
-    const l = at(new THREE.Group(), s * 1.75, 0, 4 - i * 6 - (s > 0 ? 3 : 0)); scene.add(l);
+  // Pocos faroles, bien separados.
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
+    const l = at(new THREE.Group(), s * 1.75, 0, 2 - i * 13 - (s > 0 ? 6.5 : 0)); scene.add(l);
     l.add(at(mesh(G.cyl(0.05, 0.07, 2.2, 8), mat("#2b2836", { m: 0.6, r: 0.4 })), 0, 1.1, 0));
     l.add(at(mesh(G.sph(0.17, 16), lampOn, false), 0, 2.3, 0));
   }
@@ -120,8 +121,8 @@ export async function caminata(ctx) {
     const facing = t < T.walk ? 1 : 0;
     const faceIn = seg(t, T.walk - 0.35, T.walk, E.inOut);
     const leave = seg(t, T.leave, T.leave + 0.3, E.inOut) * (1 - seg(t, T.back - 0.1, T.back + 0.25, E.inOut));
-    jr.position.set(lerp(-0.6, -0.5, faceIn), 0, zw + leave * -0.2);
-    cl.position.set(lerp(0.6, 0.5, faceIn), 0, zw);
+    jr.position.set(lerp(-0.62, -0.6, faceIn), 0, zw + leave * -0.2);
+    cl.position.set(lerp(0.62, 0.6, faceIn), 0, zw);
     jr.rotation.y = lerp(Math.PI / 2 - 0.55 - leave * 2.2, 0, faceIn) + turnK * Math.PI;
     cl.rotation.y = lerp(-Math.PI / 2 + 0.55, 0, faceIn) - turnK * Math.PI;
     void face; void facing;
@@ -160,7 +161,7 @@ export async function caminata(ctx) {
       const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, 81.3, 81.8));
       const a = t * 1.1 + (i / 4) * Math.PI * 2;
       b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      b.position.set(mid.x + Math.cos(a) * 1.45, 2.55 + Math.sin(a * 2 + i) * 0.12, mid.z + Math.sin(a) * 0.9 + 0.3);
+      b.position.set(mid.x + Math.cos(a) * 1.5, 3.4 + Math.sin(a * 2 + i) * 0.1, mid.z + Math.sin(a) * 0.9 + 0.3);
       b.quaternion.copy(camera.quaternion);
     });
     // Flores que crecen al pasar
