@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Mezcla de «Behind the screen 3D»: voz + música + efectos, en su segundo.
 
-- La voz: los 13 clips de Junior English en su lugar (OFFSETS).
+- La voz: los 13 clips de Junior English en su lugar (OFFSETS). Desde el
+  2 dic 2026 son de eleven_v4, uno por escena y con emociones (voz-v4.py).
 - La música baja sola mientras hay voz (sidechain) y sube en los huecos.
 - Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3) entra en su segundo.
-- Sin voz (lo que pidió Junior el 2 dic: él pone su voz después): la voz solo
-  se usa para bajar la música donde va a hablar, y no sale en la mezcla.
-  Queda a -20 LUFS con pico de -3 dB, para que la voz quepa encima.
-- Con --con-voz sale la mezcla completa a -14 LUFS.
+- Por defecto sale la mezcla completa con voz, a -16 LUFS (un poco más baja
+  que el -14 de antes: Junior dijo que el audio estaba muy alto) y la voz 2 dB
+  por encima de los efectos, para que cada escena se entienda.
+- Con --sin-voz sale la cama (música y efectos): la voz solo baja la música
+  donde va a hablar y no sale en la mezcla. Queda a -20 LUFS con pico de
+  -3 dB, para poner otra voz encima.
 
-    python3 mezcla.py [variante_de_musica] [--con-voz]
+    python3 mezcla.py [variante_de_musica] [--sin-voz]
 """
 import subprocess, sys
 from pathlib import Path
@@ -17,7 +20,7 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
 DUR = 88.3
-OFFSETS = [0.3, 5.45, 9.65, 15.05, 22.65, 34.85, 38.05, 45.65, 50.85, 56.05, 63.25, 70.05, 81.95]
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
@@ -33,7 +36,7 @@ CUES = [
     (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
-    (29.3, "engranaje", 1, -7, None), (30.55, "engranaje", 2, -7, None), (31.95, "engranaje", 3, -6, None),
+    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (31.85, "engranaje", 3, -6, None),
     (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
@@ -51,7 +54,7 @@ CUES = [
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
     (56.0, "pasos", 1, -11, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
-    (59.95, "monedas", 2, -9, None), (61.0, "monedas", 3, -10, None), (62.75, "whoosh", 4, -15, None),
+    (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
     (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -7, None),
@@ -60,7 +63,7 @@ CUES = [
     (70.9, "whoosh", 4, -15, None), (71.5, "ding", 4, -11, None), (71.55, "subida", 1, -15, None),
     (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
     (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
-    (77.25, "pop", 1, -11, None), (77.85, "pop", 2, -11, None), (78.8, "pop", 3, -11, None), (79.7, "pop", 4, -11, None),
+    (75.9, "pop", 1, -11, None), (76.65, "pop", 2, -11, None), (77.7, "pop", 3, -11, None), (78.7, "pop", 4, -11, None),
     (85.35, "brillo", 3, -9, None), (85.4, "impacto", 2, -15, None),
 ]
 
@@ -83,7 +86,7 @@ def ff(args):
 def main():
     # La 2 es la elegida: Whisper no encontró voces en ella (2 dic 2026).
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    con_voz = "--con-voz" in sys.argv
+    con_voz = "--sin-voz" not in sys.argv
     musica = int(args[0]) if args else 2
     sfx = A / "sfx"
     out = A / "mezcla.wav"
@@ -114,16 +117,17 @@ def main():
         labels.append(f"[s{k}]")
     filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
     if con_voz:
-        filt.append(f"[voz][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
-        filt.append("[pre]loudnorm=I=-14:TP=-1.0:LRA=11[out]")
+        filt.append(f"[voz]volume=2dB[vozf]")
+        filt.append(f"[vozf][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
+        filt.append("[pre]loudnorm=I=-16:TP=-1.5:LRA=11[out]")
     else:
         filt.append("[voz]anullsink")
         filt.append(f"[mus][fx]amix=inputs=2:normalize=0,atrim=0:{DUR}[pre]")
         filt.append("[pre]loudnorm=I=-20:TP=-3.0:LRA=11[out]")
     tmp = A / "_mezcla_pre.wav"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp)])
-    # Segunda pasada: limitador de pico para asegurar -1 dBTP
-    lim = 0.89 if con_voz else 0.7
+    # Segunda pasada: limitador de pico (-1.5 dB con voz, -3 dB la cama)
+    lim = 0.84 if con_voz else 0.7
     ff(["-i", str(tmp), "-af", f"alimiter=limit={lim}:level=false", "-ar", "48000", str(out)])
     tmp.unlink()
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr

@@ -173,9 +173,9 @@ export async function gigantes(ctx) {
   const tower = torre({ h: 10, w: 2.6, d: 2.6 }); at(tower, 1.6, 0, -2.4); scene.add(tower);
   // Engranajes: tecnología (morado), IA (negro) y estrategia (plata).
   const gearDef = [
-    { txt: "TECH", r: 0.85, teeth: 12, m: mat(C.purple, { r: 0.35, m: 0.45 }), lab: "#5a1fd0", at: 29.3 },
-    { txt: "AI", r: 0.64, teeth: 9, m: mat("#1b1928", { r: 0.3, m: 0.6 }), lab: "#12111d", at: 30.55 },
-    { txt: "STRATEGY", r: 1.06, teeth: 15, m: mat("#c9ccd6", { r: 0.22, m: 0.9 }), lab: "#6b7080", at: 31.95 },
+    { txt: "TECH", r: 0.85, teeth: 12, m: mat(C.purple, { r: 0.35, m: 0.45 }), lab: "#5a1fd0", at: 30.1 },
+    { txt: "AI", r: 0.64, teeth: 9, m: mat("#1b1928", { r: 0.3, m: 0.6 }), lab: "#12111d", at: 30.85 },
+    { txt: "STRATEGY", r: 1.06, teeth: 15, m: mat("#c9ccd6", { r: 0.22, m: 0.9 }), lab: "#6b7080", at: 31.85 },
   ];
   // Posiciones que encajan: el primero toca la cremallera.
   const c0 = new THREE.Vector3(-1.05 + 1.62 + 0.17 + 0.85 * 0.93, 1.45, 0.9);

@@ -65,6 +65,44 @@ segundo antes de su escena y el gancho no cabía en su moneda.
 6. **En inglés** se pone `"idioma": "en"` en `voz.json` (cuenta sílabas en
    inglés). Los números van escritos como se dicen («ninety-nine dollars»).
 
+## ElevenLabs: por escenas y con emociones, siempre
+
+Regla de Junior del 2 de diciembre de 2026: «no puedes hacer el audio todo de
+golpe porque suena robótico, haz el audio con emociones y por escenas, así
+debería ser siempre. Que cada escena entregue el mensaje».
+
+1. **Un clip por escena**, cada uno con su propia generación. Nunca el guion
+   entero en una sola llamada.
+2. **Cada clip lleva la emoción de su escena** con las etiquetas de
+   `eleven_v4` entre corchetes, una o dos por clip, donde cambia el tono:
+   `[proud] Everyone knows Latinos work hard, [determined] and we always go
+   for the best result.` Etiquetas que funcionaron con «Junior English»:
+   `[proud]`, `[determined]`, `[thoughtful]`, `[warmly]`, `[curious]`,
+   `[confident]`, `[knowingly]`, `[inspired]`, `[calm]`, `[excited]`,
+   `[sincere]`, `[reassuring]`, `[optimistic]`, `[friendly]`, `[heartfelt]`.
+   Las etiquetas no se leen en voz alta. Antes de escribirlas, lee la guía
+   del modelo (`creative_get_model_guide`).
+3. **Dos tomas por clip** (en la misma llamada), en un mismo flujo de
+   ElevenLabs. Una llamada no se repite para «reintentar»: cobra otra vez.
+4. **Se elige la toma, no se adivina:**
+   - Whisper (`hyperframes transcribe`) comprueba que diga bien el texto. En
+     Behind 3D una toma sonaba a «Rebuild strategies» y se descartó.
+   - Se mide el habla real de cada toma (silencedetect). Gana la que cabe en
+     su escena; si las dos caben, la que respeta las comas y las pausas.
+   - Si no cabe, primero se corre el clip unas décimas o se acorta una pausa
+     larga dentro del silencio. No se acelera la voz.
+5. **El volumen se empareja a medias** (60 % del camino a −24 LUFS): la
+   escena tranquila sigue más suave que la orgullosa, pero ninguna se pierde
+   bajo la música.
+6. **Lo que se ve va con la palabra:** después de elegir las tomas, se sacan
+   los tiempos de cada palabra y se corren los momentos de la escena (un
+   chip, una palomita, una insignia) para que caigan en su palabra. Los
+   subtítulos también se cortan por palabra, no por sílabas: con emociones
+   hay pausas que el reparto por sílabas no adivina.
+
+El ejemplo completo está en `scripts/video/judo-behind-3d-en/` (`voz-v4.py`
+elige y prepara las tomas; `subtitulos.py --transcribir` saca los tiempos).
+
 ## El tono
 
 Tres registros, y el guion marca cuál va en cada línea:
