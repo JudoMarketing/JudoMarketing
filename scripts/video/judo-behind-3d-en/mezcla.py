@@ -4,9 +4,12 @@
 - La voz: los 13 clips de Junior English en su lugar (OFFSETS).
 - La música baja sola mientras hay voz (sidechain) y sube en los huecos.
 - Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3) entra en su segundo.
-- Salida a -14 LUFS con pico real de -1 dB: hf/assets/audio/mezcla.wav
+- Sin voz (lo que pidió Junior el 2 dic: él pone su voz después): la voz solo
+  se usa para bajar la música donde va a hablar, y no sale en la mezcla.
+  Queda a -20 LUFS con pico de -3 dB, para que la voz quepa encima.
+- Con --con-voz sale la mezcla completa a -14 LUFS.
 
-    python3 mezcla.py [variante_de_musica]
+    python3 mezcla.py [variante_de_musica] [--con-voz]
 """
 import subprocess, sys
 from pathlib import Path
@@ -79,7 +82,9 @@ def ff(args):
 
 def main():
     # La 2 es la elegida: Whisper no encontró voces en ella (2 dic 2026).
-    musica = int(sys.argv[1]) if len(sys.argv) > 1 else 2
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    con_voz = "--con-voz" in sys.argv
+    musica = int(args[0]) if args else 2
     sfx = A / "sfx"
     out = A / "mezcla.wav"
     inputs, filt = [], []
@@ -108,12 +113,18 @@ def main():
         filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
         labels.append(f"[s{k}]")
     filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
-    filt.append(f"[voz][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
-    filt.append("[pre]loudnorm=I=-14:TP=-1.0:LRA=11[out]")
+    if con_voz:
+        filt.append(f"[voz][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
+        filt.append("[pre]loudnorm=I=-14:TP=-1.0:LRA=11[out]")
+    else:
+        filt.append("[voz]anullsink")
+        filt.append(f"[mus][fx]amix=inputs=2:normalize=0,atrim=0:{DUR}[pre]")
+        filt.append("[pre]loudnorm=I=-20:TP=-3.0:LRA=11[out]")
     tmp = A / "_mezcla_pre.wav"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp)])
     # Segunda pasada: limitador de pico para asegurar -1 dBTP
-    ff(["-i", str(tmp), "-af", "alimiter=limit=0.89:level=false", "-ar", "48000", str(out)])
+    lim = 0.89 if con_voz else 0.7
+    ff(["-i", str(tmp), "-af", f"alimiter=limit={lim}:level=false", "-ar", "48000", str(out)])
     tmp.unlink()
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     resumen = [l.strip() for l in r.splitlines() if l.strip().startswith(("I:", "Peak:", "LRA:"))]

@@ -85,7 +85,7 @@ export async function diagnostico(ctx) {
     const dk = seg(t, T.drop, T.slam, E.in);
     const squash = t > T.slam ? 1 - Math.sin(clamp((t - T.slam) / 0.3) * Math.PI) * 0.18 : 1;
     const uk = seg(t, T.up, T.up + 0.6, E.inOut);
-    price.position.set(0, lerp(lerp(9, 2.2, dk), 4.45, uk), lerp(0, -0.6, uk));
+    price.position.set(0, lerp(lerp(9, 1.0, dk), 4.45, uk), lerp(0, -0.6, uk));
     price.scale.set(lerp(1, 0.52, uk) / Math.sqrt(squash), lerp(1, 0.52, uk) * squash, lerp(1, 0.52, uk));
     price.rotation.y = Math.sin(t * 1.3) * 0.12 * (t > T.slam ? 1 : 0);
     price.rotation.x = lerp(-0.4, 0, dk) * (1 - uk);
@@ -95,9 +95,10 @@ export async function diagnostico(ctx) {
     sp.userData.seeds.forEach((s, i) => { const k = clamp((t - T.slam - s[3] * 0.2) / 1.0); const a = s[0] * Math.PI * 2; ps.setXYZ(i, Math.cos(a) * (1 + k * 2.6), 0.3 + s[1] * 2.6 * Math.sin(k * Math.PI), Math.sin(a) * (1 + k * 1.5)); });
     ps.needsUpdate = true; sp.material.opacity = t > T.slam ? 1 - clamp((t - T.slam - 0.7) / 0.6) : 0;
     // Teléfono sube
-    const pk = seg(t, T.up + 0.15, T.up + 0.8, E.outBack);
-    phone.position.set(0, lerp(-3.5, 1.95, pk), 0.4); phone.rotation.set(0, lerp(0.6, -0.12, pk) + Math.sin(t * 0.9) * 0.04, 0);
-    phone.visible = t > T.up;
+    // El teléfono aparece de pie sobre el piso (sin atravesarlo).
+    const pk = seg(t, T.up + 0.15, T.up + 0.8, E.out);
+    phone.position.set(0, 1.62, 0.4); phone.scale.setScalar(Math.max(0.001, pk)); phone.rotation.set(0, lerp(1.4, -0.12, pk) + Math.sin(t * 0.9) * 0.04, 0);
+    phone.visible = t > T.up + 0.15;
     // Lupa recorre los puntos
     const lk = seg(t, 47.3, 47.6, E.outBack);
     lupa.visible = t > 47.3;
@@ -105,7 +106,7 @@ export async function diagnostico(ctx) {
     for (let i = 0; i < spots.length; i++) { if (t > spots[i].t - 0.35) v = i === 0 ? spots[0].v : lerp(spots[i - 1].v, spots[i].v, seg(t, spots[i].t - 0.35, spots[i].t - 0.05, E.inOut)); }
     const lx = lerp(-0.25, 0.15, Math.sin(t * 1.5) * 0.5 + 0.5);
     const pw = new THREE.Vector3(lx, (0.5 - v) * 2.92, 0.075); phone.localToWorld(pw);
-    lupa.position.set(lerp(2.2, pw.x, lk), lerp(0.5, pw.y, lk), pw.z + 0.35);
+    lupa.position.set(lerp(2.4, pw.x, lk), lerp(2.6, pw.y, lk), pw.z + 0.35);
     lupa.rotation.set(0, phone.rotation.y, 0.1);
     lupa.scale.setScalar(Math.max(0.001, lk));
     const z = 0.45;
@@ -117,8 +118,8 @@ export async function diagnostico(ctx) {
       c.position.copy(cp); c.rotation.y = phone.rotation.y; c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001;
     });
     // Cámara
-    const p = key(t, [[45.4, [0.0, 2.7, 11.4]], [45.9, [0.0, 2.3, 10.6], E.in], [46.9, [0.3, 2.3, 9.8], E.inOutSine], [47.6, [0.5, 2.5, 6.6], E.inOut], [50.6, [-0.3, 2.3, 5.6], E.inOutSine]]);
-    const tg = key(t, [[45.4, [0, 2.4, 0]], [45.9, [0, 1.6, 0], E.in], [46.9, [0, 2.2, 0], E.inOutSine], [47.6, [0, 2.6, 0.3], E.inOut], [50.6, [0, 2.4, 0.3], E.inOutSine]]);
+    const p = key(t, [[45.4, [0.0, 3.0, 11.4]], [45.9, [0.0, 2.6, 10.6], E.in], [46.9, [0.3, 2.3, 9.8], E.inOutSine], [47.6, [0.5, 2.5, 6.6], E.inOut], [50.6, [-0.3, 2.3, 5.6], E.inOutSine]]);
+    const tg = key(t, [[45.4, [0, 2.4, 0]], [45.9, [0, -0.25, 0], E.in], [46.9, [0, 2.2, 0], E.inOutSine], [47.6, [0, 2.6, 0.3], E.inOut], [50.6, [0, 2.4, 0.3], E.inOutSine]]);
     const [sx, sy] = shake(t, T.slam, 0.16, 0.5);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
     camera.fov = key(t, [[45.4, 48], [47.6, 50]]);

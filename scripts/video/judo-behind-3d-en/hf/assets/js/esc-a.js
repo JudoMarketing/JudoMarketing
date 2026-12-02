@@ -57,14 +57,14 @@ function veinTex() {
 function pickaxe() {
   const g = new THREE.Group();
   const wood = mat("#9a6236", { r: 0.7 });
-  const steel = mat("#b9bfcc", { r: 0.25, m: 0.85 });
+  const steel = mat("#d3d8e2", { r: 0.35, m: 0.35 });
   const handle = at(mesh(G.cyl(0.045, 0.05, 1.25, 12), wood), 0, 0, 0.5); handle.rotation.x = Math.PI / 2; g.add(handle);
   const head = at(new THREE.Group(), 0, 0, 1.08); g.add(head);
   for (const s of [-1, 1]) {
-    const c = mesh(new THREE.ConeGeometry(0.075, 0.55, 12), steel);
+    const c = mesh(new THREE.ConeGeometry(0.06, 0.48, 12), steel);
     c.position.set(0, 0.25 * s, 0); c.rotation.x = s > 0 ? 0 : Math.PI; c.rotation.z = 0.12 * s; head.add(c);
   }
-  head.add(mesh(G.box(0.16, 0.16, 0.16, 0.04), steel));
+  head.add(mesh(G.box(0.11, 0.11, 0.11, 0.03), steel));
   g.userData.tip = head;
   return g;
 }
@@ -137,7 +137,7 @@ export async function cantera(ctx) {
   const pick = pickaxe(); worker.userData.arms[1].hand.add(pick);
   pick.position.set(-0.08, -0.04, 0.02);
 
-  const exc = excavator(); at(exc, -3.6, 0, -2.8); exc.rotation.y = 0.75; exc.scale.setScalar(1.05); scene.add(exc);
+  const exc = excavator(); at(exc, -5.2, 0, -4.2); exc.rotation.y = 0.55; exc.scale.setScalar(1.05); scene.add(exc);
   decoCantera(scene);
 
   const tmp = new THREE.Vector3();
@@ -163,7 +163,8 @@ export async function cantera(ctx) {
       bend: lerp(0.38, -0.22, k), nod: lerp(0.18, -0.12, k), y: lerp(-0.08, 0.02, k), hipL: lerp(-0.35, -0.1, k), hipR: lerp(0.25, 0.1, k), knL: lerp(0.5, 0.15, k), knR: lerp(0.2, 0.05, k),
       blink: blinkAt(t, 2), smile: 1, brow: t > T.split ? 0.03 : 0,
     });
-    pick.rotation.x = lerp(1.25, 0.25, k);
+    // En lo alto el mango apunta hacia arriba y atrás: la cabeza del pico pasa por encima de la cara.
+    pick.rotation.x = lerp(1.25, -0.15, Math.pow(k, 0.7));
     // Excavadora
     const ex = exc.userData;
     ex.turret.rotation.y = Math.sin(t * 0.9) * 0.25;
@@ -357,7 +358,7 @@ export async function cuarto(ctx) {
   seatG.add(at(mesh(G.box(0.9, 0.14, 0.85, 0.06), mat(C.purple, { r: 0.6 })), 0, 0, 0));
   seatG.add(at(mesh(G.box(0.85, 0.95, 0.14, 0.06), mat(C.purple, { r: 0.6 })), 0, 0.55, 0.42));
   // Junior de juguete
-  const junior = toy({ hair: "wavy", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e" });
+  const junior = toy({ hair: "wavy", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
   seatG.add(junior); junior.position.set(0, -0.1, 0.05); junior.rotation.y = Math.PI;
   const logo = logo3d(ctx.logo, 1.5); logo.visible = false; scene.add(logo);
   decoCuarto(scene);
@@ -409,7 +410,7 @@ export async function cuarto(ctx) {
     logo.visible = t > T.logo;
     const monW = new THREE.Vector3(0, 2.51, -1.5);
     const rush = seg(t, T.rush, 14.95, E.in);
-    logo.position.set(lerp(monW.x, 0.8, lk) - rush * 0.5, lerp(monW.y, 3.45, lk) + Math.sin(t * 2.2) * 0.04 * lk - rush * 0.2, lerp(monW.z, 0.55, lk) + rush * 2.6);
+    logo.position.set(lerp(monW.x, 1.25, lk) - rush * 0.7, lerp(monW.y, 3.75, lk) + Math.sin(lk * Math.PI) * 0.5 + Math.sin(t * 2.2) * 0.04 * lk - rush * 0.3, lerp(monW.z, 0.55, lk) + rush * 2.6);
     logo.scale.setScalar(Math.max(0.001, lerp(0.15, 1, lk) * (1 + rush * 0.6)));
     logo.rotation.y = lerp(-0.6, 0, lk) + Math.sin(t * 1.6) * 0.18 * lk;
     logo.rotation.x = Math.sin(t * 1.3) * 0.06;
