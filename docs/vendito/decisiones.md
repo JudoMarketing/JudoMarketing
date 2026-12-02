@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **2 dic · La voz de ElevenLabs se hace por escenas y con emociones,
+  siempre:** «no puedes hacer el audio todo de golpe porque suena robótico,
+  haz el audio con emociones y por escenas, así debería ser siempre. Que cada
+  escena entregue el mensaje». Un clip por escena con sus etiquetas de
+  emoción (eleven_v4), dos tomas, se elige la que dice bien el texto y cabe;
+  lo que se ve se corre a su palabra. Método: skill `judo-video-vertical`,
+  `references/voz.md`. Behind the screen 3D v2 lleva esta voz (ya no va sin
+  voz); la cama sin voz se entrega aparte.
 - **2 dic · Behind the screen 3D v2:** el video va sin voz (solo música y
   efectos, más bajos); Junior le pone su voz después. Sus personajes llevan
   una etiqueta discreta: «ME» sobre Junior y «YOU» sobre el cliente (camisa

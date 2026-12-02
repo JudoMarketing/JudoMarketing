@@ -98,7 +98,7 @@ export async function caminata(ctx) {
   ringG.rotation.x = -Math.PI / 2;
   const clap = sparkles(36, "#ffe9a8", 0.14, 7); scene.add(clap);
   const badges = ["shield", "wrench", "refresh", "check"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshBasicMaterial({ map: icono(k), transparent: true })); scene.add(b); return b; });
-  const badgeT = [77.25, 77.85, 78.8, 79.7];
+  const badgeT = [75.9, 76.65, 77.7, 78.7];
 
   const T = { give: 70.05, take: 70.95, ring: 71.5, leave: 73.35, back: 73.85, five: 74.3, walk: 74.85, turn: 81.0, away: 81.6 };
   const V = 0.85;

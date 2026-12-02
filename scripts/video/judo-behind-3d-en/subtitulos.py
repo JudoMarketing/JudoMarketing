@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Subtítulos de «Behind the screen 3D»: tiempos de cada frase en el video.
 
-Cada clip de voz va en su lugar (OFFSETS). Dentro del clip, las frases se
-reparten por sílabas entre el inicio y el fin del habla, y cada corte se
-pega a la pausa real más cercana (ffmpeg silencedetect) si está a menos de
-0.35 s. Escribe hf/assets/js/subs.js.
+Cada clip de voz va en su lugar (OFFSETS). Dentro del clip, cada frase
+empieza cuando se dice su primera palabra (tiempos de Whisper, guardados en
+hf/assets/audio/voz-palabras.json) y el corte se pega a la pausa real más
+cercana (ffmpeg silencedetect) si está a menos de 0.3 s. Si un clip no tiene
+palabras (o no cuadran con el texto), sus frases se reparten por sílabas.
+Escribe hf/assets/js/subs.js.
 
-    python3 subtitulos.py
+    python3 subtitulos.py --transcribir   # cuando cambia la voz (Whisper, unos minutos)
+    python3 subtitulos.py                 # solo vuelve a calcular los tiempos
 """
-import json, re, subprocess
+import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-OFFSETS = [0.3, 5.45, 9.65, 15.05, 22.65, 34.85, 38.05, 45.65, 50.85, 56.05, 63.25, 70.05, 81.95]
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
 # Frases de 2 a 5 palabras. *palabra* = resaltada.
 FRASES = [
     ["Everyone knows", "*Latinos* work hard,", "and we always go", "for the *best result.*"],
@@ -49,7 +52,31 @@ def pausas(mp3):
     return list(zip(s, e)), dur
 
 
+PALABRAS = AQUI / "hf" / "assets" / "audio" / "voz-palabras.json"
+
+
+def transcribir():
+    """Tiempos de cada palabra de cada clip (Whisper small.en de HyperFrames)."""
+    todo = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(len(FRASES)):
+            mp3 = AQUI / "hf" / "assets" / "audio" / f"voz-{i + 1:02d}.mp3"
+            subprocess.run(["npx", "--yes", "hyperframes@0.10.7", "transcribe", str(mp3), "-d", tmp, "-m", "small.en", "-e", "whisper", "--json"], capture_output=True, check=True)
+            w = json.loads((Path(tmp) / "transcript.json").read_text())
+            w = w.get("words", w) if isinstance(w, dict) else w
+            todo[f"{i + 1:02d}"] = [[x.get("text", x.get("word", "")).strip(), round(x.get("start", 0), 3), round(x.get("end", 0), 3)] for x in w]
+            print(f"{i + 1:02d}", " ".join(p[0] for p in todo[f"{i + 1:02d}"]))
+    PALABRAS.write_text(json.dumps(todo, ensure_ascii=False, indent=0) + "\n")
+
+
+def tokens(texto):
+    return [t for t in re.split(r"[\s-]+", texto.replace("*", "")) if t]
+
+
 def main():
+    if "--transcribir" in sys.argv:
+        transcribir()
+    palabras = json.loads(PALABRAS.read_text()) if PALABRAS.exists() else {}
     subs = []
     for i, frases in enumerate(FRASES):
         mp3 = AQUI / "hf" / "assets" / "audio" / f"voz-{i + 1:02d}.mp3"
@@ -57,19 +84,38 @@ def main():
         ini = gaps[0][1] if gaps and gaps[0][0] < 0.05 else 0.02
         fin = gaps[-1][0] if gaps and gaps[-1][1] > dur - 0.05 else dur - 0.05
         medios = [(a + b) / 2 for a, b in gaps if a > ini + 0.1 and b < fin - 0.1]
-        pesos = [silabas(f) for f in frases]
-        total = sum(pesos)
-        cortes, acc = [], 0
-        for p in pesos[:-1]:
-            acc += p
-            c = ini + (fin - ini) * acc / total
-            cerca = min(medios, key=lambda m: abs(m - c), default=None)
-            if cerca is not None and abs(cerca - c) < 0.35:
-                c = cerca
-            cortes.append(c)
+        # «head-on» puede venir en una palabra o en dos: se cuenta igual en los dos lados.
+        ws = [[p, a, b] for w, a, b in palabras.get(f"{i + 1:02d}", []) for p in w.split("-") if p]
+        cuenta = [len(tokens(f)) for f in frases]
+        if ws and sum(cuenta) == len(ws):
+            # Cada corte: justo antes de la primera palabra de la frase siguiente.
+            cortes, k = [], 0
+            for n in cuenta[:-1]:
+                k += n
+                c = ws[k][1] - 0.04
+                cerca = min(medios, key=lambda m: abs(m - c), default=None)
+                if cerca is not None and abs(cerca - c) < 0.3:
+                    c = cerca
+                cortes.append(c)
+        else:
+            if ws:
+                print(f"aviso: el clip {i + 1} tiene {len(ws)} palabras y el texto {sum(cuenta)}; se reparte por sílabas")
+            pesos = [silabas(f) for f in frases]
+            total = sum(pesos)
+            cortes, acc = [], 0
+            for p in pesos[:-1]:
+                acc += p
+                c = ini + (fin - ini) * acc / total
+                cerca = min(medios, key=lambda m: abs(m - c), default=None)
+                if cerca is not None and abs(cerca - c) < 0.35:
+                    c = cerca
+                cortes.append(c)
         bordes = [ini] + cortes + [fin]
         for j, f in enumerate(frases):
             subs.append({"t0": round(OFFSETS[i] + bordes[j], 2), "t1": round(OFFSETS[i] + bordes[j + 1], 2), "txt": f, "clip": i + 1})
+    # Un subtítulo nunca se queda encima del siguiente.
+    for a, b in zip(subs, subs[1:]):
+        a["t1"] = min(a["t1"], b["t0"])
     js = "// Generado por subtitulos.py: no se edita a mano.\nwindow.SUBS = " + json.dumps(subs, ensure_ascii=False, indent=0) + ";\n"
     (AQUI / "hf" / "assets" / "js" / "subs.js").write_text(js)
     for s in subs:
