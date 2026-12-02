@@ -1147,6 +1147,31 @@ Los errores de diseño de los sitios están en la sección 2 y en
     al lado de cada escena. Ese borrador se sube a la Biblioteca con el
     guion.
 
+- **La voz de «Behind the screen 3D» salió de golpe y sonaba robótica**
+  (2026-12-02).
+  - Qué pasó: los 13 clips se generaron con un mismo tono (Multilingual v2,
+    sin indicaciones). Junior: «no puedes hacer el audio todo de golpe porque
+    suena robótico, haz el audio con emociones y por escenas, así debería ser
+    siempre».
+  - Costó: rehacer la voz (unos 3,000 créditos de ElevenLabs), los
+    subtítulos, la mezcla y el render.
+  - Regla: un clip por escena con sus etiquetas de emoción de eleven_v4, dos
+    tomas, y se elige la que Whisper confirma y cabe (skill
+    `judo-video-vertical`, `references/voz.md`). Los subtítulos se cortan por
+    palabra, no por sílabas, y lo que se ve se corre a su palabra.
+- **Los clips de la voz clonada de Junior se subieron al repositorio
+  público** (2026-12-02).
+  - Qué pasó: en `judo-behind-3d-en` los `voz-NN.mp3` (y después las 26 tomas
+    nuevas) quedaron en git, aunque en los otros videos la carpeta `voz/` está
+    en `.gitignore` («la voz no se sube al repositorio»). Con audio limpio de
+    una voz clonada, cualquiera puede clonarla otra vez.
+  - Costó: sacarlos del seguimiento; siguen en el historial de git, porque
+    reescribir `master` es peor.
+  - Regla: la voz (de Junior o de un cliente) nunca entra en git. Cada video
+    nuevo nace con su `.gitignore` de voz antes del primer commit, y antes de
+    cada `git add` de un video se mira `git status` buscando `.mp3`, `.wav` o
+    `.m4a`. La voz se guarda en la Biblioteca (base64), no en el repositorio.
+
 ### Carruseles
 
 - **La revisión dijo «Sin problemas» con una portada cortada** (2026-10-30).
