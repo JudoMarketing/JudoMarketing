@@ -8,6 +8,9 @@
 //    no pasó: correo al cliente con el enlace para pagar, y resumen a admin.
 // 3. Los lunes (o con ?inventario=1): a admin, cada suscripción con su próxima
 //    fecha de pago; las que tienen deuda o algún detalle, en amarillo.
+// 4. Apagar y encender websites (Junior, 3 dic 2026): si debe 2 meses o más y
+//    pasaron los días de gracia del sitio, se apaga; si ya pagó, se enciende
+//    (src/lib/sitios.ts).
 //
 // La llama el cron de Vercel (vercel.json) con `Authorization: Bearer
 // CRON_SECRET`. A mano, con LEADS_SECRET (el mismo de la prospección):
@@ -20,6 +23,7 @@ import type Stripe from "stripe";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { autorizado } from "@/lib/leads";
 import { acumular, ADMIN, avisarCliente, ENVIAR_A_CLIENTES, fecha, fila, stripe, suscripcionesVivas, tabla, websitesPorCorreo, type Fila } from "@/lib/cobros";
+import { apagarSiDebe, encenderSiPago } from "@/lib/sitios";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
@@ -83,6 +87,33 @@ export async function GET(req: NextRequest) {
       continue;
     }
     revisadas.push({ f, resultado: `factura en estado «${inv.status}»: revisar a mano`, pagada: false });
+  }
+
+  // ── 4. Apagar o encender el website según lo que deba ─────────────
+  const sitios: { f: Fila; nota: string }[] = [];
+  for (const s of subs) {
+    const f = await fila(st, s, websites);
+    const nombre = f.cliente.trim().split(/\s+/)[0] ?? "";
+    const r =
+      (await encenderSiPago(st, s, { correo: f.correo, nombre }).catch((e) => `no se pudo encender: ${(e as Error).message}`)) ??
+      (await apagarSiDebe(st, s, { website: f.website, correo: f.correo, nombre }, ahora).catch((e) => `no se pudo apagar: ${(e as Error).message}`));
+    if (r) sitios.push({ f, nota: r });
+  }
+  if (sitios.length) {
+    await sendBrandedEmail(
+      ADMIN,
+      `Cobros: ${sitios.length} website${sitios.length > 1 ? "s" : ""} apagado o encendido hoy`,
+      brandedEmail({
+        title: "Websites por impago",
+        greeting: "Lo que se apagó o se encendió solo",
+        paragraphs: [
+          "Se apaga cuando debe 2 meses o más y pasaron los días de gracia del sitio; se enciende cuando paga. Al cliente le llegó su correo.",
+          tabla(sitios.map((x) => ({ ...x.f, problema: x.nota })), [quien, (f) => f.problema], ["Cliente", "Qué pasó"], () => true),
+        ],
+        ctaLabel: "Abrir el portal",
+        ctaUrl: "https://www.judomarketing.net/es/admin",
+      })
+    );
   }
 
   const sinPagar = revisadas.filter((r) => !r.pagada);
@@ -163,5 +194,6 @@ export async function GET(req: NextRequest) {
     inventario,
     conProblema,
     sinWebsite,
+    sitios: sitios.length,
   });
 }

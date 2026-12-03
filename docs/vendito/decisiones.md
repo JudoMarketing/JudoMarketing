@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **3 dic · Cobros, el website se apaga solo si no pagan:** «haz la
+  desactivación automática del website si no pagan». Se apaga cuando debe 2
+  meses (el acumulado y el siguiente) y pasaron los días de gracia del
+  sitio; se enciende solo cuando paga. Con el Kit si lo tiene; si no,
+  pausando su proyecto en Vercel. Detalle en `docs/COBROS.md`.
 - **3 dic · Marketter v2 aprobado:** «este audio quedó genial, los visuales
   también, aprende lo que hiciste». Lo aprendido quedó en la skill
   `judo-video-vertical` (`voz.md`, «La voz que quedó genial en español», y

@@ -23,6 +23,37 @@ pago. The Notes tiene su propia cuenta de Stripe y no entra aquí.
   el correo del cliente, en ese orden.
 - **Los textos** están en `src/lib/cobros.ts` (función `textos`).
 
+## El website se apaga solo si no pagan (Junior, 3 de diciembre de 2026)
+
+«Haz la desactivación automática del website si no pagan.» En la revisión
+diaria (`src/lib/sitios.ts`):
+
+- **Se apaga** cuando la suscripción debe **2 meses o más** (el mes que se
+  acumuló y el siguiente) y ya pasaron los **días de gracia del sitio**
+  después del vencimiento (Portal → Websites → «Días de gracia antes de
+  apagar»; 7 si no se cambió).
+- **Cómo:** el sitio queda `deshabilitado` en el portal. Si tiene el Judo
+  Site Kit, sus visitantes ven «Temporalmente Desactivado». Si no tiene el
+  Kit (se comprueba en vivo), se pausa su proyecto en Vercel, para lo que
+  hace falta la variable `VERCEL_TOKEN` en el proyecto judo-marketing; sin
+  ella, a admin le llega «pausar a mano».
+- **Se enciende solo** cuando ya no debe nada: al momento con el webhook de
+  Stripe (evento `invoice.paid`) o, si no llega, en la revisión del día
+  siguiente. Solo se deshace lo que apagó el cobro (queda anotado en la
+  suscripción de Stripe, metadata `judo_sitio_apagado`).
+- Al cliente le llega «Tu website está desactivado» (con el botón para pagar
+  y el de WhatsApp) y después «Tu website volvió a estar en línea». A admin,
+  el resumen de lo que se apagó o encendió. Cada cambio queda en la
+  auditoría del portal.
+- **Interruptor:** `APAGAR_SITIOS` en `src/lib/sitios.ts` (en `false`, solo
+  avisa a admin lo que haría).
+- **A mano**, sin esperar la regla:
+  `curl -X POST -H "Authorization: Bearer $LEADS_SECRET" -H "Content-Type: application/json" -d '{"cliente":"cus_…","accion":"apagar"}' https://www.judomarketing.net/api/cobros/sitio`
+  (o `"encender"`).
+- **Al 3 de diciembre de 2026 ninguno de los 4 clientes de Stripe** (HR
+  Gutters, Johan Moreno Tailor, RBT Corner, Paradise Ranch 22) tiene el Kit:
+  sin `VERCEL_TOKEN`, el apagado queda en el portal y en el aviso a admin.
+
 ## La regla de Junior (23 de noviembre de 2026)
 
 «Es un servicio mensual: si un mes no pagan, ese mes se acumula para el otro;
@@ -94,7 +125,9 @@ La respuesta trae solo conteos; los datos de los clientes van por correo.
 - **Acceso de Vendito:** el conector de Stripe en claude.ai, cuenta Judo
   Marketing, solo lectura.
 - **Webhook:** `https://www.judomarketing.net/api/stripe/webhook` con los
-  eventos `invoice.payment_failed` y `customer.subscription.deleted`.
+  eventos `invoice.payment_failed`, `customer.subscription.deleted` e
+  `invoice.paid` (este último enciende al momento el website apagado por
+  impago; hay que agregarlo en Stripe → Developers → Webhooks).
 - **Correos de Stripe al cliente** (Settings → Billing → Subscriptions and
   emails → «Send emails when card payments fail»): **se quedan prendidos.**
   Junior quiere que lleguen los dos, el de Stripe y el nuestro.
