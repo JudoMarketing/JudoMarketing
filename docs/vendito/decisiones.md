@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **3 dic · Marketter v2 aprobado:** «este audio quedó genial, los visuales
+  también, aprende lo que hiciste». Lo aprendido quedó en la skill
+  `judo-video-vertical` (`voz.md`, «La voz que quedó genial en español», y
+  `estilo-pro.md`). Se hacen las versiones en alta definición, el vertical
+  para teléfono y el horizontal para desktop, y se le mandan a la sesión de
+  Marketter para que las suba a la web.
 - **3 dic · Cobros, aviso de pago rechazado:** a María (HR Gutters) y a
   Johan (Johan Moreno Tailor), en español y amable: el pago de su
   suscripción fue rechazado, se acumula para el mes siguiente y, si ese

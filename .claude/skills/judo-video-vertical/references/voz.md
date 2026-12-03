@@ -103,6 +103,32 @@ debería ser siempre. Que cada escena entregue el mensaje».
 El ejemplo completo está en `scripts/video/judo-behind-3d-en/` (`voz-v4.py`
 elige y prepara las tomas; `subtitulos.py --transcribir` saca los tiempos).
 
+### La voz que quedó «genial» en español (Marketter v2, 3 dic 2026)
+
+Junior: «este audio quedó genial, los visuales también, aprende lo que
+hiciste». La versión 1 sonaba robotizada en partes; esto la arregló:
+
+1. **eleven_v4 con la voz «Junior v2»**, idioma `es`, y **una sola etiqueta
+   `[calm]` al principio de cada clip** (es un video que explica). Donde
+   cambia de idea dentro de la escena, `[pause]`.
+2. **Sin dos puntos en lo que lee la voz.** Los «:» cortaban la frase y la
+   voz sonaba robotizada: se cambian por punto. Las listas van con comas.
+3. **Los números escritos como se dicen** («ciento cincuenta por ciento»,
+   «TP uno»). El subtítulo puede decir «TP1»; el guion de voz, no.
+4. **No se corta ni se pega nada.** En la v1 se alargaban pausas pegando
+   silencio y eso sonaba raro. eleven_v4 ya deja de 0,5 a 0,9 s entre
+   frases: el dibujo se acomoda a la voz, no al revés.
+5. **Los tiempos de cada palabra salen de ElevenLabs**, no de Whisper: el
+   resultado de `creative_get_flow_run_status` trae `words` con el texto
+   igual al guion (números en letras). Se guardan al bajar la toma
+   (`NN-x.palabras.json`), porque los enlaces vencen en unas 2 horas.
+   Whisper queda solo para revisar que la toma diga bien el texto.
+6. **El video empieza en la presentación** (logo y título, 2,6 s sin voz) y
+   la voz entra en la primera escena que explica.
+
+Ejemplo armado: `scripts/video/marketter-como-funciona/` (`voz-escenas.json`,
+`voz-elevenlabs.json`, `tiempos.py`).
+
 ## El tono
 
 Tres registros, y el guion marca cuál va en cada línea:
