@@ -1,0 +1,393 @@
+WEBVTT
+
+1
+00:00:01.430 --> 00:00:02.890
+Si llegaste hasta aquí,
+
+2
+00:00:02.890 --> 00:00:04.920
+quiere decir que estás interesado.
+
+3
+00:00:04.920 --> 00:00:07.450
+Déjame explicarte mejor cómo funciona.
+
+4
+00:00:08.250 --> 00:00:11.340
+Marketter es un bot que opera por ti, en tu propia
+
+5
+00:00:11.340 --> 00:00:14.070
+cuenta de trading de futuros de criptomonedas.
+
+6
+00:00:14.070 --> 00:00:16.160
+Funciona con cualquier plataforma
+
+7
+00:00:16.160 --> 00:00:17.660
+de trading que tenga API.
+
+8
+00:00:17.660 --> 00:00:20.070
+Y si todavía no tienes cuenta, te damos
+
+9
+00:00:20.070 --> 00:00:22.930
+nuestro enlace para abrirla y te acompañamos.
+
+10
+00:00:22.930 --> 00:00:25.070
+Tu dinero nunca sale de tu cuenta,
+
+11
+00:00:25.070 --> 00:00:27.800
+y no necesitas saber nada de trading.
+
+12
+00:00:28.575 --> 00:00:29.635
+Para conectarlo,
+
+13
+00:00:29.635 --> 00:00:32.345
+creas en tu plataforma una clave de API.
+
+14
+00:00:32.345 --> 00:00:35.215
+Esa clave solo deja leer y operar.
+
+15
+00:00:35.215 --> 00:00:37.055
+Nunca retirar ni transferir.
+
+16
+00:00:37.055 --> 00:00:39.545
+Nadie puede sacar dinero de tu cuenta.
+
+17
+00:00:39.545 --> 00:00:42.555
+Te guiamos paso a paso, son unos minutos.
+
+18
+00:00:42.555 --> 00:00:45.115
+Y si un día quieres parar, borras la clave
+
+19
+00:00:45.115 --> 00:00:48.240
+y el bot se desconecta al instante.
+
+20
+00:00:48.240 --> 00:00:50.230
+Necesitas como mínimo quinientos
+
+21
+00:00:50.230 --> 00:00:52.160
+dólares en tu cuenta de futuros.
+
+22
+00:00:52.160 --> 00:00:55.040
+En este ejemplo usamos mil dólares.
+
+23
+00:00:56.411 --> 00:00:57.751
+La primera regla:
+
+24
+00:00:57.751 --> 00:00:59.931
+el bot nunca pone más del uno por ciento
+
+25
+00:00:59.931 --> 00:01:02.411
+de tu cuenta en una operación.
+
+26
+00:01:02.411 --> 00:01:05.351
+Con mil dólares, diez dólares.
+
+27
+00:01:05.351 --> 00:01:07.351
+Así se protege tu cuenta:
+
+28
+00:01:07.351 --> 00:01:08.791
+una operación mala nunca
+
+29
+00:01:08.791 --> 00:01:10.731
+se lleva lo que has construido.
+
+30
+00:01:10.731 --> 00:01:14.511
+Y cada operación entra con su stop loss ya puesto.
+
+31
+00:01:16.191 --> 00:01:19.011
+Ahora mira cómo trabaja dentro del mercado.
+
+32
+00:01:19.011 --> 00:01:21.331
+El bot no espera a un solo objetivo:
+
+33
+00:01:21.331 --> 00:01:22.591
+cobra por partes.
+
+34
+00:01:22.591 --> 00:01:25.151
+En el TP1 asegura una parte.
+
+35
+00:01:25.631 --> 00:01:28.101
+En el TP2, otra.
+
+36
+00:01:28.101 --> 00:01:31.041
+En el TP3, otra más grande.
+
+37
+00:01:31.041 --> 00:01:33.731
+En el TP4, otra.
+
+38
+00:01:33.731 --> 00:01:36.541
+Y lo que queda lo deja correr con un trailing stop:
+
+39
+00:01:36.541 --> 00:01:39.221
+si el precio sigue subiendo, sigue ganando,
+
+40
+00:01:39.221 --> 00:01:42.421
+y si retrocede un tres por ciento, lo cierra solo.
+
+41
+00:01:42.841 --> 00:01:44.201
+Esta operación terminó
+
+42
+00:01:44.201 --> 00:01:46.581
+en más catorce dólares con cincuenta.
+
+43
+00:01:47.591 --> 00:01:49.721
+¿Y si el mercado se da la vuelta?
+
+44
+00:01:49.721 --> 00:01:51.051
+Aquí está la ventaja.
+
+45
+00:01:51.051 --> 00:01:54.991
+En esta operación el bot ya había cobrado el TP1
+
+46
+00:01:54.991 --> 00:01:59.241
+y el TP2 cuando el precio giró y tocó el stop loss.
+
+47
+00:01:59.241 --> 00:02:00.831
+Perdió treinta y cinco dólares
+
+48
+00:02:00.831 --> 00:02:03.281
+con cincuenta, en vez de cincuenta.
+
+49
+00:02:03.281 --> 00:02:05.821
+Lo que ya cobró, nadie te lo quita.
+
+50
+00:02:06.661 --> 00:02:09.981
+Y si gira después del TP4, el trailing protege
+
+51
+00:02:09.981 --> 00:02:12.511
+el resto y la operación termina en ganancia,
+
+52
+00:02:12.511 --> 00:02:14.721
+unos doce dólares con cincuenta.
+
+53
+00:02:15.061 --> 00:02:16.591
+La estrategia está clara,
+
+54
+00:02:16.591 --> 00:02:19.771
+y la disciplina la pone el bot, no una persona:
+
+55
+00:02:19.771 --> 00:02:22.611
+no duda, no tiene miedo y no se emociona.
+
+56
+00:02:23.621 --> 00:02:26.221
+En nuestra web publicamos todas las operaciones
+
+57
+00:02:26.221 --> 00:02:29.421
+de la cuenta real, las que ganan y las que pierden.
+
+58
+00:02:29.421 --> 00:02:31.781
+Cada porcentaje es sobre lo que se puso
+
+59
+00:02:31.781 --> 00:02:34.181
+en esa operación, el uno por ciento.
+
+60
+00:02:34.181 --> 00:02:36.441
+La regla para traducirlo a tu dinero:
+
+61
+00:02:36.441 --> 00:02:38.626
+más cien por ciento en la web es un uno
+
+62
+00:02:38.626 --> 00:02:41.771
+por ciento de tu cuenta, diez dólares de cada mil.
+
+63
+00:02:41.771 --> 00:02:44.791
+La operación que acabas de ver saldría como
+
+64
+00:02:44.791 --> 00:02:46.511
+más ciento cuarenta y cinco por ciento.
+
+65
+00:02:47.272 --> 00:02:50.342
+Ahora, tres meses posibles con mil dólares.
+
+66
+00:02:50.342 --> 00:02:53.521
+Un mes en que la cuenta crece un treinta por ciento:
+
+67
+00:02:53.521 --> 00:02:54.832
+mil trescientos.
+
+68
+00:02:54.832 --> 00:02:56.560
+Uno de sesenta por ciento:
+
+69
+00:02:56.560 --> 00:02:57.902
+mil seiscientos.
+
+70
+00:02:57.902 --> 00:03:00.739
+Y uno malo, de menos treinta por ciento:
+
+71
+00:03:00.739 --> 00:03:01.682
+setecientos.
+
+72
+00:03:01.682 --> 00:03:03.853
+La membresía de la ronda uno es el diez
+
+73
+00:03:03.853 --> 00:03:05.902
+por ciento del saldo con el que empiezas
+
+74
+00:03:05.902 --> 00:03:09.162
+el mes, cien dólares con mil.
+
+75
+00:03:09.162 --> 00:03:11.752
+Pero si en un mes el bot te genera pérdida,
+
+76
+00:03:11.752 --> 00:03:14.152
+o menos de un diez por ciento de ganancia,
+
+77
+00:03:14.152 --> 00:03:15.502
+ese mes no te cobramos.
+
+78
+00:03:15.502 --> 00:03:17.502
+Solo ganamos cuando tú ganas.
+
+79
+00:03:17.502 --> 00:03:20.312
+Las plazas van por rondas de cien:
+
+80
+00:03:20.312 --> 00:03:22.212
+cuando se llena la ronda uno,
+
+81
+00:03:22.212 --> 00:03:24.432
+la siguiente cuesta el quince por ciento.
+
+82
+00:03:24.432 --> 00:03:26.932
+En la web ves en vivo cuántas quedan.
+
+83
+00:03:27.842 --> 00:03:29.132
+¿Y tú qué haces?
+
+84
+00:03:29.132 --> 00:03:32.562
+El bot abre, gestiona y cierra las operaciones.
+
+85
+00:03:32.562 --> 00:03:35.602
+A veces Junior, nuestro trader, puede pedir en el
+
+86
+00:03:35.602 --> 00:03:38.912
+grupo de WhatsApp que cierres una operación a mano.
+
+87
+00:03:38.912 --> 00:03:40.942
+Por eso, mientras haya operaciones
+
+88
+00:03:40.942 --> 00:03:43.162
+abiertas, mantente atento al grupo.
+
+89
+00:03:43.162 --> 00:03:45.502
+Tranquilo, te enseñamos a hacerlo:
+
+90
+00:03:45.502 --> 00:03:46.862
+es pulsar un botón.
+
+91
+00:03:46.862 --> 00:03:49.522
+Lo que nunca debes hacer es cerrar una operación
+
+92
+00:03:49.522 --> 00:03:52.002
+por tu cuenta, aunque vaya perdiendo.
+
+93
+00:03:52.002 --> 00:03:54.322
+Esa es la disciplina de la que te hablamos.
+
+94
+00:03:54.322 --> 00:03:56.842
+Si quieres los resultados que te mostramos,
+
+95
+00:03:56.842 --> 00:03:58.562
+tienes que ser disciplinado.
+
+96
+00:03:59.432 --> 00:04:02.232
+Mira cómo opera el bot antes de decidir.
+
+97
+00:04:02.232 --> 00:04:04.342
+Entra a nuestro grupo de WhatsApp y ve
+
+98
+00:04:04.342 --> 00:04:07.472
+las ganancias y las pérdidas en tiempo real.

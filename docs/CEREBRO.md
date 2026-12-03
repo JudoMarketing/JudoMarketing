@@ -1455,6 +1455,19 @@ las trampas técnicas.
     - Para saber si dos cosas chocan en pantalla, se mira desde la cámara,
       no desde el suelo: dos objetos separados en el mundo se tapan si
       quedan en la misma línea de la cámara.
+- **Un momento anclado a una palabra repetida** (2026-12-03, «Así funciona
+  Marketter»).
+  - Qué pasó: el cierre del trailing se ancló a la palabra «solo.», y la
+    búsqueda quita los signos: encontró primero «un solo objetivo», 20
+    segundos antes. El camino del precio quedó con los puntos de paso
+    desordenados y el trailing cerraba un segundo antes de «lo cierra
+    solo». Se vio en los cuadros de revisión, antes del render.
+  - Costó: una vuelta de revisión (sin render perdido).
+  - Regla: cuando un momento se ancla a una palabra, se busca si la palabra
+    aparece más de una vez en la escena y se pasa la vez que corresponde
+    (`T("06", "solo.", 1)`). Antes del render se listan los momentos del
+    gráfico con su tiempo (`eventos.json`) y se comparan con los
+    subtítulos.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

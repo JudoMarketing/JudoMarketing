@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **2 dic · Video explicativo de Marketter (marketter.app):** el encargo
+  llegó desde su sesión «Marketter BOT!» y Junior lo confirmó aquí: «sí, hazlo
+  con la voz Junior v2. Haz todo como te llegó el prompt, no cuestiones». Se
+  hace tal cual el encargo: cifras, guion y reglas sin cambiar. Voz en
+  español «Junior v2», un clip por escena, en tono tranquilo y conversado
+  (sin emociones, como pide el encargo). Horizontal 1920×1080 de 50 MB como
+  máximo, vertical 1080×1920, portada y subtítulos (quemados y en .vtt).
+  Sin nombres ni logos de exchanges. Fuente: `scripts/video/marketter-como-funciona/`.
 - **2 dic · La voz de ElevenLabs se hace por escenas y con emociones,
   siempre:** «no puedes hacer el audio todo de golpe porque suena robótico,
   haz el audio con emociones y por escenas, así debería ser siempre. Que cada
