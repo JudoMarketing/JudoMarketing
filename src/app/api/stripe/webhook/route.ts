@@ -20,6 +20,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { avisarCliente } from "@/lib/cobros";
+import { encenderSiPago } from "@/lib/sitios";
 
 const ADMIN = "admin@judomarketing.net";
 
@@ -110,6 +111,21 @@ export async function POST(req: NextRequest) {
       ? await avisarCliente(stripe, inv, "fallo").catch((e) => `no se pudo: ${(e as Error).message}`)
       : "solo el primer intento";
     return NextResponse.json({ ok: true, avisado: !fallo, motivo: fallo ?? undefined, cliente });
+  }
+
+  // ── Se pagó una factura: si su website estaba apagado por impago, se enciende ──
+  if (evento.type === "invoice.paid") {
+    const inv = evento.data.object as Stripe.Invoice;
+    const subId =
+      (inv as unknown as { subscription?: string | { id: string } | null }).subscription ??
+      (inv as unknown as { parent?: { subscription_details?: { subscription?: string | { id: string } } } }).parent?.subscription_details?.subscription;
+    const id = typeof subId === "string" ? subId : subId?.id;
+    if (!id) return NextResponse.json({ ok: true, ignorado: "no es suscripción" });
+    const sub = await stripe.subscriptions.retrieve(id);
+    const nombre = (inv.customer_name ?? "").trim().split(/\s+/)[0] ?? "";
+    const sitio = await encenderSiPago(stripe, sub, { correo: inv.customer_email ?? "", nombre }).catch((e) => `no se pudo encender: ${(e as Error).message}`);
+    if (sitio) await avisar(`✅ Website encendido · ${inv.customer_email ?? inv.customer_name ?? "cliente"}`, "Pagó y su website volvió", inv.customer_name ?? "", [sitio], `https://dashboard.stripe.com/subscriptions/${id}`);
+    return NextResponse.json({ ok: true, sitio: sitio ? "encendido" : "nada que encender" });
   }
 
   // ── Una suscripción se canceló (por impago o a mano) ──────────────
