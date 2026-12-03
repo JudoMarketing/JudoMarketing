@@ -40,7 +40,7 @@ def main():
         w = whisper(mp3)
         palabras = w if isinstance(w, list) else w.get("words", w.get("segments", []))
         oido = norm(" ".join(x.get("text", x.get("word", "")) for x in palabras))
-        texto = norm(esc["tts"])
+        texto = norm(re.sub(r"\[[a-z ]+\]", " ", esc["tts"]))
         sm = difflib.SequenceMatcher(a=texto, b=oido, autojunk=False)
         malas = [(" ".join(texto[a1:a2]), " ".join(oido[b1:b2])) for op, a1, a2, b1, b2 in sm.get_opcodes() if op != "equal"]
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)], capture_output=True, text=True).stdout)

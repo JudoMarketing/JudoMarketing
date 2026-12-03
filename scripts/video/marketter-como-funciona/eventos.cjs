@@ -9,7 +9,7 @@ const fs = require("fs");
   await p.goto("http://localhost:8765/index.html?t=0", { waitUntil: "load" });
   await p.waitForFunction(() => document.title === "listo", null, { timeout: 60000 });
   const ev = await p.evaluate(() => ({ graf: window.VELAS.EVENTOS, ui: window.ESCENAS.sonidos(), total: window.DATOS.total,
-    voz: window.DATOS.escenas.map((e) => ({ n: e.n, t: e.voz })) }));
+    voz: window.DATOS.escenas.filter((e) => e.durVoz > 0).map((e) => ({ n: e.n, t: e.voz })) }));
   fs.writeFileSync(__dirname + "/eventos.json", JSON.stringify(ev, null, 1));
   console.log(ev.graf.length, "del gráfico,", ev.ui.length, "de las escenas");
   await b.close();

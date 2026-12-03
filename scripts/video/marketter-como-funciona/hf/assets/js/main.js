@@ -10,6 +10,9 @@
     const img = new Image();
     img.src = "assets/img/historial.jpg";
     await img.decode().catch(() => {});
+    const mano = new Image();
+    mano.src = "assets/img/mano.webp";
+    await mano.decode().catch(() => {});
     // La escena 8 tiene su propia copia de la imagen: se espera también.
     await new Promise((r) => setTimeout(r, 50));
     window.ESCENAS.pintar(0);

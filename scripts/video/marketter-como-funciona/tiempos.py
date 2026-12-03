@@ -2,10 +2,12 @@
 """Voz, tiempos y subtítulos del video «Así funciona Marketter».
 
 1. Toma la toma elegida de cada escena (hf/assets/audio/tomas/NN-x.mp3),
-   le quita el silencio del principio, alarga algunas pausas entre frases
-   (nunca acelera la voz) y empareja el volumen: hf/assets/audio/voz-NN.wav.
-2. Saca el tiempo de cada palabra del guion (Whisper de la toma, corrido por
-   las pausas añadidas) y arma la línea de tiempo de las 11 escenas.
+   le quita el silencio del principio y empareja el volumen:
+   hf/assets/audio/voz-NN.wav. Desde la versión 2 no se corta ni se alarga
+   nada: las pausas son las de la voz (eleven_v4 las hace solas).
+2. Saca el tiempo de cada palabra del guion (los tiempos que da ElevenLabs,
+   tomas/NN-x.palabras.json) y arma la línea de tiempo de las escenas. La
+   escena 01 no tiene voz: es la presentación de Marketter.
 3. Corta los subtítulos por frase y escribe:
    - hf/assets/js/datos.js  (escenas, palabras y subtítulos para el dibujo)
    - salida/marketter-como-funciona.vtt
@@ -23,24 +25,17 @@ TOMAS = AUD / "tomas"
 SR = 44100
 GUION = json.loads((AQUI / "voz-escenas.json").read_text())
 
-# La toma de cada escena: la más pausada de las dos (el encargo pide ritmo
-# pausado); las dos dicen bien el texto (voz-revisar.py).
-ELEGIDAS = {"01": "a", "02": "b", "03": "b", "04": "a", "05": "b", "06": "a",
-            "07": "b", "08": "a", "09": "b", "10": "a", "11": "a"}
-
-# Pausas que se alargan: (palabra con la que termina la frase, cuántas veces
-# aparece antes, segundos que se añaden). Dan tiempo a que el gráfico toque
-# cada TP en su frase y a cambiar de caso sin correr.
-PAUSAS = {
-    "06": [("parte.", 0, 0.45), ("otra.", 0, 0.45), ("grande.", 0, 0.45), ("otra.", 1, 0.6), ("solo.", 0, 0.7)],
-    "07": [("loss.", 0, 0.35), ("quita.", 0, 1.1), ("50.", 1, 0.6)],
-    "08": [("mil.", 0, 0.35)],
-}
+# La toma de cada escena (voz-revisar.py: las dos dicen bien el texto; se
+# queda la más pausada o la que suena más natural).
+ELEGIDAS = {"02": "b", "03": "a", "04": "a", "05": "a", "06": "a", "07": "a",
+            "08": "a", "09": "a", "09b": "a", "10": "a", "11": "a"}
 
 # Segundos de imagen antes de que empiece la voz de cada escena (la escena
-# entra, se acomoda y después habla) y de cola al final del video.
-ANTES = {"01": 1.4, "02": 0.7, "03": 0.7, "04": 0.6, "05": 1.3, "06": 1.6, "07": 0.9,
-         "08": 0.9, "09": 0.8, "10": 0.8, "11": 0.8}
+# entra, se acomoda y después habla) y de cola al final del video. La 01 no
+# tiene voz: dura SIN_VOZ segundos.
+ANTES = {"02": 0.5, "03": 0.7, "04": 0.6, "05": 1.3, "06": 1.6, "07": 0.9,
+         "08": 0.9, "09": 0.8, "09b": 0.8, "10": 0.8, "11": 0.8}
+SIN_VOZ = {"01": 2.6}
 COLA = 5.0
 VOZ_LUFS = -19.0
 
@@ -163,26 +158,23 @@ def main():
     escenas, t = [], 0.0
     for n in sorted(GUION):
         esc = GUION[n]
+        if n in SIN_VOZ:
+            escenas.append({"n": n, "titulo": esc["titulo"], "t0": round(t, 3), "voz": round(t, 3), "durVoz": 0,
+                            "palabras": []})
+            t += SIN_VOZ[n]
+            print(f"{n} {esc['titulo'][:34]:34s} t0 {escenas[-1]['t0']:7.2f}  sin voz {SIN_VOZ[n]:5.2f}")
+            continue
         mp3 = TOMAS / f"{n}-{ELEGIDAS[n]}.mp3"
-        whisper = json.loads(mp3.with_suffix(".whisper.json").read_text())
+        ws = json.loads(mp3.with_suffix(".palabras.json").read_text())
         x = leer(mp3)
-        # Recorte del principio: hasta 40 ms antes de la primera palabra.
-        ini = max(0.0, whisper[0]["start"] - 0.04)
+        # Recorte del principio: hasta 60 ms antes de la primera palabra.
+        ini = max(0.0, ws[0]["start"] - 0.06)
         x = x[int(ini * SR):]
-        ws = [dict(w, start=max(0.0, w["start"] - ini), end=w["end"] - ini) for w in whisper]
-        # Pausas añadidas: en el medio del silencio entre dos palabras.
-        for palabra, vez, seg in sorted(PAUSAS.get(n, []), key=lambda p: -[i for i, w in enumerate(ws) if w["text"].lower() == p[0]][p[1]]):
-            idx = [i for i, w in enumerate(ws) if w["text"].lower() == palabra][vez]
-            corte = (ws[idx]["end"] + ws[idx + 1]["start"]) / 2
-            k = int(corte * SR)
-            x = np.concatenate([x[:k], np.zeros(int(seg * SR), np.float32), x[k:]])
-            for w in ws[idx + 1:]:
-                w["start"] += seg
-                w["end"] += seg
-        # Final: 120 ms después de la última palabra, con caída suave.
-        fin = min(len(x), int((ws[-1]["end"] + 0.12) * SR))
+        ws = [dict(w, start=max(0.0, w["start"] - ini), end=w["end"] - ini) for w in ws]
+        # Final: 250 ms después de la última palabra, con caída suave.
+        fin = min(len(x), int((ws[-1]["end"] + 0.25) * SR))
         x = x[:fin]
-        x[-int(0.03 * SR):] *= np.linspace(1, 0, int(0.03 * SR))
+        x[-int(0.05 * SR):] *= np.linspace(1, 0, int(0.05 * SR))
         tmp = AUD / f"voz-{n}.wav"
         escribir(tmp, x)
         gain = 10 ** ((VOZ_LUFS - lufs(tmp)) / 20)
@@ -217,6 +209,18 @@ def main():
         lineas += [str(i), f"{vtt_t(c['t0'])} --> {vtt_t(c['t1'])}", c["txt"], ""]
     (AQUI / "salida" / "marketter-como-funciona.vtt").write_text("\n".join(lineas))
     print(f"{len(cues_h)} subtítulos (horizontal), {len(cues_v)} (vertical)")
+    # El guion por escenas con sus tiempos (para la web y la Biblioteca).
+    mmss = lambda x: f"{int(x // 60)}:{x % 60:04.1f}".replace(".", ",")
+    g = ["# Así funciona Marketter · guion por escenas", "",
+         "Voz «Junior v2» de ElevenLabs (eleven_v4, español, tono tranquilo), un clip por escena.",
+         f"Duración total: {mmss(total)}. Los tiempos son los del video.", ""]
+    for e in escenas:
+        g += [f"## {e['n']} · {e['titulo']} ({mmss(e['t0'])} a {mmss(e['t1'])})", ""]
+        if e["durVoz"]:
+            g += [f"Voz desde {mmss(e['voz'])}: {GUION[e['n']]['sub']}", ""]
+        else:
+            g += ["Sin voz: el logo de Marketter y el título.", ""]
+    (AQUI / "salida" / "marketter-como-funciona-guion.md").write_text("\n".join(g))
 
 
 if __name__ == "__main__":
