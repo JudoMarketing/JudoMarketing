@@ -1,57 +1,62 @@
 {
  "01": {
   "titulo": "Apertura",
-  "sub": "Si llegaste hasta aquí, quiere decir que estás interesado. Déjame explicarte mejor cómo funciona.",
-  "tts": "Si llegaste hasta aquí, quiere decir que estás interesado. Déjame explicarte mejor cómo funciona."
+  "sub": "",
+  "tts": ""
  },
  "02": {
   "titulo": "Qué es",
   "sub": "Marketter es un bot que opera por ti, en tu propia cuenta de trading de futuros de criptomonedas. Funciona con cualquier plataforma de trading que tenga API. Y si todavía no tienes cuenta, te damos nuestro enlace para abrirla y te acompañamos. Tu dinero nunca sale de tu cuenta, y no necesitas saber nada de trading.",
-  "tts": "Marketter es un bot que opera por ti, en tu propia cuenta de trading de futuros de criptomonedas. Funciona con cualquier plataforma de trading que tenga API. Y si todavía no tienes cuenta, te damos nuestro enlace para abrirla y te acompañamos. Tu dinero nunca sale de tu cuenta, y no necesitas saber nada de trading."
+  "tts": "[calm] Marketter es un bot que opera por ti, en tu propia cuenta de trading de futuros de criptomonedas. Funciona con cualquier plataforma de trading que tenga API. Y si todavía no tienes cuenta, te damos nuestro enlace para abrirla y te acompañamos. Tu dinero nunca sale de tu cuenta, y no necesitas saber nada de trading."
  },
  "03": {
   "titulo": "La conexión: la clave de API",
   "sub": "Para conectarlo, creas en tu plataforma una clave de API. Esa clave solo deja leer y operar. Nunca retirar ni transferir. Nadie puede sacar dinero de tu cuenta. Te guiamos paso a paso, son unos minutos. Y si un día quieres parar, borras la clave y el bot se desconecta al instante.",
-  "tts": "Para conectarlo, creas en tu plataforma una clave de API. Esa clave solo deja leer y operar. Nunca retirar ni transferir. Nadie puede sacar dinero de tu cuenta. Te guiamos paso a paso, son unos minutos. Y si un día quieres parar, borras la clave y el bot se desconecta al instante."
+  "tts": "[calm] Para conectarlo, creas en tu plataforma una clave de API. Esa clave solo deja leer y operar. Nunca retirar ni transferir. Nadie puede sacar dinero de tu cuenta. Te guiamos paso a paso, son unos minutos. Y si un día quieres parar, borras la clave y el bot se desconecta al instante."
  },
  "04": {
   "titulo": "Cuánto necesitas",
   "sub": "Necesitas como mínimo quinientos dólares en tu cuenta de futuros. En este ejemplo usamos mil dólares.",
-  "tts": "Necesitas como mínimo quinientos dólares en tu cuenta de futuros. En este ejemplo usamos mil dólares."
+  "tts": "[calm] Necesitas como mínimo quinientos dólares en tu cuenta de futuros. En este ejemplo usamos mil dólares."
  },
  "05": {
   "titulo": "La regla del uno por ciento",
-  "sub": "La primera regla: el bot nunca pone más del uno por ciento de tu cuenta en una operación. Con mil dólares, diez dólares. Así se protege tu cuenta: una operación mala nunca se lleva lo que has construido. Y cada operación entra con su stop loss ya puesto.",
-  "tts": "La primera regla: el bot nunca pone más del uno por ciento de tu cuenta en una operación. Con mil dólares, diez dólares. Así se protege tu cuenta: una operación mala nunca se lleva lo que has construido. Y cada operación entra con su stop loss ya puesto."
+  "sub": "La primera regla. El bot nunca pone más del uno por ciento de tu cuenta en una operación. Con mil dólares, diez dólares. Así se protege tu cuenta. Una operación mala nunca se lleva lo que has construido. Y cada operación entra con su stop loss ya puesto.",
+  "tts": "[calm] La primera regla. El bot nunca pone más del uno por ciento de tu cuenta en una operación. Con mil dólares, diez dólares. Así se protege tu cuenta. Una operación mala nunca se lleva lo que has construido. Y cada operación entra con su stop loss ya puesto."
  },
  "06": {
   "titulo": "La estrategia de los 4 TP",
-  "sub": "Ahora mira cómo trabaja dentro del mercado. El bot no espera a un solo objetivo: cobra por partes. En el TP1 asegura una parte. En el TP2, otra. En el TP3, otra más grande. En el TP4, otra. Y lo que queda lo deja correr con un trailing stop: si el precio sigue subiendo, sigue ganando, y si retrocede un tres por ciento, lo cierra solo. Esta operación terminó en más catorce dólares con cincuenta.",
-  "tts": "Ahora mira cómo trabaja dentro del mercado. El bot no espera a un solo objetivo: cobra por partes. En el TP uno asegura una parte. En el TP dos, otra. En el TP tres, otra más grande. En el TP cuatro, otra. Y lo que queda lo deja correr con un trailing stop: si el precio sigue subiendo, sigue ganando, y si retrocede un tres por ciento, lo cierra solo. Esta operación terminó en más catorce dólares con cincuenta."
+  "sub": "Ahora mira cómo trabaja dentro del mercado. El bot no espera a un solo objetivo. Cobra por partes. En el TP1 asegura una parte. En el TP2, otra. En el TP3, otra más grande. En el TP4, otra. Y lo que queda lo deja correr con un trailing stop. Si el precio sigue subiendo, sigue ganando. Y si retrocede un tres por ciento, lo cierra solo. Esta operación terminó en más catorce dólares con cincuenta.",
+  "tts": "[calm] Ahora mira cómo trabaja dentro del mercado. El bot no espera a un solo objetivo. Cobra por partes. En el TP uno asegura una parte. En el TP dos, otra. En el TP tres, otra más grande. En el TP cuatro, otra. Y lo que queda lo deja correr con un trailing stop. Si el precio sigue subiendo, sigue ganando. Y si retrocede un tres por ciento, lo cierra solo. Esta operación terminó en más catorce dólares con cincuenta."
  },
  "07": {
   "titulo": "Y si el mercado se da la vuelta",
-  "sub": "¿Y si el mercado se da la vuelta? Aquí está la ventaja. En esta operación el bot ya había cobrado el TP1 y el TP2 cuando el precio giró y tocó el stop loss. Perdió treinta y cinco dólares con cincuenta, en vez de cincuenta. Lo que ya cobró, nadie te lo quita. Y si gira después del TP4, el trailing protege el resto y la operación termina en ganancia, unos doce dólares con cincuenta. La estrategia está clara, y la disciplina la pone el bot, no una persona: no duda, no tiene miedo y no se emociona.",
-  "tts": "¿Y si el mercado se da la vuelta? Aquí está la ventaja. En esta operación el bot ya había cobrado el TP uno y el TP dos cuando el precio giró y tocó el stop loss. Perdió treinta y cinco dólares con cincuenta, en vez de cincuenta. Lo que ya cobró, nadie te lo quita. Y si gira después del TP cuatro, el trailing protege el resto y la operación termina en ganancia, unos doce dólares con cincuenta. La estrategia está clara, y la disciplina la pone el bot, no una persona: no duda, no tiene miedo y no se emociona."
+  "sub": "¿Y si el mercado se da la vuelta? Aquí está la ventaja. En esta operación el bot ya había cobrado el TP1 y el TP2 cuando el precio giró y tocó el stop loss. Perdió treinta y cinco dólares con cincuenta, en vez de cincuenta. Lo que ya cobró, nadie te lo quita. Y si gira después del TP4, el trailing protege el resto, y la operación termina en ganancia, unos doce dólares con cincuenta. La estrategia está clara. Y la disciplina la pone el bot, no una persona. No duda, no tiene miedo y no se emociona.",
+  "tts": "[calm] ¿Y si el mercado se da la vuelta? Aquí está la ventaja. En esta operación el bot ya había cobrado el TP uno y el TP dos cuando el precio giró y tocó el stop loss. Perdió treinta y cinco dólares con cincuenta, en vez de cincuenta. Lo que ya cobró, nadie te lo quita. [pause] Y si gira después del TP cuatro, el trailing protege el resto, y la operación termina en ganancia, unos doce dólares con cincuenta. [pause] La estrategia está clara. Y la disciplina la pone el bot, no una persona. No duda, no tiene miedo y no se emociona."
  },
  "08": {
   "titulo": "Cómo leer la web",
-  "sub": "En nuestra web publicamos todas las operaciones de la cuenta real, las que ganan y las que pierden. Cada porcentaje es sobre lo que se puso en esa operación, el uno por ciento. La regla para traducirlo a tu dinero: más cien por ciento en la web es un uno por ciento de tu cuenta, diez dólares de cada mil. La operación que acabas de ver saldría como más ciento cuarenta y cinco por ciento.",
-  "tts": "En nuestra web publicamos todas las operaciones de la cuenta real, las que ganan y las que pierden. Cada porcentaje es sobre lo que se puso en esa operación, el uno por ciento. La regla para traducirlo a tu dinero: más cien por ciento en la web es un uno por ciento de tu cuenta, diez dólares de cada mil. La operación que acabas de ver saldría como más ciento cuarenta y cinco por ciento."
+  "sub": "En nuestra web publicamos todas las operaciones de la cuenta real, las que ganan y las que pierden. Cada porcentaje es sobre lo que se puso en esa operación, el uno por ciento. Para traducirlo a tu dinero, la regla es esta. Más cien por ciento en la web es un uno por ciento de tu cuenta, diez dólares de cada mil. La operación que acabas de ver saldría como más ciento cuarenta y cinco por ciento.",
+  "tts": "[calm] En nuestra web publicamos todas las operaciones de la cuenta real, las que ganan y las que pierden. Cada porcentaje es sobre lo que se puso en esa operación, el uno por ciento. Para traducirlo a tu dinero, la regla es esta. Más cien por ciento en la web es un uno por ciento de tu cuenta, diez dólares de cada mil. La operación que acabas de ver saldría como más ciento cuarenta y cinco por ciento."
  },
  "09": {
   "titulo": "Tres meses de ejemplo y la membresía",
-  "sub": "Ahora, tres meses posibles con mil dólares. Un mes en que la cuenta crece un treinta por ciento: mil trescientos. Uno de sesenta por ciento: mil seiscientos. Y uno malo, de menos treinta por ciento: setecientos. La membresía de la ronda uno es el diez por ciento del saldo con el que empiezas el mes, cien dólares con mil. Pero si en un mes el bot te genera pérdida, o menos de un diez por ciento de ganancia, ese mes no te cobramos. Solo ganamos cuando tú ganas. Las plazas van por rondas de cien: cuando se llena la ronda uno, la siguiente cuesta el quince por ciento. En la web ves en vivo cuántas quedan.",
-  "tts": "Ahora, tres meses posibles con mil dólares. Un mes en que la cuenta crece un treinta por ciento: mil trescientos. Uno de sesenta por ciento: mil seiscientos. Y uno malo, de menos treinta por ciento: setecientos. La membresía de la ronda uno es el diez por ciento del saldo con el que empiezas el mes, cien dólares con mil. Pero si en un mes el bot te genera pérdida, o menos de un diez por ciento de ganancia, ese mes no te cobramos. Solo ganamos cuando tú ganas. Las plazas van por rondas de cien: cuando se llena la ronda uno, la siguiente cuesta el quince por ciento. En la web ves en vivo cuántas quedan."
+  "sub": "Ahora, tres meses posibles con mil dólares. Un mes en que la cuenta crece un treinta por ciento, mil trescientos. Uno de sesenta por ciento, mil seiscientos. Y uno malo, de menos treinta por ciento, setecientos. La membresía de la ronda uno es el diez por ciento del saldo con el que empiezas el mes. Cien dólares con mil. Pero si en un mes el bot te genera pérdida, o menos de un diez por ciento de ganancia, ese mes no te cobramos. Solo ganamos cuando tú ganas. Las plazas van por rondas de cien. Cuando se llena la ronda uno, la siguiente cuesta el quince por ciento. En la web ves en vivo cuántas quedan.",
+  "tts": "[calm] Ahora, tres meses posibles con mil dólares. Un mes en que la cuenta crece un treinta por ciento, mil trescientos. Uno de sesenta por ciento, mil seiscientos. Y uno malo, de menos treinta por ciento, setecientos. La membresía de la ronda uno es el diez por ciento del saldo con el que empiezas el mes. Cien dólares con mil. Pero si en un mes el bot te genera pérdida, o menos de un diez por ciento de ganancia, ese mes no te cobramos. Solo ganamos cuando tú ganas. Las plazas van por rondas de cien. Cuando se llena la ronda uno, la siguiente cuesta el quince por ciento. En la web ves en vivo cuántas quedan."
+ },
+ "09b": {
+  "titulo": "Un mes con nuestro promedio",
+  "sub": "Veamos un mes con nuestro promedio. Hacemos unas quince entradas por semana, y las ganancias suelen estar entre cincuenta y ciento cincuenta por ciento. Con mil dólares, cada entrada deja entre cinco y quince dólares. En una semana, eso es entre setenta y cinco y doscientos veinticinco dólares. Y en un mes, por cuatro semanas, entre trescientos y novecientos dólares. Si le descuentas la membresía, cien dólares al mes, te quedan entre doscientos y ochocientos dólares. Con una semana promedio, unos ciento cincuenta dólares, ya pagaste la membresía de todo el mes.",
+  "tts": "[calm] Veamos un mes con nuestro promedio. Hacemos unas quince entradas por semana, y las ganancias suelen estar entre cincuenta y ciento cincuenta por ciento. Con mil dólares, cada entrada deja entre cinco y quince dólares. En una semana, eso es entre setenta y cinco y doscientos veinticinco dólares. Y en un mes, por cuatro semanas, entre trescientos y novecientos dólares. Si le descuentas la membresía, cien dólares al mes, te quedan entre doscientos y ochocientos dólares. Con una semana promedio, unos ciento cincuenta dólares, ya pagaste la membresía de todo el mes."
  },
  "10": {
   "titulo": "Tu única tarea: disciplina",
-  "sub": "¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. A veces Junior, nuestro trader, puede pedir en el grupo de WhatsApp que cierres una operación a mano. Por eso, mientras haya operaciones abiertas, mantente atento al grupo. Tranquilo, te enseñamos a hacerlo: es pulsar un botón. Lo que nunca debes hacer es cerrar una operación por tu cuenta, aunque vaya perdiendo. Esa es la disciplina de la que te hablamos. Si quieres los resultados que te mostramos, tienes que ser disciplinado.",
-  "tts": "¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. A veces Junior, nuestro trader, puede pedir en el grupo de WhatsApp que cierres una operación a mano. Por eso, mientras haya operaciones abiertas, mantente atento al grupo. Tranquilo, te enseñamos a hacerlo: es pulsar un botón. Lo que nunca debes hacer es cerrar una operación por tu cuenta, aunque vaya perdiendo. Esa es la disciplina de la que te hablamos. Si quieres los resultados que te mostramos, tienes que ser disciplinado."
+  "sub": "¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. Tu parte es la disciplina. Muchas veces, apenas entramos, el precio va rápido en contra. No la cierres, porque se puede recuperar a medio camino. Una orden puede acercarse al stop loss, subir hasta el TP2, y volver a bajar cerca del stop loss. Y puede estar abierta hasta cuatro días. Por eso, nunca cierres una operación por tu cuenta, aunque vaya perdiendo. Solo ciérrala si te lo pedimos en el grupo de WhatsApp. Mientras haya operaciones abiertas, mantente atento al grupo. Te enseñamos a hacerlo, es pulsar un botón. Si quieres los resultados que te mostramos, tienes que ser disciplinado.",
+  "tts": "[calm] ¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. Tu parte es la disciplina. Muchas veces, apenas entramos, el precio va rápido en contra. No la cierres, porque se puede recuperar a medio camino. Una orden puede acercarse al stop loss, subir hasta el TP dos, y volver a bajar cerca del stop loss. Y puede estar abierta hasta cuatro días. Por eso, nunca cierres una operación por tu cuenta, aunque vaya perdiendo. Solo ciérrala si te lo pedimos en el grupo de WhatsApp. Mientras haya operaciones abiertas, mantente atento al grupo. Te enseñamos a hacerlo, es pulsar un botón. Si quieres los resultados que te mostramos, tienes que ser disciplinado."
  },
  "11": {
   "titulo": "Cierre",
   "sub": "Mira cómo opera el bot antes de decidir. Entra a nuestro grupo de WhatsApp y ve las ganancias y las pérdidas en tiempo real.",
-  "tts": "Mira cómo opera el bot antes de decidir. Entra a nuestro grupo de WhatsApp y ve las ganancias y las pérdidas en tiempo real."
+  "tts": "[calm] Mira cómo opera el bot antes de decidir. Entra a nuestro grupo de WhatsApp y ve las ganancias y las pérdidas en tiempo real."
  }
 }

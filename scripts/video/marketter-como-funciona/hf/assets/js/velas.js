@@ -1,4 +1,4 @@
-// El gráfico de velas, los tres casos (A, B y C) y la tarjeta «Tu cuenta».
+// El gráfico de velas, los cuatro casos (A, B, C y D) y la tarjeta «Tu cuenta».
 // Cada caso es un camino de precio determinista que pasa por puntos de paso
 // puestos en las palabras de la voz; las velas salen de ese camino y los
 // toques (TP, SL, trailing) se calculan del mismo camino.
@@ -44,6 +44,7 @@
         if (d < s.d) p += (cfg.spikeDir ?? -1) * s.a * (1 - d / s.d);
       }
       if (cfg.cap) p = Math.min(p, cfg.cap(t));
+      if (cfg.piso) p = Math.max(p, cfg.piso(t));
       P[i] = p;
     }
     const at = (t) => {
@@ -163,6 +164,35 @@
     ],
   });
 
+  // Caso D: la disciplina (escena 10). Apenas entra, va en contra; se
+  // recupera; baja cerca del SL, sube al TP2 y vuelve a bajar cerca del SL.
+  // Cuatro días en pocos segundos: el eje de abajo los marca. Nunca toca el SL.
+  const e10 = ESC["10"];
+  const oD = T("10", "entramos,") + 0.1;
+  const tContraD = T("10", "contra."), tNoD = T("10", "No"), tRecD = T("10", "recuperar"), tCamD = T("10", "camino.");
+  const tAcD = T("10", "acercarse"), tSl1D = T("10", "stop", 0, true), tSubD = T("10", "subir"), tTp2D = T("10", "TP2,");
+  const tVolD = T("10", "volver"), tSl2D = T("10", "stop", 1, true), tCuaD = T("10", "cuatro"), tDiasD = T("10", "días.", 0, true);
+  const tFinD = T("10", "Por") + 0.6;
+  const dtD = 0.34;
+  const rectD = V ? { x: 40, y: 440, w: 1000, h: 880 } : L.chart;
+  const casoD = crearCaso({
+    seed: 53, dt: dtD, hist: 10, tOpen: oD, tEnd: tFinD, sl: 90, slMonto: -37.5, tps: TPS, tpsHasta: 2,
+    amp: 0.8, spikeAmp: 0.6, yr: [89.2, 104.6], padB: V ? 66 : 58, rect: rectD,
+    sinSpikes: (t) => (t > tAcD - 0.3 && t < tSubD + 0.2) || (t > tVolD && t < tFinD) || (t > tCamD - 0.6 && t < tAcD),
+    piso: () => 90.45,
+    cap: (t) => (t < tSubD ? 100.55 : 1e9),
+    wps: [
+      [oD - 10 * dtD, 98.7], [oD - 6 * dtD, 99.35], [oD - 3 * dtD, 99.05], [oD, 100.0],
+      [oD + 0.35, 99.4], [tContraD - 0.2, 95.6], [tContraD + 0.25, 94.6], [tNoD, 95.3], [tNoD + 0.6, 94.4],
+      [tRecD, 96.2], [tCamD, 98.8], [tCamD + 0.5, 99.75], [tAcD - 0.1, 99.2],
+      [tAcD + 0.5, 95.0], [tSl1D - 0.45, 91.4], [tSl1D - 0.15, 90.85], [tSubD - 0.2, 93.2], [tSubD + 0.2, 97.6],
+      [tTp2D - 0.15, 101.25], [tTp2D + 0.2, 102.2], [tTp2D + 0.55, 102.45], [tVolD + 0.25, 101.6],
+      [tSl2D - 0.6, 93.2], [tSl2D, 90.95], [tSl2D + 0.4, 91.3], [tCuaD, 92.1], [tDiasD, 91.6], [tFinD, 92.6],
+    ],
+  });
+  // Los cuatro días: el tiempo de la operación partido en cuatro tramos iguales.
+  const diasD = [0, 1, 2, 3].map((i) => oD + ((tDiasD - oD) * i) / 4);
+
   // ----- La tarjeta «Tu cuenta» -----
   // Tramos: cada caso arranca en $1.000 y suma sus montos al llegar la moneda.
   const VUELO = 0.85, CUENTA = 0.6;
@@ -171,7 +201,9 @@
     { desde: e6.t0 + 0.3, hasta: e7.t0 + 0.4, etiqueta: "Ejemplo A", caso: casoA },
     { desde: e7.t0 + 0.4, hasta: oC - 0.05, etiqueta: "Ejemplo B", caso: casoB },
     { desde: oC - 0.05, hasta: ESC["08"].t0 + 0.4, etiqueta: "Ejemplo C", caso: casoC },
-    { desde: ESC["08"].t0 + 0.4, hasta: 1e9, etiqueta: "", caso: null },
+    { desde: ESC["08"].t0 + 0.4, hasta: oD - 1.2, etiqueta: "", caso: null },
+    { desde: oD - 1.2, hasta: tFinD + 0.4, etiqueta: "Ejemplo D", caso: casoD },
+    { desde: tFinD + 0.4, hasta: 1e9, etiqueta: "", caso: null },
   ];
   function tramo(t) { return TRAMOS.find((s) => t >= s.desde && t < s.hasta) || TRAMOS[0]; }
   function cuenta(t) {
@@ -258,19 +290,21 @@
   // Eje con un corte: de 88,5 a 98,6 (donde solo está el SL) ocupa la franja
   // de abajo; de 98,6 hacia arriba, el resto. Así las velas se ven grandes y
   // el SL sigue abajo, lejos, con el corte a la vista.
-  function yRango(caso) { return caso === casoA ? [88.5, 98.6, 107.2] : [88.3, 98.6, 105.2]; }
+  // El caso D va en un eje sin corte: pasa casi todo el tiempo cerca del SL.
+  function yRango(caso) { return caso.cfg.yr ? [caso.cfg.yr[0], null, caso.cfg.yr[1]] : caso === casoA ? [88.5, 98.6, 107.2] : [88.3, 98.6, 105.2]; }
   const CORTE = 0.2;
-  function geometria(caso, rect = L.chart) {
+  function geometria(caso, rect = caso.cfg.rect || L.chart) {
     const { x, y, w, h } = rect;
-    const padL = 26, padR = L.labelW, padT = V ? 96 : 84, padB = 30;
+    const padL = 26, padR = L.labelW, padT = V ? 96 : 84, padB = caso.cfg.padB || 30;
     const cx0 = x + padL, cx1 = x + w - padR, cy0 = y + padT, cy1 = y + h - padB;
     const [y0, yb, y1] = yRango(caso);
-    const hb = (cy1 - cy0) * CORTE;
-    const Y = (p) => (p <= yb ? cy1 - ((p - y0) / (yb - y0)) * hb : cy1 - hb - ((p - yb) / (y1 - yb)) * (cy1 - cy0 - hb));
+    const hb = yb === null ? 0 : (cy1 - cy0) * CORTE;
+    const Y = yb === null ? (p) => cy1 - ((p - y0) / (y1 - y0)) * (cy1 - cy0)
+      : (p) => (p <= yb ? cy1 - ((p - y0) / (yb - y0)) * hb : cy1 - hb - ((p - yb) / (y1 - yb)) * (cy1 - cy0 - hb));
     const nTot = caso.velas.length;
     const cw = (cx1 - cx0) / nTot;
     const X = (k) => cx0 + (k + 0.5) * cw;
-    return { X, Y, cx0, cx1, cy0, cy1, cw, yCorte: cy1 - hb, padR };
+    return { X, Y, cx0, cx1, cy0, cy1, cw, yCorte: yb === null ? null : cy1 - hb, padR };
   }
   function grafico(caso, t, alpha = 1, rect = L.chart, opt = {}) {
     if (alpha <= 0) return;
@@ -291,9 +325,10 @@
     ctx.strokeStyle = "rgba(255,255,255,0.045)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let p = 99; p <= y1; p++) { ctx.moveTo(cx0, Y(p)); ctx.lineTo(cx1, Y(p)); }
+    for (let p = yCorte === null ? Math.ceil(y0) : 99; p <= y1; p++) { ctx.moveTo(cx0, Y(p)); ctx.lineTo(cx1, Y(p)); }
     ctx.stroke();
     // Corte del eje: franja tenue y doble raya a la izquierda.
+    if (yCorte !== null) {
     const bandG = ctx.createLinearGradient(0, yCorte - 14, 0, yCorte + 14);
     bandG.addColorStop(0, "rgba(255,255,255,0)"); bandG.addColorStop(0.5, "rgba(255,255,255,0.05)"); bandG.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = bandG; ctx.fillRect(cx0, yCorte - 14, cx1 - cx0, 28);
@@ -301,7 +336,31 @@
     ctx.beginPath();
     for (const dx of [0, 9]) { ctx.moveTo(cx0 - 10 + dx, yCorte + 9); ctx.lineTo(cx0 + dx, yCorte - 9); }
     ctx.stroke();
+    }
     ctx.restore();
+    // Días (caso D): rayas verticales y «Día 1… Día 4» abajo, a medida que pasan.
+    if (opt.dias) {
+      const xs = opt.dias.map((td) => X((td - caso.tS) / cfg.dt - 0.5));
+      const xEnd = X((opt.diasFin - caso.tS) / cfg.dt - 0.5);
+      opt.dias.forEach((td, i) => {
+        const kd = seg(t, td - 0.1, td + 0.4, E.out);
+        if (kd <= 0) return;
+        const xa = xs[i], xb = i < 3 ? xs[i + 1] : xEnd;
+        ctx.save();
+        ctx.globalAlpha *= kd;
+        if (i > 0) {
+          ctx.strokeStyle = "rgba(125,211,252,0.35)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+          ctx.beginPath(); ctx.moveTo(xa, cy0 - 6); ctx.lineTo(xa, cy1 + 8); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const actual = t >= td && (i === 3 || t < opt.dias[i + 1]);
+        const fs = V ? 22 : 20, lab = `Día ${i + 1}`;
+        const ww = tw(lab, fs, "Inter", 800) + 26, xm = Math.min((xa + xb) / 2, cx1 - ww / 2 - 4);
+        pill(xm - ww / 2, cy1 + 12, ww, fs + 16, { fill: actual ? "rgba(125,211,252,0.2)" : "rgba(4,7,13,0.7)", stroke: actual ? C.c : "rgba(125,211,252,0.4)", lw: 1.5 });
+        tx(lab, xm, cy1 + 12 + fs + 2, { size: fs, wt: 800, color: actual ? C.c : C.tx2, align: "center" });
+        ctx.restore();
+      });
+    }
     // Niveles (aparecen al abrir la operación)
     const niveles = [
       { p: 100, txt: "Entrada", col: C.v, k: 0 },
@@ -309,6 +368,7 @@
       { p: 90, txt: "SL", col: C.r, k: 5, sl: true },
     ];
     for (const n of niveles) {
+      if (n.p < y0 || n.p > y1) continue;
       const ka = seg(t, cfg.tOpen + n.k * 0.12, cfg.tOpen + n.k * 0.12 + 0.45);
       if (ka <= 0) continue;
       const evTp = n.tp ? caso.ev.find((e) => e.tipo === "tp" && e.n === n.tp) : null;
@@ -468,7 +528,7 @@
 
   // Sonidos: momentos para la mezcla (los lee mezcla.py).
   const EVENTOS = [];
-  for (const [nombre, caso] of [["A", casoA], ["B", casoB], ["C", casoC]]) {
+  for (const [nombre, caso] of [["A", casoA], ["B", casoB], ["C", casoC], ["D", casoD]]) {
     EVENTOS.push({ tipo: "abre", caso: nombre, t: caso.cfg.tOpen });
     for (const e of caso.ev) {
       EVENTOS.push({ tipo: e.tipo, caso: nombre, t: e.t, monto: e.monto });
@@ -476,5 +536,5 @@
     }
   }
 
-  window.VELAS = { L, casoA, casoB, casoC, grafico, geometria, monedas, tarjetaCuenta, cuenta, cardRect, EVENTOS, TPS, tVuela, tCuentaGrande };
+  window.VELAS = { L, casoA, casoB, casoC, casoD, diasD, tFinD, grafico, geometria, monedas, tarjetaCuenta, cuenta, cardRect, EVENTOS, TPS, tVuela, tCuentaGrande };
 })();

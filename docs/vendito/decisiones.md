@@ -8,6 +8,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **3 dic · Marketter, la cuenta del promedio va por mes:** «no compares las
+  semanas contra el mes»: la ganancia semanal se multiplica por 4 y de ahí se
+  descuenta la membresía del mes, con cálculos coherentes. Mostrar que «en
+  una semana pueden hacer la suscripción mensual». Con $1.000: $75 a $225
+  por semana, $300 a $900 al mes, menos $100 quedan $200 a $800; una semana
+  promedio ($150) ya paga la membresía. El aviso «no es una promesa: hay
+  semanas con pérdidas» se queda en pantalla.
+- **3 dic · Marketter, versión 2 del video:** empieza en la presentación de
+  Marketter (sin «Si llegaste hasta aquí»); la voz sonaba robotizada en
+  partes, hay que rehacerla con puntuación que no la corte. La disciplina se
+  explica con el caso real: el precio puede ir rápido en contra al entrar,
+  acercarse al stop loss, subir al TP2 y volver cerca del stop loss; las
+  órdenes pueden durar hasta 4 días; no se cierran solas a menos que se
+  pida en el grupo de WhatsApp. Sin el nombre de Junior en el grupo. La mano
+  que pulsa es la del emoji, no un dedo dibujado. Nada se choca (sobre todo
+  en la horizontal). Nueva escena: promedio de 15 entradas por semana con
+  ganancias de 50 a 150 %, la ganancia semanal con $1.000 y lo poco que pesa
+  la membresía. «El mensaje me gusta, está claro»: los cambios son visuales.
 - **2 dic · Video explicativo de Marketter (marketter.app):** el encargo
   llegó desde su sesión «Marketter BOT!» y Junior lo confirmó aquí: «sí, hazlo
   con la voz Junior v2. Haz todo como te llegó el prompt, no cuestiones». Se

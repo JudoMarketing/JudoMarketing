@@ -261,19 +261,16 @@
     }
   }
   // Dedo que pulsa (estilizado): una cápsula con uña, entrando desde abajo.
+  // La mano que pulsa: el emoji 3D 👆 (Microsoft Fluent, licencia MIT).
+  // (x, y) es la punta del dedo; s, el ancho de la mano.
+  const imgMano = new Image();
+  imgMano.src = "assets/img/mano.webp";
   function dedo(x, y, s, alpha = 1) {
+    if (alpha <= 0 || !imgMano.complete || !imgMano.naturalWidth) return;
     ctx.save();
     ctx.globalAlpha *= alpha;
-    ctx.translate(x, y);
-    ctx.rotate(-0.18);
-    const g = ctx.createLinearGradient(-s * 0.3, 0, s * 0.3, 0);
-    g.addColorStop(0, "#c98b64"); g.addColorStop(0.5, "#f0c19d"); g.addColorStop(1, "#c98b64");
-    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = s * 0.5; ctx.shadowOffsetY = s * 0.15;
-    ctx.fillStyle = g;
-    rr(-s * 0.3, 0, s * 0.6, s * 3.2, s * 0.3); ctx.fill();
-    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.fillStyle = "rgba(255,235,220,0.75)";
-    rr(-s * 0.2, s * 0.1, s * 0.4, s * 0.48, s * 0.18); ctx.fill();
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = s * 0.18; ctx.shadowOffsetY = s * 0.06;
+    ctx.drawImage(imgMano, x - s * 0.39, y - s * 0.085, s, s);
     ctx.restore();
   }
   function ripple(x, y, k, color = C.g) {

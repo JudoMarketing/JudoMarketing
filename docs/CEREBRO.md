@@ -1468,6 +1468,11 @@ las trampas técnicas.
     (`T("06", "solo.", 1)`). Antes del render se listan los momentos del
     gráfico con su tiempo (`eventos.json`) y se comparan con los
     subtítulos.
+  - Volvió a pasar en la versión 2 (3 dic): `T("10", "Tu")` encontró el
+    «tú» de «¿Y tú qué haces?», porque la búsqueda también quita las tildes.
+    Se vio en los cuadros, antes del render. La misma regla vale para las
+    palabras que solo se distinguen por la tilde (tú/tu, sí/si, él/el,
+    más/mas): se ancla a una palabra única de la frase («parte»).
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
