@@ -331,6 +331,60 @@ export async function avisarCliente(st: Stripe, inv: Stripe.Invoice, aviso: Avis
   return ENVIAR_A_CLIENTES ? `avisado ${correo}` : `prueba (le llegaría a ${correo})`;
 }
 
+/** WhatsApp de Judo Marketing, con el mensaje ya escrito. */
+export const WHATSAPP_PAGO = "https://wa.me/13059349981?text=" + encodeURIComponent("Hola, necesito ayuda con el pago de mi suscripción.");
+
+/**
+ * El aviso de pago rechazado (Junior, 3 de diciembre de 2026): en español, con
+ * el botón para pagar y otro de WhatsApp. Dice que el pago se suma al próximo
+ * cobro y que, si ese tampoco pasa, el website se desactiva hasta resolverlo.
+ * Sale una sola vez por factura (metadata `judo_aviso_rechazo`).
+ */
+export async function avisarRechazo(st: Stripe, clienteId: string): Promise<string> {
+  const facturas = await st.invoices.list({ customer: clienteId, status: "open", limit: 5 });
+  const inv = facturas.data.sort((a, b) => b.created - a.created)[0];
+  if (!inv) return "sin factura pendiente";
+  if (inv.metadata?.judo_aviso_rechazo) return `ya avisado el ${inv.metadata.judo_aviso_rechazo}`;
+  const enlace = inv.hosted_invoice_url;
+  const correo = inv.customer_email;
+  if (!enlace) return "la factura no tiene enlace de pago";
+  if (!correo) return "el cliente no tiene correo en Stripe";
+  if (!isEmailConfigured()) return "SMTP no configurado";
+
+  const subId = suscripcionDe(inv);
+  const sub = subId ? await st.subscriptions.retrieve(subId) : null;
+  const producto = sub ? await nombreProducto(st, sub) : "Judo Marketing";
+  const nombre = (inv.customer_name ?? "").trim().split(/\s+/)[0] ?? "";
+  const monto = inv.amount_remaining || inv.amount_due;
+  // El próximo cobro: el fin del período actual.
+  const proximo = sub ? Math.max(...sub.items.data.map((i) => i.current_period_end)) : 0;
+  const mensual = sub?.items.data.reduce((t, i) => t + (i.price.unit_amount ?? 0) * (i.quantity ?? 1), 0) ?? 0;
+  const varios = (inv.attempt_count ?? 0) >= 2;
+
+  const parrafos = [
+    `Queríamos avisarte que el pago de <b>${dinero(monto, inv.currency)}</b> de tu suscripción de <b>${producto}</b> fue rechazado${varios ? " después de varios intentos" : " por el banco"}.`,
+    proximo
+      ? `No pasa nada grave: ese pago se suma a tu próximo cobro, el <b>${fecha(proximo)}</b>${mensual ? `, que sería de <b>${dinero(monto + mensual, inv.currency)}</b> (este mes y el siguiente)` : ""}.`
+      : "No pasa nada grave: ese pago se suma a tu próximo cobro.",
+    "Si ese cobro tampoco se puede hacer, tu website se desactiva automáticamente hasta que lo resolvamos.",
+    "<b>No dejes que se acumule:</b> resuélvelo hoy en la página segura de Stripe. Puedes pagar con la misma tarjeta o con otra.",
+    "¿Necesitas ayuda o ya lo pagaste? Escríbenos por WhatsApp y lo vemos contigo.",
+  ];
+  const asunto = `Tu pago de ${producto} fue rechazado`;
+  const html = brandedEmail({
+    title: "Tu pago fue rechazado",
+    greeting: nombre ? `Hola ${nombre}` : "Hola",
+    paragraphs: parrafos,
+    ctaLabel: "Resolver mi pago",
+    ctaUrl: enlace,
+    cta2Label: "Escríbenos por WhatsApp",
+    cta2Url: WHATSAPP_PAGO,
+  });
+  await sendBrandedEmail(correo, asunto, html, { replyTo: ADMIN, bcc: ADMIN });
+  await st.invoices.update(inv.id, { metadata: { judo_aviso_rechazo: new Date().toISOString().slice(0, 10) } });
+  return "avisado";
+}
+
 /** Todas las suscripciones que cobran (con su última factura y el cliente). */
 export async function suscripcionesVivas(st: Stripe): Promise<Stripe.Subscription[]> {
   const todas: Stripe.Subscription[] = [];
