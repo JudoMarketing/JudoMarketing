@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **3 dic · Cobros, aviso de pago rechazado:** a María (HR Gutters) y a
+  Johan (Johan Moreno Tailor), en español y amable: el pago de su
+  suscripción fue rechazado, se acumula para el mes siguiente y, si ese
+  tampoco se puede cobrar, su website se desactiva automáticamente hasta
+  resolverlo. Con un botón para pagar («no dejes que se acumule,
+  resuélvelo») y otro de WhatsApp para ayuda.
 - **3 dic · Marketter, la cuenta del promedio va por mes:** «no compares las
   semanas contra el mes»: la ganancia semanal se multiplica por 4 y de ahí se
   descuenta la membresía del mes, con cálculos coherentes. Mostrar que «en

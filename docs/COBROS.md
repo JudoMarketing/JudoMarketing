@@ -61,7 +61,19 @@ nuevo se agrega ahí y se vuelve a publicar el sitio para que lo tome.
 
 ## A mano
 
+**El aviso de pago rechazado** (Junior, 3 de diciembre de 2026, primero a
+María de HR Gutters y a Johan Moreno Tailor): en español, que el pago fue
+rechazado, que se suma al próximo cobro y que, si ese tampoco pasa, el
+website se desactiva hasta resolverlo. Botón «Resolver mi pago» (la factura
+de Stripe) y «Escríbenos por WhatsApp». Una sola vez por factura (metadata
+`judo_aviso_rechazo`), con copia oculta a admin. Texto en `avisarRechazo`
+(`src/lib/cobros.ts`).
+
 ```bash
+# El aviso de pago rechazado a uno o más clientes (ids cus_… de Stripe):
+curl -X POST -H "Authorization: Bearer $LEADS_SECRET" -H "Content-Type: application/json" \
+  -d '{"clientes":["cus_…"]}' https://www.judomarketing.net/api/cobros/aviso
+
 # El inventario de suscripciones, ya (le llega a admin):
 curl -H "Authorization: Bearer $LEADS_SECRET" "https://www.judomarketing.net/api/cobros/revision?inventario=1"
 ```
