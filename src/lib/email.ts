@@ -22,12 +22,17 @@ export function brandedEmail({
   paragraphs,
   ctaLabel,
   ctaUrl,
+  cta2Label,
+  cta2Url,
 }: {
   title: string;
   greeting: string;
   paragraphs: string[];
   ctaLabel?: string;
   ctaUrl?: string;
+  /** Un segundo botón, más discreto (por ejemplo, WhatsApp). */
+  cta2Label?: string;
+  cta2Url?: string;
 }): string {
   const body = paragraphs
     .map(
@@ -39,6 +44,12 @@ export function brandedEmail({
     ctaLabel && ctaUrl
       ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px auto 6px;"><tr><td style="border-radius:999px;background:linear-gradient(120deg,#7b2dff,#9a4dff);box-shadow:0 10px 26px -8px rgba(123,45,255,.7);">
           <a href="${ctaUrl}" style="display:inline-block;padding:13px 34px;color:#ffffff;font-weight:700;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;">${ctaLabel}</a>
+        </td></tr></table>`
+      : "";
+  const cta2 =
+    cta2Label && cta2Url
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px auto 6px;"><tr><td style="border-radius:999px;border:1px solid #25d366;">
+          <a href="${cta2Url}" style="display:inline-block;padding:11px 30px;color:#25d366;font-weight:700;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;">${cta2Label}</a>
         </td></tr></table>`
       : "";
 
@@ -54,7 +65,7 @@ export function brandedEmail({
           <p style="margin:0 0 20px;color:#a855f7;font-size:14px;font-weight:bold;">${greeting}</p>
         </td></tr>
         <tr><td>${body}</td></tr>
-        <tr><td align="center">${cta}</td></tr>
+        <tr><td align="center">${cta}${cta2}</td></tr>
         <tr><td align="center" style="padding-top:26px;border-top:1px solid #26263a;">
           <p style="margin:14px 0 0;color:#6b6b7a;font-size:11px;line-height:1.6;">
             Judo Marketing · 66 W Flagler St Suite 900, Miami, FL 33130<br/>
