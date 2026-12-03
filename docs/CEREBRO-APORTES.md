@@ -1163,3 +1163,54 @@ vio cómo se construyó) que juzga las capturas contra el brief.
 primeras corridas encontraron fallos que la vista no veía: el header del
 teléfono se salía 33 px a 360 de ancho, y una clase compartida convertía
 las etiquetas «(opcional)» en botones con borde.
+
+---
+
+### 2026-12-03 · Seguridad · los 10 huecos antes de lanzar
+**Qué aprendimos:** antes de publicar un sitio que recibe formularios,
+órdenes, pagos o tiene un asistente con IA, se revisan 10 huecos (carrusel
+«Guárdalo antes de lanzar» que mandó Junior): límite de peticiones, llaves
+expuestas, base de datos abierta, archivos públicos, entradas sin filtrar,
+rutas sin proteger, pagos sin verificar, prompt injection, errores que
+revelan todo y falta de logs. La sección 9 ya cubría las llaves (solo en
+Vercel) y validar entradas, y a medias el límite, las rutas, los pagos y la
+prompt injection. Lo que faltaba escrito, aterrizado a nuestro stack:
+1. **Límite también donde cuesta dinero.** Las rutas que llaman a la IA, a
+   SMS o a mapas llevan límite por IP y un tope diario de gasto, no solo las
+   que escriben o mandan correo.
+2. **Nada secreto con `NEXT_PUBLIC_`.** Esas variables viajan al navegador.
+   Antes de lanzar, buscar en `.next/static` el inicio de cada clave
+   (`sk_`, `re_`, el JWT de `service_role`).
+3. **Base y archivos cerrados por defecto.** RLS en cada tabla y probado
+   desde afuera con la llave anon (tiene que devolver cero filas o error);
+   `service_role` solo en el servidor. Lo que suben los clientes (fórmulas,
+   fotos, PDFs) va en un bucket privado con enlaces firmados que vencen;
+   nada de clientes en `public/`.
+4. **Rutas protegidas en el servidor, no en la pantalla.** Cada ruta y
+   server action de admin comprueba la sesión por sí misma; esconder el
+   botón o filtrar en `proxy.ts` no basta. Cada lectura por id comprueba
+   que el registro es de quien lo pide (si no, se ve una orden ajena
+   cambiando el número de la URL).
+5. **El pago lo confirma el webhook, no el navegador.** El total se
+   recalcula en el servidor con los precios de la base, nunca con el que
+   manda el carrito. La orden pasa a «pagada» solo cuando llega el webhook
+   de Stripe con la firma verificada (`constructEvent` con el cuerpo
+   crudo), y el webhook aguanta llegar dos veces.
+6. **Prompt injection en los asistentes de los clientes.** El asistente del
+   sitio no tiene herramientas que escriban, cobren o manden correos;
+   contesta solo con el contexto del negocio; no promete descuentos ni
+   precios (el precio sale del menú, no de su texto); dice que es
+   automático; lleva límite por IP.
+7. **Errores que no cuentan nada.** Al usuario, un mensaje genérico con un
+   número de referencia; el detalle (stack, mensaje de Supabase o Stripe)
+   solo en los logs. Nunca `return error.message` desde una ruta. El texto
+   que escribe el cliente va escapado en los correos HTML.
+8. **Logs que sirven.** Cada lead, orden, pago y fallo de webhook queda
+   registrado con su id, sin claves ni datos de tarjeta, y lo que falla
+   avisa por correo (como el formulario de JudiWEB que truena en producción
+   si faltan sus variables).
+**Evidencia:** el prototipo de Sr de los Tacos calcula el total en el
+navegador y su asistente es por reglas: la versión real necesita los puntos
+1, 5 y 6. La cotización de NV Labs recibe fórmulas adjuntas: punto 3.
+Propuesta para el cerebro: estos puntos como una línea más del checklist de
+seguridad de la sección 7.
