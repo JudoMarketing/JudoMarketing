@@ -1,17 +1,50 @@
 {
- "nota": "Versión 2 de la voz (3 dic 2026): eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, [calm], dos tomas por escena. Flujo y sesiones de ElevenLabs para volver a bajar las tomas.",
+ "nota": "Versión 2 de la voz (3 dic 2026): eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, [calm], dos tomas por escena. Flujo y sesiones de ElevenLabs para volver a bajar las tomas. La 09b se rehízo el mismo día con la cuenta mensual (semana × 4 menos la membresía).",
  "flow_id": "cz06NSSETsuiRO0tq1yk",
  "sesiones": {
-  "02": ["c9fFqjAYKodKewioQeiP", "UdF6djhNjg5GB9J4KmpA"],
-  "03": ["y3gU6uE6xmtVJBuLbyiP", "upxELri7t05XorPGfGq4"],
-  "04": ["xZmHBM4Gk7NXsv5dy3v4", "EZesHo58UZgndZySuPpq"],
-  "05": ["uzwe7SL9joTD5Q7OmVsU", "mh37RkRZ6iYRsOjjKp6k"],
-  "06": ["mbgVcFPutFyyzl7mTMef", "5Db7NkbGXl9cEbLfI5EJ"],
-  "07": ["TKkvpB1TS4OYWbwfRZZD", "dkFDmpX94Y4xO80CYSIN"],
-  "08": ["rNB8AzO4RD78ZeMIQAFn", "tjOPw4B1HdNbwka47ppK"],
-  "09": ["JsOtjJqBhRuUb71auTrx", "ND6Ip3bJMv3oOeGGMCwI"],
-  "09b": ["iYANVlPWJk91ZZMQlhf5", "3f6s0vehI0kS4gdJJcvo"],
-  "10": ["azk6GZlCPUwS0dmb8Y6n", "gRvvwkZ3UVa1ORulDSHO"],
-  "11": ["2kLZhfUe62qAYb7JLQ5G", "l3sLwCpJbeWofG3DynY7"]
+  "02": [
+   "c9fFqjAYKodKewioQeiP",
+   "UdF6djhNjg5GB9J4KmpA"
+  ],
+  "03": [
+   "y3gU6uE6xmtVJBuLbyiP",
+   "upxELri7t05XorPGfGq4"
+  ],
+  "04": [
+   "xZmHBM4Gk7NXsv5dy3v4",
+   "EZesHo58UZgndZySuPpq"
+  ],
+  "05": [
+   "uzwe7SL9joTD5Q7OmVsU",
+   "mh37RkRZ6iYRsOjjKp6k"
+  ],
+  "06": [
+   "mbgVcFPutFyyzl7mTMef",
+   "5Db7NkbGXl9cEbLfI5EJ"
+  ],
+  "07": [
+   "TKkvpB1TS4OYWbwfRZZD",
+   "dkFDmpX94Y4xO80CYSIN"
+  ],
+  "08": [
+   "rNB8AzO4RD78ZeMIQAFn",
+   "tjOPw4B1HdNbwka47ppK"
+  ],
+  "09": [
+   "JsOtjJqBhRuUb71auTrx",
+   "ND6Ip3bJMv3oOeGGMCwI"
+  ],
+  "09b": [
+   "qEu0m6XLOoqieJu9JfF8",
+   "U9wUbL1TtMxECFNxtR9O"
+  ],
+  "10": [
+   "azk6GZlCPUwS0dmb8Y6n",
+   "gRvvwkZ3UVa1ORulDSHO"
+  ],
+  "11": [
+   "2kLZhfUe62qAYb7JLQ5G",
+   "l3sLwCpJbeWofG3DynY7"
+  ]
  }
 }

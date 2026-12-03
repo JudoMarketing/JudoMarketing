@@ -8,8 +8,10 @@ encargo, sin cambios.
 
 **Versión 2 (3 dic 2026), pedida por Junior:** empieza en la presentación de
 Marketter (sin voz; se quitó «Si llegaste hasta aquí»), la voz se rehízo con
-eleven_v4 para que no suene robotizada, la escena 09b muestra una semana con
-el promedio (15 entradas, +50 % a +150 % del margen) y la membresía, y la
+eleven_v4 para que no suene robotizada, la escena 09b muestra un mes con el
+promedio (15 entradas por semana, +50 % a +150 % del margen: $75 a $225 por
+semana, × 4 = $300 a $900 al mes, menos $100 de membresía) y que una semana
+promedio ya paga la membresía del mes, y la
 escena 10 explica la disciplina con el «Ejemplo D»: va en contra al entrar,
 se recupera, roza el SL, sube al TP2 y vuelve, en hasta 4 días. En el grupo
 de WhatsApp el mensaje lo firma «Marketter». La mano que pulsa es el emoji

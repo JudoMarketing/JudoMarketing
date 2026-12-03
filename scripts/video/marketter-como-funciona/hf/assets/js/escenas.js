@@ -683,12 +683,13 @@
   }
   const MK_MENOS = M.MENOS;
 
-  // ---------- 09b · Una semana con nuestro promedio ----------
+  // ---------- 09b · Un mes con nuestro promedio ----------
   // 15 entradas por semana, +50 % a +150 % del margen de $10 cada una:
-  // $75 a $225 por semana; menos la membresía (~$25 por semana) quedan $50 a $200.
+  // $75 a $225 por semana, × 4 = $300 a $900 al mes; menos la membresía del
+  // mes ($100) quedan $200 a $800. Una semana promedio (+$150) ya la paga.
   const P9b = V
     ? { c1: [60, 340, 960, 250], c2: [60, 616, 960, 262], c3: [60, 904, 960, 482], aviso: 1432 }
-    : { c1: [110, 170, 880, 270], c2: [110, 468, 880, 300], c3: [1040, 300, 800, 524], aviso: 822 };
+    : { c1: [110, 170, 880, 270], c2: [110, 468, 880, 300], c3: [1040, 300, 800, 530], aviso: 822 };
   function velita(x, y, s, col = C.g) {
     ctx.save();
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.5, s * 0.08);
@@ -697,12 +698,13 @@
     ctx.restore();
   }
   function s09b(t, e) {
-    ceja(V ? "Una semana promedio" : "Una semana con nuestro promedio", CEJA.x, CEJA.y, entra(t, e.t0 + 0.1));
+    ceja(V ? "Un mes promedio" : "Un mes con nuestro promedio", CEJA.x, CEJA.y, entra(t, e.t0 + 0.1));
     const tQ = T("09b", "quince"), tGan = T("09b", "ganancias"), tC50 = T("09b", "cincuenta"), tC150 = T("09b", "cincuenta", 1);
     const tMil = T("09b", "mil"), tCinco = T("09b", "cinco"), tQ2 = T("09b", "quince", 1);
     const tEn = T("09b", "En"), tSet = T("09b", "setenta"), tDos = T("09b", "doscientos");
-    const tDesc = T("09b", "descuentas"), tQued = T("09b", "quedan"), tDos2 = T("09b", "doscientos", 1);
-    const tMayor = T("09b", "mayor");
+    const tMes = T("09b", "cuatro"), tTres = T("09b", "trescientos"), tNov = T("09b", "novecientos");
+    const tDesc = T("09b", "descuentas"), tQued = T("09b", "quedan"), tOcho = T("09b", "ochocientos");
+    const tProm = T("09b", "promedio", 1), tPag = T("09b", "pagaste");
     // 1 · Quince entradas por semana
     const k1 = entra(t, tQ - 0.6, 0.5);
     if (k1 > 0) {
@@ -772,60 +774,76 @@
       marca(u150, tC150, "+150 %", "+$15", tQ2);
       ctx.restore();
     }
-    // 3 · Una semana
+    // 3 · Un mes: la semana × 4, menos la membresía del mes
     const k3 = entra(t, tEn - 0.4, 0.5);
     if (k3 > 0) {
       const [x, y0, w, h] = P9b.c3;
       const y = y0 + (1 - k3) * 24;
-      const fs = V ? { r1: 26, big: 56, r3: 27, q: 52 } : { r1: 26, big: 60, r3: 28, q: 58 };
-      const Y = V ? { tit: 54, r1: 104, big: 168, r3: 216, div: 240, q: 304, b1: 350, b2: 430, bh: 38 }
-        : { tit: 58, r1: 112, big: 186, r3: 238, div: 264, q: 334, b1: 384, b2: 466, bh: 40 };
+      const fs = V ? { r1: 27, big: 56, r3: 27, q: 52 } : { r1: 27, big: 60, r3: 28, q: 56 };
+      const Y = V ? { tit: 54, r1: 104, big: 166, r3: 212, div: 236, q: 296, lab: 342, bar: 356, bh: 40, sem: 422, sello: 462 }
+        : { tit: 58, r1: 112, big: 186, r3: 238, div: 264, q: 330, lab: 378, bar: 392, bh: 42, sem: 460, sello: 500 };
       ctx.save(); ctx.globalAlpha *= k3;
       cristal(x, y, w, h, 28, { fill: "rgba(10,16,28,0.78)", tinte: "rgba(74,222,128,0.08)" });
-      tx("En una semana", x + 34, y + Y.tit, { size: 32, fam: "Space Grotesk", wt: 700 });
-      runs([["15 entradas × ", C.tx2, 600], ["$5 a $15", C.g, 700]], x + 34, y + Y.r1, { size: fs.r1, alpha: entra(t, tEn, 0.4) });
-      const ka = seg(t, tSet - 0.15, tSet + 0.3, E.back), kb = seg(t, tDos - 0.15, tDos + 0.3, E.back);
-      const wA = tw("+$75", fs.big, "Inter", 800), wB = tw(" a ", fs.big, "Inter", 600);
-      if (ka > 0) tx("+$75", x + 34, y + Y.big, { size: fs.big, wt: 800, color: C.g, alpha: clamp(ka) });
+      tx("En un mes", x + 34, y + Y.tit, { size: 32, fam: "Space Grotesk", wt: 700 });
+      // Semana: $75 a $225 × 4 semanas
+      const ks = seg(t, tSet - 0.15, tSet + 0.3), ks2 = seg(t, tDos - 0.15, tDos + 0.3), k4 = entra(t, tMes - 0.1, 0.4);
+      let cx = x + 34;
+      const parte = (s, col, wt, a) => { if (a > 0) tx(s, cx, y + Y.r1, { size: fs.r1, wt, color: col, alpha: a }); cx += tw(s, fs.r1, "Inter", wt); };
+      parte("Semana: ", C.tx2, 600, entra(t, tEn, 0.4));
+      parte("$75", C.g, 800, ks);
+      parte(" a ", C.tx2, 600, ks2);
+      parte("$225", C.g, 800, ks2);
+      parte("  × 4 semanas", C.tx, 700, k4);
+      // El mes
+      const ka = seg(t, tTres - 0.15, tTres + 0.3, E.back), kb = seg(t, tNov - 0.15, tNov + 0.3, E.back);
+      const wA = tw("+$300", fs.big, "Inter", 800), wB = tw(" a ", fs.big, "Inter", 600);
+      if (ka > 0) tx("+$300", x + 34, y + Y.big, { size: fs.big, wt: 800, color: C.g, alpha: clamp(ka) });
       if (kb > 0) {
         tx(" a ", x + 34 + wA, y + Y.big, { size: fs.big, wt: 600, color: C.tx2, alpha: clamp(kb) });
-        tx("+$225", x + 34 + wA + wB, y + Y.big, { size: fs.big, wt: 800, color: C.g, alpha: clamp(kb) });
+        tx("+$900", x + 34 + wA + wB, y + Y.big, { size: fs.big, wt: 800, color: C.g, alpha: clamp(kb) });
       }
       const km = entra(t, tDesc - 0.1, 0.4);
-      if (km > 0) runs([[MK_MENOS + "$25", C.r, 800], [" membresía por semana", C.tx2, 600], ["  ($100 al mes)", "rgba(169,180,199,0.7)", 500]], x + 34, y + Y.r3, { size: fs.r3, alpha: km });
+      if (km > 0) runs([[MK_MENOS + "$100", C.r, 800], [" membresía del mes", C.tx2, 600]], x + 34, y + Y.r3, { size: fs.r3, alpha: km });
       ctx.fillStyle = "rgba(255,255,255,0.12)";
-      ctx.globalAlpha *= 1; ctx.fillRect(x + 34, y + Y.div, (w - 68) * entra(t, tQued - 0.5, 0.4), 2);
+      ctx.fillRect(x + 34, y + Y.div, (w - 68) * entra(t, tQued - 0.5, 0.4), 2);
       const kq = entra(t, tQued - 0.2, 0.4);
       if (kq > 0) {
-        const kq2 = seg(t, tDos2 - 0.2, tDos2 + 0.3, E.back);
-        runs([["Te quedan ", C.tx, 700], ["$50", C.neon, 800], [" a ", C.tx2, 600]], x + 34, y + Y.q, { size: fs.q, alpha: kq, glow: "rgba(57,255,20,0.25)", glowB: 14 });
-        const wq = tw("Te quedan ", fs.q, "Inter", 700) + tw("$50", fs.q, "Inter", 800) + tw(" a ", fs.q, "Inter", 600);
-        if (kq2 > 0) tx("$200", x + 34 + wq, y + Y.q, { size: fs.q, wt: 800, color: C.neon, alpha: clamp(kq2), glow: "rgba(57,255,20,0.5)", glowB: 18 });
+        const kq2 = seg(t, tOcho - 0.2, tOcho + 0.3, E.back);
+        runs([["Te quedan ", C.tx, 700], ["$200", C.neon, 800], [" a ", C.tx2, 600]], x + 34, y + Y.q, { size: fs.q, alpha: kq, glow: "rgba(57,255,20,0.25)", glowB: 14 });
+        const wq = tw("Te quedan ", fs.q, "Inter", 700) + tw("$200", fs.q, "Inter", 800) + tw(" a ", fs.q, "Inter", 600);
+        if (kq2 > 0) tx("$800", x + 34 + wq, y + Y.q, { size: fs.q, wt: 800, color: C.neon, alpha: clamp(kq2), glow: "rgba(57,255,20,0.5)", glowB: 18 });
       }
-      // Barras: lo que ganas y la parte de la membresía, a la misma escala.
-      const maxW = w - 68, slice = maxW * 25 / 225;
-      const barra = (yb, total, label, t0) => {
-        const kk = seg(t, t0, t0 + 0.7, E.out);
-        if (kk <= 0) return;
-        const bw = maxW * total / 225 * kk;
-        ctx.save();
-        tx(label, x + 34, yb - 10, { size: 21, wt: 600, color: C.tx2, alpha: clamp(kk * 2) });
-        const gw = Math.max(0, bw - slice);
-        ctx.save();
-        rr(x + 34, yb, Math.max(4, bw), Y.bh, 10); ctx.clip();
-        const g = ctx.createLinearGradient(x + 34, 0, x + 34 + maxW, 0); g.addColorStop(0, C.g); g.addColorStop(1, C.t);
-        ctx.fillStyle = g; ctx.fillRect(x + 34, yb, gw, Y.bh);
-        ctx.fillStyle = "rgba(248,113,113,0.85)"; ctx.fillRect(x + 34 + gw, yb, Math.min(slice, bw), Y.bh);
-        ctx.restore();
-        if (kk > 0.95) {
-          tx(`Tú $${total - 25}`, x + 34 + 14, yb + Y.bh / 2 + 8, { size: 21, wt: 800, color: "#04140b" });
-          tx("$25", x + 34 + gw + slice / 2, yb + Y.bh / 2 + 7, { size: 19, wt: 800, color: "#2a0606", align: "center" });
-          if (total < 225) tx("← membresía", x + 34 + bw + 14, yb + Y.bh / 2 + 7, { size: 20, wt: 700, color: C.r });
+      // Un mes promedio: 4 semanas de $150. La membresía ($100) cabe en la primera.
+      const kl = entra(t, tProm - 0.5, 0.4);
+      if (kl > 0) {
+        runs([["Un mes promedio: ", C.tx2, 600], ["4 semanas de +$150", C.g, 700]], x + 34, y + Y.lab, { size: 21, alpha: kl });
+        const gap = 8, maxW = w - 68, sw = (maxW - gap * 3) / 4;
+        for (let i = 0; i < 4; i++) {
+          const kk = seg(t, tProm - 0.4 + i * 0.16, tProm + i * 0.16, E.out);
+          if (kk <= 0) continue;
+          const sx = x + 34 + i * (sw + gap), by = y + Y.bar;
+          ctx.save();
+          ctx.globalAlpha *= kk;
+          ctx.save();
+          rr(sx, by, sw * kk, Y.bh, 10); ctx.clip();
+          const g = ctx.createLinearGradient(sx, 0, sx + sw, 0); g.addColorStop(0, C.g); g.addColorStop(1, C.t);
+          ctx.fillStyle = g; ctx.fillRect(sx, by, sw, Y.bh);
+          const kp = i === 0 ? seg(t, tPag - 0.45, tPag + 0.05, E.out) : 0;
+          if (kp > 0) { ctx.fillStyle = "rgba(248,113,113,0.92)"; ctx.fillRect(sx, by, sw * (2 / 3) * kp, Y.bh); }
+          ctx.restore();
+          if (kp > 0.6) tx("$100", sx + sw / 3, by + Y.bh / 2 + 7, { size: 19, wt: 800, color: "#2a0606", align: "center", alpha: seg(kp, 0.6, 1) });
+          else tx("+$150", sx + sw / 2, by + Y.bh / 2 + 7, { size: 19, wt: 800, color: "#04140b", align: "center", alpha: seg(kk, 0.7, 1) });
+          tx(`Semana ${i + 1}`, sx + sw / 2, y + Y.sem, { size: 18, wt: 600, color: C.tx2, align: "center" });
+          ctx.restore();
         }
-        ctx.restore();
-      };
-      barra(y + Y.b1, 75, "Semana baja: ganas $75", tMayor - 0.5);
-      barra(y + Y.b2, 225, "Semana alta: ganas $225", tMayor - 0.2);
+        const kp = seg(t, tPag - 0.2, tPag + 0.25, E.back);
+        if (kp > 0) {
+          ctx.save(); ctx.globalAlpha *= clamp(kp);
+          check(x + 34 + 14, y + Y.sello - 8, 26, C.g);
+          tx("La membresía del mes se paga en la primera semana", x + 34 + 36, y + Y.sello, { size: V ? 22 : 21, wt: 700, color: C.g });
+          ctx.restore();
+        }
+      }
       ctx.restore();
     }
     const aviso = "Ejemplo con nuestro promedio. No es una promesa: hay semanas con pérdidas.";
@@ -1225,8 +1243,9 @@
     add("cuenta", T("09b", "quince") - 0.1); add("whoosh", T("09b", "ganancias") - 0.4);
     add("pop", T("09b", "cincuenta") - 0.1); add("pop", T("09b", "cincuenta", 1) - 0.1);
     add("check", T("09b", "cinco")); add("check", T("09b", "quince", 1));
-    add("cuenta", T("09b", "setenta") - 0.15); add("click", T("09b", "descuentas")); add("cuenta", T("09b", "quedan") - 0.1);
-    add("whoosh", T("09b", "mayor") - 0.5);
+    add("cuenta", T("09b", "setenta") - 0.15); add("cuenta", T("09b", "trescientos") - 0.15);
+    add("click", T("09b", "descuentas")); add("cuenta", T("09b", "quedan") - 0.1);
+    add("whoosh", T("09b", "promedio", 1) - 0.5); add("sello", T("09b", "pagaste") - 0.2);
     add("check", T("10", "abre,") - 0.15); add("check", T("10", "gestiona") - 0.15); add("check", T("10", "cierra") - 0.15);
     add("brillo", T("10", "disciplina.") - 0.2); add("whoosh", T("10", "Muchas") - 0.4);
     add("lock", T("10", "No") - 0.15); add("whoosh", T("10", "Por") - 0.1);

@@ -1,7 +1,7 @@
 # Así funciona Marketter · guion por escenas
 
 Voz «Junior v2» de ElevenLabs (eleven_v4, español, tono tranquilo), un clip por escena.
-Duración total: 4:59,4. Los tiempos son los del video.
+Duración total: 5:06,8. Los tiempos son los del video.
 
 ## 01 · Apertura (0:00,0 a 0:02,6)
 
@@ -39,14 +39,14 @@ Voz desde 2:22,2: En nuestra web publicamos todas las operaciones de la cuenta r
 
 Voz desde 2:49,2: Ahora, tres meses posibles con mil dólares. Un mes en que la cuenta crece un treinta por ciento, mil trescientos. Uno de sesenta por ciento, mil seiscientos. Y uno malo, de menos treinta por ciento, setecientos. La membresía de la ronda uno es el diez por ciento del saldo con el que empiezas el mes. Cien dólares con mil. Pero si en un mes el bot te genera pérdida, o menos de un diez por ciento de ganancia, ese mes no te cobramos. Solo ganamos cuando tú ganas. Las plazas van por rondas de cien. Cuando se llena la ronda uno, la siguiente cuesta el quince por ciento. En la web ves en vivo cuántas quedan.
 
-## 09b · Una semana con nuestro promedio (3:30,3 a 4:01,6)
+## 09b · Un mes con nuestro promedio (3:30,3 a 4:09,0)
 
-Voz desde 3:31,1: Veamos una semana con nuestro promedio. Hacemos unas quince entradas por semana, y las ganancias suelen estar entre cincuenta y ciento cincuenta por ciento. Con mil dólares, cada entrada deja entre cinco y quince dólares. En una semana, eso es entre setenta y cinco y doscientos veinticinco dólares. Si le descuentas la membresía, unos veinticinco dólares por semana, te quedan entre cincuenta y doscientos dólares. La mayor parte de la ganancia se queda contigo.
+Voz desde 3:31,1: Veamos un mes con nuestro promedio. Hacemos unas quince entradas por semana, y las ganancias suelen estar entre cincuenta y ciento cincuenta por ciento. Con mil dólares, cada entrada deja entre cinco y quince dólares. En una semana, eso es entre setenta y cinco y doscientos veinticinco dólares. Y en un mes, por cuatro semanas, entre trescientos y novecientos dólares. Si le descuentas la membresía, cien dólares al mes, te quedan entre doscientos y ochocientos dólares. Con una semana promedio, unos ciento cincuenta dólares, ya pagaste la membresía de todo el mes.
 
-## 10 · Tu única tarea: disciplina (4:01,6 a 4:45,7)
+## 10 · Tu única tarea: disciplina (4:09,0 a 4:53,1)
 
-Voz desde 4:02,4: ¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. Tu parte es la disciplina. Muchas veces, apenas entramos, el precio va rápido en contra. No la cierres, porque se puede recuperar a medio camino. Una orden puede acercarse al stop loss, subir hasta el TP2, y volver a bajar cerca del stop loss. Y puede estar abierta hasta cuatro días. Por eso, nunca cierres una operación por tu cuenta, aunque vaya perdiendo. Solo ciérrala si te lo pedimos en el grupo de WhatsApp. Mientras haya operaciones abiertas, mantente atento al grupo. Te enseñamos a hacerlo, es pulsar un botón. Si quieres los resultados que te mostramos, tienes que ser disciplinado.
+Voz desde 4:09,8: ¿Y tú qué haces? El bot abre, gestiona y cierra las operaciones. Tu parte es la disciplina. Muchas veces, apenas entramos, el precio va rápido en contra. No la cierres, porque se puede recuperar a medio camino. Una orden puede acercarse al stop loss, subir hasta el TP2, y volver a bajar cerca del stop loss. Y puede estar abierta hasta cuatro días. Por eso, nunca cierres una operación por tu cuenta, aunque vaya perdiendo. Solo ciérrala si te lo pedimos en el grupo de WhatsApp. Mientras haya operaciones abiertas, mantente atento al grupo. Te enseñamos a hacerlo, es pulsar un botón. Si quieres los resultados que te mostramos, tienes que ser disciplinado.
 
-## 11 · Cierre (4:45,7 a 4:59,4)
+## 11 · Cierre (4:53,1 a 5:06,8)
 
-Voz desde 4:46,5: Mira cómo opera el bot antes de decidir. Entra a nuestro grupo de WhatsApp y ve las ganancias y las pérdidas en tiempo real.
+Voz desde 4:53,9: Mira cómo opera el bot antes de decidir. Entra a nuestro grupo de WhatsApp y ve las ganancias y las pérdidas en tiempo real.

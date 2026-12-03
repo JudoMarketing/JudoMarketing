@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **3 dic · Marketter, la cuenta del promedio va por mes:** «no compares las
+  semanas contra el mes»: la ganancia semanal se multiplica por 4 y de ahí se
+  descuenta la membresía del mes, con cálculos coherentes. Mostrar que «en
+  una semana pueden hacer la suscripción mensual». Con $1.000: $75 a $225
+  por semana, $300 a $900 al mes, menos $100 quedan $200 a $800; una semana
+  promedio ($150) ya paga la membresía. El aviso «no es una promesa: hay
+  semanas con pérdidas» se queda en pantalla.
 - **3 dic · Marketter, versión 2 del video:** empieza en la presentación de
   Marketter (sin «Si llegaste hasta aquí»); la voz sonaba robotizada en
   partes, hay que rehacerla con puntuación que no la corte. La disciplina se
