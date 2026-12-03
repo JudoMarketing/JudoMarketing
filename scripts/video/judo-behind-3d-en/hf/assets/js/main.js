@@ -13,27 +13,46 @@ import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftS
 import { ESCENAS, CORTES } from "./escenas.js";
 
 const W = 1080, H = 1920;
+// Prueba de aspecto (pedido de Junior, 3 dic): ?look=luz arregla luz, sombras
+// y materiales; ?look=pixel además dibuja en baja resolución (pixel 3D).
+const LOOK = new URLSearchParams(location.search).get("look") || window.LOOK || "actual";
+const PIX = LOOK === "pixel" ? 4 : 1;
 const canvas = document.getElementById("gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = LOOK === "actual" ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 0.86;
+renderer.toneMappingExposure = LOOK === "actual" ? 0.86 : 0.8;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-const rtOpt = { type: THREE.HalfFloatType, samples: 4 };
-const rtA = new THREE.WebGLRenderTarget(W, H, rtOpt);
-const rtB = new THREE.WebGLRenderTarget(W, H, rtOpt);
+const rtOpt = PIX > 1
+  ? { type: THREE.HalfFloatType, samples: 0, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }
+  : { type: THREE.HalfFloatType, samples: 4 };
+const rtA = new THREE.WebGLRenderTarget(W / PIX, H / PIX, rtOpt);
+const rtB = new THREE.WebGLRenderTarget(W / PIX, H / PIX, rtOpt);
 
 // Mezcla de dos escenas. mode: 0 solo A, 1 fundido, 2 disolución con borde
 // morado, 3 cortina diagonal, 4 zoom con desenfoque, 5 destello blanco.
 const mixMat = new THREE.ShaderMaterial({
-  uniforms: { tA: { value: rtA.texture }, tB: { value: rtB.texture }, k: { value: 0 }, mode: { value: 0 } },
+  uniforms: { tA: { value: rtA.texture }, tB: { value: rtB.texture }, k: { value: 0 }, mode: { value: 0 },
+    px: { value: new THREE.Vector2(PIX / W, PIX / H) }, borde: { value: PIX > 1 ? 0.55 : 0 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
   fragmentShader: `
-    uniform sampler2D tA; uniform sampler2D tB; uniform float k; uniform int mode; varying vec2 vUv;
+    uniform sampler2D tA; uniform sampler2D tB; uniform float k; uniform int mode; uniform vec2 px; uniform float borde; varying vec2 vUv;
+    // Pixel 3D: contorno oscuro donde cambia mucho la luz entre píxeles vecinos.
+    vec4 tx(sampler2D t, vec2 uv){
+      vec4 c = texture2D(t, uv);
+      if (borde <= 0.) return c;
+      float l = dot(c.rgb, vec3(.3,.59,.11));
+      float d = 0.;
+      d = max(d, l - dot(texture2D(t, uv + vec2(px.x, 0.)).rgb, vec3(.3,.59,.11)));
+      d = max(d, l - dot(texture2D(t, uv + vec2(0., px.y)).rgb, vec3(.3,.59,.11)));
+      d = max(d, l - dot(texture2D(t, uv - vec2(px.x, 0.)).rgb, vec3(.3,.59,.11)));
+      d = max(d, l - dot(texture2D(t, uv - vec2(0., px.y)).rgb, vec3(.3,.59,.11)));
+      return vec4(c.rgb * (1. - borde * smoothstep(.06, .3, d)), c.a);
+    }
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
       return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -44,9 +63,9 @@ const mixMat = new THREE.ShaderMaterial({
       return acc / 10.;
     }
     void main(){
-      vec4 a = texture2D(tA, vUv);
+      vec4 a = tx(tA, vUv);
       if (mode == 0) { gl_FragColor = a; return; }
-      vec4 b = texture2D(tB, vUv);
+      vec4 b = tx(tB, vUv);
       float e = k*k*(3.-2.*k);
       if (mode == 1) { gl_FragColor = mix(a, b, e); return; }
       if (mode == 2) {
@@ -159,13 +178,34 @@ function renderAt(t) {
   mixMat.uniforms.k.value = st.k;
   finish.uniforms.seed.value = Math.floor(t * 30) * 0.731;
   const s = built[st.B >= 0 && st.k > 0.5 ? st.B : st.A];
-  bloom.strength = (s.bloom ?? 0.5) * 0.6;
+  bloom.strength = (s.bloom ?? 0.5) * (LOOK === "actual" ? 0.6 : 0.3);
   finish.uniforms.vig.value = s.vig ?? 0.32;
-  const tf = s.tilt ?? 1;
+  const tf = LOOK === "actual" ? s.tilt ?? 1 : 0;
   tiltH.uniforms.h.value = (2.6 * tf) / W; tiltV.uniforms.v.value = (2.6 * tf) / H;
   tiltH.uniforms.r.value = tiltV.uniforms.r.value = s.focus ?? 0.52;
   finish.uniforms.rew.value = s.rew ? s.rew(t) : 0;
   composer.render();
+}
+
+// Luz y materiales de la prueba: luz principal más baja, contraluz suave,
+// plástico mate (nada de brillos quemados) y sombras PCF que sí se suavizan.
+function afinar(scene) {
+  scene.traverse((o) => {
+    if (o.isDirectionalLight) {
+      o.intensity *= o.castShadow ? 0.65 : 0.45;
+      if (o.castShadow) { o.shadow.radius = 3; o.shadow.normalBias = 0.02; }
+    } else if (o.isHemisphereLight) o.intensity *= 0.8;
+    else if (o.isSpotLight || o.isPointLight) o.intensity *= 0.7;
+    const mats = o.isMesh ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mats) {
+      if (!m || !m.isMeshStandardMaterial) continue;
+      if ((m.metalness ?? 0) < 0.5) m.roughness = Math.max(m.roughness ?? 0.6, 0.6);
+      else m.roughness = Math.max(m.roughness ?? 0.35, 0.35);
+      if ("sheen" in m) m.sheen = 0;
+      if ("clearcoat" in m) m.clearcoat = 0;
+      m.needsUpdate = true;
+    }
+  });
 }
 
 async function build() {
@@ -186,7 +226,8 @@ async function build() {
     cam.lookAt = (...a) => { const v = a.length === 1 ? a[0].clone() : new THREE.Vector3(a[0], a[1], a[2]); cam.userData.tg = v; look(v); };
     if (s.dolly !== undefined) b.dolly = s.dolly;
     b.scene.environment = env;
-    b.scene.environmentIntensity = b.envI ?? 0.55;
+    b.scene.environmentIntensity = (b.envI ?? 0.55) * (LOOK === "actual" ? 1 : 0.6);
+    if (LOOK !== "actual") afinar(b.scene);
     built.push(b);
   }
   // Compila todo y pinta un cuadro de cada escena para que el primer cuadro
@@ -207,4 +248,11 @@ window.__hf.buildReady.escenas3d = build();
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 // Vista previa en el navegador sin HyperFrames: ?t=segundos
 const q = new URLSearchParams(location.search).get("t");
-if (q !== null) window.__hf.buildReady.escenas3d.then(() => renderAt(parseFloat(q)));
+if (q !== null) window.__hf.buildReady.escenas3d.then(() => {
+  const a = performance.now();
+  renderAt(parseFloat(q));
+  const gl = renderer.getContext();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  window.__ms = performance.now() - a;
+  document.title = "listo";
+});
