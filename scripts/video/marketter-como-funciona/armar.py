@@ -2,10 +2,17 @@
 """Une el render con la mezcla y saca los MP4 de entrega.
 
     python3.13 armar.py h-render.mp4 v-render.mp4 salida/
+    python3.13 armar.py --hd h-render.mp4 v-render.mp4 salida/   # alta definición
 
 - marketter-como-funciona.mp4           1920×1080, H.264 + AAC, 50 MB como máximo
 - marketter-como-funciona-vertical.mp4  1080×1920, H.264 + AAC, 50 MB como máximo
 - marketter-como-funciona-biblioteca.mp4  1280×720 liviano (menos de 20 MB) para la Biblioteca
+
+Con --hd, para publicar en la web (Junior, 3 dic 2026): el horizontal para
+desktop y el vertical para teléfono, 1080p a unos 2,2 Mb/s y audio a 192 kb/s,
+85 MiB cada uno (bajo el límite de 100 MB de GitHub):
+- marketter-como-funciona-hd-desktop.mp4    1920×1080
+- marketter-como-funciona-hd-telefono.mp4   1080×1920
 
 Se comprime en dos pasadas con el bitrate justo para no pasar de 47 MB
 (un margen bajo los 50 MB del encargo). `-tune animation` y `aq-mode=3`
@@ -39,8 +46,15 @@ def dos_pasadas(src, dst, mb, audio_k, escala=None):
 
 
 def main():
-    h, v, out = Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 3 else None, Path(sys.argv[-1])
+    hd = "--hd" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--hd"]
+    h, v, out = Path(args[0]), Path(args[1]) if len(args) > 2 else None, Path(args[-1])
     out.mkdir(parents=True, exist_ok=True)
+    if hd:
+        dos_pasadas(h, out / "marketter-como-funciona-hd-desktop.mp4", 85, 192)
+        if v:
+            dos_pasadas(v, out / "marketter-como-funciona-hd-telefono.mp4", 85, 192)
+        return
     dos_pasadas(h, out / "marketter-como-funciona.mp4", 46.5, 160)
     if v:
         dos_pasadas(v, out / "marketter-como-funciona-vertical.mp4", 46.5, 160)

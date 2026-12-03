@@ -164,6 +164,23 @@ plantilla.
 | Cierre en dos tiempos | `.fase.sale-antes` (`--fuera`) y otra `.fase` | La oferta y después el contacto |
 | Contacto | `.contacto-pro` con `<span>` + `.ico` | WhatsApp, @ y dirección, uno por uno |
 
+**Lo que Junior aprobó en «Así funciona Marketter» v2** (3 dic 2026, «los
+visuales también»; código en `scripts/video/marketter-como-funciona/`):
+
+- **La mano que pulsa es el emoji** 👆 de Microsoft Fluent Emoji 3D
+  (licencia MIT, `hf/assets/img/mano.webp`), con sombra. Un dedo dibujado a
+  mano salió «larguísimo y raro».
+- **Una historia en un gráfico**: el precio sigue puntos de paso puestos en
+  las palabras de la voz y, al lado, una lista de pasos que se va llenando
+  («Va en contra», «No la cierres», «Se recupera»…), con el último encendido.
+  Si la historia dura días, el eje de abajo marca «Día 1… Día 4».
+- **Las cuentas se arman delante**: cada número aparece en la palabra que lo
+  dice, y al final una barra que lo prueba (4 semanas de $150 y la
+  membresía de $100 metida en la primera).
+- **Se revisa la horizontal tanto como la vertical**: en la v1 los objetos se
+  chocaban sobre todo en 1920 × 1080. Cuadros de las dos en cada escena antes
+  de renderizar.
+
 **Dos animaciones no van en el mismo elemento** (una pisa a la otra): si algo
 entra y además flota, la entrada va en una caja y la flotación en otra
 adentro.
