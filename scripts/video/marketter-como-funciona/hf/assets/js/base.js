@@ -566,7 +566,11 @@
     ctx.save();
     ctx.globalAlpha *= alpha;
     liveDot(x + 8, y - 9, 7, 0, C.g);
-    tx(s.toUpperCase(), x + 26, y, { size: V ? 26 : 24, wt: 700, color: C.g, ls: 2.5 });
+    // En la vertical la etiqueta no puede llegar a la tarjeta «Tu cuenta» (x 560).
+    const max = V ? 560 - 30 - (x + 26) : 1300;
+    let size = V ? 26 : 24;
+    while (size > 16 && tw(s.toUpperCase(), size, "Inter", 700, 2.5) > max) size -= 1;
+    tx(s.toUpperCase(), x + 26, y, { size, wt: 700, color: C.g, ls: 2.5 });
     ctx.restore();
   }
 
