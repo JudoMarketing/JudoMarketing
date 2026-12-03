@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Así funciona Marketter</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Space Grotesk"; font-weight: 600; src: url("assets/fonts/SpaceGrotesk-600.ttf") format("truetype"); }
+      @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/SpaceGrotesk-700.ttf") format("truetype"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/Inter-400.ttf") format("truetype"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("assets/fonts/Inter-500.ttf") format("truetype"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-600.ttf") format("truetype"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-700.ttf") format("truetype"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url("assets/fonts/Inter-800.ttf") format("truetype"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #04070d; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #04070d; }
+      #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="252.24" data-width="1920" data-height="1080">
+      <canvas id="gl" width="1920" height="1080"></canvas>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.set({}, {}, 252.24);
+    </script>
+    <script src="assets/js/datos.js"></script>
+    <script src="assets/js/base.js"></script>
+    <script src="assets/js/velas.js"></script>
+    <script src="assets/js/escenas.js"></script>
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>
