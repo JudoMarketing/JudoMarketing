@@ -257,10 +257,8 @@ window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 // Vista previa en el navegador sin HyperFrames: ?t=segundos
 const q = new URLSearchParams(location.search).get("t");
 if (q !== null) window.__hf.buildReady.escenas3d.then(() => {
-  const a = performance.now();
   renderAt(parseFloat(q));
   const gl = renderer.getContext();
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  window.__ms = performance.now() - a;
   document.title = "listo";
 });
