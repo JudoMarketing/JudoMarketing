@@ -10,62 +10,104 @@ function judoka(belt, gi, scale, o = {}) {
   return t;
 }
 
+// La cámara de esta escena se escribe como debe verse: escenas.js la aleja
+// 1.25 veces de su punto de mira (dolly), y aquí se descuenta.
+const DOLLY_DOJO = 1.25;
+
+// Dedos: cuatro dedos por mano que se cierran al agarrar (auditor, 4 dic: «las
+// manos son mitones»). Nacen del lado de afuera y se doblan hacia la palma.
+function dedos(U) {
+  const out = {};
+  for (const s of [-1, 1]) {
+    const hand = U.arms[s].hand, skin = hand.children[0].material;
+    const fs = [];
+    for (let i = 0; i < 4; i++) {
+      const piv = at(new THREE.Group(), 0.03 * s, -0.075, -0.052 + i * 0.035);
+      piv.add(at(mesh(G.cap(0.03, 0.055 - Math.abs(i - 1.5) * 0.012, 8), skin), 0, -0.05, 0));
+      hand.add(piv); fs.push(piv);
+    }
+    out[s] = (k) => fs.forEach((p, i) => { p.rotation.set(0.08 * (i - 1.5), 0, -s * (0.2 + k * 1.45)); });
+    out[s](0.2);
+  }
+  return out;
+}
+
 export async function dojo(ctx) {
   const { scene, camera } = stage({ top: "#1d120c", bottom: "#3b2416", fog: "#2a1a10", fogNear: 12, fogFar: 28, keyColor: "#ffe0b8", key: 2.5, keyPos: [3, 9, 6], rimColor: "#a77bff", rim: 1.5, rimPos: [-5, 4, -4], hemiTop: "#ffd9b0", hemiBottom: "#3a2414", hemi: 0.5, shadowSize: 7 });
-  // Tatami: borde claro y área de combate morada (color de la marca).
-  const matA = mat("#c9c28a", { r: 0.85 }), matB = mat("#b8b177", { r: 0.85 }), matP = mat("#6c3fd6", { r: 0.75 }), matP2 = mat("#5f35c4", { r: 0.75 });
-  for (let i = -5; i <= 5; i++) for (let j = -4; j <= 3; j++) {
-    const inside = Math.abs(i) <= 3 && j >= -2 && j <= 1;
+  // Tatami: el área de combate morada llega hasta los alumnos que miran, y el
+  // borde es oscuro (detrás del subtítulo solo va algo oscuro).
+  const matA = mat("#8f8757", { r: 0.85 }), matB = mat("#837b4d", { r: 0.85 }), matP = mat("#5b35b8", { r: 0.75 }), matP2 = mat("#4f2ea6", { r: 0.75 });
+  for (let i = -6; i <= 6; i++) for (let j = -4; j <= 6; j++) {
+    const inside = Math.abs(i) <= 4 && j >= -2 && j <= 3;
     const tm = at(mesh(G.box(0.98, 0.16, 0.98, 0.05), inside ? ((i + j) % 2 ? matP : matP2) : (i + j) % 2 ? matA : matB), i * 1.0, -0.08, j * 1.0 + 0.5);
     scene.add(tm);
   }
   // Paredes de madera con shoji
   const woodM = mat("#7a4a2a", { r: 0.6 }), paperM = new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffcf8f", emissiveIntensity: 0.45, roughness: 0.9 });
-  scene.add(at(mesh(G.box(12, 6, 0.3, 0.05), woodM), 0, 3, -3.8));
-  for (let i = -2; i <= 2; i++) {
+  scene.add(at(mesh(G.box(14, 6, 0.3, 0.05), woodM), 0, 3, -3.8));
+  for (let i = -3; i <= 3; i++) {
     if (i === 0) continue;
     const p = at(new THREE.Group(), i * 2.0, 2.3, -3.6); scene.add(p);
     p.add(mesh(G.box(1.6, 2.6, 0.05, 0.02), paperM));
     for (let k = -1; k <= 1; k++) p.add(at(mesh(G.box(0.05, 2.6, 0.08, 0.01), woodM), k * 0.53, 0, 0.03));
     for (let k = -2; k <= 2; k++) p.add(at(mesh(G.box(1.6, 0.05, 0.08, 0.01), woodM), 0, k * 0.52, 0.03));
   }
-  // Estandarte con el logo: se desenrolla con el golpe de 15.05 s (en lugar
-  // del título 3D: el subtítulo ya dice «Why Judo?»).
-  const banPiv = at(new THREE.Group(), 0, 4.55, -3.55); scene.add(banPiv);
+  // Estandarte con el logo: se desenrolla con el golpe de 15.05 s.
+  const banPiv = at(new THREE.Group(), 0.6, 4.55, -3.55); scene.add(banPiv);
   const ban = at(new THREE.Group(), 0, -1.35, 0); banPiv.add(ban);
   ban.add(mesh(G.box(1.5, 2.6, 0.05, 0.02), mat("#2a1d4a", { r: 0.75 })));
   const lg = logo3d(ctx.logo, 1.2); lg.position.z = 0.06; lg.scale.setScalar(0.9); ban.add(lg);
   lg.children.forEach((m) => m.material.color.multiplyScalar(0.8));
   const rod = at(mesh(G.cyl(0.05, 0.05, 1.8, 10), woodM), 0, 0, 0.05); rod.rotation.z = Math.PI / 2; banPiv.add(rod);
-  // Piso de madera hasta la cámara (abajo del cuadro no queda vacío).
-  scene.add(at(mesh(new THREE.PlaneGeometry(30, 14), mat("#6e4529", { r: 0.7 })), 0, -0.21, 11.5)).children.at(-1).rotation.x = -Math.PI / 2;
+  scene.add(at(mesh(new THREE.PlaneGeometry(30, 14), mat("#5a3920", { r: 0.7 })), 0, -0.21, 13.5)).children.at(-1).rotation.x = -Math.PI / 2;
   const antes = scene.children.length;
   decoDojo(scene);
-  // Los bonsáis van a las esquinas, lejos de los judokas (el 2 dic uno quedaba
-  // sobre la mano del grande).
-  scene.children.slice(antes).forEach((o) => { if (o.isGroup && Math.abs(Math.abs(o.position.x) - 3.8) < 0.01 && Math.abs(o.position.z + 2.9) < 0.01) o.position.set(Math.sign(o.position.x) * 4.7, 0, -3.1); });
+  // Bonsáis a las esquinas; los postes de adelante se van (quedaban en cuadro).
+  scene.children.slice(antes).forEach((o) => {
+    if (o.isGroup && Math.abs(Math.abs(o.position.x) - 3.8) < 0.01 && Math.abs(o.position.z + 2.9) < 0.01) o.position.set(Math.sign(o.position.x) * 5.2, 0, -3.1);
+    if (o.isMesh && Math.abs(o.position.z - 2.5) < 0.01 && Math.abs(Math.abs(o.position.x) - 5.2) < 0.01) o.visible = false;
+  });
 
-  // Judokas: el pequeño (cinturón morado) y el grande (judogi azul).
+  // Judokas: el pequeño (cinturón morado) y el grande (judogi azul). El grande
+  // mide 1.4 veces al pequeño de cuerpo entero (piernas y torso más largos),
+  // no solo de cabeza (auditor, 4 dic).
   const small = toy({ shirt: "#f4f4f6", pants: "#f4f4f6", shoes: "#c98f62", belt: C.purple, gi: C.purple, hair: "wavy", hairColor: "#231710", skin: "#c98f62", skin2: "#b57a4c" });
   scene.add(small);
   const S = small.userData;
-  const BIG = 1.3;
+  const BIG = 1.32, HIPB = 0.745, PIER = 1.2; // escala, alto de la cadera y largo de las piernas del grande
   const bigRoot = new THREE.Group(); scene.add(bigRoot); // en la cadera; gira sobre z al volar
   const big = toy({ shirt: "#2f5fd0", pants: "#2f5fd0", shoes: "#e0b088", belt: "#141414", gi: "#141414", hair: "short", skin: "#e0b088", skin2: "#cf9a72" });
-  big.scale.setScalar(BIG); big.rotation.y = -Math.PI / 2; big.position.y = -0.62 * BIG; bigRoot.add(big);
   const B = big.userData;
+  for (const s of [-1, 1]) {
+    const L = B.legs[s], thigh = L.hip.children[0], shin = L.knee.children[0], foot = L.knee.children[1];
+    thigh.scale.y = PIER; thigh.position.y = -0.16 * PIER; L.knee.position.y = -0.3 * PIER;
+    shin.scale.y = PIER; shin.position.y = -0.1 * PIER; foot.position.y = -0.25 * PIER;
+  }
+  B.hips.position.y = HIPB; B.spine.scale.setScalar(1.08); B.head.scale.setScalar(0.78);
+  big.scale.setScalar(BIG); big.rotation.y = -Math.PI / 2; big.position.y = -HIPB * BIG; bigRoot.add(big);
+  const dS = dedos(S), dB = dedos(B);
   // Sombras de contacto bajo los pies (discos oscuros suaves).
   const sombraM = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.35, depthWrite: false });
   const sombra = (r) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), sombraM.clone()); m.rotation.x = -Math.PI / 2; m.position.y = 0.006; scene.add(m); return m; };
-  const shS = sombra(0.42), shB = sombra(0.62);
+  const shS = sombra(0.42), shB = sombra(0.66);
 
-  // Anillo, polvo y chispas bajos alrededor de la caída (opacos los cuerpos;
-  // nada pasa delante del grande).
+  // Alumnos sentados en seiza al borde del tatami, de espaldas: llenan la
+  // parte de abajo del cuadro, siguen la pelea con la cabeza y reaccionan a la
+  // caída.
+  const ALZ = 6.4;
+  const alumnos = [[-3.3, "#e2b33c", "short", "#2a1a12"], [-1.95, "#ff7a2a", "wavy", "#3a2414"], [-0.55, "#2fa36b", "tufts", "#1d140e"], [0.85, "#3b82f6", "short", "#4a2c18"], [2.25, "#e2b33c", "wavy", "#1d140e"], [3.65, "#ff7a2a", "tufts", "#2a1a12"], [5.05, "#2fa36b", "short", "#3a2414"]].map(([x, belt, hair, hc], i) => {
+    const k = toy({ shirt: "#e4e4ea", pants: "#e4e4ea", shoes: "#c98f62", belt, gi: belt, hair, hairColor: hc, skin: i % 2 ? "#c98f62" : "#e0b088", skin2: "#b57a4c" });
+    k.scale.setScalar(0.5); k.position.set(x, 0, ALZ + (i % 2) * 0.25); k.rotation.y = Math.PI;
+    scene.add(k);
+    return { k, U: k.userData, x, ph: i * 0.9 };
+  });
+
+  // Anillo, polvo y chispas bajos alrededor de la caída.
   const ring = mesh(new THREE.TorusGeometry(1, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.4), transparent: true, depthWrite: false }), false);
   ring.rotation.x = Math.PI / 2; scene.add(ring);
   const dustL = polvo(40, "#e8dcc0", 91, 0.14), dustR = polvo(40, "#e8dcc0", 92, 0.14); scene.add(dustL, dustR);
   const sp = sparkles(14, "#e6d4ff", 0.07, 5); scene.add(sp);
-  const arrow = tuboLuz([new THREE.Vector3(1.9, 2.4, -0.2), new THREE.Vector3(0.9, 3.55, -0.3), new THREE.Vector3(-0.6, 3.6, -0.3), new THREE.Vector3(-2.0, 2.4, -0.2), new THREE.Vector3(-2.6, 1.2, -0.1)], C.lilac, 0.035);
+  const arrow = tuboLuz([new THREE.Vector3(2.5, 2.7, -0.6), new THREE.Vector3(1.5, 3.85, -0.7), new THREE.Vector3(-0.1, 3.95, -0.7), new THREE.Vector3(-1.5, 3.0, -0.6), new THREE.Vector3(-2.2, 1.7, -0.5)], C.lilac, 0.035);
   scene.add(arrow);
 
   // Brazo de dos huesos: lleva la mano al punto T con el codo hacia «pole».
@@ -74,6 +116,7 @@ export async function dojo(ctx) {
   const DOWN = new V3(0, -1, 0);
   function alcanzar(A, T, pole) {
     A.sh.parent.updateWorldMatrix(true, false);
+    A.sh.updateWorldMatrix(false, true);
     const Sp = wp(A.sh), Ep = wp(A.el), Hp = wp(A.hand);
     const L1 = Sp.distanceTo(Ep), L2 = Ep.distanceTo(Hp);
     const toT = T.clone().sub(Sp); let d = toT.length();
@@ -90,10 +133,8 @@ export async function dojo(ctx) {
     const sq = A.sh.getWorldQuaternion(new Q());
     const f = Hd.clone().sub(El).normalize().applyQuaternion(sq.invert());
     A.el.quaternion.setFromUnitVectors(DOWN, f);
+    A.sh.updateWorldMatrix(false, true);
   }
-  // Pies en el piso: altura del cuerpo según las piernas (escala s).
-  const ext = (h, k) => 0.3 * Math.cos(h) + 0.25 * Math.cos(h + k);
-  const apoyo = (p, s = 1) => (Math.max(ext(p.hipL ?? 0, p.knL ?? 0), ext(p.hipR ?? 0, p.knR ?? 0)) - 0.555) * s;
   // Ajuste fino: baja o sube el muñeco hasta que el pie más bajo toque el piso.
   const caja = new THREE.Box3();
   function plantar(U, mover) {
@@ -108,189 +149,255 @@ export async function dojo(ctx) {
   // Efectos de mezcla.py: golpe 15.05, soplido 15.95 y 19.25, caída 20.83.
   const HY_LAND = 0.45;
   // Esferas que envuelven cada parte del muñeco (para que nadie atraviese a
-  // nadie: si se tocan, se separan antes de pintar el cuadro).
-  function esferas(U, sc, sinManos) {
+  // nadie). «sin» deja afuera partes: "manos" (antebrazos y manos), "brazoD"
+  // (el brazo derecho entero, el de la manga), "brazos".
+  function esferas(U, legY, sin = "") {
     const L = [[U.head, [0, 0.03, 0.02], 0.57], [U.spine, [0, 0.12, 0], 0.36], [U.spine, [0, 0.5, 0], 0.36], [U.hips, [0, -0.02, 0], 0.32]];
     for (const s of [-1, 1]) {
-      L.push([U.arms[s].sh, [0, 0, 0], 0.12], [U.arms[s].sh, [0, -0.15, 0], 0.12], [U.arms[s].sh, [0, -0.3, 0], 0.12]);
-      if (!sinManos) L.push([U.arms[s].el, [0, -0.14, 0], 0.1], [U.arms[s].hand, [0, 0, 0], 0.115]);
-      L.push([U.legs[s].hip, [0, -0.06, 0], 0.15], [U.legs[s].hip, [0, -0.26, 0], 0.15], [U.legs[s].knee, [0, 0, 0], 0.14], [U.legs[s].knee, [0, -0.12, 0], 0.14], [U.legs[s].knee, [0, -0.25, 0.06], 0.14], [U.legs[s].knee, [0, -0.25, 0.18], 0.1]);
+      const fuera = sin === "brazos" || (sin === "brazoD" && s === 1);
+      if (!fuera) L.push([U.arms[s].sh, [0, 0, 0], 0.12], [U.arms[s].sh, [0, -0.15, 0], 0.12], [U.arms[s].sh, [0, -0.3, 0], 0.12]);
+      if (!fuera && sin !== "manos") L.push([U.arms[s].el, [0, -0.14, 0], 0.1], [U.arms[s].hand, [0, 0, 0], 0.115]);
+      L.push([U.legs[s].hip, [0, -0.06 * legY, 0], 0.15], [U.legs[s].hip, [0, -0.26 * legY, 0], 0.15], [U.legs[s].knee, [0, 0, 0], 0.14], [U.legs[s].knee, [0, -0.12 * legY, 0], 0.14], [U.legs[s].knee, [0, -0.25 * legY, 0.06], 0.14], [U.legs[s].knee, [0, -0.25 * legY, 0.18], 0.1]);
     }
-    return L.map(([o, c, r]) => ({ o, c: new V3(...c), r: r * sc }));
+    return L.map(([o, c, r]) => ({ o, c: new V3(...c), r0: r, r: 0 }));
   }
-  const esS = esferas(S, 1, false), esSg = esferas(S, 1, true), esB = esferas(B, BIG, false);
+  const _s = new V3();
+  const escalar = (L) => { L.forEach((e) => { e.o.updateWorldMatrix(true, false); e.r = e.r0 * e.o.getWorldScale(_s).x; }); return L; };
+  small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
+  const esS = escalar(esferas(S, 1)), esSm = escalar(esferas(S, 1, "manos")), esSc = escalar(esferas(S, 1, "brazos"));
+  const esSb = esSc.slice(1, 4); // espalda y cadera del pequeño
+  const esB = escalar(esferas(B, PIER)), esBm = escalar(esferas(B, PIER, "brazoD")), esBc = escalar(esferas(B, PIER, "brazos"));
   const _a = new V3(), _b = new V3();
-  // Cuánto se meten uno en el otro (>0 = se tocan) y en qué dirección empujar al grande.
+  // Cuánto se meten uno en el otro (>0 = se tocan, <0 = distancia) y en qué
+  // dirección (del pequeño al grande, en el plano de la pelea).
   function choque(A, Bs) {
     let worst = -9; const dir = new V3();
     for (const a of A) { a.o.localToWorld(_a.copy(a.c));
-      for (const b of Bs) { b.o.localToWorld(_b.copy(b.c)); const d = _a.distanceTo(_b); const pen = a.r + b.r - d; if (pen > worst) { worst = pen; dir.copy(_b).sub(_a).normalize(); } } }
+      for (const b of Bs) { b.o.localToWorld(_b.copy(b.c)); const d = _a.distanceTo(_b); const pen = a.r + b.r - d; if (pen > worst) { worst = pen; dir.copy(_b).sub(_a); } } }
+    dir.z = 0; if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
     return { pen: worst, dir };
   }
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, land: 20.83, up: 21.05, bow2: 21.75 };
-  const SX0 = 0.35, BX0 = 3.0, GRIPX = SX0 + 0.15 + 1.1;
-  const v = new V3();
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 21.0, up: 21.05, bow2: 21.75 };
+  const SX0 = 0.75, BX0 = 2.9;
+
+  // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
+  function ponCamara(t) {
+    const tg = key(t, [[14.8, [1.75, 0.3, 0.6]], [16.4, [1.8, 0.3, 0.6], E.inOutSine], [18.9, [1.85, 0.3, 0.6], E.inOutSine], [19.45, [1.5, 0.45, 0.6], E.inOut],
+      [20.3, [0.2, 0.45, 0.6], E.inOutSine], [20.9, [-0.3, 0.38, 0.6], E.inOutSine], [22.4, [0.3, 0.32, 0.6], E.inOut]]);
+    const d = key(t, [[14.8, 9.4], [16.4, 9.2], [18.9, 9.0], [19.45, 9.4, E.inOut], [20.3, 10.6, E.inOutSine], [20.9, 9.7, E.inOutSine], [22.4, 9.1, E.inOut]]);
+    const hgt = key(t, [[14.8, 2.45], [19.45, 2.5], [20.3, 2.95, E.inOutSine], [20.9, 2.5, E.inOutSine], [22.4, 2.4, E.inOut]]);
+    const [sx, sy] = shake(t, T.land, 0.08, 0.5);
+    const tgt = new V3(tg[0] + sx * 0.3, tg[1], tg[2]);
+    const pos = new V3(tg[0] + sx, hgt + sy, tg[2] + d);
+    pos.sub(tgt).multiplyScalar(1 / DOLLY_DOJO).add(tgt);
+    camera.position.copy(pos);
+    camera.lookAt(tgt);
+    camera.fov = 50;
+    camera.updateProjectionMatrix();
+  }
 
   function update(t) {
     // ---- cámara primero ----
-    // Plano general a la altura del pecho: los pies quedan arriba del
-    // subtítulo y el vuelo, debajo de los 220 px de arriba.
-    const p = key(t, [[14.8, [1.3, 1.11, 8.3]], [16.4, [1.4, 1.11, 8.5], E.inOutSine], [17.8, [1.5, 1.11, 8.6], E.inOutSine], [19.4, [0.8, 1.13, 8.7], E.inOut], [20.85, [-1.0, 1.11, 8.7], E.inOutSine], [22.4, [-0.85, 1.08, 8.0], E.inOut]]);
-    const tg = key(t, [[14.8, [1.3, 0.36, 0.6]], [16.4, [1.4, 0.36, 0.6], E.inOutSine], [17.8, [1.5, 0.36, 0.6], E.inOutSine], [19.4, [0.8, 0.38, 0.6], E.inOut], [20.85, [-1.0, 0.36, 0.6], E.inOutSine], [22.4, [-0.85, 0.34, 0.6], E.inOut]]);
-    const [sx, sy] = shake(t, T.land, 0.1, 0.5);
-    camera.position.set(p[0] + sx, p[1] + sy, p[2]);
-    camera.lookAt(tg[0] + sx * 0.3, tg[1], tg[2]);
-    camera.fov = 50;
-    camera.updateProjectionMatrix();
+    ponCamara(t);
 
     // ---- estandarte ----
     banPiv.scale.y = Math.max(0.02, E.outBounce(clamp((t - T.ban) / 0.42)));
     banPiv.rotation.x = Math.sin(clamp((t - T.ban - 0.3) / 1.2) * Math.PI * 3) * 0.04 * (1 - clamp((t - T.ban - 0.3) / 1.2));
 
     // ---- el pequeño ----
+    const br = Math.sin(t * 2.3); // respiración
     const bow = Math.sin(clamp((t - T.bow) / 0.85) * Math.PI);
-    const guard = seg(t, T.guard, T.guard + 0.35, E.outBack) * (1 - seg(t, T.grip - 0.25, T.grip));
-    const bob = Math.sin(t * 6.2) * 0.02 * guard;
+    const guard = seg(t, T.guard, T.guard + 0.35, E.outBack) * (1 - seg(t, T.grip - 0.3, T.grip));
+    const bote = Math.sin((t - T.guard) * 7.2) * guard * (1 - seg(t, 18.1, 18.4)); // rebota en la punta de los pies
+    // Paso de ajuste (16.75): adelanta el pie izquierdo y el derecho lo sigue.
+    const ajK = seg(t, T.adj, T.adj + 0.42, E.inOut), ajL = Math.sin(clamp((t - T.adj) / 0.24) * Math.PI), ajR = Math.sin(clamp((t - T.adj - 0.18) / 0.24) * Math.PI);
+    // Se planta cuando el grande carga: baja la cadera y abre las manos.
+    const planta = seg(t, 18.05, 18.55, E.inOut) * (1 - seg(t, T.grip, T.grip + 0.25));
     const reach = seg(t, T.grip - 0.3, T.grip, E.out);
     const turn = seg(t, T.turn, T.load, E.inOut);
-    const loadK = seg(t, T.load - 0.1, 19.85, E.out) * (1 - seg(t, 20.12, 20.6));
+    // Entra con las rodillas dobladas (carga) y se estira para levantarlo.
+    const carga = seg(t, T.turn + 0.05, T.load + 0.05, E.out) * (1 - seg(t, T.load + 0.12, 20.05, E.inOut));
+    const tira = seg(t, T.load, 20.15, E.inOut) * (1 - seg(t, 20.95, 21.25, E.inOut));
     const rise = seg(t, T.up, T.up + 0.45, E.inOut);
     const bow2 = Math.sin(clamp((t - T.bow2) / 0.65) * Math.PI);
-    // Avanza al agarrar, retrocede hacia el grande al girar (su espalda contra
-    // el vientre del grande) y al final se para y saluda.
-    const sx0 = SX0 + 0.15 * seg(t, T.grip - 0.35, T.grip, E.inOut);
+    const paso = 1 - seg(t, 15.95, 16.4, E.inOut), pasoK = Math.sin(clamp((t - 15.95) / 0.45) * Math.PI);
+    const sx0 = SX0 - 0.3 * paso + 0.14 * ajK + 0.12 * seg(t, T.grip - 0.35, T.grip, E.inOut);
     // Grande: dónde está su cadera en x antes de volar.
+    const GRIPX = SX0 + 0.26 + 1.2;
     const runK = seg(t, T.run, T.grip, (k) => k * k * (2.2 - 1.2 * k)); // arranca, acelera, llega con impulso
     let bx = lerp(BX0, GRIPX, runK);
-    bx -= 0.16 * seg(t, T.grip, T.load, E.out); // su impulso lo sigue llevando
-    const backX = bx - 0.8; // espalda del pequeño contra su frente
-    // Saluda un paso más atrás (las cabezas no se tocan) y después avanza.
-    const paso = 1 - seg(t, 15.95, 16.4, E.inOut), pasoK = Math.sin(clamp((t - 15.95) / 0.45) * Math.PI);
-    small.position.x = lerp(sx0, backX, turn) + 0.3 * rise - 0.32 * paso;
+    bx -= 0.14 * seg(t, T.grip, T.load, E.out); // su impulso lo sigue llevando
+    const backX = bx - 0.86; // espalda del pequeño contra su frente
+    small.position.set(lerp(sx0, backX, turn) + 0.3 * rise, 0, 0.6);
     small.rotation.y = lerp(Math.PI / 2, -Math.PI / 2, turn);
-    const sp0 = {
-      bend: bow * 0.6 + guard * 0.1 + reach * -0.08 + loadK * 0.9 - rise * 0.02 + bow2 * 0.5,
-      nod: -guard * 0.08 + bow * 0.2 + loadK * 0.35 + bow2 * 0.25,
-      shLx: -guard * 0.9, shRx: -guard * 0.9, shLz: guard * 0.2, shRz: guard * 0.2,
-      elL: -0.35 - guard * 0.8, elR: -0.35 - guard * 0.8,
-      hipL: -guard * 0.3 - loadK * 0.75 - bow2 * 0.1 - pasoK * 0.45, hipR: guard * 0.25 - loadK * 0.75 - bow2 * 0.1 + pasoK * 0.15,
-      knL: guard * 0.42 + loadK * 1.2 + pasoK * 0.5, knR: guard * 0.32 + loadK * 1.2,
-      twist: loadK * 0.25,
-      blink: blinkAt(t, 1), smile: 1 + seg(t, T.up, T.up + 0.4) * 0.5, brow: -loadK * 0.03 - guard * 0.02,
-    };
-    sp0.y = 0;
-    small.pose(sp0);
-    small.position.set(small.position.x, 0, 0.6);
-    plantar(S, (dy) => { S.body.position.y = dy + bob; });
+    const g2 = guard * (1 - turn);
+    small.pose({
+      bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.06 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.05, 20.4)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
+      nod: -g2 * 0.08 + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
+      shLx: -g2 * (0.95 + bote * 0.06) - planta * 0.2 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) - planta * 0.25 - ajL * 0.2,
+      shLz: g2 * 0.22 + br * 0.025 + 0.1, shRz: g2 * 0.18 + br * 0.025 + 0.1,
+      elL: -0.3 - g2 * 0.85 + planta * 0.25, elR: -0.3 - g2 * 0.75 + planta * 0.25,
+      hipL: -g2 * 0.3 - planta * 0.25 - carga * 0.75 - tira * 0.2 - bow2 * 0.1 - pasoK * 0.45 - ajL * 0.55, hipR: g2 * 0.25 - planta * 0.2 - carga * 0.75 - tira * 0.1 - bow2 * 0.1 + pasoK * 0.15 - ajR * 0.4,
+      knL: g2 * 0.42 + planta * 0.35 + carga * 1.15 + tira * 0.25 + pasoK * 0.5 + ajL * 0.8, knR: g2 * 0.32 + planta * 0.35 + carga * 1.15 + tira * 0.2 + ajR * 0.6,
+      twist: carga * 0.25 + tira * 0.2, side: Math.sin((t - T.guard) * 3.6) * 0.03 * g2,
+      blink: blinkAt(t, 1), smile: 1 + seg(t, T.up, T.up + 0.4) * 0.5, brow: -carga * 0.03 - g2 * 0.02 - planta * 0.03,
+      y: 0,
+    });
+    plantar(S, (dy) => { S.body.position.y = dy + Math.max(0, bote) * 0.035; });
+    dS[-1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)));
+    dS[1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.off, T.off + 0.15)));
 
     // ---- el grande ----
+    const brB = Math.sin(t * 1.9 + 1);
     const bowB = Math.sin(clamp((t - T.bow - 0.05) / 0.9) * Math.PI);
+    const kamae = seg(t, 16.1, 16.45, E.outBack) * (1 - seg(t, T.flex - 0.05, T.flex + 0.15));
     const flex = seg(t, T.flex, T.flex + 0.3, E.outBack) * (1 - seg(t, T.run - 0.35, T.run));
     const stomp = Math.sin(clamp((t - T.flex - 0.32) / 0.22) * Math.PI);
     const running = t >= T.run && t < T.grip + 0.1;
     const runPh = (t - T.run) * 1.75;
-    const rp = running ? walk(runPh, 1.35) : {};
-    const runIn = seg(t, T.run, T.run + 0.3);
+    const rp = running ? walk(runPh, 1.3) : {};
+    const runIn = seg(t, T.run, T.run + 0.3) * (1 - seg(t, T.grip - 0.1, T.grip + 0.1));
+    // Al cargar estira los dos brazos hacia el pequeño, con los codos doblados.
+    const garra = seg(t, T.run + 0.2, T.grip - 0.15, E.inOut) * (1 - seg(t, T.load, T.load + 0.2));
     const bp = {
-      bend: bowB * 0.55 + runIn * 0.18 * (running ? 1 : 0) - flex * 0.12,
-      nod: flex * -0.15 + bowB * 0.2,
-      shLz: flex * 1.35 + 0.08, shRz: flex * 1.35 + 0.08, elL: -0.3 - flex * 1.7, elR: -0.3 - flex * 1.7,
-      shLx: (rp.shLx ?? 0) * 1.5 - (running ? 0.25 : 0), shRx: (rp.shRx ?? 0) * 1.5 - (running ? 0.25 : 0),
-      hipL: (rp.hipL ?? 0) - (running ? 0.18 : 0), hipR: (rp.hipR ?? 0) - (running ? 0.18 : 0),
-      knL: (rp.knL ?? 0) * 1.25, knR: (rp.knR ?? 0) * 1.25,
-      blink: blinkAt(t, 3), brow: -0.05, smile: 0.7, smileW: 1,
+      bend: bowB * 0.55 + runIn * 0.2 - flex * 0.12 + brB * 0.02 + kamae * 0.06,
+      nod: flex * -0.15 + bowB * 0.2 - runIn * 0.1,
+      shLz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03, shRz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03,
+      elL: -0.3 - flex * 1.7 - kamae * 0.9, elR: -0.3 - flex * 1.7 - kamae * 0.9,
+      shLx: (rp.shLx ?? 0) * 0.9 * (1 - garra) - kamae * 0.7 - garra * 0.8, shRx: (rp.shRx ?? 0) * 0.9 * (1 - garra) - kamae * 0.6 - garra * 0.85,
+      hipL: (rp.hipL ?? 0) - runIn * 0.18 - kamae * 0.15, hipR: (rp.hipR ?? 0) - runIn * 0.18 + kamae * 0.1,
+      knL: (rp.knL ?? 0) * 1.2 + kamae * 0.2, knR: (rp.knR ?? 0) * 1.2 + kamae * 0.15,
+      blink: blinkAt(t, 3), brow: -0.05, smile: 0.7, smileW: 1, y: 0,
     };
-    if (running) { bp.elL = -1.35; bp.elR = -1.35; }
+    if (running) { bp.elL = lerp(-1.25, -0.75, garra); bp.elR = lerp(-1.25, -0.7, garra); }
     const flying = t >= T.load;
-    // Vuelo: cadera y giro (0 de pie, 4.71 de espaldas en el tatami).
+    // ---- la proyección ----
+    // 19.5 a 20.2: el grande se apoya con la panza en la espalda y la cadera
+    // del pequeño y gira sobre ella (siempre en contacto: ver «pegado» abajo).
+    // 20.2 a 20.83: el pequeño lo sigue tirando de la manga y cae de espaldas.
     const xt = backX; // dónde quedó el pequeño
-    // Arco más alto y el giro llega después de pasar por encima: la cabeza del
-    // grande siempre queda a la izquierda (o arriba) de la del pequeño.
-    const hx = key(t, [[T.load, bx], [19.75, xt + 0.2, E.out], [20.05, xt - 0.65, E.inOutSine], [20.35, xt - 2.0, E.inOutSine], [20.6, xt - 2.65, E.inOutSine], [T.land, xt - 2.85, E.out]]);
-    const hy = key(t, [[T.load, 0.62 * BIG], [19.75, 1.85, E.out], [20.05, 2.75, E.out], [20.35, 2.6, E.inOutSine], [20.6, 1.6, E.in], [T.land, HY_LAND, E.out]]);
-    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.8, E.in], [20.05, 1.5, E.lin], [20.35, 2.7, E.lin], [20.6, 3.9, E.lin], [T.land, 4.71, E.out]]);
+    const hx = key(t, [[T.load, bx], [19.75, xt + 0.35, E.inOut], [20.0, xt - 0.1, E.inOutSine], [T.off, xt - 0.65, E.inOutSine], [20.32, xt - 1.45, E.inOutSine], [20.42, xt - 2.15, E.inOutSine], [20.62, xt - 2.65, E.inOutSine], [T.land, xt - 2.8, E.out]]);
+    const hy = key(t, [[T.load, HIPB * BIG], [19.75, 1.4, E.inOut], [20.0, 1.75, E.inOutSine], [T.off, 2.1, E.out], [20.32, 2.6, E.out], [20.42, 2.45, E.inOutSine], [20.62, 1.35, E.in], [T.land, HY_LAND, E.out]]);
+    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.9, E.inOut], [20.0, 1.6, E.lin], [T.off, 2.3, E.lin], [20.32, 3.15, E.lin], [20.42, 3.75, E.lin], [20.62, 4.4, E.lin], [T.land, 4.71, E.out]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
-      bigRoot.position.set(hx, hy + bounce, 0.6 - 0.55 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
+      bigRoot.position.set(hx, hy + bounce, 0.6 - 0.12 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
       bigRoot.rotation.z = th;
+      const fk = Math.sin(clamp((t - T.load) / 1.25) * Math.PI);
       Object.assign(bp, {
-        bend: 0.15 * (1 - seg(t, T.land - 0.1, T.land + 0.1)), nod: t > T.land - 0.15 ? 0.55 : -0.2,
-        hipL: -0.3 - 0.9 * Math.sin(clamp((t - T.load) / 1.25) * Math.PI), hipR: -0.15 - 0.8 * Math.sin(clamp((t - T.load) / 1.25) * Math.PI),
-        knL: 0.3 + 1.0 * Math.sin(clamp((t - T.load) / 1.25) * Math.PI), knR: 0.2 + 0.9 * Math.sin(clamp((t - T.load) / 1.25) * Math.PI), y: 0,
-        // El brazo libre golpea el tatami al caer (ukemi).
-        shLx: -0.4, shLz: lerp(0.9, 1.25, seg(t, T.land - 0.15, T.land)), elL: -0.2,
+        bend: 0.25 * (1 - seg(t, T.land - 0.1, T.land + 0.1)), nod: t > T.land - 0.15 ? 0.55 - Math.max(0, Math.sin((t - 21.3) * 2.2)) * 0.25 * seg(t, 21.3, 21.6) : -0.25,
+        hipL: -0.35 - 0.9 * fk, hipR: -0.2 - 0.8 * fk, knL: 0.35 + 1.0 * fk, knR: 0.25 + 0.9 * fk,
+        // El brazo libre se abre y golpea el tatami al caer (ukemi).
+        shLx: -0.4 - 0.8 * fk, shLz: lerp(0.9 + fk * 0.4, 1.25, seg(t, T.land - 0.15, T.land)), elL: -0.2 - 0.5 * fk,
         blink: 0, brow: 0.07, smile: 0.35, smileW: 0.7,
       });
     } else {
-      bp.y = 0;
-      const lean = running ? 0.12 : -flex * 0.05;
+      const lean = runIn * 0.12 - flex * 0.05;
       bigRoot.rotation.z = th + lean;
-      bigRoot.position.set(bx, 0.62 * BIG, 0.6);
+      bigRoot.position.set(bx, HIPB * BIG, 0.6);
     }
-    // El brazo que le agarran (manga) va hacia adelante: la mano del pequeño
-    // queda en la manga, a la altura del hombro, y no en la cadera.
-    const manga = seg(t, T.grip - 0.25, T.grip + 0.1) * (1 - seg(t, T.land - 0.1, T.land + 0.2));
-    bp.shRx = lerp(bp.shRx ?? 0, -1.45, manga); bp.shRz = lerp(bp.shRz ?? 0.12, 0.15, manga); bp.elR = lerp(bp.elR ?? -0.15, -0.35, manga);
     big.pose(bp);
     if (!flying) plantar(B, (dy) => { bigRoot.position.y += dy + (running ? Math.abs(Math.sin(runPh * Math.PI * 2)) * 0.06 : 0) + stomp * 0.04; });
-    // Nadie atraviesa a nadie: de pie, el grande se queda un poco más atrás;
-    // en el aire, pasa un poco más alto; en el piso, el pequeño da el paso.
-    for (let it = 0; it < 8; it++) {
-      small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
-      const c = choque(reach > 0 && t < T.land - 0.2 ? esSg : esS, esB);
-      if (c.pen <= -0.01) break;
-      const m = c.pen + 0.012;
-      if (t < T.load) bigRoot.position.x += m;
-      else if (t < T.land - 0.05) bigRoot.position.z -= m * 1.2;
-      else small.position.x += m;
-    }
+
+    // ---- agarre ----
+    // Brazo de la manga (derecho del grande): el pequeño lo trae sobre su
+    // hombro y lo tira hacia adelante y abajo hasta la caída.
+    const conManga = reach > 0 && t < T.suelta + 0.1;
+    const kManga = reach * (1 - seg(t, T.suelta, T.suelta + 0.15));
+    const kSolapa = reach * (1 - seg(t, T.off, T.off + 0.15));
+    const pegado = t >= T.load && t < T.off;
+    // Nadie atraviesa a nadie. De pie: el grande se queda atrás. En la
+    // proyección: el grande queda apoyado (ni se mete ni se separa). Después:
+    // pasa por arriba; en el piso, el pequeño da el paso.
+    const resolver = () => {
+      for (let it = 0; it < 14; it++) {
+        small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
+        const c = choque(reach > 0 && t < T.land + 0.2 ? esSm : esS, conManga ? esBm : esB);
+        if (pegado) {
+          const cc = choque(esSb, esBc);
+          if (c.pen > 0.004) bigRoot.position.addScaledVector(c.dir, Math.min(c.pen + 0.006, 0.12));
+          else if (cc.pen < -0.03) bigRoot.position.addScaledVector(cc.dir, Math.max(cc.pen + 0.01, -0.12));
+          else break;
+          continue;
+        }
+        if (c.pen <= -0.01) break;
+        const m = Math.min(c.pen + 0.012, 0.08);
+        if (t < T.load) bigRoot.position.x += m;
+        else if (t < T.land - 0.05) bigRoot.position.addScaledVector(c.dir.add(new V3(0, 0.5, 0)).normalize(), m);
+        else small.position.x += m;
+      }
+    };
+    resolver();
     // Y nadie queda bajo el tatami.
     if (flying) { big.updateWorldMatrix(true, true); let lo = 9; for (const e of esB) { e.o.localToWorld(_a.copy(e.c)); lo = Math.min(lo, _a.y - e.r); } if (lo < 0) bigRoot.position.y -= lo; }
+    big.updateWorldMatrix(true, true); small.updateWorldMatrix(true, true);
 
-    // ---- agarre: manos del pequeño en la solapa y la manga del grande ----
-    if (reach > 0 && t < T.land + 0.05) {
+    if (reach > 0 && t < T.suelta + 0.2) {
+      // El grande: antes del giro su brazo derecho va al frente; en la
+      // proyección la mano queda delante del pecho del pequeño.
+      const restBR = wp(B.arms[1].hand);
+      const delante = S.spine.localToWorld(new V3(0.12, 0.42, 0.62));
+      const kb = Math.max(clamp(turn * 1.2), reach * 0.85) * kManga;
+      if (kb > 0) alcanzar(B.arms[1], restBR.lerp(delante, kb), new V3(0, 1, 0.3));
+      // Su mano izquierda agarra la manga del pequeño (arriba del codo) mientras se miran.
+      const hom = S.arms[-1].sh.localToWorld(new V3(0, -0.24, 0.1));
+      const kh = reach * (1 - seg(t, T.turn, T.turn + 0.2));
+      if (kh > 0) { const restBL = wp(B.arms[-1].hand); alcanzar(B.arms[-1], restBL.lerp(hom, kh), new V3(0, -1, -0.3)); }
+      dB[-1](0.2 + kh * 0.9); dB[1](0.3);
       big.updateWorldMatrix(true, true);
-      small.updateWorldMatrix(true, true);
-      // Solapa: frente del pecho del grande; manga: su antebrazo derecho (el que
-      // queda del lado de la mano derecha del pequeño).
-      const lap = B.spine.localToWorld(new V3(0.1, 0.42, 0.33));
-      const slv = B.arms[1].el.localToWorld(new V3(0.05, -0.08, 0.1));
-      const shL = wp(S.arms[-1].sh), shR = wp(S.arms[1].sh);
-      const gL = lap.clone().add(shR.clone().sub(lap).normalize().multiplyScalar(0.12));
-      const gR = slv.clone().add(shL.clone().sub(slv).normalize().multiplyScalar(0.12));
+      // El pequeño: mano izquierda en la manga (antebrazo derecho del grande),
+      // mano derecha en la solapa (frente del pecho del grande).
+      const slv = B.arms[1].el.localToWorld(new V3(0, -0.12, 0));
+      const lap = B.spine.localToWorld(new V3(0.12, 0.45, 0.3));
       const restL = wp(S.arms[-1].hand), restR = wp(S.arms[1].hand);
-      const k = reach * (1 - seg(t, T.land - 0.3, T.land + 0.05));
-      alcanzar(S.arms[1], restR.lerp(gL, k), new V3(0, -1, -0.4));
-      alcanzar(S.arms[-1], restL.lerp(gR, k), new V3(0, -1, 0.4));
-    }
-    // El grande, mientras lo agarran, estira el brazo de la manga hacia él.
+      alcanzar(S.arms[-1], restL.lerp(slv, kManga), new V3(0, -1, 0.3).applyAxisAngle(new V3(0, 1, 0), small.rotation.y - Math.PI / 2));
+      alcanzar(S.arms[1], restR.lerp(lap, kSolapa), new V3(0, -1, -0.3).applyAxisAngle(new V3(0, 1, 0), small.rotation.y - Math.PI / 2));
+    } else { dB[-1](0.2); dB[1](0.2); }
+
     // ---- sombras de contacto ----
     shS.position.set(small.position.x, 0.006, 0.6); shS.material.opacity = 0.32;
     big.updateWorldMatrix(true, true);
     const bh = wp(B.hips);
-    const alto = Math.max(0, bh.y - 0.62 * BIG);
+    const alto = Math.max(0, bh.y - HIPB * BIG);
     shB.position.set(bh.x, 0.006, bh.z); shB.scale.setScalar(flying && t < T.land ? clamp(1 - alto * 0.25, 0.4, 1) : 1);
     shB.material.opacity = 0.34 * (flying && t < T.land ? clamp(1 - alto * 0.3, 0.3, 1) : 1);
-    if (t >= T.land) { shB.scale.set(2.4, 1, 1); }
+    if (t >= T.land) { shB.scale.set(2.5, 1, 1); }
+
+    // ---- alumnos: siguen la pelea y saltan con la caída ----
+    const accX = flying ? bh.x : (small.position.x + bx) / 2;
+    const wow = Math.sin(clamp((t - T.land - 0.05) / 0.7) * Math.PI);
+    alumnos.forEach(({ k, U, x, ph }, i) => {
+      const dx = accX - x, dz = 0.6 - k.position.z;
+      const mira = clamp(Math.atan2(-dx, -dz), -0.6, 0.6);
+      const r2 = Math.sin(t * 2.1 + ph);
+      const salta = wow * (0.7 + (i % 3) * 0.15);
+      k.pose({
+        hipL: -1.5, hipR: -1.5, knL: 2.95, knR: 2.95,
+        bend: 0.12 + r2 * 0.02 - salta * 0.25, nod: -0.08 - salta * 0.15, look: mira,
+        shLx: -0.25 - salta * (i % 2 ? 2.2 : 1.4), shRx: -0.25 - salta * (i % 2 ? 1.4 : 2.2), shLz: 0.12 + salta * 0.3, shRz: 0.12 + salta * 0.3,
+        elL: -0.9 + salta * 0.5, elR: -0.9 + salta * 0.5,
+        blink: blinkAt(t, 4 + i), y: 0,
+      });
+      U.body.position.y = -0.36 + salta * 0.06;
+    });
 
     // ---- flecha del impulso, anillo, polvo y chispas ----
     arrow.reveal(seg(t, 19.3, 20.6, E.inOut));
     arrow.children.forEach((m) => { m.material.transparent = true; m.material.opacity = 0.85 * (1 - seg(t, 21.0, 21.5)); });
-    const LX = backX - 2.3;
+    const LX = bh.x;
     const ik = clamp((t - T.land) / 0.6);
     ring.visible = t > T.land && ik < 1;
-    ring.position.set(LX, 0.03, 0.45); ring.scale.setScalar(0.6 + E.out(ik) * 2.0); ring.material.opacity = 0.6 * (1 - ik);
-    dustL.position.set(LX - 1.6, 0.1, 0.35); dustR.position.set(LX + 1.2, 0.1, 0.35);
+    ring.position.set(LX, 0.03, 0.6); ring.scale.setScalar(0.6 + E.out(ik) * 2.0); ring.material.opacity = 0.6 * (1 - ik);
+    dustL.position.set(LX - 1.6, 0.1, 0.5); dustR.position.set(LX + 1.2, 0.1, 0.5);
     dustL.update(clamp((t - T.land) / 0.9), 0.7); dustR.update(clamp((t - T.land) / 0.9), 0.7);
     const ps = sp.geometry.attributes.position;
     sp.userData.seeds.forEach((s, i) => {
       const k = clamp((t - T.land - s[3] * 0.1) / 0.6);
       const a = s[0] * Math.PI * 2;
-      ps.setXYZ(i, LX + Math.cos(a) * (0.8 + k * 1.2), 0.05 + s[1] * 0.5 * Math.sin(k * Math.PI), 0.45 + Math.sin(a) * (0.3 + k * 0.6) * 0.6 - 0.2);
+      ps.setXYZ(i, LX + Math.cos(a) * (0.8 + k * 1.2), 0.05 + s[1] * 0.5 * Math.sin(k * Math.PI), 0.6 + Math.sin(a) * (0.3 + k * 0.6) * 0.6 - 0.2);
     });
     ps.needsUpdate = true;
     sp.material.opacity = t > T.land ? 0.8 * (1 - clamp((t - T.land - 0.2) / 0.4)) : 0;
-    void v;
   }
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
@@ -413,7 +520,7 @@ function megaCorp() {
     c.font = "800 190px Poppins"; c.fillText("MEGA", W / 2, H * 0.3 + 6); c.fillText("CORP", W / 2, H * 0.7 + 6);
   });
   const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.5 });
-  g.add(at(mesh(G.box(1.2, 0.96, 0.1, 0.04), signM), -0.55, 5.0, d / 2 + 0.06));
+  g.add(at(mesh(G.box(1.2, 0.96, 0.1, 0.04), signM), -0.55, 3.6, d / 2 + 0.06));
   g.add(at(mesh(G.box(w * 0.72, 0.7, d * 0.72, 0.06), mat("#1d2438", { r: 0.5 })), 0, h + 0.35, 0));
   g.add(at(mesh(G.box(w * 0.4, 0.5, d * 0.4, 0.05), trimM), 0, h + 0.95, 0));
   g.add(at(mesh(G.cyl(0.04, 0.04, 1.6, 8), trimM), 0, h + 2.0, 0));
@@ -438,10 +545,11 @@ export async function gigantes(ctx) {
   scene.add(at(mesh(G.box(40, 0.08, 0.6, 0.01), acera2, false), 0, 0.04, 2.05));
   scene.add(at(mesh(G.box(40, 0.1, 0.09, 0.02), mat("#8d8794", { r: 0.8 }), false), 0, 0.05, 2.36));
   scene.add(at(mesh(G.box(40, 0.02, 3.2, 0.005), new THREE.MeshStandardMaterial({ map: asfaltoTex(), roughness: 0.92 }), false), 0, 0.01, 3.97));
-  for (let x = -18; x < 18; x += 1.6) if (Math.abs(x + 2.45) > 1.0) scene.add(at(mesh(G.box(0.8, 0.025, 0.09, 0.005), mat("#e9d27a", { r: 0.8 }), false), x, 0.012, 3.9));
-  // Paso de cebra, tapas de alcantarilla y flechas pintadas.
+  for (let x = -18; x < 18; x += 1.6) if (Math.abs(x - 2.1) > 1.0) scene.add(at(mesh(G.box(0.8, 0.025, 0.09, 0.005), mat("#e9d27a", { r: 0.8 }), false), x, 0.012, 3.9));
+  // Paso de cebra (lejos de la tienda: detrás del subtítulo no va nada claro),
+  // tapas de alcantarilla y flechas pintadas.
   const blancoM = mat("#e9e6df", { r: 0.8 });
-  for (let k = 0; k < 8; k++) scene.add(at(mesh(G.box(0.85, 0.022, 0.22, 0.005), blancoM, false), -2.45, 0.013, 2.62 + k * 0.4));
+  for (let k = 0; k < 8; k++) scene.add(at(mesh(G.box(0.85, 0.022, 0.22, 0.005), blancoM, false), 2.1, 0.013, 2.62 + k * 0.4));
   for (const [x, z] of [[-3.3, 3.1], [-1.1, 4.7]]) {
     const tapa = at(mesh(G.cyl(0.22, 0.22, 0.02, 24), mat("#24232c", { r: 0.6, m: 0.4 }), false), x, 0.022, z); scene.add(tapa);
     scene.add(at(mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 24), mat("#55535e", { r: 0.5, m: 0.5 }), false), x, 0.03, z)).children.at(-1).rotation.x = Math.PI / 2;
@@ -491,23 +599,15 @@ export async function gigantes(ctx) {
     tr.add(at(mesh(G.cyl(0.07, 0.1, 0.7, 8), troncoM), 0, 0.35, 0));
     tr.add(at(mesh(G.sph(0.42, 16), x > 0 ? copaM : copa2), 0, 0.95, 0));
   }
-  // Acera de enfrente con arbolitos y dos autos de juguete que pasan.
+  // Acera de enfrente con arbolitos.
   scene.add(at(mesh(G.box(40, 0.08, 0.7, 0.02), acera2), 0, 0.04, 5.92));
   for (const x of [-9, -7.4, -5.8, 4.2, 5.8, 7.4]) {
     const tr = at(new THREE.Group(), x, 0.08, 5.92); scene.add(tr);
     tr.add(at(mesh(G.cyl(0.05, 0.07, 0.45, 8), troncoM), 0, 0.22, 0));
     tr.add(at(mesh(G.sph(0.3, 14), x > 1 ? copaM : copa2), 0, 0.62, 0));
   }
-  function auto(color) {
-    const g = new THREE.Group();
-    g.add(at(mesh(G.box(0.95, 0.26, 0.46, 0.08), mat(color, { r: 0.5 })), 0, 0.22, 0));
-    g.add(at(mesh(G.box(0.52, 0.2, 0.42, 0.07), mat("#e8eef7", { r: 0.5 })), -0.06, 0.43, 0));
-    const ruedas = [];
-    for (const x of [-0.3, 0.3]) for (const z of [-0.22, 0.22]) { const w = at(mesh(G.cyl(0.11, 0.11, 0.08, 14), mat("#1b1928", { r: 0.7 })), x, 0.11, z); w.rotation.x = Math.PI / 2; g.add(w); ruedas.push(w); }
-    g.userData.ruedas = ruedas;
-    return g;
-  }
-  const autos = [[auto("#e63946"), 3.1, 1, -12, 2.6], [auto("#3b82f6"), 4.75, -1, 9, 2.2], [auto("#f2b632"), 4.75, -1, 6, 3.0]].map(([a, z, dir, x0, v]) => { a.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(a); return { a, z, dir, x0, v }; });
+  // Sin autos que pasen (auditor, 4 dic: un taxi y un camión pasaban pegados a
+  // la cámara entre 25.4 y 27 s).
   for (let i = 0; i < 9; i++) { const c = cloud(60 + i, 1.2 + r() * 0.9); c.position.set((r() - 0.5) * 50, 13 + r() * 7, -30 - r() * 14); scene.add(c); }
 
   // El gigante: MEGA CORP, con la cremallera en su pared izquierda.
@@ -535,14 +635,23 @@ export async function gigantes(ctx) {
   const c2 = c1.clone().add(new THREE.Vector3(Math.cos(a2), Math.sin(a2), 0).multiplyScalar(RP(0.64) + RP(1.06)));
   const centers = [c0, c1, c2];
   const rk = rack(12, PITCH, c0.y + BASE); at(rk, RACKX - TX, 0, GZ - TZ); tower.add(rk);
-  lift.add(at(mesh(G.box(4.6, DH, 2.55, 0.04), mat("#4b4656", { r: 0.75 })), -1.75, DH / 2, 0.475));
+  // El negocio crece como un edificio (pedido de Junior: «que no parezca un
+  // pedazo de tierra flotante»): debajo de las tiendas salen pisos del suelo,
+  // uno sobre otro, y el edificio siempre se apoya en la calle.
+  const HB = 6.6, PISO = 0.6;
+  const fachadaTex = canvasTex(512, 128, (c, W, H) => {
+    c.fillStyle = "#4a3596"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#3a2878"; c.fillRect(0, H - 14, W, 14);
+    for (let i = 0; i < 7; i++) { const x = 22 + i * 70; c.fillStyle = "#2a1d55"; c.fillRect(x - 4, 26, 52, 70); c.fillStyle = i % 3 === 1 ? "#ffe2a4" : "#ffd27a"; c.fillRect(x, 30, 44, 62); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x, 30, 44, 8); }
+  }, { repeat: [1, HB / PISO] });
+  const fachadaM = new THREE.MeshStandardMaterial({ map: fachadaTex, emissiveMap: fachadaTex, emissive: "#ffffff", emissiveIntensity: 0.12, roughness: 0.75 });
+  lift.add(at(mesh(G.box(4.6, HB, 2.55, 0.03), fachadaM), -1.75, DH - HB / 2, 0.475));
+  const cornisaM = mat("#d9cdf5", { r: 0.6 });
+  for (let k = 1; k <= HB / PISO - 1; k++) lift.add(at(mesh(G.box(4.68, 0.05, 2.63, 0.01), cornisaM), -1.75, DH - k * PISO, 0.475));
   lift.add(at(mesh(G.box(4.56, 0.04, 2.51, 0.01), aceraM.clone()), -1.75, DH + 0.01, 0.475));
   lift.children.at(-1).material.map = baldosaTex("#ada08c", "#8b7f6d", [5, 3]);
-  // Franja de aviso amarilla y negra en el canto (se ve al subir).
-  const avisoTex = canvasTex(512, 32, (c, W, H) => { c.fillStyle = "#e2b33c"; c.fillRect(0, 0, W, H); c.fillStyle = "#1b1928"; for (let x = -32; x < W; x += 48) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + 24, 0); c.lineTo(x + 48, 0); c.lineTo(x + 24, H); c.fill(); } }, { repeat: [4, 1] });
-  lift.add(at(mesh(G.box(4.62, 0.12, 0.02, 0.005), mat("#ffffff", { map: avisoTex, r: 0.6, unique: true }), false), -1.75, DH - 0.14, 1.76));
-  // Baranda: sube del piso justo antes de que la losa arranque.
-  const barM = mat("#e2b33c", { r: 0.5, m: 0.3 });
+  // Baranda de la azotea: sube justo antes de que el edificio crezca.
+  const barM = mat("#d9cdf5", { r: 0.5, m: 0.3 });
   const baranda = new THREE.Group(); baranda.position.y = DH + 0.03; lift.add(baranda);
   baranda.add(at(mesh(G.box(4.5, 0.05, 0.05, 0.02), barM), -1.75, 0.26, 1.68));
   for (let x = -3.95; x <= 0.45; x += 0.55) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), x, 0.13, 1.68));
@@ -561,8 +670,9 @@ export async function gigantes(ctx) {
   }
   for (const y of [0.2, altoM - 0.2]) mast.add(at(mesh(G.box(0.4, 0.3, 0.46, 0.05), mastM), RACKX - 0.02, y, GZ));
   mast.add(at(mesh(G.box(0.6, 0.12, 0.2, 0.02), mastM), RACKX - 0.32, 0.2, MZ + 0.1));
-  const shop = tienda({ sign: "OPEN", lit: 0.05 }); shop.scale.setScalar(0.72); at(shop, -3.15, DH + 0.03, 0.55); lift.add(shop);
-  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(0.72); at(cafe, -1.7, DH + 0.03, 0.45); lift.add(cafe);
+  const ESC = 0.85; // tiendas más grandes: se leen en el teléfono
+  const shop = tienda({ sign: "OPEN", lit: 0.05 }); shop.scale.setScalar(ESC); at(shop, -3.2, DH + 0.03, 0.55); lift.add(shop);
+  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(ESC); at(cafe, -1.62, DH + 0.03, 0.45); lift.add(cafe);
   // Puertas más altas que la gente (la de fábrica medía 0.54 m a esta escala).
   for (const tt of [shop, cafe]) { const door = tt.children[3]; door.scale.y = 1.38; door.position.y = 0.38 * 1.38; }
   const shopLight = new THREE.PointLight("#ffc46a", 0, 3, 1.8); shopLight.position.set(-3.0, DH + 0.6, 1.4); lift.add(shopLight);
@@ -577,21 +687,8 @@ export async function gigantes(ctx) {
   const puntaEscoba = at(new THREE.Object3D(), 0, -1.17, 0); escoba.add(puntaEscoba);
   const sombraM = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.3, depthWrite: false });
   const sombraD = mesh(new THREE.CircleGeometry(0.16, 20), sombraM, false); sombraD.rotation.x = -Math.PI / 2; lift.add(sombraD);
-  // La tijera: lo que sostiene la losa cuando sube, anclada al suelo.
-  const tijera = new THREE.Group(); scene.add(tijera);
-  const tijM = mat("#e2b33c", { r: 0.5, m: 0.3 }), pinM = mat("#3a3846", { r: 0.5, m: 0.5 });
-  const NB = 3, LB = 3.3, ZS = [-0.6, 1.5], XC = -1.75;
-  const barras = [];
-  for (const z of ZS) for (let i = 0; i < NB; i++) for (let s = 0; s < 2; s++) { const b = mesh(G.box(LB, 0.13, 0.09, 0.03), tijM); tijera.add(b); barras.push({ b, z, i, s }); }
-  const ejes = [];
-  for (let i = 0; i <= NB; i++) for (const s of [0, 1]) { const e = mesh(G.cyl(0.05, 0.05, ZS[1] - ZS[0] + 0.16, 10), pinM); e.rotation.x = Math.PI / 2; tijera.add(e); ejes.push({ e, i, s }); }
-  const pernos = [];
-  for (const z of ZS) for (let i = 0; i < NB; i++) { const p = mesh(G.cyl(0.06, 0.06, 0.16, 12), pinM); p.rotation.x = Math.PI / 2; tijera.add(p); pernos.push({ p, z, i }); }
-  const piston = mesh(G.cyl(0.09, 0.09, 1, 12), mat("#56535f", { r: 0.4, m: 0.6 })), vastago = mesh(G.cyl(0.045, 0.045, 1, 10), mat("#cfd3dc", { r: 0.35, m: 0.8 }));
-  tijera.add(piston, vastago);
-  const baseT = at(new THREE.Group(), XC, 0, 0.45); scene.add(baseT);
-  baseT.add(at(mesh(G.box(4.1, 0.04, 2.3, 0.01), mat("#3a3744", { r: 0.8 }), false), 0, 0.02, 0));
-  for (const z of [-1.1, 1.1]) baseT.add(at(mesh(G.box(4.1, 0.045, 0.1, 0.005), mat("#ffffff", { map: avisoTex, r: 0.6, unique: true }), false), 0, 0.023, z));
+  // Polvo donde el edificio sale de la calle.
+  const polvoBase = polvo(70, "#cdbda6", 6, 0.26); scene.add(polvoBase);
   const gears = gearDef.map((d, i) => {
     const g = new THREE.Group();
     const wheel = mesh(gearGeo(d.r, d.teeth, 0.28, 0.16), d.m); g.add(wheel);
@@ -613,26 +710,26 @@ export async function gigantes(ctx) {
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.6, rise: 27.6, giants: 28.8, spin: 32.55 };
   function update(t) {
-    // Cámara primero (todo lo demás la puede usar). Sube junto con la losa.
+    // Cámara primero (todo lo demás la puede usar). Valores antes del dolly de
+    // escenas.js (1.12). Desde 28.8 s, plano medio cerca de las tiendas (el
+    // negocio mide unos 250 px de ancho) con la torre y su letrero a la
+    // derecha; al crecer el edificio la cámara sube un poco menos que él, para
+    // que se vea que los pisos salen de la calle.
     const sp = Math.max(0, t - T.spin);
     const rise = Math.min(sp * sp * 0.75 + sp * 0.35, 4.4);
     const p = key(t, [[22.4, [-2.95, 1.35, 5.0]], [24.0, [-2.8, 1.4, 5.5], E.inOut], [26.3, [-2.3, 1.6, 6.6], E.inOutSine],
-      [27.5, [-1.6, 1.7, 8.8], E.inOut], [28.8, [-0.6, 1.9, 11.9], E.inOut], [29.6, [-0.6, 2.0, 11.8], E.inOutSine], [32.5, [-0.6, 2.0, 11.6], E.inOutSine],
-      [34.6, [-0.6, 2.0, 11.3], E.inOutSine]]);
+      [27.5, [-1.7, 1.3, 8.5], E.inOut], [28.8, [-0.75, 0.93, 13.0], E.inOut], [32.5, [-0.8, 0.93, 12.7], E.inOutSine],
+      [34.6, [-0.85, 0.95, 13.7], E.inOutSine]]);
     const tg = key(t, [[22.4, [-2.85, 0.0, 1.0]], [24.0, [-2.7, 0.0, 1.0], E.inOut], [26.3, [-2.2, 0.1, 0.8], E.inOutSine],
-      [27.5, [-1.6, 0.35, 0.0], E.inOut], [28.8, [-0.6, 0.3, -0.3], E.inOut], [29.6, [-0.6, 0.12, -0.3], E.inOutSine], [32.5, [-0.6, 0.12, -0.3], E.inOutSine],
-      [34.6, [-0.6, 0.15, -0.3], E.inOutSine]]);
+      [27.5, [-1.6, 0.05, 0.5], E.inOut], [28.8, [-0.75, 0.3, 0.5], E.inOut], [32.5, [-0.8, 0.3, 0.5], E.inOutSine],
+      [34.6, [-0.85, 0.3, 0.5], E.inOutSine]]);
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
-    camera.position.set(p[0] + sx, p[1] + sy + rise, p[2]);
-    camera.lookAt(tg[0], tg[1] + rise, tg[2]);
-    camera.fov = key(t, [[22.4, 44], [26.3, 46], [27.5, 52], [28.8, 58]]);
+    const sube = rise * 0.88;
+    camera.position.set(p[0] + sx, p[1] + sy + sube, p[2]);
+    camera.lookAt(tg[0], tg[1] + sube, tg[2]);
+    camera.fov = key(t, [[22.4, 44], [26.3, 46]]);
     camera.updateProjectionMatrix();
 
-    autos.forEach(({ a, z, dir, x0, v }) => {
-      const x = x0 + dir * (t - 22.4) * v;
-      a.position.set(x, 0.02 + Math.abs(Math.sin(x * 3)) * 0.01, z);
-      a.userData.ruedas.forEach((w) => { w.rotation.y = -x * 9; });
-    });
     // Luces de la tienda y café que aparece
     const lk = seg(t, T.lights, T.lights + 0.4);
     shop.userData.win.emissiveIntensity = 0.05 + lk * 0.8;
@@ -640,7 +737,7 @@ export async function gigantes(ctx) {
     faroles.forEach((f) => { f.material.emissiveIntensity = 0.25 + lk * 0.5; });
     shop.userData.awning.rotation.x = 0.35 + Math.sin(t * 3) * 0.03;
     const ck = seg(t, T.cafe, T.cafe + 0.55, E.outBack);
-    cafe.scale.setScalar(0.72 * Math.max(0.001, ck));
+    cafe.scale.setScalar(ESC * Math.max(0.001, ck));
     cafe.visible = ck > 0.001;
 
     // ---- la dueña ----
@@ -710,23 +807,7 @@ export async function gigantes(ctx) {
       const clic = t > d.at + 0.5 ? Math.sin(clamp((t - d.at - 0.5) / 0.25) * Math.PI) * 0.04 : 0;
       g.userData.wheel.rotation.z = rot0[i] + intro + ang * ratios[i] + clic;
     });
-    // Tijera: del suelo a la cara de abajo de la losa (largo de barra fijo).
-    const yTop = rise + BASE - 0.05, y0 = 0.1;
-    const hh = (yTop - y0) / NB;
-    tijera.visible = hh > 0.03; baseT.visible = tijera.visible;
-    if (tijera.visible) {
-      const ww = Math.sqrt(Math.max(0.01, LB * LB - hh * hh));
-      const xl = XC - ww / 2, xr = XC + ww / 2, angB = Math.atan2(hh, ww);
-      barras.forEach(({ b, z, i, s }) => { b.position.set(XC, y0 + (i + 0.5) * hh, z); b.rotation.set(0, 0, s ? -angB : angB); });
-      ejes.forEach(({ e, i, s }) => { e.position.set(s ? xr : xl, y0 + i * hh, (ZS[0] + ZS[1]) / 2); });
-      pernos.forEach(({ p, z, i }) => { p.position.set(XC, y0 + (i + 0.5) * hh, z); });
-      // Pistón: de la base al perno central de la primera tijera.
-      const A = new THREE.Vector3(XC - 1.1, 0.12, 0.45), B = new THREE.Vector3(XC, y0 + hh * 0.5, 0.45);
-      const dd = B.clone().sub(A), L = dd.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dd.clone().normalize());
-      const lp = Math.min(1.1, L * 0.55);
-      piston.scale.set(1, lp, 1); piston.position.copy(A).addScaledVector(dd, lp / L / 2); piston.quaternion.copy(q);
-      vastago.scale.set(1, L, 1); vastago.position.copy(A).addScaledVector(dd, 0.5); vastago.quaternion.copy(q);
-    }
+    polvoBase.position.set(-1.75, 0.05, 1.75); polvoBase.update(clamp((t - T.spin) / 1.6), 2.6);
     // Pies de la dueña en la losa y escoba sin atravesar el piso.
     {
       const piso = rise + BASE + DH + 0.03;
