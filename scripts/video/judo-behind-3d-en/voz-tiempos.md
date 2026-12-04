@@ -19,9 +19,9 @@ el «hueco», calza con los subtítulos y con lo que pasa en pantalla.
 | 5 | 0:22.6 | 12.1 s | Judo Marketing was born from that philosophy: we help small and medium businesses compete against giants, using technology, artificial intelligence and strategy as leverage. |
 | 6 | 0:34.9 | 3.0 s | We don't try to stop the big players head-on. |
 | 7 | 0:38.0 | 7.5 s | We build strategies so your business has less friction, more agility, and can scale its online presence. |
-| 8 | 0:45.0 | 14.4 s | For just $99, I'll evaluate where your business is today, and where it should be. That's your strategy. And inside that strategy is our monthly plan, with or without a paid ads budget, to help your business scale. |
-| 9 | 0:59.9 | 5.0 s | If you don't have anything yet, we build it from scratch, based on what you need. |
-| 10 | 1:05.0 | 7.1 s | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. |
-| 11 | 1:12.2 | 6.6 s | Just tell me what your business needs, and I'll propose simple, practical solutions focused on growth. |
-| 12 | 1:19.0 | 11.8 s | Our services run on a monthly subscription, so we don't disappear after we deliver the project. Security, maintenance, updates and fixes are on us. |
-| 13 | 1:31.0 | 3.2 s | We want to grow with you, because your prosperity is ours too. |
+| 8 | 0:45.6 | 5.1 s | For just $99, I'll evaluate your business and its online presence. |
+| 9 | 0:50.9 | 5.0 s | If you don't have anything yet, we build it from scratch, based on what you need. |
+| 10 | 0:56.0 | 7.1 s | We can create a strategy to position your business where it really belongs, with a clear plan and an honest budget. |
+| 11 | 1:03.2 | 6.6 s | Just tell me what your business needs, and I'll propose simple, practical solutions focused on growth. |
+| 12 | 1:10.0 | 11.8 s | Our services run on a monthly subscription, so we don't disappear after we deliver the project. Security, maintenance, updates and fixes are on us. |
+| 13 | 1:22.0 | 3.2 s | We want to grow with you, because your prosperity is ours too. |

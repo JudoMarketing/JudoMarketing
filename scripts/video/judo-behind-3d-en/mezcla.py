@@ -19,60 +19,52 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 97.3
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 59.85, 65.05, 72.25, 79.05, 90.65]
+DUR = 88.3
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
     # Cantera
-    # Más bajos desde el 4 dic: la roca tapaba la voz (pedido de Junior).
-    (0.93, "pico", 1, -12, None), (1.93, "pico", 2, -12, None), (2.83, "pico", 3, -12, None), (3.70, "pico", 4, -10, None),
-    (3.70, "impacto", 1, -19, None), (4.10, "roca", 1, -17, 1.2), (4.33, "brillo", 1, -14, None),
+    (0.93, "pico", 1, -7, None), (1.93, "pico", 2, -7, None), (2.83, "pico", 3, -7, None), (3.70, "pico", 4, -4, None),
+    (3.70, "impacto", 1, -12, None), (4.10, "roca", 1, -5, None), (4.33, "brillo", 1, -10, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
-    (5.35, "teclado", 1, -15, 3.8), (5.5, "teclado", 2, -15, 0.3), (9.15, "silla", 1, -12, None), (9.55, "silla", 1, -9, None), (11.72, "pop", 2, -12, None),
-    (13.45, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
+    (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
+    (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
     # Dojo
     (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -11, None),
-    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (20.87, "palmada", 1, -12, None), (16.95, "whoosh", 1, -17, None), (17.55, "whoosh", 2, -17, None), (22.15, "brillo", 3, -13, None),
+    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
-    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (32.35, "engranaje", 3, -6, None),
-    (32.75, "mecanismo", 1, -9, 1.8), (29.55, "pop", 2, -12, None), (32.85, "subida", 2, -11, None), (34.35, "whoosh", 1, -13, None),
+    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (31.85, "engranaje", 3, -6, None),
+    (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
     (43.45, "pop", 1, -11, None), (43.8, "pop", 2, -11, None), (44.15, "pop", 3, -11, None), (45.15, "whoosh", 3, -11, None),
-    # $99 (rehecho el 4 dic: evaluación, meta, estrategia, plan mensual, anuncios sí o no)
-    (45.9, "impacto", 4, -6, None), (45.95, "monedas", 1, -14, None), (46.95, "whoosh", 4, -16, None),
-    (47.1, "whoosh", 1, -17, None), (47.75, "pop", 4, -14, None), (48.1, "pop", 1, -14, None), (48.5, "pop", 2, -14, None),
-    (49.3, "subida", 2, -15, None), (50.0, "brillo", 1, -16, None),
-    (50.85, "whoosh", 2, -16, None), (51.4, "ding", 1, -13, None),
-    (53.3, "whoosh", 3, -15, None), (54.5, "pop", 3, -13, None), (54.8, "pop", 4, -16, None), (54.98, "pop", 1, -16, None), (55.16, "pop", 2, -16, None), (55.34, "pop", 3, -16, None),
-    (55.45, "boing", 1, -16, None), (55.55, "monedas", 2, -14, None), (56.1, "boing", 2, -16, None),
-    (57.05, "ding", 2, -13, None), (57.7, "whoosh", 4, -16, None), (58.7, "subida", 3, -13, None), (58.76, "brillo", 4, -12, None),
-    # De cero (4 dic: Junior le tira las piezas al cliente y se arma la tienda en sus manos)
-    (61.95, "whoosh", 1, -13, None), (62.6, "tuercas", 1, -8, None), (62.85, "tuercas", 2, -11, None), (62.8, "whoosh", 2, -16, None),
-    (62.98, "pop", 2, -15, None), (63.1, "pop", 3, -15, None), (63.22, "pop", 4, -15, None), (63.34, "pop", 1, -15, None),
-    (63.75, "brillo", 2, -10, None), (63.85, "pop", 1, -13, None), (64.55, "whoosh", 3, -13, None),
-    # Escalones (4 dic: sube cinco escalones, una moneda por paso, la tienda más grande que él)
-    (64.6, "pasos", 1, -12, 3.2), (67.7, "pasos", 2, -13, 2.0), (65.05, "pop", 1, -14, None), (65.27, "pop", 2, -14, None), (65.49, "pop", 3, -14, None),
-    (65.71, "monedas", 2, -15, 0.5), (66.29, "monedas", 3, -15, 0.5), (66.87, "monedas", 2, -15, 0.5), (67.45, "monedas", 3, -15, 0.5), (68.03, "monedas", 2, -15, 0.5),
-    (67.0, "whoosh", 4, -14, None), (67.25, "impacto", 1, -12, None), (68.6, "ding", 3, -11, None), (69.1, "pop", 2, -13, None), (69.65, "pop", 3, -15, None),
-    (70.1, "pop", 4, -15, None), (70.75, "monedas", 2, -9, None), (71.2, "monedas", 3, -10, None), (71.25, "ding", 2, -13, None), (71.75, "whoosh", 4, -15, None),
-    # Engranajes (4 dic: sin persona; los rotos se traban y los nuevos los reemplazan)
-    (72.37, "engranaje", 1, -11, None), (73.19, "engranaje", 2, -12, None), (74.01, "engranaje", 3, -12, None), (74.83, "engranaje", 1, -14, None), (75.65, "engranaje", 2, -15, None),
-    (74.25, "whoosh", 1, -14, None), (74.95, "whoosh", 2, -14, None), (75.6, "whoosh", 3, -14, None),
-    (74.85, "brillo", 3, -13, None), (75.55, "brillo", 4, -13, None), (76.1, "brillo", 1, -13, None),
-    (75.35, "impacto", 2, -18, None), (76.05, "impacto", 2, -18, None), (76.5, "mecanismo", 2, -9, 2.2), (76.75, "subida", 4, -11, None), (78.55, "brillo", 1, -15, None),
+    # $99
+    (45.9, "impacto", 4, -3, None), (45.95, "monedas", 1, -12, None), (47.3, "whoosh", 4, -13, None),
+    (47.7, "pop", 4, -10, None), (48.35, "pop", 1, -10, None), (49.0, "pop", 2, -10, None), (49.6, "pop", 3, -10, None),
+    (50.35, "brillo", 1, -15, None),
+    # De cero
+    (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
+    (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
+    (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
+    # Escalones
+    (56.0, "pasos", 1, -11, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
+    (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
+    # Engranajes y chat
+    (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
+    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -7, None),
+    (67.95, "mecanismo", 2, -9, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
-    (79.90, "whoosh", 4, -15, None), (80.50, "ding", 4, -11, None), (80.55, "subida", 1, -15, None),
-    (81.25, "brillo", 1, -17, None), (83.30, "palmada", 1, -5, None), (83.30, "brillo", 2, -16, None),
-    (84.0, "pasos", 2, -18, 3.0), (86.85, "pasos", 3, -18, 3.0), (90.95, "pasos", 3, -19, 3.0),
-    (84.90, "pop", 1, -11, None), (85.65, "pop", 2, -11, None), (86.70, "pop", 3, -11, None), (87.70, "pop", 4, -11, None),
-    (94.35, "brillo", 3, -9, None), (94.40, "impacto", 2, -15, None),
+    (70.9, "whoosh", 4, -15, None), (71.5, "ding", 4, -11, None), (71.55, "subida", 1, -15, None),
+    (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
+    (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
+    (75.9, "pop", 1, -11, None), (76.65, "pop", 2, -11, None), (77.7, "pop", 3, -11, None), (78.7, "pop", 4, -11, None),
+    (85.35, "brillo", 3, -9, None), (85.4, "impacto", 2, -15, None),
 ]
 
 

@@ -11,7 +11,6 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
 import { ESCENAS, CORTES } from "./escenas.js";
-import { cargarPersonajes } from "./personajes.js";
 
 const W = 1080, H = 1920;
 // Aspecto (pedido de Junior, 3 dic; eligió «luz arreglada» el 4 dic): luz
@@ -214,7 +213,6 @@ function afinar(scene) {
 async function build() {
   await document.fonts.load("700 80px Poppins");
   await document.fonts.load("600 80px Poppins");
-  await cargarPersonajes();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const loader = new FontLoader();

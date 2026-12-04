@@ -8,8 +8,7 @@ In judo, the biggest fighter doesn't win. The one who uses the momentum does.
 That's how we help small businesses compete with the giants: technology, AI and strategy.
 And we stay after launch: security, maintenance, updates and fixes.
 
-For $99 I evaluate where your business is today and where it should be: that's your strategy.
-Inside it goes our monthly plan, with or without a paid ads budget 👇
+Start with a $99 diagnostic of your business and its online presence 👇
 judomarketing.net
 
 What does your business need most right now?

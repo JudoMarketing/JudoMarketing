@@ -70,12 +70,6 @@ function torre(m) {
   for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; g.add(at(mesh(G.box(0.16, 0.14, 0.12, 0.02), m), Math.cos(a) * 0.27, 0.88, Math.sin(a) * 0.27)).children.at(-1).rotation.y = -a; }
   return g;
 }
-function peonBlanco(m) {
-  const g = new THREE.Group();
-  g.add(lathe([[0, 0], [0.36, 0], [0.38, 0.04], [0.38, 0.09], [0.32, 0.13], [0.26, 0.19], [0.2, 0.3], [0.17, 0.42], [0.16, 0.5], [0.24, 0.55], [0.25, 0.59], [0.15, 0.63], [0, 0.63]], m));
-  g.add(at(mesh(G.sph(0.21, 28), m), 0, 0.8, 0));
-  return g;
-}
 function alfil(m) {
   const g = new THREE.Group();
   g.add(lathe([[0, 0], [0.4, 0], [0.4, 0.1], [0.32, 0.15], [0.26, 0.25], [0.2, 0.55], [0.27, 0.6], [0.18, 0.64], [0.21, 0.78], [0.17, 0.92], [0.08, 1.0], [0, 1.02]], m));
@@ -105,9 +99,9 @@ export async function ajedrez(ctx) {
   const { scene, camera } = stage({ top: "#3a2e6e", bottom: "#d9a0b4", fog: "#9a78b0", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.6, keyPos: [-5, 10, 6], rimColor: "#b9a0ff", rim: 1.4, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#6a4a3a", hemi: 0.55, shadowSize: 7 });
   const r = prng(404);
   // Mesa de madera y tablero (casillas lila y morado, marco oscuro)
-  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), mat("#9a6a44", { r: 0.8 })), 0, -0.6, 0));
-  scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#2a1d4a", { r: 0.75 })), 0, -0.15, 0));
-  const light = mat("#e9e1fb", { r: 0.75 }), dark = mat("#6a3fd0", { r: 0.75 });
+  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), mat("#9a6a44", { r: 0.6 })), 0, -0.6, 0));
+  scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#2a1d4a", { r: 0.5 })), 0, -0.15, 0));
+  const light = mat("#ece4ff", { r: 0.45 }), dark = mat("#6a3fd0", { r: 0.45 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];
   for (let f = 0; f < 8; f++) for (let rk = 0; rk < 8; rk++) { const [x, z] = sq(f, rk); scene.add(at(mesh(G.box(0.98, 0.06, 0.98, 0.02), (f + rk) % 2 ? light : dark, false), x, 0.03, z)); }
   // Utilería gigante en la mesa: taza, libros, lámpara, planta
@@ -117,22 +111,21 @@ export async function ajedrez(ctx) {
   mug.add(at(mesh(new THREE.TorusGeometry(1.1, 0.35, 12, 32), mat("#f4efe6", { r: 0.35 })), 2.3, 2.4, 0));
   mug.add(at(mesh(G.cyl(2.0, 2.0, 0.1, 40), mat("#3b2416", { r: 0.2 })), 0, 4.5, 0));
   for (let i = 0; i < 4; i++) scene.add(at(mesh(G.box(6 - i * 0.4, 0.9, 4.2, 0.08), mat(["#ff5a1f", "#1b1928", "#f5f5f7", "#3b82f6"][i], { r: 0.6 })), 7.5, 0.45 + i * 0.92, -7.2)).children.at(-1).rotation.y = 0.15 * (i % 2 ? 1 : -1);
-  // Sin planta: la cámara final la atravesaba y salía una mancha verde en
-  // los últimos cuadros (pedido de Junior, 3 dic).
+  const plant = at(new THREE.Group(), 8.5, 0, 2.5); scene.add(plant);
+  plant.add(at(mesh(G.cyl(1.4, 1.1, 2.4, 32), mat("#f3ead8", { r: 0.6 })), 0, 1.2, 0));
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const lf = at(mesh(G.sph(0.9, 14), mat(i % 2 ? "#3e9a52" : "#57b45f", { r: 0.7 })), Math.cos(a) * 0.9, 3.2 + (i % 3) * 0.8, Math.sin(a) * 0.9); lf.scale.set(0.6, 1.5, 0.6); plant.add(lf); }
   const lamp = at(new THREE.Group(), -8.5, 0, 1.5); scene.add(lamp);
   lamp.add(at(mesh(G.cyl(1.2, 1.4, 0.3, 32), mat("#1b1928", { r: 0.4 })), 0, 0.15, 0));
   lamp.add(at(mesh(G.cyl(0.15, 0.15, 7, 12), mat("#1b1928", { r: 0.4 })), 0, 3.5, 0));
   const shadeL = at(mesh(new THREE.ConeGeometry(2.0, 2.0, 32, 1, true), mat("#ff8a3d", { r: 0.5, side: THREE.DoubleSide })), 0.6, 7.2, 0); shadeL.rotation.z = -0.5; lamp.add(shadeL);
-  const lampL = new THREE.PointLight("#ffc27a", 14, 22, 1.6); lampL.position.set(1.2, 6.6, 0); lamp.add(lampL);
+  const lampL = new THREE.PointLight("#ffc27a", 30, 22, 1.6); lampL.position.set(1.2, 6.6, 0); lamp.add(lampL);
   for (let i = 0; i < 4; i++) { const c = cloud(410 + i, 1.4); c.position.set(-14 + i * 9, 10 + r() * 3, -20); scene.add(c); }
-  // Piezas: plástico mate (antes brillaban de más) y cada una centrada en su
-  // casilla. Las blancas cuidan al rey gigante como en una partida de verdad.
-  const purpleM = new THREE.MeshStandardMaterial({ color: "#7b2dff", roughness: 0.66, metalness: 0 });
-  const ivory = mat("#efe8dc", { r: 0.7 }), charcoal = new THREE.MeshStandardMaterial({ color: "#2c2938", roughness: 0.7, metalness: 0 });
-  const silver = mat("#c9ccd6", { r: 0.55, m: 0.5 }), gold = mat(C.gold, { r: 0.5, m: 0.55 });
-  const KS = 2.6;
-  const king = rey(charcoal, silver); king.scale.setScalar(KS); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
-  const obst = [[torre(ivory), sq(1, 6)], [torre(ivory), sq(6, 6)], [alfil(ivory), sq(2, 5)], [alfil(ivory), sq(4, 5)], [peonBlanco(ivory), sq(1, 4)], [peonBlanco(ivory), sq(6, 4)]];
+  // Piezas
+  const purpleM = new THREE.MeshPhysicalMaterial({ color: "#7b2dff", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.35 });
+  const ivory = mat("#f3ece0", { r: 0.45 }), charcoal = new THREE.MeshPhysicalMaterial({ color: "#2a2735", roughness: 0.42, clearcoat: 0.4 });
+  const silver = mat("#c9ccd6", { r: 0.3, m: 0.85 }), gold = mat(C.gold, { r: 0.28, m: 0.9 });
+  const king = rey(charcoal, silver); king.scale.setScalar(3.3); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
+  const obst = [[torre(ivory), sq(6, 4)], [alfil(ivory), sq(4, 5)], [torre(ivory), sq(1, 5)], [alfil(ivory), sq(6, 1)]];
   obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
@@ -160,7 +153,7 @@ export async function ajedrez(ctx) {
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
   function pawnState(t) {
     // Posición, salto, giro y aplastamiento del peón en cada momento.
-    const start = P(0), contactZ = KZ[1] + 0.52 * KS + 0.38;
+    const start = P(0), contactZ = KZ[1] + 0.52 * 3.3 + 0.38;
     let pos = start.clone(), hop = 0, spin = 0, sq_ = 1, lean = 0;
     if (t < T.dash) { sq_ = 1 + Math.sin(t * 5) * 0.03; lean = -seg(t, 34.9, T.dash) * 0.15; }
     else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); pos.z = lerp(start.z, contactZ, k); lean = 0.25 * k; }
@@ -188,7 +181,7 @@ export async function ajedrez(ctx) {
     pawn.userData.face.set({ blink: blinkAt(t, 3), angry: strain ? 0.5 : t > T.glide && t < T.promo ? 0.25 : -0.1, brow: thinking ? 0.02 : 0, lookY: thinking ? 0.02 : 0, mw: strain ? 1.3 : 1, mh: strain ? 0.4 : thinking ? 0.5 : 0.9 });
     // Sudor mientras empuja
     sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; d.position.set(pawn.position.x + (i - 1) * 0.18, 1.15 - k * 0.5, pawn.position.z - 0.1 + (i === 1 ? 0.15 : 0)); d.material.opacity = 0.85 * (1 - k); });
-    bump.position.set(pawn.position.x, 0.6, KZ[1] + 0.52 * KS + 0.2); bump.update(clamp((t - T.bounce) / 0.6), 0.9);
+    bump.position.set(pawn.position.x, 0.6, KZ[1] + 1.9); bump.update(clamp((t - T.bounce) / 0.6), 0.9);
     // El rey gigante no se mueve; al final se sorprende
     const kingLook = seg(t, 43.0, 43.5);
     king.rotation.set(t > T.bounce && t < T.bounce + 0.3 ? -Math.sin(((t - T.bounce) / 0.3) * Math.PI) * 0.03 : -kingLook * 0.05, kingLook * 0.6, 0);
@@ -236,7 +229,7 @@ export async function ajedrez(ctx) {
       p = [lerp(1.4, 2.4, k), lerp(1.8, 10.5, k), lerp(6.4, 7.6, k)]; tg = [lerp(-0.5, 0.6, k), lerp(1.3, 0, k), lerp(3.0, -0.4, k)];
     } else if (t < T.promo) {
       const k = seg(t, T.glide, T.glide + 0.5, E.inOut);
-      p = [lerp(2.4, pf.x + 4.6, k), lerp(10.5, 5.0, k), lerp(7.6, pf.z + 3.6, k)]; tg = [lerp(0.6, pf.x + 0.4, k), lerp(0, 0.35, k), lerp(-0.4, pf.z + 0.3, k)];
+      p = [lerp(2.4, pf.x + 3.4, k), lerp(10.5, 5.2, k), lerp(7.6, pf.z + 5.2, k)]; tg = [lerp(0.6, pf.x, k), lerp(0, 0.8, k), lerp(-0.4, pf.z, k)];
     } else {
       p = key(t, [[T.promo, [d8.x + 6.2, 4.8, d8.z + 4.6]], [T.presence, [d8.x + 7.4, 4.2, d8.z + 3.6], E.inOut], [44.6, [d8.x + 7.9, 4.6, d8.z + 4.0], E.inOutSine], [45.4, [d8.x + 8.5, 6.4, d8.z + 6.0], E.inOut]]);
       tg = key(t, [[T.promo, [d8.x, 1.6, d8.z]], [T.presence, [d8.x + 0.4, 3.3, d8.z + 0.6], E.inOut], [44.6, [d8.x + 0.5, 3.4, d8.z + 0.8], E.inOutSine], [45.4, [d8.x + 0.6, 3.0, d8.z + 1.4], E.inOut]]);

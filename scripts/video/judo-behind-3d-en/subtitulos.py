@@ -15,7 +15,7 @@ import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 59.85, 65.05, 72.25, 79.05, 90.65]
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
 # Frases de 2 a 5 palabras. *palabra* = resaltada.
 FRASES = [
     ["Everyone knows", "*Latinos* work hard,", "and we always go", "for the *best result.*"],
@@ -25,7 +25,7 @@ FRASES = [
     ["Judo Marketing was born", "from that philosophy:", "we help *small* and", "*medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
     ["We don't try to stop", "the big players *head-on.*"],
     ["We build *strategies*", "so your business has", "*less friction,*", "*more agility,*", "and can *scale*", "its online presence."],
-    ["For just *$99,*", "I'll evaluate where", "your business is *today,*", "and where it *should be.*", "That's your *strategy.*", "And inside that strategy", "is our *monthly plan,*", "with or without", "a *paid ads* budget,", "to help your", "business *scale.*"],
+    ["For just *$99,*", "I'll evaluate your business", "and its *online presence.*"],
     ["If you don't have", "anything yet,", "we build it *from scratch,*", "based on what *you need.*"],
     ["We can create a *strategy*", "to position your business", "where it *really belongs,*", "with a *clear plan*", "and an *honest budget.*"],
     ["Just tell me", "what your business *needs,*", "and I'll propose *simple,*", "*practical* solutions", "focused on *growth.*"],

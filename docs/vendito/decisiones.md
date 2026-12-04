@@ -8,8 +8,20 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
-- **4 dic · Behind the Screen 3D, aspecto y personajes:** de la prueba de
-  aspecto eligió «luz arreglada y personajes B»: luz principal más baja,
+- **4 dic · Behind the Screen 3D, se queda la del 2 dic y se retoca:** «la
+  nueva no me gustó, elimínala, quédate con la del 2 de diciembre». Los
+  cambios de su pedido se hacen sobre esa versión: «sin crear uno nuevo, lo
+  que ya tenemos quiero que lo retoques para alcanzar perfección». Se quedan
+  los muñecos de juguete del 2 dic, mejorados; se deja la luz arreglada. Esto
+  reemplaza la decisión de «personajes B» de abajo.
+- **4 dic · Voces informativas:** «las voces quiero que la hagamos
+  informativas, quita tanta emoción». Tono de quien explica, parejo, sin
+  actuación.
+- **4 dic · Auditor de video:** «necesito que seas picky»: un agente
+  auditor de video revisa el video completo, de principio a fin, antes de
+  entregar (`.claude/agents/auditor-video.md`).
+- **4 dic · Behind the Screen 3D, aspecto y personajes (reemplazada, ver
+  arriba):** de la prueba de aspecto eligió «luz arreglada y personajes B»: luz principal más baja,
   plástico mate, sombras suaves y personajes con esqueleto y animaciones
   reales (Quaternius, CC0) en lugar de los muñecos de juguete.
 - **4 dic · Behind the Screen 3D, no se borra el video viejo:** «no borres
