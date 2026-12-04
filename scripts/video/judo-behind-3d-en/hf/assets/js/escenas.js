@@ -1,5 +1,7 @@
 // Orden de las escenas, de los cortes entre ellas (segundos del video) y
 // cuánto se aleja la cámara en cada una (dolly: 1 = como está escrita).
+// off: desde el 4 dic la voz de los $99 dura 9 s más; las escenas de después
+// se corren 9 s y su código sigue usando los segundos de antes (t - off).
 import { cantera, cuarto } from "./esc-a.js";
 import { dojo, gigantes } from "./esc-b.js";
 import { diagnostico } from "./esc-c.js";
@@ -14,11 +16,11 @@ export const ESCENAS = [
   { id: "dojo", t0: 14.8, t1: 22.4, build: dojo, dolly: 1.25 },
   { id: "gigantes", t0: 22.4, t1: 34.6, build: gigantes, dolly: 1.12 },
   { id: "ajedrez", t0: 34.6, t1: 45.4, build: ajedrez, dolly: 1.12 },
-  { id: "diagnostico", t0: 45.4, t1: 50.6, build: diagnostico, dolly: 1.1 },
-  { id: "deCero", t0: 50.6, t1: 55.8, build: deCero, dolly: 1.22 },
-  { id: "escalones", t0: 55.8, t1: 63.0, build: escalones, dolly: 1.22 },
-  { id: "engranajes", t0: 63.0, t1: 69.8, build: engranajesChat, dolly: 1.08 },
-  { id: "caminata", t0: 69.8, t1: 88.3, build: caminata, dolly: 1.2 },
+  { id: "diagnostico", t0: 45.4, t1: 59.6, build: diagnostico, dolly: 1.1 },
+  { id: "deCero", t0: 59.6, t1: 64.8, off: 9, build: deCero, dolly: 1.22 },
+  { id: "escalones", t0: 64.8, t1: 72.0, off: 9, build: escalones, dolly: 1.22 },
+  { id: "engranajes", t0: 72.0, t1: 78.8, off: 9, build: engranajesChat, dolly: 1.08 },
+  { id: "caminata", t0: 78.8, t1: 97.3, off: 9, build: caminata, dolly: 1.2 },
 ];
 // mode: 1 fundido, 2 disolución morada, 3 cortina diagonal, 4 zoom, 5 destello
 export const CORTES = [
@@ -27,8 +29,8 @@ export const CORTES = [
   { at: 22.4, dur: 0.6, from: 2, to: 3, mode: 2 },
   { at: 34.6, dur: 0.6, from: 3, to: 4, mode: 3 },
   { at: 45.4, dur: 0.5, from: 4, to: 5, mode: 4 },
-  { at: 50.6, dur: 0.6, from: 5, to: 6, mode: 2 },
-  { at: 55.8, dur: 0.6, from: 6, to: 7, mode: 3 },
-  { at: 63.0, dur: 0.5, from: 7, to: 8, mode: 1 },
-  { at: 69.8, dur: 0.6, from: 8, to: 9, mode: 2 },
+  { at: 59.6, dur: 0.6, from: 5, to: 6, mode: 2 },
+  { at: 64.8, dur: 0.6, from: 6, to: 7, mode: 3 },
+  { at: 72.0, dur: 0.5, from: 7, to: 8, mode: 1 },
+  { at: 78.8, dur: 0.6, from: 8, to: 9, mode: 2 },
 ];

@@ -87,7 +87,7 @@ function vestir(cuerpo, o) {
  * con la misma malla, suavizada (sin músculos) e inflada hacia afuera. Se
  * mueve con el mismo esqueleto. grosor en metros del modelo.
  */
-function capa(cuerpoOrig, cuerpo, zonasVert, zona, grosor, material, iter = 12) {
+function capa(cuerpoOrig, cuerpo, zonasVert, zona, grosor, material, iter = 12, corte = null) {
   const g = cuerpoOrig.geometry;
   const pos = g.attributes.position, idx = g.index.array;
   const si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
@@ -102,7 +102,8 @@ function capa(cuerpoOrig, cuerpo, zonasVert, zona, grosor, material, iter = 12) 
   const tris = [];
   for (let i = 0; i < idx.length; i += 3) {
     const a = idx[i], b = idx[i + 1], c = idx[i + 2];
-    const n = (zonasVert[a] === zona) + (zonasVert[b] === zona) + (zonasVert[c] === zona);
+    const usa = (v) => zonasVert[v] === zona || (corte?.extra && corte.extra(v, pos));
+    const n = usa(a) + usa(b) + usa(c);
     if (n >= 2) tris.push(soldado[a], soldado[b], soldado[c]);
   }
   if (!tris.length) return null;
@@ -150,6 +151,12 @@ function capa(cuerpoOrig, cuerpo, zonasVert, zona, grosor, material, iter = 12) 
     pos2.push(Q[v * 3] + (N[v * 3] / l) * grosor, Q[v * 3 + 1] + (N[v * 3 + 1] / l) * grosor, Q[v * 3 + 2] + (N[v * 3 + 2] / l) * grosor);
     const o = rep[v];
     for (let k = 0; k < 4; k++) { si2.push(si.getComponent(o, k)); sw2.push(sw.getComponent(o, k)); }
+    // Borde recto en la cintura: lo que pasa del corte se queda en el corte.
+    if (corte) {
+      const i = pos2.length - 2;
+      if (corte.min !== undefined && Math.abs(pos2[i - 1]) < corte.ancho) pos2[i] = Math.max(pos2[i], corte.min);
+      if (corte.max !== undefined && Math.abs(pos2[i - 1]) < corte.ancho) pos2[i] = Math.min(pos2[i], corte.max);
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos2, 3));
@@ -157,6 +164,8 @@ function capa(cuerpoOrig, cuerpo, zonasVert, zona, grosor, material, iter = 12) 
   geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw2, 4));
   geo.setIndex(tris.map((v) => nuevoDe[v]));
   geo.computeVertexNormals();
+  material.side = THREE.DoubleSide;
+  material.shadowSide = THREE.FrontSide;
   const m = new THREE.SkinnedMesh(geo, material);
   m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
   m.position.copy(cuerpo.position); m.quaternion.copy(cuerpo.quaternion); m.scale.copy(cuerpo.scale);
@@ -211,10 +220,24 @@ export async function persona(o = {}) {
   escena.traverse((x) => { if (x.isMesh && /Hair/.test(x.material?.name ?? "")) x.visible = false; });
   if (!cuerpo) escena.traverse((x) => { if (x.isSkinnedMesh && !cuerpo && x.geometry.index && x.geometry.attributes.skinIndex.count > 3000) cuerpo = x; });
   const zonaV = vestir(cuerpo, o);
+  cuerpo.geometry.computeBoundingBox();
+  const bb = cuerpo.geometry.boundingBox, altoM = bb.max.y - bb.min.y;
+  const cintura = bb.min.y + (o.cintura ?? 0.565) * altoM;
+  // Solo el tronco (cerca del centro en x): los brazos no se cortan.
+  const tronco = 0.13 * altoM;
   // Ropa de verdad encima: camisa, pantalón y zapatos (sin músculos marcados).
   const [, mCamisa, mPantalon, mZapatos] = cuerpo.material;
-  capa(cuerpo, cuerpo, zonaV, ORDEN.indexOf("pantalon"), o.holgura ?? 0.022, mPantalon, 45);
-  capa(cuerpo, cuerpo, zonaV, ORDEN.indexOf("camisa"), (o.holgura ?? 0.022) * 1.4, mCamisa, 60);
+  // Cada prenda toma un poco de la vecina y se recorta en la línea: borde recto.
+  const zC = ORDEN.indexOf("camisa"), zP = ORDEN.indexOf("pantalon");
+  const corteC = cintura - 0.04 * altoM, corteP = cintura + 0.012 * altoM;
+  capa(cuerpo, cuerpo, zonaV, zP, o.holgura ?? 0.022, mPantalon, 45, {
+    max: corteP, ancho: tronco,
+    extra: (v, ps) => zonaV[v] === zC && Math.abs(ps.getX(v)) < tronco && ps.getY(v) <= corteP + 0.06 * altoM,
+  });
+  capa(cuerpo, cuerpo, zonaV, zC, (o.holgura ?? 0.022) * 1.4, mCamisa, 60, {
+    min: corteC, ancho: tronco,
+    extra: (v, ps) => zonaV[v] === zP && Math.abs(ps.getX(v)) < tronco && ps.getY(v) >= corteC - 0.06 * altoM,
+  });
   capa(cuerpo, cuerpo, zonaV, ORDEN.indexOf("zapatos"), 0.016, mZapatos, 10);
   const padre = cuerpo.parent;
   const colorPelo = o.colorPelo ?? "#2a1d16";
@@ -269,7 +292,11 @@ export async function persona(o = {}) {
   function mano(lado = "r") {
     return porNombre["hand_" + lado];
   }
-  return { root, escena, hueso: (n) => porNombre[n], anima, mano, dur, k };
+  // Qué eje del hueso de la cabeza apunta hacia la cara (para casco y lentes).
+  root.updateMatrixWorld(true);
+  const qh = cabeza.getWorldQuaternion(new THREE.Quaternion());
+  const frenteCabeza = new THREE.Vector3(0, 0, 1).applyQuaternion(qh.invert());
+  return { root, escena, hueso: (n) => porNombre[n], anima, mano, dur, k, frenteCabeza };
 }
 
 // ---------- brazo con cinemática inversa (dos huesos) ----------
@@ -316,6 +343,69 @@ export function ikBrazo(p, lado, meta, polo, peso = 1) {
   const C2 = man.getWorldPosition(new THREE.Vector3());
   const metaFinal = A.clone().add(dir.multiplyScalar(d));
   apuntar(cod, B2, C2, metaFinal);
+}
+
+/**
+ * Ejes de la cabeza en el mundo (arriba = del cuello a la cabeza; frente = hacia
+ * donde mira el personaje) y la escala de la cabeza en unidades de la escena.
+ */
+export function marcoCabeza(p) {
+  p.root.updateMatrixWorld(true);
+  const h = p.hueso("Head"), n = p.hueso("neck_01");
+  const pos = h.getWorldPosition(new THREE.Vector3());
+  const up = pos.clone().sub(n.getWorldPosition(new THREE.Vector3())).normalize();
+  // El frente: el eje que el hueso de la cabeza lleva hacia adelante en la pose de partida.
+  const qh = h.getWorldQuaternion(new THREE.Quaternion());
+  const fwd = (p.frenteCabeza ?? new THREE.Vector3(0, 0, 1)).clone().applyQuaternion(qh);
+  fwd.sub(up.clone().multiplyScalar(fwd.dot(up))).normalize();
+  const right = new THREE.Vector3().crossVectors(up, fwd).normalize();
+  const m = new THREE.Matrix4().makeBasis(right, up, fwd);
+  const q = new THREE.Quaternion().setFromRotationMatrix(m);
+  const s = h.getWorldScale(new THREE.Vector3()).y;
+  return { pos, up, fwd, right, q, s };
+}
+
+/** Casco de obra (color) que sigue a la cabeza. Devuelve el grupo; llamar .seguir(p) en cada cuadro. */
+export function casco(color = "#ffc61a") {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0 });
+  const domo = new THREE.Mesh(new THREE.SphereGeometry(0.135, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), m);
+  domo.scale.set(1, 0.85, 1.08);
+  const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.16, 0.012, 40), m);
+  ala.scale.set(1, 1, 1.12); ala.position.z = 0.02;
+  const cresta = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.22), m);
+  cresta.position.set(0, 0.11, 0);
+  for (const x of [domo, ala, cresta]) { x.castShadow = true; g.add(x); }
+  g.userData.alto = 0.17; g.userData.frente = 0.0;
+  g.userData.escala = 0.88;
+  return g;
+}
+/** Lentes (montura clara y cristales anaranjados) que siguen a la cabeza. */
+export function lentes() {
+  const g = new THREE.Group();
+  const fm = new THREE.MeshStandardMaterial({ color: "#f2f4f8", roughness: 0.35 });
+  const lm = new THREE.MeshStandardMaterial({ color: "#ff8a1a", roughness: 0.1, transparent: true, opacity: 0.45 });
+  for (const s of [-1, 1]) {
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0045, 8, 24), fm);
+    aro.scale.set(1.25, 0.95, 1); aro.position.set(0.033 * s, 0, 0); g.add(aro);
+    const cr = new THREE.Mesh(new THREE.CircleGeometry(0.025, 20), lm);
+    cr.scale.set(1.25, 0.95, 1); cr.position.set(0.033 * s, 0, 0.001); g.add(cr);
+    const pat = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.006, 0.1), fm);
+    pat.position.set(0.066 * s, 0.006, -0.05); g.add(pat);
+  }
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.004, 0.004), fm));
+  g.userData.alto = 0.088; g.userData.frente = 0.1;
+  return g;
+}
+/** Pone un accesorio de cabeza en su lugar para este cuadro. */
+export function seguirCabeza(p, obj, ajuste = {}) {
+  const c = marcoCabeza(p);
+  const k = c.s;
+  obj.position.copy(c.pos)
+    .add(c.up.clone().multiplyScalar((obj.userData.alto + (ajuste.alto ?? 0)) * k))
+    .add(c.fwd.clone().multiplyScalar((obj.userData.frente + (ajuste.frente ?? 0)) * k));
+  obj.quaternion.copy(c.q);
+  obj.scale.setScalar(k * (ajuste.escala ?? 1) * (obj.userData.escala ?? 1));
 }
 
 /** Gira la cabeza (y un poco el cuello) para mirar un punto del mundo. */

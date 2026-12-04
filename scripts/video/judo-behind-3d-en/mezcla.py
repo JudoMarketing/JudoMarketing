@@ -19,14 +19,15 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 88.3
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
+DUR = 97.3
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 59.85, 65.05, 72.25, 79.05, 90.65]
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
     # Cantera
-    (0.93, "pico", 1, -7, None), (1.93, "pico", 2, -7, None), (2.83, "pico", 3, -7, None), (3.70, "pico", 4, -4, None),
-    (3.70, "impacto", 1, -12, None), (4.10, "roca", 1, -5, None), (4.33, "brillo", 1, -10, None),
+    # Más bajos desde el 4 dic: la roca tapaba la voz (pedido de Junior).
+    (0.93, "pico", 1, -12, None), (1.93, "pico", 2, -12, None), (2.83, "pico", 3, -12, None), (3.70, "pico", 4, -10, None),
+    (3.70, "impacto", 1, -19, None), (4.10, "roca", 1, -17, 1.2), (4.33, "brillo", 1, -14, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
@@ -49,22 +50,22 @@ CUES = [
     (47.7, "pop", 4, -10, None), (48.35, "pop", 1, -10, None), (49.0, "pop", 2, -10, None), (49.6, "pop", 3, -10, None),
     (50.35, "brillo", 1, -15, None),
     # De cero
-    (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
-    (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
-    (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
+    (61.25, "tuercas", 1, -7, None), (61.95, "tuercas", 2, -10, None), (61.95, "whoosh", 1, -15, None),
+    (62.15, "pop", 2, -15, None), (62.39, "pop", 3, -15, None), (62.63, "pop", 4, -15, None), (62.87, "pop", 1, -15, None),
+    (62.95, "whoosh", 2, -15, None), (63.75, "brillo", 2, -10, None), (64.55, "whoosh", 3, -13, None),
     # Escalones
-    (56.0, "pasos", 1, -11, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
-    (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
+    (65.00, "pasos", 1, -11, 3.2), (67.85, "impacto", 1, -13, None), (67.90, "ding", 3, -11, None),
+    (69.30, "pop", 2, -15, None), (69.70, "pop", 3, -15, None), (70.10, "monedas", 2, -9, None), (70.75, "monedas", 3, -10, None), (71.10, "pop", 4, -14, None), (71.75, "whoosh", 4, -15, None),
     # Engranajes y chat
-    (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
-    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -7, None),
-    (67.95, "mecanismo", 2, -9, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
+    (72.40, "pop", 1, -9, None), (73.20, "pop", 2, -9, None), (73.90, "pop", 3, -9, None), (74.90, "pop", 4, -9, None),
+    (74.35, "brillo", 3, -13, None), (75.00, "brillo", 4, -13, None), (75.95, "engranaje", 4, -7, None),
+    (76.95, "mecanismo", 2, -9, 1.8), (77.10, "subida", 4, -11, None), (78.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
-    (70.9, "whoosh", 4, -15, None), (71.5, "ding", 4, -11, None), (71.55, "subida", 1, -15, None),
-    (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
-    (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
-    (75.9, "pop", 1, -11, None), (76.65, "pop", 2, -11, None), (77.7, "pop", 3, -11, None), (78.7, "pop", 4, -11, None),
-    (85.35, "brillo", 3, -9, None), (85.4, "impacto", 2, -15, None),
+    (79.90, "whoosh", 4, -15, None), (80.50, "ding", 4, -11, None), (80.55, "subida", 1, -15, None),
+    (82.35, "whoosh", 1, -17, None), (83.30, "palmada", 1, -5, None), (83.30, "brillo", 2, -16, None),
+    (83.85, "pasos", 2, -18, 3.0), (86.85, "pasos", 3, -18, 3.0),
+    (84.90, "pop", 1, -11, None), (85.65, "pop", 2, -11, None), (86.70, "pop", 3, -11, None), (87.70, "pop", 4, -11, None),
+    (94.35, "brillo", 3, -9, None), (94.40, "impacto", 2, -15, None),
 ]
 
 
