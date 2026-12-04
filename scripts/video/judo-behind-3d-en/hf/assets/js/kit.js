@@ -240,7 +240,8 @@ export function toy(o = {}) {
       piv.add(at(mesh(G.cap(0.03, 0.055 - Math.abs(i - 1.5) * 0.012, 8), skin), 0, -0.05, 0));
       hand.add(piv); fs.push(piv);
     }
-    dedos[s] = (k) => fs.forEach((f, i) => { f.rotation.set(0.08 * (i - 1.5) * (1 + (1 - k) * 1.5), 0, -s * (0.2 + k * 1.45)); });
+    // Abiertos en abanico: las puntas se separan (agente A4: con + se juntaban).
+    dedos[s] = (k) => fs.forEach((f, i) => { f.rotation.set(-0.08 * (i - 1.5) * (1 + (1 - k) * 1.5), 0, -s * (0.2 + k * 1.45)); });
     dedos[s](0.35);
     arms[s] = { sh, el, hand };
   }
@@ -313,13 +314,15 @@ export function toy(o = {}) {
         // Cada mechón va acostado sobre el cuero cabelludo y peinado hacia atrás.
         const nrm = new THREE.Vector3(x, y - 0.02, z + 0.02).normalize();
         // Arriba, peinado hacia atrás; los lados y la nuca, cortos y hacia arriba.
-        const flow = atras ? new THREE.Vector3((rnd() - 0.5) * 0.3, 1, 0) : new THREE.Vector3((rnd() - 0.5) * 0.5, 0.35, -1);
+        // La nuca peinada hacia abajo, con largos distintos (agente E4, 4.ª pasada:
+        // de espaldas se leían bolitas iguales).
+        const flow = atras ? new THREE.Vector3((rnd() - 0.5) * 0.4, -1, 0) : new THREE.Vector3((rnd() - 0.5) * 0.5, 0.35, -1);
         flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
         const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
-        const alto = atras ? 0.012 : 0.035;
+        const alto = atras ? 0.012 + rnd() * 0.015 : 0.035;
         const tuft = at(mesh(G.sph(1, 14), hairMat), x + nrm.x * alto, y + nrm.y * alto, z + nrm.z * alto);
         tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
-        if (atras) tuft.scale.set(0.06 + rnd() * 0.015, 0.03, len);
+        if (atras) tuft.scale.set(0.05 + rnd() * 0.035, 0.03 + rnd() * 0.02, len * (1.3 + rnd() * 0.6));
         else tuft.scale.set(0.06 + rnd() * 0.025, 0.045 + rnd() * 0.02, len);
         head.add(tuft);
       }

@@ -81,11 +81,13 @@ export async function caminata(ctx) {
   // y 4.ª pasada). Bajos (≤ 0.6 m) y fuera del camino: la cámara pasa por arriba.
   const bushM = [mat("#3f9a4c", { r: 0.85 }), mat("#4fae55", { r: 0.85 }), mat("#357f43", { r: 0.85 })];
   const rb = prng(41);
-  for (let z = 12.5; z > -2; z -= 1.05) for (const s of [-1, 1]) {
-    if (s < 0 && Math.abs(z - 8.5) < 0.7) continue; // el farol de la izquierda
-    const b = at(new THREE.Group(), s * (1.72 + rb() * 0.35), 0, z + (rb() - 0.5) * 0.4); scene.add(b);
+  // (Lejos del borde del camino: la orilla de cada arbusto queda a ≥ 1.5 m del
+  // centro, fuera del bordillo y del vaivén de los brazos; antes de la banca.)
+  for (let z = 12.5; z > -0.5; z -= 1.05) for (const s of [-1, 1]) {
+    if (s < 0 && Math.abs(z - 8.5) < 0.8) continue; // el farol de la izquierda
+    const b = at(new THREE.Group(), s * (1.98 + rb() * 0.3), 0, z + (rb() - 0.5) * 0.3); scene.add(b);
     for (let j = 0; j < 3; j++) {
-      const r0 = 0.24 + rb() * 0.14, bl = at(mesh(G.sph(r0, 18), bushM[(j + (z > 0 ? 1 : 0)) % 3]), (j - 1) * 0.26 * s + (rb() - 0.5) * 0.1, r0 * 0.75, (rb() - 0.5) * 0.3);
+      const r0 = 0.24 + rb() * 0.14, bl = at(mesh(G.sph(r0, 18), bushM[(j + (z > 0 ? 1 : 0)) % 3]), s * (rb() - 0.3) * 0.12, r0 * 0.75, (j - 1) * 0.28 + (rb() - 0.5) * 0.08);
       bl.scale.y = 0.85; b.add(bl);
     }
     for (let j = 0; j < 5; j++) { const a = rb() * Math.PI * 2, rr = 0.15 + rb() * 0.3; b.add(at(mesh(G.sph(0.05, 8), mat(flowerC[(j + Math.round(z)) % 5], { r: 0.6 }), false), Math.cos(a) * rr, 0.42 + rb() * 0.16, Math.sin(a) * rr * 0.6)); }
@@ -225,7 +227,6 @@ export async function caminata(ctx) {
   function rumbo(t, sd) { return trayecto(t, sd).psi; }
   const vel = (t) => (rampa(t + 0.01, T.walk, T.turn, 0.4, 0.45) - rampa(t - 0.01, T.walk, T.turn, 0.4, 0.45) + rampa(t + 0.01, T.away, 1e9, 0.45, 0) - rampa(t - 0.01, T.away, 1e9, 0.45, 0)) / 0.02;
   // ---- Mano que agarra: muñeca, dedos de kit y pulgar sobre la cara de la hoja.
-  const kids = (ch, s) => ch.userData.arms[s].hand.children;
   function manoLibre(ch) {
     for (const s of [-1, 1]) {
       const h = ch.userData.arms[s].hand; h.quaternion.identity();
@@ -371,7 +372,7 @@ export async function caminata(ctx) {
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
-      mano(cl, 1, own === "jr" ? qDoc : qDoc, app, app, lerp(lerp(0.35, 0.05, app), KG, close));
+      mano(cl, 1, qDoc, app, app, lerp(lerp(0.35, 0.05, app), KG, close));
     }
     if (own === "cl") {
       doc.quaternion.copy(qDoc);
@@ -438,37 +439,6 @@ export async function caminata(ctx) {
         const b = fb[n++]; b.position.set(f.x, 0.045, f.z); b.material.opacity = 0.5 * (1 - clamp((f.y - 0.065) / 0.2));
       }
     }
-    if (typeof window !== "undefined" && window.__camE) {
-      // Cámara de prueba (se quita al final): sigue a la hoja desde un lado.
-      const c = window.__camE, d = doc.getWorldPosition(v3(0, 0, 0));
-      camera.position.copy(d).add(v3(...c.off)); camera.lookAt(d.x, d.y, d.z); camera.fov = c.fov ?? 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    }
-    if (typeof window !== "undefined" && window.__dbgE) dbg();
-  }
-  // ---- DEPURACIÓN (se quita al final): choques con la hoja y su punto en pantalla.
-  function dbg() {
-    const D = window.__dbgE; D.pen = {};
-    const inv = new THREE.Matrix4().copy(doc.matrixWorld).invert();
-    const boxDist = (p) => { const dx = Math.max(Math.abs(p.x) - DW / 2, 0), dy = Math.max(Math.abs(p.y) - DH / 2, 0), dz = Math.max(Math.abs(p.z) - HT, 0); return Math.hypot(dx, dy, dz); };
-    const capsula = (name, m, half, r) => {
-      m.updateWorldMatrix(true, false);
-      let worst = -1;
-      for (let i = 0; i <= 16; i++) { const p = v3(0, -half + (2 * half * i) / 16, 0).applyMatrix4(m.matrixWorld).applyMatrix4(inv); worst = Math.max(worst, r - boxDist(p)); }
-      D.pen[name] = Math.max(D.pen[name] ?? -1, +worst.toFixed(4));
-    };
-    for (const [nm, ch] of [["jr", jr], ["cl", cl]]) {
-      for (const s of [-1, 1]) {
-        const A = ch.userData.arms[s];
-        A.hand.children.slice(2).forEach((pv, i) => { const fm = pv.children[0]; capsula(`${nm}${s}dedo`, fm, fm.geometry.parameters.length / 2, 0.03); });
-        const th = A.hand.children[1]; capsula(`${nm}${s}pulgar`, th, 0.03, 0.045 * th.scale.x);
-        capsula(`${nm}${s}antebrazo`, A.el.children[0], 0.08, 0.1);
-        capsula(`${nm}${s}brazo`, A.sh.children[0], 0.1, 0.11);
-      }
-      const torso = ch.userData.spine.children[0]; capsula(`${nm}torso`, torso, 0.17, 0.3);
-    }
-    const c = doc.getWorldPosition(v3(0, 0, 0)), tg = camera.userData.tg || c;
-    const cam2 = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 0.05, 200); cam2.position.copy(camera.position).sub(tg).multiplyScalar(1.2).add(tg); cam2.lookAt(tg); cam2.updateMatrixWorld(); cam2.updateProjectionMatrix();
-    const s = c.clone().project(cam2); D.doc = [(s.x + 1) * 540, (1 - s.y) * 960];
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }
