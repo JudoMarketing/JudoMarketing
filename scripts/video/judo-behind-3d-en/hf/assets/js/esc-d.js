@@ -17,7 +17,10 @@ function peloCliente(head, color) {
   const hm = mat(color, { r: 0.82 });
   // Capa que sigue la línea del pelo: alta en la frente, sobre las orejas y
   // baja por la nuca con borde irregular (no termina en raya recta).
-  const cap = capaPelo(0.476, Math.PI * 0.27, Math.PI * 0.45, Math.PI * 0.63, hm, 4); cap.position.set(0, 0.035, -0.035); head.add(cap);
+  // Baja hasta el cuello y se degrada a la piel (auditor, 3.ª pasada: de espaldas
+  // todavía se leía como casco).
+  const fadeM = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.85 });
+  const cap = capaPelo(0.476, Math.PI * 0.27, Math.PI * 0.5, Math.PI * 0.78, fadeM, 4, { piel: "#e0b088", pelo: color, banda: 0.26 }); cap.position.set(0, 0.035, -0.035); head.add(cap);
   let k = 23;
   const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
   const r = 0.475;
@@ -819,7 +822,8 @@ export async function engranajesChat(ctx) {
       const kf = E.inOut(clamp((t - t0) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
       const zN = lerp(lerp(2.3, 0.75, kf), 0, ks);
       g.nw.visible = t > t0;
-      g.nw.position.set(g.c.x + (1 - kf) * 1.8, g.c.y + (1 - kf) * 2.4 + Math.sin(kf * Math.PI) * 0.15, zN);
+      // (entra más de lado que de arriba: antes cruzaba los 220 px de arriba)
+      g.nw.position.set(g.c.x + (1 - kf) * 2.4, g.c.y + (1 - kf) * 1.3 + Math.sin(kf * Math.PI) * 0.15, zN);
       g.nw.rotation.z = phs[i] + (1 - kf) * 2.4;
       g.nw.scale.setScalar(lerp(0.9, 1, kf));
       // Viejo: gira a tirones con el tren; el nuevo lo empuja por el eje hacia

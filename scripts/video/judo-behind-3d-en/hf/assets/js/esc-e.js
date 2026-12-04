@@ -105,9 +105,12 @@ export async function caminata(ctx) {
   const GRIP = 0.1;
   const thumbs = [["#c98f62", -1], ["#e0b088", 1]].map(([c, sd]) => { const th = at(mesh(G.cap(0.03, 0.06, 8), mat(c, { r: 0.62 }), false), sd * (DW / 2 - 0.012), 0.035, 0.026); th.rotation.z = Math.PI / 2 + sd * 0.35; doc.add(th); return th; });
   const ringG = new THREE.Group(); scene.add(ringG);
-  ringG.add(mesh(new THREE.TorusGeometry(1.9, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.2), transparent: true }), false));
+  // Radio 1.3 y centro más atrás: el arco de adelante ya no cae en la franja
+  // del subtítulo.
+  const RR = 1.3;
+  ringG.add(mesh(new THREE.TorusGeometry(RR, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.2), transparent: true }), false));
   const months = [];
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.09, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a3fa0") }), false), Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0); ringG.add(d); months.push(d); }
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.09, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a3fa0") }), false), Math.cos(a) * RR, Math.sin(a) * RR, 0); ringG.add(d); months.push(d); }
   const arrowHead = mesh(new THREE.ConeGeometry(0.13, 0.32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.2) }), false); ringG.add(arrowHead);
   ringG.rotation.x = -Math.PI / 2;
   const clap = sparkles(30, "#ffe9a8", 0.11, 7); scene.add(clap);
@@ -185,7 +188,6 @@ export async function caminata(ctx) {
     }
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    { const dbg = new URLSearchParams(location.search).get("perfilE"); if (dbg) { const V3 = { top: [0, 3.0, 1.75], back: [0.2, 1.5, -1.6], side: [2.6, 1.25, 1.2] }[dbg]; camera.position.set(...V3); camera.lookAt(0, 1.15, 1.35); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); } } // DBGPERFIL
 
     // ---- Atardecer
     const dusk = seg(t, 79.5, 85.0, E.inOutSine);
@@ -287,11 +289,11 @@ export async function caminata(ctx) {
     cl.userData.arms[1].hand.children[1].visible = !thumbs[1].visible;
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
-    ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 1.0);
+    ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 0.8);
     const mk = clamp((t - T.ring - 0.2) / 1.7) * 12;
     months.forEach((d, i) => d.material.color.set(i < mk ? "#e2cfff" : "#5a3fa0").multiplyScalar(i < mk ? 1.3 : 1));
     const aa = (mk / 12) * Math.PI * 2;
-    arrowHead.position.set(Math.cos(aa) * 1.9, Math.sin(aa) * 1.9, 0); arrowHead.rotation.z = aa;
+    arrowHead.position.set(Math.cos(aa) * RR, Math.sin(aa) * RR, 0); arrowHead.rotation.z = aa;
     // ---- Destellos del choque de manos
     const cp = clap.geometry.attributes.position;
     clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, P5.x + Math.cos(a) * Math.cos(b) * k * 0.7, P5.y + Math.sin(b) * k * 0.7, P5.z + 0.15 + Math.sin(a) * Math.cos(b) * k * 0.4); });
