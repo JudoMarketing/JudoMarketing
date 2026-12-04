@@ -386,7 +386,7 @@ export function lentes() {
   const fm = new THREE.MeshStandardMaterial({ color: "#f2f4f8", roughness: 0.35 });
   const lm = new THREE.MeshStandardMaterial({ color: "#ff8a1a", roughness: 0.1, transparent: true, opacity: 0.45 });
   for (const s of [-1, 1]) {
-    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0045, 8, 24), fm);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0028, 8, 28), fm);
     aro.scale.set(1.25, 0.95, 1); aro.position.set(0.033 * s, 0, 0); g.add(aro);
     const cr = new THREE.Mesh(new THREE.CircleGeometry(0.025, 20), lm);
     cr.scale.set(1.25, 0.95, 1); cr.position.set(0.033 * s, 0, 0.001); g.add(cr);

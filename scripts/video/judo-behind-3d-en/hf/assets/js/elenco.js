@@ -17,8 +17,20 @@ function piel(p, r, g, b) {
   });
 }
 
+// Los accesorios se calzan una vez en la pose de partida y después siguen al
+// hueso de la cabeza con su giro completo: si mira abajo, los lentes bajan con
+// los ojos (el método de esc-a, «lentesEnCara», ahora para todos).
 function conAccesorios(p, accs) {
   p.accesorios = accs;
+  const H = p.hueso("Head");
+  p.root.updateMatrixWorld(true);
+  const _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+  const calces = accs.map((a) => {
+    seguirCabeza(p, a.obj, a.ajuste);
+    const hq = H.getWorldQuaternion(new THREE.Quaternion());
+    const hs = H.getWorldScale(new THREE.Vector3()).y;
+    return { off: H.worldToLocal(a.obj.position.clone()), q: hq.invert().multiply(a.obj.quaternion), s: a.obj.scale.x / hs };
+  });
   p.montar = (padre) => {
     padre.add(p.root);
     // Los accesorios van en coordenadas del mundo: hijos directos de la escena.
@@ -27,7 +39,17 @@ function conAccesorios(p, accs) {
     for (const a of accs) raiz.add(a.obj);
     return p;
   };
-  p.seguir = () => { for (const a of accs) { a.obj.visible = p.root.visible; seguirCabeza(p, a.obj, a.ajuste); } };
+  p.seguir = () => {
+    p.root.updateMatrixWorld(true);
+    const hq = H.getWorldQuaternion(_q), hs = H.getWorldScale(_s).y;
+    accs.forEach((a, i) => {
+      const c = calces[i];
+      a.obj.visible = p.root.visible;
+      a.obj.position.copy(c.off); H.localToWorld(a.obj.position);
+      a.obj.quaternion.copy(hq).multiply(c.q);
+      a.obj.scale.setScalar(c.s * hs);
+    });
+  };
   return p;
 }
 
@@ -38,7 +60,7 @@ export async function junior(o = {}) {
     pelo: "buzzed", barba: true, colorPelo: "#140e0b", ...o,
   });
   piel(p, 0.9, 0.82, 0.78);
-  return conAccesorios(p, [{ obj: lentes(), ajuste: {} }]);
+  return conAccesorios(p, [{ obj: lentes(), ajuste: { alto: 0.01, frente: 0.01, escala: 0.9 } }]);
 }
 
 /** El cliente («YOU»): camisa verde, pantalón oscuro, pelo castaño con raya. */

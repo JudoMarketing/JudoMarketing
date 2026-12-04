@@ -30,8 +30,8 @@ CUES = [
     (3.70, "impacto", 1, -19, None), (4.10, "roca", 1, -17, 1.2), (4.33, "brillo", 1, -14, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
-    (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
-    (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
+    (5.35, "teclado", 1, -15, 3.8), (5.5, "teclado", 2, -15, 0.3), (9.15, "silla", 1, -12, None), (9.55, "silla", 1, -9, None), (11.72, "pop", 2, -12, None),
+    (13.45, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
     # Dojo
     (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -11, None),
     (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (20.87, "palmada", 1, -12, None), (16.95, "whoosh", 1, -17, None), (17.55, "whoosh", 2, -17, None), (22.15, "brillo", 3, -13, None),
