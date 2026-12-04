@@ -25,6 +25,8 @@ OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 58.85, 64.05, 71.25
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
     # Cantera
+    # Auditor (4 dic): el lanzamiento del dojo, el engranaje de 30.85 y los pops del
+    # ajedrez subían 5 a 8 dB sobre la voz; van más bajos.
     # Picos y roca bajos: el 3 dic Junior dijo que la roca «opaca la voz».
     (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -14, None),
     (3.70, "impacto", 1, -22, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
@@ -33,18 +35,18 @@ CUES = [
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
     (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
     # Dojo
-    (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -11, None),
-    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (22.15, "brillo", 3, -13, None),
+    (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
+    (20.83, "impacto", 3, -12, None), (20.85, "judo", 1, -17, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
-    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (31.85, "engranaje", 3, -6, None),
+    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -12, None), (31.85, "engranaje", 3, -6, None),
     (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
-    (43.45, "pop", 1, -11, None), (43.8, "pop", 2, -11, None), (44.15, "pop", 3, -11, None), (45.15, "whoosh", 3, -11, None),
+    (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (45.15, "whoosh", 3, -11, None),
     # $99 (se rehace con la escena; ver CUES_99)
     # De cero
     (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
@@ -111,8 +113,13 @@ def main():
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
-    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
-    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=420:makeup=1[mus]")
+    # La música dura 92 s y se apaga desde 88.7: se repiten 4 compases (9.6 s a 100 BPM)
+    # con un fundido cruzado, para que siga sonando bajo el logo hasta 98 s (auditor, 4 dic).
+    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[ma][mb]")
+    filt.append("[ma]atrim=0:81.6,asetpts=PTS-STARTPTS[ma2]")
+    filt.append("[mb]atrim=72.0,asetpts=PTS-STARTPTS[mb2]")
+    filt.append(f"[ma2][mb2]acrossfade=d=1.2:c1=tri:c2=tri,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
+    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=420:makeup=1[mus]")
     # Efectos
     labels = []
     for k, (t, name, var, db, dmax) in enumerate(CUES):

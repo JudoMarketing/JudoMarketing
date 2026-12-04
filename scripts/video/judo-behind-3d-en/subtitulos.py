@@ -29,7 +29,7 @@ FRASES = [
     ["If you don't have", "anything yet,", "we build it *from scratch,*", "based on what *you need.*"],
     ["We can create a *strategy*", "to position your business", "where it *really belongs,*", "with a *clear plan*", "and an *honest budget.*"],
     ["Just tell me", "what your business *needs,*", "and I'll propose *simple,*", "*practical* solutions", "focused on *growth.*"],
-    ["Our services run on", "a *monthly subscription,*", "so we *don't disappear*", "after we deliver the project.", "*Security, maintenance,*", "*updates* and *fixes*", "are *on us.*"],
+    ["Our services run on", "a *monthly subscription,*", "so we *don't disappear*", "after we deliver", "the project.", "*Security, maintenance,*", "*updates* and *fixes*", "are *on us.*"],
     ["We want to *grow with you,*", "because your *prosperity*", "is *ours too.*"],
 ]
 

@@ -368,8 +368,14 @@ window.SUBS = [
 },
 {
 "t0": 81.69,
+"t1": 82.63,
+"txt": "after we deliver",
+"clip": 12
+},
+{
+"t0": 82.63,
 "t1": 83.43,
-"txt": "after we deliver the project.",
+"txt": "the project.",
 "clip": 12
 },
 {

@@ -163,6 +163,27 @@ export function look(cam, p, target) { cam.position.set(...p); cam.lookAt(...tar
 
 // ---------- personaje de juguete ----------
 // Pies en y = 0, unos 2 de alto. pose() mueve las articulaciones por nombre.
+// Capa de pelo que sigue la línea del pelo de verdad: alta en la frente, sobre
+// las orejas a los lados y baja por la nuca, con el borde de atrás irregular
+// (auditor, 4 dic: de espaldas el pelo terminaba en una raya recta, como gorro).
+export function capaPelo(r, frente, lado, nuca, material, semilla = 3) {
+  const g = new THREE.SphereGeometry(r, 56, 32, 0, Math.PI * 2, 0, Math.PI * 0.7);
+  const pos = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const th = Math.acos(THREE.MathUtils.clamp(v.y / r, -1, 1)), az = Math.atan2(v.x, v.z), c = Math.cos(az);
+    let lim = c > 0 ? lado + (frente - lado) * c : lado + (nuca - lado) * -c;
+    if (c < 0.2) lim += (Math.sin(az * 9 + semilla) * 0.035 + Math.sin(az * 23 + semilla * 2) * 0.018) * Math.min(1, (0.2 - c) * 2);
+    if (th > lim) {
+      const sn = Math.sin(lim);
+      v.set(Math.sin(az) * sn * r, Math.cos(lim) * r, Math.cos(az) * sn * r);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+  }
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, material);
+}
+
 export function toy(o = {}) {
   // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
   const skinKey = "skin" + (o.skin ?? C.skin);
@@ -228,8 +249,8 @@ export function toy(o = {}) {
   const hairMat = mat(o.hairColor ?? C.hair, { r: 0.75 });
   if (o.hair === "wavy") {
     // Gorro liso que cubre atrás y arriba, con la línea del pelo alta al frente.
-    const cap = at(mesh(new THREE.SphereGeometry(0.49, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat), 0, 0.02, -0.02);
-    cap.rotation.x = -0.28; head.add(cap);
+    const cap = capaPelo(0.49, Math.PI * 0.27, Math.PI * 0.45, Math.PI * 0.63, hairMat, 2);
+    cap.castShadow = true; cap.position.set(0, 0.02, -0.02); head.add(cap);
     // Volumen ondulado arriba: pocas formas grandes para que se lea liso.
     for (const [x, y, z, sx, sy, sz, rz] of [
       [0.0, 0.38, 0.14, 0.36, 0.2, 0.3, 0.0], [-0.2, 0.33, 0.02, 0.27, 0.2, 0.32, 0.35], [0.21, 0.34, 0.0, 0.27, 0.2, 0.32, -0.3],
@@ -244,21 +265,26 @@ export function toy(o = {}) {
     // Pelo de verdad (pedido de Junior, 4 dic: «su pelo parece un casco»):
     // los lados rapados (una capa fina y pegada, un poco más clara) y arriba
     // mechones sueltos que dejan ver la forma, con la línea del pelo al frente.
-    const fade = mat(o.fadeColor ?? "#1d140f", { r: 0.95, opacity: 0.45, unique: true });
-    const sides = at(mesh(new THREE.SphereGeometry(0.47, 40, 24, 0, Math.PI * 2, Math.PI * 0.12, Math.PI * 0.36), fade), 0, 0.0, -0.01);
-    sides.rotation.x = -0.32; head.add(sides);
+    const fade = mat(o.fadeColor ?? "#241912", { r: 0.95 });
+    const base = capaPelo(0.468, Math.PI * 0.3, Math.PI * 0.45, Math.PI * 0.64, fade, 5);
+    base.castShadow = true; base.position.set(0, 0, -0.01); head.add(base);
     let k = 7;
     const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
     // Mechones: anillos de puntos sobre la parte de arriba de la cabeza.
-    for (const [lat, n, len, atras] of [[0.12, 1, 0.2], [0.32, 7, 0.19], [0.55, 12, 0.17], [0.78, 16, 0.14], [1.0, 30, 0.07, 2.35], [1.17, 28, 0.06, 2.1], [1.33, 22, 0.05, 1.7]]) {
+    // Los anillos de abajo bajan por la nuca (auditor, 4 dic: de espaldas se veía
+    // una franja con borde recto, como un gorro): cada vez más angostos y con el
+    // borde irregular, para que la línea del pelo atrás no sea una raya.
+    for (const [lat, n, len, atras] of [[0.12, 1, 0.2], [0.32, 7, 0.19], [0.55, 12, 0.17], [0.78, 16, 0.14], [1.0, 30, 0.07, 2.35], [1.17, 28, 0.06, 2.1], [1.33, 26, 0.055, 1.9], [1.49, 24, 0.05, 1.55], [1.64, 20, 0.045, 1.2], [1.78, 14, 0.04, 0.8]]) {
       for (let i = 0; i < n; i++) {
         const az = (i / n) * Math.PI * 2 + rnd() * 0.4;
+        // En las dos filas más bajas, saltar algunos mechones deja el borde suelto.
+        if (lat > 1.6 && rnd() < 0.3) continue;
         // Los anillos de abajo solo van atrás (la nuca), cada vez más cortos.
         if (atras && Math.abs(Math.atan2(Math.sin(az - Math.PI), Math.cos(az - Math.PI))) > atras) continue;
         // Al frente (az cerca de 0 = +z) el pelo nace más atrás: deja la frente.
         const front = Math.cos(az);
-        const la = lat + (front > 0.35 ? (front - 0.35) * 0.35 : 0);
-        if (la > 1.5) continue;
+        const la = lat + (front > 0.35 ? (front - 0.35) * 0.35 : 0) + (atras ? (rnd() - 0.5) * 0.07 : 0);
+        if (la > 1.9) continue;
         const r = 0.47;
         const x = Math.sin(az) * Math.sin(la) * r, z = Math.cos(az) * Math.sin(la) * r - 0.02, y = Math.cos(la) * r + 0.02;
         // Cada mechón va acostado sobre el cuero cabelludo y peinado hacia atrás.
@@ -292,13 +318,21 @@ export function toy(o = {}) {
   if (o.glasses) {
     const frameM = new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", roughness: 0.25, transmission: 0, transparent: true, opacity: 0.85, clearcoat: 1 });
     const lensM = new THREE.MeshStandardMaterial({ color: "#ff8a1a", emissive: "#ff6a00", emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42 });
-    const gl = at(new THREE.Group(), 0, 0.05, 0.43); head.add(gl);
+    // Ajustados a la cara (auditor, 4 dic: de 3/4 la lente salía de la silueta y
+    // de perfil flotaban delante de la nariz): cada aro se curva hacia atrás con
+    // la cabeza y las patillas van por fuera del cráneo hasta las orejas.
+    const gl = at(new THREE.Group(), 0, 0.05, 0.425); head.add(gl);
     for (const s of [-1, 1]) {
-      const outer = new THREE.Shape(); rr(outer, -0.14, -0.09, 0.28, 0.18, 0.05);
-      const hole = new THREE.Path(); rr(hole, -0.115, -0.065, 0.23, 0.13, 0.035); outer.holes.push(hole);
-      const fr = at(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.035, bevelEnabled: false }), frameM, false), 0.165 * s, 0, 0); gl.add(fr);
-      const lens = at(mesh(G.box(0.235, 0.135, 0.012, 0.03, 2), lensM, false), 0.165 * s, 0, 0.018); gl.add(lens);
-      const temple = at(mesh(G.box(0.025, 0.035, 0.42, 0.01, 1), frameM, false), 0.3 * s, 0.02, -0.2); gl.add(temple);
+      const outer = new THREE.Shape(); rr(outer, -0.12, -0.08, 0.24, 0.16, 0.05);
+      const hole = new THREE.Path(); rr(hole, -0.097, -0.057, 0.194, 0.114, 0.035); outer.holes.push(hole);
+      const aro = at(new THREE.Group(), 0.14 * s, 0, 0); aro.rotation.y = 0.42 * s; gl.add(aro);
+      aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: false }), frameM, false));
+      aro.add(at(mesh(G.box(0.2, 0.118, 0.012, 0.03, 2), lensM, false), 0, 0, 0.016));
+      // Patilla: del borde de afuera del aro hasta encima de la oreja (x 0.47, z -0.43 del grupo).
+      const ax = 0.14 + 0.12 * Math.cos(0.42), az = -0.12 * Math.sin(0.42) + 0.015;
+      const bx = 0.475, bz = -0.42, dx = bx - ax, dz = bz - az;
+      const temple = at(mesh(G.box(0.022, 0.032, Math.hypot(dx, dz), 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
+      temple.rotation.y = Math.atan2(dx * s, dz); gl.add(temple);
     }
     gl.add(at(mesh(G.box(0.08, 0.03, 0.03, 0.01, 1), frameM, false), 0, 0.035, 0.015));
   }
