@@ -567,11 +567,11 @@ export async function cuarto(ctx) {
     const kbW = v.clone();
     const p = key(t, [
       [5.2, [kbW.x + 0.08, kbW.y + 0.17, kbW.z + 0.2]],
-      [5.6, [0.42, 1.42, -1.05], E.inOutSine],
-      [6.15, [1.12, 1.72, -0.95], E.inOutSine],
-      [6.9, [1.55, 1.95, 0.0], E.inOutSine],
-      [7.6, [1.55, 2.0, 0.8], E.inOutSine],
-      [8.7, [1.45, 2.0, 1.4], E.inOutSine],
+      [5.5, [0.24, 1.66, -0.9], E.inOutSine],
+      [6.15, [2.15, 1.9, -1.0], E.inOutSine],
+      [6.9, [2.0, 2.0, 0.3], E.inOutSine],
+      [7.6, [1.75, 2.05, 1.1], E.inOutSine],
+      [8.7, [1.6, 2.1, 1.6], E.inOutSine],
       [9.3, [1.2, 2.0, 2.2], E.inOutSine],
       [10.1, [0.5, 2.05, 3.7], E.inOut],
       [12.4, [0.48, 2.0, 3.55], E.inOutSine],
@@ -580,8 +580,8 @@ export async function cuarto(ctx) {
     ]);
     const tg = key(t, [
       [5.2, [kbW.x, kbW.y - 0.01, kbW.z]],
-      [5.6, [kbW.x - 0.06, kbW.y + 0.03, kbW.z + 0.05], E.inOutSine],
-      [6.15, [0.0, 1.55, -0.45], E.inOutSine],
+      [5.5, [kbW.x - 0.02, kbW.y, kbW.z + 0.02], E.inOutSine],
+      [6.15, [0.0, 1.5, -0.5], E.inOutSine],
       [6.9, [0.0, 1.45, -0.6], E.inOutSine],
       [7.6, [0.0, 1.4, -0.6], E.inOutSine],
       [8.7, [0.1, 1.45, -0.45], E.inOutSine],
