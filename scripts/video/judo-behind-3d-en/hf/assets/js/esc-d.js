@@ -4,7 +4,7 @@ import { decoTaller, decoEscalones, decoEngranajes } from "./ambientes.js";
 import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, walk, gearGeo, tienda, nut, bolt, coin, tuboLuz, roundRect, camoTex, cloud } from "./kit.js";
 
 export function junior() {
-  return toy({ hair: "wavy", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
+  return toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
 }
 export function cliente() {
   return toy({ shirt: "#2fa36b", pants: "#3a3f4f", hair: "short", hairColor: "#5a3a22", skin: "#e0b088", skin2: "#cf9a72", shoes: "#3a2a20", tag: "YOU" });

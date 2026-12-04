@@ -132,7 +132,7 @@ export async function cantera(ctx) {
   const bigDust = dustPuff(14, "#c9a67c", 77); scene.add(bigDust);
 
   // Obrero de juguete
-  const worker = toy({ hardhat: C.purple, vest: C.orange, shirt: "#f1f1f1", pants: "#2f4f86", mustache: true, hair: "short", skin: "#d39a6a", skin2: "#c0855a", belt: "#4a3420" });
+  const worker = toy({ hardhat: "#ffc61a", vest: C.orange, shirt: "#f1f1f1", pants: "#2f4f86", mustache: true, hair: "short", skin: "#d39a6a", skin2: "#c0855a", belt: "#4a3420" });
   at(worker, -0.95, 0, -0.35); worker.rotation.y = 0.95; scene.add(worker);
   const pick = pickaxe(); worker.userData.arms[1].hand.add(pick);
   pick.position.set(-0.08, -0.04, 0.02);
@@ -319,22 +319,41 @@ export async function cuarto(ctx) {
   const screenM = new THREE.MeshBasicMaterial({ map: code, color: new THREE.Color(0.95, 0.95, 1.05) });
   const screen = at(mesh(new THREE.PlaneGeometry(1.78, 1.03), screenM, false), 0, 0.95, 0.045); mon.add(screen);
   const screenLight = new THREE.PointLight("#9b6bff", 2.5, 4, 1.5); screenLight.position.set(0, 2.4, 0.2); desk.add(screenLight);
-  // Teclado
-  const kb = at(new THREE.Group(), 0, 1.57, 0.5); desk.add(kb);
-  kb.add(at(mesh(G.box(1.3, 0.06, 0.45, 0.03), dark), 0, 0, 0));
-  const keyM = mat("#2e2b3a", { r: 0.45 }), keyM2 = mat("#3a3550", { r: 0.45 });
-  const goldKey = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 0.9, roughness: 0.2, emissive: "#ff9a1a", emissiveIntensity: 0.25 });
+  // Teclado (4 dic, pedido de Junior: «el teclado se ve raro»): distribución
+  // real de 5 filas con teclas anchas (Tab, Shift, Enter, espacio), caja con
+  // borde, teclas claras sobre una placa oscura y un mouse con su alfombra.
+  const kb = at(new THREE.Group(), 0, 1.57, 0.5); kb.rotation.x = 0.06; desk.add(kb);
+  const U = 0.088, KW = 15 * U;
+  kb.add(at(mesh(G.box(KW + 0.08, 0.05, 5 * U + 0.1, 0.025), mat("#1b1924", { r: 0.5 })), 0, 0, 0));
+  kb.add(at(mesh(G.box(KW + 0.02, 0.02, 5 * U + 0.04, 0.008), mat("#0f0e15", { r: 0.7 })), 0, 0.03, 0));
+  const keyM = mat("#d9d6e6", { r: 0.5 }), keyM2 = mat("#8f86b8", { r: 0.5 });
+  const goldKey = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 0.6, roughness: 0.35, emissive: "#ff9a1a", emissiveIntensity: 0.25 });
+  const FILAS = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+    [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+    [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+    [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
+    [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25],
+  ];
   const keys = [];
-  for (let row = 0; row < 4; row++) for (let col = 0; col < 12; col++) {
-    const isGold = row === 2 && col === 6;
-    const k = at(mesh(G.box(0.085, 0.045, 0.085, 0.015, 2), isGold ? goldKey : (row + col) % 5 === 0 ? keyM2 : keyM), -0.55 + col * 0.1, 0.05, -0.15 + row * 0.1);
-    k.userData.base = 0.05; keys.push(k); kb.add(k);
-  }
-  const space = at(mesh(G.box(0.55, 0.045, 0.085, 0.015, 2), keyM), 0, 0.05, 0.25); kb.add(space);
-  const goldK = keys[2 * 12 + 6];
+  let goldK = null;
+  FILAS.forEach((fila, row) => {
+    let x = -KW / 2;
+    fila.forEach((w, col) => {
+      const ancha = w > 1;
+      const isGold = row === 2 && col === 7; // la J
+      const k = at(mesh(G.box(w * U - 0.012, 0.04, U - 0.012, 0.012, 2), isGold ? goldKey : ancha ? keyM2 : keyM), x + (w * U) / 2, 0.06, -2 * U + row * U);
+      k.userData.base = 0.06; keys.push(k); kb.add(k);
+      if (isGold) goldK = k;
+      x += w * U;
+    });
+  });
+  const pad = at(mesh(G.box(0.5, 0.012, 0.42, 0.01), mat("#2a2350", { r: 0.9 })), 1.0, 1.565, 0.52); desk.add(pad);
+  const mouse = at(mesh(G.sph(0.07, 20), mat("#d9d6e6", { r: 0.45 })), 1.0, 1.6, 0.52); mouse.scale.set(0.85, 0.45, 1.25); desk.add(mouse);
+
   const keyGlint = sparkles(1, "#fff2c0", 0.12, 3); goldK.add(keyGlint);
   // Taza, lámpara, bandera, mouse
-  const mug = at(new THREE.Group(), 1.15, 1.56, 0.1); desk.add(mug);
+  const mug = at(new THREE.Group(), -0.95, 1.56, 0.2); desk.add(mug);
   mug.add(at(mesh(G.cyl(0.11, 0.1, 0.24, 24), mat(C.purple, { r: 0.35 })), 0, 0.12, 0));
   const hnd = at(mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), mat(C.purple, { r: 0.35 })), 0.12, 0.13, 0); mug.add(hnd);
   const lamp = at(new THREE.Group(), -1.3, 1.56, -0.3); desk.add(lamp);
@@ -343,7 +362,9 @@ export async function cuarto(ctx) {
   const shade = at(mesh(new THREE.ConeGeometry(0.2, 0.25, 24, 1, true), mat("#ff5a1f", { r: 0.4, side: THREE.DoubleSide })), 0.28, 0.82, 0.05); shade.rotation.z = 0.9; lamp.add(shade);
   const bulb = at(mesh(G.sph(0.06, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3, 1.8) })), 0.33, 0.76, 0.05); lamp.add(bulb);
   const lampLight = new THREE.PointLight("#ffc27a", 6, 5, 1.6); lampLight.position.set(0.4, 0.7, 0.1); lamp.add(lampLight);
-  const flag = at(new THREE.Group(), -0.95, 1.56, 0.25); desk.add(flag);
+  // La bandera va sola en la punta derecha del escritorio, lejos de la cara de
+  // Junior (el 3 dic chocaba con sus lentes).
+  const flag = at(new THREE.Group(), 1.5, 1.56, -0.25); flag.scale.setScalar(1.25); desk.add(flag);
   flag.add(at(mesh(G.cyl(0.06, 0.07, 0.04, 16), dark), 0, 0.02, 0));
   flag.add(at(mesh(G.cyl(0.01, 0.01, 0.6, 8), mat("#d8d8e0", { r: 0.3, m: 0.8 })), 0, 0.3, 0));
   const flagGeo = new THREE.PlaneGeometry(0.36, 0.24, 12, 4);
@@ -358,13 +379,15 @@ export async function cuarto(ctx) {
   seatG.add(at(mesh(G.box(0.9, 0.14, 0.85, 0.06), mat(C.purple, { r: 0.6 })), 0, 0, 0));
   seatG.add(at(mesh(G.box(0.85, 0.95, 0.14, 0.06), mat(C.purple, { r: 0.6 })), 0, 0.55, 0.42));
   // Junior de juguete
-  const junior = toy({ hair: "wavy", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
+  const junior = toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
   seatG.add(junior); junior.position.set(0, -0.1, 0.05); junior.rotation.y = Math.PI;
   const logo = logo3d(ctx.logo, 1.5); logo.visible = false; scene.add(logo);
   decoCuarto(scene);
   const logoSpark = sparkles(30, "#c9a5ff", 0.12, 12); scene.add(logoSpark);
 
-  const T = { swivel: 9.55, wave: 10.15, flag: 11.0, point: 12.7, logo: 13.05, rush: 14.35 };
+  // Segundos de la voz informativa (4 dic): «Junior» 10.27, «Venezuela» 11.45,
+  // «director» 12.72, «Judo Marketing» 13.52.
+  const T = { swivel: 9.4, wave: 10.1, flag: 11.2, point: 12.55, logo: 13.4, rush: 14.35 };
   function typing(t, s) { return Math.max(0, Math.sin(t * 22 + s * 2.1)) * Math.max(0, Math.sin(t * 7.3 + s)); }
 
   function update(t) {
@@ -376,7 +399,7 @@ export async function cuarto(ctx) {
       const press = typingOn && ph < 0.12 && Math.abs(hsh) > 0.45 ? 1 : 0;
       k.position.y = k.userData.base - press * 0.025;
     });
-    goldK.position.y = 0.05 - (t > 5.55 && t < 5.7 ? 0.025 : 0);
+    goldK.position.y = 0.06 - (t > 5.55 && t < 5.7 ? 0.025 : 0);
     code.offset.y = -(t - 5.2) * 0.06;
     screenM.color.setScalar(1.0 + (t > 8.1 && t < 8.7 ? Math.sin((t - 8.1) / 0.6 * Math.PI) * 0.7 : 0));
     // Junior: teclea, gira la silla, saluda, mira la bandera, señala el monitor.
@@ -385,6 +408,8 @@ export async function cuarto(ctx) {
     const wave = t > T.wave && t < T.flag ? Math.sin((t - T.wave) * 14) : 0;
     const waving = seg(t, T.wave, T.wave + 0.25) * (1 - seg(t, T.flag - 0.2, T.flag + 0.1));
     const pointing = seg(t, T.point, T.point + 0.3, E.outBack) * (1 - seg(t, 14.1, 14.4));
+    // ME se va antes de que salga el logo (el 3 dic se tapaban).
+    if (junior.userData.tag) junior.userData.tag.visible = t < T.logo - 0.15;
     const ty = typingOn ? 1 : 0;
     const tL = typing(t, 0) * ty, tR = typing(t, 1.7) * ty;
     const lookFlag = seg(t, T.flag, T.flag + 0.3) * (1 - seg(t, 12.1, 12.4));
