@@ -1,0 +1,5 @@
+Modelos de Quaternius (https://quaternius.com), licencia CC0 1.0 (dominio público):
+- Universal Base Characters [Standard]: male.glb, female.glb, hair_*.glb, eyebrows_*.glb
+- Universal Animation Library [Standard]: animaciones.glb (24 de sus animaciones, sin el maniquí)
+https://creativecommons.org/publicdomain/zero/1.0/
+Bajados el 4 de diciembre de 2026 desde quaternius.itch.io y optimizados (texturas WebP, 1024 px).
