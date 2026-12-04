@@ -1,7 +1,50 @@
 // Escenas 1 a 3: la cantera (0 a 5.2 s) y el cuarto de noche (5.2 a 14.8 s).
 import * as THREE from "three";
 import { decoCantera, decoCuarto } from "./ambientes.js";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, dustPuff, shake, blinkAt, roundRect } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect } from "./kit.js";
+
+// ---------- polvo suave ----------
+// Reemplaza a dustPuff (auditoría 4 dic: «el polvo parece burbujas grises»):
+// muchas motas chicas de borde difuso, en dos tamaños, que se abren, suben un
+// poco y se apagan. Misma forma de uso: g.update(k 0..1, spread).
+let _motaTex;
+function motaTex() {
+  if (_motaTex) return _motaTex;
+  _motaTex = canvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,.75)"); gr.addColorStop(0.45, "rgba(255,255,255,.28)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  return _motaTex;
+}
+export function polvo(count = 40, color = "#d8c4a8", seed = 3, size = 0.13) {
+  const g = new THREE.Group();
+  const r = prng(seed);
+  const capas = [0.55, 1].map((s, j) => {
+    const n = Math.round(count * (j ? 0.4 : 0.6));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const m = new THREE.PointsMaterial({ color, size: size * s, map: motaTex(), transparent: true, depthWrite: false, opacity: 0, sizeAttenuation: true });
+    const p = new THREE.Points(geo, m); p.frustumCulled = false; g.add(p);
+    const seeds = Array.from({ length: n }, () => { const a = r() * Math.PI * 2, d = Math.pow(r(), 0.6); return [Math.cos(a) * d, 0.1 + r() * 0.9, Math.sin(a) * d, r()]; });
+    return { p, seeds, op: j ? 0.32 : 0.5 };
+  });
+  g.update = (k, spread = 1.4) => {
+    const e = E.out(clamp(k));
+    capas.forEach(({ p, seeds, op }) => {
+      const a = p.geometry.attributes.position;
+      seeds.forEach(([dx, dy, dz, w], i) => {
+        const ee = E.out(clamp(k * (1.15 - w * 0.3)));
+        a.setXYZ(i, dx * spread * (0.25 + ee * 0.85), dy * 0.55 * spread * ee * (0.6 + w * 0.6), dz * spread * 0.6 * (0.25 + ee * 0.85));
+      });
+      a.needsUpdate = true;
+      p.material.opacity = op * Math.sin(Math.min(1, k * 4) * Math.PI / 2) * (1 - e * 0.15) * (1 - clamp((k - 0.35) / 0.65));
+      p.visible = k > 0 && k < 1;
+    });
+  };
+  g.update(0);
+  return g;
+}
 
 // ---------- utilería de la cantera ----------
 function rockR(d) {
@@ -197,8 +240,8 @@ export async function cantera(ctx) {
   const chips = [];
   for (let i = 0; i < 16; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.04 + r() * 0.05, 0), rockM); c.userData.v = [(r() - 0.5) * 2.2, 1.6 + r() * 1.8, (r() - 0.2) * 2.0, r() * 10]; scene.add(c); chips.push(c); }
   const sparks = sparkles(32, "#ffd27a", 0.07, 4); scene.add(sparks);
-  const dusts = T.hits.map((h, i) => { const d = dustPuff(8, "#e9c9a0", 30 + i); scene.add(d); return d; });
-  const bigDust = dustPuff(14, "#c9a67c", 77); scene.add(bigDust);
+  const dusts = T.hits.map((h, i) => { const d = polvo(36, "#e9c9a0", 30 + i, 0.11); scene.add(d); return d; });
+  const bigDust = polvo(80, "#c9a67c", 77, 0.2); scene.add(bigDust);
   // Donde pega el pico, en el mundo.
   rock.updateMatrixWorld(true);
   const hitW = rock.localToWorld(seamPt(TH0, 0));

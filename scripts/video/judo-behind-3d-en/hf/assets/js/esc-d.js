@@ -466,8 +466,10 @@ export async function escalones(ctx) {
 
 // ======================================================================
 // 11. ENGRANAJES (sin persona): engranajes viejos, cuarteados y oxidados que
-// giran a tirones y se traban; entran engranajes nuevos que encajan diente
-// con diente, reemplazan a los rotos y el sistema arranca hacia «growth».
+// giran a tirones y se traban. Entra un engranaje nuevo por cada uno: llega
+// delante de su eje, se desliza por el eje y empuja al oxidado hacia adentro
+// de la máquina (la reparación). Con los tres cambiados, la máquina arranca:
+// el motor, la cadena y el manómetro de abajo se mueven hacia «growth».
 // Voz (internos): Just 63.27, tell 63.53, business 64.36, needs 64.83,
 // propose 65.59, simple 65.83, practical 66.52, solutions 66.99, growth 68.14.
 // ======================================================================
@@ -528,6 +530,72 @@ function growthTex(on) {
     g.beginPath(); g.moveTo(92, 150); g.lineTo(92, 80); g.lineTo(62, 110); g.moveTo(92, 80); g.lineTo(122, 110); g.lineWidth = 16; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = on ? "#5ff0a0" : "#4a4262"; g.stroke();
   });
 }
+// Sala del motor (mitad de abajo del cuadro): motor, cadena entre dos piñones,
+// manómetro que sube a verde y volante de inercia. Se mueve con el motor (A).
+function gaugeTex() {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = "#e9e4f5"; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 22; g.lineCap = "butt";
+    [["#e2533a", 0.75, 1.25], ["#f2b33d", 1.25, 1.75], ["#2fc070", 1.75, 2.25]].forEach(([c, a0, a1]) => { g.strokeStyle = c; g.beginPath(); g.arc(128, 128, 92, a0 * Math.PI, a1 * Math.PI); g.stroke(); });
+    g.fillStyle = "#2a2440"; for (let i = 0; i <= 10; i++) { const a = (0.75 + i * 0.15) * Math.PI; g.save(); g.translate(128 + Math.cos(a) * 64, 128 + Math.sin(a) * 64); g.rotate(a); g.fillRect(-8, -2, 16, 4); g.restore(); }
+  });
+}
+function machineBay(scene) {
+  const Y = -0.15, Z = 0.62;
+  const darkM = mat("#120e1e", { r: 0.85 }), metM = mat("#4a4070", { r: 0.5, m: 0.5 }), lightM = mat("#6a5f94", { r: 0.5, m: 0.55 });
+  // Hueco de la sala (más oscuro) con marco remachado
+  scene.add(at(mesh(G.box(5.6, 1.85, 0.06, 0.05), mat("#140f24", { r: 0.9 })), 0.2, Y, 0.52));
+  for (const [x, y, w, h] of [[0.2, Y + 0.95, 5.8, 0.1], [0.2, Y - 0.95, 5.8, 0.1], [-2.65, Y, 0.1, 1.95], [3.05, Y, 0.1, 1.95]]) scene.add(at(mesh(G.box(w, h, 0.1, 0.03), metM), x, y, 0.56));
+  // Motor a la izquierda: carcasa con aletas y luz de estado
+  const motor = at(new THREE.Group(), -1.95, Y, Z); scene.add(motor);
+  motor.add(at(mesh(G.box(0.95, 1.05, 0.5, 0.08), mat("#3a3060", { r: 0.6, m: 0.35 })), 0, 0, 0));
+  for (let i = 0; i < 5; i++) motor.add(at(mesh(G.box(0.7, 0.05, 0.06, 0.02), darkM, false), 0, -0.3 + i * 0.14, 0.27));
+  const ledM = new THREE.MeshStandardMaterial({ color: "#3a2a3a", emissive: "#ff5a3a", emissiveIntensity: 0.8, roughness: 0.5 });
+  motor.add(at(mesh(G.sph(0.06, 14), ledM, false), 0.3, 0.4, 0.27));
+  // Piñones y cadena
+  const RS = 0.3, x1 = -1.2, x2 = 1.6, yc = Y + 0.05;
+  const spr = (x) => { const g = at(new THREE.Group(), x, yc, Z + 0.1); scene.add(g); const m = mesh(engraneGeo(8, 0.1), lightM); m.scale.set(0.52, 0.52, 1); g.add(m); g.add(at(mesh(G.cyl(0.08, 0.08, 0.16, 16), mat("#d9d3ea", { r: 0.45, m: 0.6 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2; return g; };
+  const s1 = spr(x1), s2 = spr(x2);
+  const run = x2 - x1, Lc = 2 * run + 2 * Math.PI * RS, NL = 46, linkM = mat("#8f88a8", { r: 0.45, m: 0.6 });
+  const links = Array.from({ length: NL }, () => { const l = mesh(G.box(0.11, 0.05, 0.06, 0.015), linkM, false); scene.add(l); return l; });
+  const along = (u) => {
+    u = ((u % Lc) + Lc) % Lc;
+    if (u < run) return [x2 - u, yc + RS, Math.PI];
+    u -= run; if (u < Math.PI * RS) { const a = Math.PI / 2 + u / RS; return [x1 + Math.cos(a) * RS, yc + Math.sin(a) * RS, a + Math.PI / 2]; }
+    u -= Math.PI * RS; if (u < run) return [x1 + u, yc - RS, 0];
+    u -= run; const a = -Math.PI / 2 + u / RS; return [x2 + Math.cos(a) * RS, yc + Math.sin(a) * RS, a + Math.PI / 2];
+  };
+  // Manómetro entre las dos vueltas de la cadena
+  const gauge = at(new THREE.Group(), 0.2, yc, Z + 0.05); gauge.scale.setScalar(1.25); scene.add(gauge);
+  // (la tapa del cilindro gira la textura: el cuadrante va en un grupo girado
+  // para que quede rojo a la izquierda, amarillo arriba y verde a la derecha)
+  const dial = new THREE.Group(); dial.rotation.z = Math.PI / 2; gauge.add(dial);
+  dial.add(at(mesh(G.cyl(0.25, 0.25, 0.06, 40), [metM, new THREE.MeshStandardMaterial({ map: gaugeTex(), roughness: 0.7 }), metM]), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
+  const needle = at(new THREE.Group(), 0, 0, 0.05); gauge.add(needle);
+  needle.add(at(mesh(G.box(0.025, 0.19, 0.02, 0.008), mat("#1b1928", { r: 0.5 }), false), 0, 0.085, 0));
+  needle.add(mesh(G.sph(0.035, 12), mat("#1b1928", { r: 0.5 }), false));
+  // Volante de inercia con rayos a la derecha
+  const fly = at(new THREE.Group(), 2.38, Y + 0.05, Z); fly.scale.setScalar(0.88); scene.add(fly);
+  const ring = mesh(new THREE.TorusGeometry(0.34, 0.06, 10, 36), metM); fly.add(ring);
+  for (let i = 0; i < 4; i++) { const sp = mesh(G.box(0.05, 0.64, 0.05, 0.015), metM, false); sp.rotation.z = (i * Math.PI) / 4; fly.add(sp); }
+  fly.add(mesh(G.cyl(0.09, 0.09, 0.14, 16), lightM)); fly.children.at(-1).rotation.x = Math.PI / 2;
+  // Zócalo y patas (abajo, fuera de la zona importante)
+  for (const x of [-2.6, 3.0]) scene.add(at(mesh(G.box(0.5, 0.5, 0.6, 0.05), mat("#100c1a", { r: 0.8 })), x, -1.55, 0.35));
+  return {
+    update(t, fA, T) {
+      const ang = fA * 2.2; // el motor va más rápido que el engranaje grande
+      s1.rotation.z = -ang; s2.rotation.z = -ang;
+      const off = -ang * RS;
+      links.forEach((l, i) => { const [x, y, a] = along(off + (i / NL) * Lc); l.position.set(x, y, Z + 0.17); l.rotation.z = a; });
+      fly.rotation.z = -ang * 0.8;
+      const on = t > T.run;
+      ledM.emissive.set(on ? "#2fe07a" : "#ff5a3a"); ledM.emissiveIntensity = on ? 1.1 : 0.5 + (t < T.run ? 0.3 * Math.max(0, Math.sin(t * 9)) : 0);
+      // Aguja: tiembla en rojo mientras se traba; sube a verde con el arranque.
+      const up = seg(t, T.run, T.growth + 0.3, E.inOut);
+      needle.rotation.z = lerp(1.65, -1.6, up) + (t < T.run ? Math.sin(t * 31) * 0.06 : 0);
+    },
+  };
+}
 export async function engranajesChat(ctx) {
   const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 14, fogFar: 40, keyColor: "#ffe6cc", key: 2.6, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#8a78d0", hemiBottom: "#120a20", hemi: 0.45, shadowSize: 6 });
   // Pared de la máquina: placas remachadas, tubos y la base (todo oscuro).
@@ -539,8 +607,12 @@ export async function engranajesChat(ctx) {
   }
   const pipeM = mat("#4a3f72", { r: 0.5, m: 0.5 });
   for (const y of [6.35, 6.6]) { const pp = at(mesh(G.cyl(0.07, 0.07, 12, 12), pipeM), 0, y, -0.55); pp.rotation.z = Math.PI / 2; scene.add(pp); }
-  scene.add(at(mesh(G.box(7.5, 4.6, 1.4, 0.06), mat("#211a36", { r: 0.7, m: 0.2 })), 0.2, -0.7, -0.2));
-  for (let i = 0; i < 8; i++) scene.add(at(mesh(G.box(0.5, 0.06, 0.05, 0.02), mat("#120e1e", { r: 0.8 }), false), -2.6 + i * 0.75, 1.2, 0.52));
+  // Base de la máquina: arriba una franja lisa y oscura (detrás del subtítulo)
+  // y debajo la sala del motor con la cadena, el manómetro y el volante.
+  const baseM = mat("#1c1630", { r: 0.75, m: 0.2 });
+  scene.add(at(mesh(G.box(7.5, 5.1, 1.4, 0.06), baseM), 0.2, -0.7, -0.2));
+  scene.add(at(mesh(G.box(7.5, 0.08, 0.06, 0.02), mat("#3a3058", { r: 0.6, m: 0.4 }), false), 0.2, 1.86, 0.52));
+  const bay = machineBay(scene);
 
   // Tren de engranajes: A (16 dientes) → B (10) → C (12) → cremallera.
   const TA = 16, TB = 10, TC = 12;
@@ -575,7 +647,8 @@ export async function engranajesChat(ctx) {
       const halo = mesh(engraneGeo(s.T, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.1) }), false);
       halo.scale.set(1.045, 1.045, 1); halo.position.z = -DEP / 2 - 0.035; nw.add(halo);
     }
-    return { ...s, old, nw, R: (MOD * s.T) / 2 };
+    const spark = sparkles(24, "#e6d4ff", 0.11, 31 + i); scene.add(spark);
+    return { ...s, old, nw, spark, R: (MOD * s.T) / 2 };
   });
   // Pedazo de diente que se cae en «business» (del engranaje B)
   const chip = mesh(G.box(0.16, 0.13, DEP, 0.02), rust); scene.add(chip);
@@ -585,7 +658,7 @@ export async function engranajesChat(ctx) {
   const rackX = cC.x + RC;
   const rack = new THREE.Group(); scene.add(rack);
   {
-    const s = new THREE.Shape(), pitch = Math.PI * MOD, n = 7, y0 = -n * pitch / 2;
+    const s = new THREE.Shape(), pitch = Math.PI * MOD, n = 5, y0 = -n * pitch / 2;
     s.moveTo(MOD * 1.25 + 0.2, y0); s.lineTo(MOD * 1.25, y0);
     for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(MOD * 1.25, yc - 0.3 * pitch); s.lineTo(-MOD, yc - 0.15 * pitch); s.lineTo(-MOD, yc + 0.15 * pitch); s.lineTo(MOD * 1.25, yc + 0.3 * pitch); }
     s.lineTo(MOD * 1.25, -y0); s.lineTo(MOD * 1.25 + 0.2, -y0); s.lineTo(MOD * 1.25 + 0.2, y0);
@@ -595,7 +668,7 @@ export async function engranajesChat(ctx) {
     const head = at(mesh(new THREE.ConeGeometry(0.3, 0.42, 4), mat("#3ccf7e", { r: 0.5, m: 0.3 })), MOD * 0.6, n * pitch / 2 + 0.21, 0); head.rotation.y = Math.PI / 4; rack.add(head);
   }
   // Guía de la cremallera (fija)
-  scene.add(at(mesh(G.box(0.12, 4.6, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + MOD * 1.25 + 0.3, 3.2, -0.12));
+  scene.add(at(mesh(G.box(0.12, 4.2, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + MOD * 1.25 + 0.3, 4.0, -0.12));
   // Letrero GROWTH: apagado, se enciende en «growth»
   const signOff = new THREE.MeshBasicMaterial({ map: growthTex(false) }), signOn = new THREE.MeshBasicMaterial({ map: growthTex(true) });
   const sign = at(mesh(G.box(2.0, 0.61, 0.08, 0.04), [mat("#151024"), mat("#151024"), mat("#151024"), mat("#151024"), signOff, mat("#151024")]), 0.05, 5.55, -0.4); scene.add(sign);
@@ -604,7 +677,9 @@ export async function engranajesChat(ctx) {
 
   // Tiempos
   const T = { clank: 64.36, stall: 64.83, run: 67.05, growth: 68.14 };
-  const out = [65.45, 65.8, 66.15], inn = [65.72, 66.07, 66.42], DUR = 0.48;
+  // Cambio de cada engranaje: vuela hasta delante de su eje (FLY), se desliza
+  // por el eje (SLIDE) y empuja al viejo hacia adentro, detrás de él.
+  const inn = [65.45, 65.8, 66.15], FLY = 0.45, SLIDE = 0.28;
   // Ángulo del motor (A): a tirones hasta trabarse; quieto en el cambio; arranca suave.
   function drive(t) {
     const jerk = (tt) => { const c = Math.floor((tt - 62.6) / 0.62), u = (tt - 62.6) / 0.62 - c; return c * 0.12 + 0.17 * E.out(clamp(u / 0.22)) - 0.05 * E.inOut(clamp((u - 0.3) / 0.12)); };
@@ -612,15 +687,15 @@ export async function engranajesChat(ctx) {
     if (t < tStop) return jerk(t) + (t > T.clank ? 0.04 * Math.sin((t - T.clank) * 40) * Math.exp(-(t - T.clank) * 6) : 0);
     const base = jerk(tStop);
     if (t < T.run) return base + 0.03 * Math.sin((t - tStop) * 38) * Math.exp(-(t - tStop) * 7);
-    // Arranque: aceleración suave hasta 0.95 rad/s
-    const W = 0.75, ramp = 0.9, u = t - T.run;
+    // Arranque: aceleración suave hasta 0.5 rad/s
+    const W = 0.5, ramp = 0.9, u = t - T.run;
     return base + (u < ramp ? W * u * u / (2 * ramp) : W * ramp / 2 + W * (u - ramp));
   }
   const fA0 = drive(T.run);
   function update(t) {
     // ---- Cámara (primero)
-    const p = key(t, [[62.7, [0.25, 2.8, 10.9]], [64.8, [0.22, 2.78, 10.6], E.inOutSine], [66.9, [0.18, 2.75, 10.3], E.inOutSine], [70.1, [0.22, 2.85, 10.5], E.inOutSine]]);
-    const tg = key(t, [[62.7, [0.15, 2.45, 0]], [66.9, [0.15, 2.45, 0], E.inOutSine], [70.1, [0.18, 2.6, 0], E.inOutSine]]);
+    const p = key(t, [[62.7, [0.25, 2.5, 10.9]], [64.8, [0.22, 2.48, 10.6], E.inOutSine], [66.9, [0.18, 2.45, 10.3], E.inOutSine], [70.1, [0.22, 2.55, 10.5], E.inOutSine]]);
+    const tg = key(t, [[62.7, [0.15, 2.15, 0]], [66.9, [0.15, 2.15, 0], E.inOutSine], [70.1, [0.18, 2.3, 0], E.inOutSine]]);
     const [s1x, s1y] = shake(t, T.clank, 0.05, 0.35), [s2x, s2y] = shake(t, T.stall, 0.035, 0.3), [s3x, s3y] = shake(t, T.growth, 0.02, 0.3);
     camera.position.set(p[0] + s1x + s2x + s3x, p[1] + s1y + s2y + s3y, p[2]); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
 
@@ -628,22 +703,24 @@ export async function engranajesChat(ctx) {
     const fA = drive(t), fB = phB(fA), fC = phC(fB);
     const phs = [fA, fB, fC];
     gears.forEach((g, i) => {
-      // Viejo: gira con el tren hasta que lo sacan (hacia delante y cae).
-      const to = out[i];
-      const pull = seg(t, to, to + 0.14, E.out), fall = Math.max(0, t - to - 0.12);
-      g.old.visible = t < to + 1.4;
-      g.old.rotation.z = phs[i] + (fall > 0 ? fall * (i % 2 ? -2.5 : 2.5) : 0);
-      g.old.position.set(g.c.x + fall * (i - 1) * 0.6, g.c.y - 4.9 * fall * fall, pull * 0.8);
-      // Nuevo: entra desde arriba a la derecha, gira hasta su fase y se encaja en el eje.
-      const k = clamp((t - inn[i]) / DUR);
-      const e = E.out(k);
-      const sp = new THREE.Vector3(g.c.x + 2.6, g.c.y + 2.2, 1.6);
-      const front = new THREE.Vector3(g.c.x, g.c.y, 0.45);
-      const ap = clamp(e / 0.7), push = E.outBack(clamp((k - 0.62) / 0.38));
-      g.nw.visible = t > inn[i];
-      g.nw.position.lerpVectors(sp, front, E.inOut(ap)); g.nw.position.z = lerp(lerp(1.6, 0.45, E.inOut(ap)), 0, push);
-      g.nw.rotation.z = phs[i] + (1 - ap) * 2.4;
-      g.nw.scale.setScalar(lerp(0.85, 1, ap));
+      const t0 = inn[i], tDock = t0 + FLY, tEnd = tDock + SLIDE;
+      // Nuevo: entra desde arriba a la derecha, delante de todo (z ≥ 0.75),
+      // gira hasta la fase del tren y queda justo delante de su eje.
+      const kf = E.inOut(clamp((t - t0) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
+      const zN = lerp(lerp(2.3, 0.75, kf), 0, ks);
+      g.nw.visible = t > t0;
+      g.nw.position.set(g.c.x + (1 - kf) * 1.8, g.c.y + (1 - kf) * 2.4 + Math.sin(kf * Math.PI) * 0.15, zN);
+      g.nw.rotation.z = phs[i] + (1 - kf) * 2.4;
+      g.nw.scale.setScalar(lerp(0.9, 1, kf));
+      // Viejo: gira a tirones con el tren; el nuevo lo empuja por el eje hacia
+      // adentro (siempre 0.3 detrás del nuevo: nunca se cruzan) y desaparece
+      // detrás de él, ya tapado.
+      const zO = Math.min(0, zN - 0.3);
+      g.old.visible = t < tEnd + 0.05;
+      g.old.position.set(g.c.x, g.c.y, zO);
+      g.old.rotation.z = phs[i];
+      g.old.scale.setScalar(t > tDock ? lerp(1, 0.94, ks) : 1);
+      burstAt(g.spark, t, tEnd - 0.04, new THREE.Vector3(g.c.x, g.c.y, 0.25), 0.9 * g.R);
     });
     // Pedazo que se desprende en «business»
     const ck = Math.max(0, t - T.clank);
@@ -654,7 +731,7 @@ export async function engranajesChat(ctx) {
     dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
     dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
     // Cremallera: sube lo que gira C (y baja un poco a tirones al principio)
-    const yR = cC.y + RC * (fC - phC(phB(fA0))) - 0.35;
+    const yR = cC.y + RC * (fC - phC(phB(fA0))) + 0.4;
     rack.position.set(rackX, yR, 0);
     // Letrero y luces: de rojo a verde en «growth»
     const on = t > T.growth;
@@ -663,6 +740,7 @@ export async function engranajesChat(ctx) {
     sign.scale.setScalar(on ? lerp(1.12, 1, pop) : 1);
     lamps.forEach((m, i) => { const k = seg(t, T.growth - 0.4 + i * 0.12, T.growth - 0.25 + i * 0.12); m.emissive.set(k > 0.5 ? "#2fe07a" : "#ff5a3a"); m.emissiveIntensity = k > 0.5 ? 1.2 : 0.5 + (t < T.run ? 0.25 * Math.max(0, Math.sin(t * 9)) : 0); });
     burstAt(spark, t, T.growth, new THREE.Vector3(0.05, 5.55, 0.1), 1.0);
+    bay.update(t, fA, T);
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

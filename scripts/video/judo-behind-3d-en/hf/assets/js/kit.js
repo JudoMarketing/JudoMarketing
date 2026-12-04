@@ -447,18 +447,20 @@ export function dotTex() {
 export function dustPuff(count, color = "#d8c4a8", seed = 3) {
   const g = new THREE.Group();
   const r = prng(seed);
-  for (let i = 0; i < count; i++) {
-    const m = mesh(G.sph(0.18, 12), mat(color, { r: 1, opacity: 0.6, unique: true }), false);
-    m.userData.d = [r() * 2 - 1, r() * 0.8 + 0.2, r() * 2 - 1, 0.6 + r() * 0.8];
+  // Granos chicos y muchos (auditor, 4 dic: las esferas grandes y translúcidas
+  // se veían como burbujas). Cada grano cae un poco al final, como tierra.
+  for (let i = 0; i < count * 4; i++) {
+    const m = mesh(G.sph(0.045, 8), mat(color, { r: 1, opacity: 0.8, unique: true }), false);
+    m.userData.d = [r() * 2 - 1, r() * 0.9 + 0.1, r() * 2 - 1, 0.5 + r() * 0.9];
     g.add(m);
   }
   g.update = (k, spread = 1.4) => {
     g.children.forEach((m) => {
       const [dx, dy, dz, s] = m.userData.d;
-      const e = E.out(clamp(k));
-      m.position.set(dx * spread * e, dy * 0.8 * e, dz * spread * e);
-      m.scale.setScalar(Math.max(0.001, s * (0.3 + e * 1.4)));
-      m.material.opacity = 0.45 * (1 - clamp(k)) * (k > 0 ? 1 : 0);
+      const kk = clamp(k), e = E.out(kk);
+      m.position.set(dx * spread * e, dy * 0.9 * e - 0.35 * kk * kk, dz * spread * e);
+      m.scale.setScalar(Math.max(0.001, s * (1 - 0.6 * kk)));
+      m.material.opacity = 0.75 * (1 - kk) * (k > 0 ? 1 : 0);
       m.visible = k > 0 && k < 1;
     });
   };

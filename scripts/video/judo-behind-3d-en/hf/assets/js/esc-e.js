@@ -60,7 +60,9 @@ export async function caminata(ctx) {
   const lampOn = new THREE.MeshStandardMaterial({ color: "#fff0d0", emissive: "#ffc46a", emissiveIntensity: 0 });
   // Pocos faroles, bien separados.
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
-    const l = at(new THREE.Group(), s * 1.75, 0, 2 - i * 13 - (s > 0 ? 6.5 : 0)); scene.add(l);
+    // El primero de la izquierda queda detrás de la cámara: en z = 2 su globo
+    // se pegaba a la cabeza de Junior durante la caminata (86 a 88 s).
+    const l = at(new THREE.Group(), s * 1.75, 0, i === 0 && s < 0 ? 8.5 : 2 - i * 13 - (s > 0 ? 6.5 : 0)); scene.add(l);
     l.add(at(mesh(G.cyl(0.05, 0.07, 2.2, 8), mat("#2b2836", { m: 0.6, r: 0.4 })), 0, 1.1, 0));
     l.add(at(mesh(G.sph(0.17, 16), lampOn, false), 0, 2.3, 0));
   }
@@ -131,8 +133,8 @@ export async function caminata(ctx) {
     if (t > T.walk) zw = 1.0 + (Math.min(t, T.turn) - T.walk) * V;
     const zTurn = 1.0 + (T.turn - T.walk) * V;
     if (t > T.away) zw = zTurn - (t - T.away) * V;
-    // Giro hacia la cámara: primero la cabeza y los hombros, después los pies (0.7 s).
-    const faceSh = seg(t, T.walk - 0.45, T.walk + 0.2, E.inOut), faceIn = seg(t, T.walk - 0.3, T.walk + 0.4, E.inOut);
+    // Giro hacia la cámara: primero la cabeza y los hombros, después los pies (0.85 s).
+    const faceSh = seg(t, T.walk - 0.55, T.walk + 0.3, E.inOutSine), faceIn = seg(t, T.walk - 0.35, T.walk + 0.55, E.inOutSine);
     const turnK = seg(t, T.turn, T.away, E.inOut);
     // «No desaparecemos»: Junior niega con la cabeza y se queda (sin vueltas).
     const nope = seg(t, 72.85, 73.05) * (1 - seg(t, 73.75, 74.0));
@@ -201,7 +203,7 @@ export async function caminata(ctx) {
     {
       const rest = jL(-0.52, 0.9, 0.3);
       const giveK = seg(t, T.give, T.give + 0.45, E.outBack) * (1 - seg(t, T.release + 0.05, T.release + 0.45, E.inOut));
-      const letGo = Math.sin(clamp((t - T.release) / 0.3) * Math.PI) * 0.06;
+      const letGo = Math.sin(clamp((t - T.release - 0.05) / 0.3) * Math.PI) * 0.06;
       const ik = rest.clone().lerp(jGrip, giveK).add(new THREE.Vector3(-letGo, letGo * 0.5, 0));
       const free = seg(t, T.walk - 0.5, T.walk + 0.3, E.inOut);
       armIK(jr, -1, ik.lerp(poseJ[0], free), [-0.7, -1, -0.2]);
@@ -253,7 +255,7 @@ export async function caminata(ctx) {
         armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
       }
     }
-    window.__dbg = { t, hj: hj.toArray(), hc: hc.toArray(), doc: doc.position.toArray(), own, gap: own === "jr" ? hc.distanceTo(doc.localToWorld(new THREE.Vector3(DW / 2 + GRIP, 0, 0))) : 0 };
+    window.__dbg = { t, jg: jGrip.toArray(), hj: hj.toArray(), hc: hc.toArray(), doc: doc.position.toArray(), own, gap: own === "jr" ? hc.distanceTo(doc.localToWorld(new THREE.Vector3(DW / 2 + GRIP, 0, 0))) : 0 };
     doc.scale.setScalar(1); doc.visible = true;
     thumbs[0].visible = own === "jr"; thumbs[1].visible = t > T.held - 0.02;
     // ---- Anillo de suscripción con los 12 meses

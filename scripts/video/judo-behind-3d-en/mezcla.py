@@ -73,10 +73,13 @@ CORRIDO, DESDE = 8.0, 50.6
 CUES = [(t + CORRIDO if t >= DESDE else t, *r) for t, *r in CUES]
 CUES_99 = [
     # $99 con la voz informativa (4 dic): golpes bajos, ninguno encima de la voz.
-    (45.5, "impacto", 4, -13, None), (45.6, "monedas", 1, -17, None), (46.95, "whoosh", 4, -16, None),
-    (48.4, "pop", 4, -15, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
-    (53.6, "pop", 1, -15, None), (54.4, "pop", 2, -16, None), (54.8, "pop", 3, -16, None),
-    (57.5, "subida", 3, -15, None), (58.35, "whoosh", 3, -15, None),
+    # Segundos de la escena retocada (ronda 2 del auditor): golpe 45.55, insignia 46.9,
+    # tarjeta 52.24 a 53.09, «with» 54.40, monedas 54.55, «without» 54.79, «paid ads» 55.40.
+    (45.55, "impacto", 4, -13, None), (45.65, "monedas", 1, -17, None), (46.9, "pop", 4, -16, None),
+    (48.4, "pop", 4, -16, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
+    (52.24, "whoosh", 2, -17, None), (53.09, "pop", 1, -15, None), (54.4, "pop", 2, -16, None),
+    (54.55, "monedas", 2, -18, None), (54.79, "pop", 3, -16, None), (55.4, "monedas", 3, -19, None),
+    (56.45, "whoosh", 4, -17, None), (57.5, "subida", 3, -15, None), (58.35, "whoosh", 3, -15, None),
 ]
 CUES += CUES_99
 

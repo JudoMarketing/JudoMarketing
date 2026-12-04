@@ -133,7 +133,7 @@ export async function ajedrez(ctx) {
   // plan (ronda 2: la torre de g4 y el alfil de e3 quedaban sobre la línea, y
   // la torre de a3 en el borde). Con estas casillas la curva pasa a ≥0.9 de
   // cada pieza (medido con scratchpad/agente-b2/curva.mjs).
-  const obst = [[torre(ivory), sq(1, 1)], [alfil(ivory), sq(6, 1)], [torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
+  const obst = [[torre(ivory), sq(1, 1)], [alfil(ivory), sq(2, 1)], [torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
   obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
@@ -171,6 +171,10 @@ export async function ajedrez(ctx) {
   // «scale» 42.65, «online presence» 43.2.
   const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, hop1: 41.38, hop2: 41.86, step: 42.3, promo: 42.62, presence: 43.2 };
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
+  // El peón va SOBRE la misma curva que dibuja la línea (antes iba en recta
+  // y la línea le pasaba por un lado). u en casillas del camino: 0..6.
+  const curvaPeon = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0.06, z)));
+  const C6 = (u) => curvaPeon.getPoint(clamp(u / 6));
   const KR = 0.52 * KS; // radio de la base del rey
   function pawnState(t) {
     // Posición, salto, giro y aplastamiento del peón en cada momento.
@@ -187,10 +191,10 @@ export async function ajedrez(ctx) {
       pos.z = toque(sq_) + (k < 1 ? Math.sin(k * Math.PI) * 0.06 : 0); lean = 0.3;
     } else if (t < T.land) { const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(toque(0.9), start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.8; spin = -k * Math.PI * 2; sq_ = 1.1; }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
-    else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); const seg3 = k * 3, i = Math.min(2, Math.floor(seg3)); pos = P(i).lerp(P(i + 1), seg3 - i); lean = 0.2; sq_ = 1.06; }
-    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = P(3).lerp(P(4), k); hop = Math.sin(k * Math.PI) * 1.6; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = P(4).lerp(P(5), k); hop = Math.sin(k * Math.PI) * 1.4; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
-    else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = P(5).lerp(P(6), k); hop = Math.sin(k * Math.PI) * 0.35; }
+    else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2; sq_ = 1.06; }
+    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.6; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.4; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
   const d8 = P(6);
@@ -280,8 +284,8 @@ export async function ajedrez(ctx) {
             b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
       // Solo en el arco del lado del rey (z mayor = izquierda de la pantalla):
       // antes daban la vuelta entera y el pin se salía por el borde derecho.
-      const a2 = 0.45 + i * 0.95 + Math.sin(t * 0.9 + i * 1.7) * 0.3;
-      b.position.set(d8.x + Math.cos(a2) * 1.15, 1.2 + i * 0.4 + Math.sin(t * 2 + i) * 0.08, d8.z + Math.sin(a2) * 1.15);
+      // En fila hacia el rey, a distintas alturas, sin taparse entre ellos.
+      b.position.set(d8.x + 0.45 + Math.sin(t * 1.3 + i) * 0.06, [1.45, 2.05, 1.5][i] + Math.sin(t * 2 + i) * 0.08, d8.z + 0.95 + i * 0.8);
       b.quaternion.copy(camera.quaternion);
     });
   }
