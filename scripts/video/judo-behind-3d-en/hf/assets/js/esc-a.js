@@ -222,7 +222,6 @@ export async function cantera(ctx) {
     worker.position.add(d);
   }
   const W0 = worker.position.clone();
-  window.__A = { worker, pick, rock, THREE, hitW, puntaAbajo };
   const back = new THREE.Vector3(-Math.sin(WROT), 0, -Math.cos(WROT));
 
   const exc = excavator(); at(exc, -5.2, 0, -4.2); exc.rotation.y = 0.55; exc.scale.setScalar(1.05); scene.add(exc);
@@ -565,13 +564,15 @@ export async function cuarto(ctx) {
     // ---- cámara primero ----
     goldK.getWorldPosition(v);
     const kbW = v.clone();
+    // Del primer plano de la J se abre hacia la derecha mirando la pantalla
+    // (por encima de sus manos) y queda detrás de su hombro derecho.
     const p = key(t, [
-      [5.2, [kbW.x + 0.08, kbW.y + 0.17, kbW.z + 0.2]],
-      [5.5, [0.24, 1.66, -0.9], E.inOutSine],
-      [6.15, [2.15, 1.9, -1.0], E.inOutSine],
-      [6.9, [2.0, 2.0, 0.3], E.inOutSine],
-      [7.6, [1.75, 2.05, 1.1], E.inOutSine],
-      [8.7, [1.6, 2.1, 1.6], E.inOutSine],
+      [5.2, [kbW.x + 0.05, kbW.y + 0.2, kbW.z + 0.24]],
+      [5.85, [kbW.x + 0.13, kbW.y + 0.22, kbW.z + 0.2], E.inOutSine],
+      [6.3, [0.95, 1.8, -0.8], E.inOutSine],
+      [7.0, [1.9, 2.2, 0.5], E.inOutSine],
+      [7.8, [1.75, 2.05, 1.1], E.inOutSine],
+      [8.8, [1.6, 2.1, 1.6], E.inOutSine],
       [9.3, [1.2, 2.0, 2.2], E.inOutSine],
       [10.1, [0.5, 2.05, 3.7], E.inOut],
       [12.4, [0.48, 2.0, 3.55], E.inOutSine],
@@ -580,11 +581,11 @@ export async function cuarto(ctx) {
     ]);
     const tg = key(t, [
       [5.2, [kbW.x, kbW.y - 0.01, kbW.z]],
-      [5.5, [kbW.x - 0.02, kbW.y, kbW.z + 0.02], E.inOutSine],
-      [6.15, [0.0, 1.5, -0.5], E.inOutSine],
-      [6.9, [0.0, 1.45, -0.6], E.inOutSine],
-      [7.6, [0.0, 1.4, -0.6], E.inOutSine],
-      [8.7, [0.1, 1.45, -0.45], E.inOutSine],
+      [5.85, [kbW.x, kbW.y - 0.01, kbW.z], E.inOutSine],
+      [6.3, [0.0, 1.85, -1.5], E.inOutSine],
+      [7.0, [0.0, 1.7, -1.0], E.inOutSine],
+      [7.8, [0.0, 1.45, -0.6], E.inOutSine],
+      [8.8, [0.1, 1.45, -0.45], E.inOutSine],
       [9.3, [0.25, 1.48, -0.25], E.inOutSine],
       [10.1, [0.38, 1.5, -0.2], E.inOut],
       [12.4, [0.38, 1.52, -0.2], E.inOutSine],
@@ -593,7 +594,7 @@ export async function cuarto(ctx) {
     ]);
     camera.position.set(...p);
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 42], [5.6, 44], [6.2, 48], [7.0, 50], [10.1, 54], [13.5, 54], [14.8, 50]]);
+    camera.fov = key(t, [[5.2, 42], [5.85, 40], [6.3, 48], [7.0, 50], [10.1, 54], [13.5, 54], [14.8, 50]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -634,13 +635,13 @@ export async function cuarto(ctx) {
     // Cada brazo mezcla poses: teclear, en las piernas, saludo, pecho, bandera, logo.
     const restK = desk2lap;
     const mix = (base, ...ps) => ps.reduce((a, [w, v]) => lerp(a, v, w), base);
-    const tyLx = -1.12 + tL * 0.06 - push * 0.4, tyRx = -1.12 + tR * 0.06 - push * 0.4;
-    const tyLe = -0.72 - tL * 0.12 + push * 0.6, tyRe = -0.72 - tR * 0.12 + push * 0.6;
+    const tyLx = -1.0 + tL * 0.07 - push * 0.35, tyRx = -1.0 + tR * 0.07 - push * 0.35;
+    const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [chest, -1.1]),
       shRx: mix(lerp(tyRx, -0.45, restK), [present, -1.1], [up, -2.6]),
-      shLz: mix(lerp(0.06, 0.12, restK), [waveUp, 1.75], [chest, -0.1]),
-      shRz: mix(lerp(0.06, 0.12, restK), [present, 0.8], [up, 0.5]),
+      shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [chest, -0.1]),
+      shRz: mix(lerp(0.0, 0.12, restK), [present, 0.8], [up, 0.5]),
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [chest, -1.4]),
       elR: mix(lerp(tyRe, -0.85, restK), [present, -0.8], [up, -0.1]),
       hipL: -1.42, hipR: -1.42, knL: 1.3, knR: 1.38,
@@ -689,6 +690,5 @@ export async function cuarto(ctx) {
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
   }
-  window.__C = { junior, flag, flagIn, logo, camera, mon, goldK, kb, desk, THREE, seatG };
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }

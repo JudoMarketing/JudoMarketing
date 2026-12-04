@@ -26,7 +26,7 @@ export const ESCENAS = [
 export const CORTES = [
   { at: 5.2, dur: 0.36, from: 0, to: 1, mode: 5 },
   { at: 14.8, dur: 0.5, from: 1, to: 2, mode: 4 },
-  { at: 22.4, dur: 0.6, from: 2, to: 3, mode: 2 },
+  { at: 22.4, dur: 0.5, from: 2, to: 3, mode: 3 },
   { at: 34.6, dur: 0.6, from: 3, to: 4, mode: 3 },
   { at: 45.4, dur: 0.5, from: 4, to: 5, mode: 4 },
   { at: 58.6, dur: 0.6, from: 5, to: 6, mode: 2 },
