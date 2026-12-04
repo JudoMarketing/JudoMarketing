@@ -45,10 +45,14 @@ CUES = [
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
     (43.45, "pop", 1, -11, None), (43.8, "pop", 2, -11, None), (44.15, "pop", 3, -11, None), (45.15, "whoosh", 3, -11, None),
-    # $99
-    (45.9, "impacto", 4, -3, None), (45.95, "monedas", 1, -12, None), (47.3, "whoosh", 4, -13, None),
-    (47.7, "pop", 4, -10, None), (48.35, "pop", 1, -10, None), (49.0, "pop", 2, -10, None), (49.6, "pop", 3, -10, None),
-    (50.35, "brillo", 1, -15, None),
+    # $99 (rehecho el 4 dic: evaluación, meta, estrategia, plan mensual, anuncios sí o no)
+    (45.9, "impacto", 4, -6, None), (45.95, "monedas", 1, -14, None), (46.95, "whoosh", 4, -16, None),
+    (47.1, "whoosh", 1, -17, None), (47.75, "pop", 4, -14, None), (48.1, "pop", 1, -14, None), (48.5, "pop", 2, -14, None),
+    (49.3, "subida", 2, -15, None), (50.0, "brillo", 1, -16, None),
+    (50.85, "whoosh", 2, -16, None), (51.4, "ding", 1, -13, None),
+    (53.3, "whoosh", 3, -15, None), (54.5, "pop", 3, -13, None), (54.8, "pop", 4, -16, None), (54.98, "pop", 1, -16, None), (55.16, "pop", 2, -16, None), (55.34, "pop", 3, -16, None),
+    (55.45, "boing", 1, -16, None), (55.55, "monedas", 2, -14, None), (56.1, "boing", 2, -16, None),
+    (57.05, "ding", 2, -13, None), (57.7, "whoosh", 4, -16, None), (58.7, "subida", 3, -13, None), (58.76, "brillo", 4, -12, None),
     # De cero
     (61.25, "tuercas", 1, -7, None), (61.95, "tuercas", 2, -10, None), (61.95, "whoosh", 1, -15, None),
     (62.15, "pop", 2, -15, None), (62.39, "pop", 3, -15, None), (62.63, "pop", 4, -15, None), (62.87, "pop", 1, -15, None),

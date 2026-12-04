@@ -16,7 +16,7 @@ export const ESCENAS = [
   { id: "dojo", t0: 14.8, t1: 22.4, build: dojo, dolly: 1.25 },
   { id: "gigantes", t0: 22.4, t1: 34.6, build: gigantes, dolly: 1.12 },
   { id: "ajedrez", t0: 34.6, t1: 45.4, build: ajedrez, dolly: 1.12 },
-  { id: "diagnostico", t0: 45.4, t1: 59.6, build: diagnostico, dolly: 1.1 },
+  { id: "diagnostico", t0: 45.4, t1: 59.6, build: diagnostico, dolly: 1 },
   { id: "deCero", t0: 59.6, t1: 64.8, off: 9, build: deCero, dolly: 1.22 },
   { id: "escalones", t0: 64.8, t1: 72.0, off: 9, build: escalones, dolly: 1.22 },
   { id: "engranajes", t0: 72.0, t1: 78.8, off: 9, build: engranajesChat, dolly: 1.08 },
