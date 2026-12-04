@@ -255,7 +255,6 @@ export async function caminata(ctx) {
         armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
       }
     }
-    window.__dbg = { t, jg: jGrip.toArray(), hj: hj.toArray(), hc: hc.toArray(), doc: doc.position.toArray(), own, gap: own === "jr" ? hc.distanceTo(doc.localToWorld(new THREE.Vector3(DW / 2 + GRIP, 0, 0))) : 0 };
     doc.scale.setScalar(1); doc.visible = true;
     thumbs[0].visible = own === "jr"; thumbs[1].visible = t > T.held - 0.02;
     // ---- Anillo de suscripción con los 12 meses

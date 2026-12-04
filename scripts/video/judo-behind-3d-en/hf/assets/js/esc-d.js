@@ -120,20 +120,6 @@ function burstAt(sp, t, t0, c, rad = 1.2) {
 // Voz (internos): If 50.91, anything 51.77, yet 52.32, build 52.77,
 // scratch 53.51, based 54.19, need 54.87.
 // ======================================================================
-function webTex() {
-  return canvasTex(640, 420, (g, w, h) => {
-    g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 30); g.fill();
-    g.fillStyle = "#ece8f6"; g.fillRect(0, 0, w, 54);
-    ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(34 + i * 30, 27, 9, 0, Math.PI * 2); g.fill(); });
-    const gr = g.createLinearGradient(0, 70, w, 280); gr.addColorStop(0, "#7b2dff"); gr.addColorStop(1, "#a76bff");
-    g.fillStyle = gr; roundRect(g, 24, 74, w - 48, 200, 20); g.fill();
-    g.fillStyle = "#ffffff"; g.font = "700 44px Poppins"; g.fillText("Your Business", 54, 150);
-    g.font = "600 24px Poppins"; g.fillText("Built for what you need", 54, 192);
-    g.fillStyle = "#ffffff"; roundRect(g, 54, 214, 170, 44, 22); g.fill();
-    g.fillStyle = "#7b2dff"; g.font = "700 22px Poppins"; g.fillText("Get started", 74, 244);
-    for (let i = 0; i < 3; i++) { g.fillStyle = "#f1edf9"; roundRect(g, 24 + i * 200, 296, 184, 100, 16); g.fill(); g.fillStyle = "#c9b8f0"; roundRect(g, 44 + i * 200, 320, 90, 14, 7); g.fill(); g.fillStyle = "#e0d8f2"; roundRect(g, 44 + i * 200, 348, 130, 12, 6); g.fill(); }
-  });
-}
 function plankTex() {
   return canvasTex(512, 512, (g, w, h) => {
     const r = prng(5);
@@ -174,11 +160,12 @@ export async function deCero(ctx) {
   // La tienda pequeña se arma sobre las palmas.
   const shop = tienda({ sign: "OPEN", lit: 0.7 }); const SS = 0.23; shop.scale.setScalar(SS); scene.add(shop);
   const pieces = shop.children.map((m, i) => ({ m, base: m.position.clone(), rot: m.rotation.clone(), seed: [r(), r(), r()], i }));
-  const web = at(mesh(G.box(0.95, 0.62, 0.05, 0.05), [mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), new THREE.MeshBasicMaterial({ map: webTex(), color: new THREE.Color(0.92, 0.92, 0.92) }), mat("#e9e4f5")]), -0.12, 2.9, -1.2); scene.add(web);
+  // (La tarjeta «Your Business» de arriba se quitó: duraba 0.8 s, no se leía en
+  // el teléfono y entraba en la franja de 220 px de la app.)
   const sp = sparkles(36, "#e7d4ff", 0.1, 3); scene.add(sp);
   const sp2 = sparkles(26, "#fff1b8", 0.1, 9); scene.add(sp2);
 
-  const T = { shrug: 51.35, cup: 52.05, toss0: 52.15, gap: 0.42, build: 53.85, done: 54.7, lift: 54.9, web: 54.95 };
+  const T = { shrug: 51.35, cup: 52.05, toss0: 52.15, gap: 0.42, build: 53.85, done: 54.7, lift: 54.9 };
   // Puntos del cuerpo del cliente (en su espacio local) para las manos.
   const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
   const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
@@ -208,11 +195,11 @@ export async function deCero(ctx) {
     const lift = seg(t, T.lift, T.lift + 0.45, E.outBack);
     const lookShop = seg(t, T.build - 0.1, T.build + 0.3) * (1 - seg(t, T.lift + 0.3, T.lift + 0.7));
     const breathe = Math.sin(t * 2.1) * 0.008;
-    cl.pose({ y: breathe + shrug * 0.025, nod: -0.05 + lookShop * 0.32 - lift * 0.05, look: -0.35 * (1 - lookShop) + lift * 0.25, cock: shrug * 0.12, blink: blinkAt(t, 4), brow: shrug * 0.04 + lift * 0.03, smile: 0.9 + lift * 0.5 - shrug * 0.2, smileW: 1 + lift * 0.25, bend: lookShop * 0.06 });
+    cl.pose({ y: breathe + shrug * 0.025, nod: -0.05 + lookShop * 0.2 - lift * 0.08, look: -0.35 * (1 - lookShop) + lift * 0.25, cock: shrug * 0.12, blink: blinkAt(t, 4), brow: shrug * 0.04 + lift * 0.03, smile: 0.9 + lift * 0.5 - shrug * 0.2, smileW: 1 + lift * 0.25, bend: lookShop * 0.06 });
     // Manos: caídas, se abren en el encogimiento, se juntan en cuenco y suben la tienda.
     const catchDip = parts.reduce((acc, _, i) => { const tl = landT(i); return acc + Math.max(0, Math.sin(clamp((t - tl) / 0.2) * Math.PI)) * 0.025; }, 0);
     for (const s of [-1, 1]) {
-      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.98 + lift * 0.1 - catchDip, 0.5 + lift * 0.06];
+      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.84 + lift * 0.05 - catchDip, 0.56 + lift * 0.1];
       const q = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
       armIK(cl, s, cLocal(...q), [0.9 * s, -1, -0.2]);
     }
@@ -277,9 +264,6 @@ export async function deCero(ctx) {
       m.scale.setScalar(Math.max(0.001, lerp(0.3, 1, e)));
     });
     shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
-    // ---- La web que se le hace a su medida (arriba, entre los dos)
-    const wk = seg(t, T.web, T.web + 0.55, E.outBack);
-    web.visible = t > T.web; web.scale.setScalar(Math.max(0.001, wk)); web.position.y = lerp(2.5, 2.85, wk) + Math.sin(t * 1.6) * 0.03; web.rotation.y = lerp(0.6, 0.05, wk);
     burstAt(sp, t, T.build + 0.05, onPalm([0, 0.3, 0]), 0.5);
     burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }
@@ -303,7 +287,8 @@ function planTex() {
     ["Strategy", "Position", "Budget"].forEach((txt, i) => {
       const y = 230 + i * 140;
       g.strokeStyle = "#7b5cc4"; g.lineWidth = 9; roundRect(g, 36, y - 44, 86, 86, 16); g.stroke();
-      g.fillStyle = "#1b1928"; g.font = "700 70px Poppins"; g.fillText(txt, 150, y + 24);
+      // El texto empieza en 176: el check verde (más chico) no le tapa la primera letra.
+      g.fillStyle = "#1b1928"; g.font = "700 68px Poppins"; g.fillText(txt, 176, y + 24);
     });
   });
 }
@@ -321,7 +306,7 @@ export async function escalones(ctx) {
   for (let i = 0; i < 7; i++) { const c = cloud(90 + i, 0.9 + r() * 0.8); c.position.set(-8 + r() * 22, 8.5 + r() * 4, -15 - r() * 6); scene.add(c); }
   scene.add(at(mesh(G.box(26, 0.3, 18, 0.05), mat("#cfb28f", { r: 0.9 })), 2, -0.15, -2));
   for (let i = 0; i < 7; i++) scene.add(at(mesh(G.box(0.05, 0.01, 18, 0.002), mat("#b89a78", { r: 0.9 }), false), -4 + i * 2.4, 0.005, -2));
-  const N = 6, SX = 0.5, SY = 0.3, D = 1.8;
+  const N = 6, SX = 0.5, SY = 0.24, D = 1.8;
   const H = (k) => k * SY; // altura del escalón k (k = N + 1 es la plataforma)
   const barCols = ["#8c74d8", "#8167d4", "#765ad0", "#6b4ccc", "#6040c8", "#5634c2"];
   const treads = [];
@@ -346,8 +331,17 @@ export async function escalones(ctx) {
   }
   // Arriba: su negocio (más grande que él), el pin «aquí» y el plan.
   const SHX = PX0 + 2.0, SHZ = -0.8;
-  const shop = tienda({ sign: "OPEN", lit: 0.6, w: 1.6, h: 1.9, d: 1.4 }); shop.scale.setScalar(1.32); at(shop, SHX, PY, SHZ); shop.rotation.y = -0.18; scene.add(shop);
-  const pin = at(new THREE.Group(), SHX, PY + 2.75, SHZ); scene.add(pin);
+  // Tienda alta con una puerta por la que el cliente cabe (más alta que él).
+  const SH = 2.3, SW = 1.6;
+  const shop = tienda({ sign: "OPEN", lit: 0.6, w: SW, h: SH, d: 1.4 }); shop.scale.setScalar(1.32); at(shop, SHX, PY, SHZ); shop.rotation.y = -0.18; scene.add(shop);
+  {
+    const door = shop.children[3];
+    door.geometry = G.box(0.62, 1.56, 0.06, 0.03); door.position.set(-SW * 0.25, 0.78, 0.72);
+    shop.add(at(mesh(G.sph(0.035, 12), mat("#e8c46a", { r: 0.4, m: 0.7 }), false), -SW * 0.25 + 0.22, 0.8, 0.76));
+    shop.userData.awning.position.y = SH * 0.82;
+    const win = shop.children[4]; win.position.y = 1.02; win.scale.y = 1.45;
+  }
+  const pin = at(new THREE.Group(), SHX, PY + 3.3, SHZ); scene.add(pin);
   const pm = mat(C.purple, { r: 0.45, m: 0.1, emissive: "#4a17b0", ei: 0.25 });
   pin.add(at(mesh(G.sph(0.26, 32), pm), 0, 0.72, 0));
   const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
@@ -359,19 +353,21 @@ export async function escalones(ctx) {
   const face = new THREE.MeshStandardMaterial({ map: planTex(), roughness: 0.7 });
   const plate = at(new THREE.Group(), 0, BY + BH / 2, 0); board.add(plate);
   plate.add(mesh(G.box(BW + 0.08, BH + 0.08, 0.05, 0.03), [mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), face, mat("#3a2a20")]));
-  const checks = [0, 1, 2].map((i) => { const c = checkMark(1.35); c.position.set(-BW / 2 + (79 / 560) * BW, BH / 2 - ((230 + i * 140) / 620) * BH, 0.045); plate.add(c); return c; });
-  const client = cliente(); scene.add(client);
-  const shL = blob(0.36, 0.55), shR = blob(0.36, 0.55); scene.add(shL, shR);
-  const bodyBlob = blob(0.9, 0.3); scene.add(bodyBlob);
-  const fallC = Array.from({ length: 4 }, () => { const c = coin(0.16); scene.add(c); return c; });
+  const checks = [0, 1, 2].map((i) => { const c = checkMark(1.0); c.position.set(-BW / 2 + (79 / 560) * BW, BH / 2 - ((230 + i * 140) / 620) * BH, 0.045); plate.add(c); return c; });
+  const client = cliente(); client.scale.setScalar(0.78); scene.add(client);
+  const CS = 0.78; // el cliente a escala: la tienda y su puerta le quedan grandes
+  const shL = blob(0.5, 0.9), shR = blob(0.5, 0.9); scene.add(shL, shR);
+  const bodyBlob = blob(0.85, 0.5); scene.add(bodyBlob);
+  const fallC = Array.from({ length: 4 }, () => { const c = coin(0.13); scene.add(c); return c; });
   const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
   const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
 
   // Plan de pasos: cada uno sube un escalón con el pie que guía y el otro se junta.
   const CZ = 0.35;
-  const xs = [-0.3]; for (let k = 1; k <= N; k++) xs.push((k - 0.5) * SX); xs.push(PX0 + 0.3); xs.push(PX0 + 0.5);
-  const hs = [0]; for (let k = 1; k <= N; k++) hs.push(H(k)); hs.push(PY); hs.push(PY);
-  const P = 0.42, T0 = 56.2;
+  // Arriba camina dos pasos más hasta quedar junto a su puerta.
+  const xs = [-0.3]; for (let k = 1; k <= N; k++) xs.push((k - 0.5) * SX); xs.push(PX0 + 0.3); xs.push(PX0 + 0.65); xs.push(PX0 + 0.95);
+  const hs = [0]; for (let k = 1; k <= N; k++) hs.push(H(k)); hs.push(PY); hs.push(PY); hs.push(PY);
+  const P = 0.5, T0 = 56.2; // pasos más lentos: sube con peso hasta 60.2 (68.2 del video)
   const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
   const TEND = T0 + steps.length * P;
   const T = { turn: TEND + 0.05, pin: 59.25, plan: 60.2, c1: 60.51, c2: 60.75, c3: 61.93, coins: 61.4, cheer: 62.25 };
@@ -382,20 +378,21 @@ export async function escalones(ctx) {
     if (k >= steps.length) return { x: xs.at(-1), y: hs.at(-1), fL: [xs.at(-1), hs.at(-1)], fR: [xs.at(-1), hs.at(-1)], tilt: 0, arm: 0, idle: true };
     const s = steps[k], u = (t - s.t0) / P;
     const pl = E.inOut(clamp(u / 0.42)), pb = E.inOut(clamp((u - 0.18) / 0.6)), py = E.inOut(clamp((u - 0.28) / 0.55)), pt = E.inOut(clamp((u - 0.55) / 0.42));
-    const lift = s.h1 > s.h0 ? 0.3 : 0.08;
+    const lift = s.h1 > s.h0 ? 0.26 : 0.08;
     const lead = [lerp(s.x0, s.x1, pl), lerp(s.h0, s.h1, pl) + Math.sin(pl * Math.PI) * lift];
     const trail = [lerp(s.x0, s.x1, pt), lerp(s.h0, s.h1, pt) + Math.sin(pt * Math.PI) * lift * 0.8];
-    const dip = -0.035 * Math.sin(clamp(u / 0.3) * Math.PI);
-    return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.16 : 0.06) * Math.sin(clamp((u - 0.1) / 0.75) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
+    // Peso: baja al cargar el pie de adelante y se empuja hacia arriba.
+    const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
+    return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
     const st = climbState(t);
     const fk = seg(t, 59.0, 60.2, E.inOut);
     const fx = lerp(st.x, xs.at(-1), 0) , fy = st.y;
-    const follow = { p: [fx + 0.25, fy + 2.3, 6.2], tg: [fx + 0.75, fy + 1.1, 0] };
-    const fin = { p: [3.7, 4.25, 6.75], tg: [3.75, 2.95, -0.3] };
-    const fin2 = { p: [3.72, 4.15, 6.45], tg: [3.75, 3.0, -0.3] };
+    const follow = { p: [fx + 0.25, fy + 2.1, 6.0], tg: [fx + 0.75, fy + 1.0, 0] };
+    const fin = { p: [3.7, 3.95, 6.75], tg: [3.75, 2.75, -0.3] };
+    const fin2 = { p: [3.72, 3.85, 6.45], tg: [3.75, 2.8, -0.3] };
     const lateK = seg(t, 61.2, 63.2, E.inOutSine);
     const pc = follow.p.map((v, i) => lerp(lerp(v, fin.p[i], fk), fin2.p[i], lateK));
     const tc = follow.tg.map((v, i) => lerp(lerp(v, fin.tg[i], fk), fin2.tg[i], lateK));
@@ -403,25 +400,28 @@ export async function escalones(ctx) {
 
     // ---- Cliente
     const turnK = seg(t, T.turn, T.turn + 0.45, E.inOut);
-    client.position.set(st.x, st.y - 0.03, CZ);
+    client.position.set(st.x, st.y + 0.03, CZ); // suela sobre la huella (no hundida)
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
     const lookPlan = seg(t, T.plan, T.plan + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
     const cheer = Math.sin(clamp((t - T.cheer) / 0.7) * Math.PI);
     const lookUp = t < T0 ? seg(t, 55.6, 56.0) * (1 - seg(t, 56.0, 56.3)) : 0;
-    client.pose({ tilt: st.tilt, nod: -lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: cheer * 0.04, y: cheer * 0.05 });
+    const climbing = st.idle ? 0 : 1;
+    const breathe = st.idle ? Math.sin(t * 2.2) * 0.012 : 0;
+    client.pose({ tilt: st.tilt, twist: st.arm * 0.14, side: st.arm * 0.04, nod: climbing * 0.12 - lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: cheer * 0.04, y: cheer * 0.05 + breathe });
     // Piernas: IK a cada pie mientras sube; de pie, rectas.
     if (!st.idle && turnK === 0) {
-      legIK(client, -1, new THREE.Vector3(st.fL[0], st.fL[1], CZ + 0.17));
-      legIK(client, 1, new THREE.Vector3(st.fR[0], st.fR[1], CZ - 0.17));
+      legIK(client, -1, new THREE.Vector3(st.fL[0], st.fL[1] + 0.03, CZ + 0.17 * CS));
+      legIK(client, 1, new THREE.Vector3(st.fR[0], st.fR[1] + 0.03, CZ - 0.17 * CS));
     } else {
       for (const s of [-1, 1]) { client.userData.legs[s].hip.rotation.set(-0.06, 0, 0); client.userData.legs[s].knee.rotation.x = 0.1; }
     }
     // Brazos: bombean al subir; arriba se juntan en cuenco para las monedas.
     const cLocal = (x, y, z) => client.localToWorld(new THREE.Vector3(x, y, z));
     for (const s of [-1, 1]) {
-      const swing = st.idle ? 0 : st.arm * s * 0.22;
-      const walkArm = [0.5 * s, 0.72 + Math.abs(swing) * 0.3, 0.05 + swing];
+      // Brazos que bombean contra las piernas al subir (codo doblado).
+      const swing = st.idle ? 0 : st.arm * s * 0.38;
+      const walkArm = [0.48 * s, 0.74 + Math.max(0, swing) * 0.45, 0.08 + swing];
       const cupA = [0.12 * s, 1.02 + cheer * 0.12, 0.5];
       const plan = [0.42 * s, 0.75, 0.1];
       const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
@@ -433,17 +433,18 @@ export async function escalones(ctx) {
       const f = new THREE.Vector3(0, -0.25, 0.06); client.userData.legs[s].knee.localToWorld(f);
       const lv = levelAt(f.x);
       b.position.set(f.x, lv + 0.035, f.z);
-      b.material.opacity = 0.55 * (1 - clamp((f.y - 0.065 - lv) / 0.25));
+      b.material.opacity = 0.9 * (1 - clamp((f.y - 0.065 - lv) / 0.25));
     }
-    bodyBlob.position.set(st.x, levelAt(st.x) + 0.033, CZ); bodyBlob.material.opacity = 0.3;
+    // Sombra del cuerpo solo de pie (subiendo quedaría colgando del borde del escalón).
+    bodyBlob.position.set(st.x, levelAt(st.x) + 0.033, CZ); bodyBlob.material.opacity = st.idle ? 0.5 : 0;
     // Escalones que se encienden al pisarlos; pilas de monedas que crecen
     treads.forEach((m, i) => { m.emissiveIntensity = seg(t, steps[i].t0 + 0.15, steps[i].t0 + 0.4) * 0.28; });
     topM.emissiveIntensity = seg(t, steps[N].t0 + 0.15, steps[N].t0 + 0.4) * 0.22;
     stacks.forEach((s, i) => { const k = seg(t, 56.35 + i * 0.12, 56.7 + i * 0.12, E.outBack); s.scale.set(1, Math.max(0.001, k), 1); s.visible = k > 0.001; });
     // Pin que cae sobre el techo de la tienda en «belongs»
     const pk = seg(t, T.pin - 0.35, T.pin + 0.2, E.outBounce);
-    pin.position.y = PY + 2.68 + lerp(2.4, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.03 : 0); pin.visible = t > T.pin - 0.35; pin.rotation.y = Math.sin(t * 1.6) * 0.25;
-    burstAt(pinSp, t, T.pin + 0.1, new THREE.Vector3(SHX, PY + 3.0, SHZ), 0.8);
+    pin.position.y = PY + 3.3 + lerp(2.4, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.03 : 0); pin.visible = t > T.pin - 0.35; pin.rotation.y = Math.sin(t * 1.6) * 0.25;
+    burstAt(pinSp, t, T.pin + 0.1, new THREE.Vector3(SHX, PY + 3.6, SHZ), 0.8);
     // Plan: entra en «plan» y se palomea en «clear plan» y en «budget»
     const bk = seg(t, T.plan - 0.35, T.plan + 0.15, E.outBack);
     plate.scale.setScalar(Math.max(0.001, bk)); board.visible = bk > 0.001;
@@ -452,10 +453,12 @@ export async function escalones(ctx) {
     const mid = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5);
     let lastLand = -10;
     fallC.forEach((c, i) => {
-      const t0 = T.coins + i * 0.16, tl = t0 + 0.3, k = clamp((t - t0) / 0.3);
-      const yTop = mid.y + 0.13 + i * 0.05;
+      const t0 = T.coins + i * 0.16, tl = t0 + 0.32, k = clamp((t - t0) / 0.32);
+      const yTop = mid.y + 0.1 + i * 0.04;
       c.visible = t > t0;
-      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012, lerp(yTop + 0.85, yTop, E.in(k)), mid.z + Math.cos(i * 1.7) * 0.01);
+      // Caen rápido desde arriba del cuadro y por delante de él (nunca a
+      // través de la cabeza ni quietas sobre ella).
+      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012, lerp(yTop + 1.9, yTop, E.in(k)), mid.z + Math.cos(i * 1.7) * 0.01 + (1 - E.in(k)) * 0.6);
       c.rotation.set(-Math.PI / 2 + (1 - k) * 0.7 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 3);
       if (t > tl) lastLand = tl;
     });

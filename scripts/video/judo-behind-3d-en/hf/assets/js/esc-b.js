@@ -1,7 +1,7 @@
 // Escenas 4 y 5: el dojo (14.8 a 22.4 s) y las tiendas contra el gigante (22.4 a 34.6 s).
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, dustPuff, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, torre, tuboLuz } from "./kit.js";
-import { logo3d } from "./esc-a.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, dustPuff, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect } from "./kit.js";
+import { logo3d, polvo } from "./esc-a.js";
 import { decoDojo, decoGigantes } from "./ambientes.js";
 
 function judoka(belt, gi, scale, o = {}) {
@@ -344,6 +344,75 @@ function sueloTex() {
   }, { repeat: [40, 40] });
 }
 
+// Baldosas de la acera (las tiendas están a nivel de la calle).
+function baldosaTex(base, linea, rep) {
+  return canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    const r = prng(12);
+    for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { g.fillStyle = `rgba(0,0,0,${(r() * 0.07).toFixed(3)})`; g.fillRect(x, y, 64, 64); }
+    g.strokeStyle = linea; g.lineWidth = 5;
+    for (let k = 0; k <= w; k += 64) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, h); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(w, k); g.stroke(); }
+  }, { repeat: rep });
+}
+// Asfalto con grano, parches y grietas finas (la calle de abajo ya no es negro liso).
+function asfaltoTex() {
+  return canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = "#3c3b47"; g.fillRect(0, 0, w, h);
+    const r = prng(31);
+    for (let i = 0; i < 2600; i++) { const v = 40 + Math.floor(r() * 50); g.fillStyle = `rgba(${v},${v},${v + 8},.5)`; g.fillRect(r() * w, r() * h, 2, 2); }
+    for (let i = 0; i < 5; i++) { g.fillStyle = "rgba(20,20,28,.35)"; g.fillRect(r() * w, r() * h, 40 + r() * 80, 20 + r() * 30); }
+    g.strokeStyle = "rgba(15,15,22,.6)"; g.lineWidth = 2;
+    for (let i = 0; i < 6; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (r() - 0.3) * 30; y += (r() - 0.5) * 18; g.lineTo(x, y); } g.stroke(); }
+  }, { repeat: [10, 1] });
+}
+// El gigante: «MEGA CORP», una torre de oficinas con cientos de ventanas
+// encendidas, letrero luminoso, vestíbulo de vidrio y corona en el techo.
+// Marca inventada (ninguna real).
+function megaCorp() {
+  const g = new THREE.Group();
+  const w = 2.6, h = 12, d = 2.6;
+  const pinta = (emis) => (c, W, H) => {
+    c.fillStyle = emis ? "#000" : "#26304c"; c.fillRect(0, 0, W, H);
+    const rr = prng(808);
+    const cols = 6, rows = 30;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const on = rr() < 0.62;
+      const x = 14 + (i * (W - 28)) / cols, y = 12 + (j * (H - 24)) / rows;
+      c.fillStyle = on ? (emis ? "#ffcf7a" : "#ffe6ae") : emis ? "#000" : "#3c4868";
+      c.fillRect(x + 3, y + 4, (W - 28) / cols - 8, (H - 24) / rows - 12);
+    }
+  };
+  const tex = canvasTex(256, 1024, pinta(false)), etex = canvasTex(256, 1024, pinta(true));
+  const facM = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: etex, emissive: "#ffffff", emissiveIntensity: 0.6, roughness: 0.5, metalness: 0.25 });
+  g.add(at(mesh(G.box(w, h - 1.6, d, 0.06), facM), 0, 1.6 + (h - 1.6) / 2, 0));
+  // Vestíbulo de vidrio (planta baja, más alto que las tiendas: da la escala).
+  const lobbyTex = canvasTex(256, 128, (c, W, H) => {
+    c.fillStyle = "#1a2236"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#ffe2a4"; c.fillRect(8, 20, W - 16, H - 28);
+    c.fillStyle = "#1a2236"; for (let x = 8; x < W; x += 40) c.fillRect(x, 20, 6, H - 20);
+  });
+  const lobM = new THREE.MeshStandardMaterial({ map: lobbyTex, emissiveMap: lobbyTex, emissive: "#ffffff", emissiveIntensity: 0.35, roughness: 0.4 });
+  g.add(at(mesh(G.box(w - 0.1, 1.6, d - 0.1, 0.04), lobM), 0, 0.8, 0));
+  const trimM = mat("#aab4c8", { r: 0.45, m: 0.6 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(at(mesh(G.box(0.12, h, 0.12, 0.03), trimM), sx * (w / 2 - 0.02), h / 2, sz * (d / 2 - 0.02)));
+  g.add(at(mesh(G.box(w + 0.12, 0.14, d + 0.12, 0.04), trimM), 0, 1.62, 0));
+  // Letrero «MEGA / CORP» en la fachada que mira a la cámara, cargado a la
+  // izquierda (así entra entero en el plano con las tiendas y los engranajes).
+  const signTex = canvasTex(640, 512, (c, W, H) => {
+    c.fillStyle = "#0e1428"; roundRect(c, 0, 0, W, H, 40); c.fill();
+    c.lineWidth = 14; c.strokeStyle = "#7fb2ff"; roundRect(c, 10, 10, W - 20, H - 20, 34); c.stroke();
+    c.fillStyle = "#e9f1ff"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "800 190px Poppins"; c.fillText("MEGA", W / 2, H * 0.3 + 6); c.fillText("CORP", W / 2, H * 0.7 + 6);
+  });
+  const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.5 });
+  g.add(at(mesh(G.box(1.2, 0.96, 0.1, 0.04), signM), -0.55, 5.0, d / 2 + 0.06));
+  g.add(at(mesh(G.box(w * 0.72, 0.7, d * 0.72, 0.06), mat("#1d2438", { r: 0.5 })), 0, h + 0.35, 0));
+  g.add(at(mesh(G.box(w * 0.4, 0.5, d * 0.4, 0.05), trimM), 0, h + 0.95, 0));
+  g.add(at(mesh(G.cyl(0.04, 0.04, 1.6, 8), trimM), 0, h + 2.0, 0));
+  g.add(at(mesh(G.sph(0.08, 12), new THREE.MeshBasicMaterial({ color: "#ff4a4a" }), false), 0, h + 2.8, 0));
+  return g;
+}
+
 export async function gigantes(ctx) {
   const { scene, camera, key: sol } = stage({ top: "#1652d8", bottom: "#a9d4ff", fog: "#b4d6f6", fogNear: 26, fogFar: 80, keyColor: "#ffd9a6", key: 3.6, keyPos: [11, 7.5, 4], rimColor: "#8fb4ff", rim: 1.0, rimPos: [-7, 5, -5], hemiTop: "#b9cfff", hemiBottom: "#3a3346", hemi: 0.55, shadowSize: 11 });
   sol.target.position.set(-0.5, 2, -0.5);
@@ -352,10 +421,44 @@ export async function gigantes(ctx) {
   // Suelo de ciudad continuo: llega al horizonte y la niebla lo funde.
   const suelo = mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: sueloTex(), roughness: 0.9 }), false);
   suelo.rotation.x = -Math.PI / 2; suelo.position.set(4, 0, 4); scene.add(suelo);
-  // Calle frente a las tiendas (oscura: queda detrás de los subtítulos).
-  scene.add(at(mesh(G.box(40, 0.02, 3.2, 0.005), mat("#2e2d36", { r: 0.9 }), false), 0, 0.01, 3.4));
-  for (let x = -18; x < 18; x += 1.6) scene.add(at(mesh(G.box(0.8, 0.025, 0.09, 0.005), mat("#e9d27a", { r: 0.8 }), false), x, 0.012, 3.4));
-  scene.add(at(mesh(G.box(40, 0.08, 0.7, 0.02), mat("#6f6a70", { r: 0.85 })), 0, 0.04, 2.0));
+  // La cuadra de las tiendas: acera de baldosas a los dos lados del hueco del
+  // elevador (x -4.05 a 0.55, z -0.8 a 1.75), cordón y calle con detalles.
+  const aceraM = new THREE.MeshStandardMaterial({ map: baldosaTex("#a39886", "#857a69", [14, 2]), roughness: 0.85 });
+  scene.add(at(mesh(G.box(16, 0.08, 2.55, 0.01), aceraM, false), -12.05, 0.04, 0.475));
+  scene.add(at(mesh(G.box(16, 0.08, 2.55, 0.01), aceraM, false), 8.55, 0.04, 0.475));
+  const acera2 = new THREE.MeshStandardMaterial({ map: baldosaTex("#a39886", "#857a69", [40, 1]), roughness: 0.85 });
+  scene.add(at(mesh(G.box(40, 0.08, 0.6, 0.01), acera2, false), 0, 0.04, 2.05));
+  scene.add(at(mesh(G.box(40, 0.1, 0.09, 0.02), mat("#8d8794", { r: 0.8 }), false), 0, 0.05, 2.36));
+  scene.add(at(mesh(G.box(40, 0.02, 3.2, 0.005), new THREE.MeshStandardMaterial({ map: asfaltoTex(), roughness: 0.92 }), false), 0, 0.01, 3.97));
+  for (let x = -18; x < 18; x += 1.6) if (Math.abs(x + 2.45) > 1.0) scene.add(at(mesh(G.box(0.8, 0.025, 0.09, 0.005), mat("#e9d27a", { r: 0.8 }), false), x, 0.012, 3.9));
+  // Paso de cebra, tapas de alcantarilla y flechas pintadas.
+  const blancoM = mat("#e9e6df", { r: 0.8 });
+  for (let k = 0; k < 8; k++) scene.add(at(mesh(G.box(0.85, 0.022, 0.22, 0.005), blancoM, false), -2.45, 0.013, 2.62 + k * 0.4));
+  for (const [x, z] of [[-3.3, 3.1], [-1.1, 4.7]]) {
+    const tapa = at(mesh(G.cyl(0.22, 0.22, 0.02, 24), mat("#24232c", { r: 0.6, m: 0.4 }), false), x, 0.022, z); scene.add(tapa);
+    scene.add(at(mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 24), mat("#55535e", { r: 0.5, m: 0.5 }), false), x, 0.03, z)).children.at(-1).rotation.x = Math.PI / 2;
+  }
+  const flecha = new THREE.Shape(); flecha.moveTo(-0.35, -0.05); flecha.lineTo(0.12, -0.05); flecha.lineTo(0.12, -0.14); flecha.lineTo(0.35, 0); flecha.lineTo(0.12, 0.14); flecha.lineTo(0.12, 0.05); flecha.lineTo(-0.35, 0.05); flecha.closePath();
+  for (const x of [-0.9, 1.6]) { const f = at(mesh(new THREE.ShapeGeometry(flecha), blancoM, false), x, 0.024, 3.0); f.rotation.x = -Math.PI / 2; scene.add(f); }
+  // Mobiliario de la acera: hidrante, papelera, banca y dos faroles.
+  const hid = at(new THREE.Group(), -4.45, 0.08, 2.05); scene.add(hid);
+  const rojo = mat("#d23a2c", { r: 0.5 });
+  hid.add(at(mesh(G.cyl(0.07, 0.08, 0.3, 14), rojo), 0, 0.15, 0), at(mesh(G.sph(0.075, 14), rojo), 0, 0.31, 0), at(mesh(G.cyl(0.03, 0.03, 0.2, 8), rojo), 0, 0.2, 0));
+  hid.children.at(-1).rotation.z = Math.PI / 2;
+  const pap = at(new THREE.Group(), -0.6, 0.08, 2.1); scene.add(pap);
+  pap.add(at(mesh(G.cyl(0.11, 0.1, 0.32, 14), mat("#2f7d5a", { r: 0.6 })), 0, 0.16, 0), at(mesh(G.cyl(0.12, 0.12, 0.04, 14), mat("#255f45", { r: 0.6 })), 0, 0.34, 0));
+  const banca = at(new THREE.Group(), -6.6, 0.08, 2.1); scene.add(banca);
+  const maderaB = mat("#8a5a36", { r: 0.7 }), fierro = mat("#2b2a33", { r: 0.5, m: 0.5 });
+  banca.add(at(mesh(G.box(0.9, 0.05, 0.28, 0.02), maderaB), 0, 0.22, 0), at(mesh(G.box(0.9, 0.2, 0.04, 0.02), maderaB), 0, 0.38, -0.13));
+  for (const x of [-0.38, 0.38]) banca.add(at(mesh(G.box(0.05, 0.22, 0.26, 0.01), fierro), x, 0.11, 0));
+  const faroles = [];
+  for (const x of [-5.1, 1.05]) {
+    const f = at(new THREE.Group(), x, 0.08, 2.2); scene.add(f);
+    f.add(at(mesh(G.cyl(0.035, 0.05, 1.9, 10), fierro), 0, 0.95, 0));
+    f.add(at(mesh(G.box(0.2, 0.08, 0.2, 0.03), fierro), 0, 1.92, 0));
+    const vidrio = at(mesh(G.box(0.16, 0.2, 0.16, 0.03), new THREE.MeshStandardMaterial({ color: "#fff1c8", emissive: "#ffd27a", emissiveIntensity: 0.25, roughness: 0.4 })), 0, 1.78, 0); f.add(vidrio);
+    faroles.push(vidrio);
+  }
   // Ciudad: edificios que llenan el fondo hasta la niebla (nada flotando).
   const colores = ["#c4553b", "#3a5cb8", "#c98f22", "#5a3db0", "#2b8a74", "#8c8274", "#a3374f"];
   const texs = colores.map((c, i) => ventanasTex(c, 90 + i));
@@ -369,20 +472,21 @@ export async function gigantes(ctx) {
   }
   for (let i = 0; i < 18; i++) {
     const s = i % 2 ? 1 : -1, x = s * (7 + r() * 9), z = 3 - r() * 9;
+    if (z > -0.9) continue; // detrás de la acera de las tiendas
     const h = 1.2 + r() * 3, w = 1.6 + r() * 1.6;
     scene.add(at(mesh(G.box(w, h, w, 0.06), new THREE.MeshStandardMaterial({ map: texs[(i + 3) % texs.length], roughness: 0.75 })), x, h / 2, z));
   }
-  // Árboles y faroles en la acera (lejos de la plataforma y de la torre).
+  // Árboles en la acera (lejos del elevador y de la torre).
   const troncoM = mat("#6a4226", { r: 0.8 }), copaM = mat("#3f8f45", { r: 0.8 }), copa2 = mat("#57a64a", { r: 0.8 });
-  for (const x of [-6.2, -4.9, 4.6, 6.0, 7.6, -7.8]) {
-    const tr = at(new THREE.Group(), x, 0, 2.0); scene.add(tr);
+  for (const x of [-7.8, -6.0, 4.6, 6.0, 7.6]) {
+    const tr = at(new THREE.Group(), x, 0.08, 2.0); scene.add(tr);
     tr.add(at(mesh(G.cyl(0.07, 0.1, 0.7, 8), troncoM), 0, 0.35, 0));
     tr.add(at(mesh(G.sph(0.42, 16), x > 0 ? copaM : copa2), 0, 0.95, 0));
   }
   // Acera de enfrente con arbolitos y dos autos de juguete que pasan.
-  scene.add(at(mesh(G.box(40, 0.08, 0.7, 0.02), mat("#6f6a70", { r: 0.85 })), 0, 0.04, 5.35));
+  scene.add(at(mesh(G.box(40, 0.08, 0.7, 0.02), acera2), 0, 0.04, 5.92));
   for (const x of [-9, -7.4, -5.8, 4.2, 5.8, 7.4]) {
-    const tr = at(new THREE.Group(), x, 0.08, 5.35); scene.add(tr);
+    const tr = at(new THREE.Group(), x, 0.08, 5.92); scene.add(tr);
     tr.add(at(mesh(G.cyl(0.05, 0.07, 0.45, 8), troncoM), 0, 0.22, 0));
     tr.add(at(mesh(G.sph(0.3, 14), x > 1 ? copaM : copa2), 0, 0.62, 0));
   }
@@ -395,12 +499,12 @@ export async function gigantes(ctx) {
     g.userData.ruedas = ruedas;
     return g;
   }
-  const autos = [[auto("#e63946"), 2.6, 1, -12, 2.6], [auto("#3b82f6"), 4.2, -1, 9, 2.2]].map(([a, z, dir, x0, v]) => { a.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(a); return { a, z, dir, x0, v }; });
+  const autos = [[auto("#e63946"), 3.1, 1, -12, 2.6], [auto("#3b82f6"), 4.75, -1, 9, 2.2], [auto("#f2b632"), 4.75, -1, 6, 3.0]].map(([a, z, dir, x0, v]) => { a.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(a); return { a, z, dir, x0, v }; });
   for (let i = 0; i < 9; i++) { const c = cloud(60 + i, 1.2 + r() * 0.9); c.position.set((r() - 0.5) * 50, 13 + r() * 7, -30 - r() * 14); scene.add(c); }
 
-  // El gigante: rascacielos oscuro con la cremallera en su pared izquierda.
+  // El gigante: MEGA CORP, con la cremallera en su pared izquierda.
   const TX = 2.4, TZ = -1.2;
-  const tower = torre({ h: 10, w: 2.6, d: 2.6, color: "#232a3c" }); at(tower, TX, 0, TZ); scene.add(tower);
+  const tower = megaCorp(); at(tower, TX, 0, TZ); scene.add(tower);
   // Engranajes: radio de paso 0.91·r; paso de los dientes ≈ 0.405.
   const RP = (rr) => rr * 0.91;
   const gearDef = [
@@ -409,30 +513,36 @@ export async function gigantes(ctx) {
     { txt: "STRATEGY", r: 1.06, teeth: 15, m: mat("#aeb3c0", { r: 0.5, m: 0.75 }), lab: { bg: "#e7e9ef", ring: "#5b6070", color: "#1b1928" }, at: 31.7 },
   ];
   const PITCH = (2 * Math.PI * RP(0.85)) / 12;
-  // Plataforma (ascensor) con las tiendas, el mástil y los engranajes.
+  // Elevador: la acera de las tiendas (losa de 0.6 m hundida en el suelo: su
+  // cara de arriba queda al ras de la acera hasta que sube).
   const lift = new THREE.Group(); scene.add(lift);
   const GZ = -0.35; // plano de los engranajes y de la cremallera
   const RACKX = TX - 1.3 - 0.16; // punta de los dientes de la cremallera: x = RACKX - 0.16
   const xPaso = RACKX - 0.08;
-  const DH = 0.6; // alto de la plataforma (caja oscura)
+  const DH = 0.6; // alto de la losa
+  const BASE = 0.08 - DH - 0.03; // la cara de arriba de la losa, al ras de la acera (y = 0.08)
   const c0 = new THREE.Vector3(xPaso - RP(0.85), DH + 0.92, GZ);
   const a1 = 1.9, a2 = 1.6;
   const c1 = c0.clone().add(new THREE.Vector3(Math.cos(a1), Math.sin(a1), 0).multiplyScalar(RP(0.85) + RP(0.64)));
   const c2 = c1.clone().add(new THREE.Vector3(Math.cos(a2), Math.sin(a2), 0).multiplyScalar(RP(0.64) + RP(1.06)));
   const centers = [c0, c1, c2];
-  const rk = rack(10, PITCH, c0.y); at(rk, RACKX - TX, 0, GZ - TZ); tower.add(rk);
-  const deckM = mat("#2b2738", { r: 0.6, m: 0.2 });
-  lift.add(at(mesh(G.box(4.6, DH, 2.3, 0.06), deckM), -1.75, DH / 2, 0.35));
-  lift.add(at(mesh(G.box(4.5, 0.04, 2.2, 0.02), mat("#8a6446", { r: 0.75 })), -1.75, DH + 0.01, 0.35));
-  // Franja de aviso amarilla en el borde (se lee como plataforma que se mueve).
-  lift.add(at(mesh(G.box(4.62, 0.08, 0.02, 0.01), mat("#e2b33c", { r: 0.55 })), -1.75, DH - 0.12, 1.51));
-  // Baranda delantera baja (no tapa las tiendas).
+  const rk = rack(12, PITCH, c0.y + BASE); at(rk, RACKX - TX, 0, GZ - TZ); tower.add(rk);
+  lift.add(at(mesh(G.box(4.6, DH, 2.55, 0.04), mat("#4b4656", { r: 0.75 })), -1.75, DH / 2, 0.475));
+  lift.add(at(mesh(G.box(4.56, 0.04, 2.51, 0.01), aceraM.clone()), -1.75, DH + 0.01, 0.475));
+  lift.children.at(-1).material.map = baldosaTex("#ada08c", "#8b7f6d", [5, 3]);
+  // Franja de aviso amarilla y negra en el canto (se ve al subir).
+  const avisoTex = canvasTex(512, 32, (c, W, H) => { c.fillStyle = "#e2b33c"; c.fillRect(0, 0, W, H); c.fillStyle = "#1b1928"; for (let x = -32; x < W; x += 48) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + 24, 0); c.lineTo(x + 48, 0); c.lineTo(x + 24, H); c.fill(); } }, { repeat: [4, 1] });
+  lift.add(at(mesh(G.box(4.62, 0.12, 0.02, 0.005), mat("#ffffff", { map: avisoTex, r: 0.6, unique: true }), false), -1.75, DH - 0.14, 1.76));
+  // Baranda: sube del piso justo antes de que la losa arranque.
   const barM = mat("#e2b33c", { r: 0.5, m: 0.3 });
-  lift.add(at(mesh(G.box(4.5, 0.05, 0.05, 0.02), barM), -1.75, DH + 0.27, 1.42));
-  for (let x = -3.9; x <= 0.4; x += 0.6) lift.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), x, DH + 0.14, 1.42));
+  const baranda = new THREE.Group(); baranda.position.y = DH + 0.03; lift.add(baranda);
+  baranda.add(at(mesh(G.box(4.5, 0.05, 0.05, 0.02), barM), -1.75, 0.26, 1.68));
+  for (let x = -3.95; x <= 0.45; x += 0.55) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), x, 0.13, 1.68));
+  baranda.add(at(mesh(G.box(0.05, 0.05, 2.45, 0.02), barM), -3.98, 0.26, 0.475));
+  for (let z = -0.7; z <= 1.6; z += 0.57) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), -3.98, 0.13, z));
   // Mástil de acero amarillo: dos postes y travesaños donde van los ejes de los
-  // engranajes, con guías que abrazan la cremallera. Sale de la plataforma
-  // justo antes de que llegue TECH.
+  // engranajes, con guías que abrazan la cremallera. Sale de la losa justo
+  // antes de que llegue TECH.
   const mast = new THREE.Group(); mast.position.y = DH; lift.add(mast);
   const mastM = mat("#e2b33c", { r: 0.55, m: 0.3 }), MZ = GZ - 0.34;
   const altoM = c2.y + 0.4 - DH;
@@ -443,12 +553,37 @@ export async function gigantes(ctx) {
   }
   for (const y of [0.2, altoM - 0.2]) mast.add(at(mesh(G.box(0.4, 0.3, 0.46, 0.05), mastM), RACKX - 0.02, y, GZ));
   mast.add(at(mesh(G.box(0.6, 0.12, 0.2, 0.02), mastM), RACKX - 0.32, 0.2, MZ + 0.1));
-  const shop = tienda({ sign: "OPEN", lit: 0.05 }); shop.scale.setScalar(0.72); at(shop, -3.15, DH + 0.02, 0.55); lift.add(shop);
-  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(0.72); at(cafe, -1.75, DH + 0.02, 0.45); lift.add(cafe);
+  const shop = tienda({ sign: "OPEN", lit: 0.05 }); shop.scale.setScalar(0.72); at(shop, -3.15, DH + 0.03, 0.55); lift.add(shop);
+  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(0.72); at(cafe, -1.7, DH + 0.03, 0.45); lift.add(cafe);
+  // Puertas más altas que la gente (la de fábrica medía 0.54 m a esta escala).
+  for (const tt of [shop, cafe]) { const door = tt.children[3]; door.scale.y = 1.38; door.position.y = 0.38 * 1.38; }
   const shopLight = new THREE.PointLight("#ffc46a", 0, 3, 1.8); shopLight.position.set(-3.0, DH + 0.6, 1.4); lift.add(shopLight);
-  // La dueña de la tienda: más chica que su tienda.
+  // La dueña de la tienda, con su escoba: más chica que su tienda y su puerta.
   const duena = toy({ shirt: "#ff5a1f", pants: "#2b2f3a", hair: "tufts", hairColor: "#2a1a12", apron: "#f3e6d6", skin: "#c98b5c" });
-  duena.scale.setScalar(0.34); at(duena, -2.55, DH + 0.02, 1.15); lift.add(duena);
+  const DS = 0.3; duena.scale.setScalar(DS); lift.add(duena);
+  const D = duena.userData;
+  const escoba = new THREE.Group(); D.arms[1].hand.add(escoba);
+  escoba.add(at(mesh(G.cyl(0.035, 0.035, 1.05, 8), mat("#a8743f", { r: 0.7 })), 0, -0.38, 0));
+  escoba.add(at(mesh(G.box(0.36, 0.06, 0.13, 0.02), mat("#c0392b", { r: 0.6 })), 0, -0.92, 0));
+  escoba.add(at(mesh(G.box(0.34, 0.22, 0.1, 0.03), mat("#d9b35c", { r: 0.9 })), 0, -1.06, 0));
+  const puntaEscoba = at(new THREE.Object3D(), 0, -1.17, 0); escoba.add(puntaEscoba);
+  const sombraM = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.3, depthWrite: false });
+  const sombraD = mesh(new THREE.CircleGeometry(0.16, 20), sombraM, false); sombraD.rotation.x = -Math.PI / 2; lift.add(sombraD);
+  // La tijera: lo que sostiene la losa cuando sube, anclada al suelo.
+  const tijera = new THREE.Group(); scene.add(tijera);
+  const tijM = mat("#e2b33c", { r: 0.5, m: 0.3 }), pinM = mat("#3a3846", { r: 0.5, m: 0.5 });
+  const NB = 3, LB = 3.3, ZS = [-0.6, 1.5], XC = -1.75;
+  const barras = [];
+  for (const z of ZS) for (let i = 0; i < NB; i++) for (let s = 0; s < 2; s++) { const b = mesh(G.box(LB, 0.13, 0.09, 0.03), tijM); tijera.add(b); barras.push({ b, z, i, s }); }
+  const ejes = [];
+  for (let i = 0; i <= NB; i++) for (const s of [0, 1]) { const e = mesh(G.cyl(0.05, 0.05, ZS[1] - ZS[0] + 0.16, 10), pinM); e.rotation.x = Math.PI / 2; tijera.add(e); ejes.push({ e, i, s }); }
+  const pernos = [];
+  for (const z of ZS) for (let i = 0; i < NB; i++) { const p = mesh(G.cyl(0.06, 0.06, 0.16, 12), pinM); p.rotation.x = Math.PI / 2; tijera.add(p); pernos.push({ p, z, i }); }
+  const piston = mesh(G.cyl(0.09, 0.09, 1, 12), mat("#56535f", { r: 0.4, m: 0.6 })), vastago = mesh(G.cyl(0.045, 0.045, 1, 10), mat("#cfd3dc", { r: 0.35, m: 0.8 }));
+  tijera.add(piston, vastago);
+  const baseT = at(new THREE.Group(), XC, 0, 0.45); scene.add(baseT);
+  baseT.add(at(mesh(G.box(4.1, 0.04, 2.3, 0.01), mat("#3a3744", { r: 0.8 }), false), 0, 0.02, 0));
+  for (const z of [-1.1, 1.1]) baseT.add(at(mesh(G.box(4.1, 0.045, 0.1, 0.005), mat("#ffffff", { map: avisoTex, r: 0.6, unique: true }), false), 0, 0.023, z));
   const gears = gearDef.map((d, i) => {
     const g = new THREE.Group();
     const wheel = mesh(gearGeo(d.r, d.teeth, 0.28, 0.16), d.m); g.add(wheel);
@@ -464,24 +599,25 @@ export async function gigantes(ctx) {
   { const f = fase(a1, rot0[0], 12); const gph = ((0.25 - f) % 1 + 1) % 1; rot0[1] = a1 + Math.PI - gph * ((2 * Math.PI) / 9); }
   { const f = fase(a2, rot0[1], 9); const gph = ((0.25 - f) % 1 + 1) % 1; rot0[2] = a2 + Math.PI - gph * ((2 * Math.PI) / 15); }
   const glow = sparkles(30, "#d7b8ff", 0.1, 71); scene.add(glow);
-  const dust = dustPuff(18, "#cdbda6", 5); scene.add(dust);
+  const dust = polvo(110, "#cdbda6", 5, 0.32); scene.add(dust);
   const chispas = sparkles(24, "#ffe08a", 0.09, 72); scene.add(chispas);
+  const V = new THREE.Vector3();
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.6, rise: 27.6, giants: 28.8, spin: 32.55 };
   function update(t) {
-    // Cámara primero (todo lo demás la puede usar). Sube junto con la plataforma.
+    // Cámara primero (todo lo demás la puede usar). Sube junto con la losa.
     const sp = Math.max(0, t - T.spin);
     const rise = Math.min(sp * sp * 0.75 + sp * 0.35, 4.4);
-    const p = key(t, [[22.4, [-3.0, 1.6, 5.2]], [24.0, [-2.8, 1.7, 5.8], E.inOut], [26.3, [-2.2, 1.9, 6.8], E.inOutSine],
-      [27.5, [-1.6, 1.5, 8.2], E.inOut], [28.8, [-1.9, 1.3, 9.0], E.inOut], [29.5, [-1.3, 2.2, 11.6], E.inOut], [32.5, [-1.15, 2.25, 11.3], E.inOutSine],
-      [34.6, [-2.0, 2.0, 8.8], E.inOut]]);
-    const tg = key(t, [[22.4, [-3.0, 0.55, 0.9]], [24.0, [-2.85, 0.55, 0.9], E.inOut], [26.3, [-2.4, 0.6, 0.8], E.inOutSine],
-      [27.5, [-0.5, 1.0, -0.6], E.inOut], [28.8, [0.1, 1.4, -0.8], E.inOut], [29.5, [-1.45, 0.95, -0.2], E.inOut], [32.5, [-1.45, 0.95, -0.2], E.inOutSine],
-      [34.6, [-1.75, 1.3, -0.2], E.inOut]]);
+    const p = key(t, [[22.4, [-2.95, 1.35, 5.0]], [24.0, [-2.8, 1.4, 5.5], E.inOut], [26.3, [-2.3, 1.6, 6.6], E.inOutSine],
+      [27.5, [-1.6, 1.7, 8.8], E.inOut], [28.8, [-0.6, 1.9, 11.9], E.inOut], [29.6, [-0.6, 2.0, 11.8], E.inOutSine], [32.5, [-0.6, 2.0, 11.6], E.inOutSine],
+      [34.6, [-0.6, 2.0, 11.3], E.inOutSine]]);
+    const tg = key(t, [[22.4, [-2.85, 0.0, 1.0]], [24.0, [-2.7, 0.0, 1.0], E.inOut], [26.3, [-2.2, 0.1, 0.8], E.inOutSine],
+      [27.5, [-1.6, 0.35, 0.0], E.inOut], [28.8, [-0.6, 0.3, -0.3], E.inOut], [29.6, [-0.6, 0.12, -0.3], E.inOutSine], [32.5, [-0.6, 0.12, -0.3], E.inOutSine],
+      [34.6, [-0.6, 0.15, -0.3], E.inOutSine]]);
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
     camera.position.set(p[0] + sx, p[1] + sy + rise, p[2]);
     camera.lookAt(tg[0], tg[1] + rise, tg[2]);
-    camera.fov = key(t, [[22.4, 44], [26.3, 46], [27.5, 52], [28.8, 58], [29.5, 50]]);
+    camera.fov = key(t, [[22.4, 44], [26.3, 46], [27.5, 52], [28.8, 58]]);
     camera.updateProjectionMatrix();
 
     autos.forEach(({ a, z, dir, x0, v }) => {
@@ -493,29 +629,63 @@ export async function gigantes(ctx) {
     const lk = seg(t, T.lights, T.lights + 0.4);
     shop.userData.win.emissiveIntensity = 0.05 + lk * 0.8;
     shopLight.intensity = lk * 1.6;
+    faroles.forEach((f) => { f.material.emissiveIntensity = 0.25 + lk * 0.5; });
     shop.userData.awning.rotation.x = 0.35 + Math.sin(t * 3) * 0.03;
     const ck = seg(t, T.cafe, T.cafe + 0.55, E.outBack);
     cafe.scale.setScalar(0.72 * Math.max(0.001, ck));
     cafe.visible = ck > 0.001;
-    // La dueña: enciende el letrero (brazo arriba), saluda con «small» y se agarra al subir.
-    const prende = Math.sin(clamp((t - (T.lights - 0.35)) / 0.8) * Math.PI);
-    const saluda = seg(t, T.wave - 0.2, T.wave + 0.2) * (1 - seg(t, T.wave + 1.2, T.wave + 1.6));
-    const mira = seg(t, T.rise, T.rise + 0.5) * (1 - seg(t, 29.2, 29.8));
-    const agarra = seg(t, T.spin - 0.1, T.spin + 0.3);
-    duena.rotation.y = lerp(-0.25, 0.5, mira) + prende * -0.6;
+
+    // ---- la dueña ----
+    // 22.4 barre la acera (peso de un pie al otro); 23.7 se agacha y en 24.1
+    // salta con los brazos arriba cuando se prenden las luces; mira a la
+    // cámara orgullosa; saluda con «small» (26.1); se echa atrás cuando sale
+    // el gigante; se agarra de la baranda al subir y festeja con «leverage».
+    const barre = 1 - seg(t, 23.45, 23.75);
+    const sw = Math.sin((t - 22.4) * Math.PI * 2 * 1.35);
+    const agacha = seg(t, 23.6, 23.95, E.out) * (1 - seg(t, 24.0, 24.12, E.in));
+    const salto = Math.sin(clamp((t - 24.02) / 0.42) * Math.PI);
+    const brazosArriba = seg(t, 23.98, 24.15, E.out) * (1 - seg(t, 24.55, 24.95));
+    const aterriza = Math.sin(clamp((t - 24.42) / 0.3) * Math.PI);
+    const saluda = seg(t, T.wave - 0.3, T.wave + 0.05, E.outBack) * (1 - seg(t, T.wave + 1.25, T.wave + 1.6));
+    const mira = seg(t, T.rise, T.rise + 0.45, E.out) * (1 - seg(t, 29.6, 30.2));
+    const gira = seg(t, 30.0, 30.6) * (1 - seg(t, 32.2, 32.5));
+    const agarra = seg(t, T.spin - 0.2, T.spin + 0.15, E.out) * (1 - seg(t, 33.5, 33.8));
+    const festeja = seg(t, 33.55, 33.85, E.outBack);
+    const respira = Math.sin(t * 2.4) * 0.015;
+    const dx = lerp(-2.32, -2.12, seg(t, 22.4, 23.6, E.inOutSine)) - mira * 0.06;
+    duena.position.set(dx, DH + 0.03, 1.46 - mira * 0.06 + agarra * 0.04);
+    duena.rotation.y = lerp(0.35 + sw * 0.25, -0.12, seg(t, 23.45, 23.9)) + gira * 0.9 - mira * 0.1;
+    const hop = Math.max(0, salto) * 0.55;
+    const extraY = hop + Math.abs(Math.sin((t - T.wave) * 7)) * 0.05 * saluda + Math.abs(Math.sin((t - 33.6) * 8)) * 0.06 * festeja * (1 - seg(t, 34.3, 34.6));
     duena.pose({
-      shRx: -prende * 2.2 - saluda * 2.5 - agarra * 0.6, shRz: 0.12 + saluda * 0.5 + Math.sin(t * 12) * 0.25 * saluda, elR: -0.3 - saluda * 0.6 - prende * 0.4,
-      shLx: -agarra * 0.6 + Math.sin(t * 2.2) * 0.05, elL: -0.3 - agarra * 0.5, nod: -mira * 0.5 + agarra * 0.1, bend: -mira * 0.1,
-      knL: agarra * 0.25, knR: agarra * 0.25, hipL: -agarra * 0.2, hipR: -agarra * 0.2, y: -agarra * 0.03 + Math.abs(Math.sin(t * 4)) * 0.02 * saluda,
-      blink: blinkAt(t, 2), smile: 1 - mira * 0.4 + agarra * 0.3, brow: mira * 0.03,
+      // Brazo derecho con la escoba: barre de lado a lado; arriba al saltar.
+      shRx: lerp(-0.75, -0.55, 1 - barre) - brazosArriba * 2.0 - agarra * 0.15 - festeja * 1.9 + sw * 0.08 * barre,
+      shRz: 0.15 + sw * 0.32 * barre + brazosArriba * 0.35 + festeja * 0.2,
+      elR: -0.35 - barre * 0.2 + brazosArriba * 0.15,
+      shLx: -0.95 * barre - brazosArriba * 2.4 - saluda * 2.5 - agarra * 0.95 + mira * -0.55 - (1 - barre) * 0.08,
+      shLz: -0.35 * barre + 0.12 + brazosArriba * 0.4 + saluda * (0.45 + Math.sin((t - T.wave) * 13) * 0.3) + mira * 0.15,
+      elL: -0.5 * barre - 0.2 - saluda * 0.5 - mira * 0.6 - agarra * 0.2,
+      twist: sw * 0.3 * barre,
+      bend: 0.18 * barre + agacha * 0.3 - mira * 0.16 + agarra * 0.25 - festeja * 0.1 + respira,
+      lean: -sw * 0.05 * barre,
+      nod: 0.25 * barre + agacha * 0.15 - mira * 0.55 - brazosArriba * 0.2 + saluda * 0.08 - festeja * 0.2,
+      look: gira * 0.3,
+      hipL: -agacha * 0.6 - agarra * 0.35 - aterriza * 0.35 + sw * 0.08 * barre, hipR: -agacha * 0.6 - agarra * 0.35 - aterriza * 0.35 - sw * 0.08 * barre,
+      knL: agacha * 1.0 + agarra * 0.6 + aterriza * 0.6, knR: agacha * 1.0 + agarra * 0.6 + aterriza * 0.6,
+      y: 0,
+      blink: blinkAt(t, 2), smile: 1 + brazosArriba * 0.4 + saluda * 0.3 - mira * 0.5 + festeja * 0.5, smileW: 1 + festeja * 0.3, brow: mira * 0.04 + brazosArriba * 0.03,
     });
+    // Escoba: si la punta se mete en el piso, se inclina hacia adelante.
+    escoba.rotation.set(0, 0, 0);
+
     // El gigante sale del suelo con temblor y polvo
     const tk = seg(t, T.rise, T.giants, E.out);
-    tower.position.y = lerp(-10.5, 0, tk);
+    tower.position.y = lerp(-14.5, 0, tk);
     tower.visible = tk > 0.001;
-    dust.position.set(TX, 0.15, TZ + 1.0); dust.update(clamp((t - T.rise) / 1.6), 3.4);
-    // Engranajes: entran a su eje, engranan y suben la plataforma por la cremallera
-    lift.position.y = rise;
+    dust.position.set(TX - 0.3, 0.1, TZ + 1.6); dust.update(clamp((t - T.rise) / 1.8), 2.2);
+    // Engranajes: entran a su eje, engranan y suben la losa por la cremallera
+    lift.position.y = rise + BASE;
+    baranda.scale.y = Math.max(0.001, seg(t, T.spin - 0.45, T.spin - 0.15, E.outBack)); baranda.visible = t > T.spin - 0.45;
     const mk = seg(t, 29.0, 29.4, E.outBack);
     mast.scale.y = Math.max(0.001, mk); mast.visible = mk > 0.001;
     const ang = -rise / RP(0.85);
@@ -532,11 +702,44 @@ export async function gigantes(ctx) {
       const clic = t > d.at + 0.5 ? Math.sin(clamp((t - d.at - 0.5) / 0.25) * Math.PI) * 0.04 : 0;
       g.userData.wheel.rotation.z = rot0[i] + intro + ang * ratios[i] + clic;
     });
+    // Tijera: del suelo a la cara de abajo de la losa (largo de barra fijo).
+    const yTop = rise + BASE - 0.05, y0 = 0.1;
+    const hh = (yTop - y0) / NB;
+    tijera.visible = hh > 0.03; baseT.visible = tijera.visible;
+    if (tijera.visible) {
+      const ww = Math.sqrt(Math.max(0.01, LB * LB - hh * hh));
+      const xl = XC - ww / 2, xr = XC + ww / 2, angB = Math.atan2(hh, ww);
+      barras.forEach(({ b, z, i, s }) => { b.position.set(XC, y0 + (i + 0.5) * hh, z); b.rotation.set(0, 0, s ? -angB : angB); });
+      ejes.forEach(({ e, i, s }) => { e.position.set(s ? xr : xl, y0 + i * hh, (ZS[0] + ZS[1]) / 2); });
+      pernos.forEach(({ p, z, i }) => { p.position.set(XC, y0 + (i + 0.5) * hh, z); });
+      // Pistón: de la base al perno central de la primera tijera.
+      const A = new THREE.Vector3(XC - 1.1, 0.12, 0.45), B = new THREE.Vector3(XC, y0 + hh * 0.5, 0.45);
+      const dd = B.clone().sub(A), L = dd.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dd.clone().normalize());
+      const lp = Math.min(1.1, L * 0.55);
+      piston.scale.set(1, lp, 1); piston.position.copy(A).addScaledVector(dd, lp / L / 2); piston.quaternion.copy(q);
+      vastago.scale.set(1, L, 1); vastago.position.copy(A).addScaledVector(dd, 0.5); vastago.quaternion.copy(q);
+    }
+    // Pies de la dueña en la losa y escoba sin atravesar el piso.
+    {
+      const piso = rise + BASE + DH + 0.03;
+      duena.updateWorldMatrix(true, true);
+      let lo = 9;
+      for (const s of [-1, 1]) { D.legs[s].knee.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(D.legs[s].knee.children[1]); lo = Math.min(lo, b.min.y); }
+      D.body.position.y += (piso - lo) / DS + extraY;
+      duena.updateWorldMatrix(true, true);
+      for (let it = 0; it < 12; it++) {
+        puntaEscoba.getWorldPosition(V);
+        if (V.y >= piso + 0.005) break;
+        escoba.rotation.x -= 0.06; escoba.updateWorldMatrix(true, true);
+      }
+      sombraD.position.set(duena.position.x, DH + 0.035, duena.position.z);
+      sombraD.scale.setScalar(1 - clamp(hop * DS * 2));
+    }
     // Chispas donde TECH muerde la cremallera
     const cp = chispas.geometry.attributes.position;
     chispas.userData.seeds.forEach((s, i) => {
       const k = ((t - T.spin) * 2.2 + s[3]) % 1;
-      cp.setXYZ(i, xPaso + (s[0] - 0.7) * 0.6 * k, c0.y + rise + (s[1] - 0.5) * 0.4 - k * 0.6, GZ + 0.2 + s[2] * 0.3);
+      cp.setXYZ(i, xPaso + (s[0] - 0.7) * 0.6 * k, c0.y + rise + BASE + (s[1] - 0.5) * 0.4 - k * 0.6, GZ + 0.2 + s[2] * 0.3);
     });
     cp.needsUpdate = true;
     chispas.material.opacity = seg(t, T.spin + 0.1, T.spin + 0.3) * 0.9;
@@ -545,7 +748,7 @@ export async function gigantes(ctx) {
       const c = centers[i % 3];
       const k = ((t - T.spin) * 0.8 + s[3]) % 1;
       const a = s[0] * Math.PI * 2 + t;
-      gp.setXYZ(i, c.x + Math.cos(a) * (0.9 + k), c.y + rise + Math.sin(a) * (0.9 + k) + k * 0.4, c.z + 0.25);
+      gp.setXYZ(i, c.x + Math.cos(a) * (0.9 + k), c.y + rise + BASE + Math.sin(a) * (0.9 + k) + k * 0.4, c.z + 0.25);
     });
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.7;
