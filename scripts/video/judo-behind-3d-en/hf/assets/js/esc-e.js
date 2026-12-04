@@ -258,7 +258,6 @@ export async function caminata(ctx) {
       tg = [0, lerp(1.45 - LOW, -6.0, ck), lerp(zTurn, -20, ck)];
     }
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50;
-    if (typeof window !== "undefined" && window.__camE) { camera.position.set(...window.__camE.p); camera.lookAt(...window.__camE.tg); camera.fov = window.__camE.fov ?? 50; }
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
     // ---- Atardecer
@@ -402,6 +401,11 @@ export async function caminata(ctx) {
         const f = new THREE.Vector3(0, -0.25, 0.06); ch.userData.legs[s].knee.localToWorld(f);
         const b = fb[n++]; b.position.set(f.x, 0.045, f.z); b.material.opacity = 0.5 * (1 - clamp((f.y - 0.065) / 0.2));
       }
+    }
+    if (typeof window !== "undefined" && window.__camE) {
+      // Cámara de prueba (se quita al final): sigue a la hoja desde un lado.
+      const c = window.__camE, d = doc.getWorldPosition(v3(0, 0, 0));
+      camera.position.copy(d).add(v3(...c.off)); camera.lookAt(d.x, d.y, d.z); camera.fov = c.fov ?? 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     }
     if (typeof window !== "undefined" && window.__dbgE) dbg();
   }

@@ -455,6 +455,7 @@ export async function cantera(ctx) {
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
+    { const _d = new URLSearchParams(location.search).get("dbgcam"); if (_d) { const a = _d.split(",").map(Number); camera.position.set(a[0], a[1], a[2]); camera.up.set(0, 1, 0); camera.lookAt(a[3], a[4], a[5]); camera.fov = a[6] || 30; camera.updateProjectionMatrix(); } } // DBG
   }
   return { scene, camera, update, bloom: 0.3 };
 }
@@ -883,11 +884,11 @@ export async function cuarto(ctx) {
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.35], [chest, -1.2]),
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.55], [chest, -1.2]),
       shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [up, 0.45]),
-      shRz: mix(lerp(0.0, 0.12, restK), [present, 1.3], [chest, 0.3]),
+      shRz: mix(lerp(0.0, 0.12, restK), [present, 1.5], [chest, 0.3]),
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]),
-      elR: mix(lerp(tyRe, -0.85, restK), [present, -0.9], [chest, -1.7 + habla(t) * 0.16]),
+      elR: mix(lerp(tyRe, -0.85, restK), [present, -0.75], [chest, -1.7 + habla(t) * 0.16]),
       ...LEGS,
       bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
@@ -921,8 +922,8 @@ export async function cuarto(ctx) {
     // La otra mano: palma arriba hacia la bandera al presentar; palma arriba
     // y dedos hacia la cámara al explicar.
     if (palmaR > 0) {
-      const F = new THREE.Vector3(0.75, 0.2, 0.6).multiplyScalar(present).add(new THREE.Vector3(0.9, 0.35, 0.35).multiplyScalar(chest));
-      const P = new THREE.Vector3(0, 0.85, 0.5).multiplyScalar(present).add(new THREE.Vector3(-0.1, 0.65, 0.75).multiplyScalar(chest));
+      const F = new THREE.Vector3(0.75, 0.2, 0.6).multiplyScalar(present).add(new THREE.Vector3(0.85, 0.2, 0.5).multiplyScalar(chest));
+      const P = new THREE.Vector3(0, 0.85, 0.5).multiplyScalar(present).add(new THREE.Vector3(-0.1, 0.85, 0.45).multiplyScalar(chest));
       orientaMano(HR, 1, F, P, palmaR);
     }
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
@@ -966,6 +967,7 @@ export async function cuarto(ctx) {
     });
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
+    { const _d = new URLSearchParams(location.search).get("dbgcam"); if (_d) { const a = _d.split(",").map(Number); camera.position.set(a[0], a[1], a[2]); camera.up.set(0, 1, 0); camera.lookAt(a[3], a[4], a[5]); camera.fov = a[6] || 30; camera.updateProjectionMatrix(); } } // DBG
   }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }

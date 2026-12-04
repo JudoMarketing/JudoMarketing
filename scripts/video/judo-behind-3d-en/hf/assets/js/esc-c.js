@@ -472,7 +472,8 @@ export async function diagnostico(ctx) {
     meta.userData.holo.opacity = 0.4 * (1 - crece); meta.userData.linea.opacity = 0.95 * (1 - crece);
     haz.visible = mk > 0.001; haz.material.opacity = 0.08 * mk * (1 - crece * 0.6); haz.scale.set(1, Math.max(0.001, mk), 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
-    const gk = seg(t, V.ser - 0.2, V.ser + 0.15, E.outBack) * (1 - seg(t, V.estrategia - 0.3, V.estrategia - 0.05));
+    // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.
+    const gk = seg(t, V.ser - 0.2, V.ser + 0.15, E.outBack) * (1 - seg(t, V.adentro + 0.1, V.adentro + 0.5));
     // Ronda 3: el GOAL final se va antes de la cortina (58.35): no se mezcla
     // con los textos del taller.
     const gk2 = seg(t, V.crecer, V.crecer + 0.3, E.outBack) * (1 - seg(t, 58.1, 58.32, E.in));

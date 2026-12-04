@@ -410,7 +410,8 @@ export async function dojo(ctx) {
 
     for (const U of [S, B]) for (const s of [-1, 1]) U.arms[s].hand.rotation.set(0, 0, 0);
     dB[-1](0.3); dB[1](0.3);
-    if (reach > 0 && t < T.suelta + 0.2) {
+    const kGB = seg(t, T.grip - 0.55, T.grip, E.inOut) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
+    if ((reach > 0 || kGB > 0) && t < T.suelta + 0.2) {
       const giro = small.rotation.y - Math.PI / 2;
       const polo = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), giro);
       // Cuándo agarra cada uno. El pequeño: izquierda en la manga derecha del
@@ -419,12 +420,11 @@ export async function dojo(ctx) {
       // El grande: sus manos en las mangas del pequeño, arriba del codo, por
       // fuera; las suelta cuando el pequeño gira.
       const u = seg(t, T.turn, T.load - 0.05, E.inOut);
-      const kGB = seg(t, T.grip - 0.2, T.grip + 0.05, E.out) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
-      // 1) Brazo derecho del grande: lo jalan hacia el frente del pequeño, a la
-      // altura de la barriga y por su costado (nunca frente a la cara).
+      // 1) Brazo derecho del grande: el pequeño lo jala hacia su propia cadera,
+      // por su costado (como el hikite de verdad), nunca frente a la cara.
       const kb = seg(t, T.turn, T.load, E.inOut) * kManga;
-      const delante = S.spine.localToWorld(new V3(0.22, 0.12, 0.55));
-      if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.4, -0.3, 1));
+      const delante = S.spine.localToWorld(new V3(0.56, 0.2, 0.28));
+      if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
       small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
       const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
       for (let pasada = 0; pasada < 2; pasada++) {
