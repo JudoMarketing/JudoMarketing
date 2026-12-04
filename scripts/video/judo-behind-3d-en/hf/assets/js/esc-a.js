@@ -101,19 +101,45 @@ function veinTex() {
     }
   });
 }
+// Pico de una mano (ronda 3: el de dos manos no cabía sin cruzar el casco).
+// Mango sobre +z: el puño agarra en z = 0; la cabeza en z = 0.84 con la punta
+// hacia -y (la que pega) y la pala plana hacia +y.
 function pickaxe() {
   const g = new THREE.Group();
-  const wood = mat("#9a6236", { r: 0.7 });
-  const steel = mat("#b9bfca", { r: 0.45, m: 0.5 });
-  const handle = at(mesh(G.cyl(0.045, 0.05, 1.25, 12), wood), 0, 0, 0.5); handle.rotation.x = Math.PI / 2; g.add(handle);
-  const head = at(new THREE.Group(), 0, 0, 1.08); g.add(head);
-  for (const s of [-1, 1]) {
-    const c = mesh(new THREE.ConeGeometry(0.06, 0.48, 12), steel);
-    c.position.set(0, 0.25 * s, 0); c.rotation.x = s > 0 ? 0 : Math.PI; c.rotation.z = 0.12 * s; head.add(c);
-  }
-  head.add(mesh(G.box(0.11, 0.11, 0.11, 0.03), steel));
-  g.userData.tip = head;
+  const wood = mat("#9a6236", { r: 0.7 }), grip = mat("#3b2b20", { r: 0.85 });
+  const steel = mat("#aab1bd", { r: 0.45, m: 0.55 });
+  const handle = at(mesh(G.cyl(0.036, 0.043, 0.98, 12), wood), 0, 0, 0.4); handle.rotation.x = Math.PI / 2; g.add(handle);
+  const wrap = at(mesh(G.cyl(0.046, 0.046, 0.2, 12), grip), 0, 0, 0.0); wrap.rotation.x = Math.PI / 2; g.add(wrap);
+  const head = at(new THREE.Group(), 0, 0, 0.84); g.add(head);
+  head.add(mesh(G.box(0.1, 0.14, 0.12, 0.025), steel));
+  const punta = at(mesh(new THREE.ConeGeometry(0.052, 0.42, 12), steel), 0, -0.25, -0.02); punta.rotation.x = Math.PI + 0.1; head.add(punta);
+  const pala = at(mesh(G.box(0.1, 0.3, 0.03, 0.012), steel), 0, 0.21, -0.015); pala.rotation.x = -0.1; head.add(pala);
+  g.userData.punta = punta;
   return g;
+}
+// IK de dos huesos para un brazo del muñeco (hombro, codo a 0.34, mano a 0.3).
+// Lleva la mano a `target` (mundo) con el codo hacia `pole` (mundo).
+const _ik = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion() };
+export function brazoIK(arm, target, pole) {
+  const sh = arm.sh, sp = sh.parent;
+  sp.updateMatrixWorld(true);
+  const P = sp.worldToLocal(_ik.a.copy(target)).sub(sh.position);
+  const Pl = sp.worldToLocal(_ik.b.copy(pole)).sub(sh.position);
+  const A = 0.34, B = 0.3;
+  const D = clamp(P.length(), 0.1, A + B - 0.003);
+  const beta = Math.PI - Math.acos(clamp((A * A + B * B - D * D) / (2 * A * B), -1, 1));
+  const H0 = _ik.c.set(0, -A - B * Math.cos(beta), B * Math.sin(beta)).normalize();
+  const n = P.clone().normalize();
+  const q = _ik.q.setFromUnitVectors(H0, n);
+  const e = new THREE.Vector3(0, -1, 0).applyQuaternion(q);
+  e.addScaledVector(n, -e.dot(n)); Pl.addScaledVector(n, -Pl.dot(n));
+  if (e.lengthSq() > 1e-8 && Pl.lengthSq() > 1e-8) {
+    e.normalize(); Pl.normalize();
+    const ang = Math.atan2(new THREE.Vector3().crossVectors(e, Pl).dot(n), e.dot(Pl));
+    q.premultiply(_ik.q2.setFromAxisAngle(n, ang));
+  }
+  sh.quaternion.copy(q);
+  arm.el.rotation.set(-beta, 0, 0);
 }
 function excavator() {
   const g = new THREE.Group();
@@ -147,9 +173,8 @@ function poseObrero(k, extra = {}) {
   const ext = Math.max(piernas(hipL, knL), piernas(hipR, knR));
   const coil = Math.max(0, k - 1);
   return {
-    shLx: lerp(-1.3, -2.5, clamp(k)) - coil * 0.3, shRx: lerp(-1.3, -2.5, clamp(k)) - coil * 0.3, shLz: -0.28 + coil * 0.3, shRz: -0.32 + coil * 0.3,
-    elL: lerp(-0.22, -0.45, clamp(k)), elR: lerp(-0.18, -0.4, clamp(k)),
-    bend: lerp(0.32, -0.12, clamp(k)) - coil * 0.6, nod: lerp(0.28, 0.02, clamp(k)), twist: lerp(0.05, -0.12, clamp(k)),
+    // Los brazos los pone ponPico() con IK (mano en el mango, la otra en la cadera).
+    bend: lerp(0.2, -0.12, clamp(k)) - coil * 0.6, nod: lerp(0.2, 0.02, clamp(k)), twist: lerp(0.08, -0.22, clamp(k)) - coil * 0.3,
     hipL, hipR, knL, knR, y: ext - 0.555 + coil * 0.12,
     ...extra,
   };
@@ -231,14 +256,16 @@ export async function cantera(ctx) {
   const REACH = [[0, 0], [0.14, 0.22], [0.34, 0.62], [0.62, 1.15]];
   const goldLight = new THREE.PointLight("#ffb63a", 0, 4, 1.8); goldLight.position.set(-0.3, 0.1, 0); rock.add(goldLight);
   const gold = new THREE.Group(); gold.position.set(-0.2, 0.02, 0); rock.add(gold);
-  const goldM = new THREE.MeshStandardMaterial({ color: "#e2a420", metalness: 0.85, roughness: 0.4, emissive: "#ff9a1a", emissiveIntensity: 0.05, flatShading: true });
+  // Ronda 3: oro amarillo limpio (no mostaza), pepitas de más caras, con su
+  // propia luz cálida; sube por encima de la roca abierta (nada delante).
+  const goldM = new THREE.MeshStandardMaterial({ color: "#ffc93a", metalness: 0.9, roughness: 0.3, emissive: "#ffa21a", emissiveIntensity: 0.16, flatShading: true, envMapIntensity: 1.4 });
   for (let i = 0; i < 9; i++) {
-    const n = mesh(new THREE.IcosahedronGeometry(0.15 + r() * 0.13, 0), goldM);
+    const n = mesh(new THREE.IcosahedronGeometry(0.15 + r() * 0.13, 1), goldM);
     n.position.set((r() - 0.5) * 0.6, -0.25 + r() * 0.55, (r() - 0.5) * 0.18); n.rotation.set(r() * 3, r() * 3, r() * 3); gold.add(n);
   }
   const glint = sparkles(10, "#fff1c0", 0.14, 9); rock.add(glint);
   const chips = [];
-  for (let i = 0; i < 16; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.04 + r() * 0.05, 0), rockM); c.userData.v = [(r() - 0.5) * 2.2, 1.6 + r() * 1.8, (r() - 0.2) * 2.0, r() * 10]; scene.add(c); chips.push(c); }
+  for (let i = 0; i < 16; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.04 + r() * 0.05, 0), rockM); c.userData.v = [(r() - 0.5) * 2.2, 1.2 + r() * 1.2, (r() - 0.2) * 2.0, r() * 10]; if (i % 4 === 3) c.userData.v[2] = -Math.abs(c.userData.v[2]) - 0.6; scene.add(c); chips.push(c); }
   const sparks = sparkles(32, "#ffd27a", 0.07, 4); scene.add(sparks);
   const dusts = T.hits.map((h, i) => { const d = polvo(36, "#e9c9a0", 30 + i, 0.11); scene.add(d); return d; });
   const bigDust = polvo(80, "#c9a67c", 77, 0.2); scene.add(bigDust);
@@ -249,19 +276,73 @@ export async function cantera(ctx) {
   // Obrero de juguete (casco amarillo). Se coloca para que la punta del pico
   // caiga justo en la grieta.
   const worker = toy({ hardhat: "#ffc61a", vest: C.orange, shirt: "#f1f1f1", pants: "#2f4f86", mustache: true, hair: "short", skin: "#d39a6a", skin2: "#c0855a", belt: "#4a3420" });
-  const WROT = 0.92;
+  // Ronda 3: de 3/4 de frente (la cámara a su derecha) y el pico en la mano
+  // derecha, que sube por el costado y queda detrás del hombro: el mango nunca
+  // pasa por encima del casco ni el puño delante de la cara.
+  const WROT = 0.67;
   worker.rotation.y = WROT; scene.add(worker);
-  const pick = pickaxe(); worker.userData.arms[1].hand.add(pick);
-  pick.position.set(-0.08, -0.04, 0.02);
-  const PICK_DOWN = 0.62, PICK_UP = 1.0;
-  function puntaAbajo() {
-    const a = pick.userData.tip.localToWorld(new THREE.Vector3(0, 0.49, 0)), b = pick.userData.tip.localToWorld(new THREE.Vector3(0, -0.49, 0));
-    return a.y < b.y ? a : b;
+  const WA = worker.userData.arms;
+  const pick = pickaxe(); scene.add(pick);
+  const XL = new THREE.Vector3(1, 0, 0);
+  // Claves: mano respecto del hombro derecho (ejes del obrero) y dirección del
+  // mango. k = 0 clavado, 0.45 subiendo por el costado, 1 arriba detrás del
+  // hombro, 1.25 cargado (anticipación). La dirección del golpe sale de resolver
+  // que la punta caiga en la grieta (D0).
+  let D0 = new THREE.Vector3(0, 0, 1);
+  const PK = [
+    [0, [0.1, -0.1, 0.5], null],
+    [0.4, [-0.24, 0.05, 0.36], [-0.75, 0.55, 0.38]],
+    [0.75, [-0.38, 0.3, 0.12], [-0.45, 0.75, -0.48]],
+    [1.0, [-0.42, 0.37, 0.02], [-0.3, 0.6, -0.74]],
+    [1.25, [-0.41, 0.36, -0.08], [-0.25, 0.42, -0.87]],
+  ];
+  const _h = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Matrix4();
+  function clavePico(k) {
+    k = clamp(k, 0, 1.25);
+    let i = 1; while (i < PK.length - 1 && k > PK[i][0]) i++;
+    const [k0, h0, d0] = PK[i - 1], [k1, h1, d1] = PK[i];
+    const u = E.inOutSine(clamp((k - k0) / (k1 - k0)));
+    _h.set(lerp(h0[0], h1[0], u), lerp(h0[1], h1[1], u), lerp(h0[2], h1[2], u));
+    const a = d0 ? new THREE.Vector3(...d0).normalize() : D0, b = new THREE.Vector3(...d1).normalize();
+    _d.copy(a).lerp(b, u).normalize();
+    return { h: _h, d: _d };
   }
-  at(worker, -1.25, 0, -0.45);
-  worker.pose(poseObrero(0)); pick.rotation.x = PICK_DOWN; worker.updateMatrixWorld(true);
+  const shW = new THREE.Vector3(), handW = new THREE.Vector3(), poleW = new THREE.Vector3();
+  function ponPico(k, dir) {
+    worker.updateMatrixWorld(true);
+    const { h, d } = clavePico(k);
+    if (dir) d.copy(dir);
+    WA[-1].sh.getWorldPosition(shW);
+    handW.copy(h).applyQuaternion(worker.quaternion).add(shW);
+    const Bv = new THREE.Vector3().crossVectors(XL, d).normalize();
+    const yb = Bv.clone().negate(), xb = new THREE.Vector3().crossVectors(yb, d).normalize();
+    _m.makeBasis(xb, yb, d);
+    pick.quaternion.setFromRotationMatrix(_m).premultiply(worker.quaternion);
+    pick.position.copy(handW);
+    pick.updateMatrixWorld(true);
+    poleW.set(-1, -0.7, -0.35).applyQuaternion(worker.quaternion).add(shW);
+    brazoIK(WA[-1], handW, poleW);
+    // La otra mano en la cadera (puño apoyado, codo afuera).
+    const sp = worker.userData.spine;
+    const hip = sp.localToWorld(new THREE.Vector3(0.47, 0.1, 0.06));
+    const sh2 = WA[1].sh.getWorldPosition(new THREE.Vector3());
+    brazoIK(WA[1], hip, new THREE.Vector3(1.2, -0.2, -0.8).applyQuaternion(worker.quaternion).add(sh2));
+  }
+  const punta = () => pick.userData.punta.localToWorld(new THREE.Vector3(0, 0.21, 0));
+  at(worker, -1.0, 0, -0.6);
+  worker.pose(poseObrero(0));
+  // Ángulo del mango al clavar: que la punta quede a la altura de la grieta.
   {
-    const d = hitW.clone().sub(puntaAbajo()); d.y = 0;
+    let lo = 0.7, hi = 2.3;
+    const dirA = (th) => new THREE.Vector3(0, -Math.cos(th), Math.sin(th));
+    for (let it = 0; it < 30; it++) {
+      const m = (lo + hi) / 2;
+      ponPico(0, dirA(m));
+      if (punta().y > hitW.y) hi = m; else lo = m;
+    }
+    D0 = dirA((lo + hi) / 2);
+    ponPico(0);
+    const d = hitW.clone().sub(punta()); d.y = 0;
     worker.position.add(d);
   }
   const W0 = worker.position.clone();
@@ -299,12 +380,14 @@ export async function cantera(ctx) {
 
   function update(t) {
     // Cámara primero (todo lo demás la usa en este mismo cuadro).
-    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.45, 2.15, 5.5], E.inOutSine], [3.85, [-1.05, 1.95, 4.85], E.inOutSine], [4.6, [0.2, 2.05, 3.5], E.inOut], [5.25, [0.3, 1.85, 2.9], E.in]]);
-    const tg = key(t, [[0, [-0.4, 1.0, -0.05]], [3.0, [-0.45, 1.15, 0.05]], [3.85, [-0.25, 0.85, 0.2]], [4.6, [0.3, 0.2, 0.45]], [5.25, [0.3, 0.12, 0.45], E.in]]);
+    // Ronda 3: todo (golpe, roca y piernas) arriba de la franja del subtítulo;
+    // al final un plano de la roca abierta con el obrero entero detrás.
+    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [3.85, [-1.2, 2.2, 5.3], E.inOutSine], [4.6, [0.1, 1.85, 5.4], E.inOut], [5.25, [0.15, 1.8, 4.95], E.in]]);
+    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, 0.08, 0.15]], [4.6, [0.0, 0.72, 0.1]], [5.25, [0.05, 0.74, 0.15], E.in]]);
     const [sx, sy] = shake(t, T.hits[3], 0.07, 0.45);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0], tg[1], tg[2]);
-    camera.fov = key(t, [[0, 50], [3.85, 48], [5.25, 37, E.in]]);
+    camera.fov = key(t, [[0, 44], [3.0, 45], [3.85, 45], [4.6, 46], [5.25, 43, E.in]]);
     camera.updateProjectionMatrix();
 
     const k = swing(t);
@@ -312,7 +395,7 @@ export async function cantera(ctx) {
     const after = seg(t, T.split + 0.12, T.split + 0.6, E.out);
     worker.position.copy(W0).addScaledVector(back, after * 0.3);
     worker.pose(poseObrero(k, split ? { brow: 0.05 * after, smile: 1 + after * 0.5, smileW: 1 + after * 0.2, nod: lerp(0.28, 0.12, after), blink: blinkAt(t, 2) } : { blink: blinkAt(t, 2), smile: 1, brow: 0 }));
-    pick.rotation.x = lerp(PICK_DOWN, PICK_UP, Math.pow(clamp(k), 0.8));
+    ponPico(k);
     // Excavadora
     const ex = exc.userData;
     ex.turret.rotation.y = Math.sin(t * 0.9) * 0.25;
@@ -337,9 +420,12 @@ export async function cantera(ctx) {
     const op = split ? E.outBack(clamp((t - T.split) / 0.38)) : 0;
     pivA.rotation.y = op * 0.45; pivB.rotation.y = -op * 0.45;
     capM.emissiveIntensity = split ? 0.35 + 0.45 * seg(t, T.split, T.split + 0.5) : 0;
-    goldLight.intensity = split ? 0.9 * seg(t, T.split, T.split + 0.6) : 0.25 * Math.max(0, done - 1);
+    goldLight.intensity = split ? 1.3 * seg(t, T.split, T.split + 0.6) : 0.25 * Math.max(0, done - 1);
     gold.visible = split;
-    gold.scale.setScalar(Math.max(0.001, 0.75 + 0.3 * E.outBack(clamp((t - T.split - 0.05) / 0.6))));
+    const sube = E.outBack(clamp((t - T.split - 0.12) / 0.55));
+    gold.position.y = 0.02 + 1.2 * sube + Math.sin(Math.max(0, t - T.split - 0.67) * 3) * 0.03;
+    goldLight.position.set(-0.3, 0.1 + 1.2 * sube, 0.5);
+    gold.scale.setScalar(Math.max(0.001, 0.8 + 0.35 * sube));
     gold.rotation.y = 0.3 * Math.sin(t * 0.8);
     // Chispas, polvo y pedacitos desde donde pega el pico.
     T.hits.forEach((h, i) => { dusts[i].position.copy(hitW).y -= 0.15; dusts[i].update(clamp((t - h) / 0.9), 0.7 + i * 0.12); });
@@ -354,7 +440,7 @@ export async function cantera(ctx) {
     chips.forEach((c, i) => {
       const h = T.hits[i % 4]; const dt = t - h;
       const [vx, vy, vz, rr] = c.userData.v;
-      if (dt < 0 || dt > 1.1) { c.visible = false; return; }
+      if (dt < 0 || dt > 0.9) { c.visible = false; return; }
       c.visible = true;
       const yy = hitW.y + vy * dt - 4.9 * dt * dt;
       c.position.set(hitW.x + vx * dt * 0.6, Math.max(0.04, yy), hitW.z + vz * dt * 0.6);
@@ -363,7 +449,7 @@ export async function cantera(ctx) {
     const gp = glint.geometry.attributes.position;
     glint.userData.seeds.forEach((s, i) => {
       const life = (t * 0.7 + s[3]) % 1;
-      gp.setXYZ(i, -0.45 + s[0] * 0.55, -0.2 + s[1] * 0.6 + life * 0.25, (s[2] - 0.5) * 0.3);
+      gp.setXYZ(i, -0.5 + s[0] * 0.65, gold.position.y - 0.3 + s[1] * 0.7 + life * 0.25, 0.15 + (s[2] - 0.5) * 0.3);
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
@@ -550,6 +636,14 @@ export async function cuarto(ctx) {
   const keys = kb.userData.keys, goldK = kb.userData.gold;
   const pad = at(mesh(G.box(0.5, 0.012, 0.42, 0.01), mat("#2a2350", { r: 0.9 })), 1.0, 1.565, 0.52); desk.add(pad);
   const mouse = at(mesh(G.sph(0.07, 20), mat("#d9d6e6", { r: 0.5 })), 1.0, 1.6, 0.52); mouse.scale.set(0.85, 0.45, 1.25); desk.add(mouse);
+  // Ronda 3: teléfono y notas entre el teclado y el monitor (en el paso de
+  // la cámara del teclado a la pantalla ya no hay escritorio vacío).
+  const phone = at(new THREE.Group(), -0.45, 1.562, 0.04); phone.rotation.y = 0.35; desk.add(phone);
+  phone.add(mesh(G.box(0.17, 0.016, 0.32, 0.02, 2), mat("#15131c", { r: 0.4 })));
+  const phS = at(mesh(new THREE.PlaneGeometry(0.15, 0.29), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.22, 0.7) }), false), 0, 0.0085, 0); phS.rotation.x = -Math.PI / 2; phone.add(phS);
+  for (const [x, z, ry, c] of [[0.02, 0.04, -0.2, "#ffc93a"], [0.2, -0.04, 0.25, "#c9a5ff"], [0.12, 0.1, 0.05, "#7fdbca"]]) {
+    const n = at(mesh(G.box(0.15, 0.006, 0.15, 0.002, 1), mat(c, { r: 0.85 })), x, 1.559 + (c === "#7fdbca" ? 0.006 : 0), z); n.rotation.y = ry; desk.add(n);
+  }
   // Taza y lámpara a la izquierda (la lámpara, suave: no quema el cuadro).
   const mug = at(new THREE.Group(), -0.95, 1.56, 0.2); desk.add(mug);
   mug.add(at(mesh(G.cyl(0.11, 0.1, 0.24, 24), mat(C.purple, { r: 0.5 })), 0, 0.12, 0));
@@ -584,6 +678,27 @@ export async function cuarto(ctx) {
   seatG.add(junior); junior.position.set(0, -0.41, 0.05); junior.rotation.y = Math.PI;
   const J = junior.userData;
   J.mouth.visible = false;
+  // Ronda 3: muslos un poco más largos (la rodilla sale del borde del cojín),
+  // espinillas a la vista y los pies apoyados en el aro de la silla, con su
+  // sombra (antes las zapatillas colgaban bajo el asiento).
+  junior.position.z = 0.0;
+  const LEGS = { hipL: -1.56, hipR: -1.56, knL: 1.5, knR: 1.56 };
+  for (const s of [-1, 1]) {
+    const [thigh, knee] = J.legs[s].hip.children;
+    thigh.scale.y = 1.45; thigh.position.y = -0.23; knee.position.y = -0.46;
+    const [shin, foot] = knee.children;
+    shin.scale.y = 1.5; shin.position.y = -0.16;
+    foot.position.y = -0.37;
+  }
+  junior.pose(LEGS); seatG.updateMatrixWorld(true);
+  const pie = new THREE.Box3().setFromObject(J.legs[1].knee.children[1]);
+  const pc = pie.getCenter(new THREE.Vector3());
+  const pieC = seatG.worldToLocal(pc.clone());
+  const pieY = seatG.worldToLocal(new THREE.Vector3(pc.x, pie.min.y, pc.z)).y;
+  const AROR = Math.hypot(pieC.x, pieC.z);
+  const aroM = mat("#3a3548", { r: 0.35, m: 0.6 });
+  const aro = at(mesh(new THREE.TorusGeometry(AROR, 0.024, 10, 48), aroM), 0, pieY - 0.024, 0); aro.rotation.x = Math.PI / 2; seatG.add(aro);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; const sp = at(mesh(G.cyl(0.014, 0.014, AROR, 6), aroM), Math.sin(a) * AROR / 2, pieY - 0.024, Math.cos(a) * AROR / 2); sp.rotation.order = "YXZ"; sp.rotation.set(Math.PI / 2, a, 0); seatG.add(sp); }
   const boca = bocaJunior(J.head);
   const logo = logo3d(ctx.logo, 1.2); logo.visible = false; scene.add(logo);
   logo.children.forEach((m) => m.material.color.multiplyScalar(0.82));
@@ -593,7 +708,10 @@ export async function cuarto(ctx) {
   // Segundos de la voz (4 dic): «few» 5.72, «talk» 6.26, «Latinos» 7.07,
   // «tech» 8.32, «My» 9.56, «Junior» 10.27, «from» 11.18, «Venezuela» 11.45,
   // «director» 12.72, «Judo» 13.52, «Marketing» 13.75.
-  const T = { ant: 9.12, swivel: 9.36, settle: 10.02, wave: 10.05, waveEnd: 11.0, look: 11.2, flag: 11.42, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
+  // Ronda 3: la bandera ya está completa a 11.25 (antes de «Venezuela», 11.45);
+  // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
+  // al pecho es la del lado de la bandera y la que sube al logo es la otra.
+  const T = { ant: 9.12, swivel: 9.36, settle: 10.02, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.8, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
   const SILABAS = [9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
   const habla = (t) => {
     let a = 0;
@@ -615,9 +733,10 @@ export async function cuarto(ctx) {
       // con sus manos (el «arriba» de la cámara sigue siendo el fondo del
       // escritorio: las letras no giran) y después se inclina a la pantalla.
       [5.2, [kbW.x, kbW.y + 0.37, kbW.z + 0.1]],
-      [5.85, [kbW.x + 0.01, kbW.y + 0.34, kbW.z + 0.09], E.inOutSine],
-      [6.15, [0.07, 1.95, -0.9], E.inOutSine],
-      [6.35, [0.6, 2.22, -0.72], E.inOutSine],
+      [5.95, [kbW.x + 0.01, kbW.y + 0.34, kbW.z + 0.09], E.inOutSine],
+      // Ronda 3: del teclado a la pantalla en 0.4 s, sin pasar por el
+      // escritorio vacío (a 6.2 se veía medio cuadro de fondo naranja).
+      [6.25, [0.5, 2.14, -0.7], E.inOutSine],
       [6.6, [0.98, 2.02, -0.6], E.inOutSine],
       [7.0, [1.9, 2.2, 0.5], E.inOutSine],
       [7.8, [1.75, 2.05, 1.1], E.inOutSine],
@@ -632,9 +751,8 @@ export async function cuarto(ctx) {
     ]);
     const tg = key(t, [
       [5.2, [kbW.x, kbW.y, kbW.z + 0.03]],
-      [5.85, [kbW.x, kbW.y, kbW.z + 0.03], E.inOutSine],
-      [6.15, [0.05, 1.15, -0.78], E.inOutSine],
-      [6.35, [0.02, 1.48, -1.12], E.inOutSine],
+      [5.95, [kbW.x, kbW.y, kbW.z + 0.03], E.inOutSine],
+      [6.25, [0.02, 1.58, -1.18], E.inOutSine],
       [6.6, [0.0, 1.8, -1.42], E.inOutSine],
       [7.0, [0.0, 1.7, -1.0], E.inOutSine],
       [7.8, [0.0, 1.45, -0.6], E.inOutSine],
@@ -646,10 +764,10 @@ export async function cuarto(ctx) {
       [14.8, [0.2, 1.8, -0.4], E.inOut],
     ]);
     camera.position.set(...p);
-    const upK = seg(t, 6.15, 6.55, E.inOutSine);
+    const upK = seg(t, 5.97, 6.22, E.inOutSine);
     camera.up.set(0, upK, upK - 1).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.85, 48], [6.15, 52], [6.35, 56], [6.6, 50], [7.0, 50], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.95, 48], [6.25, 56], [6.6, 50], [7.0, 50], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -683,7 +801,7 @@ export async function cuarto(ctx) {
     const waveUp = seg(t, T.wave, T.wave + 0.25, E.outBack) * (1 - seg(t, T.waveEnd, T.waveEnd + 0.25));
     const waveOsc = Math.sin((t - T.wave - 0.2) * 12) * seg(t, T.wave + 0.15, T.wave + 0.35);
     // Presenta la bandera con la otra mano (palma abierta hacia ella).
-    const present = seg(t, T.flag - 0.15, T.flag + 0.25, E.outBack) * (1 - seg(t, T.lookBack, T.lookBack + 0.3));
+    const present = seg(t, T.present - 0.15, T.present + 0.25, E.outBack) * (1 - seg(t, T.lookBack, T.lookBack + 0.3));
     // «director»: la mano al pecho; «Judo»: la mano arriba hacia el logo.
     const chest = seg(t, T.chest, T.chest + 0.25, E.outBack) * (1 - seg(t, 13.25, 13.5));
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
@@ -700,32 +818,33 @@ export async function cuarto(ctx) {
     const tyLx = -1.0 + tL * 0.07 - push * 0.35, tyRx = -1.0 + tR * 0.07 - push * 0.35;
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
-      shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [chest, -1.1]),
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, -1.1], [up, -2.6]) + upAnt * 0.35,
-      shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [chest, -0.1]),
-      shRz: mix(lerp(0.0, 0.12, restK), [present, 0.8], [up, 0.5]),
-      elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [chest, -1.4]),
-      elR: mix(lerp(tyRe, -0.85, restK), [present, -0.8], [up, -0.1]),
-      hipL: -1.42, hipR: -1.42, knL: 1.3, knR: 1.38,
+      shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.75], [chest, -1.1]),
+      shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [up, 0.45]),
+      shRz: mix(lerp(0.0, 0.12, restK), [present, 0.42], [chest, -0.1]),
+      elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]),
+      elR: mix(lerp(tyRe, -0.85, restK), [present, -1.05], [chest, -1.4]),
+      ...LEGS,
       bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 - chest * 0.05 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
       y: -rebote * 0.035,
       twist: present * -0.12,
       nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 - chest * 0.08 + acento * 0.045 + upAnt * 0.08 + rebote * 0.06,
-      look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.85 + up * 0.25,
+      look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.85 - up * 0.12,
       cock: waveUp * 0.1 + present * 0.06,
       blink: blinkAt(t, 5), brow: waveUp * 0.025 + up * 0.03,
     });
     // Codo y muñeca del saludo; mano al pecho; palma hacia la bandera.
-    J.arms[-1].el.rotation.z = waveUp * (-1.25 + waveOsc * 0.32) + chest * 0.8;
+    J.arms[-1].el.rotation.z = waveUp * (-1.25 + waveOsc * 0.32);
+    J.arms[1].el.rotation.z = -chest * 0.8;
     J.arms[-1].hand.rotation.set(0, 0, waveOsc * 0.45);
     J.arms[1].hand.rotation.set(0, 0, present * 0.5);
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
     if (J.tag) J.tag.visible = t > 10.1 && t < T.logo - 0.12;
 
     // ---- bandera: salta en «Venezuela» y ondea ----
-    const fk = seg(t, T.flag, T.flag + 0.45, E.outBack);
-    flagIn.scale.set(1.15, Math.max(0.001, lerp(0.05, 1.15, fk)), 1.15);
+    const fk = seg(t, T.flag, T.flag + 0.42, E.outBack);
+    flagIn.scale.set(1.3, Math.max(0.001, lerp(0.05, 1.3, fk)), 1.3);
     flagIn.visible = t > T.flag;
     const fp = flagGeo.attributes.position;
     for (let i = 0; i < fp.count; i++) {
@@ -739,7 +858,7 @@ export async function cuarto(ctx) {
     const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
     logo.visible = t > T.logo;
     mon.getWorldPosition(v); v.y += 0.95;
-    const dest = new THREE.Vector3(0.18, 3.2, -0.55);
+    const dest = new THREE.Vector3(-0.1, 3.5, -1.15);
     const rush = seg(t, T.rush, 15.0, E.in);
     logo.position.set(lerp(v.x, dest.x, lk) + rush * 0.05, lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk) + rush * 1.2);
     logo.scale.setScalar(Math.max(0.001, lerp(0.12, 1, lk)));

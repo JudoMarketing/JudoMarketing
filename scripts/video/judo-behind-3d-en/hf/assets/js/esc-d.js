@@ -126,6 +126,17 @@ function plankTex() {
     for (let i = 0; i < 8; i++) { const c = 92 + Math.floor(r() * 22); g.fillStyle = `rgb(${c + 24},${c - 6},${c - 34})`; g.fillRect(0, i * 64, w, 64); g.fillStyle = "rgba(30,18,10,.55)"; g.fillRect(0, i * 64, w, 3); g.fillRect(Math.floor(r() * w), i * 64, 3, 64); }
   }, { repeat: [3, 3] });
 }
+// Tuerca o tornillo grande y claro (dorado, acero o lila satinado): se tienen
+// que ver en el aire contra la camisa verde y el taller oscuro.
+const PIEZA_COL = ["#f2c65a", "#e3e6ee", "#c9a5ff", "#f2c65a", "#e3e6ee", "#c9a5ff"];
+function pieza(i, k = 1) {
+  const col = PIEZA_COL[i % PIEZA_COL.length];
+  const p = i % 2 ? nut(0.11 * k, col) : bolt(0.32 * k, col);
+  if (i % 2 === 0) p.scale.setScalar(k);
+  const m = mat(col, { r: 0.45, m: 0.55, env: 1.0 });
+  p.traverse((o) => { if (o.isMesh) o.material = m; });
+  return p;
+}
 function cajon() {
   const g = new THREE.Group();
   const wood = mat("#b07a45", { r: 0.75 }), dark = mat("#7a4f2a", { r: 0.8 });
@@ -134,7 +145,7 @@ function cajon() {
   // Piezas adentro (asoman por arriba)
   const r = prng(17);
   for (let i = 0; i < 7; i++) {
-    const p = i % 2 ? nut(0.06, i % 3 ? "#3a3646" : C.purple) : bolt(0.2, "#3a3646");
+    const p = pieza(i, 0.6);
     p.position.set(-0.15 + r() * 0.3, 0.13 + r() * 0.03, -0.08 + r() * 0.16); p.rotation.set(r() * 3, r() * 3, r() * 3); g.add(p);
   }
   return g;
@@ -146,35 +157,44 @@ export async function deCero(ctx) {
   scene.add(at(mesh(G.box(14, 0.2, 12, 0.02), mat("#ffffff", { map: plankTex(), r: 0.85, unique: true })), 0, -0.1, -1));
   scene.add(at(mesh(G.box(8.2, 1.9, 0.1, 0.02), mat("#9c7a55", { r: 0.9 })), 0, 0.95, -4.25));
   // Junior (izquierda) con su cajón de piezas; el cliente (derecha) entero.
-  const jr = junior(); at(jr, -0.88, 0, -0.15); jr.rotation.y = 0.45; scene.add(jr);
-  const cl = cliente(); at(cl, 0.74, 0, 0.32); cl.rotation.y = -0.5; scene.add(cl);
+  const jr = junior(); at(jr, -0.84, 0, -0.15); jr.rotation.y = 0.45; scene.add(jr);
+  const cl = cliente(); at(cl, 0.68, 0, 0.32); cl.rotation.y = -0.5; scene.add(cl);
   for (const ch of [jr, cl]) { const b = blob(1.0, 0.45); b.position.set(ch.position.x, 0.006, ch.position.z); scene.add(b); }
+  // Etiquetas ME/YOU más bajas: con la cámara más cerca quedaban en los 220 px de arriba.
+  for (const ch of [jr, cl]) ch.userData.tag.position.y = 2.5;
   const crate = cajon(); at(crate, 0.02, 0.0, 0.47); jr.userData.spine.add(crate);
-  // Tuercas y tornillos del tamaño de un dedo (bien visibles).
+  // Seis piezas grandes y claras (auditor v3: las de antes eran chicas y
+  // oscuras). Cada una llega a las manos del cliente y después se va a una
+  // parte de la tienda, que se arma pieza por pieza.
   const r = prng(41);
+  const NP = 6;
   const parts = [];
-  for (let i = 0; i < 8; i++) {
-    const p = i % 2 ? nut(0.085, i % 4 === 1 ? C.purple : "#3a3646") : bolt(0.26, "#4a4658");
-    scene.add(p); parts.push({ p, seed: [r(), r(), r(), r()] });
-  }
-  // La tienda pequeña se arma sobre las palmas.
-  const shop = tienda({ sign: "OPEN", lit: 0.7 }); const SS = 0.23; shop.scale.setScalar(SS); scene.add(shop);
-  const pieces = shop.children.map((m, i) => ({ m, base: m.position.clone(), rot: m.rotation.clone(), seed: [r(), r(), r()], i }));
+  for (let i = 0; i < NP; i++) { const p = pieza(i); scene.add(p); parts.push({ p, seed: [r(), r(), r(), r()] }); }
+  // La tienda: base, paredes que suben, puerta, ventana, techo, toldo y letrero.
+  const shop = tienda({ sign: "OPEN", lit: 0.7 }); const SS = 0.26; shop.scale.setScalar(SS); scene.add(shop);
+  const slab = at(mesh(G.box(2.1, 0.12, 1.7, 0.04), mat("#8a6a4a", { r: 0.8 })), 0, -0.06, 0); shop.add(slab);
+  const [wallsM, roofM, awnM, doorM, winM, signM] = shop.children;
+  const bases = shop.children.map((m) => ({ pos: m.position.clone(), rot: m.rotation.clone() }));
+  // Orden de armado (internos) y qué pieza (tuerca/tornillo) se va a cada parte.
+  const B = { slab: 53.4, walls: 53.55, door: 53.98, win: 54.12, roof: 54.3, awn: 54.58, sign: 54.82 };
+  const feed = [["walls", 0], ["walls", 1], ["door", 2], ["win", 3], ["roof", 4], ["awn", 5]];
+  const feedM = { walls: wallsM, door: doorM, win: winM, roof: roofM, awn: awnM };
   // (La tarjeta «Your Business» de arriba se quitó: duraba 0.8 s, no se leía en
   // el teléfono y entraba en la franja de 220 px de la app.)
   const sp = sparkles(36, "#e7d4ff", 0.1, 3); scene.add(sp);
   const sp2 = sparkles(26, "#fff1b8", 0.1, 9); scene.add(sp2);
 
-  const T = { shrug: 51.35, cup: 52.05, toss0: 52.15, gap: 0.42, build: 53.85, done: 54.7, lift: 54.9 };
+  const T = { shrug: 51.35, cup: 51.95, toss0: 52.0, gap: 0.36, build: 53.4, done: 55.0, lift: 55.12 };
+  const NT = NP / 2; // lanzamientos de dos piezas
   // Puntos del cuerpo del cliente (en su espacio local) para las manos.
   const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
   const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
   // Montón de piezas sobre las palmas (relativo al centro de las manos, ejes del cliente).
-  const pile = [[-0.08, 0.1, 0.02], [0.07, 0.1, -0.03], [0.0, 0.12, 0.05], [-0.03, 0.15, -0.04], [0.09, 0.15, 0.04], [-0.1, 0.17, -0.01], [0.03, 0.19, 0.0], [-0.04, 0.21, 0.03]];
+  const pile = [[-0.09, 0.12, 0.02], [0.09, 0.12, -0.03], [0.0, 0.14, 0.06], [-0.05, 0.2, -0.05], [0.07, 0.21, 0.04], [-0.01, 0.27, 0.0]];
   function tossPhase(t) {
     // Devuelve en qué lanzamiento va y su fase 0..1.
     const i = Math.floor((t - T.toss0) / T.gap);
-    if (i < 0 || i > 3) return null;
+    if (i < 0 || i > NT - 1) return null;
     return { i, u: (t - T.toss0 - i * T.gap) / T.gap };
   }
   function cuppedMid(t) {
@@ -185,8 +205,12 @@ export async function deCero(ctx) {
   const RELEASE_LOCAL = [0.55, 1.35, 0.5];
   function update(t) {
     // ---- Cámara primero (todo lo demás no depende de ella)
-    const p = key(t, [[50.3, [0.0, 2.3, 6.3]], [52.1, [0.12, 2.25, 6.1], E.inOutSine], [53.8, [0.3, 2.15, 5.7], E.inOutSine], [56.1, [0.45, 2.05, 5.3], E.inOutSine]]);
-    const tg = key(t, [[50.3, [-0.1, 0.84, 0.05]], [52.1, [-0.08, 0.84, 0.05], E.inOutSine], [53.8, [0.0, 0.88, 0.1], E.inOutSine], [56.1, [0.1, 0.94, 0.15], E.inOutSine]]);
+    // Más cerca que antes (CAM): los dos más grandes, las manos y las piezas
+    // arriba del subtítulo y los pies debajo de él (y no un piso vacío abajo).
+    const CAM = 0.9;
+    const p0 = key(t, [[50.3, [0.0, 2.3, 6.3]], [52.1, [0.12, 2.25, 6.1], E.inOutSine], [53.8, [0.3, 2.15, 5.7], E.inOutSine], [56.1, [0.45, 2.05, 5.3], E.inOutSine]]);
+    const tg = key(t, [[50.3, [-0.1, 0.8, 0.05]], [52.1, [-0.08, 0.8, 0.05], E.inOutSine], [53.8, [0.0, 0.84, 0.1], E.inOutSine], [56.1, [0.1, 0.9, 0.15], E.inOutSine]]);
+    const p = p0.map((v, i) => tg[i] + (v - tg[i]) * CAM);
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 46; camera.updateProjectionMatrix();
 
     // ---- Cliente
@@ -218,7 +242,7 @@ export async function deCero(ctx) {
       const inCrate = crateTop.clone().add(new THREE.Vector3(0, 0.02, 0));
       const back = jLocal(0.5, 0.92, 0.05), rel = jLocal(...RELEASE_LOCAL), follow = jLocal(0.62, 1.5, 0.35);
       let tgt;
-      if (!tp) tgt = t < T.toss0 ? jLocal(0.46, 0.75, 0.15).lerp(inCrate, seg(t, T.toss0 - 0.4, T.toss0)) : jLocal(0.46, 0.75, 0.15).lerp(follow, 1 - seg(t, T.toss0 + 4 * T.gap, T.toss0 + 4 * T.gap + 0.35));
+      if (!tp) tgt = t < T.toss0 ? jLocal(0.46, 0.75, 0.15).lerp(inCrate, seg(t, T.toss0 - 0.4, T.toss0)) : jLocal(0.46, 0.75, 0.15).lerp(follow, 1 - seg(t, T.toss0 + NT * T.gap, T.toss0 + NT * T.gap + 0.35));
       else {
         const u = tp.u;
         if (u < 0.3) tgt = (tp.i === 0 ? inCrate.clone() : follow.clone().lerp(inCrate, E.inOut(u / 0.3)));
@@ -230,14 +254,20 @@ export async function deCero(ctx) {
     }
     const relW = jLocal(...RELEASE_LOCAL);
 
-    // ---- Piezas: salen de la mano en la suelta, vuelan en arco y caen en las palmas
+    // ---- Piezas: salen de la mano en la suelta, vuelan en arco y caen en las
+    // palmas; al empezar el armado flotan sobre las manos y cada una entra en
+    // su parte de la tienda (se encoge al encajar y la parte aparece ahí).
     function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06 + 0.48; }
-    const swirl = seg(t, T.build - 0.05, T.build + 0.4);
+    shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
+    // (en fila delante de la tienda, del lado de afuera: nunca hacia el pecho)
+    const hover = (i) => onPalm([(i - 2.5) * 0.11, 0.5 + 0.035 * Math.sin(t * 5 + i * 1.3), 0.33 + 0.02 * Math.cos(t * 4 + i)]);
     parts.forEach(({ p, seed }, i) => {
       const t0 = T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06, tl = landT(i);
+      const [piece, fi] = feed[i];
+      const tIn = B[piece] + fi * 0.06, tGo = tIn - 0.28;
       const k = clamp((t - t0) / (tl - t0));
       const dest = onPalm(pile[i]);
-      p.visible = t > t0 && t < T.build + 0.4;
+      p.visible = t > t0 && t < tIn;
       if (t < tl) {
         p.position.lerpVectors(relW, dest, k); p.position.y += Math.sin(k * Math.PI) * 0.3;
         p.rotation.set(t * 7 + seed[2] * 6, t * 5 + seed[3] * 6, 0);
@@ -246,25 +276,43 @@ export async function deCero(ctx) {
         const settle = clamp((t - tl) / 0.15);
         p.rotation.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2 * (i % 2), settle), lerp(tl * 5 + seed[3] * 6, seed[0] * 3, settle), 0);
       }
-      if (swirl > 0) {
-        const a = t * 9 + i;
-        p.position.lerp(onPalm([0, 0.3, 0]), swirl * 0.7);
-        p.position.x += Math.cos(a) * 0.18 * swirl; p.position.z += Math.sin(a) * 0.18 * swirl; p.position.y += swirl * 0.15;
+      // Suben a flotar sobre las manos (desde que empieza el armado).
+      const up = seg(t, Math.max(tl + 0.05, T.build - 0.15), Math.max(tl + 0.05, T.build - 0.15) + 0.3, E.inOut);
+      if (up > 0) { p.position.lerp(hover(i), up); p.rotation.y += up * t * 2; }
+      // Y entran en su parte de la tienda.
+      const go = seg(t, tGo, tIn, E.in);
+      if (go > 0) {
+        const m = feedM[piece], bp = bases[shop.children.indexOf(m)].pos;
+        const tgt = shop.localToWorld(new THREE.Vector3(bp.x + (fi ? 0.5 : -0.5) * (piece === "walls" ? 1 : 0), bp.y, bp.z + 0.3));
+        p.position.lerp(tgt, go);
       }
-      p.scale.setScalar(Math.max(0.001, 1 - swirl * 0.9));
+      p.scale.setScalar(Math.max(0.001, 1 - go * 0.7));
     });
     // ---- La tienda se arma pieza por pieza sobre las palmas
-    shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y;
-    pieces.forEach(({ m, base, rot, seed, i }) => {
-      const t0 = T.build + 0.15 + i * 0.08, k = clamp((t - t0) / 0.35);
-      const e = E.outBack(k);
-      m.visible = t > t0;
-      m.position.set(base.x + (1 - e) * (seed[0] - 0.5) * 2.5, base.y + (1 - e) * (1.2 + seed[1] * 1.5), base.z + (1 - e) * (seed[2] - 0.5) * 1.5);
-      m.rotation.set(rot.x + (1 - e) * 3, rot.y + (1 - e) * 2, rot.z);
-      m.scale.setScalar(Math.max(0.001, lerp(0.3, 1, e)));
-    });
+    const pop = (t0, d = 0.24) => clamp((t - t0) / d);
+    const sk = E.outBack(pop(B.slab, 0.2)); slab.visible = t > B.slab; slab.scale.set(Math.max(0.001, sk), 1, Math.max(0.001, sk));
+    {
+      // Paredes: suben desde la base (no aparece un cubo entero de golpe).
+      const k = E.out(pop(B.walls, 0.45)), b = bases[0].pos;
+      wallsM.visible = k > 0.001; wallsM.scale.set(1, Math.max(0.001, k), 1); wallsM.position.set(b.x, b.y * k, b.z);
+    }
+    for (const [m, t0, idx, dz] of [[doorM, B.door, 3, 0.6], [winM, B.win, 4, 0.6]]) {
+      const k = E.outBack(pop(t0, 0.22)), b = bases[idx].pos;
+      m.visible = k > 0.001; m.position.set(b.x, b.y, b.z + (1 - Math.min(1, k)) * dz); m.scale.setScalar(Math.max(0.001, Math.min(1.15, k)));
+    }
+    {
+      // Techo: baja desde arriba y rebota al encajar.
+      const k = E.outBounce(pop(B.roof, 0.32)), b = bases[1].pos;
+      roofM.visible = t > B.roof; roofM.position.set(b.x, b.y + (1 - k) * 1.6, b.z);
+    }
+    {
+      // Toldo: se despliega girando sobre su borde.
+      const k = E.outBack(pop(B.awn, 0.3)), b = bases[2];
+      awnM.visible = t > B.awn; awnM.rotation.set(lerp(-1.5, b.rot.x, k), b.rot.y, b.rot.z); awnM.scale.set(1, 1, Math.max(0.001, Math.min(1, k * 1.2)));
+    }
+    { const k = E.outBack(pop(B.sign, 0.25)); signM.visible = k > 0.001; signM.scale.setScalar(Math.max(0.001, k)); }
     shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
-    burstAt(sp, t, T.build + 0.05, onPalm([0, 0.3, 0]), 0.5);
+    burstAt(sp, t, B.roof + 0.2, onPalm([0, 0.35, 0]), 0.45);
     burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.6 };
@@ -291,6 +339,28 @@ function planTex() {
       g.fillStyle = "#1b1928"; g.font = "700 68px Poppins"; g.fillText(txt, 176, y + 24);
     });
   });
+}
+// Moneda dorada satinada con canto estriado (auditor v3: las de antes eran
+// cilindros café mate que parecían galletas).
+let _cantoT;
+function monedaMats() {
+  if (!_cantoT) _cantoT = canvasTex(256, 32, (g, w, h) => {
+    g.fillStyle = "#d99a1c"; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 8) { g.fillStyle = "#ffd25a"; g.fillRect(x, 0, 4, h); g.fillStyle = "#a8700e"; g.fillRect(x + 4, 0, 1, h); }
+  }, { repeat: [6, 1] });
+  const side = new THREE.MeshStandardMaterial({ map: _cantoT, roughness: 0.42, metalness: 0.45, envMapIntensity: 1.0 });
+  const face = mat("#ffc93c", { r: 0.4, m: 0.45, env: 1.0, emissive: "#6a4200", ei: 0.25 });
+  const relief = mat("#ffe07a", { r: 0.38, m: 0.45, env: 1.0, emissive: "#6a4a00", ei: 0.2 });
+  return { side, face, relief };
+}
+function moneda(R = 0.16, H = 0.045) {
+  const { side, face, relief } = monedaMats();
+  const g = new THREE.Group();
+  g.add(mesh(G.cyl(R, R, H, 40), [side, face, face]));
+  // Borde levantado y centro con relieve en la cara de arriba.
+  const ring = at(mesh(new THREE.TorusGeometry(R * 0.86, R * 0.06, 8, 40), relief, false), 0, H / 2, 0); ring.rotation.x = Math.PI / 2; g.add(ring);
+  g.add(at(mesh(G.cyl(R * 0.45, R * 0.45, 0.008, 24), relief, false), 0, H / 2 + 0.003, 0));
+  return g;
 }
 function checkMark(sz = 1) {
   const g = new THREE.Group();
@@ -322,11 +392,12 @@ export async function escalones(ctx) {
   scene.add(at(mesh(G.box(PW, 0.05, 2.8, 0.02), topM), PX0 + PW / 2, PY + 0.005, -0.45));
   const levelAt = (x) => (x < 0 ? 0 : x >= PX0 ? PY : H(Math.floor(x / SX) + 1));
   // Monedas: una pila por escalón, cada una más alta (la gráfica que crece).
-  const goldM = mat(C.gold, { r: 0.4, m: 0.8, env: 0.9 }), goldRim = mat("#e8a800", { r: 0.45, m: 0.8 });
   const stacks = [];
   for (let i = 1; i <= N; i++) {
-    const st = at(new THREE.Group(), (i - 0.5) * SX, H(i) + 0.03, -0.5); scene.add(st);
-    for (let k = 0; k <= i; k++) { st.add(at(mesh(G.cyl(0.17, 0.17, 0.065, 32), k % 2 ? goldRim : goldM), Math.sin(k * 2.1) * 0.012, 0.035 + k * 0.07, Math.cos(k * 1.3) * 0.01)); }
+    const st = at(new THREE.Group(), (i - 0.5) * SX, H(i) + 0.026, -0.5); scene.add(st);
+    for (let k = 0; k <= i + 1; k++) { const c = moneda(); c.position.set(Math.sin(k * 2.1) * 0.014, 0.024 + k * 0.05, Math.cos(k * 1.3) * 0.012); c.rotation.y = k * 0.7; st.add(c); }
+    // Una moneda de canto apoyada en la pila: se lee como moneda, no como galleta.
+    const lean = moneda(0.15, 0.04); lean.position.set(0.2, 0.15, 0.05); lean.rotation.set(Math.PI / 2 - 0.25, 0, 0.3); st.add(lean);
     stacks.push(st);
   }
   // Arriba: su negocio (más grande que él), el pin «aquí» y el plan.
@@ -346,7 +417,8 @@ export async function escalones(ctx) {
   pin.add(at(mesh(G.sph(0.26, 32), pm), 0, 0.72, 0));
   const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
   pin.add(at(mesh(G.sph(0.1, 20), mat("#ffffff", { r: 0.5 })), 0, 0.74, 0.19));
-  const BX = 2.2, BZ = -1.2, BY = 2.35;
+  // (más a la derecha: el tablero quedaba a 20 px del borde; margen ≥ 80 px)
+  const BX = 2.45, BZ = -1.2, BY = 2.35;
   const board = at(new THREE.Group(), BX, 0, BZ); board.rotation.y = 0.12; scene.add(board);
   board.add(at(mesh(G.box(0.09, BY, 0.09, 0.02), mat("#6a4128", { r: 0.8 })), 0, BY / 2, -0.06));
   const BW = 1.5, BH = BW * 620 / 560;
@@ -358,7 +430,7 @@ export async function escalones(ctx) {
   const CS = 0.78; // el cliente a escala: la tienda y su puerta le quedan grandes
   const shL = blob(0.5, 0.9), shR = blob(0.5, 0.9); scene.add(shL, shR);
   const bodyBlob = blob(0.85, 0.5); scene.add(bodyBlob);
-  const fallC = Array.from({ length: 4 }, () => { const c = coin(0.13); scene.add(c); return c; });
+  const fallC = Array.from({ length: 4 }, () => { const c = coin(0.13); const { side, face } = monedaMats(); c.children[0].material = [side, face, face]; c.children[1].material = mat("#ffe07a", { r: 0.38, m: 0.45, env: 1.0, emissive: "#6a4a00", ei: 0.2 }); scene.add(c); return c; });
   const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
   const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
 
@@ -390,17 +462,23 @@ export async function escalones(ctx) {
     const st = climbState(t);
     const fk = seg(t, 59.0, 60.2, E.inOut);
     const fx = lerp(st.x, xs.at(-1), 0) , fy = st.y;
-    const follow = { p: [fx + 0.25, fy + 2.1, 6.0], tg: [fx + 0.75, fy + 1.0, 0] };
-    const fin = { p: [3.7, 3.95, 6.75], tg: [3.75, 2.75, -0.3] };
-    const fin2 = { p: [3.72, 3.85, 6.45], tg: [3.75, 2.8, -0.3] };
+    // Subiendo, la cámara mira más abajo (tg y +0.15 en vez de +1.0): las
+    // piernas que suben quedan arriba de la franja del subtítulo.
+    const follow = { p: [fx + 0.25, fy + 2.1, 6.0], tg: [fx + 0.75, fy + 0.15, 0] };
+    const fin = { p: [3.7, 3.85, 6.75], tg: [3.75, 2.65, -0.3] };
+    const fin2 = { p: [3.72, 3.75, 6.45], tg: [3.75, 2.7, -0.3] };
     const lateK = seg(t, 61.2, 63.2, E.inOutSine);
     const pc = follow.p.map((v, i) => lerp(lerp(v, fin.p[i], fk), fin2.p[i], lateK));
     const tc = follow.tg.map((v, i) => lerp(lerp(v, fin.tg[i], fk), fin2.tg[i], lateK));
-    camera.position.set(...pc); camera.lookAt(...tc); camera.fov = 50; camera.updateProjectionMatrix();
+    // Arriba abre un poco (fov 55.5): el pin no entra en los 220 px de arriba y
+    // el tablero no toca el borde.
+    camera.position.set(...pc); camera.lookAt(...tc); camera.fov = lerp(50, 55.5, fk); camera.updateProjectionMatrix();
 
     // ---- Cliente
     const turnK = seg(t, T.turn, T.turn + 0.45, E.inOut);
     client.position.set(st.x, st.y + 0.03, CZ); // suela sobre la huella (no hundida)
+    // YOU se va al llegar arriba (quedaba encima del toldo).
+    { const tg2 = client.userData.tag, k = 1 - seg(t, steps[N].t0, steps[N].t0 + 0.3); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
     const lookPlan = seg(t, T.plan, T.plan + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);

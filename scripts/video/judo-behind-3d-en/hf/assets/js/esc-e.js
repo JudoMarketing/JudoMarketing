@@ -93,13 +93,17 @@ export async function caminata(ctx) {
   const doc = new THREE.Group(); scene.add(doc);
   const DW = 0.36, DH = 0.48;
   doc.add(mesh(G.box(DW, DH, 0.015, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.7 }), mat("#f1eef8")]));
-  const usb = at(new THREE.Group(), 0.06, -0.12, 0.03); doc.add(usb);
+  // La USB va abajo al centro, lejos de los dos bordes que se agarran (antes
+  // quedaba junto al borde del cliente y se dibujaba delante de su puño).
+  const usb = at(new THREE.Group(), -0.03, -0.15, 0.03); doc.add(usb);
   usb.add(mesh(G.box(0.09, 0.17, 0.035, 0.015), mat(C.purple, { r: 0.45, m: 0.2 })));
   usb.add(at(mesh(G.box(0.055, 0.055, 0.02, 0.005), mat("#d9dde6", { m: 0.8, r: 0.35 })), 0, 0.11, 0));
-  // Pulgares sobre la cara del papel: el punto de agarre de cada uno.
-  // (un poco hacia adentro del borde, para que asome fuera del puño)
-  const GRIP = 0.055; // centro de la mano por fuera del borde: el borde entra 6 cm en el puño (agarre)
-  const thumbs = [["#c98f62", -1], ["#e0b088", 1]].map(([c, sd]) => { const th = at(mesh(G.cap(0.034, 0.07, 8), mat(c, { r: 0.62 }), false), sd * (DW / 2 - 0.055), 0.03, 0.03); th.rotation.z = sd * 0.9; doc.add(th); return th; });
+  // Agarre por el borde, con el puño por FUERA de la hoja: el centro de la mano
+  // queda a 10 cm del borde (el puño mide 11.5 cm de radio: el papel solo roza
+  // su orilla) y un pulgar cruza por delante del papel. Nada de la mano queda
+  // sobre la cara de la hoja ni entre la hoja y la USB.
+  const GRIP = 0.1;
+  const thumbs = [["#c98f62", -1], ["#e0b088", 1]].map(([c, sd]) => { const th = at(mesh(G.cap(0.03, 0.06, 8), mat(c, { r: 0.62 }), false), sd * (DW / 2 - 0.012), 0.035, 0.026); th.rotation.z = Math.PI / 2 + sd * 0.35; doc.add(th); return th; });
   const ringG = new THREE.Group(); scene.add(ringG);
   ringG.add(mesh(new THREE.TorusGeometry(1.9, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.2), transparent: true }), false));
   const months = [];
@@ -107,12 +111,18 @@ export async function caminata(ctx) {
   const arrowHead = mesh(new THREE.ConeGeometry(0.13, 0.32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.2) }), false); ringG.add(arrowHead);
   ringG.rotation.x = -Math.PI / 2;
   const clap = sparkles(30, "#ffe9a8", 0.11, 7); scene.add(clap);
-  const badges = ["shield", "wrench", "refresh", "check"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshBasicMaterial({ map: icono(k), transparent: true, depthWrite: false })); b.renderOrder = 10; scene.add(b); return b; });
+  // Insignias: van abajo del subtítulo (y ≈ 1350 a 1480), donde antes solo
+  // había camino vacío; arriba de las cabezas entraban en la franja de la app.
+  const badges = ["shield", "wrench", "refresh", "check"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshBasicMaterial({ map: icono(k), transparent: true, depthWrite: false, depthTest: false })); b.renderOrder = 10; camera.add(b); return b; });
+  // Van colgadas de la cámara (main.js la aleja con el dolly después de update).
+  scene.add(camera);
+  const BADGE_PX = [[200, 1360], [426, 1395], [654, 1395], [880, 1360]], BADGE_D = 3.2;
   // Security 75.64, maintenance 76.27, updates 77.11, fixes 78.14 (internos)
   const badgeT = [75.55, 76.2, 77.05, 78.05];
-  const arcA = [150, 110, 70, 30].map((d) => (d * Math.PI) / 180);
 
-  const T = { give: 70.0, take: 70.45, held: 70.9, release: 71.2, read: 71.3, ring: 71.5, side: 72.95, leave: 73.3, back: 73.75, five: 74.3, walk: 74.85, turn: 81.0, away: 81.6 };
+  const T = { give: 70.0, take: 70.45, held: 70.9, release: 71.2, read: 71.3, ring: 71.5, side: 72.95, leave: 73.3, back: 73.75, five: 74.3, walk: 74.85, turn: 79.3, away: 80.1 };
+  // turn/away (87.3 y 87.9 del video): al terminar «on us» (86.98) se dan la
+  // miran, asienten, se dan la vuelta y echan a andar hacia el sol; antes quedaban 2.3 s quietos sin voz.
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
   const qTmp = new THREE.Quaternion(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eTmp = new THREE.Euler();
@@ -152,22 +162,30 @@ export async function caminata(ctx) {
     const wj = walking ? walkPeso(wph, ampW) : walkPeso((t - T.walk) * 1.6, stepJ);
     const wc = walking ? walkPeso(wph + 0.5, ampW) : walkPeso((t - T.walk) * 1.6 + 0.5, stepC);
     // ---- Cámara (calculada antes de usarla para las insignias)
+    // LOW: la cámara mira más abajo para que los dos (manos, hoja, choque y
+    // piernas) queden ARRIBA de la franja del subtítulo (y 1050 a 1200).
+    // (0.92 en la entrega, 1.15 al caminar: las etiquetas ME/YOU no suben a
+    // los 220 px de arriba y los pies no bajan a la franja al acercarse)
+    const LOW = lerp(0.92, 1.15, seg(t, 73.8, 75.7, E.inOutSine));
     let p, tg;
     if (t < T.walk) {
       p = key(t, [[69.5, [0.55, 1.95, 7.3]], [72.0, [0.2, 1.85, 6.8], E.inOutSine], [74.85, [0.0, 1.9, 7.0], E.inOutSine]]);
-      tg = key(t, [[69.5, [0, 1.08, 1.15]], [74.85, [0, 1.3, 1.0]]]);
+      tg = key(t, [[69.5, [0, 1.08 - LOW, 1.15]], [74.85, [0, 1.3 - LOW, 1.0]]]);
     } else if (t < T.turn) {
       const kk = seg(t, T.walk, T.walk + 0.9, E.inOut);
       p = [lerp(0.0, 0.3, kk), lerp(1.9, 2.0, kk), zw + lerp(6.0, 6.6, kk)];
-      tg = [0, lerp(1.3, 1.45, kk), zw];
+      tg = [0, lerp(1.3, 1.45, kk) - LOW, zw];
     } else {
       const ck = seg(t, T.turn, 84.4, E.inOut);
       const u = Math.max(0, t - 83.8), drift = u < 1.2 ? (u * u) / 2.4 : u - 0.6;
       p = [lerp(0.3, 0.5, ck), lerp(2.0, 4.2, ck) + drift * 0.03, lerp(zTurn + 6.6, zTurn + 7.4, ck) - drift * 0.14];
-      tg = [0, lerp(1.45, 2.4, ck), lerp(zTurn, -20, ck)];
+      // Hacia el sol, pero mirando lo bastante abajo para que los dos sigan
+      // arriba del subtítulo mientras se alejan (y el cielo arriba de ellos).
+      tg = [0, lerp(1.45 - LOW, -6.0, ck), lerp(zTurn, -20, ck)];
     }
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    { const dbg = new URLSearchParams(location.search).get("perfilE"); if (dbg) { const V3 = { top: [0, 3.0, 1.75], back: [0.2, 1.5, -1.6], side: [2.6, 1.25, 1.2] }[dbg]; camera.position.set(...V3); camera.lookAt(0, 1.15, 1.35); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); } } // DBGPERFIL
 
     // ---- Atardecer
     const dusk = seg(t, 79.5, 85.0, E.inOutSine);
@@ -183,10 +201,12 @@ export async function caminata(ctx) {
     // ---- Poses de cuerpo y cara
     const read = seg(t, T.read, T.read + 0.5) * (1 - seg(t, T.side - 0.1, T.side + 0.3));
     const fiveUp = seg(t, T.five - 0.4, T.five - 0.12, E.inOut) * (1 - seg(t, T.five + 0.12, T.five + 0.5, E.inOut)) * -0.4;
-    const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2));
+    // Antes de darse la vuelta se miran y asienten (86.8 a 87.6 del video).
+    const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2)) + seg(t, 78.75, 79.0, E.inOut) * (1 - seg(t, 79.35, 79.7, E.inOut));
+    const nodPre = Math.sin(clamp((t - 78.95) / 0.4) * Math.PI) * 0.12;
     const shake = nope * Math.sin((t - 72.85) * 15) * 0.32;
-    jr.pose({ ...wj, twist: (wj.twist ?? 0) + leadTw * 0.8, nod: (wj.nod ?? 0) - 0.03 - fiveUp * 0.12, look: (t < T.walk ? 0.05 : lookEach * 0.5) + shake + leadTw * 0.3, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: (wc.twist ?? 0) - leadTw * 0.8, nod: (wc.nod ?? 0) - 0.03 + read * 0.22 - fiveUp * 0.12, look: (t < T.walk ? read * 0.35 : -lookEach * 0.5) - leadTw * 0.3, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    jr.pose({ ...wj, twist: (wj.twist ?? 0) + leadTw * 0.8, nod: (wj.nod ?? 0) - 0.03 - fiveUp * 0.12 + nodPre, look: (t < T.walk ? 0.05 : lookEach * 0.5) + shake + leadTw * 0.3, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: (wc.twist ?? 0) - leadTw * 0.8, nod: (wc.nod ?? 0) - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (t < T.walk ? read * 0.35 : -lookEach * 0.5) - leadTw * 0.3, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
     // ---- Manos de la entrega. El papel nunca está solo: lo tiene Junior por el
     // borde izquierdo; el cliente agarra el borde derecho (los dos lo tienen
     // 0.3 s) y desde ahí va pegado a la mano del cliente.
@@ -240,6 +260,10 @@ export async function caminata(ctx) {
       const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0.85, 0));
       const qChest = new THREE.Quaternion(); cSpine.getWorldQuaternion(qChest);
       qChest.multiply(qA.setFromEuler(eTmp.set(-0.08, 0, 0)));
+      // Mientras el cliente mira a Junior, la hoja queda de frente a la cámara
+      // (la muestra) y la mano en su borde de afuera: de 3/4 contra el pecho el
+      // puño se veía encima de la hoja. Al girar hacia la cámara pasa al pecho.
+      qChest.copy(qB.setFromEuler(eTmp.set(-0.08, 0, 0)).slerp(qChest, faceIn));
       qTmp.copy(docFaceCam).slerp(qRead, afterRelease).slerp(qChest, sideK);
       doc.quaternion.copy(qTmp);
       doc.position.copy(hc).sub(new THREE.Vector3(DW / 2 + GRIP, 0, 0).applyQuaternion(doc.quaternion));
@@ -257,6 +281,10 @@ export async function caminata(ctx) {
     }
     doc.scale.setScalar(1); doc.visible = true;
     thumbs[0].visible = own === "jr"; thumbs[1].visible = t > T.held - 0.02;
+    // El pulgar propio de la mano se esconde mientras agarra: lo reemplaza el
+    // pulgar que cruza por delante del papel (el propio podía pinchar la hoja).
+    jr.userData.arms[-1].hand.children[1].visible = !thumbs[0].visible;
+    cl.userData.arms[1].hand.children[1].visible = !thumbs[1].visible;
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
     ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 1.0);
@@ -270,13 +298,20 @@ export async function caminata(ctx) {
     cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - clamp((t - T.five - 0.25) / 0.4)) : 0;
     // ---- ME/YOU se van antes de que suban las insignias
     const tagK = 1 - seg(t, 75.0, 75.35, E.inOut);
-    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag; tg2.visible = tagK > 0.01; tg2.material.opacity = tagK; }
+    // (más bajas que en las otras escenas: con la cámara que mira más abajo
+    // quedarían en los 220 px de arriba)
+    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag; tg2.visible = tagK > 0.01; tg2.material.opacity = tagK; tg2.position.y = 2.5; }
     // ---- Insignias en arco sobre los dos, sin tocarse
     badges.forEach((b, i) => {
-      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, 81.0, 81.4));
-      b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      b.position.set(Math.cos(arcA[i]) * 1.3, 2.3 + Math.sin(arcA[i]) * 1.15 + Math.sin(t * 2 + i) * 0.035 - (1 - Math.min(1, k)) * 0.3, zw + 0.1);
-      b.quaternion.copy(camera.quaternion);
+      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, T.turn - 0.25, T.turn + 0.15));
+      b.visible = k > 0.001;
+      // Punto de la pantalla (px de 1080x1920) a BADGE_D de la cámara: suben
+      // un poco al entrar y flotan apenas.
+      const [px, py] = BADGE_PX[i], rise = (1 - Math.min(1, k)) * 60 - Math.sin(t * 2 + i) * 6;
+      const hy = BADGE_D * Math.tan((camera.fov / 2) * Math.PI / 180), hx = hy * camera.aspect;
+      b.position.set((px / 540 - 1) * hx, (1 - (py + rise) / 960) * hy, -BADGE_D);
+      // Radio en pantalla ≈ 100 px.
+      b.scale.setScalar(Math.max(0.001, k) * (100 / 960) * hy / 0.34);
     });
     // ---- Flores que crecen al pasar
     grow.forEach((g, i) => { const k = seg(t, T.away + 0.6 + i * 0.13, T.away + 1.0 + i * 0.13, E.outBack); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; g.position.z = zTurn - 0.6 - i * 0.2; });
