@@ -32,5 +32,5 @@ export const CORTES = [
   { at: 58.6, dur: 0.5, from: 5, to: 6, mode: 3 },
   { at: 63.8, dur: 0.6, from: 6, to: 7, mode: 3 },
   { at: 71.0, dur: 0.2, from: 7, to: 8, mode: 1 },
-  { at: 77.8, dur: 0.5, from: 8, to: 9, mode: 1 },
+  { at: 77.8, dur: 0.25, from: 8, to: 9, mode: 1 },
 ];

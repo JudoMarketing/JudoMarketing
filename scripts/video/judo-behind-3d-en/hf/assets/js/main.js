@@ -106,7 +106,7 @@ class MixPass extends Pass {
   render(r, writeBuffer) { r.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.q.render(r); }
 }
 
-// Viñeta, grano sembrado y una aberración de color muy leve en los bordes.
+// Viñeta y grano sembrado (la aberración de color solo en el «rebobinado», rew).
 const finish = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, seed: { value: 0 }, vig: { value: 0.32 }, rew: { value: 0 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
@@ -116,7 +116,7 @@ const finish = new ShaderPass({
     void main(){
       vec2 d = vUv - .5;
       float r2 = dot(d * vec2(1., 1.15), d * vec2(1., 1.15));
-      vec2 off = d * .0035 * r2 * 4. + vec2(rew * .006, 0.);
+      vec2 off = vec2(rew * .006, 0.); // sin aberración en los bordes (auditor, 3.ª pasada: bordes rojo/azul)
       vec2 uv0 = vUv; uv0.x += rew * .01 * sin(vUv.y * 90. + seed * 7.);
       vec3 c = vec3(texture2D(tDiffuse, uv0 + off).r, texture2D(tDiffuse, uv0).g, texture2D(tDiffuse, uv0 - off).b);
       float lum = dot(c, vec3(.3, .59, .11));

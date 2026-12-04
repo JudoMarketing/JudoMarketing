@@ -55,10 +55,10 @@ def main():
         "-c:a", "aac", "-b:a", "256k", "-t", str(DUR), "-movflags", "+faststart", str(final)])
     # Versión para la Biblioteca: dos pasadas a la tasa que deja el archivo bajo 20 MB.
     bib = salida / "behind-the-screen-3d-biblioteca.mp4"
-    kbps = int((19.2 * 8 * 1024) / DUR) - 160
+    kbps = int((18.6 * 8 * 1024) / DUR) - 160  # auditor: 19.85 MB dejaba 0.15 MB de margen
     log = salida / "x264pass"
     ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "1", "-passlogfile", str(log), "-an", "-f", "mp4", "/dev/null"])
-    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "2", "-passlogfile", str(log), "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(bib)])
+    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "2", "-passlogfile", str(log), "-af", "volume=-0.6dB", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(bib)])
     for p in salida.glob("x264pass*"):
         p.unlink()
     ff(["-ss", "10.6", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])

@@ -70,8 +70,11 @@
         let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.3, next.t0);
         // Respeta los cortes de escena (auditoría del 4 dic): si empieza hasta 0.5 s
         // antes de un corte, espera al corte; si se pasa de un corte, termina ahí.
+        // Si empieza entre 0.3 y 0.6 s antes del corte (como «For just $99,» con la
+        // voz en 45.06), entra con la voz y cruza el corte (auditor, 3.ª pasada).
         for (const c of CORTES_S) {
-          if (t0 < c && c - t0 <= 0.5) t0 = c + 0.05;
+          if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
+          else if (t0 < c && c - t0 <= 0.6) continue;
           if (t0 < c && end > c + 0.05) end = c;
         }
         tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);

@@ -86,14 +86,14 @@ window.SUBS = [
 },
 {
 "t0": 18.76,
-"t1": 19.65,
-"txt": "The one who turns",
+"t1": 20.09,
+"txt": "The one who turns the",
 "clip": 4
 },
 {
-"t0": 19.65,
+"t0": 20.09,
 "t1": 21.04,
-"txt": "the opponent's *momentum*",
+"txt": "opponent's *momentum*",
 "clip": 4
 },
 {

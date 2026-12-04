@@ -25,21 +25,23 @@ OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 58.85, 64.05, 71.25
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
     # Cantera
+    # Auditor (4 dic, 3.ª pasada): el rumor de 29.2, los engranajes de 30.1 a 31.85,
+    # los pasos bajo «your business» y el whoosh de 14.55 tapaban la voz: más bajos.
     # Auditor (4 dic): el lanzamiento del dojo, el engranaje de 30.85 y los pops del
     # ajedrez subían 5 a 8 dB sobre la voz; van más bajos.
     # Picos y roca bajos: el 3 dic Junior dijo que la roca «opaca la voz».
-    (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -14, None),
+    (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -17, None),
     (3.70, "impacto", 1, -22, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
-    (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
+    (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -14, None),
     # Dojo
     (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
     (20.83, "impacto", 3, -12, None), (20.85, "judo", 1, -17, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
-    (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
-    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -12, None), (31.85, "engranaje", 3, -6, None),
+    (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),
+    (30.1, "engranaje", 1, -12, None), (30.85, "engranaje", 2, -20, None), (31.85, "engranaje", 3, -12, None),
     (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
@@ -53,7 +55,7 @@ CUES = [
     (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
-    (56.0, "pasos", 1, -11, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
+    (56.0, "pasos", 1, -25, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
     (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
