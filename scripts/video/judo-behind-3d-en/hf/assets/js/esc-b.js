@@ -10,6 +10,20 @@ function judoka(belt, gi, scale, o = {}) {
   return t;
 }
 
+// Curva suave por puntos (Hermite con tangentes de Catmull-Rom): sin los
+// frenazos que deja una curva con «ease» en cada punto. Arranca quieta y, con
+// «golpe», llega con su velocidad (la caída al tatami).
+function curva(t, P, golpe = false) {
+  const n = P.length;
+  if (t <= P[0][0]) return P[0][1];
+  if (t >= P[n - 1][0]) return P[n - 1][1];
+  const m = P.map((p, i) => (i === 0 ? 0 : i === n - 1 ? (golpe ? (p[1] - P[i - 1][1]) / (p[0] - P[i - 1][0]) : 0) : (P[i + 1][1] - P[i - 1][1]) / (P[i + 1][0] - P[i - 1][0])));
+  let i = 0;
+  while (t > P[i + 1][0]) i++;
+  const h = P[i + 1][0] - P[i][0], s = (t - P[i][0]) / h, s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * P[i][1] + (s3 - 2 * s2 + s) * h * m[i] + (-2 * s3 + 3 * s2) * P[i + 1][1] + (s3 - s2) * h * m[i + 1];
+}
+
 // La cámara de esta escena se escribe como debe verse: escenas.js la aleja
 // 1.25 veces de su punto de mira (dolly), y aquí se descuenta.
 const DOLLY_DOJO = 1.25;
@@ -191,7 +205,9 @@ export async function dojo(ctx) {
   }
   const colS = colisionadores(small), colB = colisionadores(big);
   // La cabeza del grande con sus mechones, como una sola esfera.
-  const cabezaB = { m: B.head, k: 1, r: 0.55, inv: new THREE.Matrix4(), sc: 1 };
+  // (centrada un poco arriba: los mechones; abajo manda el cráneo).
+  const centroPelo = at(new THREE.Object3D(), 0, 0.08, -0.02); B.head.add(centroPelo);
+  const cabezaB = { m: centroPelo, k: 1, r: 0.5, inv: new THREE.Matrix4(), sc: 1 };
   const preparar = (L) => L.forEach((c) => { c.inv.copy(c.m.matrixWorld).invert(); c.sc = c.m.matrixWorld.getMaxScaleOnAxis(); });
   const _q3 = new V3();
   function distancia(c, p) {
@@ -238,14 +254,16 @@ export async function dojo(ctx) {
       alcanzar(A, rest.clone().lerp(P.clone().addScaledVector(n, off), w), pole);
       rolar(A, s, n.clone().negate(), w);
       U.dedos[s](0.15);
-      const pen = penetra(puntosMano(A, false), cols);
+      const pen = penetra(puntosMano(A, true), cols);
       if (pen <= 0.002) break;
       off += pen + 0.004;
     }
-    if (globalThis.__dbgSep) { const Sp = wp(A.sh), L = Sp.distanceTo(wp(A.el)) + wp(A.el).distanceTo(wp(A.hand)); globalThis.__dbgSep.push([U === S ? "S" : "B", s, +(P.clone().addScaledVector(n, off).distanceTo(Sp) / L).toFixed(2), +wp(A.hand).distanceTo(P.clone().addScaledVector(n, off)).toFixed(3)]); } // PROBE-TMP
     let k = 0.15;
     for (let kk = kMax; kk >= 0.15; kk -= 0.05) { U.dedos[s](kk); A.hand.updateWorldMatrix(false, true); if (penetra(puntosMano(A, true), cols) <= 0.002) { k = kk; break; } }
-    U.dedos[s](lerp(0.3, k, w));
+    // A medio camino tampoco: si al mezclar un dedo toca, se abre un poco más.
+    let kf = lerp(0.3, k, w);
+    U.dedos[s](kf); A.hand.updateWorldMatrix(false, true);
+    while (kf > 0 && penetra(puntosMano(A, true), cols) > 0.002) { kf = Math.max(0, kf - 0.1); U.dedos[s](kf); A.hand.updateWorldMatrix(false, true); }
   }
   // Punto de agarre sobre un tramo de brazo (eje de la pieza «o», a la altura y
   // local), del lado que mira hacia «hacia».
@@ -268,7 +286,39 @@ export async function dojo(ctx) {
       for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 160))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
     });
   }
+  // Partes duras del grande (cuerpo y cabeza con pelo; los brazos los
+  // resuelven los agarres) contra la cabeza y el torso del pequeño.
+  const durosB = colB.filter((c) => !B.arms[-1].sh.getObjectById(c.m.id) && !B.arms[1].sh.getObjectById(c.m.id)).concat([cabezaB]);
+  function penB() {
+    small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true); preparar(durosB);
+    const hs = S.head.getWorldScale(_s).x;
+    const pts = [[S.head.localToWorld(new V3(0, 0, 0)), 0.45 * hs], ...puntosCabeza.map((q) => [S.head.localToWorld(q.clone()), 0.01]), [S.spine.localToWorld(new V3(0, 0.55, 0)), 0.3], [S.spine.localToWorld(new V3(0, 0.25, 0)), 0.3]];
+    let pen = -9;
+    for (const [p, r] of pts) for (const c of durosB) { const d = r - distancia(c, p); if (d > pen) pen = d; }
+    return pen;
+  }
+  // Cuánto hay que subir (o bajar, si debe quedar apoyado) al grande para que
+  // apenas toque al pequeño.
+  function medirAlto(contacto) {
+    const y0 = bigRoot.position.y;
+    const f = (dy) => { bigRoot.position.y = y0 + dy; return penB(); };
+    let dy = 0;
+    if (f(0) > 0.002) { while (dy < 2.5 && f(dy) > 0.002) dy += 0.03; let lo = dy - 0.03; for (let k = 0; k < 5; k++) { const m = (lo + dy) / 2; if (f(m) > 0.002) lo = m; else dy = m; } }
+    else if (contacto) { while (dy > -0.45 && f(dy - 0.03) <= 0.002) dy -= 0.03; }
+    bigRoot.position.y = y0;
+    return contacto ? dy : Math.max(0, dy);
+  }
+  let tablaAlto = null;
+  const ALTO_PASO = 1 / 60;
+  function elevacion(t) {
+    if (!tablaAlto) return [0, 0];
+    const x = (t - T0A) / ALTO_PASO, i = Math.floor(x), f = x - i;
+    const a = tablaAlto[clamp(i, 0, tablaAlto.length - 1)], b = tablaAlto[clamp(i + 1, 0, tablaAlto.length - 1)];
+    return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
+  }
+
   const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 19.8, up: 21.05, bow2: 21.75 };
+  const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 2.9;
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
@@ -287,7 +337,7 @@ export async function dojo(ctx) {
     camera.updateProjectionMatrix();
   }
 
-  function update(t) {
+  function update(t, medir = false) {
     // ---- cámara primero ----
     ponCamara(t);
 
@@ -322,12 +372,14 @@ export async function dojo(ctx) {
     small.position.set(lerp(sx0, backX, turn) + 0.3 * rise, 0, 0.6);
     small.rotation.y = lerp(Math.PI / 2, -Math.PI / 2, turn);
     const g2 = guard * (1 - turn);
+    const abre = Math.sin(Math.PI * clamp((t - T.turn) / 0.45));
     small.pose({
-      bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.06 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.05, 20.4)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
+      bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.06 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.3, 20.4, E.inOut)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
       nod: -g2 * 0.08 + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
-      shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.45 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.4 - ajL * 0.2,
-      shLz: g2 * 0.22 + br * 0.025 + 0.1, shRz: g2 * 0.18 + br * 0.025 + 0.1,
-      elL: -0.3 - g2 * 0.85 - planta * 0.35, elR: -0.3 - g2 * 0.75 - planta * 0.35,
+      shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.85 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.8 - ajL * 0.2,
+      // Al girar abre un poco los codos: las manos no rozan su propio gi.
+      shLz: g2 * 0.22 + br * 0.025 + 0.1 + abre * 0.35, shRz: g2 * 0.18 + br * 0.025 + 0.1 + abre * 0.35,
+      elL: -0.3 - g2 * 0.85 + planta * 0.2, elR: -0.3 - g2 * 0.75 + planta * 0.2,
       hipL: -g2 * 0.3 - planta * 0.25 - carga * 0.75 - tira * 0.2 - bow2 * 0.1 - pasoK * 0.45 - ajL * 0.55, hipR: g2 * 0.25 - planta * 0.2 - carga * 0.75 - tira * 0.1 - bow2 * 0.1 + pasoK * 0.15 - ajR * 0.4,
       knL: g2 * 0.42 + planta * 0.35 + carga * 1.15 + tira * 0.25 + pasoK * 0.5 + ajL * 0.8, knR: g2 * 0.32 + planta * 0.35 + carga * 1.15 + tira * 0.2 + ajR * 0.6,
       twist: carga * 0.25 + tira * 0.2, side: Math.sin((t - T.guard) * 3.6) * 0.03 * g2,
@@ -353,23 +405,26 @@ export async function dojo(ctx) {
     const bp = {
       bend: bowB * 0.55 + runIn * 0.2 - flex * 0.12 + brB * 0.02 + kamae * 0.06,
       nod: flex * -0.15 + bowB * 0.2 - runIn * 0.1,
-      shLz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35, shRz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35,
+      shLz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35 + runIn * 0.32, shRz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35 + runIn * 0.32,
       elL: -0.3 - flex * 1.7 - kamae * 0.9, elR: -0.3 - flex * 1.7 - kamae * 0.9,
-      shLx: (rp.shLx ?? 0) * 0.9 * (1 - garra) - kamae * 0.7 - garra * 0.8, shRx: (rp.shRx ?? 0) * 0.9 * (1 - garra) - kamae * 0.6 - garra * 0.85,
+      shLx: (rp.shLx ?? 0) * 0.9 * (1 - garra) - kamae * 0.7 - garra * 0.5, shRx: (rp.shRx ?? 0) * 0.9 * (1 - garra) - kamae * 0.6 - garra * 0.5,
       hipL: (rp.hipL ?? 0) - runIn * 0.18 - kamae * 0.15, hipR: (rp.hipR ?? 0) - runIn * 0.18 + kamae * 0.1,
       knL: (rp.knL ?? 0) * 1.2 + kamae * 0.2, knR: (rp.knR ?? 0) * 1.2 + kamae * 0.15,
       blink: blinkAt(t, 3), brow: -0.05, smile: 0.7, smileW: 1, y: 0,
     };
-    if (running) { bp.elL = lerp(-1.25, -0.75, garra); bp.elR = lerp(-1.25, -0.7, garra); }
+    if (running) { bp.elL = lerp(-1.25, -0.95, garra); bp.elR = lerp(-1.25, -0.95, garra); }
     const flying = t >= T.load;
     // ---- la proyección ----
     // 19.5 a 20.2: el grande se apoya con la panza en la espalda y la cadera
     // del pequeño y gira sobre ella (siempre en contacto: ver «pegado» abajo).
     // 20.2 a 20.83: el pequeño lo sigue tirando de la manga y cae de espaldas.
     const xt = backX; // dónde quedó el pequeño
-    const hx = key(t, [[T.load, bx], [19.75, xt + 0.35, E.inOut], [20.0, xt - 0.1, E.inOutSine], [T.off, xt - 0.65, E.inOutSine], [20.32, xt - 1.45, E.inOutSine], [20.42, xt - 2.15, E.inOutSine], [20.62, xt - 2.65, E.inOutSine], [T.land, xt - 2.8, E.out]]);
-    const hy = key(t, [[T.load, HIPB * BIG], [19.75, 1.4, E.inOut], [20.0, 1.75, E.inOutSine], [T.off, 2.15, E.out], [20.32, 2.72, E.out], [20.42, 2.62, E.inOutSine], [20.62, 1.45, E.in], [T.land, HY_LAND, E.out]]);
-    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.9, E.inOut], [20.0, 1.6, E.lin], [T.off, 2.45, E.lin], [20.32, 3.55, E.lin], [20.42, 4.0, E.lin], [20.62, 4.45, E.lin], [T.land, 4.71, E.out]]);
+    // Trayectoria de la cadera del grande, ya libre de choques (medida con las
+    // formas reales): sube por la espalda del pequeño, pasa alto por encima,
+    // gira de cabeza lejos de su cara y cae de espaldas delante de él.
+    const hx = curva(t, [[T.load, bx], [19.75, xt + 0.85], [20.0, xt], [T.off, xt - 1.35], [20.32, xt - 2.4], [20.42, xt - 2.75], [20.62, xt - 3.0], [T.land, xt - 2.95]]);
+    const hy = curva(t, [[T.load, HIPB * BIG], [19.75, 2.0], [20.0, 2.72], [T.off, 3.0], [20.32, 3.02], [20.42, 2.95], [20.62, 1.75], [T.land, HY_LAND]], true);
+    const th = t < T.load ? key(t, [[T.grip, 0], [T.load, 0.25, E.inOut]]) : curva(t, [[T.load, 0.25], [19.75, 0.9], [20.0, 1.6], [T.off, 2.3], [20.32, 3.2], [20.42, 3.8], [20.62, 4.42], [T.land, 4.71]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
       bigRoot.position.set(hx, hy + bounce, 0.6 - 0.12 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
@@ -423,25 +478,21 @@ export async function dojo(ctx) {
         else small.position.x += m;
       }
     };
-    resolver();
-    // Ajuste fino con las formas reales: la cabeza y el torso del pequeño no
-    // entran en el torso, la cabeza ni las piernas del grande.
-    if (t >= T.grip) {
-      const duros = colB.filter((c) => !B.arms[-1].sh.getObjectById(c.m.id) && !B.arms[1].sh.getObjectById(c.m.id));
-      duros.push(cabezaB);
-      for (let it = 0; it < 12; it++) {
-        small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true); preparar(duros);
-        const hs = S.head.getWorldScale(_s).x;
-        const pts = [[S.head.localToWorld(new V3(0, 0, 0)), 0.45 * hs], ...puntosCabeza.map((q) => [S.head.localToWorld(q.clone()), 0.01]), [S.spine.localToWorld(new V3(0, 0.55, 0)), 0.3], [S.spine.localToWorld(new V3(0, 0.25, 0)), 0.3]];
-        let pen = -9, cual = null, cc = null;
-        for (const [p, r] of pts) for (const c of duros) { const d = r - distancia(c, p); if (d > pen) { pen = d; cual = p; cc = c; } }
-        if (globalThis.__dbgSep) globalThis.__dbgSep.push([t, it, pen, duros.length]); // PROBE-TMP
-        if (pen <= 0.003) break;
-        const dir = (cc.k === 1 ? wp(cc.m) : wp(B.spine)).sub(cual); dir.z = 0; dir.normalize();
-        if (t < T.load) dir.set(1, 0, 0);
-        bigRoot.position.addScaledVector(dir, pen + 0.004);
+    // En el aire (de la carga a la caída) la trayectoria manda; solo se ajusta
+    // la altura para que quede apoyado sin entrar en el pequeño (ni en su pelo):
+    // ese ajuste se mide al armar la escena y se suaviza, así no tiembla.
+    if (t >= T0A && t < T.land) {
+      if (medir) {
+        if (flying) return [0, medirAlto(pegado)];
+        const x0 = bigRoot.position.x;
+        resolver();
+        for (let it = 0; it < 12; it++) { const pen = penB(); if (pen <= 0.003) break; bigRoot.position.x += pen + 0.004; }
+        const dx = bigRoot.position.x - x0; bigRoot.position.x = x0;
+        return [dx, 0];
       }
-    }
+      const [ex, ey] = elevacion(t);
+      bigRoot.position.x += ex; bigRoot.position.y += ey;
+    } else resolver();
     // Y nadie queda bajo el tatami.
     if (flying) { big.updateWorldMatrix(true, true); let lo = 9; for (const e of esB) { e.o.localToWorld(_a.copy(e.c)); lo = Math.min(lo, _a.y - e.r); } if (lo < 0) bigRoot.position.y -= lo; }
     big.updateWorldMatrix(true, true); small.updateWorldMatrix(true, true);
@@ -461,36 +512,45 @@ export async function dojo(ctx) {
       // por fuera de la cabeza, hasta el costado de su pecho.
       const suelta = 1 - seg(t, T.suelta, T.suelta + 0.15);
       const wSL = reach * (1 - seg(t, T.turn, T.turn + 0.2));
-      const wSR = reach * (u < 0.5 ? 1 - seg(u, 0, 0.45) : seg(u, 0.55, 1)) * suelta;
-      const kb = seg(t, T.turn, T.load, E.inOut) * suelta;
+      const wSR = reach * (u < 0.5 ? 1 - seg(u, 0, 0.4) : seg(u, 0.5, 0.9)) * suelta;
+      const kb = seg(t, T.turn + 0.2, T.load + 0.1, E.inOut) * suelta;
       const delante = S.spine.localToWorld(new V3(0.62, 0.42, 0.48));
       if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
-      if (globalThis.__dbgSep && kb > 0) globalThis.__dbgSep.push(["kb", +(wp(B.arms[1].sh).distanceTo(delante) / 0.91).toFixed(2), +wp(B.arms[1].hand).distanceTo(delante).toFixed(2), +(wp(S.arms[-1].sh).distanceTo(delante)).toFixed(2)]); // PROBE-TMP
       small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
+      // Al cambiar de manga, la mano derecha pasa recogida junto a su pecho.
+      const wP = clamp(1 - Math.abs(u - 0.5) / 0.2) * reach;
+      if (wP > 0) alcanzar(S.arms[1], wp(S.arms[1].hand).lerp(S.spine.localToWorld(new V3(0.32, 0.38, 0.4)), wP), polo(0, -1, -0.35));
       const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
-      for (let pasada = 0; pasada < 2; pasada++) {
+      for (let pasada = 0; pasada < 4; pasada++) {
         // 2) El grande agarra las mangas del pequeño (antes del giro).
         if (kGB > 0) {
           small.updateWorldMatrix(true, true);
-          const gR = sobreBrazo(S.arms[-1].el, -0.03, 0.124, wp(B.arms[1].sh).lerp(S.arms[-1].el.localToWorld(new V3(-1, 0, 0)), 0.5));
-          agarrar(B, 1, gR.P, gR.n, new V3(0, -1, 0.6), colS, kGB, rBR);
-          const gL = sobreBrazo(S.arms[1].el, -0.03, 0.124, wp(B.arms[-1].sh).lerp(S.arms[1].el.localToWorld(new V3(1, 0, 0)), 0.5));
-          agarrar(B, -1, gL.P, gL.n, new V3(0, -1, -0.6), colS, kGB, rBL);
+          // Por debajo y por fuera de la manga (así su brazo va bajo, lejos
+          // de la cara del pequeño).
+          const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, -0.06, 0)); return a.clone().add(e.localToWorld(new V3(sS, -0.06, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
+          const gR = sobreBrazo(S.arms[-1].el, -0.06, 0.124, desde(-1, 1));
+          agarrar(B, 1, gR.P, gR.n, new V3(0.3, -1, 0.3), colS, kGB, rBR);
+          const gL = sobreBrazo(S.arms[1].el, -0.06, 0.124, desde(1, -1));
+          agarrar(B, -1, gL.P, gL.n, new V3(0.3, -1, -0.3), colS, kGB, rBL);
         }
         big.updateWorldMatrix(true, true);
         // 3) El pequeño: cada mano en una manga del grande, cerca del puño. Al
         // girar suelta la izquierda y con la derecha toma el antebrazo derecho
         // del grande, que le cuelga por el hombro (lo carga como una mochila).
         const hombroL = wp(S.arms[-1].sh), hombroR = wp(S.arms[1].sh);
-        const mL = sobreBrazo(B.arms[1].el, -0.1, 0.124, hombroL);
+        // Por debajo de la manga: la mano queda baja, lejos de su propia cara.
+        const bajo = (o, y, h) => { const a = o.localToWorld(new V3(0, y, 0)); return a.clone().add(new V3(0, -0.8, 0)).add(h.clone().sub(a).normalize().multiplyScalar(0.45)); };
+        const mL = sobreBrazo(B.arms[1].el, -0.1, 0.124, bajo(B.arms[1].el, -0.1, hombroL));
+        if (wSL <= 0) dS[-1](0.15);
         agarrar(S, -1, mL.P, mL.n, polo(0, -1, 0.35), colB, wSL, rSL);
         let mR;
-        if (u < 0.5) mR = sobreBrazo(B.arms[-1].el, -0.1, 0.124, hombroR);
+        if (u < 0.5) mR = sobreBrazo(B.arms[-1].el, -0.1, 0.124, bajo(B.arms[-1].el, -0.1, hombroR));
         else {
           // Donde el brazo del grande pasa más cerca de su hombro derecho.
           const e0 = wp(B.arms[1].el), e1 = wp(B.arms[1].hand), d = e1.clone().sub(e0), kk = clamp(hombroR.clone().sub(e0).dot(d) / d.lengthSq(), 0, 0.75);
           mR = sobreBrazo(B.arms[1].el, -0.3 * kk, 0.124, hombroR);
         }
+        if (wSR <= 0) dS[1](0.15); // cambia de manga con la mano abierta
         agarrar(S, 1, mR.P, mR.n, polo(0, -1, -0.35), colB, wSR, rSR);
         small.updateWorldMatrix(true, true);
       }
@@ -540,7 +600,24 @@ export async function dojo(ctx) {
     });
     ps.needsUpdate = true;
     sp.material.opacity = t > T.land ? 0.8 * (1 - clamp((t - T.land - 0.2) / 0.4)) : 0;
-    if (globalThis.__probeB) globalThis.__probeB("dojo", t, { small, big, scene, camera }); // PROBE-TMP
+  }
+  // Tabla de separación: cuánto se corre el grande hacia atrás (de pie) o hacia
+  // arriba (en el aire) para no entrar en el pequeño. Se mide cada 1/60 s con
+  // las formas reales, se toma el máximo cercano (nunca queda corto) y se
+  // suaviza: así no hay tirones de un cuadro a otro.
+  {
+    const n = Math.round((T.land - T0A) / ALTO_PASO) + 1, crudo = [];
+    for (let i = 0; i < n; i++) crudo.push(update(T0A + i * ALTO_PASO, true) ?? [0, 0]);
+    const w = [1, 2, 3, 4, 3, 2, 1], sw = 16;
+    const suave = (v, r) => {
+      const env = v.map((_, i) => Math.max(...v.slice(Math.max(0, i - r), i + r + 1)));
+      let out = env;
+      for (let pasada = 0; pasada < Math.ceil(r / 3); pasada++) out = out.map((_, i) => w.reduce((acc, wk, k) => acc + wk * out[clamp(i + k - 3, 0, n - 1)], 0) / sw);
+      return out;
+    };
+    const sx = suave(crudo.map((c) => c[0]), 9), sy = suave(crudo.map((c) => c[1]), 4);
+    // Al caer, llega a 0 (en el piso ya no hay nada debajo).
+    tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
@@ -783,13 +860,15 @@ export async function gigantes(ctx) {
   // uno sobre otro, y el edificio siempre se apoya en la calle.
   const HB = 6.6, PISO = 0.6;
   const fachadaTex = canvasTex(512, 128, (c, W, H) => {
-    c.fillStyle = "#4a3596"; c.fillRect(0, 0, W, H);
-    c.fillStyle = "#3a2878"; c.fillRect(0, H - 14, W, 14);
-    for (let i = 0; i < 7; i++) { const x = 22 + i * 70; c.fillStyle = "#2a1d55"; c.fillRect(x - 4, 26, 52, 70); c.fillStyle = i % 3 === 1 ? "#ffe2a4" : "#ffd27a"; c.fillRect(x, 30, 44, 62); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x, 30, 44, 8); }
+    // Fachada oscura (cae detrás de la línea del subtítulo al final de la
+    // escena y en el fundido de 34.6): morado profundo y ventanas tenues.
+    c.fillStyle = "#2b1f5c"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#211849"; c.fillRect(0, H - 14, W, 14);
+    for (let i = 0; i < 7; i++) { const x = 22 + i * 70; c.fillStyle = "#150f30"; c.fillRect(x - 4, 26, 52, 70); c.fillStyle = i % 3 === 1 ? "#6a4f8a" : "#8a6a52"; c.fillRect(x, 30, 44, 62); c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(x, 30, 44, 8); }
   }, { repeat: [1, HB / PISO] });
-  const fachadaM = new THREE.MeshStandardMaterial({ map: fachadaTex, emissiveMap: fachadaTex, emissive: "#ffffff", emissiveIntensity: 0.12, roughness: 0.75 });
+  const fachadaM = new THREE.MeshStandardMaterial({ map: fachadaTex, emissiveMap: fachadaTex, emissive: "#ffffff", emissiveIntensity: 0.06, roughness: 0.8 });
   lift.add(at(mesh(G.box(4.6, HB, 2.55, 0.03), fachadaM), -1.75, DH - HB / 2, 0.475));
-  const cornisaM = mat("#d9cdf5", { r: 0.6 });
+  const cornisaM = mat("#4a3d78", { r: 0.7 });
   for (let k = 1; k <= HB / PISO - 1; k++) lift.add(at(mesh(G.box(4.68, 0.05, 2.63, 0.01), cornisaM), -1.75, DH - k * PISO, 0.475));
   lift.add(at(mesh(G.box(4.56, 0.04, 2.51, 0.01), aceraM.clone()), -1.75, DH + 0.01, 0.475));
   lift.children.at(-1).material.map = baldosaTex("#ada08c", "#8b7f6d", [5, 3]);
