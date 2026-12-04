@@ -366,7 +366,7 @@ export async function caminata(ctx) {
       } else {
         const d0 = offer.clone();
         const dRead = cL(0.12, 1.25, 0.62), dLow = cL(0.18, 1.02, 0.55);
-        const dChest = cSpine.localToWorld(v3(0.08, 0.42, 0.47));
+        const dChest = cSpine.localToWorld(v3(0.04, 0.42, 0.51));
         const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dChest, chestK);
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
