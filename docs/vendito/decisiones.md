@@ -8,6 +8,19 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **4 dic · Behind the Screen 3D, aspecto y personajes:** de la prueba de
+  aspecto eligió «luz arreglada y personajes B»: luz principal más baja,
+  plástico mate, sombras suaves y personajes con esqueleto y animaciones
+  reales (Quaternius, CC0) en lugar de los muñecos de juguete.
+- **4 dic · Behind the Screen 3D, no se borra el video viejo:** «no borres
+  el video viejo por si este no me gusta». La versión nueva entra como
+  principal y la anterior se queda en la ficha como «Versión anterior», con
+  su archivo en el almacén, hasta que Junior diga cuál se queda.
+- **4 dic · Los $99 se explican así:** pagan una evaluación de dónde está su
+  negocio hoy y dónde debería estar; esa es la estrategia. Dentro de esa
+  estrategia va nuestro plan mensual, con o sin presupuesto de anuncios
+  pagados, para ayudar a escalar el negocio. Con voz explicativa, no de
+  anuncio.
 - **3 dic · Cobros, el website se apaga solo si no pagan:** «haz la
   desactivación automática del website si no pagan». Se apaga cuando debe 2
   meses (el acumulado y el siguiente) y pasaron los días de gracia del

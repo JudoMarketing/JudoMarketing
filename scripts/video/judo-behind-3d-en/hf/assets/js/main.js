@@ -11,11 +11,13 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
 import { ESCENAS, CORTES } from "./escenas.js";
+import { cargarPersonajes } from "./personajes.js";
 
 const W = 1080, H = 1920;
-// Prueba de aspecto (pedido de Junior, 3 dic): ?look=luz arregla luz, sombras
-// y materiales; ?look=pixel además dibuja en baja resolución (pixel 3D).
-const LOOK = new URLSearchParams(location.search).get("look") || window.LOOK || "actual";
+// Aspecto (pedido de Junior, 3 dic; eligió «luz arreglada» el 4 dic): luz
+// principal y contraluz más bajos, plástico mate y sombras PCF. ?look=actual
+// muestra el de antes; ?look=pixel, el pixel 3D de la prueba.
+const LOOK = new URLSearchParams(location.search).get("look") || window.LOOK || "luz";
 const PIX = LOOK === "pixel" ? 4 : 1;
 const canvas = document.getElementById("gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
@@ -156,8 +158,9 @@ function activas(t) {
   return { A: i < 0 ? ESCENAS.length - 1 : i, B: -1, k: 0, mode: 0 };
 }
 
-function pintar(idx, t, rt) {
+function pintar(idx, t0, rt) {
   const s = built[idx];
+  const t = t0 - (ESCENAS[idx].off || 0);
   s.update(t);
   // Cámara más lejos: la aleja de su punto de mira sin cambiar el encuadre.
   const cam = s.camera, tg = cam.userData.tg;
@@ -183,7 +186,7 @@ function renderAt(t) {
   const tf = LOOK === "actual" ? s.tilt ?? 1 : 0;
   tiltH.uniforms.h.value = (2.6 * tf) / W; tiltV.uniforms.v.value = (2.6 * tf) / H;
   tiltH.uniforms.r.value = tiltV.uniforms.r.value = s.focus ?? 0.52;
-  finish.uniforms.rew.value = s.rew ? s.rew(t) : 0;
+  finish.uniforms.rew.value = s.rew ? s.rew(t - (ESCENAS[built.indexOf(s)].off || 0)) : 0;
   composer.render();
 }
 
@@ -211,6 +214,7 @@ function afinar(scene) {
 async function build() {
   await document.fonts.load("700 80px Poppins");
   await document.fonts.load("600 80px Poppins");
+  await cargarPersonajes();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const loader = new FontLoader();
@@ -219,8 +223,12 @@ async function build() {
   logo.colorSpace = THREE.SRGBColorSpace;
   const ctx = { env, font, logo, renderer };
   built = [];
+  // Para probar más rápido: ?solo=cuarto,cantera arma solo esas escenas.
+  const solo = new URLSearchParams(location.search).get("solo");
   for (const s of ESCENAS) {
-    const b = await s.build(ctx);
+    const b = solo && !solo.split(",").includes(s.id)
+      ? { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), update() {} }
+      : await s.build(ctx);
     const cam = b.camera, look = cam.lookAt.bind(cam);
     cam.userData.look = look;
     cam.lookAt = (...a) => { const v = a.length === 1 ? a[0].clone() : new THREE.Vector3(a[0], a[1], a[2]); cam.userData.tg = v; look(v); };
@@ -249,10 +257,8 @@ window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 // Vista previa en el navegador sin HyperFrames: ?t=segundos
 const q = new URLSearchParams(location.search).get("t");
 if (q !== null) window.__hf.buildReady.escenas3d.then(() => {
-  const a = performance.now();
   renderAt(parseFloat(q));
   const gl = renderer.getContext();
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  window.__ms = performance.now() - a;
   document.title = "listo";
 });

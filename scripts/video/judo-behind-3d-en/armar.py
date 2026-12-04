@@ -14,7 +14,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 FPS = 30
-DUR = 88.3
+DUR = 97.3
 MEZCLA = AQUI / "hf" / "assets" / "audio" / "mezcla.wav"
 
 

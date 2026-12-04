@@ -6,7 +6,7 @@
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { cargarPersonajes, persona, girar, ikBrazo, mirar } from "./assets/js/personajes.js";
+import { cargarPersonajes, persona, girar, ikBrazo, mirar, casco, lentes, seguirCabeza } from "./assets/js/personajes.js";
 const canvas = document.getElementById("c");
 const r = new THREE.WebGLRenderer({ canvas, antialias: true });
 r.setSize(1600, 900, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
@@ -19,7 +19,8 @@ Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); ke
 const rim = new THREE.DirectionalLight("#8a7dff", 0.6); rim.position.set(-6, 5, -6); scene.add(rim);
 const piso = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#d8c9a8", roughness: 0.9 }));
 piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; scene.add(piso);
-const cam = new THREE.PerspectiveCamera(30, 1600 / 900, 0.1, 100); cam.position.set(0, 2.2, 13); cam.lookAt(0, 1.3, 0);
+const P0 = new URLSearchParams(location.search);
+const cam = new THREE.PerspectiveCamera(30, 1600 / 900, 0.1, 100); cam.position.set(P0.get("cx")?+P0.get("cx"):0, 2.2, P0.get("cz")?+P0.get("cz"):13); cam.lookAt(P0.get("cx")?+P0.get("cx"):0, P0.get("cy")?+P0.get("cy"):1.3, 0);
 await cargarPersonajes();
 const P = new URLSearchParams(location.search);
 const t = parseFloat(P.get("t") ?? "0.4");
@@ -30,7 +31,12 @@ const gente = [
   [{ pelo: "buzzed", camisa: "#7b2dff", pantalon: "#e5e7eb", manga: "larga" }, [["Interact", t * 1.5, 1, false]]],
   [{ cuerpo: "female", pelo: "buns", camisa: "#f43f5e", pantalon: "#0f172a" }, [["Sitting_Talking_Loop", t * 2, 1]]],
 ];
-if (P.get("modo") === "ik") {
+if (P.get("modo") === "elenco") {
+  const { junior, cliente, obrero } = await import("./assets/js/elenco.js");
+  const lista = [[await junior(), "Idle_Talking_Loop"], [await cliente(), "Idle_Loop"], [await obrero(), "Idle_Loop"]];
+  lista.forEach(([p, a], i) => { p.montar(scene); p.root.position.x = -2.6 + i * 2.6; p.root.rotation.y = 0.2; p.anima([[a, t, 1]]); p.seguir(); });
+  r.render(scene, cam); document.title = "listo";
+} else if (P.get("modo") === "ik") {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const a = await persona({ pelo: "buzzed", barba: true, camisa: "#17151f", pantalon: "#23232c", manga: "larga" });
   a.root.position.set(-3.5, 0, 0); scene.add(a.root); a.anima([["Idle_Loop", t, 1]]);
@@ -41,6 +47,8 @@ if (P.get("modo") === "ik") {
   b.root.position.set(-0.6, 0, 0); scene.add(b.root); b.anima([["Idle_Loop", t, 1]]);
   ikBrazo(b, "r", V(-0.6 - 0.55 + Math.sin(t * 9) * 0.25, 2.65, 0.25), V(-0.6 - 1.2, 1.4, -0.5));
   mirar(b, V(0, 2.2, 13));
+  const hat = casco(); scene.add(hat); seguirCabeza(b, hat);
+  const gl = lentes(); scene.add(gl); seguirCabeza(a, gl);
   // entrega: dos personas, un papel entre las manos
   const c = await persona({ pelo: "buzzed", camisa: "#7b2dff", pantalon: "#e5e7eb", manga: "larga" });
   c.root.position.set(2.2, 0, 0); c.root.rotation.y = Math.PI / 2; scene.add(c.root); c.anima([["Idle_Loop", t, 1]]);
