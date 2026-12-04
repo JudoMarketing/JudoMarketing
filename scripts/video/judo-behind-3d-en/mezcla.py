@@ -34,11 +34,11 @@ CUES = [
     (13.0, "subida", 1, -11, None), (14.55, "whoosh", 2, -9, None),
     # Dojo
     (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -11, None),
-    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (22.15, "brillo", 3, -13, None),
+    (20.83, "impacto", 3, -5, None), (20.85, "judo", 1, -12, None), (20.87, "palmada", 1, -12, None), (16.95, "whoosh", 1, -17, None), (17.55, "whoosh", 2, -17, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -7, 3.2),
-    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (31.85, "engranaje", 3, -6, None),
-    (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
+    (30.1, "engranaje", 1, -7, None), (30.85, "engranaje", 2, -7, None), (32.35, "engranaje", 3, -6, None),
+    (32.75, "mecanismo", 1, -9, 1.8), (29.55, "pop", 2, -12, None), (32.85, "subida", 2, -11, None), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
