@@ -549,8 +549,8 @@ export async function escalones(ctx) {
     // Plano abierto que sigue la altura del cliente: la tienda entera y el pin
     // debajo de y = 230, y los pies arriba de la franja del subtítulo (~1010 px)
     // desde que va a media escalera hasta el final.
-    const DW = 8.7, dirW = new THREE.Vector3(0, 0.36, 0.93).normalize();
-    const tgW = [3.8 + 0.06 * seg(t, 60.5, 63.2, E.inOutSine), fy + 0.18, -0.3];
+    const DW = 9.15, dirW = new THREE.Vector3(0, 0.36, 0.93).normalize();
+    const tgW = [3.8 + 0.06 * seg(t, 60.5, 63.2, E.inOutSine), fy + 0.13, -0.3];
     const fin = { p: tgW.map((v, i) => v + dirW.getComponent(i) * DW), tg: tgW };
     const pc = follow.p.map((v, i) => lerp(v, fin.p[i], fk));
     const tc = follow.tg.map((v, i) => lerp(v, fin.tg[i], fk));
@@ -779,7 +779,7 @@ function machineBay(scene) {
   };
 }
 export async function engranajesChat(ctx) {
-  const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 16, fogFar: 44, keyColor: "#ffe6cc", key: 3.1, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#a594e6", hemiBottom: "#2a1c40", hemi: 0.8, shadowSize: 6 });
+  const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 16, fogFar: 44, keyColor: "#ffe6cc", key: 3.1, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#a594e6", hemiBottom: "#2a1c40", hemi: 0.95, shadowSize: 6 });
   // Pared de la máquina: placas remachadas, tubos y la base (todo oscuro).
   const wallM = mat("#342b50", { r: 0.75, m: 0.2 }), plateM = mat("#3f3463", { r: 0.7, m: 0.3 }), rivM = mat("#5a5078", { r: 0.5, m: 0.6 });
   scene.add(at(mesh(G.box(16, 12, 0.3, 0.05), wallM), 0, 3, -0.85));
@@ -811,7 +811,7 @@ export async function engranajesChat(ctx) {
     for (let i = 0; i < 9; i++) scene.add(at(mesh(G.sph(0.04, 10), rivM2, false), X0 + 0.35 + i * (w - 0.7) / 8, YT - 0.32, Z1 + 0.05));
   }
   // Luz de relleno de frente y abajo (la escena se veía muy oscura).
-  { const fill = new THREE.DirectionalLight("#cbbcff", 1.6); fill.position.set(0.5, 0.5, 10); scene.add(fill); }
+  { const fill = new THREE.DirectionalLight("#cbbcff", 2.2); fill.position.set(0.5, 0.5, 10); scene.add(fill); }
 
   // Tren de engranajes: A (16 dientes) → B (10) → C (12) → cremallera.
   const TA = 16, TB = 10, TC = 12;

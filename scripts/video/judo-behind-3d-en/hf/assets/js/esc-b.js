@@ -190,6 +190,8 @@ export async function dojo(ctx) {
     return L;
   }
   const colS = colisionadores(small), colB = colisionadores(big);
+  // La cabeza del grande con sus mechones, como una sola esfera.
+  const cabezaB = { m: B.head, k: 1, r: 0.55, inv: new THREE.Matrix4(), sc: 1 };
   const preparar = (L) => L.forEach((c) => { c.inv.copy(c.m.matrixWorld).invert(); c.sc = c.m.matrixWorld.getMaxScaleOnAxis(); });
   const _q3 = new V3();
   function distancia(c, p) {
@@ -262,10 +264,10 @@ export async function dojo(ctx) {
     S.head.traverse((m) => {
       if (!m.isMesh || m.geometry.type === "CircleGeometry") return;
       const pos = m.geometry.attributes.position, mm = inv.clone().multiply(m.matrixWorld);
-      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 40))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
+      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 160))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
     });
   }
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 20.3, up: 21.05, bow2: 21.75 };
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 20.1, up: 21.05, bow2: 21.75 };
   const SX0 = 0.75, BX0 = 2.9;
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
@@ -322,9 +324,9 @@ export async function dojo(ctx) {
     small.pose({
       bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.06 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.05, 20.4)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
       nod: -g2 * 0.08 + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
-      shLx: -g2 * (0.95 + bote * 0.06) - planta * 0.2 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) - planta * 0.25 - ajL * 0.2,
+      shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.45 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.4 - ajL * 0.2,
       shLz: g2 * 0.22 + br * 0.025 + 0.1, shRz: g2 * 0.18 + br * 0.025 + 0.1,
-      elL: -0.3 - g2 * 0.85 + planta * 0.25, elR: -0.3 - g2 * 0.75 + planta * 0.25,
+      elL: -0.3 - g2 * 0.85 - planta * 0.35, elR: -0.3 - g2 * 0.75 - planta * 0.35,
       hipL: -g2 * 0.3 - planta * 0.25 - carga * 0.75 - tira * 0.2 - bow2 * 0.1 - pasoK * 0.45 - ajL * 0.55, hipR: g2 * 0.25 - planta * 0.2 - carga * 0.75 - tira * 0.1 - bow2 * 0.1 + pasoK * 0.15 - ajR * 0.4,
       knL: g2 * 0.42 + planta * 0.35 + carga * 1.15 + tira * 0.25 + pasoK * 0.5 + ajL * 0.8, knR: g2 * 0.32 + planta * 0.35 + carga * 1.15 + tira * 0.2 + ajR * 0.6,
       twist: carga * 0.25 + tira * 0.2, side: Math.sin((t - T.guard) * 3.6) * 0.03 * g2,
@@ -350,7 +352,7 @@ export async function dojo(ctx) {
     const bp = {
       bend: bowB * 0.55 + runIn * 0.2 - flex * 0.12 + brB * 0.02 + kamae * 0.06,
       nod: flex * -0.15 + bowB * 0.2 - runIn * 0.1,
-      shLz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03, shRz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03,
+      shLz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35, shRz: flex * 1.35 + 0.1 + kamae * 0.25 + brB * 0.03 + garra * 0.35,
       elL: -0.3 - flex * 1.7 - kamae * 0.9, elR: -0.3 - flex * 1.7 - kamae * 0.9,
       shLx: (rp.shLx ?? 0) * 0.9 * (1 - garra) - kamae * 0.7 - garra * 0.8, shRx: (rp.shRx ?? 0) * 0.9 * (1 - garra) - kamae * 0.6 - garra * 0.85,
       hipL: (rp.hipL ?? 0) - runIn * 0.18 - kamae * 0.15, hipR: (rp.hipR ?? 0) - runIn * 0.18 + kamae * 0.1,
@@ -366,7 +368,7 @@ export async function dojo(ctx) {
     const xt = backX; // dónde quedó el pequeño
     const hx = key(t, [[T.load, bx], [19.75, xt + 0.35, E.inOut], [20.0, xt - 0.1, E.inOutSine], [T.off, xt - 0.65, E.inOutSine], [20.32, xt - 1.45, E.inOutSine], [20.42, xt - 2.15, E.inOutSine], [20.62, xt - 2.65, E.inOutSine], [T.land, xt - 2.8, E.out]]);
     const hy = key(t, [[T.load, HIPB * BIG], [19.75, 1.4, E.inOut], [20.0, 1.75, E.inOutSine], [T.off, 2.15, E.out], [20.32, 2.72, E.out], [20.42, 2.62, E.inOutSine], [20.62, 1.45, E.in], [T.land, HY_LAND, E.out]]);
-    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.9, E.inOut], [20.0, 1.6, E.lin], [T.off, 2.3, E.lin], [20.32, 3.15, E.lin], [20.42, 3.75, E.lin], [20.62, 4.4, E.lin], [T.land, 4.71, E.out]]);
+    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.9, E.inOut], [20.0, 1.6, E.lin], [T.off, 2.45, E.lin], [20.32, 3.55, E.lin], [20.42, 4.0, E.lin], [20.62, 4.45, E.lin], [T.land, 4.71, E.out]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
       bigRoot.position.set(hx, hy + bounce, 0.6 - 0.12 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
@@ -423,6 +425,7 @@ export async function dojo(ctx) {
     // entran en el torso, la cabeza ni las piernas del grande.
     if (t >= T.grip) {
       const duros = colB.filter((c) => !B.arms[-1].sh.getObjectById(c.m.id) && !B.arms[1].sh.getObjectById(c.m.id));
+      duros.push(cabezaB);
       for (let it = 0; it < 12; it++) {
         small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true); preparar(duros);
         const hs = S.head.getWorldScale(_s).x;
@@ -455,7 +458,7 @@ export async function dojo(ctx) {
       // 1) Brazo derecho del grande: el pequeño lo jala hacia su propia cadera,
       // por su costado (como el hikite de verdad), nunca frente a la cara.
       const kb = seg(t, T.turn, T.load, E.inOut) * kManga;
-      const delante = S.spine.localToWorld(new V3(0.64, 0.1, 0.08));
+      const delante = S.spine.localToWorld(new V3(0.74, -0.05, 0.05));
       if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
       small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
       const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
@@ -471,11 +474,11 @@ export async function dojo(ctx) {
         big.updateWorldMatrix(true, true);
         // 3) El pequeño: manga (izquierda) y solapa (derecha).
         const hombroL = wp(S.arms[-1].sh), hombroR = wp(S.arms[1].sh);
-        const mArr = sobreBrazo(B.arms[1].sh, -0.27, 0.11, hombroL), mAnt = sobreBrazo(B.arms[1].el, -0.15, 0.124, hombroL);
+        const mArr = sobreBrazo(B.arms[1].sh, -0.27, 0.11, hombroL), mAnt = sobreBrazo(B.arms[1].el, -0.18, 0.124, hombroL);
         const Pm = mArr.P.lerp(mAnt.P, u), nm = mArr.n.lerp(mAnt.n, u).normalize();
         agarrar(S, -1, Pm, nm, polo(0, -1, 0.35), colB, kManga, rSL);
         const Ps = B.spine.localToWorld(new V3(0.0, 0.47, 0.33)), ns = B.spine.localToWorld(new V3(0.0, 0.47, 1.33)).sub(B.spine.localToWorld(new V3(0.0, 0.47, 0.33))).normalize();
-        const ax = sobreBrazo(B.arms[1].sh, -0.2, 0.11, hombroR);
+        const ax = sobreBrazo(B.arms[1].el, 0.0, 0.124, hombroR);
         const Pr = Ps.lerp(ax.P, u), nr = ns.lerp(ax.n, u).normalize();
         agarrar(S, 1, Pr, nr, polo(0, -1, -0.35), colB, kSolapa, rSR);
         small.updateWorldMatrix(true, true);
