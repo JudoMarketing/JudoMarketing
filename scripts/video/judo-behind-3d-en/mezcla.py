@@ -53,21 +53,24 @@ CUES = [
     (53.3, "whoosh", 3, -15, None), (54.5, "pop", 3, -13, None), (54.8, "pop", 4, -16, None), (54.98, "pop", 1, -16, None), (55.16, "pop", 2, -16, None), (55.34, "pop", 3, -16, None),
     (55.45, "boing", 1, -16, None), (55.55, "monedas", 2, -14, None), (56.1, "boing", 2, -16, None),
     (57.05, "ding", 2, -13, None), (57.7, "whoosh", 4, -16, None), (58.7, "subida", 3, -13, None), (58.76, "brillo", 4, -12, None),
-    # De cero
-    (61.25, "tuercas", 1, -7, None), (61.95, "tuercas", 2, -10, None), (61.95, "whoosh", 1, -15, None),
-    (62.15, "pop", 2, -15, None), (62.39, "pop", 3, -15, None), (62.63, "pop", 4, -15, None), (62.87, "pop", 1, -15, None),
-    (62.95, "whoosh", 2, -15, None), (63.75, "brillo", 2, -10, None), (64.55, "whoosh", 3, -13, None),
-    # Escalones
-    (65.00, "pasos", 1, -11, 3.2), (67.85, "impacto", 1, -13, None), (67.90, "ding", 3, -11, None),
-    (69.30, "pop", 2, -15, None), (69.70, "pop", 3, -15, None), (70.10, "monedas", 2, -9, None), (70.75, "monedas", 3, -10, None), (71.10, "pop", 4, -14, None), (71.75, "whoosh", 4, -15, None),
-    # Engranajes y chat
-    (72.40, "pop", 1, -9, None), (73.20, "pop", 2, -9, None), (73.90, "pop", 3, -9, None), (74.90, "pop", 4, -9, None),
-    (74.35, "brillo", 3, -13, None), (75.00, "brillo", 4, -13, None), (75.95, "engranaje", 4, -7, None),
-    (76.95, "mecanismo", 2, -9, 1.8), (77.10, "subida", 4, -11, None), (78.55, "brillo", 1, -15, None),
+    # De cero (4 dic: Junior le tira las piezas al cliente y se arma la tienda en sus manos)
+    (61.95, "whoosh", 1, -13, None), (62.6, "tuercas", 1, -8, None), (62.85, "tuercas", 2, -11, None), (62.8, "whoosh", 2, -16, None),
+    (62.98, "pop", 2, -15, None), (63.1, "pop", 3, -15, None), (63.22, "pop", 4, -15, None), (63.34, "pop", 1, -15, None),
+    (63.75, "brillo", 2, -10, None), (63.85, "pop", 1, -13, None), (64.55, "whoosh", 3, -13, None),
+    # Escalones (4 dic: sube cinco escalones, una moneda por paso, la tienda más grande que él)
+    (64.6, "pasos", 1, -12, 3.2), (67.7, "pasos", 2, -13, 2.0), (65.05, "pop", 1, -14, None), (65.27, "pop", 2, -14, None), (65.49, "pop", 3, -14, None),
+    (65.71, "monedas", 2, -15, 0.5), (66.29, "monedas", 3, -15, 0.5), (66.87, "monedas", 2, -15, 0.5), (67.45, "monedas", 3, -15, 0.5), (68.03, "monedas", 2, -15, 0.5),
+    (67.0, "whoosh", 4, -14, None), (67.25, "impacto", 1, -12, None), (68.6, "ding", 3, -11, None), (69.1, "pop", 2, -13, None), (69.65, "pop", 3, -15, None),
+    (70.1, "pop", 4, -15, None), (70.75, "monedas", 2, -9, None), (71.2, "monedas", 3, -10, None), (71.25, "ding", 2, -13, None), (71.75, "whoosh", 4, -15, None),
+    # Engranajes (4 dic: sin persona; los rotos se traban y los nuevos los reemplazan)
+    (72.37, "engranaje", 1, -11, None), (73.19, "engranaje", 2, -12, None), (74.01, "engranaje", 3, -12, None), (74.83, "engranaje", 1, -14, None), (75.65, "engranaje", 2, -15, None),
+    (74.25, "whoosh", 1, -14, None), (74.95, "whoosh", 2, -14, None), (75.6, "whoosh", 3, -14, None),
+    (74.85, "brillo", 3, -13, None), (75.55, "brillo", 4, -13, None), (76.1, "brillo", 1, -13, None),
+    (75.35, "impacto", 2, -18, None), (76.05, "impacto", 2, -18, None), (76.5, "mecanismo", 2, -9, 2.2), (76.75, "subida", 4, -11, None), (78.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
     (79.90, "whoosh", 4, -15, None), (80.50, "ding", 4, -11, None), (80.55, "subida", 1, -15, None),
-    (82.35, "whoosh", 1, -17, None), (83.30, "palmada", 1, -5, None), (83.30, "brillo", 2, -16, None),
-    (83.85, "pasos", 2, -18, 3.0), (86.85, "pasos", 3, -18, 3.0),
+    (81.25, "brillo", 1, -17, None), (83.30, "palmada", 1, -5, None), (83.30, "brillo", 2, -16, None),
+    (84.0, "pasos", 2, -18, 3.0), (86.85, "pasos", 3, -18, 3.0), (90.95, "pasos", 3, -19, 3.0),
     (84.90, "pop", 1, -11, None), (85.65, "pop", 2, -11, None), (86.70, "pop", 3, -11, None), (87.70, "pop", 4, -11, None),
     (94.35, "brillo", 3, -9, None), (94.40, "impacto", 2, -15, None),
 ]
