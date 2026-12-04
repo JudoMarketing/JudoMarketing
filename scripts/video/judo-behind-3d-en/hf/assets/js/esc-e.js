@@ -1,7 +1,8 @@
-// Escenas 12 y 13: la entrega, el choque de manos y la caminata al atardecer (69.8 a 88.3 s).
+// Escenas 12 y 13 (segundos internos, off 8): la entrega del plan, el choque
+// de manos y la caminata al atardecer (69.8 a 90.0; el cierre HTML tapa desde 85.7).
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, stage, sparkles, blinkAt, walk, roundRect, cloud } from "./kit.js";
-import { junior, cliente } from "./esc-d.js";
+import { junior, cliente, armIK, handPos, blob } from "./esc-d.js";
 
 function icono(kind) {
   return canvasTex(256, 256, (g) => {
@@ -85,103 +86,190 @@ export async function caminata(ctx) {
   // Personajes y objetos
   const jr = junior(), cl = cliente();
   scene.add(jr, cl);
+  const fb = [0, 1, 2, 3].map(() => { const b = blob(0.34, 0.5); scene.add(b); return b; });
+  // El plan (con la USB): se toma de los bordes, nunca por el centro.
   const doc = new THREE.Group(); scene.add(doc);
-  doc.add(mesh(G.box(0.3, 0.4, 0.015, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.6 }), mat("#ffffff")]));
-  const usb = at(new THREE.Group(), 0.1, -0.05, 0.05); doc.add(usb);
-  usb.add(mesh(G.box(0.08, 0.16, 0.035, 0.015), mat(C.purple, { r: 0.35, m: 0.3 })));
-  usb.add(at(mesh(G.box(0.05, 0.05, 0.02, 0.005), mat("#d9dde6", { m: 0.9, r: 0.2 })), 0, 0.1, 0));
+  const DW = 0.36, DH = 0.48;
+  doc.add(mesh(G.box(DW, DH, 0.015, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.7 }), mat("#f1eef8")]));
+  const usb = at(new THREE.Group(), 0.06, -0.12, 0.03); doc.add(usb);
+  usb.add(mesh(G.box(0.09, 0.17, 0.035, 0.015), mat(C.purple, { r: 0.45, m: 0.2 })));
+  usb.add(at(mesh(G.box(0.055, 0.055, 0.02, 0.005), mat("#d9dde6", { m: 0.8, r: 0.35 })), 0, 0.11, 0));
+  // Pulgares sobre la cara del papel: el punto de agarre de cada uno.
+  const thumbs = [["#c98f62", -1], ["#e0b088", 1]].map(([c, sd]) => { const th = at(mesh(G.cap(0.035, 0.07, 8), mat(c, { r: 0.62 }), false), sd * (DW / 2 - 0.025), 0.01, 0.03); th.rotation.z = sd * 0.5; doc.add(th); return th; });
+  const GRIP = 0.075; // la mano va por fuera del borde: el borde entra un poco (agarre)
   const ringG = new THREE.Group(); scene.add(ringG);
-  ringG.add(mesh(new THREE.TorusGeometry(1.9, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.4), transparent: true }), false));
+  ringG.add(mesh(new THREE.TorusGeometry(1.9, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.2), transparent: true }), false));
   const months = [];
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.09, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a3fa0") }), false), Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0); ringG.add(d); months.push(d); }
-  const arrowHead = mesh(new THREE.ConeGeometry(0.13, 0.32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.4) }), false); ringG.add(arrowHead);
+  const arrowHead = mesh(new THREE.ConeGeometry(0.13, 0.32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.2) }), false); ringG.add(arrowHead);
   ringG.rotation.x = -Math.PI / 2;
-  const clap = sparkles(36, "#ffe9a8", 0.14, 7); scene.add(clap);
-  const badges = ["shield", "wrench", "refresh", "check"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshBasicMaterial({ map: icono(k), transparent: true })); scene.add(b); return b; });
-  const badgeT = [75.9, 76.65, 77.7, 78.7];
+  const clap = sparkles(30, "#ffe9a8", 0.11, 7); scene.add(clap);
+  const badges = ["shield", "wrench", "refresh", "check"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshBasicMaterial({ map: icono(k), transparent: true, depthWrite: false })); b.renderOrder = 10; scene.add(b); return b; });
+  // Security 75.64, maintenance 76.27, updates 77.11, fixes 78.14 (internos)
+  const badgeT = [75.55, 76.2, 77.05, 78.05];
+  const arcA = [150, 110, 70, 30].map((d) => (d * Math.PI) / 180);
 
-  const T = { give: 70.05, take: 70.95, ring: 71.5, leave: 73.35, back: 73.85, five: 74.3, walk: 74.85, turn: 81.0, away: 81.6 };
-  const V = 0.85;
+  const T = { give: 70.0, take: 70.45, held: 70.9, release: 71.2, read: 71.3, ring: 71.5, side: 72.95, leave: 73.3, back: 73.75, five: 74.3, walk: 74.85, turn: 81.0, away: 81.6 };
+  const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
+  const qTmp = new THREE.Quaternion(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eTmp = new THREE.Euler();
+  // Caminar con peso: la cadera baja al abrir el paso, el cuerpo se mece sobre
+  // el pie de apoyo, los hombros van contra la cadera y los brazos contra las piernas.
+  function walkPeso(ph, amp = 1) {
+    const w = ph * Math.PI * 2, a = Math.sin(w) * 0.42 * amp;
+    return {
+      hipL: a, hipR: -a,
+      knL: 0.06 + Math.max(0, -Math.cos(w)) * 0.75 * amp, knR: 0.06 + Math.max(0, Math.cos(w)) * 0.75 * amp,
+      shLx: -a * 1.15, shRx: a * 1.15, elL: -0.3 - Math.max(0, a) * 0.5, elR: -0.3 - Math.max(0, -a) * 0.5,
+      y: -0.615 * (1 - Math.cos(a)) - 0.012 * amp * (1 - Math.abs(Math.cos(w))), lean: 0.03 * amp * Math.cos(w), twist: 0.1 * amp * Math.sin(w), tilt: 0.05 * amp, nod: -0.03 * amp * Math.abs(Math.cos(w)),
+    };
+  }
   function update(t) {
-    // Atardecer
+    // ---- Posiciones y giros (sin cámara aún)
+    let zw = 1.0;
+    if (t > T.walk) zw = 1.0 + (Math.min(t, T.turn) - T.walk) * V;
+    const zTurn = 1.0 + (T.turn - T.walk) * V;
+    if (t > T.away) zw = zTurn - (t - T.away) * V;
+    const faceIn = seg(t, T.walk - 0.3, T.walk + 0.25, E.inOut);
+    const turnK = seg(t, T.turn, T.away, E.inOut);
+    // «No desaparecemos»: Junior hace que se va, se da vuelta y vuelve, más cerca.
+    const leave = seg(t, T.leave, T.leave + 0.35, E.inOut) * (1 - seg(t, T.back, T.back + 0.35, E.inOut));
+    const closeJ = seg(t, T.back, T.back + 0.35, E.inOut), closeC = seg(t, T.back + 0.1, T.back + 0.4, E.inOut);
+    const jx = lerp(-0.6 - leave * 0.3, -0.7, faceIn), cx = lerp(0.6, 0.7, faceIn);
+    void closeJ; void closeC;
+    jr.position.set(jx, 0, zw); cl.position.set(cx, 0, zw);
+    jr.rotation.y = lerp(RF - leave * 2.6, 0, faceIn) + turnK * Math.PI;
+    cl.rotation.y = lerp(-RF, 0, faceIn) - turnK * Math.PI;
+    // Piernas: caminata con peso; pasitos cuando Junior se va y vuelve.
+    const walking = t > T.walk - 0.1;
+    const wph = (t - T.walk) * 0.85;
+    const stepJ = Math.sin(clamp((t - T.leave) / (T.back + 0.4 - T.leave)) * Math.PI), stepC = Math.sin(clamp((t - T.back) / 0.45) * Math.PI);
+    const ampW = seg(t, T.walk - 0.1, T.walk + 0.4) * (1 - 0.55 * Math.sin(clamp((t - T.turn) / (T.away - T.turn)) * Math.PI));
+    const wj = walking ? walkPeso(wph, ampW) : walkPeso((t - T.leave) * 1.7, stepJ * 0.7);
+    const wc = walking ? walkPeso(wph + 0.5, ampW) : walkPeso((t - T.back) * 1.9 + 0.5, stepC * 0.6);
+    // ---- Cámara (calculada antes de usarla para las insignias)
+    let p, tg;
+    if (t < T.walk) {
+      p = key(t, [[69.5, [0.55, 1.95, 7.3]], [72.0, [0.2, 1.85, 6.8], E.inOutSine], [74.85, [0.0, 1.9, 7.0], E.inOutSine]]);
+      tg = key(t, [[69.5, [0, 1.08, 1.15]], [74.85, [0, 1.25, 1.0]]]);
+    } else if (t < T.turn) {
+      const kk = seg(t, T.walk, T.walk + 0.9, E.inOut);
+      p = [lerp(0.0, 0.3, kk), lerp(1.9, 2.0, kk), zw + lerp(6.0, 6.6, kk)];
+      tg = [0, lerp(1.3, 1.45, kk), zw];
+    } else {
+      const ck = seg(t, T.turn, 84.4, E.inOut);
+      const u = Math.max(0, t - 83.8), drift = u < 1.2 ? (u * u) / 2.4 : u - 0.6;
+      p = [lerp(0.3, 0.5, ck), lerp(2.0, 4.2, ck) + drift * 0.03, lerp(zTurn + 6.6, zTurn + 7.4, ck) - drift * 0.14];
+      tg = [0, lerp(1.45, 2.4, ck), lerp(zTurn, -20, ck)];
+    }
+    camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+
+    // ---- Atardecer
     const dusk = seg(t, 79.5, 85.0, E.inOutSine);
     skyU.top.value.copy(cTmp.copy(cTop).lerp(sTop, dusk)); skyU.bottom.value.copy(cTmp.copy(cBot).lerp(sBot, dusk));
     scene.fog.color.set("#ffd1b0").lerp(new THREE.Color("#ff9a6a"), dusk);
-    sun.color.set("#ffe2b8").lerp(new THREE.Color("#ff8a3a"), dusk); sun.intensity = lerp(2.6, 1.8, dusk);
-    hemi.intensity = lerp(0.75, 0.5, dusk); rim.intensity = lerp(1.1, 0.7, dusk);
+    // (main.js baja las luces al armar con «look=luz»: se respeta esa proporción)
+    sun.userData.k ??= sun.intensity / 2.6; hemi.userData.k ??= hemi.intensity / 0.75; rim.userData.k ??= rim.intensity / 1.1;
+    sun.color.set("#ffe2b8").lerp(new THREE.Color("#ff8a3a"), dusk); sun.intensity = lerp(2.6, 1.8, dusk) * sun.userData.k;
+    hemi.intensity = lerp(0.75, 0.5, dusk) * hemi.userData.k; rim.intensity = lerp(1.1, 0.7, dusk) * rim.userData.k;
     sunDisc.position.y = lerp(9, 3.5, dusk);
-    lampOn.emissiveIntensity = seg(t, 81.5, 83.0) * 2.2;
-    // Posiciones
-    let zw = 1.0, face = 0;
-    if (t > T.walk) zw = 1.0 + Math.min(t, T.turn) * V - T.walk * V;
-    const zTurn = 1.0 + (T.turn - T.walk) * V;
-    if (t > T.away) zw = zTurn - (t - T.away) * V;
-    const turnK = seg(t, T.turn, T.away, E.inOut);
-    const facing = t < T.walk ? 1 : 0;
-    const faceIn = seg(t, T.walk - 0.35, T.walk, E.inOut);
-    const leave = seg(t, T.leave, T.leave + 0.3, E.inOut) * (1 - seg(t, T.back - 0.1, T.back + 0.25, E.inOut));
-    jr.position.set(lerp(-0.62, -0.6, faceIn), 0, zw + leave * -0.2);
-    cl.position.set(lerp(0.62, 0.6, faceIn), 0, zw);
-    jr.rotation.y = lerp(Math.PI / 2 - 0.55 - leave * 2.2, 0, faceIn) + turnK * Math.PI;
-    cl.rotation.y = lerp(-Math.PI / 2 + 0.55, 0, faceIn) - turnK * Math.PI;
-    void face; void facing;
-    const walking = (t > T.walk && t < T.turn) || t > T.away;
-    const wph = (t - T.walk) * 1.7;
-    const wj = walking ? walk(wph, 1) : {}, wc = walking ? walk(wph + 0.5, 1) : {};
-    // Entrega
-    const give = seg(t, T.give, T.give + 0.4, E.outBack) * (1 - seg(t, T.take + 0.3, T.take + 0.7));
-    const take = seg(t, T.take - 0.2, T.take + 0.2, E.outBack) * (1 - seg(t, T.ring + 0.6, T.ring + 1.2));
-    const five = Math.sin(clamp((t - (T.five - 0.35)) / 0.75) * Math.PI);
-    const cheer = Math.sin(clamp((t - 84.0) / 1.0) * Math.PI);
-    jr.pose({ ...wj, shLx: (wj.shLx ?? 0) - give * 1.35 - five * 2.7, shLz: (five * -0.4), elL: -0.3 - five * 0.2, shRx: (wj.shRx ?? 0), nod: -0.05, look: give * 0.1, blink: blinkAt(t, 11), smile: 1.2 + five * 0.4, smileW: 1.1 });
-    cl.pose({ ...wc, shRx: (wc.shRx ?? 0) - take * 1.25 - five * 2.7, shRz: (five * -0.4), elR: -0.4 - take * 0.3, nod: -0.05, blink: blinkAt(t, 12), smile: 1.0 + seg(t, T.take, T.take + 0.3) * 0.5, smileW: 1.1, y: (wc.y ?? 0) + cheer * 0 });
-    // Documento y USB: de la mano de Junior a la del cliente
-    const hj = new THREE.Vector3(); jr.userData.arms[-1].hand.getWorldPosition(hj);
-    const hc = new THREE.Vector3(); cl.userData.arms[1].hand.getWorldPosition(hc);
-    const tr = seg(t, T.take - 0.15, T.take + 0.15, E.inOut);
-    doc.position.lerpVectors(hj, hc, tr); doc.position.y += 0.12 + Math.sin(tr * Math.PI) * 0.15;
-    doc.rotation.set(-0.2, lerp(0.3, -0.3, tr), 0);
-    doc.visible = t > T.give && t < T.ring + 1.0;
-    doc.scale.setScalar(Math.max(0.001, seg(t, T.give, T.give + 0.25) * (1 - seg(t, T.ring + 0.7, T.ring + 1.0))) * 1.2);
-    // Anillo de suscripción con los 12 meses
+    lampOn.emissiveIntensity = seg(t, 81.5, 83.0) * 1.6;
+
+    // ---- Poses de cuerpo y cara
+    const read = seg(t, T.read, T.read + 0.5) * (1 - seg(t, T.side - 0.1, T.side + 0.3));
+    const fiveUp = seg(t, T.five - 0.4, T.five - 0.12, E.inOut) * (1 - seg(t, T.five + 0.12, T.five + 0.5, E.inOut)) * -0.4;
+    const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2));
+    jr.pose({ ...wj, nod: (wj.nod ?? 0) - 0.03 - fiveUp * 0.12, look: t < T.walk ? 0.05 : lookEach * 0.5, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, nod: (wc.nod ?? 0) - 0.03 + read * 0.22 - fiveUp * 0.12, look: t < T.walk ? read * 0.35 : -lookEach * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    // ---- Manos de la entrega (IK a los bordes del papel)
+    const jL = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
+    const cL = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
+    const offer = new THREE.Vector3(0, 1.2, 1.55);
+    const docFaceCam = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0, 0));
+    const jGrip = offer.clone().add(new THREE.Vector3(-DW / 2 - GRIP, -0.02, 0)), cGrip = offer.clone().add(new THREE.Vector3(DW / 2 + GRIP, 0, 0));
+    jr.updateMatrixWorld(true); cl.updateMatrixWorld(true);
+    // Junior: mano cercana (izquierda) con el papel; la lleva al centro y lo suelta.
+    if (t < T.walk) {
+      const rest = jL(-0.52, 0.9, 0.3);
+      const giveK = seg(t, T.give, T.give + 0.45, E.outBack) * (1 - seg(t, T.release + 0.05, T.release + 0.45, E.inOut));
+      const letGo = Math.sin(clamp((t - T.release) / 0.3) * Math.PI) * 0.06;
+      armIK(jr, -1, rest.clone().lerp(jGrip, giveK).add(new THREE.Vector3(-letGo, letGo * 0.5, 0)), [-0.7, -1, -0.2]);
+    }
+    // Cliente: mano cercana (derecha) toma el borde derecho y se queda con el plan.
+    const takeK = seg(t, T.take, T.held, E.inOut);
+    const sideK = seg(t, T.side, T.side + 0.4, E.inOut);
+    let cHand;
+    if (t < T.walk + 0.6) {
+      const rest = cL(0.5, 0.72, 0.12), readP = cL(0.32, 1.12, 0.55), sideP = cL(0.52, 0.7, 0.08);
+      const afterRelease = seg(t, T.read, T.read + 0.55, E.inOut);
+      let tgt = rest.clone().lerp(cGrip, takeK).lerp(readP, afterRelease).lerp(sideP, sideK);
+      if (t > T.walk - 0.3) tgt = cL(0.52, 0.7, 0.08).lerp(cL(0.52, 0.72 , 0.05), seg(t, T.walk - 0.3, T.walk + 0.6));
+      armIK(cl, 1, tgt, [0.7, -1, -0.2]);
+    } else {
+      // Caminando: el brazo del plan se mece poco y lo lleva colgando al costado.
+      const sw = Math.sin((wph + 0.5) * Math.PI * 2) * 0.13 * ampW;
+      armIK(cl, 1, cL(0.53, 0.71 + Math.abs(sw) * 0.15, 0.05 + sw), [0.7, -1, -0.2]);
+    }
+    // Choque de manos: brazos de atrás (derecho de Junior, izquierdo del cliente).
+    const P5 = new THREE.Vector3(0, 1.36, 1.08);
+    if (t > T.five - 0.6 && t < T.five + 0.75) {
+      const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.08, T.five + 0.6, E.inOut);
+      for (const [ch, s, sx, loc] of [[jr, 1, -1, jL], [cl, -1, 1, cL]]) {
+        const rest = loc(0.48 * s, 0.7, 0.05), wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().add(new THREE.Vector3(0.112 * sx, 0, 0));
+        const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.04;
+        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(new THREE.Vector3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down);
+        armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
+      }
+    }
+    // ---- El papel: sigue la mano que lo agarra, tomado del borde
+    const hj = handPos(jr, -1), hc = handPos(cl, 1);
+    const own = t < T.release + 0.05 ? "jr" : "cl";
+    if (own === "jr") {
+      doc.quaternion.copy(docFaceCam);
+      doc.position.copy(hj).add(new THREE.Vector3(DW / 2 + GRIP, 0.02, 0).applyQuaternion(doc.quaternion));
+    } else {
+      // Con el cliente: de frente a la cámara → girado hacia él (lo lee) → colgando al costado.
+      const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0.85, 0));
+      const qSide = cl.quaternion.clone().multiply(qA.setFromEuler(eTmp.set(0, Math.PI / 2, 0))).multiply(qB.setFromEuler(eTmp.set(0, 0, Math.PI / 2)));
+      qTmp.copy(docFaceCam).slerp(qRead, seg(t, T.read, T.read + 0.55, E.inOut)).slerp(qSide, sideK);
+      doc.quaternion.copy(qTmp);
+      doc.position.copy(hc).sub(new THREE.Vector3(DW / 2 + GRIP, 0, 0).applyQuaternion(doc.quaternion));
+    }
+    doc.scale.setScalar(1); doc.visible = true;
+    thumbs[0].visible = own === "jr"; thumbs[1].visible = t > T.held - 0.08;
+    // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
     ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 1.0);
     const mk = clamp((t - T.ring - 0.2) / 1.7) * 12;
-    months.forEach((d, i) => d.material.color.set(i < mk ? "#e2cfff" : "#5a3fa0").multiplyScalar(i < mk ? 1.6 : 1));
+    months.forEach((d, i) => d.material.color.set(i < mk ? "#e2cfff" : "#5a3fa0").multiplyScalar(i < mk ? 1.3 : 1));
     const aa = (mk / 12) * Math.PI * 2;
     arrowHead.position.set(Math.cos(aa) * 1.9, Math.sin(aa) * 1.9, 0); arrowHead.rotation.z = aa;
-    // Choque de manos
+    // ---- Destellos del choque de manos
     const cp = clap.geometry.attributes.position;
-    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, Math.cos(a) * Math.cos(b) * k * 0.9, 2.45 + Math.sin(b) * k * 0.9, 1.0 + 0.4 + Math.sin(a) * Math.cos(b) * k * 0.5); });
-    cp.needsUpdate = true; clap.material.opacity = t > T.five ? 1 - clamp((t - T.five - 0.3) / 0.4) : 0;
-    // Insignias que orbitan
-    const mid = new THREE.Vector3(0, 0, zw);
+    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, P5.x + Math.cos(a) * Math.cos(b) * k * 0.7, P5.y + Math.sin(b) * k * 0.7, P5.z + 0.15 + Math.sin(a) * Math.cos(b) * k * 0.4); });
+    cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - clamp((t - T.five - 0.25) / 0.4)) : 0;
+    // ---- ME/YOU se van antes de que suban las insignias
+    const tagK = 1 - seg(t, 75.0, 75.35, E.inOut);
+    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag; tg2.visible = tagK > 0.01; tg2.material.opacity = tagK; }
+    // ---- Insignias en arco sobre los dos, sin tocarse
     badges.forEach((b, i) => {
-      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, 81.3, 81.8));
-      const a = t * 1.1 + (i / 4) * Math.PI * 2;
+      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, 81.0, 81.4));
       b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      b.position.set(mid.x + Math.cos(a) * 1.5, 3.4 + Math.sin(a * 2 + i) * 0.1, mid.z + Math.sin(a) * 0.9 + 0.3);
+      b.position.set(Math.cos(arcA[i]) * 1.3, 2.3 + Math.sin(arcA[i]) * 1.15 + Math.sin(t * 2 + i) * 0.035 - (1 - Math.min(1, k)) * 0.3, zw + 0.1);
       b.quaternion.copy(camera.quaternion);
     });
-    // Flores que crecen al pasar
+    // ---- Flores que crecen al pasar
     grow.forEach((g, i) => { const k = seg(t, T.away + 0.6 + i * 0.13, T.away + 1.0 + i * 0.13, E.outBack); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; g.position.z = zTurn - 0.6 - i * 0.2; });
-    // Cámara
-    let p, tg;
-    if (t < T.walk) {
-      p = key(t, [[69.8, [0.6, 1.9, 7.6]], [72.0, [0.1, 1.8, 7.0], E.inOutSine], [74.8, [-0.2, 1.8, 7.2], E.inOutSine]]);
-      tg = key(t, [[69.8, [0, 1.25, 1.0]], [74.8, [0, 1.3, 1.0]]]);
-    } else if (t < T.turn) {
-      const kk = seg(t, T.walk, T.walk + 0.8, E.inOut);
-      p = [lerp(-0.2, 0.3, kk), lerp(1.8, 2.0, kk), zw + lerp(6.2, 6.6, kk)];
-      tg = [0, 1.35, zw];
-    } else {
-      const ck = seg(t, T.turn, 83.6, E.inOut);
-      p = [lerp(0.3, 0.6, ck), lerp(2.0, 4.8, ck) + seg(t, 83.6, 88.3) * 0.6, lerp(zTurn + 6.6, zTurn + 7.6, ck) - seg(t, 83.6, 88.3) * 0.8];
-      tg = [0, lerp(1.35, 2.6, ck), lerp(zTurn, -24, ck)];
+    // ---- Sombras de contacto de los pies
+    let n = 0;
+    for (const ch of [jr, cl]) {
+      ch.updateMatrixWorld(true);
+      for (const s of [-1, 1]) {
+        const f = new THREE.Vector3(0, -0.25, 0.06); ch.userData.legs[s].knee.localToWorld(f);
+        const b = fb[n++]; b.position.set(f.x, 0.045, f.z); b.material.opacity = 0.5 * (1 - clamp((f.y - 0.065) / 0.2));
+      }
     }
-    camera.position.set(...p); camera.lookAt(...tg);
-    camera.fov = 50; camera.updateProjectionMatrix();
   }
-  return { scene, camera, update, bloom: 0.38, envI: 0.6 };
+  return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }

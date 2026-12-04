@@ -1,49 +1,128 @@
-// Escenas 9 a 11: de cero (50.6 a 55.8 s), los escalones (55.8 a 63.0 s) y los engranajes con chat (63.0 a 69.8 s).
+// Escenas 9 a 11 (segundos internos, off 8): de cero (50.6 a 55.8), los
+// escalones (55.8 a 63.0) y los engranajes que se reparan (63.0 a 69.8).
+// Retoque del 4 dic (pedido de Junior y auditoría del 2 dic): el cliente entero
+// recibe las tuercas, escalones a la rodilla con la tienda más grande que él,
+// y engranajes viejos y cuarteados que se cambian por nuevos, sin persona.
 import * as THREE from "three";
-import { decoTaller, decoEscalones, decoEngranajes } from "./ambientes.js";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, walk, gearGeo, tienda, nut, bolt, coin, tuboLuz, roundRect, camoTex, cloud } from "./kit.js";
+import { decoTaller, decoEscalones } from "./ambientes.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, tienda, nut, bolt, coin, roundRect, camoTex, cloud, dustPuff } from "./kit.js";
 
+// ---------- personajes ----------
 export function junior() {
   return toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
 }
-export function cliente() {
-  return toy({ shirt: "#2fa36b", pants: "#3a3f4f", hair: "short", hairColor: "#5a3a22", skin: "#e0b088", skin2: "#cf9a72", shoes: "#3a2a20", tag: "YOU" });
+// Pelo del cliente: base pegada al cráneo y mechones peinados de lado (con
+// raya), para que no se lea como casco.
+function peloCliente(head, color) {
+  const hm = mat(color, { r: 0.82 });
+  const cap = at(mesh(new THREE.SphereGeometry(0.476, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hm), 0, 0.035, -0.035);
+  cap.rotation.x = -0.22; head.add(cap);
+  let k = 23;
+  const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
+  const r = 0.475;
+  for (const [lat, n, len, wid] of [[0.16, 5, 0.2, 0.1], [0.4, 10, 0.21, 0.1], [0.66, 15, 0.19, 0.09], [0.92, 20, 0.15, 0.075], [1.12, 16, 0.1, 0.06], [1.3, 18, 0.08, 0.055]]) {
+    for (let i = 0; i < n; i++) {
+      const az = (i / n) * Math.PI * 2 + rnd() * 0.35;
+      const front = Math.cos(az);
+      // La frente queda libre: al frente el pelo nace más arriba.
+      if (lat > 1.0 && lat < 1.2 && front > -0.2) continue;
+      if (lat > 1.2 && (front > 0.15 || Math.abs(Math.sin(az)) < 0.5 && front > -0.5)) continue;
+      const la = lat + (front > 0.25 ? -(front - 0.25) * 0.12 : 0);
+      const x = Math.sin(az) * Math.sin(la) * r, z = Math.cos(az) * Math.sin(la) * r - 0.03, y = Math.cos(la) * r + 0.04;
+      const nrm = new THREE.Vector3(x, y - 0.03, z + 0.03).normalize();
+      // Raya a la izquierda (x = -0.13): a un lado peinado hacia la derecha y atrás.
+      const flow = x > -0.13 ? new THREE.Vector3(0.75, 0.05, -0.65 + front * 0.4) : new THREE.Vector3(-0.8, 0.05, -0.4);
+      flow.x += (rnd() - 0.5) * 0.25;
+      flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
+      const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
+      const tuft = at(mesh(G.sph(1, 14), hm), x + nrm.x * 0.03, y + nrm.y * 0.03, z + nrm.z * 0.03);
+      tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+      tuft.scale.set(wid + rnd() * 0.025, 0.05 + rnd() * 0.015, len);
+      head.add(tuft);
+    }
+  }
+  // Patillas cortas delante de las orejas.
+  for (const sd of [-1, 1]) { const pt = at(mesh(G.sph(1, 12), hm), sd * 0.43, 0.1, 0.1); pt.scale.set(0.045, 0.1, 0.06); pt.rotation.z = sd * 0.2; head.add(pt); }
+  // Copete del frente peinado hacia la derecha, sobre la línea del pelo.
+  for (let i = 0; i < 4; i++) {
+    const b = at(mesh(G.sph(1, 16), hm), -0.16 + i * 0.1, 0.33 - Math.abs(i - 1.3) * 0.015, 0.26 - Math.abs(i - 1.5) * 0.02);
+    b.scale.set(0.13, 0.06, 0.1); b.rotation.set(-0.5, 0, -0.35); head.add(b);
+  }
 }
-function popSparks(n, color, seed) { return sparkles(n, color, 0.12, seed); }
+export function cliente() {
+  const t = toy({ shirt: "#2fa36b", pants: "#3a3f4f", hairColor: "#5a3a22", skin: "#e0b088", skin2: "#cf9a72", shoes: "#3a2a20", tag: "YOU" });
+  peloCliente(t.userData.head, "#5a3a22");
+  return t;
+}
+
+// ---------- cinemática inversa sencilla ----------
+const _m4 = new THREE.Matrix4();
+// Lleva la mano (centro de la esfera) del brazo s al punto del mundo `target`.
+// pole: hacia dónde sale el codo, en el espacio del torso.
+export function armIK(tt, s, target, pole) {
+  const { spine, arms } = tt.userData; const A = arms[s];
+  tt.updateMatrixWorld(true);
+  const T = spine.worldToLocal(target.clone());
+  const d = T.sub(A.sh.position);
+  const L1 = 0.34, L2 = 0.3;
+  const L = clamp(d.length(), 0.1, L1 + L2 - 0.003);
+  const th = d.normalize();
+  const w = new THREE.Vector3(...(pole ?? [0.45 * s, -1, -0.35]));
+  w.addScaledVector(th, -w.dot(th)).normalize();
+  const alpha = Math.acos(clamp((L1 * L1 + L * L - L2 * L2) / (2 * L1 * L), -1, 1));
+  const u = th.clone().multiplyScalar(Math.cos(alpha)).addScaledVector(w, Math.sin(alpha));
+  const f = th.clone().addScaledVector(u, -th.dot(u));
+  if (f.lengthSq() < 1e-8) f.copy(w).negate();
+  f.normalize();
+  const Y = u.clone().negate(), X = new THREE.Vector3().crossVectors(Y, f);
+  A.sh.quaternion.setFromRotationMatrix(_m4.makeBasis(X, Y, f));
+  const gam = Math.acos(clamp((L1 * L1 + L2 * L2 - L * L) / (2 * L1 * L2), -1, 1));
+  A.el.rotation.set(-(Math.PI - gam), 0, 0);
+  tt.updateMatrixWorld(true);
+}
+// Pierna s: la suela va al punto del mundo `foot` (plano de la marcha).
+export function legIK(tt, s, foot) {
+  const { hips, legs } = tt.userData; const Lg = legs[s];
+  tt.updateMatrixWorld(true);
+  const p = hips.worldToLocal(foot.clone());
+  const dz = p.z, dy = p.y;
+  const L1 = 0.3, L2 = 0.315;
+  const dist = clamp(Math.hypot(dz, dy), 0.08, L1 + L2 - 0.004);
+  const phi = Math.atan2(dz, -dy);
+  const a = Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
+  const b = Math.acos(clamp((L2 * L2 + dist * dist - L1 * L1) / (2 * L2 * dist), -1, 1));
+  const t1 = phi + a, t2 = phi - b;
+  Lg.hip.rotation.set(-t1, 0, 0); Lg.knee.rotation.x = t1 - t2;
+  tt.updateMatrixWorld(true);
+}
+export function handPos(tt, s) { const v = new THREE.Vector3(); tt.userData.arms[s].hand.getWorldPosition(v); return v; }
+// Sombra de contacto suave (un disco oscuro sobre el piso).
+let _blobT;
+export function blob(size = 0.34, op = 0.5) {
+  if (!_blobT) _blobT = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.55, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: _blobT, transparent: true, depthWrite: false, opacity: op, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.userData.op = op; m.renderOrder = 2;
+  return m;
+}
 function burstAt(sp, t, t0, c, rad = 1.2) {
   const ps = sp.geometry.attributes.position;
   sp.userData.seeds.forEach((s, i) => { const k = clamp((t - t0 - s[3] * 0.15) / 0.8); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; ps.setXYZ(i, c.x + Math.cos(a) * Math.cos(b) * k * rad, c.y + Math.sin(b) * k * rad + k * 0.3, c.z + Math.sin(a) * Math.cos(b) * k * rad * 0.6); });
   ps.needsUpdate = true;
-  sp.material.opacity = t > t0 ? 1 - clamp((t - t0 - 0.4) / 0.5) : 0;
+  sp.material.opacity = t > t0 ? 0.8 * (1 - clamp((t - t0 - 0.35) / 0.5)) : 0;
 }
 
-// ---------- manos vacías y se arma la tienda ----------
-function mano(side) {
-  const skin = mat("#e6b38a", { r: 0.6 });
-  const g = new THREE.Group();
-  const palm = mesh(G.box(1.0, 0.28, 1.05, 0.13), skin); g.add(palm);
-  const fingers = [];
-  for (let i = 0; i < 4; i++) {
-    const j = at(new THREE.Group(), (-0.36 + i * 0.24) * side, 0.02, 0.5); g.add(j);
-    const f = at(mesh(G.cap(0.1, 0.32 - Math.abs(i - 1.5) * 0.05, 10), skin), 0, 0, 0.22); f.rotation.x = Math.PI / 2; j.add(f);
-    fingers.push(j);
-  }
-  const th = at(new THREE.Group(), 0.52 * side, 0.02, 0.05); g.add(th);
-  const tm = at(mesh(G.cap(0.11, 0.3, 10), skin), 0.12 * side, 0, 0.12); tm.rotation.set(Math.PI / 2, 0, 0.9 * side); th.add(tm);
-  // Antebrazo hacia abajo y hacia la cámara (son las manos del cliente, que está fuera del cuadro).
-  // Un solo eje: la muñeca baja hacia la cámara y la manga sigue la misma línea.
-  const ax = new THREE.Vector3(0, -Math.cos(0.35), Math.sin(0.35));
-  const fore = mesh(G.cap(0.27, 0.9, 14), skin); fore.position.set(0, -0.2, -0.25).addScaledVector(ax, 0.45); fore.rotation.x = -0.35; g.add(fore);
-  const sleeve = mesh(G.cyl(0.36, 0.4, 4.2, 20), mat("#2fa36b", { r: 0.7 })); sleeve.position.copy(fore.position).addScaledVector(ax, 0.3 + 2.1); sleeve.rotation.x = -0.35; g.add(sleeve);
-  g.userData = { fingers, th };
-  return g;
-}
+// ======================================================================
+// 9. DE CERO: Junior le lanza tuercas y tornillos al cliente y en sus manos
+// se arma una tienda pequeña.
+// Voz (internos): If 50.91, anything 51.77, yet 52.32, build 52.77,
+// scratch 53.51, based 54.19, need 54.87.
+// ======================================================================
 function webTex() {
   return canvasTex(640, 420, (g, w, h) => {
     g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 30); g.fill();
     g.fillStyle = "#ece8f6"; g.fillRect(0, 0, w, 54);
     ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(34 + i * 30, 27, 9, 0, Math.PI * 2); g.fill(); });
-    const gr = g.createLinearGradient(0, 70, w, 280); gr.addColorStop(0, "#7b2dff"); gr.addColorStop(1, "#c08bff");
+    const gr = g.createLinearGradient(0, 70, w, 280); gr.addColorStop(0, "#7b2dff"); gr.addColorStop(1, "#a76bff");
     g.fillStyle = gr; roundRect(g, 24, 74, w - 48, 200, 20); g.fill();
     g.fillStyle = "#ffffff"; g.font = "700 44px Poppins"; g.fillText("Your Business", 54, 150);
     g.font = "600 24px Poppins"; g.fillText("Built for what you need", 54, 192);
@@ -52,286 +131,535 @@ function webTex() {
     for (let i = 0; i < 3; i++) { g.fillStyle = "#f1edf9"; roundRect(g, 24 + i * 200, 296, 184, 100, 16); g.fill(); g.fillStyle = "#c9b8f0"; roundRect(g, 44 + i * 200, 320, 90, 14, 7); g.fill(); g.fillStyle = "#e0d8f2"; roundRect(g, 44 + i * 200, 348, 130, 12, 6); g.fill(); }
   });
 }
-
+function plankTex() {
+  return canvasTex(512, 512, (g, w, h) => {
+    const r = prng(5);
+    for (let i = 0; i < 8; i++) { const c = 92 + Math.floor(r() * 22); g.fillStyle = `rgb(${c + 24},${c - 6},${c - 34})`; g.fillRect(0, i * 64, w, 64); g.fillStyle = "rgba(30,18,10,.55)"; g.fillRect(0, i * 64, w, 3); g.fillRect(Math.floor(r() * w), i * 64, 3, 64); }
+  }, { repeat: [3, 3] });
+}
+function cajon() {
+  const g = new THREE.Group();
+  const wood = mat("#b07a45", { r: 0.75 }), dark = mat("#7a4f2a", { r: 0.8 });
+  g.add(at(mesh(G.box(0.46, 0.03, 0.28, 0.01), dark), 0, 0.015, 0));
+  for (const [x, z, w, d] of [[0, 0.13, 0.46, 0.03], [0, -0.13, 0.46, 0.03], [0.215, 0, 0.03, 0.28], [-0.215, 0, 0.03, 0.28]]) g.add(at(mesh(G.box(w, 0.16, d, 0.01), wood), x, 0.08, z));
+  // Piezas adentro (asoman por arriba)
+  const r = prng(17);
+  for (let i = 0; i < 7; i++) {
+    const p = i % 2 ? nut(0.06, i % 3 ? "#3a3646" : C.purple) : bolt(0.2, "#3a3646");
+    p.position.set(-0.15 + r() * 0.3, 0.13 + r() * 0.03, -0.08 + r() * 0.16); p.rotation.set(r() * 3, r() * 3, r() * 3); g.add(p);
+  }
+  return g;
+}
 export async function deCero(ctx) {
-  const { scene, camera } = stage({ top: "#261a46", bottom: "#4d3270", fog: "#33244f", fogNear: 14, fogFar: 40, keyColor: "#ffe6c8", key: 2.2, keyPos: [3, 8, 6], rimColor: "#b48cff", rim: 1.6, hemiTop: "#c9b8ff", hemiBottom: "#3a2450", hemi: 0.5, shadowSize: 5 });
-  decoTaller(scene);
-  const HZ = 2.2; // las manos van delante de la mesa (su borde está en z = 1.0)
-  const hands = at(new THREE.Group(), 0, 0, HZ); scene.add(hands);
-  const L = mano(-1), R = mano(1);
-  at(L, -0.55, 0, 0); L.rotation.z = 0.12; at(R, 0.55, 0, 0); R.rotation.z = -0.12;
-  hands.add(L, R);
-  // Silueta punteada de lo que todavía no existe
-  const ghost = tienda({ sign: "?", lit: 0 });
-  ghost.traverse((m) => { if (m.isMesh) { m.material = new THREE.MeshBasicMaterial({ color: "#a98be8", wireframe: true, transparent: true, opacity: 0.35 }); m.castShadow = false; } });
-  ghost.scale.setScalar(0.5); at(ghost, 0, 0.15, 0); hands.add(ghost);
-  // Junior de juguete al lado
-  // Junior de pie sobre su base, encima de la mesa (la mesa está en y = -0.775).
-  const jr = junior(); jr.scale.setScalar(0.62); at(jr, -1.95, -0.475, 0.6); jr.rotation.y = 0.75; scene.add(jr);
-  jr.userData.tag.scale.multiplyScalar(1.35);
-  scene.add(at(mesh(G.cyl(0.55, 0.62, 0.3, 32), mat("#7b2dff", { r: 0.4 })), -1.95, -0.625, 0.6));
-  // Piezas: tuercas y tornillos que vuelan y luego se vuelven la tienda
+  const { scene, camera } = stage({ top: "#241a40", bottom: "#4a3168", fog: "#33244f", fogNear: 12, fogFar: 34, keyColor: "#ffe6c8", key: 2.5, keyPos: [3.5, 7, 5], rimColor: "#b48cff", rim: 1.5, rimPos: [-5, 5, -5], hemiTop: "#c9b8ff", hemiBottom: "#3a2450", hemi: 0.5, shadowSize: 4 });
+  // Taller: piso de tablas, banco y tablero de herramientas al fondo.
+  const back = at(new THREE.Group(), 0, 1.725, -2.0); scene.add(back); decoTaller(back);
+  scene.add(at(mesh(G.box(14, 0.2, 12, 0.02), mat("#ffffff", { map: plankTex(), r: 0.85, unique: true })), 0, -0.1, -1));
+  scene.add(at(mesh(G.box(8.2, 1.9, 0.1, 0.02), mat("#9c7a55", { r: 0.9 })), 0, 0.95, -4.25));
+  // Junior (izquierda) con su cajón de piezas; el cliente (derecha) entero.
+  const jr = junior(); at(jr, -0.88, 0, -0.15); jr.rotation.y = 0.45; scene.add(jr);
+  const cl = cliente(); at(cl, 0.74, 0, 0.32); cl.rotation.y = -0.5; scene.add(cl);
+  for (const ch of [jr, cl]) { const b = blob(1.0, 0.45); b.position.set(ch.position.x, 0.006, ch.position.z); scene.add(b); }
+  const crate = cajon(); at(crate, 0.02, 0.0, 0.47); jr.userData.spine.add(crate);
+  // Tuercas y tornillos del tamaño de un dedo (bien visibles).
   const r = prng(41);
   const parts = [];
-  for (let i = 0; i < 8; i++) { const p = i % 2 ? nut(0.09, i % 4 === 1 ? C.purple : "#2a2735") : bolt(0.3); p.scale.setScalar(0.9); scene.add(p); parts.push({ p, seed: [r(), r(), r(), r()] }); }
-  // La tienda se arma apoyada sobre las palmas y se mueve con ellas.
-  const shop = tienda({ sign: "OPEN", lit: 0.9 }); shop.scale.setScalar(0.5); at(shop, 0, 0.15, 0); hands.add(shop);
+  for (let i = 0; i < 8; i++) {
+    const p = i % 2 ? nut(0.085, i % 4 === 1 ? C.purple : "#3a3646") : bolt(0.26, "#4a4658");
+    scene.add(p); parts.push({ p, seed: [r(), r(), r(), r()] });
+  }
+  // La tienda pequeña se arma sobre las palmas.
+  const shop = tienda({ sign: "OPEN", lit: 0.7 }); const SS = 0.23; shop.scale.setScalar(SS); scene.add(shop);
   const pieces = shop.children.map((m, i) => ({ m, base: m.position.clone(), rot: m.rotation.clone(), seed: [r(), r(), r()], i }));
-  const web = at(mesh(G.box(1.9, 1.25, 0.06, 0.06), [mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), new THREE.MeshBasicMaterial({ map: webTex() }), mat("#e9e4f5")]), 0.15, 2.25, -0.6); scene.add(web);
-  const sp = popSparks(40, "#e7d4ff", 3); scene.add(sp);
-  const sp2 = popSparks(30, "#fff1b8", 9); scene.add(sp2);
+  const web = at(mesh(G.box(0.95, 0.62, 0.05, 0.05), [mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), mat("#e9e4f5"), new THREE.MeshBasicMaterial({ map: webTex(), color: new THREE.Color(0.92, 0.92, 0.92) }), mat("#e9e4f5")]), -0.12, 2.9, -1.2); scene.add(web);
+  const sp = sparkles(36, "#e7d4ff", 0.1, 3); scene.add(sp);
+  const sp2 = sparkles(26, "#fff1b8", 0.1, 9); scene.add(sp2);
 
-  const T = { hands: 50.7, open: 51.1, toss: 52.25, build: 52.95, web: 53.95, done: 54.75 };
+  const T = { shrug: 51.35, cup: 52.05, toss0: 52.15, gap: 0.42, build: 53.85, done: 54.7, lift: 54.9, web: 54.95 };
+  // Puntos del cuerpo del cliente (en su espacio local) para las manos.
+  const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
+  const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
+  // Montón de piezas sobre las palmas (relativo al centro de las manos, ejes del cliente).
+  const pile = [[-0.08, 0.1, 0.02], [0.07, 0.1, -0.03], [0.0, 0.12, 0.05], [-0.03, 0.15, -0.04], [0.09, 0.15, 0.04], [-0.1, 0.17, -0.01], [0.03, 0.19, 0.0], [-0.04, 0.21, 0.03]];
+  function tossPhase(t) {
+    // Devuelve en qué lanzamiento va y su fase 0..1.
+    const i = Math.floor((t - T.toss0) / T.gap);
+    if (i < 0 || i > 3) return null;
+    return { i, u: (t - T.toss0 - i * T.gap) / T.gap };
+  }
+  function cuppedMid(t) {
+    cl.updateMatrixWorld(true);
+    return handPos(cl, -1).add(handPos(cl, 1)).multiplyScalar(0.5);
+  }
+  // Punto de suelta del lanzamiento (fijo: Junior no se desplaza).
+  const RELEASE_LOCAL = [0.55, 1.35, 0.5];
   function update(t) {
-    const hk = seg(t, T.hands, T.hands + 0.6, E.outBack);
-    hands.position.y = lerp(-3.4, 0.35, hk);
-    hands.rotation.x = 0.12 - hk * 0.1 + Math.sin(t * 1.4) * 0.015;
-    const open = seg(t, T.open, T.open + 0.5);
-    const cup = seg(t, T.build, T.build + 0.5) * 0.35;
-    for (const h of [L, R]) { h.userData.fingers.forEach((f, i) => (f.rotation.x = lerp(1.2, -0.15, open) + cup + Math.sin(t * 2 + i) * 0.03)); h.userData.th.rotation.y = lerp(0.6, 0, open); }
-    ghost.visible = t > T.open && t < T.build + 0.2;
-    ghost.traverse((m) => { if (m.isMesh) m.material.opacity = 0.35 * seg(t, T.open + 0.2, T.open + 0.6) * (0.75 + Math.sin(t * 6) * 0.25) * (1 - seg(t, T.build - 0.2, T.build + 0.2)); });
-    // Junior lanza las piezas
-    const toss = seg(t, T.toss - 0.3, T.toss, E.outBack) * (1 - seg(t, T.toss + 0.4, T.toss + 0.8));
-    jr.pose({ shRx: -toss * 2.2, elR: -0.3, shLx: -0.2, bend: toss * 0.1, nod: -0.1, look: -0.2, blink: blinkAt(t, 9), smile: 1.3, smileW: 1.15 });
-    jr.position.y = -0.475 + Math.abs(Math.sin(t * 3)) * 0.02;
-    const handTop = new THREE.Vector3(0, 0.75, HZ);
+    // ---- Cámara primero (todo lo demás no depende de ella)
+    const p = key(t, [[50.3, [0.0, 2.3, 6.3]], [52.1, [0.12, 2.25, 6.1], E.inOutSine], [53.8, [0.3, 2.15, 5.7], E.inOutSine], [56.1, [0.45, 2.05, 5.3], E.inOutSine]]);
+    const tg = key(t, [[50.3, [-0.1, 0.84, 0.05]], [52.1, [-0.08, 0.84, 0.05], E.inOutSine], [53.8, [0.0, 0.88, 0.1], E.inOutSine], [56.1, [0.1, 0.94, 0.15], E.inOutSine]]);
+    camera.position.set(...p); camera.lookAt(...tg); camera.fov = 46; camera.updateProjectionMatrix();
+
+    // ---- Cliente
+    const shrug = Math.sin(clamp((t - T.shrug) / 0.75) * Math.PI);
+    const cup = seg(t, T.cup - 0.25, T.cup + 0.2, E.inOut);
+    const lift = seg(t, T.lift, T.lift + 0.45, E.outBack);
+    const lookShop = seg(t, T.build - 0.1, T.build + 0.3) * (1 - seg(t, T.lift + 0.3, T.lift + 0.7));
+    const breathe = Math.sin(t * 2.1) * 0.008;
+    cl.pose({ y: breathe + shrug * 0.025, nod: -0.05 + lookShop * 0.32 - lift * 0.05, look: -0.35 * (1 - lookShop) + lift * 0.25, cock: shrug * 0.12, blink: blinkAt(t, 4), brow: shrug * 0.04 + lift * 0.03, smile: 0.9 + lift * 0.5 - shrug * 0.2, smileW: 1 + lift * 0.25, bend: lookShop * 0.06 });
+    // Manos: caídas, se abren en el encogimiento, se juntan en cuenco y suben la tienda.
+    const catchDip = parts.reduce((acc, _, i) => { const tl = landT(i); return acc + Math.max(0, Math.sin(clamp((t - tl) / 0.2) * Math.PI)) * 0.025; }, 0);
+    for (const s of [-1, 1]) {
+      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.98 + lift * 0.1 - catchDip, 0.5 + lift * 0.06];
+      const q = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
+      armIK(cl, s, cLocal(...q), [0.9 * s, -1, -0.2]);
+    }
+    const mid = cuppedMid(t);
+    const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(cl.quaternion), az = new THREE.Vector3(0, 0, 1).applyQuaternion(cl.quaternion);
+    const onPalm = (o) => mid.clone().addScaledVector(ax, o[0]).add(new THREE.Vector3(0, o[1], 0)).addScaledVector(az, o[2]);
+
+    // ---- Junior: abraza el cajón con la izquierda y lanza con la derecha
+    const tp = tossPhase(t);
+    const ready = Math.sin(clamp((t - 51.55) / 0.5) * Math.PI);
+    jr.pose({ y: Math.sin(t * 2.3) * 0.008 + ready * 0.03, bend: -ready * 0.07, cock: ready * -0.1, look: 0.45, nod: 0.05 - ready * 0.12, blink: blinkAt(t, 9), smile: 1.25, smileW: 1.15, twist: tp ? Math.sin(tp.u * Math.PI) * 0.18 : 0, side: tp ? -Math.sin(tp.u * Math.PI) * 0.04 : 0 });
+    jr.updateMatrixWorld(true);
+    const crateTop = new THREE.Vector3(0.1, 0.18, 0.02); crate.localToWorld(crateTop);
+    armIK(jr, -1, (() => { const v = new THREE.Vector3(-0.2, -0.02, 0.05); crate.localToWorld(v); return v; })(), [-0.9, -1, -0.3]);
+    {
+      const inCrate = crateTop.clone().add(new THREE.Vector3(0, 0.02, 0));
+      const back = jLocal(0.5, 0.92, 0.05), rel = jLocal(...RELEASE_LOCAL), follow = jLocal(0.62, 1.5, 0.35);
+      let tgt;
+      if (!tp) tgt = t < T.toss0 ? jLocal(0.46, 0.75, 0.15).lerp(inCrate, seg(t, T.toss0 - 0.4, T.toss0)) : jLocal(0.46, 0.75, 0.15).lerp(follow, 1 - seg(t, T.toss0 + 4 * T.gap, T.toss0 + 4 * T.gap + 0.35));
+      else {
+        const u = tp.u;
+        if (u < 0.3) tgt = (tp.i === 0 ? inCrate.clone() : follow.clone().lerp(inCrate, E.inOut(u / 0.3)));
+        else if (u < 0.45) tgt = inCrate.clone().lerp(back, E.inOut((u - 0.3) / 0.15));
+        else if (u < 0.62) tgt = back.clone().lerp(rel, E.in((u - 0.45) / 0.17));
+        else tgt = rel.clone().lerp(follow, E.out((u - 0.62) / 0.38));
+      }
+      armIK(jr, 1, tgt, [0.8, -1, -0.5]);
+    }
+    const relW = jLocal(...RELEASE_LOCAL);
+
+    // ---- Piezas: salen de la mano en la suelta, vuelan en arco y caen en las palmas
+    function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06 + 0.48; }
+    const swirl = seg(t, T.build - 0.05, T.build + 0.4);
     parts.forEach(({ p, seed }, i) => {
-      const t0 = T.toss + i * 0.05, k = clamp((t - t0) / 0.6);
-      const from = new THREE.Vector3(-1.7, 0.45, 0.8);
-      const to = new THREE.Vector3(handTop.x + (seed[0] - 0.5) * 0.8, handTop.y, handTop.z + (seed[1] - 0.5) * 0.5);
-      p.visible = t > t0 && t < T.build + 0.35;
-      const swirl = seg(t, T.build - 0.1, T.build + 0.35);
-      p.position.lerpVectors(from, to, E.out(k)); p.position.y += Math.sin(k * Math.PI) * 1.1 + swirl * 0.9;
-      p.position.x += Math.cos(t * 9 + i) * 0.35 * swirl; p.position.z += Math.sin(t * 9 + i) * 0.35 * swirl;
-      p.rotation.set(t * 4 + seed[2] * 6, t * 3 + seed[3] * 6, 0);
-      p.scale.setScalar(0.9 * (1 - swirl * 0.8) + 0.001);
+      const t0 = T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06, tl = landT(i);
+      const k = clamp((t - t0) / (tl - t0));
+      const dest = onPalm(pile[i]);
+      p.visible = t > t0 && t < T.build + 0.4;
+      if (t < tl) {
+        p.position.lerpVectors(relW, dest, k); p.position.y += Math.sin(k * Math.PI) * 0.3;
+        p.rotation.set(t * 7 + seed[2] * 6, t * 5 + seed[3] * 6, 0);
+      } else {
+        p.position.copy(dest);
+        const settle = clamp((t - tl) / 0.15);
+        p.rotation.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2 * (i % 2), settle), lerp(tl * 5 + seed[3] * 6, seed[0] * 3, settle), 0);
+      }
+      if (swirl > 0) {
+        const a = t * 9 + i;
+        p.position.lerp(onPalm([0, 0.3, 0]), swirl * 0.7);
+        p.position.x += Math.cos(a) * 0.18 * swirl; p.position.z += Math.sin(a) * 0.18 * swirl; p.position.y += swirl * 0.15;
+      }
+      p.scale.setScalar(Math.max(0.001, 1 - swirl * 0.9));
     });
-    // Las piezas de la tienda llegan a su lugar
+    // ---- La tienda se arma pieza por pieza sobre las palmas
+    shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y;
     pieces.forEach(({ m, base, rot, seed, i }) => {
-      const t0 = T.build + 0.2 + i * 0.12, k = clamp((t - t0) / 0.45);
+      const t0 = T.build + 0.15 + i * 0.08, k = clamp((t - t0) / 0.35);
       const e = E.outBack(k);
       m.visible = t > t0;
-      m.position.set(base.x + (1 - e) * (seed[0] - 0.5) * 3, base.y + (1 - e) * (1.5 + seed[1] * 2), base.z + (1 - e) * (seed[2] - 0.5) * 2);
+      m.position.set(base.x + (1 - e) * (seed[0] - 0.5) * 2.5, base.y + (1 - e) * (1.2 + seed[1] * 1.5), base.z + (1 - e) * (seed[2] - 0.5) * 1.5);
       m.rotation.set(rot.x + (1 - e) * 3, rot.y + (1 - e) * 2, rot.z);
       m.scale.setScalar(Math.max(0.001, lerp(0.3, 1, e)));
     });
-    shop.userData.win.emissiveIntensity = 0.2 + seg(t, T.done, T.done + 0.3) * 1.2;
-    const wk = seg(t, T.web, T.web + 0.6, E.outBack);
-    web.visible = t > T.web; web.scale.setScalar(Math.max(0.001, wk)); web.position.y = lerp(1.2, 2.3, wk) + Math.sin(t * 1.6) * 0.04; web.rotation.y = lerp(0.8, -0.1, wk) + Math.sin(t * 1.2) * 0.05;
-    burstAt(sp, t, T.build + 0.1, new THREE.Vector3(0, 0.9, HZ), 1.4);
-    burstAt(sp2, t, T.done, new THREE.Vector3(0, 1.1, HZ), 1.8);
-    const p = key(t, [[50.6, [0.2, 2.5, 8.6]], [52.2, [-0.6, 2.2, 7.9], E.inOutSine], [53.9, [0.3, 2.1, 7.2], E.inOut], [55.8, [0.9, 2.4, 7.0], E.inOutSine]]);
-    const tg = key(t, [[50.6, [0, 0.7, 1.8]], [52.2, [-0.6, 0.5, 1.6], E.inOutSine], [53.9, [0.0, 1.1, 1.5], E.inOut], [55.8, [0.1, 1.3, 1.3], E.inOutSine]]);
-    camera.position.set(...p); camera.lookAt(...tg);
-    camera.fov = 48; camera.updateProjectionMatrix();
+    shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
+    // ---- La web que se le hace a su medida (arriba, entre los dos)
+    const wk = seg(t, T.web, T.web + 0.55, E.outBack);
+    web.visible = t > T.web; web.scale.setScalar(Math.max(0.001, wk)); web.position.y = lerp(2.5, 2.85, wk) + Math.sin(t * 1.6) * 0.03; web.rotation.y = lerp(0.6, 0.05, wk);
+    burstAt(sp, t, T.build + 0.05, onPalm([0, 0.3, 0]), 0.5);
+    burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }
-  return { scene, camera, update, bloom: 0.4, envI: 0.65 };
+  return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }
 
-// ---------- escalones, pin de ubicación y monedas ----------
+// ======================================================================
+// 10. ESCALONES: el cliente sube escalones a la altura de la rodilla hasta
+// su tienda (más grande que él); el plan se palomea y las monedas le caen
+// en las manos.
+// Voz (internos): create 56.41, strategy 56.91, position 57.61,
+// business 58.25, really 58.95, belongs 59.45, clear 60.51, plan 60.75,
+// honest 61.45, budget 61.93.
+// ======================================================================
 function planTex() {
-  return canvasTex(360, 440, (g, w, h) => {
-    g.fillStyle = "#fffaf0"; roundRect(g, 0, 0, w, h, 22); g.fill();
-    g.fillStyle = "#7b2dff"; roundRect(g, 0, 0, w, 86, 22); g.fill(); g.fillRect(0, 50, w, 36);
-    g.fillStyle = "#ffffff"; g.font = "700 46px Poppins"; g.fillText("PLAN", 28, 60);
+  return canvasTex(560, 620, (g, w, h) => {
+    g.fillStyle = "#fffaf0"; roundRect(g, 0, 0, w, h, 30); g.fill();
+    g.fillStyle = "#5b1fd6"; roundRect(g, 0, 0, w, 130, 30); g.fill(); g.fillRect(0, 80, w, 50);
+    g.fillStyle = "#ffffff"; g.font = "700 84px Poppins"; g.textAlign = "center"; g.fillText("PLAN", w / 2, 96);
+    g.textAlign = "left";
     ["Strategy", "Position", "Budget"].forEach((txt, i) => {
-      const y = 150 + i * 96;
-      g.strokeStyle = "#c9b8f0"; g.lineWidth = 6; roundRect(g, 28, y - 30, 52, 52, 12); g.stroke();
-      g.fillStyle = "#1b1928"; g.font = "700 38px Poppins"; g.fillText(txt, 100, y + 8);
+      const y = 230 + i * 140;
+      g.strokeStyle = "#7b5cc4"; g.lineWidth = 9; roundRect(g, 36, y - 44, 86, 86, 16); g.stroke();
+      g.fillStyle = "#1b1928"; g.font = "700 70px Poppins"; g.fillText(txt, 150, y + 24);
     });
   });
 }
-function checkMark() {
+function checkMark(sz = 1) {
   const g = new THREE.Group();
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color("#2fbf71").multiplyScalar(1.3) });
-  const a = mesh(G.box(0.05, 0.12, 0.02, 0.01), m, false); a.position.set(-0.03, -0.01, 0); a.rotation.z = 0.8; g.add(a);
-  const b = mesh(G.box(0.05, 0.22, 0.02, 0.01), m, false); b.position.set(0.04, 0.03, 0); b.rotation.z = -0.6; g.add(b);
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1fae5b") });
+  const a = mesh(G.box(0.07 * sz, 0.16 * sz, 0.03, 0.01), m, false); a.position.set(-0.045 * sz, -0.02 * sz, 0); a.rotation.z = 0.8; g.add(a);
+  const b = mesh(G.box(0.07 * sz, 0.32 * sz, 0.03, 0.01), m, false); b.position.set(0.055 * sz, 0.04 * sz, 0); b.rotation.z = -0.6; g.add(b);
   return g;
 }
-// ---------- la gráfica que crece: escalones con monedas, plan y presupuesto ----------
 export async function escalones(ctx) {
-  const { scene, camera } = stage({ top: "#3b4fd0", bottom: "#ffb48a", fog: "#f0b6a6", fogNear: 18, fogFar: 50, keyColor: "#ffe2c0", key: 2.6, keyPos: [-4, 10, 7], rimColor: "#c9a5ff", rim: 1.5, rimPos: [6, 4, -4], hemiTop: "#c8d0ff", hemiBottom: "#8a6a5a", hemi: 0.55, shadowSize: 8 });
+  const { scene, camera } = stage({ top: "#3346c4", bottom: "#ffad80", fog: "#eab09c", fogNear: 16, fogFar: 46, keyColor: "#ffe2c0", key: 3.0, keyPos: [-3, 9, 6], rimColor: "#c9a5ff", rim: 1.3, rimPos: [6, 4, -4], hemiTop: "#c8d0ff", hemiBottom: "#6a4a3a", hemi: 0.45, shadowSize: 7 });
   decoEscalones(scene);
   const r = prng(77);
-  for (let i = 0; i < 8; i++) { const c = cloud(90 + i, 0.9 + r() * 0.9); c.position.set(-9 + r() * 22, 8 + r() * 5, -14 - r() * 8); scene.add(c); }
-  // Plaza: todo apoyado en el suelo
-  scene.add(at(mesh(G.box(24, 0.3, 16, 0.05), mat("#efe0cc", { r: 0.85 })), 2, -0.15, -2));
-  for (let i = 0; i < 6; i++) scene.add(at(mesh(G.box(0.05, 0.01, 16, 0.002), mat("#e2cfb6", { r: 0.9 }), false), -4 + i * 2.4, 0.005, -2));
-  const N = 8, SX = 0.5, SY = 0.42, D = 1.9;
-  const barCols = ["#c9b6f5", "#bba3f2", "#ad90ef", "#9f7dec", "#916ae9", "#8357e6", "#7b46e2", "#7b2dff"];
-  const steps = [];
+  for (let i = 0; i < 7; i++) { const c = cloud(90 + i, 0.9 + r() * 0.8); c.position.set(-8 + r() * 22, 8.5 + r() * 4, -15 - r() * 6); scene.add(c); }
+  scene.add(at(mesh(G.box(26, 0.3, 18, 0.05), mat("#cfb28f", { r: 0.9 })), 2, -0.15, -2));
+  for (let i = 0; i < 7; i++) scene.add(at(mesh(G.box(0.05, 0.01, 18, 0.002), mat("#b89a78", { r: 0.9 }), false), -4 + i * 2.4, 0.005, -2));
+  const N = 6, SX = 0.5, SY = 0.3, D = 1.8;
+  const H = (k) => k * SY; // altura del escalón k (k = N + 1 es la plataforma)
+  const barCols = ["#8c74d8", "#8167d4", "#765ad0", "#6b4ccc", "#6040c8", "#5634c2"];
+  const treads = [];
+  for (let i = 1; i <= N; i++) {
+    scene.add(at(mesh(G.box(SX * 0.98, H(i), D, 0.04), mat(barCols[i - 1], { r: 0.7 })), (i - 0.5) * SX, H(i) / 2, 0));
+    const m = new THREE.MeshStandardMaterial({ color: "#e2d8fb", roughness: 0.6, emissive: "#7b2dff", emissiveIntensity: 0 });
+    scene.add(at(mesh(G.box(SX * 0.98, 0.05, D, 0.02), m), (i - 0.5) * SX, H(i) + 0.005, 0));
+    treads.push(m);
+  }
+  const PX0 = N * SX, PW = 3.8, PY = H(N + 1);
+  scene.add(at(mesh(G.box(PW, PY, 2.8, 0.05), mat("#4c2bb8", { r: 0.7 })), PX0 + PW / 2, PY / 2, -0.45));
+  const topM = new THREE.MeshStandardMaterial({ color: "#e2d8fb", roughness: 0.6, emissive: "#7b2dff", emissiveIntensity: 0 });
+  scene.add(at(mesh(G.box(PW, 0.05, 2.8, 0.02), topM), PX0 + PW / 2, PY + 0.005, -0.45));
+  const levelAt = (x) => (x < 0 ? 0 : x >= PX0 ? PY : H(Math.floor(x / SX) + 1));
+  // Monedas: una pila por escalón, cada una más alta (la gráfica que crece).
+  const goldM = mat(C.gold, { r: 0.4, m: 0.8, env: 0.9 }), goldRim = mat("#e8a800", { r: 0.45, m: 0.8 });
   const stacks = [];
-  const goldM = mat(C.gold, { r: 0.3, m: 0.85 }), goldRim = mat("#ffd45a", { r: 0.25, m: 0.9 });
-  for (let i = 0; i < N; i++) {
-    const m = new THREE.MeshStandardMaterial({ color: "#efe8ff", roughness: 0.45, emissive: "#7b2dff", emissiveIntensity: 0 });
-    const s = at(mesh(G.box(SX, 0.22, D, 0.05), m), i * SX, i * SY + 0.31, 0); scene.add(s);
-    const col = at(mesh(G.box(SX * 0.96, i * SY + 0.2, D - 0.1, 0.04), mat(barCols[i], { r: 0.6 })), i * SX, (i * SY + 0.2) / 2, 0); scene.add(col);
-    steps.push(m);
-    // Pila de monedas al fondo del escalón: cada barra tiene más que la anterior.
-    const st = at(new THREE.Group(), i * SX, i * SY + 0.42, -0.74); scene.add(st);
-    for (let k = 0; k <= i; k++) { const cn = at(mesh(G.cyl(0.13, 0.13, 0.05, 24), k % 2 ? goldRim : goldM), (k % 2) * 0.012, 0.03 + k * 0.055, 0); st.add(cn); }
+  for (let i = 1; i <= N; i++) {
+    const st = at(new THREE.Group(), (i - 0.5) * SX, H(i) + 0.03, -0.5); scene.add(st);
+    for (let k = 0; k <= i; k++) { st.add(at(mesh(G.cyl(0.17, 0.17, 0.065, 32), k % 2 ? goldRim : goldM), Math.sin(k * 2.1) * 0.012, 0.035 + k * 0.07, Math.cos(k * 1.3) * 0.01)); }
     stacks.push(st);
   }
-  const TOPX = N * SX + 0.9, TOPY = N * SY + 0.43;
-  const top = at(mesh(G.box(2.4, 0.26, 2.0, 0.06), new THREE.MeshStandardMaterial({ color: "#efe8ff", roughness: 0.5, emissive: "#7b2dff", emissiveIntensity: 0 })), TOPX, N * SY + 0.3, 0); scene.add(top);
-  scene.add(at(mesh(G.box(2.3, N * SY + 0.2, 1.9, 0.05), mat("#7b2dff", { r: 0.6 })), TOPX, (N * SY + 0.2) / 2, 0));
-  // Arriba: su negocio, el pin que dice «aquí» y el plan con presupuesto
-  const shop = tienda({ sign: "OPEN", lit: 0.8 }); shop.scale.setScalar(0.42); at(shop, TOPX + 0.55, TOPY, -0.5); shop.rotation.y = -0.25; scene.add(shop);
-  const pin = at(new THREE.Group(), TOPX + 0.55, TOPY + 1.25, -0.5); scene.add(pin);
-  const pm = mat(C.purple, { r: 0.3, m: 0.2, emissive: "#5a1fd0", ei: 0.4 });
-  pin.add(at(mesh(G.sph(0.3, 32), pm), 0, 0.82, 0));
-  const pcone = at(mesh(new THREE.ConeGeometry(0.26, 0.6, 32), pm), 0, 0.42, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
-  pin.add(at(mesh(G.sph(0.12, 20), mat("#ffffff", { r: 0.3 })), 0, 0.84, 0.22));
-  const board = at(new THREE.Group(), TOPX + 0.75, TOPY, 0.62); board.rotation.y = -0.35; scene.add(board);
-  board.add(at(mesh(G.box(0.05, 0.75, 0.05, 0.01), mat("#7a4a2a")), -0.2, 0.37, -0.05));
-  board.add(at(mesh(G.box(0.05, 0.75, 0.05, 0.01), mat("#7a4a2a")), 0.2, 0.37, -0.05));
-  board.add(at(mesh(G.box(0.72, 0.88, 0.03, 0.02), [mat("#fffaf0"), mat("#fffaf0"), mat("#fffaf0"), mat("#fffaf0"), new THREE.MeshStandardMaterial({ map: planTex(), roughness: 0.6 }), mat("#fffaf0")]), 0, 1.05, 0));
-  const checks = [0, 1, 2].map((i) => { const c = checkMark(); c.position.set(-0.235, 1.05 + 0.44 - (150 + i * 96) / 440 * 0.88, 0.025); board.add(c); return c; });
-  // Flecha verde de crecimiento detrás de las barras
-  const arrow = tuboLuz([new THREE.Vector3(-0.8, 0.5, -1.15), new THREE.Vector3(1.4, 1.5, -1.15), new THREE.Vector3(3.0, 3.0, -1.15), new THREE.Vector3(TOPX + 0.2, TOPY + 1.4, -1.15)], "#3ddc84", 0.06);
-  scene.add(arrow);
+  // Arriba: su negocio (más grande que él), el pin «aquí» y el plan.
+  const SHX = PX0 + 2.0, SHZ = -0.8;
+  const shop = tienda({ sign: "OPEN", lit: 0.6, w: 1.6, h: 1.9, d: 1.4 }); shop.scale.setScalar(1.32); at(shop, SHX, PY, SHZ); shop.rotation.y = -0.18; scene.add(shop);
+  const pin = at(new THREE.Group(), SHX, PY + 2.75, SHZ); scene.add(pin);
+  const pm = mat(C.purple, { r: 0.45, m: 0.1, emissive: "#4a17b0", ei: 0.25 });
+  pin.add(at(mesh(G.sph(0.26, 32), pm), 0, 0.72, 0));
+  const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
+  pin.add(at(mesh(G.sph(0.1, 20), mat("#ffffff", { r: 0.5 })), 0, 0.74, 0.19));
+  const BX = 2.2, BZ = -1.2, BY = 2.35;
+  const board = at(new THREE.Group(), BX, 0, BZ); board.rotation.y = 0.12; scene.add(board);
+  board.add(at(mesh(G.box(0.09, BY, 0.09, 0.02), mat("#6a4128", { r: 0.8 })), 0, BY / 2, -0.06));
+  const BW = 1.5, BH = BW * 620 / 560;
+  const face = new THREE.MeshStandardMaterial({ map: planTex(), roughness: 0.7 });
+  const plate = at(new THREE.Group(), 0, BY + BH / 2, 0); board.add(plate);
+  plate.add(mesh(G.box(BW + 0.08, BH + 0.08, 0.05, 0.03), [mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), face, mat("#3a2a20")]));
+  const checks = [0, 1, 2].map((i) => { const c = checkMark(1.35); c.position.set(-BW / 2 + (79 / 560) * BW, BH / 2 - ((230 + i * 140) / 620) * BH, 0.045); plate.add(c); return c; });
   const client = cliente(); scene.add(client);
-  const coins = Array.from({ length: 9 }, () => { const c = coin(0.15); scene.add(c); return c; });
-  const glint = sparkles(30, "#ffe08a", 0.12, 5); scene.add(glint);
-  const pinSp = sparkles(30, "#dcc6ff", 0.14, 8); scene.add(pinSp);
+  const shL = blob(0.36, 0.55), shR = blob(0.36, 0.55); scene.add(shL, shR);
+  const bodyBlob = blob(0.9, 0.3); scene.add(bodyBlob);
+  const fallC = Array.from({ length: 4 }, () => { const c = coin(0.16); scene.add(c); return c; });
+  const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
+  const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
 
-  const T = { start: 56.0, top: 59.2, pin: 58.85, plan: 60.3, coins: 61.1 };
-  const per = (T.top - T.start) / (N + 1);
-  function update(t) {
-    const prog = clamp((t - T.start) / per, 0, N + 1);
-    const si = Math.floor(prog), f = prog - si;
-    let x = -1.1 + prog * SX, y = Math.min(si, N) * SY;
-    if (si < N + 1) y += Math.sin(f * Math.PI) * 0.18 + f * SY * (si < N ? 1 : 0);
-    if (t < T.start) { x = -1.1; y = 0; }
-    if (prog >= N + 1) { x = -1.1 + (N + 1) * SX; y = N * SY + 0.02; }
-    const groundY = t < T.start ? 0 : 0.42;
-    client.position.set(Math.min(x + 0.6, N * SX + 0.3), y + groundY, 0.05);
-    client.rotation.y = lerp(Math.PI / 2, 0.15, seg(t, T.top, T.top + 0.4));
-    const climbing = t >= T.start && t < T.top;
-    const w = climbing ? walk(prog * 0.5, 1.2) : {};
-    const catchK = seg(t, T.coins - 0.3, T.coins, E.outBack) * (1 - seg(t, 62.6, 62.9));
-    const cheer = Math.sin(clamp((t - 62.3) / 0.6) * Math.PI);
-    const lookPlan = seg(t, T.plan - 0.2, T.plan + 0.2) * (1 - seg(t, T.coins - 0.4, T.coins - 0.1));
-    client.pose({ ...w, shLx: (w.shLx ?? 0) - catchK * 1.3 - cheer * 1.0, shRx: (w.shRx ?? 0) - catchK * 1.2 - cheer * 1.2, shLz: catchK * 0.25, shRz: catchK * 0.2, elL: -0.4 - catchK * 0.6, elR: -0.35 - catchK * 0.65, nod: -catchK * 0.25, look: -lookPlan * 0.7, blink: blinkAt(t, 2), smile: 1 + catchK * 0.5, smileW: 1 + catchK * 0.2, y: (w.y ?? 0) + cheer * 0.12 });
-    steps.forEach((m, i) => { m.emissiveIntensity = seg(t, T.start + (i + 0.5) * per, T.start + (i + 0.9) * per) * 0.9; });
-    stacks.forEach((st, i) => { const k = seg(t, 55.95 + i * 0.07, 56.25 + i * 0.07, E.outBack); st.scale.set(1, Math.max(0.001, k), 1); st.visible = k > 0.001; });
-    top.material.emissiveIntensity = seg(t, T.top - 0.2, T.top + 0.2) * 0.7;
-    arrow.reveal(seg(t, T.start, T.top + 0.3, E.inOut));
-    const pk = seg(t, T.pin, T.pin + 0.55, E.outBounce);
-    pin.position.y = TOPY + 1.25 + lerp(3.0, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.05 : 0); pin.visible = t > T.pin; pin.rotation.y = Math.sin(t * 1.8) * 0.3;
-    burstAt(pinSp, t, T.pin + 0.45, new THREE.Vector3(TOPX + 0.55, TOPY + 2.0, -0.5), 1.1);
-    checks.forEach((c, i) => { const ti = i < 2 ? T.plan + i * 0.4 : 62.1; const k = seg(t, ti, ti + 0.25, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
-    // Monedas que forman una pila al frente de la plataforma (el presupuesto).
-    // Cada una aparece con un brillo justo encima de la pila y se asienta: no
-    // cruzan el pin ni la tienda (están detrás), ni la cara, las manos o la
-    // etiqueta YOU. La cámara mira desde arriba para que la pila quede delante
-    // de la tienda y por encima de la banda de subtítulos.
-    const SPX = N * SX + 0.8, SPZ = 0.82;
-    coins.forEach((c, i) => {
-      const t0 = T.coins + i * 0.17, k = clamp((t - t0) / 0.22);
-      const yPila = TOPY + 0.02 + i * 0.036;
-      c.visible = t > t0;
-      c.scale.setScalar(Math.max(0.001, seg(t, t0, t0 + 0.1, E.out)));
-      c.position.set(SPX + Math.sin(i * 2.3) * 0.015, lerp(yPila + 0.2, yPila, E.in(k)), SPZ + Math.cos(i * 1.7) * 0.015);
-      // Acostada (giro en su propio plano y después -90° en x): cae casi plana,
-      // con un leve balanceo, y queda plana sobre la anterior.
-      c.rotation.set(-Math.PI / 2 + (1 - k) * 0.5 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 2.5);
-    });
-    const lastCoin = coins.reduce((acc, _, i) => (t > T.coins + i * 0.17 + 0.22 ? T.coins + i * 0.17 + 0.22 : acc), -10);
-    burstAt(glint, t, lastCoin, new THREE.Vector3(SPX, TOPY + 0.35, SPZ), 0.6);
-    // Cámara que sube con el cliente
-    const follow = new THREE.Vector3(client.position.x, client.position.y, 0);
-    const p = key(t, [[55.8, [-2.0, 1.9, 7.4]], [58.0, [-0.4, 2.8, 7.6], E.inOutSine], [59.6, [2.0, 4.6, 7.6], E.inOut], [61.0, [2.4, TOPY + 2.6, 8.0], E.inOutSine], [63.0, [2.6, TOPY + 2.9, 8.2], E.inOutSine]]);
-    const tg = key(t, [[55.8, [0.2, 1.2, -0.2]], [58.0, [follow.x, follow.y + 1.0, -0.2]], [59.6, [TOPX, TOPY + 0.9, -0.1], E.inOut], [61.0, [TOPX, TOPY - 0.2, -0.1], E.inOutSine], [63.0, [TOPX, TOPY - 0.2, -0.1], E.inOutSine]]);
-    camera.position.set(...p); camera.lookAt(...tg);
-    camera.fov = key(t, [[55.8, 50], [59.6, 52]]); camera.updateProjectionMatrix();
+  // Plan de pasos: cada uno sube un escalón con el pie que guía y el otro se junta.
+  const CZ = 0.35;
+  const xs = [-0.3]; for (let k = 1; k <= N; k++) xs.push((k - 0.5) * SX); xs.push(PX0 + 0.3); xs.push(PX0 + 0.5);
+  const hs = [0]; for (let k = 1; k <= N; k++) hs.push(H(k)); hs.push(PY); hs.push(PY);
+  const P = 0.42, T0 = 56.2;
+  const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
+  const TEND = T0 + steps.length * P;
+  const T = { turn: TEND + 0.05, pin: 59.25, plan: 60.2, c1: 60.51, c2: 60.75, c3: 61.93, coins: 61.4, cheer: 62.25 };
+  function climbState(t) {
+    // x, nivel y fase de cada pie (en mundo, plano de la marcha)
+    if (t < T0) return { x: xs[0], y: 0, fL: [xs[0], 0], fR: [xs[0], 0], tilt: 0, arm: 0, idle: true };
+    const k = Math.floor((t - T0) / P);
+    if (k >= steps.length) return { x: xs.at(-1), y: hs.at(-1), fL: [xs.at(-1), hs.at(-1)], fR: [xs.at(-1), hs.at(-1)], tilt: 0, arm: 0, idle: true };
+    const s = steps[k], u = (t - s.t0) / P;
+    const pl = E.inOut(clamp(u / 0.42)), pb = E.inOut(clamp((u - 0.18) / 0.6)), py = E.inOut(clamp((u - 0.28) / 0.55)), pt = E.inOut(clamp((u - 0.55) / 0.42));
+    const lift = s.h1 > s.h0 ? 0.3 : 0.08;
+    const lead = [lerp(s.x0, s.x1, pl), lerp(s.h0, s.h1, pl) + Math.sin(pl * Math.PI) * lift];
+    const trail = [lerp(s.x0, s.x1, pt), lerp(s.h0, s.h1, pt) + Math.sin(pt * Math.PI) * lift * 0.8];
+    const dip = -0.035 * Math.sin(clamp(u / 0.3) * Math.PI);
+    return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.16 : 0.06) * Math.sin(clamp((u - 0.1) / 0.75) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
-  return { scene, camera, update, bloom: 0.45, envI: 0.6 };
+  function update(t) {
+    // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
+    const st = climbState(t);
+    const fk = seg(t, 59.0, 60.2, E.inOut);
+    const fx = lerp(st.x, xs.at(-1), 0) , fy = st.y;
+    const follow = { p: [fx + 0.25, fy + 2.3, 6.2], tg: [fx + 0.75, fy + 1.1, 0] };
+    const fin = { p: [3.7, 4.25, 6.75], tg: [3.75, 2.95, -0.3] };
+    const fin2 = { p: [3.72, 4.15, 6.45], tg: [3.75, 3.0, -0.3] };
+    const lateK = seg(t, 61.2, 63.2, E.inOutSine);
+    const pc = follow.p.map((v, i) => lerp(lerp(v, fin.p[i], fk), fin2.p[i], lateK));
+    const tc = follow.tg.map((v, i) => lerp(lerp(v, fin.tg[i], fk), fin2.tg[i], lateK));
+    camera.position.set(...pc); camera.lookAt(...tc); camera.fov = 50; camera.updateProjectionMatrix();
+
+    // ---- Cliente
+    const turnK = seg(t, T.turn, T.turn + 0.45, E.inOut);
+    client.position.set(st.x, st.y - 0.03, CZ);
+    client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
+    const lookPlan = seg(t, T.plan, T.plan + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
+    const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
+    const cheer = Math.sin(clamp((t - T.cheer) / 0.7) * Math.PI);
+    const lookUp = t < T0 ? seg(t, 55.6, 56.0) * (1 - seg(t, 56.0, 56.3)) : 0;
+    client.pose({ tilt: st.tilt, nod: -lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: cheer * 0.04, y: cheer * 0.05 });
+    // Piernas: IK a cada pie mientras sube; de pie, rectas.
+    if (!st.idle && turnK === 0) {
+      legIK(client, -1, new THREE.Vector3(st.fL[0], st.fL[1], CZ + 0.17));
+      legIK(client, 1, new THREE.Vector3(st.fR[0], st.fR[1], CZ - 0.17));
+    } else {
+      for (const s of [-1, 1]) { client.userData.legs[s].hip.rotation.set(-0.06, 0, 0); client.userData.legs[s].knee.rotation.x = 0.1; }
+    }
+    // Brazos: bombean al subir; arriba se juntan en cuenco para las monedas.
+    const cLocal = (x, y, z) => client.localToWorld(new THREE.Vector3(x, y, z));
+    for (const s of [-1, 1]) {
+      const swing = st.idle ? 0 : st.arm * s * 0.22;
+      const walkArm = [0.5 * s, 0.72 + Math.abs(swing) * 0.3, 0.05 + swing];
+      const cupA = [0.12 * s, 1.02 + cheer * 0.12, 0.5];
+      const plan = [0.42 * s, 0.75, 0.1];
+      const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
+      armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
+    }
+    // Sombras de contacto de los pies
+    client.updateMatrixWorld(true);
+    for (const [b, s] of [[shL, -1], [shR, 1]]) {
+      const f = new THREE.Vector3(0, -0.25, 0.06); client.userData.legs[s].knee.localToWorld(f);
+      const lv = levelAt(f.x);
+      b.position.set(f.x, lv + 0.035, f.z);
+      b.material.opacity = 0.55 * (1 - clamp((f.y - 0.065 - lv) / 0.25));
+    }
+    bodyBlob.position.set(st.x, levelAt(st.x) + 0.033, CZ); bodyBlob.material.opacity = 0.3;
+    // Escalones que se encienden al pisarlos; pilas de monedas que crecen
+    treads.forEach((m, i) => { m.emissiveIntensity = seg(t, steps[i].t0 + 0.15, steps[i].t0 + 0.4) * 0.28; });
+    topM.emissiveIntensity = seg(t, steps[N].t0 + 0.15, steps[N].t0 + 0.4) * 0.22;
+    stacks.forEach((s, i) => { const k = seg(t, 56.35 + i * 0.12, 56.7 + i * 0.12, E.outBack); s.scale.set(1, Math.max(0.001, k), 1); s.visible = k > 0.001; });
+    // Pin que cae sobre el techo de la tienda en «belongs»
+    const pk = seg(t, T.pin - 0.35, T.pin + 0.2, E.outBounce);
+    pin.position.y = PY + 2.68 + lerp(2.4, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.03 : 0); pin.visible = t > T.pin - 0.35; pin.rotation.y = Math.sin(t * 1.6) * 0.25;
+    burstAt(pinSp, t, T.pin + 0.1, new THREE.Vector3(SHX, PY + 3.0, SHZ), 0.8);
+    // Plan: entra en «plan» y se palomea en «clear plan» y en «budget»
+    const bk = seg(t, T.plan - 0.35, T.plan + 0.15, E.outBack);
+    plate.scale.setScalar(Math.max(0.001, bk)); board.visible = bk > 0.001;
+    checks.forEach((c, i) => { const ti = [T.c1, T.c2, T.c3][i]; const k = seg(t, ti, ti + 0.25, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
+    // Monedas grandes que caen en sus manos y quedan apiladas
+    const mid = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5);
+    let lastLand = -10;
+    fallC.forEach((c, i) => {
+      const t0 = T.coins + i * 0.16, tl = t0 + 0.3, k = clamp((t - t0) / 0.3);
+      const yTop = mid.y + 0.13 + i * 0.05;
+      c.visible = t > t0;
+      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012, lerp(yTop + 0.85, yTop, E.in(k)), mid.z + Math.cos(i * 1.7) * 0.01);
+      c.rotation.set(-Math.PI / 2 + (1 - k) * 0.7 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 3);
+      if (t > tl) lastLand = tl;
+    });
+    burstAt(glint, t, lastLand, mid.clone().add(new THREE.Vector3(0, 0.3, 0)), 0.45);
+  }
+  return { scene, camera, update, bloom: 0.3, envI: 0.55 };
 }
 
-// ---------- engranajes rotos, chat y engranajes nuevos ----------
-function bubble(txt, mine) {
-  const g = new THREE.Group();
-  const w = 0.25 + txt.length * 0.085;
-  const m = mat(mine ? "#7b2dff" : "#ffffff", { r: 0.4 });
-  g.add(mesh(G.box(w, 0.42, 0.12, 0.16), m));
-  const tail = at(mesh(new THREE.ConeGeometry(0.09, 0.2, 12), m), (mine ? 1 : -1) * (w / 2 - 0.15), -0.25, 0); tail.rotation.z = Math.PI; g.add(tail);
-  const tex = textTex(txt, { w: 1024, h: 180, size: 110, color: mine ? "#ffffff" : "#1b1928" });
-  const lab = at(new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, w * 0.92 * 180 / 1024), new THREE.MeshBasicMaterial({ map: tex, transparent: true })), 0, 0, 0.065);
-  g.add(lab);
+// ======================================================================
+// 11. ENGRANAJES (sin persona): engranajes viejos, cuarteados y oxidados que
+// giran a tirones y se traban; entran engranajes nuevos que encajan diente
+// con diente, reemplazan a los rotos y el sistema arranca hacia «growth».
+// Voz (internos): Just 63.27, tell 63.53, business 64.36, needs 64.83,
+// propose 65.59, simple 65.83, practical 66.52, solutions 66.99, growth 68.14.
+// ======================================================================
+const MOD = 0.13; // módulo: todos los dientes del mismo paso, para que encajen
+// Engranaje de dientes trapezoidales con holgura (no se tocan al girar).
+function engraneGeo(T, depth = 0.26, missing = []) {
+  const R = (MOD * T) / 2, ra = R + MOD, rf = R - 1.25 * MOD, p = (Math.PI * 2) / T;
+  const s = new THREE.Shape();
+  let first = true;
+  const pt = (a, rr) => { const x = Math.cos(a) * rr, y = Math.sin(a) * rr; if (first) { s.moveTo(x, y); first = false; } else s.lineTo(x, y); };
+  for (let j = 0; j < T; j++) {
+    const c = j * p;
+    pt(c - 0.3 * p, rf);
+    if (missing.includes(j)) { pt(c - 0.1 * p, rf * 0.99); pt(c + 0.1 * p, rf * 0.985); }
+    else { pt(c - 0.15 * p, ra); pt(c + 0.15 * p, ra); }
+    pt(c + 0.3 * p, rf);
+    pt(c + 0.5 * p, rf * 0.998);
+  }
+  const hole = new THREE.Path(); hole.absarc(0, 0, Math.min(0.16, R * 0.25), 0, Math.PI * 2, true); s.holes.push(hole);
+  // Aligerado: cuatro ventanas en los engranajes grandes
+  if (T >= 12) for (let i = 0; i < 4; i++) { const h = new THREE.Path(); const a = i * Math.PI / 2 + Math.PI / 4, rc = (rf + R * 0.25) / 2 + 0.02; h.absarc(Math.cos(a) * rc, Math.sin(a) * rc, (rf - R * 0.25) * 0.32, 0, Math.PI * 2, true); s.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 8 });
+  g.translate(0, 0, -depth / 2);
   return g;
 }
-export async function engranajesChat(ctx) {
-  const { scene, camera } = stage({ top: "#1d1840", bottom: "#4b2b7a", keyColor: "#fff0dc", key: 2.4, keyPos: [3, 8, 6], rimColor: "#b48cff", rim: 2.4, rimPos: [-5, 5, -4], hemiTop: "#a58cff", hemiBottom: "#1a1030", hemi: 0.6, shadowSize: 6 });
-  scene.add(at(mesh(G.cyl(7, 7, 0.3, 64), mat("#2a2150", { r: 0.6 })), 0, -0.15, 0));
-  const back = at(mesh(G.box(12, 8, 0.3, 0.05), mat("#2c2458", { r: 0.8 })), 0, 4, -2.2); scene.add(back);
-  decoEngranajes(scene);
-  const greyM = mat("#8d8f99", { r: 0.6, m: 0.4 }), grey2 = mat("#6e707a", { r: 0.6, m: 0.4 });
-  const b1 = at(new THREE.Group(), -0.95, 3.2, -0.4), b2 = at(new THREE.Group(), 1.25, 4.25, -0.4);
-  b1.add(mesh(gearGeo(0.95, 12, 0.3, 0.16, [2, 3, 7]), greyM)); b2.add(mesh(gearGeo(0.6, 8, 0.3, 0.16, [1, 5]), grey2));
-  for (const [g, rr] of [[b1, 0.95], [b2, 0.6]]) { const cr = at(mesh(G.box(0.05, rr * 1.1, 0.34, 0.01), mat("#1b1928", { r: 0.8 })), rr * 0.2, 0, 0); cr.rotation.z = 0.5; g.add(cr); }
-  scene.add(b1, b2);
-  const n1 = at(new THREE.Group(), 0, 0, -0.4), n2 = at(new THREE.Group(), 0, 0, -0.4);
-  n1.add(mesh(gearGeo(0.62, 8, 0.32, 0.16), mat(C.purple, { r: 0.3, m: 0.5, emissive: "#5a1fd0", ei: 0.25 })));
-  n2.add(mesh(gearGeo(0.45, 6, 0.32, 0.16), mat("#1b1928", { r: 0.25, m: 0.7 })));
-  scene.add(n1, n2);
-  // Posiciones donde encajan: n1 toca b1, n2 toca n1 y b2.
-  const p1 = new THREE.Vector3(-0.95 + 0.91 * (0.95 + 0.62) * Math.cos(0.15), 3.2 + 0.91 * (0.95 + 0.62) * Math.sin(0.15), -0.4);
-  // n2 tiene que tocar a n1 y a b2 a la vez: el punto donde se cruzan los dos círculos.
-  const r12 = 0.91 * (0.62 + 0.45), r2b = 0.91 * (0.6 + 0.45);
-  const bb2 = new THREE.Vector3(1.25, 4.25, -0.4), dd = p1.distanceTo(bb2);
-  const aa = (dd * dd + r12 * r12 - r2b * r2b) / (2 * dd), hh = Math.sqrt(Math.max(0, r12 * r12 - aa * aa));
-  const uu = bb2.clone().sub(p1).divideScalar(dd);
-  const p2 = p1.clone().addScaledVector(uu, aa).add(new THREE.Vector3(uu.y, -uu.x, 0).multiplyScalar(hh));
-  const spark = sparkles(40, "#d9c2ff", 0.13, 21); scene.add(spark);
-  const client = cliente(); at(client, -1.15, 0, 1.1); client.rotation.y = 0.35; scene.add(client);
-  const phone = at(mesh(G.box(0.2, 0.36, 0.04, 0.04), mat("#15131d", { r: 0.3, m: 0.5 })), 0, -0.05, 0.08); client.userData.arms[1].hand.add(phone);
-  const scr = at(new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.31), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.2, 2.2) })), 0, 0, 0.022); phone.add(scr);
-  const msgs = [
-    { txt: "We're stuck...", mine: false, t: 63.4 },
-    { txt: "Tell me more", mine: true, t: 64.2 },
-    { txt: "Sales, web, ads", mine: false, t: 64.9 },
-    { txt: "Simple plan. On it!", mine: true, t: 65.9 },
-  ].map((m) => { const b = bubble(m.txt, m.mine); scene.add(b); return { ...m, b }; });
-  const arrow = tuboLuz([new THREE.Vector3(-0.1, 0.4, 1.3), new THREE.Vector3(0.9, 1.2, 1.3), new THREE.Vector3(1.7, 1.9, 1.3), new THREE.Vector3(2.5, 3.0, 1.3)], "#3ddc84", 0.07);
-  scene.add(arrow);
-
-  const T = { n1: 65.35, n2: 66.0, mesh: 66.95, spin: 67.95 };
-  function update(t) {
-    const sp = Math.max(0, t - T.spin);
-    const w = -(sp * sp * 1.2 + sp * 1.0);
-    const wobble = t < T.spin ? Math.sin(t * 2.2) * 0.04 : 0;
-    b1.rotation.z = 0.2 + w + wobble;
-    b2.rotation.z = -0.3 - w * (12 / 8) + wobble;
-    b1.position.y = 3.2 - (t < T.mesh ? 0.08 : 0);
-    const k1 = seg(t, T.n1, T.n1 + 0.5, E.outBack), k2 = seg(t, T.n2, T.n2 + 0.5, E.outBack);
-    const m1 = seg(t, T.mesh, T.mesh + 0.6, E.inOut), m2 = seg(t, T.mesh + 0.15, T.mesh + 0.75, E.inOut);
-    const f1 = new THREE.Vector3(-0.2, 1.5, 0.9), f2 = new THREE.Vector3(0.9, 1.9, 0.9);
-    n1.position.lerpVectors(f1, p1, m1); n2.position.lerpVectors(f2, p2, m2);
-    n1.scale.setScalar(Math.max(0.001, k1)); n2.scale.setScalar(Math.max(0.001, k2));
-    n1.visible = t > T.n1; n2.visible = t > T.n2;
-    n1.rotation.z = -w * (12 / 8) + (1 - k1) * 3 + Math.PI / 8; n2.rotation.z = w * (12 / 8) * (8 / 6) - (1 - k2) * 3;
-    burstAt(spark, t, T.n1, f1, 1.0);
-    // chat
-    msgs.forEach((m, i) => {
-      const k = seg(t, m.t, m.t + 0.35, E.outBack);
-      const age = Math.max(0, t - m.t);
-      m.b.visible = t > m.t && t < 68.2;
-      m.b.scale.setScalar(Math.max(0.001, k) * 1.25 * (1 - seg(t, 67.7, 68.2)));
-      m.b.position.set(m.mine ? 0.75 : -0.45, 3.3, 1.5);
-      void age;
-    });
-    msgs.forEach((m, i) => { const later = msgs.filter((o, j) => j > i && t > o.t).length; m.b.position.y = 3.3 + later * 0.66; });
-    const cheer = Math.sin(clamp((t - 68.2) / 0.9) * Math.PI);
-    client.pose({ shRx: -1.1 * (1 - seg(t, 67.6, 68.0)) - cheer * 2.2, elR: -1.2 * (1 - seg(t, 67.6, 68.0)), shLx: -cheer * 2.2, shLz: 0.2, nod: 0.25 * (1 - seg(t, 66.8, 67.3)) - seg(t, 66.8, 67.3) * 0.3, look: seg(t, 66.8, 67.3) * 0.3, blink: blinkAt(t, 3), smile: 0.6 + seg(t, 67.9, 68.3) * 0.9, brow: -0.03 + seg(t, 67.9, 68.3) * 0.06, y: cheer * 0.2 });
-    phone.visible = t < 68.0;
-    arrow.reveal(seg(t, 68.1, 69.2, E.inOut));
-    const p = key(t, [[63.0, [0.6, 2.6, 9.0]], [65.4, [0.2, 2.6, 8.2], E.inOutSine], [67.9, [0.1, 2.8, 7.8], E.inOut], [69.8, [0.4, 3.0, 8.6], E.inOutSine]]);
-    const tg = key(t, [[63.0, [0, 2.5, 0]], [65.4, [-0.1, 2.5, 0.2], E.inOutSine], [67.9, [0.1, 2.8, 0], E.inOut], [69.8, [0.2, 2.9, 0], E.inOutSine]]);
-    const [sx, sy] = shake(t, T.spin, 0.05, 0.4);
-    camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
-    camera.fov = 50; camera.updateProjectionMatrix();
+function rustTex() {
+  return canvasTex(512, 512, (g, w, h) => {
+    const r = prng(808);
+    g.fillStyle = "#6e4a34"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 6 + r() * 34; g.fillStyle = ["#8a4a24", "#a35a2a", "#4a3328", "#7a6a5a", "#b8692e", "#3a2a24"][i % 6]; g.globalAlpha = 0.35 + r() * 0.5; g.beginPath(); g.ellipse(x, y, s, s * (0.5 + r() * 0.6), r() * 3, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1;
+    // Grietas finas
+    g.strokeStyle = "rgba(20,12,10,.9)"; g.lineWidth = 2.5;
+    for (let i = 0; i < 14; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); }
+  }, { repeat: [0.9, 0.9] });
+}
+// Grieta de verdad: zigzag de hendiduras oscuras desde el cubo hacia el borde.
+function grieta(R, ang, seed, depth) {
+  const g = new THREE.Group();
+  const r = prng(seed), m = mat("#140c0a", { r: 0.95 });
+  let rr = R * 0.32, a = ang;
+  const zf = depth / 2 + 0.024;
+  for (let i = 0; i < 6; i++) {
+    const rr2 = Math.min(R - 1.1 * MOD, rr + R * 0.13), a2 = a + (r() - 0.5) * 0.35;
+    const p1 = new THREE.Vector2(Math.cos(a) * rr, Math.sin(a) * rr), p2 = new THREE.Vector2(Math.cos(a2) * rr2, Math.sin(a2) * rr2);
+    const len = p1.distanceTo(p2), mid = p1.clone().add(p2).multiplyScalar(0.5);
+    const b = mesh(G.box(len + 0.02, 0.028 - i * 0.002, 0.03, 0.006), m, false); b.position.set(mid.x, mid.y, zf); b.rotation.z = Math.atan2(p2.y - p1.y, p2.x - p1.x); g.add(b);
+    rr = rr2; a = a2;
   }
-  return { scene, camera, update, bloom: 0.5, envI: 0.55 };
+  return g;
+}
+function growthTex(on) {
+  return canvasTex(720, 220, (g, w, h) => {
+    g.fillStyle = "#151024"; roundRect(g, 0, 0, w, h, 40); g.fill();
+    g.lineWidth = 8; g.strokeStyle = on ? "#3ddc84" : "#3b3354"; roundRect(g, 6, 6, w - 12, h - 12, 36); g.stroke();
+    g.fillStyle = on ? "#5ff0a0" : "#4a4262"; g.font = "700 120px Poppins"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("GROWTH", w / 2 + 40, h / 2 + 6);
+    g.beginPath(); g.moveTo(92, 150); g.lineTo(92, 80); g.lineTo(62, 110); g.moveTo(92, 80); g.lineTo(122, 110); g.lineWidth = 16; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = on ? "#5ff0a0" : "#4a4262"; g.stroke();
+  });
+}
+export async function engranajesChat(ctx) {
+  const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 14, fogFar: 40, keyColor: "#ffe6cc", key: 2.6, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#8a78d0", hemiBottom: "#120a20", hemi: 0.45, shadowSize: 6 });
+  // Pared de la máquina: placas remachadas, tubos y la base (todo oscuro).
+  const wallM = mat("#2b2442", { r: 0.75, m: 0.2 }), plateM = mat("#342b52", { r: 0.7, m: 0.3 }), rivM = mat("#5a5078", { r: 0.5, m: 0.6 });
+  scene.add(at(mesh(G.box(16, 12, 0.3, 0.05), wallM), 0, 3, -0.85));
+  for (const [x, y, w, h] of [[-1.3, 3.3, 3.1, 2.9], [1.35, 3.2, 2.3, 3.0], [0.2, 5.55, 5.4, 1.2]]) {
+    scene.add(at(mesh(G.box(w, h, 0.08, 0.04), plateM), x, y, -0.66));
+    for (const [rx, ry] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) scene.add(at(mesh(G.sph(0.045, 10), rivM, false), x + rx * (w / 2 - 0.12), y + ry * (h / 2 - 0.12), -0.6));
+  }
+  const pipeM = mat("#4a3f72", { r: 0.5, m: 0.5 });
+  for (const y of [6.35, 6.6]) { const pp = at(mesh(G.cyl(0.07, 0.07, 12, 12), pipeM), 0, y, -0.55); pp.rotation.z = Math.PI / 2; scene.add(pp); }
+  scene.add(at(mesh(G.box(7.5, 4.6, 1.4, 0.06), mat("#211a36", { r: 0.7, m: 0.2 })), 0.2, -0.7, -0.2));
+  for (let i = 0; i < 8; i++) scene.add(at(mesh(G.box(0.5, 0.06, 0.05, 0.02), mat("#120e1e", { r: 0.8 }), false), -2.6 + i * 0.75, 1.2, 0.52));
+
+  // Tren de engranajes: A (16 dientes) → B (10) → C (12) → cremallera.
+  const TA = 16, TB = 10, TC = 12;
+  const RA = MOD * TA / 2, RB = MOD * TB / 2, RC = MOD * TC / 2;
+  const cA = new THREE.Vector2(-1.2, 3.25);
+  const angAB = 0.44, angBC = -0.7;
+  const cB = cA.clone().add(new THREE.Vector2(Math.cos(angAB), Math.sin(angAB)).multiplyScalar(RA + RB));
+  const cC = cB.clone().add(new THREE.Vector2(Math.cos(angBC), Math.sin(angBC)).multiplyScalar(RB + RC));
+  // Fase de encaje: si A tiene un diente apuntando a B, B tiene un hueco apuntando a A.
+  const phB = (fA) => -(TA / TB) * (fA - angAB) + angAB + Math.PI + Math.PI / TB;
+  const phC = (fB) => -(TB / TC) * (fB - angBC) + angBC + Math.PI + Math.PI / TC;
+  const DEP = 0.26;
+  const rust = mat("#ffffff", { map: rustTex(), r: 0.9, m: 0.25, unique: true });
+  const axleM = mat("#6a6488", { r: 0.45, m: 0.7 });
+  const specs = [
+    { c: cA, T: TA, missOld: [3, 9], cracks: [[0.6, 11], [3.4, 12]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
+    { c: cB, T: TB, missOld: [2, 3, 7], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#1d1a2c", { r: 0.5, m: 0.45 }), rimLight: true },
+    { c: cC, T: TC, missOld: [5], cracks: [[2.6, 15], [5.5, 16]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
+  ];
+  const gears = specs.map((s, i) => {
+    scene.add(at(mesh(G.cyl(0.09, 0.09, 0.9, 16), axleM), s.c.x, s.c.y, -0.3)).children.at(-1).rotation.x = Math.PI / 2;
+    const old = at(new THREE.Group(), s.c.x, s.c.y, 0); scene.add(old);
+    old.add(mesh(engraneGeo(s.T, DEP, s.missOld), rust));
+    for (const [a, sd] of s.cracks) old.add(grieta((MOD * s.T) / 2, a, sd, DEP));
+    old.add(at(mesh(G.cyl(0.2, 0.2, DEP + 0.08, 20), mat("#4a3a30", { r: 0.8, m: 0.3 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
+    const nw = at(new THREE.Group(), s.c.x, s.c.y, 0); scene.add(nw);
+    nw.add(mesh(engraneGeo(s.T, DEP), s.newM));
+    const hub = at(mesh(G.cyl(0.19, 0.19, DEP + 0.1, 24), mat("#d9d3ea", { r: 0.45, m: 0.6 })), 0, 0, 0); hub.rotation.x = Math.PI / 2; nw.add(hub);
+    nw.add(at(mesh(G.cyl(0.07, 0.07, DEP + 0.14, 6), mat("#2a2638", { r: 0.5, m: 0.6 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
+    if (s.rimLight) {
+      // Borde de luz detrás del engranaje oscuro para que se lea su silueta.
+      const halo = mesh(engraneGeo(s.T, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.1) }), false);
+      halo.scale.set(1.045, 1.045, 1); halo.position.z = -DEP / 2 - 0.035; nw.add(halo);
+    }
+    return { ...s, old, nw, R: (MOD * s.T) / 2 };
+  });
+  // Pedazo de diente que se cae en «business» (del engranaje B)
+  const chip = mesh(G.box(0.16, 0.13, DEP, 0.02), rust); scene.add(chip);
+  const dust = dustPuff(10, "#8a6248", 4); scene.add(dust);
+  const dust2 = dustPuff(8, "#6e5a6a", 6); scene.add(dust2);
+  // Cremallera que sube con C, con la flecha arriba
+  const rackX = cC.x + RC;
+  const rack = new THREE.Group(); scene.add(rack);
+  {
+    const s = new THREE.Shape(), pitch = Math.PI * MOD, n = 7, y0 = -n * pitch / 2;
+    s.moveTo(MOD * 1.25 + 0.2, y0); s.lineTo(MOD * 1.25, y0);
+    for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(MOD * 1.25, yc - 0.3 * pitch); s.lineTo(-MOD, yc - 0.15 * pitch); s.lineTo(-MOD, yc + 0.15 * pitch); s.lineTo(MOD * 1.25, yc + 0.3 * pitch); }
+    s.lineTo(MOD * 1.25, -y0); s.lineTo(MOD * 1.25 + 0.2, -y0); s.lineTo(MOD * 1.25 + 0.2, y0);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: DEP, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2 }); geo.translate(0, 0, -DEP / 2);
+    rack.add(mesh(geo, mat("#3ccf7e", { r: 0.5, m: 0.3 })));
+    rack.userData.len = n * pitch;
+    const head = at(mesh(new THREE.ConeGeometry(0.3, 0.42, 4), mat("#3ccf7e", { r: 0.5, m: 0.3 })), MOD * 0.6, n * pitch / 2 + 0.21, 0); head.rotation.y = Math.PI / 4; rack.add(head);
+  }
+  // Guía de la cremallera (fija)
+  scene.add(at(mesh(G.box(0.12, 4.6, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + MOD * 1.25 + 0.3, 3.2, -0.12));
+  // Letrero GROWTH: apagado, se enciende en «growth»
+  const signOff = new THREE.MeshBasicMaterial({ map: growthTex(false) }), signOn = new THREE.MeshBasicMaterial({ map: growthTex(true) });
+  const sign = at(mesh(G.box(2.0, 0.61, 0.08, 0.04), [mat("#151024"), mat("#151024"), mat("#151024"), mat("#151024"), signOff, mat("#151024")]), 0.05, 5.55, -0.4); scene.add(sign);
+  const lamps = Array.from({ length: 5 }, (_, i) => { const m = new THREE.MeshStandardMaterial({ color: "#3a2a3a", emissive: "#ff5a3a", emissiveIntensity: 0.6, roughness: 0.5 }); scene.add(at(mesh(G.sph(0.075, 14), m, false), -0.75 + i * 0.4, 5.08, -0.36)); return m; });
+  const spark = sparkles(34, "#c8ffdf", 0.12, 21); scene.add(spark);
+
+  // Tiempos
+  const T = { clank: 64.36, stall: 64.83, run: 67.05, growth: 68.14 };
+  const out = [65.45, 65.8, 66.15], inn = [65.72, 66.07, 66.42], DUR = 0.48;
+  // Ángulo del motor (A): a tirones hasta trabarse; quieto en el cambio; arranca suave.
+  function drive(t) {
+    const jerk = (tt) => { const c = Math.floor((tt - 62.6) / 0.62), u = (tt - 62.6) / 0.62 - c; return c * 0.12 + 0.17 * E.out(clamp(u / 0.22)) - 0.05 * E.inOut(clamp((u - 0.3) / 0.12)); };
+    const tStop = T.stall;
+    if (t < tStop) return jerk(t) + (t > T.clank ? 0.04 * Math.sin((t - T.clank) * 40) * Math.exp(-(t - T.clank) * 6) : 0);
+    const base = jerk(tStop);
+    if (t < T.run) return base + 0.03 * Math.sin((t - tStop) * 38) * Math.exp(-(t - tStop) * 7);
+    // Arranque: aceleración suave hasta 0.95 rad/s
+    const W = 0.75, ramp = 0.9, u = t - T.run;
+    return base + (u < ramp ? W * u * u / (2 * ramp) : W * ramp / 2 + W * (u - ramp));
+  }
+  const fA0 = drive(T.run);
+  function update(t) {
+    // ---- Cámara (primero)
+    const p = key(t, [[62.7, [0.25, 2.8, 10.9]], [64.8, [0.22, 2.78, 10.6], E.inOutSine], [66.9, [0.18, 2.75, 10.3], E.inOutSine], [70.1, [0.22, 2.85, 10.5], E.inOutSine]]);
+    const tg = key(t, [[62.7, [0.15, 2.45, 0]], [66.9, [0.15, 2.45, 0], E.inOutSine], [70.1, [0.18, 2.6, 0], E.inOutSine]]);
+    const [s1x, s1y] = shake(t, T.clank, 0.05, 0.35), [s2x, s2y] = shake(t, T.stall, 0.035, 0.3), [s3x, s3y] = shake(t, T.growth, 0.02, 0.3);
+    camera.position.set(p[0] + s1x + s2x + s3x, p[1] + s1y + s2y + s3y, p[2]); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
+
+    // ---- Engranajes
+    const fA = drive(t), fB = phB(fA), fC = phC(fB);
+    const phs = [fA, fB, fC];
+    gears.forEach((g, i) => {
+      // Viejo: gira con el tren hasta que lo sacan (hacia delante y cae).
+      const to = out[i];
+      const pull = seg(t, to, to + 0.14, E.out), fall = Math.max(0, t - to - 0.12);
+      g.old.visible = t < to + 1.4;
+      g.old.rotation.z = phs[i] + (fall > 0 ? fall * (i % 2 ? -2.5 : 2.5) : 0);
+      g.old.position.set(g.c.x + fall * (i - 1) * 0.6, g.c.y - 4.9 * fall * fall, pull * 0.8);
+      // Nuevo: entra desde arriba a la derecha, gira hasta su fase y se encaja en el eje.
+      const k = clamp((t - inn[i]) / DUR);
+      const e = E.out(k);
+      const sp = new THREE.Vector3(g.c.x + 2.6, g.c.y + 2.2, 1.6);
+      const front = new THREE.Vector3(g.c.x, g.c.y, 0.45);
+      const ap = clamp(e / 0.7), push = E.outBack(clamp((k - 0.62) / 0.38));
+      g.nw.visible = t > inn[i];
+      g.nw.position.lerpVectors(sp, front, E.inOut(ap)); g.nw.position.z = lerp(lerp(1.6, 0.45, E.inOut(ap)), 0, push);
+      g.nw.rotation.z = phs[i] + (1 - ap) * 2.4;
+      g.nw.scale.setScalar(lerp(0.85, 1, ap));
+    });
+    // Pedazo que se desprende en «business»
+    const ck = Math.max(0, t - T.clank);
+    chip.visible = t > T.clank && t < T.clank + 1.2;
+    const chipA = phs[1] + 2.5 * (Math.PI * 2 / TB);
+    chip.position.set(cB.x + Math.cos(chipA) * (RB + 0.05) + ck * 0.5, cB.y + Math.sin(chipA) * (RB + 0.05) + ck * 1.2 - 4.9 * ck * ck, 0.2 + ck * 0.6);
+    chip.rotation.set(ck * 6, ck * 4, chipA);
+    dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
+    dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
+    // Cremallera: sube lo que gira C (y baja un poco a tirones al principio)
+    const yR = cC.y + RC * (fC - phC(phB(fA0))) - 0.35;
+    rack.position.set(rackX, yR, 0);
+    // Letrero y luces: de rojo a verde en «growth»
+    const on = t > T.growth;
+    sign.material[4] = on ? signOn : signOff;
+    const pop = seg(t, T.growth, T.growth + 0.35, E.outBack);
+    sign.scale.setScalar(on ? lerp(1.12, 1, pop) : 1);
+    lamps.forEach((m, i) => { const k = seg(t, T.growth - 0.4 + i * 0.12, T.growth - 0.25 + i * 0.12); m.emissive.set(k > 0.5 ? "#2fe07a" : "#ff5a3a"); m.emissiveIntensity = k > 0.5 ? 1.2 : 0.5 + (t < T.run ? 0.25 * Math.max(0, Math.sin(t * 9)) : 0); });
+    burstAt(spark, t, T.growth, new THREE.Vector3(0.05, 5.55, 0.1), 1.0);
+  }
+  return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }
