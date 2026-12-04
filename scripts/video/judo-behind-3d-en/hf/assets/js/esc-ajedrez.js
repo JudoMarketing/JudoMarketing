@@ -54,13 +54,19 @@ function rey(m, accent) {
   return g;
 }
 function reina(m, gold) {
+  // Silueta de reina de verdad: base ancha, cintura fina y alta, collar y una
+  // copa abierta con puntas (la corona) y la bolita arriba. Sin cara de peón.
   const g = new THREE.Group();
-  g.add(lathe([[0, 0], [0.48, 0], [0.5, 0.05], [0.5, 0.12], [0.42, 0.16], [0.37, 0.22], [0.28, 0.36], [0.23, 0.62], [0.21, 0.82], [0.3, 0.87], [0.31, 0.92], [0.22, 0.95], [0.3, 1.08], [0.24, 1.1], [0, 1.1]], m));
-  const crown = at(new THREE.Group(), 0, 1.1, 0); g.add(crown);
-  crown.add(mesh(new THREE.TorusGeometry(0.25, 0.035, 10, 40), gold)).children.at(-1).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; crown.add(at(mesh(G.sph(0.05, 12), gold), Math.cos(a) * 0.25, 0.07, Math.sin(a) * 0.25)); }
-  crown.add(at(mesh(G.sph(0.07, 16), gold), 0, 0.12, 0));
-  const face = cara({ eye: 0.04, gap: 0.075 }); face.position.set(0, 0.68, 0.225); g.add(face);
+  g.add(lathe([[0, 0], [0.5, 0], [0.52, 0.05], [0.52, 0.12], [0.44, 0.16], [0.4, 0.22], [0.3, 0.34], [0.22, 0.55], [0.17, 0.85], [0.16, 1.02], [0.27, 1.07], [0.28, 1.12], [0.18, 1.16], [0.17, 1.22], [0.24, 1.36], [0.33, 1.5], [0.3, 1.52], [0.2, 1.47], [0, 1.47]], m));
+  const crown = at(new THREE.Group(), 0, 1.5, 0); g.add(crown);
+  const aro = mesh(new THREE.TorusGeometry(0.31, 0.03, 10, 40), gold); aro.rotation.x = Math.PI / 2; crown.add(aro);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const pico = at(mesh(new THREE.ConeGeometry(0.06, 0.2, 10), gold), Math.cos(a) * 0.3, 0.09, Math.sin(a) * 0.3); pico.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); crown.add(pico);
+    crown.add(at(mesh(G.sph(0.04, 10), gold), Math.cos(a) * 0.33, 0.2, Math.sin(a) * 0.33));
+  }
+  crown.add(at(mesh(G.sph(0.12, 20), gold), 0, 0.06, 0));
+  const face = cara({ eye: 0.04, gap: 0.075 }); face.position.set(0, 0.78, 0.185); g.add(face);
   g.userData = { face, crown };
   return g;
 }
@@ -96,77 +102,121 @@ function iconTex(kind) {
 }
 
 export async function ajedrez(ctx) {
-  const { scene, camera } = stage({ top: "#3a2e6e", bottom: "#d9a0b4", fog: "#9a78b0", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.6, keyPos: [-5, 10, 6], rimColor: "#b9a0ff", rim: 1.4, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#6a4a3a", hemi: 0.55, shadowSize: 7 });
+  const { scene, camera } = stage({ top: "#2a1f5e", bottom: "#c98aa8", fog: "#8e6a9e", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.8, keyPos: [-6, 9, 5], rimColor: "#b9a0ff", rim: 1.2, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#3a2a22", hemi: 0.45, shadowSize: 7 });
   const r = prng(404);
-  // Mesa de madera y tablero (casillas lila y morado, marco oscuro)
-  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), mat("#9a6a44", { r: 0.6 })), 0, -0.6, 0));
-  scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#2a1d4a", { r: 0.5 })), 0, -0.15, 0));
-  const light = mat("#ece4ff", { r: 0.45 }), dark = mat("#6a3fd0", { r: 0.45 });
+  // Mesa de nogal oscuro y tablero de tonos medios (nada claro detrás de los
+  // subtítulos): casillas lila apagado y morado profundo, marco casi negro.
+  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), mat("#4e3222", { r: 0.75 })), 0, -0.6, 0));
+  scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#1c1533", { r: 0.65 })), 0, -0.15, 0));
+  const light = mat("#9585c4", { r: 0.7 }), dark = mat("#3a2382", { r: 0.7 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];
   for (let f = 0; f < 8; f++) for (let rk = 0; rk < 8; rk++) { const [x, z] = sq(f, rk); scene.add(at(mesh(G.box(0.98, 0.06, 0.98, 0.02), (f + rk) % 2 ? light : dark, false), x, 0.03, z)); }
-  // Utilería gigante en la mesa: taza, libros, lámpara, planta
-  const mug = at(new THREE.Group(), -7.5, 0, -7); scene.add(mug);
-  mug.add(at(mesh(G.cyl(2.2, 2.0, 4.6, 40), mat("#f4efe6", { r: 0.35 })), 0, 2.3, 0));
-  mug.add(at(mesh(G.cyl(2.23, 2.23, 0.6, 40), mat("#ff8a3d", { r: 0.4 })), 0, 3.2, 0));
-  mug.add(at(mesh(new THREE.TorusGeometry(1.1, 0.35, 12, 32), mat("#f4efe6", { r: 0.35 })), 2.3, 2.4, 0));
-  mug.add(at(mesh(G.cyl(2.0, 2.0, 0.1, 40), mat("#3b2416", { r: 0.2 })), 0, 4.5, 0));
-  for (let i = 0; i < 4; i++) scene.add(at(mesh(G.box(6 - i * 0.4, 0.9, 4.2, 0.08), mat(["#ff5a1f", "#1b1928", "#f5f5f7", "#3b82f6"][i], { r: 0.6 })), 7.5, 0.45 + i * 0.92, -7.2)).children.at(-1).rotation.y = 0.15 * (i % 2 ? 1 : -1);
-  const plant = at(new THREE.Group(), 8.5, 0, 2.5); scene.add(plant);
-  plant.add(at(mesh(G.cyl(1.4, 1.1, 2.4, 32), mat("#f3ead8", { r: 0.6 })), 0, 1.2, 0));
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const lf = at(mesh(G.sph(0.9, 14), mat(i % 2 ? "#3e9a52" : "#57b45f", { r: 0.7 })), Math.cos(a) * 0.9, 3.2 + (i % 3) * 0.8, Math.sin(a) * 0.9); lf.scale.set(0.6, 1.5, 0.6); plant.add(lf); }
-  const lamp = at(new THREE.Group(), -8.5, 0, 1.5); scene.add(lamp);
-  lamp.add(at(mesh(G.cyl(1.2, 1.4, 0.3, 32), mat("#1b1928", { r: 0.4 })), 0, 0.15, 0));
-  lamp.add(at(mesh(G.cyl(0.15, 0.15, 7, 12), mat("#1b1928", { r: 0.4 })), 0, 3.5, 0));
-  const shadeL = at(mesh(new THREE.ConeGeometry(2.0, 2.0, 32, 1, true), mat("#ff8a3d", { r: 0.5, side: THREE.DoubleSide })), 0.6, 7.2, 0); shadeL.rotation.z = -0.5; lamp.add(shadeL);
-  const lampL = new THREE.PointLight("#ffc27a", 30, 22, 1.6); lampL.position.set(1.2, 6.6, 0); lamp.add(lampL);
+  // Utilería gigante en la mesa: taza a la izquierda, libros atrás, lámpara.
+  // Sin planta: la cámara del final la atravesaba («la cosa verde»).
+  const mugM = mat("#efe8dc", { r: 0.7 });
+  const mug = at(new THREE.Group(), -10.5, 0, 7.5); scene.add(mug);
+  mug.add(at(mesh(G.cyl(2.2, 2.0, 4.6, 40), mugM), 0, 2.3, 0));
+  mug.add(at(mesh(G.cyl(2.23, 2.23, 0.6, 40), mat("#e0702f", { r: 0.7 })), 0, 3.2, 0));
+  const asa = at(mesh(new THREE.TorusGeometry(1.1, 0.35, 12, 32), mugM), 0, 2.4, -2.3); asa.rotation.y = Math.PI / 2; mug.add(asa);
+  mug.add(at(mesh(G.cyl(2.0, 2.0, 0.1, 40), mat("#3b2416", { r: 0.6 })), 0, 4.5, 0));
+  for (let i = 0; i < 4; i++) scene.add(at(mesh(G.box(6 - i * 0.4, 0.9, 4.2, 0.08), mat(["#c84a1c", "#1b1928", "#d9d2c6", "#2f5fb0"][i], { r: 0.7 })), 6.5, 0.45 + i * 0.92, -9.0)).children.at(-1).rotation.y = 0.15 * (i % 2 ? 1 : -1);
+  // Luz cálida de una lámpara fuera de cuadro (la pantalla naranja distraía).
+  const lampL = new THREE.PointLight("#ffc27a", 12, 24, 1.6); lampL.position.set(-6.5, 6.5, -5.5); scene.add(lampL);
   for (let i = 0; i < 4; i++) { const c = cloud(410 + i, 1.4); c.position.set(-14 + i * 9, 10 + r() * 3, -20); scene.add(c); }
-  // Piezas
-  const purpleM = new THREE.MeshPhysicalMaterial({ color: "#7b2dff", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.35 });
-  const ivory = mat("#f3ece0", { r: 0.45 }), charcoal = new THREE.MeshPhysicalMaterial({ color: "#2a2735", roughness: 0.42, clearcoat: 0.4 });
-  const silver = mat("#c9ccd6", { r: 0.3, m: 0.85 }), gold = mat(C.gold, { r: 0.28, m: 0.9 });
-  const king = rey(charcoal, silver); king.scale.setScalar(3.3); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
-  const obst = [[torre(ivory), sq(6, 4)], [alfil(ivory), sq(4, 5)], [torre(ivory), sq(1, 5)], [alfil(ivory), sq(6, 1)]];
-  obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); scene.add(p); });
+  // Piezas: plástico mate (rugosidad 0.6+, sin barniz ni reflejos en franjas).
+  const purpleM = mat("#7b2dff", { r: 0.62, env: 0.4 });
+  const ivory = mat("#e9e1d2", { r: 0.68, env: 0.4 }), charcoal = mat("#2a2735", { r: 0.66, env: 0.35 });
+  const silver = mat("#b8bcc8", { r: 0.5, m: 0.6, env: 0.5 }), gold = mat(C.gold, { r: 0.45, m: 0.7, env: 0.6 });
+  const KS = 2.4; // el rey es grande, pero su base cabe en el tablero
+  const king = rey(charcoal, silver); king.scale.setScalar(KS); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
+  // Piezas blancas bien puestas, cada una centrada en su casilla.
+  const obst = [[torre(ivory), sq(6, 4)], [alfil(ivory), sq(4, 5)], [torre(ivory), sq(0, 5)], [alfil(ivory), sq(6, 1)], [torre(ivory), sq(1, 1)]];
+  obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
-  // Bombillo de la idea
+  // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
   const bulb = new THREE.Group(); scene.add(bulb);
-  const bulbM = new THREE.MeshStandardMaterial({ color: "#fff4c8", emissive: "#ffcf4a", emissiveIntensity: 0, roughness: 0.3 });
-  bulb.add(mesh(G.sph(0.22, 24), bulbM, false));
-  bulb.add(at(mesh(G.cyl(0.1, 0.1, 0.16, 16), mat("#9aa0ae", { m: 0.8, r: 0.3 }), false), 0, -0.24, 0));
+  const bulbM = new THREE.MeshStandardMaterial({ color: "#fff4c8", emissive: "#ffcf4a", emissiveIntensity: 0, roughness: 0.5 });
+  bulb.add(mesh(G.sph(0.2, 24), bulbM, false));
+  bulb.add(at(mesh(G.cyl(0.09, 0.09, 0.14, 16), mat("#8a8f9c", { m: 0.6, r: 0.5 }), false), 0, -0.22, 0));
+  const rayoM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd65a").multiplyScalar(1.3), transparent: true });
+  const rayos = [-0.9, -0.45, 0, 0.45, 0.9].map((a) => { const ry = mesh(G.cap(0.025, 0.12, 6), rayoM, false); ry.position.set(Math.sin(a) * 0.36, Math.cos(a) * 0.36, 0); ry.rotation.z = -a; bulb.add(ry); return ry; });
   // Camino del plan: casillas que se encienden y una flecha de luz
   const path = [sq(3, 0), sq(4, 1), sq(5, 2), sq(6, 3), sq(5, 5), sq(3, 6), sq(3, 7)];
-  const glowM = path.map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(2.0), transparent: true, opacity: 0, depthWrite: false }));
+  const glowM = path.map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false }));
   path.forEach(([x, z], i) => { const p = at(mesh(G.box(0.92, 0.02, 0.92, 0.01), glowM[i], false), x, 0.075, z); scene.add(p); });
   const route = tuboLuz(path.map(([x, z], i) => new THREE.Vector3(x, 0.14 + (i === 4 || i === 5 ? 0.4 : 0), z)), C.lilac, 0.045);
   scene.add(route);
   // Efectos
-  const sweat = [0, 1, 2].map(() => { const d = mesh(G.sph(0.045, 10), new THREE.MeshStandardMaterial({ color: "#9fd8ff", roughness: 0.1, transparent: true, opacity: 0.85 }), false); d.scale.y = 1.4; scene.add(d); return d; });
+  const sweat = [0, 1, 2].map(() => { const d = mesh(G.sph(0.045, 10), new THREE.MeshStandardMaterial({ color: "#9fd8ff", roughness: 0.5, transparent: true, opacity: 0.85 }), false); d.scale.y = 1.4; scene.add(d); return d; });
   const bump = dustPuff(8, "#efe6ff", 41); scene.add(bump);
+  // Estrella del choque: aparece en el punto de contacto.
+  const choqueM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffe08a").multiplyScalar(1.2), transparent: true, side: THREE.DoubleSide });
+  const estrella = new THREE.Shape();
+  for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2, rr = i % 2 ? 0.12 : 0.32; i ? estrella.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : estrella.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  const choque = mesh(new THREE.ShapeGeometry(estrella), choqueM, false); scene.add(choque);
   const trail = sparkles(40, "#d9c2ff", 0.1, 44); scene.add(trail);
-  const promo = sparkles(60, "#ffe08a", 0.14, 45); scene.add(promo);
-  const rings = [0, 1, 2].map(() => { const rg = mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.5), transparent: true }), false); rg.rotation.x = Math.PI / 2; scene.add(rg); return rg; });
+  const promo = sparkles(60, "#ffe08a", 0.12, 45); scene.add(promo);
+  const rings = [0, 1, 2].map(() => { const rg = mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.3), transparent: true }), false); rg.rotation.x = Math.PI / 2; scene.add(rg); return rg; });
   const icons = ["web", "pin", "star"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.36, 40), new THREE.MeshBasicMaterial({ map: iconTex(k), transparent: true })); scene.add(b); return b; });
-  const iconT = [43.45, 43.8, 44.15];
+  const iconT = [43.25, 43.6, 43.95];
 
-  const T = { dash: 35.25, contact: 35.55, bounce: 36.35, land: 36.85, idea: 37.2, plan: 37.95, glide: 40.74, hop1: 41.38, hop2: 41.86, step: 42.3, promo: 42.62, presence: 43.4 };
+  // Tiempos con la voz nueva: «stop» 35.58, «players» 36.33, «head-on» 36.67,
+  // «build strategies» 38.17, «less friction» 40.27, «more agility» 41.38,
+  // «scale» 42.65, «online presence» 43.2.
+  const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, hop1: 41.38, hop2: 41.86, step: 42.3, promo: 42.62, presence: 43.2 };
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
+  const KR = 0.52 * KS; // radio de la base del rey
   function pawnState(t) {
     // Posición, salto, giro y aplastamiento del peón en cada momento.
-    const start = P(0), contactZ = KZ[1] + 0.52 * 3.3 + 0.38;
+    const start = P(0);
     let pos = start.clone(), hop = 0, spin = 0, sq_ = 1, lean = 0;
-    if (t < T.dash) { sq_ = 1 + Math.sin(t * 5) * 0.03; lean = -seg(t, 34.9, T.dash) * 0.15; }
-    else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); pos.z = lerp(start.z, contactZ, k); lean = 0.25 * k; }
-    else if (t < T.bounce) { pos.z = contactZ + Math.sin(t * 60) * 0.015; sq_ = 0.88 + Math.sin(t * 40) * 0.02; lean = 0.32; }
-    else if (t < T.land) { const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(contactZ, start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.9; spin = -k * Math.PI * 2; sq_ = 1.12; }
-    else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.4)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 40.3, 40.7) * 0.12; }
+    // Distancia de contacto: base del rey + base del peón (ensanchada por el aplastamiento).
+    const toque = (s) => KZ[1] + KR + 0.42 / Math.sqrt(s) + 0.01;
+    if (t < T.dash) { const ant = seg(t, T.dash - 0.45, T.dash); sq_ = 1 - ant * 0.12 + Math.sin(t * 5) * 0.02; lean = -ant * 0.2; pos.z = start.z + ant * 0.08; }
+    else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); sq_ = 1.08; pos.z = lerp(start.z + 0.08, toque(sq_), k); lean = 0.28 * k; }
+    else if (t < T.bounce) {
+      // Choque: se aplasta contra la base, empuja con fuerza y no la atraviesa.
+      const k = clamp((t - T.contact) / 0.14);
+      sq_ = k < 1 ? 1.08 - Math.sin(k * Math.PI) * 0.2 : 0.9 + Math.sin(t * 40) * 0.02;
+      pos.z = toque(sq_) + (k < 1 ? Math.sin(k * Math.PI) * 0.06 : 0); lean = 0.3;
+    } else if (t < T.land) { const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(toque(0.9), start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.8; spin = -k * Math.PI * 2; sq_ = 1.1; }
+    else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
     else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); const seg3 = k * 3, i = Math.min(2, Math.floor(seg3)); pos = P(i).lerp(P(i + 1), seg3 - i); lean = 0.2; sq_ = 1.06; }
     else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = P(3).lerp(P(4), k); hop = Math.sin(k * Math.PI) * 1.6; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = P(4).lerp(P(5), k); hop = Math.sin(k * Math.PI) * 1.4; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = P(5).lerp(P(6), k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
+  const d8 = P(6);
+  function camara(t) {
+    const pf = pawnState(t).pos;
+    let p, tg;
+    if (t < T.plan - 0.1) {
+      p = key(t, [[34.6, [3.2, 2.5, 9.8]], [35.7, [3.0, 2.4, 9.4], E.inOutSine], [36.7, [2.2, 1.9, 7.8], E.inOutSine], [37.3, [1.7, 1.7, 7.4], E.inOut], [38.0, [1.6, 1.75, 7.3], E.inOutSine]]);
+      tg = key(t, [[34.6, [-0.4, 0.2, 1.4]], [35.7, [-0.4, 0.15, 1.4], E.inOutSine], [36.7, [-0.4, -0.05, 2.4], E.inOutSine], [37.3, [-0.5, 0.0, 3.0], E.inOut], [38.0, [-0.5, 0.05, 3.0], E.inOutSine]]);
+    } else if (t < T.glide) {
+      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut);
+      p = [lerp(1.6, 1.6, k), lerp(1.75, 12.5, k), lerp(7.3, 10.5, k)]; tg = [lerp(-0.5, 0.3, k), lerp(0.05, 0, k), lerp(3.0, 2.6, k)];
+    } else if (t < T.promo) {
+      // Sigue al peón; cuando pasa detrás del rey, la cámara gira a su lado
+      // derecho para que el rey nunca quede entre ella y el peón.
+      const k = seg(t, T.glide, T.glide + 0.5, E.inOut);
+      const g = seg(t, T.hop1 - 0.3, T.step, E.inOut);
+      const off = [lerp(2.0, 6.0, g), lerp(4.8, 4.4, g), lerp(5.6, 0.6, g)], offT = [lerp(-1.2, -0.5, g), -0.2, lerp(-0.4, 1.1, g)];
+      p = [lerp(1.6, pf.x + off[0], k), lerp(12.5, off[1], k), lerp(10.5, pf.z + off[2], k)]; tg = [lerp(0.3, pf.x + offT[0], k), lerp(0, offT[1], k), lerp(2.6, pf.z + offT[2], k)];
+    } else {
+      // Plano final de lado: la reina (derecha) frente al rey (izquierda),
+      // los dos por encima de la línea del subtítulo y debajo de las fichas.
+      p = key(t, [[T.promo, [d8.x + 6.0, 4.4, d8.z + 0.6]], [43.35, [11.0, 4.2, -1.4], E.inOut], [45.4, [10.6, 4.3, -1.6], E.inOutSine]]);
+      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, 0.2, -1.6], E.inOut], [45.4, [-0.5, 0.25, -1.65], E.inOutSine]]);
+    }
+    const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
+    camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
+    camera.fov = 50; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  }
   function update(t) {
+    camara(t);
     const st = pawnState(t);
     const promoK = seg(t, T.promo, T.promo + 0.55, E.outBack);
     pawn.visible = promoK < 0.35;
@@ -180,63 +230,53 @@ export async function ajedrez(ctx) {
     pawn.userData.head.rotation.set(thinking ? -0.35 : strain ? 0.15 : 0, dizzy ? Math.sin(t * 9) * 0.3 : 0, dizzy ? Math.sin(t * 7) * 0.2 : 0);
     pawn.userData.face.set({ blink: blinkAt(t, 3), angry: strain ? 0.5 : t > T.glide && t < T.promo ? 0.25 : -0.1, brow: thinking ? 0.02 : 0, lookY: thinking ? 0.02 : 0, mw: strain ? 1.3 : 1, mh: strain ? 0.4 : thinking ? 0.5 : 0.9 });
     // Sudor mientras empuja
-    sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; d.position.set(pawn.position.x + (i - 1) * 0.18, 1.15 - k * 0.5, pawn.position.z - 0.1 + (i === 1 ? 0.15 : 0)); d.material.opacity = 0.85 * (1 - k); });
-    bump.position.set(pawn.position.x, 0.6, KZ[1] + 1.9); bump.update(clamp((t - T.bounce) / 0.6), 0.9);
-    // El rey gigante no se mueve; al final se sorprende
-    const kingLook = seg(t, 43.0, 43.5);
-    king.rotation.set(t > T.bounce && t < T.bounce + 0.3 ? -Math.sin(((t - T.bounce) / 0.3) * Math.PI) * 0.03 : -kingLook * 0.05, kingLook * 0.6, 0);
+    sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; d.position.set(pawn.position.x + (i - 1) * 0.2, 1.25 - k * 0.5, pawn.position.z + 0.15 + (i === 1 ? 0.12 : 0)); d.material.opacity = 0.85 * (1 - k); });
+    // Choque: estrella en el punto de contacto y polvo cuando rebota.
+    const ck = clamp((t - T.contact) / 0.3);
+    choque.visible = t > T.contact && ck < 1;
+    choque.position.set(pawn.position.x + 0.25, 0.5, KZ[1] + KR + 0.05);
+    choque.quaternion.copy(camera.quaternion);
+    choque.scale.setScalar(0.4 + E.out(ck) * 0.9); choqueM.opacity = 1 - ck;
+    bump.position.set(pawn.position.x, 0.4, KZ[1] + KR + 0.2); bump.update(clamp((t - T.bounce) / 0.6), 0.9);
+    // El rey gigante: se tambalea apenas con el golpe y al final se sorprende
+    const kingLook = seg(t, 43.2, 43.8);
+    const golpe = t > T.contact && t < T.contact + 0.4 ? -Math.sin(((t - T.contact) / 0.4) * Math.PI) * 0.025 : 0;
+    king.rotation.set(golpe - kingLook * 0.04, kingLook * 1.9, 0);
     king.userData.face.set({ blink: blinkAt(t, 8), angry: 0.45 - kingLook * 0.75, brow: kingLook * 0.02, mh: 0.4 + kingLook * 0.6, mw: 1 - kingLook * 0.3, lookX: t < T.plan ? 0.015 : 0 });
-    // Bombillo
-    const bk = seg(t, T.idea, T.idea + 0.3, E.outBack) * (1 - seg(t, T.plan + 0.4, T.plan + 0.8));
+    // Bombillo sobre la cabeza del peón
+    const bk = seg(t, T.idea, T.idea + 0.3, E.outBack) * (1 - seg(t, T.plan + 0.5, T.plan + 0.9));
     bulb.visible = bk > 0.001; bulb.scale.setScalar(Math.max(0.001, bk));
-    bulb.position.set(pawn.position.x, 1.75 + Math.sin(t * 3) * 0.04, pawn.position.z);
-    bulbM.emissiveIntensity = seg(t, T.idea + 0.1, T.idea + 0.3) * 2.4;
+    bulb.position.set(pawn.position.x, 1.55 + Math.sin(t * 3) * 0.03, pawn.position.z);
+    bulb.quaternion.copy(camera.quaternion);
+    bulbM.emissiveIntensity = seg(t, T.idea + 0.1, T.idea + 0.3) * 1.4;
+    rayos.forEach((ry, i) => { const k = seg(t, T.idea + 0.15 + i * 0.03, T.idea + 0.35 + i * 0.03); ry.visible = k > 0.01; ry.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(t * 10 + i) * 0.15))); });
     // Plan: casillas que se encienden en orden y la flecha que las une
-    glowM.forEach((m, i) => { m.opacity = seg(t, T.plan + i * 0.17, T.plan + i * 0.17 + 0.2) * (0.75 + Math.sin(t * 4 + i) * 0.15) * (1 - seg(t, T.promo + 0.6, T.promo + 1.2)); });
+    glowM.forEach((m, i) => { m.opacity = seg(t, T.plan + i * 0.17, T.plan + i * 0.17 + 0.2) * (0.6 + Math.sin(t * 4 + i) * 0.12) * (1 - seg(t, T.promo + 0.6, T.promo + 1.2)); });
     route.reveal(seg(t, T.plan + 0.2, T.plan + 1.3, E.inOut));
     route.children.forEach((c) => { c.material.transparent = true; c.material.opacity = 1 - seg(t, T.promo + 0.3, T.promo + 0.9); });
     // Estela al deslizarse
     const tp = trail.geometry.attributes.position;
     trail.userData.seeds.forEach((s, i) => { const back = s[0] * 0.5; const tt = Math.max(T.glide, Math.min(t - back, T.promo)); const p = pawnState(tt); tp.setXYZ(i, p.pos.x + (s[1] - 0.5) * 0.3, 0.15 + p.hop + s[2] * 0.6, p.pos.z + (s[3] - 0.5) * 0.3); });
-    tp.needsUpdate = true; trail.material.opacity = t > T.glide && t < T.promo + 0.3 ? 0.8 : 0;
+    tp.needsUpdate = true; trail.material.opacity = t > T.glide && t < T.promo + 0.3 ? 0.7 : 0;
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
     const qk = seg(t, T.promo + 0.12, T.promo + 0.75, E.outBack);
     queen.visible = qk > 0.001;
-    const d8 = P(6);
-    queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.9, 2.7, qk)));
-    queen.rotation.y = 1.1 + (1 - qk) * Math.PI * 2 + Math.sin(t * 0.8) * 0.1;
+    queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.8, 1.8, qk)));
+    queen.rotation.y = 1.15 + (1 - qk) * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
     queen.userData.face.set({ blink: blinkAt(t, 5), mh: 0.9, mw: 1.1, angry: -0.15 });
     const pp = promo.geometry.attributes.position;
     promo.userData.seeds.forEach((s, i) => { const k = clamp((t - T.promo - s[3] * 0.3) / 1.0); const a = s[0] * Math.PI * 2; pp.setXYZ(i, d8.x + Math.cos(a) * (0.4 + k * 1.6), 0.3 + s[1] * 3.8 * k, d8.z + Math.sin(a) * (0.4 + k * 1.6)); });
     pp.needsUpdate = true; promo.material.opacity = t > T.promo ? 1 - clamp((t - T.promo - 0.8) / 0.7) : 0;
     // Presencia: ondas desde la corona y los íconos alrededor
-    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, 3.55 + k * 0.2, d8.z); rg.scale.setScalar(0.6 + k * 3.2); rg.material.opacity = (1 - k) * 0.9; });
+    const topQ = 0.06 + 1.72 * 1.8;
+    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.2, d8.z); rg.scale.setScalar(0.6 + k * 2.6); rg.material.opacity = (1 - k) * 0.8; });
     icons.forEach((b, i) => {
       const k = seg(t, iconT[i], iconT[i] + 0.35, E.outBack);
       const a = t * 0.9 + (i / 3) * Math.PI * 2;
       b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      b.position.set(d8.x + Math.cos(a) * 1.55, 1.9 + i * 0.5 + Math.sin(t * 2 + i) * 0.08, d8.z + Math.sin(a) * 1.55);
+      b.position.set(d8.x + Math.cos(a) * 1.15, 1.2 + i * 0.4 + Math.sin(t * 2 + i) * 0.08, d8.z + Math.sin(a) * 1.15);
       b.quaternion.copy(camera.quaternion);
     });
-    // Cámara
-    const pf = pawn.position;
-    let p, tg;
-    if (t < T.plan - 0.1) {
-      p = key(t, [[34.6, [3.0, 2.4, 9.0]], [36.3, [2.2, 1.9, 7.8], E.inOutSine], [37.0, [1.6, 1.7, 6.6], E.inOut], [37.85, [1.4, 1.8, 6.4], E.inOutSine]]);
-      tg = key(t, [[34.6, [-0.4, 2.2, 1.0]], [36.3, [-0.4, 1.6, 2.0], E.inOutSine], [37.0, [-0.5, 1.1, 3.0], E.inOut], [37.85, [-0.5, 1.3, 3.0], E.inOutSine]]);
-    } else if (t < T.glide) {
-      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut);
-      p = [lerp(1.4, 2.4, k), lerp(1.8, 10.5, k), lerp(6.4, 7.6, k)]; tg = [lerp(-0.5, 0.6, k), lerp(1.3, 0, k), lerp(3.0, -0.4, k)];
-    } else if (t < T.promo) {
-      const k = seg(t, T.glide, T.glide + 0.5, E.inOut);
-      p = [lerp(2.4, pf.x + 3.4, k), lerp(10.5, 5.2, k), lerp(7.6, pf.z + 5.2, k)]; tg = [lerp(0.6, pf.x, k), lerp(0, 0.8, k), lerp(-0.4, pf.z, k)];
-    } else {
-      p = key(t, [[T.promo, [d8.x + 6.2, 4.8, d8.z + 4.6]], [T.presence, [d8.x + 7.4, 4.2, d8.z + 3.6], E.inOut], [44.6, [d8.x + 7.9, 4.6, d8.z + 4.0], E.inOutSine], [45.4, [d8.x + 8.5, 6.4, d8.z + 6.0], E.inOut]]);
-      tg = key(t, [[T.promo, [d8.x, 1.6, d8.z]], [T.presence, [d8.x + 0.4, 3.3, d8.z + 0.6], E.inOut], [44.6, [d8.x + 0.5, 3.4, d8.z + 0.8], E.inOutSine], [45.4, [d8.x + 0.6, 3.0, d8.z + 1.4], E.inOut]]);
-    }
-    const [sx, sy] = shake(t, T.bounce, 0.05, 0.4);
-    camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
-    camera.fov = 50; camera.updateProjectionMatrix();
   }
-  return { scene, camera, update, bloom: 0.45, envI: 0.6 };
+  return { scene, camera, update, bloom: 0.3, envI: 0.45 };
 }

@@ -56,6 +56,7 @@
       window.__timelines["main"] = tl;
       // Subtítulos
       const caps = document.getElementById("caps");
+      const CORTES_S = [5.2, 14.8, 22.4, 34.6, 45.4, 58.6, 63.8, 71.0, 77.8];
       const ORO = /\$99|best result|Junior|growth|ours too|grow with you|strategy\.|scale\./;
       (window.SUBS || []).forEach((s, i, all) => {
         const el = document.createElement("div");
@@ -65,9 +66,16 @@
         // Un subtítulo se va del todo antes de que entre el siguiente (también
         // entre clips): nunca hay dos encimados.
         const next = all[i + 1];
-        const end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.3, next.t0);
-        tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, s.t0);
-        tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(s.t0 + 0.2, end - 0.1));
+        let t0 = s.t0;
+        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.3, next.t0);
+        // Respeta los cortes de escena (auditoría del 4 dic): si empieza hasta 0.5 s
+        // antes de un corte, espera al corte; si se pasa de un corte, termina ahí.
+        for (const c of CORTES_S) {
+          if (t0 < c && c - t0 <= 0.5) t0 = c + 0.05;
+          if (t0 < c && end > c + 0.05) end = c;
+        }
+        tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
+        tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.1));
       });
       // Fichas
       [["#chip1", 40.25], ["#chip2", 41.3], ["#chip3", 42.55]].forEach(([id, at]) => {
