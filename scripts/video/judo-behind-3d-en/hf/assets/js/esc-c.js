@@ -16,7 +16,7 @@
 // muñeco de juguete del 2 dic (la dueña de la tienda) y a la regla del
 // subtítulo: entre y≈1050 y 1230 px solo queda el piso oscuro.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, sparkles, shake, blinkAt, text3d, roundRect, toy, tuboLuz } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, sparkles, shake, blinkAt, text3d, roundRect, toy } from "./kit.js";
 
 // Segundos de la voz (frase 08, segundos del video).
 const V = {
@@ -137,6 +137,49 @@ function sombraTex() {
   });
 }
 
+// Camino de la estrategia (ronda 4): cinta plana sobre el piso que sigue una
+// curva, con borde claro, raya blanca que corre hacia la meta y flecha al
+// final. reveal(k) la dibuja de 0 a 1; flujo(t) mueve la raya.
+function cinta(curva, ancho) {
+  const N = 90, L = curva.getLength();
+  const tex = canvasTex(128, 64, (g, w, h) => {
+    g.fillStyle = "#8f5cf0"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#d9c4ff"; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 9, w, 9);
+    g.fillStyle = "#ffffff"; roundRect(g, 14, h / 2 - 5, 62, 10, 5); g.fill();
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  const pos = [], uv = [], idx = [];
+  const lado = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, p = curva.getPointAt(u), tg = curva.getTangentAt(u);
+    lado.crossVectors(tg, up).normalize().multiplyScalar(ancho / 2);
+    pos.push(p.x - lado.x, p.y, p.z - lado.z, p.x + lado.x, p.y, p.z + lado.z);
+    uv.push((u * L) / 0.62, 0, (u * L) / 0.62, 1);
+    if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const banda = new THREE.Mesh(geo, m); banda.renderOrder = 2;
+  const flecha = new THREE.Shape(); flecha.moveTo(0, 0.42); flecha.lineTo(-0.38, -0.05); flecha.lineTo(0.38, -0.05); flecha.closePath();
+  const punta = new THREE.Mesh(new THREE.ShapeGeometry(flecha), new THREE.MeshBasicMaterial({ color: "#d9c4ff", transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  punta.renderOrder = 3;
+  const g = new THREE.Group(); g.add(banda, punta);
+  g.reveal = (k) => {
+    k = clamp(k);
+    geo.setDrawRange(0, Math.floor(N * k) * 6);
+    const p = curva.getPointAt(Math.max(0.001, k)), tg = curva.getTangentAt(Math.max(0.001, k));
+    punta.position.set(p.x, p.y + 0.005, p.z);
+    punta.rotation.set(-Math.PI / 2, 0, Math.atan2(-tg.x, -tg.z) + Math.PI);
+    g.visible = k > 0.001;
+  };
+  g.flujo = (t) => { tex.offset.x = -t * 0.9; };
+  g.reveal(0);
+  return g;
+}
+
 // ---------- la tienda (materiales propios: se animan) ----------
 function rayas(a, b, n = 8) {
   return canvasTex(256, 64, (g, w, h) => { for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect((i * w) / n, 0, w / n + 1, h); } });
@@ -196,8 +239,10 @@ export async function diagnostico(ctx) {
   const rb = prng(306);
   for (let i = 0; i < 22; i++) scene.add(at(mesh(G.sph(0.05 + rb() * 0.1, 10), bok, false), (rb() - 0.5) * 14, 2 + rb() * 7, -9 - rb() * 8));
 
-  // $99: oro satinado, casi sin brillo propio (antes llevaba un halo quemado).
-  const goldM = new THREE.MeshStandardMaterial({ color: "#f2b52a", metalness: 0.55, roughness: 0.48, emissive: "#ff9a1a", emissiveIntensity: 0.05 });
+  // $99: el mismo amarillo de las etiquetas 2D (#ffc93a), satinado. Ronda 4:
+  // con metal 0.55 y poco relleno salía mostaza apagado; ahora casi sin metal
+  // y con un poco de luz propia, para que sea dorado vivo sin quemarse.
+  const goldM = new THREE.MeshStandardMaterial({ color: "#ffd040", metalness: 0.1, roughness: 0.5, emissive: "#ffb810", emissiveIntensity: 0.5 });
   const price = text3d(ctx.font, "$99", { size: 2.0, depth: 0.6, mat: goldM, side: mat("#5a1fd0", { r: 0.55 }), bevel: 0.07, bevelSize: 0.045 });
   scene.add(price);
   const evalP = pastilla("DIAGNOSTIC", { bg: "rgba(123,45,255,0.95)", borde: "rgba(255,255,255,0.9)", size: 62 }); scene.add(evalP);
@@ -228,6 +273,10 @@ export async function diagnostico(ctx) {
   const insignias = [insignia("web", "x"), insignia("mapa", "!"), insignia("resenas", "x")];
   insignias.forEach((s) => scene.add(s));
   const tIns = [47.75, 48.1, 48.45];
+  // Pastilla «STRATEGY» (ronda 4): fija en la pantalla, dentro de la curva
+  // del camino, entre la dueña y la meta: [x, y, ancho] a 6 unidades de la
+  // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
+  const ESTR = [0.525, 0.165, 0.76];
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
@@ -236,18 +285,22 @@ export async function diagnostico(ctx) {
   lupa.add(mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshBasicMaterial({ color: "#d8ecff", transparent: true, opacity: 0.12, depthWrite: false }), false));
   lupa.add(at(mesh(new THREE.RingGeometry(0.3, 0.37, 40, 1, 0.5, 1.1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthWrite: false }), false), 0, 0, 0.01));
 
-  // La estrategia: un camino de luz de hoy a la meta, con tres paradas.
-  const ruta = [new THREE.Vector3(-0.45, 0.06, -0.6), new THREE.Vector3(0.55, 0.06, -1.25), new THREE.Vector3(-0.15, 0.06, -2.15), new THREE.Vector3(0.6, 0.06, -2.8), new THREE.Vector3(0.7, 0.06, -3.05)];
-  const camino = tuboLuz(ruta, "#a855f7", 0.06); scene.add(camino);
-  camino.children.forEach((m) => m.material.color.set("#c29bff"));
+  // La estrategia: un camino ancho de hoy a la meta, con tres paradas.
+  // Ronda 4: antes era un tubo fino que se enroscaba detrás de la dueña. Ahora
+  // es una cinta plana en el piso (0.46 de ancho) que sale delante de la
+  // tienda, se abre a la derecha y llega al frente de la meta, con una raya
+  // que corre hacia la meta y una flecha al final.
+  const ruta = [new THREE.Vector3(0.4, 0.02, -0.35), new THREE.Vector3(1.55, 0.02, -0.55), new THREE.Vector3(2.25, 0.02, -1.35), new THREE.Vector3(2.05, 0.02, -2.3), new THREE.Vector3(1.55, 0.02, -2.8)];
   const curva = new THREE.CatmullRomCurve3(ruta);
+  const camino = cinta(curva, 0.46); scene.add(camino);
   const viajeCurva = new THREE.CatmullRomCurve3([P0.clone(), ...ruta.slice(1, 4).map((v) => new THREE.Vector3(v.x, 0, v.z)), P1.clone()]);
   const paradas = [0.25, 0.5, 0.75].map((u) => {
-    const d = mesh(G.cyl(0.24, 0.28, 0.1, 32), mat("#e9ddff", { r: 0.6, emissive: "#9b6bff", ei: 0.25, unique: true }));
-    d.position.copy(curva.getPointAt(u)); d.position.y = 0.05; scene.add(d); return d;
+    const d = mesh(G.cyl(0.19, 0.22, 0.07, 32), mat("#e9ddff", { r: 0.6, emissive: "#9b6bff", ei: 0.25, unique: true }));
+    d.position.copy(curva.getPointAt(u)); d.position.y = 0.035; scene.add(d); return d;
   });
-  const estrategia = text3d(ctx.font, "STRATEGY", { size: 0.46, depth: 0.14, mat: mat("#ffffff", { r: 0.6 }), side: mat(C.purple, { r: 0.6 }), bevel: 0.022, bevelSize: 0.018 });
-  scene.add(estrategia);
+  // Ronda 4: «STRATEGY» en una pastilla oscura con letra dorada (el mismo
+  // dorado del subtítulo «strategy.»), junto al camino y fuera de la meta.
+  const estrategia = pastilla("STRATEGY", { color: "#ffc93a", size: 70 }); estrategia.renderOrder = 23; scene.add(estrategia);
 
   // Adentro: la tarjeta del plan mensual con su costo y las dos columnas.
   const plan = new THREE.Group(); scene.add(plan);
@@ -286,14 +339,17 @@ export async function diagnostico(ctx) {
   const cantoM = new THREE.MeshStandardMaterial({ map: cantoTex, metalness: 0.35, roughness: 0.45, emissive: "#ffffff", emissiveMap: cantoTex, emissiveIntensity: 0.3 });
   const monedas = [0, 1, 2, 3].map(() => {
     const c = new THREE.Group();
-    const cuerpo = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 40), [cantoM, caraM, caraM], false); cuerpo.rotation.x = Math.PI / 2; c.add(cuerpo);
+    const cuerpo = mesh(new THREE.CylinderGeometry(0.104, 0.104, 0.045, 40), [cantoM, caraM, caraM], false); cuerpo.rotation.x = Math.PI / 2; c.add(cuerpo);
     plan.add(c); return c;
   });
   const finSp = sparkles(40, "#e3cbff", 0.12, 77); scene.add(finSp);
 
   // Ronda 2: el $99 golpea en 45.55, apenas termina el corte (antes 45.85 y
   // quedaba medio segundo de fondo vacío). El golpe de sonido va en 45.55.
-  const T = { drop: 45.3, slam: 45.55, up: 46.95 };
+  // Ronda 4: el corte (zoom) va de 45.15 a 45.65 y en 45.4 se veía un cuadro
+  // morado vacío. Ahora el $99 ya está desde 45.1: entra girando arriba
+  // (pop), se eleva un poco (anticipación) y cae con peso en 45.55.
+  const T = { pop: 45.1, drop: 45.38, slam: 45.55, up: 46.95 };
   const gris = new THREE.Color("#a7a1b3"), crema = new THREE.Color("#f3e6d6");
   const W = new THREE.Vector3(), Q = new THREE.Quaternion();
   // Un punto fijo en la pantalla: a d unidades frente a la cámara alejada.
@@ -329,10 +385,12 @@ export async function diagnostico(ctx) {
     // en la pantalla. Así tampoco queda encima de la cortina de 58.6.
     const fuera = seg(t, V.adentro - 0.25, V.adentro + 0.1, E.in);
     const esc = enTag ? 0.16 * etiqueta * (1 - fuera) : 1 - encoge;
-    const pSlam = new THREE.Vector3(0, lerp(8, 1.2, dk), 0.4);
+    const pop = seg(t, T.pop, T.pop + 0.28, E.outBack), sube = seg(t, T.pop + 0.1, T.drop, E.out);
+    const pSlam = new THREE.Vector3(0, lerp(3.0 + sube * 0.3, 1.2, dk), 0.4);
     if (enTag) { enPantalla(6, -0.48, -0.96, price.position); price.quaternion.copy(Q); }
-    else { price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk), Math.sin(t * 1.3) * 0.1 * (t > T.slam ? 1 : 0), 0); }
-    price.scale.set(Math.max(0.001, esc) / Math.sqrt(squash), Math.max(0.001, esc) * squash, Math.max(0.001, esc));
+    else { price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk) - sube * 0.1 * (1 - dk), Math.sin(t * 1.3) * 0.1 * (t > T.slam ? 1 : 0) - (1 - pop) * 1.4, 0); }
+    const escPop = enTag ? 1 : Math.max(0.001, pop);
+    price.scale.set((Math.max(0.001, esc) * escPop) / Math.sqrt(squash), Math.max(0.001, esc) * escPop * squash, Math.max(0.001, esc) * escPop);
     price.visible = esc > 0.005;
     price.traverse((o) => { o.castShadow = !enTag; });
     // «DIAGNOSTIC» al lado del $99: lo que se paga es el diagnóstico.
@@ -428,11 +486,11 @@ export async function diagnostico(ctx) {
     camino.reveal(ck);
     const sinParadas = 1 - seg(t, V.adentro + 0.3, V.adentro + 0.8, E.in);
     paradas.forEach((d, i) => { const k = seg(t, V.eso + 0.1 + i * 0.18, V.eso + 0.4 + i * 0.18, E.outBack) * sinParadas; d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
+    camino.flujo(t);
     const ek = seg(t, V.estrategia - 0.15, V.estrategia + 0.25, E.outBack) * (1 - seg(t, V.adentro + 0.1, V.adentro + 0.5));
     estrategia.visible = ek > 0.001;
-    estrategia.scale.setScalar(Math.max(0.001, ek));
-    estrategia.position.set(0.98, 1.3 + Math.sin(t * 2.1) * 0.04, -1.9);
-    estrategia.quaternion.copy(Q);
+    enPantalla(6, ESTR[0], ESTR[1] + Math.sin(t * 2.1) * 0.01, estrategia.position);
+    estrategia.scale.set(ESTR[2] * ek, ESTR[2] * 0.293 * ek, 1);
 
     // Plan mensual: sale de la parada del medio del camino («inside that strategy»).
     // Fijo en la pantalla: 880 px de ancho, de y≈253 a y≈1026 (sobre el
@@ -459,8 +517,9 @@ export async function diagnostico(ctx) {
     monedas.forEach((c, i) => {
       const t0 = V.con - 0.15 + i * 0.08;
       const k = seg(t, t0, t0 + 0.3, E.outBack);
-      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 92, 800);
-      const brinco = Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 0.07;
+      // Ronda 4: más chicas y más arriba (pisaban el borde naranja de abajo).
+      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 790);
+      const brinco = Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 0.05;
       c.visible = k > 0.001;
       c.position.set(mx, my + (1 - clamp((t - t0) / 0.3)) * 0.08 + brinco, 0.11);
       c.rotation.set(0.42, (1 - clamp((t - t0) / 0.3)) * 6 + Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 1.2 - 0.25, 0);

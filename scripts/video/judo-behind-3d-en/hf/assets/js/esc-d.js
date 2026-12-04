@@ -216,6 +216,8 @@ export async function deCero(ctx) {
     const p = p0.map((v, i) => tg[i] + (v - tg[i]) * CAM);
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 46; camera.updateProjectionMatrix();
 
+    // ME y YOU se van antes del fundido de 63.8 (que no se vean dos YOU a la vez).
+    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag, k = 1 - seg(t, 55.4, 55.6); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     // ---- Cliente
     const shrug = Math.sin(clamp((t - T.shrug) / 0.75) * Math.PI);
     const cup = seg(t, T.cup - 0.25, T.cup + 0.2, E.inOut);
@@ -431,6 +433,23 @@ export async function escalones(ctx) {
   const checks = [0, 1, 2].map((i) => { const c = checkMark(1.0); c.position.set(-BW / 2 + (79 / 560) * BW, BH / 2 - ((230 + i * 140) / 620) * BH, 0.045); plate.add(c); return c; });
   const client = cliente(); client.scale.setScalar(0.78); scene.add(client);
   const CS = 0.78; // el cliente a escala: la tienda y su puerta le quedan grandes
+  // Etiqueta YOU del mismo tamaño en pantalla que en las otras escenas (unos
+  // 229 px de ancho, como en «de cero») y centrada justo arriba de la cabeza
+  // (auditor, 4.ª pasada: aquí salía de 140 px y corrida). Se calcula al
+  // dibujar, con la cámara real (ya con el dolly de escenas.js).
+  {
+    const tag = client.userData.tag, hw = new THREE.Vector3(), cd = new THREE.Vector3(), tw = new THREE.Vector3();
+    tag.onBeforeRender = (r, sc, cam) => {
+      client.userData.head.getWorldPosition(hw);
+      cam.getWorldDirection(cd);
+      const d = tw.copy(hw).sub(cam.position).dot(cd);
+      const ws = (229 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / 960, hs = ws * 0.252 / 0.62;
+      tw.copy(hw); tw.y += 0.46 * CS + 0.06 + hs * 0.5 + hs * 0.25;
+      tag.position.copy(client.worldToLocal(tw));
+      tag.scale.set(ws / CS, hs / CS, 1);
+      tag.updateMatrixWorld();
+    };
+  }
   const shL = blob(0.5, 0.9), shR = blob(0.5, 0.9); scene.add(shL, shR);
   const bodyBlob = blob(0.85, 0.5); scene.add(bodyBlob);
   const fallC = Array.from({ length: 4 }, () => { const c = coin(0.13); const { side, face } = monedaMats(); c.children[0].material = [side, face, face]; c.children[1].material = mat("#ffe07a", { r: 0.38, m: 0.45, env: 1.0, emissive: "#6a4a00", ei: 0.2 }); scene.add(c); return c; });
@@ -445,6 +464,7 @@ export async function escalones(ctx) {
   const P = 0.5, T0 = 56.2; // pasos más lentos: sube con peso hasta 60.2 (68.2 del video)
   const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
   const TEND = T0 + steps.length * P;
+  const FK0 = 57.6, FK1 = 58.45;
   const T = { turn: TEND + 0.05, pin: 59.25, plan: 60.2, c1: 60.51, c2: 60.75, c3: 61.93, coins: 61.4, cheer: 62.25 };
   function climbState(t) {
     // x, nivel y fase de cada pie (en mundo, plano de la marcha)
@@ -463,25 +483,29 @@ export async function escalones(ctx) {
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
     const st = climbState(t);
-    const fk = seg(t, 59.0, 60.2, E.inOut);
+    // Abre antes (auditor, 4.ª pasada: a los 67.0 del video la tienda quedaba
+    // cortada arriba y a la derecha, con el letrero en los 220 px de arriba).
+    const fk = seg(t, FK0, FK1, E.inOut);
     const fx = lerp(st.x, xs.at(-1), 0) , fy = st.y;
     // Subiendo, la cámara mira más abajo (tg y +0.15 en vez de +1.0): las
     // piernas que suben quedan arriba de la franja del subtítulo.
     const follow = { p: [fx + 0.25, fy + 2.1, 6.0], tg: [fx + 0.75, fy + 0.15, 0] };
-    const fin = { p: [3.7, 3.85, 6.75], tg: [3.75, 2.65, -0.3] };
-    const fin2 = { p: [3.72, 3.75, 6.45], tg: [3.75, 2.7, -0.3] };
-    const lateK = seg(t, 61.2, 63.2, E.inOutSine);
-    const pc = follow.p.map((v, i) => lerp(lerp(v, fin.p[i], fk), fin2.p[i], lateK));
-    const tc = follow.tg.map((v, i) => lerp(lerp(v, fin.tg[i], fk), fin2.tg[i], lateK));
-    // Arriba abre un poco (fov 55.5): el pin no entra en los 220 px de arriba y
-    // el tablero no toca el borde.
+    // Plano abierto que sigue la altura del cliente: la tienda entera y el pin
+    // debajo de y = 230, y los pies arriba de la franja del subtítulo (~1010 px)
+    // desde que va a media escalera hasta el final.
+    const DW = 8.7, dirW = new THREE.Vector3(0, 0.155, 0.988).normalize();
+    const tgW = [3.8 + 0.06 * seg(t, 60.5, 63.2, E.inOutSine), fy + 0.18, -0.3];
+    const fin = { p: tgW.map((v, i) => v + dirW.getComponent(i) * DW), tg: tgW };
+    const pc = follow.p.map((v, i) => lerp(v, fin.p[i], fk));
+    const tc = follow.tg.map((v, i) => lerp(v, fin.tg[i], fk));
     camera.position.set(...pc); camera.lookAt(...tc); camera.fov = lerp(50, 55.5, fk); camera.updateProjectionMatrix();
 
     // ---- Cliente
     const turnK = seg(t, T.turn, T.turn + 0.45, E.inOut);
     client.position.set(st.x, st.y + 0.03, CZ); // suela sobre la huella (no hundida)
-    // YOU se va al llegar arriba (quedaba encima del toldo).
-    { const tg2 = client.userData.tag, k = 1 - seg(t, steps[N].t0, steps[N].t0 + 0.3); tg2.visible = k > 0.01; tg2.material.opacity = k; }
+    // YOU entra después del fundido de 63.8 (que no haya dos YOU a la vez) y
+    // se va al llegar arriba (quedaba encima del toldo).
+    { const tg2 = client.userData.tag, k = seg(t, 56.0, 56.2) * (1 - seg(t, steps[N].t0, steps[N].t0 + 0.3)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
     const lookPlan = seg(t, T.plan, T.plan + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
@@ -699,9 +723,9 @@ function machineBay(scene) {
   };
 }
 export async function engranajesChat(ctx) {
-  const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 14, fogFar: 40, keyColor: "#ffe6cc", key: 2.6, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#8a78d0", hemiBottom: "#120a20", hemi: 0.45, shadowSize: 6 });
+  const { scene, camera } = stage({ top: "#120e22", bottom: "#2a1c48", fog: "#1a1430", fogNear: 16, fogFar: 44, keyColor: "#ffe6cc", key: 3.1, keyPos: [4, 6, 9], rimColor: "#b48cff", rim: 3.0, rimPos: [-5, 6, -4], hemiTop: "#a594e6", hemiBottom: "#2a1c40", hemi: 0.8, shadowSize: 6 });
   // Pared de la máquina: placas remachadas, tubos y la base (todo oscuro).
-  const wallM = mat("#2b2442", { r: 0.75, m: 0.2 }), plateM = mat("#342b52", { r: 0.7, m: 0.3 }), rivM = mat("#5a5078", { r: 0.5, m: 0.6 });
+  const wallM = mat("#342b50", { r: 0.75, m: 0.2 }), plateM = mat("#3f3463", { r: 0.7, m: 0.3 }), rivM = mat("#5a5078", { r: 0.5, m: 0.6 });
   scene.add(at(mesh(G.box(16, 12, 0.3, 0.05), wallM), 0, 3, -0.85));
   for (const [x, y, w, h] of [[-1.3, 3.3, 3.1, 2.9], [1.35, 3.2, 2.3, 3.0], [0.2, 5.55, 5.4, 1.2]]) {
     scene.add(at(mesh(G.box(w, h, 0.08, 0.04), plateM), x, y, -0.66));
@@ -715,6 +739,23 @@ export async function engranajesChat(ctx) {
   scene.add(at(mesh(G.box(7.5, 5.1, 1.4, 0.06), baseM), 0.2, -0.7, -0.2));
   scene.add(at(mesh(G.box(7.5, 0.08, 0.06, 0.02), mat("#3a3058", { r: 0.6, m: 0.4 }), false), 0.2, 1.86, 0.52));
   const bay = machineBay(scene);
+  // Cajón de chatarra abajo (llena la parte de abajo del cuadro, que quedaba
+  // vacía): los engranajes viejos caen adentro y su pared de adelante los tapa.
+  // BIN_HIDE: con la punta más alta debajo de esto, el viejo ya no se ve.
+  const BIN_HIDE = -1.35;
+  {
+    const binM = mat("#5a536c", { r: 0.55, m: 0.35 }), rivM2 = mat("#8a82a6", { r: 0.45, m: 0.6 });
+    const X0 = -2.8, X1 = 3.2, Z0 = 0.7, Z1 = 2.45, YT = -1.0, YB = -3.8, w = X1 - X0, cx = (X0 + X1) / 2;
+    scene.add(at(mesh(G.box(w, YT - YB, 0.08, 0.03), binM), cx, (YT + YB) / 2, Z1));
+    for (const x of [X0, X1]) scene.add(at(mesh(G.box(0.08, YT - YB, Z1 - Z0, 0.03), binM), x, (YT + YB) / 2, (Z0 + Z1) / 2));
+    // Borde con franjas de seguridad amarillas y negras (mate).
+    const hz = canvasTex(1024, 32, (g, W, H) => { g.fillStyle = "#d9a520"; g.fillRect(0, 0, W, H); g.fillStyle = "#1a1622"; for (let x = -32; x < W; x += 64) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 32, 0); g.lineTo(x + 64, 0); g.lineTo(x + 32, H); g.fill(); } }, { repeat: [4, 1] });
+    const hzM = mat("#ffffff", { map: hz, r: 0.7, unique: true });
+    scene.add(at(mesh(G.box(w + 0.1, 0.16, 0.12, 0.03), [binM, binM, binM, binM, hzM, binM]), cx, YT - 0.06, Z1 + 0.01));
+    for (let i = 0; i < 9; i++) scene.add(at(mesh(G.sph(0.04, 10), rivM2, false), X0 + 0.35 + i * (w - 0.7) / 8, YT - 0.32, Z1 + 0.05));
+  }
+  // Luz de relleno de frente y abajo (la escena se veía muy oscura).
+  { const fill = new THREE.DirectionalLight("#cbbcff", 1.6); fill.position.set(0.5, 0.5, 10); scene.add(fill); }
 
   // Tren de engranajes: A (16 dientes) → B (10) → C (12) → cremallera.
   const TA = 16, TB = 10, TC = 12;
@@ -752,7 +793,8 @@ export async function engranajesChat(ctx) {
       halo.scale.set(1.045, 1.045, 1); halo.position.z = -DEP / 2 - 0.035; nw.add(halo);
     }
     const spark = sparkles(24, "#e6d4ff", 0.11, 31 + i); scene.add(spark);
-    return { ...s, old, nw, spark, R: (MOD * s.T) / 2 };
+    const pop = dustPuff(7, "#8a6248", 40 + i); pop.visible = false; scene.add(pop);
+    return { ...s, old, nw, spark, pop, R: (MOD * s.T) / 2 };
   });
   // Pedazo de diente que se cae en «business» (del engranaje B)
   const chip = mesh(G.box(0.16, 0.13, DEP, 0.02), rust); scene.add(chip);
@@ -785,9 +827,23 @@ export async function engranajesChat(ctx) {
 
   // Tiempos
   const T = { clank: 64.36, stall: 64.83, run: 67.05, growth: 68.14 };
-  // Cambio de cada engranaje: vuela hasta delante de su eje (FLY), se desliza
-  // por el eje (SLIDE) y empuja al viejo hacia adentro, detrás de él.
-  const inn = [65.45, 65.8, 66.15], FLY = 0.45, SLIDE = 0.28;
+  // Cambio de cada engranaje (auditor, 4.ª pasada: el nuevo se encimaba al
+  // oxidado y el oxidado desaparecía de golpe). Ahora primero SALE el viejo:
+  // se zafa del eje hacia adelante (POP), cae dando tumbos y entra al cajón de
+  // chatarra de abajo. Solo después entra el nuevo por un hueco libre (FLY,
+  // desde fuera del cuadro), queda delante de su eje y se desliza por él (SLIDE).
+  // Orden: A (16), C (12) y al final B (10), el del medio.
+  const tPop = [64.9, 65.7, 65.3], POP = 0.24, WAIT = 0.3, FLY = 0.45, SLIDE = 0.25, GRAV = 18;
+  const ZOFF = 1.4; // al zafarse queda delante de todo lo de atrás (sala del motor ≤ 0.85)
+  // De dónde llega cada nuevo (desde fuera del cuadro): A por la izquierda,
+  // B desde arriba y C por la derecha. Llega a z = 1.0, delante de su eje.
+  const fromN = [[-2.7, 0.45], [0.0, 3.85], [2.5, 0.35]];
+  const ZN = 1.0;
+  // Hacia dónde se va al caer (deriva lateral y giro): hacia adentro, lejos
+  // del lado por donde entra el nuevo.
+  const fallDir = [[0.25, 2.2], [0.1, -2.6], [-0.3, -2.0]];
+  const phAt = (i, tt) => { const a = drive(tt), b = phB(a); return [a, b, phC(b)][i]; };
+  const oldY = (i, t) => { const tf = tPop[i] + POP; return t < tf ? 0 : -0.5 * GRAV * (t - tf) * (t - tf); };
   // Ángulo del motor (A): a tirones hasta trabarse; quieto en el cambio; arranca suave.
   function drive(t) {
     const jerk = (tt) => { const c = Math.floor((tt - 62.6) / 0.62), u = (tt - 62.6) / 0.62 - c; return c * 0.12 + 0.17 * E.out(clamp(u / 0.22)) - 0.05 * E.inOut(clamp((u - 0.3) / 0.12)); };
@@ -816,32 +872,34 @@ export async function engranajesChat(ctx) {
     const fA = drive(t), fB = phB(fA), fC = phC(fB);
     const phs = [fA, fB, fC];
     gears.forEach((g, i) => {
-      const t0 = inn[i], tDock = t0 + FLY, tEnd = tDock + SLIDE;
-      // Nuevo: entra desde arriba a la derecha, delante de todo (z ≥ 0.75),
-      // gira hasta la fase del tren y queda justo delante de su eje.
-      const kf = E.inOut(clamp((t - t0) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
-      const zN = lerp(lerp(2.3, 0.75, kf), 0, ks);
-      g.nw.visible = t > t0;
-      // (entra más de lado que de arriba: antes cruzaba los 220 px de arriba)
-      g.nw.position.set(g.c.x + (1 - kf) * 2.4, g.c.y + (1 - kf) * 1.3 + Math.sin(kf * Math.PI) * 0.15, zN);
+      const t0 = tPop[i], tFall = t0 + POP, tFly = tFall + WAIT, tDock = tFly + FLY, tEnd = tDock + SLIDE;
+      // Viejo: gira a tirones con el tren; se zafa del eje hacia adelante con
+      // un bamboleo, cae con gravedad dando tumbos y se pierde dentro del cajón.
+      const kp = E.inOut(clamp((t - t0) / POP)), v = Math.max(0, t - tFall);
+      const [dx, spin] = fallDir[i];
+      const yO = g.c.y + Math.sin(kp * Math.PI) * 0.06 + oldY(i, t);
+      const topO = yO + g.R + ADD * MOD;
+      g.old.visible = topO > BIN_HIDE;
+      g.old.position.set(g.c.x + dx * v + Math.sin(kp * Math.PI * 2) * 0.03, yO, kp * ZOFF + 0.2 * v);
+      g.old.rotation.set(Math.sin(kp * Math.PI) * 0.1 + 0.5 * v, Math.sin(kp * Math.PI * 2) * 0.05, (t < t0 ? phs[i] : phAt(i, t0)) + spin * v * v);
+      g.pop.position.set(g.c.x, g.c.y, 0.35); g.pop.update(clamp((t - t0 - 0.05) / 0.8), 0.9);
+      g.pop.visible = t > t0 + 0.05 && t < t0 + 0.9;
+      // Nuevo: entra desde fuera del cuadro por el hueco que dejó el viejo,
+      // gira hasta la fase del tren y se desliza por su eje.
+      const kf = E.inOut(clamp((t - tFly) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
+      g.nw.visible = t > tFly;
+      const [ox, oy] = fromN[i];
+      g.nw.position.set(g.c.x + ox * (1 - E.out(clamp((t - tFly) / FLY))), g.c.y + oy * (1 - kf), lerp(ZN, 0, ks));
       g.nw.rotation.z = phs[i] + (1 - kf) * 2.4;
-      g.nw.scale.setScalar(lerp(0.9, 1, kf));
-      // Viejo: gira a tirones con el tren; el nuevo lo empuja por el eje hacia
-      // adentro (siempre 0.3 detrás del nuevo: nunca se cruzan) y desaparece
-      // detrás de él, ya tapado.
-      const zO = Math.min(0, zN - 0.3);
-      g.old.visible = t < tEnd + 0.05;
-      g.old.position.set(g.c.x, g.c.y, zO);
-      g.old.rotation.z = phs[i];
-      g.old.scale.setScalar(t > tDock ? lerp(1, 0.94, ks) : 1);
       burstAt(g.spark, t, tEnd - 0.04, new THREE.Vector3(g.c.x, g.c.y, 0.25), 0.9 * g.R);
     });
     // Pedazo que se desprende en «business»
     const ck = Math.max(0, t - T.clank);
-    chip.visible = t > T.clank && t < T.clank + 1.2;
+    chip.visible = t > T.clank && t < T.clank + 1.4;
     const chipA = phs[1] + 2.5 * (Math.PI * 2 / TB);
     chip.position.set(cB.x + Math.cos(chipA) * (RB + 0.05) + ck * 0.5, cB.y + Math.sin(chipA) * (RB + 0.05) + ck * 1.2 - 4.9 * ck * ck, 0.2 + ck * 0.6);
     chip.rotation.set(ck * 6, ck * 4, chipA);
+    if (chip.position.y < BIN_HIDE - 0.1) chip.visible = false;
     dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
     dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
     // Cremallera: sube lo que gira C (y baja un poco a tirones al principio)

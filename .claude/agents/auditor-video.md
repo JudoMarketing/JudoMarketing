@@ -80,6 +80,10 @@ ffmpeg -v error -i $V -af "astats=metadata=1:reset=15,ametadata=print:key=lavfi.
 - Golpes de efecto que suben mucho más que la voz alrededor (un salto de
   más de 6 dB en un instante con voz): opacan lo que se dice.
 - Silencios largos o cortes de audio en medio de una frase.
+- Si separas pistas (voz, efectos) con `adelay` + `amix`, mete un silencio que
+  empiece en 0 (`anullsrc`) como una entrada más. Sin él, `amix` corre toda la
+  pista hasta el primer sonido y mides en el segundo equivocado. Antes de
+  culpar a un efecto, confírmalo en la mezcla final.
 
 **Mensaje**
 - Solo se afirma lo que se puede probar: cifras, «garantizado», promesas.

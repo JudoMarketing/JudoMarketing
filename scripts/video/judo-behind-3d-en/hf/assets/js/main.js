@@ -94,7 +94,7 @@ const mixMat = new THREE.ShaderMaterial({
       if (mode == 5) {
         float fl = 1. - abs(2. * k - 1.); fl = pow(fl, 2.6);
         vec4 base = k < .5 ? a : b;
-        gl_FragColor = base + vec4(1.25, 1.1, 0.85, 0.) * fl;
+        gl_FragColor = base + vec4(.62, .55, .45, 0.) * fl; // destello suave (auditor: se veía lechoso)
         return;
       }
       gl_FragColor = a;

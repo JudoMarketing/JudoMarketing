@@ -1505,6 +1505,20 @@ las trampas técnicas.
     solo van cosas oscuras o nada; lo claro se va o se mueve. Una etiqueta
     flotante se va antes de que entre otra cosa flotante en su zona. Las
     hojas de revisión se sacan del MP4 (con subtítulos), no de `?t=`.
+- **Todos los efectos sonaban 0.93 s antes** (2026-12-04, Behind the Screen
+  3D, cuatro rondas de mezcla).
+  - Qué pasó: `mezcla.py` junta los efectos con `adelay` + `amix`. Sin nada
+    que empiece en 0, `amix` cuenta el tiempo desde el primer sonido (el
+    pico de 0.93 s) y corrió toda la pista de efectos. El golpe del dojo
+    caía sobre «Judo Marketing» y los picos no calzaban con el obrero. Las
+    pistas sueltas que armó el auditor tenían el mismo corrimiento, así
+    que medían «efectos fuertes» en el lugar equivocado.
+  - Costó: tres rondas bajando efectos que no eran, y una tarde buscando la
+    causa.
+  - Regla: todo `amix` de pistas con `adelay` lleva un silencio que empieza
+    en 0 (`anullsrc` de la duración del video) como una entrada más. Para
+    comprobarlo, el primer sonido de un efecto se mide en la mezcla final,
+    no en una pista suelta.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

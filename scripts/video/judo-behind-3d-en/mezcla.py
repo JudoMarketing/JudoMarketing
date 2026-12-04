@@ -114,7 +114,11 @@ def main():
         inputs += ["-i", str(A / f"voz-{i + 1:02d}.mp3")]
         ms = int(round(o * 1000))
         filt.append(f"[{len(inputs)//2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{i}]")
-    filt.append("".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=2[voz][vozsc]")
+    # Ancla de silencio desde 0 en cada amix (4 dic, 4.ª pasada): sin ella amix
+    # empieza a contar desde el primer sonido y corría toda la pista. Los efectos
+    # sonaban 0.93 s antes de tiempo (el primero está en 0.93) y la voz 0.3 s antes.
+    filt.append("[zero]asplit=2[z1][z2]")
+    filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=2[voz][vozsc]")
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
@@ -138,7 +142,11 @@ def main():
         trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
         filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
         labels.append(f"[s{k}]")
-    filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
+    filt.append("[z2]" + "".join(labels) + f"amix=inputs={len(labels) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
+    # El silencio va al final de las entradas (con -f lavfi delante, no cuenta de a dos).
+    zi = len(inputs) // 2
+    inputs += ["-f", "lavfi", "-t", str(DUR), "-i", "anullsrc=r=48000:cl=stereo"]
+    filt.insert(0, f"[{zi}:a]anull[zero]")
     if con_voz:
         filt.append(f"[voz]volume=2dB[vozf]")
         filt.append(f"[vozf][mus][fx]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")

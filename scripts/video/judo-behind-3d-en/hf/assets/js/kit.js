@@ -221,6 +221,7 @@ export function toy(o = {}) {
   const belt = at(mesh(G.cyl(0.355, 0.36, 0.09), mat(o.belt ?? "#26201a", { r: 0.5 })), 0, 0.02, 0); belt.scale.set(1, 1, 0.82); spine.add(belt);
   // brazos
   const arms = {};
+  const dedos = {};
   const sleeve = o.sleeve === "skin" ? skin : shirtMat;
   for (const s of [-1, 1]) {
     const sh = at(new THREE.Group(), 0.43 * s, 0.6, 0); spine.add(sh);
@@ -230,6 +231,17 @@ export function toy(o = {}) {
     const hand = at(new THREE.Group(), 0, -0.3, 0); el.add(hand);
     hand.add(mesh(G.sph(0.115, 20), skin));
     const thumb = at(mesh(G.cap(0.045, 0.06), skin), -0.07 * s, 0.02, 0.06); thumb.rotation.z = 0.6 * s; hand.add(thumb);
+    // Cuatro dedos en todas las manos (auditor, 4 dic, 4.ª pasada: la mano sin
+    // dedos del saludo se leía como otra cosa). Nacen del lado de afuera de la
+    // palma y se cierran hacia ella con dedos[s](k), k 0 abierta, 1 cerrada.
+    const fs = [];
+    for (let i = 0; i < 4; i++) {
+      const piv = at(new THREE.Group(), 0.03 * s, -0.075, -0.052 + i * 0.035);
+      piv.add(at(mesh(G.cap(0.03, 0.055 - Math.abs(i - 1.5) * 0.012, 8), skin), 0, -0.05, 0));
+      hand.add(piv); fs.push(piv);
+    }
+    dedos[s] = (k) => fs.forEach((f, i) => { f.rotation.set(0.08 * (i - 1.5) * (1 + (1 - k) * 1.5), 0, -s * (0.2 + k * 1.45)); });
+    dedos[s](0.35);
     arms[s] = { sh, el, hand };
   }
   // cabeza
@@ -318,7 +330,7 @@ export function toy(o = {}) {
   }
   if (o.beard) {
     // Barba corta: banda de la mandíbula y la barbilla, bigote y patillas.
-    const bm = mat(o.hairColor ?? "#221812", { r: 0.95 });
+    const bm = mat(o.beardColor ?? o.hairColor ?? "#3a2a1f", { r: 0.98 }); // más clara que el pelo (auditor: se leía como mascarilla)
     head.add(mesh(new THREE.SphereGeometry(0.472, 40, 20, Math.PI * 0.04, Math.PI * 0.92, Math.PI * 0.665, Math.PI * 0.27), bm));
     const stache = at(mesh(G.cap(0.036, 0.15, 8), bm), 0, -0.125, 0.43); stache.rotation.z = Math.PI / 2; head.add(stache);
     mouth.position.set(0, -0.19, 0.418); mouth.scale.set(0.95, 0.7, 1);
@@ -327,31 +339,30 @@ export function toy(o = {}) {
     const st = at(mesh(G.cap(0.045, 0.2, 8), hairMat), 0, -0.11, 0.44); st.rotation.z = Math.PI / 2; head.add(st);
   }
   if (o.glasses) {
-    const frameM = new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", roughness: 0.25, transmission: 0, transparent: true, opacity: 0.85, clearcoat: 1 });
+    const frameM = new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", roughness: 0.25, clearcoat: 1 });
     const lensM = new THREE.MeshStandardMaterial({ color: "#ff8a1a", emissive: "#ff6a00", emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42 });
-    // Ajustados a la cara (auditor, 4 dic: de 3/4 la lente salía de la silueta y
-    // de perfil flotaban delante de la nariz): cada aro se curva hacia atrás con
-    // la cabeza y las patillas van por fuera del cráneo hasta las orejas.
-    // GIRO 0.55 (auditor, 4 dic, 2.ª pasada: de 3/4 la lente lejana salía de la
-    // cara): el aro de afuera se mete hacia la sien y el puente queda sobre la nariz.
-    const GIRO = 0.55;
-    const gl = at(new THREE.Group(), 0, 0.05, 0.425); head.add(gl);
+    // Lentes de juguete pegados a la cara (auditor, 4 dic, 4.ª pasada: de perfil
+    // el aro cercano quedaba de canto como una barra blanca sobre el ojo y la
+    // patilla salía de la cabeza por detrás). Aros más chicos y casi planos
+    // (GIRO 0.25), apoyados en la cara, y patillas que van pegadas al cráneo y
+    // se meten en él a la altura de la oreja.
+    const GIRO = 0.25, W = 0.2, H = 0.14, CX = 0.13;
+    const gl = at(new THREE.Group(), 0, 0.05, 0.43); head.add(gl);
     for (const s of [-1, 1]) {
-      const outer = new THREE.Shape(); rr(outer, -0.12, -0.08, 0.24, 0.16, 0.05);
-      const hole = new THREE.Path(); rr(hole, -0.097, -0.057, 0.194, 0.114, 0.035); outer.holes.push(hole);
-      const aro = at(new THREE.Group(), 0.14 * s, 0, 0); aro.rotation.y = GIRO * s; gl.add(aro);
-      aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: false }), frameM, false));
-      aro.add(at(mesh(G.box(0.2, 0.118, 0.012, 0.03, 2), lensM, false), 0, 0, 0.016));
-      // Patilla: del borde de afuera del aro hasta encima de la oreja (x 0.47, z -0.43 del grupo).
-      // Dos tramos que rodean el cráneo por fuera (de perfil se ven hasta la oreja).
-      const pts = [[0.14 + 0.12 * Math.cos(GIRO), -0.12 * Math.sin(GIRO) + 0.015], [0.46, -0.205], [0.485, -0.47]];
+      const outer = new THREE.Shape(); rr(outer, -W / 2, -H / 2, W, H, 0.045);
+      const hole = new THREE.Path(); rr(hole, -W / 2 + 0.02, -H / 2 + 0.02, W - 0.04, H - 0.04, 0.03); outer.holes.push(hole);
+      const aro = at(new THREE.Group(), CX * s, 0, 0); aro.rotation.y = GIRO * s; gl.add(aro);
+      aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.025, bevelEnabled: false }), frameM, false));
+      aro.add(at(mesh(G.box(W - 0.035, H - 0.035, 0.01, 0.02, 2), lensM, false), 0, 0, 0.014));
+      // Patilla: del borde de afuera del aro, pegada al cráneo, hasta la oreja.
+      const pts = [[CX + (W / 2) * Math.cos(GIRO), -(W / 2) * Math.sin(GIRO) + 0.012], [0.425, -0.2], [0.45, -0.41]];
       for (let j = 0; j < 2; j++) {
         const [ax, az] = pts[j], [bx, bz] = pts[j + 1], dx = bx - ax, dz = bz - az;
-        const temple = at(mesh(G.box(0.022, 0.032, Math.hypot(dx, dz) + 0.02, 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
+        const temple = at(mesh(G.box(0.02, 0.028, Math.hypot(dx, dz) + 0.02, 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
         temple.rotation.y = Math.atan2(dx * s, dz); gl.add(temple);
       }
     }
-    gl.add(at(mesh(G.box(0.09, 0.03, 0.03, 0.01, 1), frameM, false), 0, 0.035, 0.12 * Math.sin(GIRO) - 0.005));
+    gl.add(at(mesh(G.box(0.07, 0.026, 0.026, 0.01, 1), frameM, false), 0, 0.03, (CX - W / 2) * Math.sin(GIRO) + 0.012));
   }
   if (o.hardhat) {
     const hm = mat(o.hardhat, { r: 0.42, env: 0.9 });
@@ -371,10 +382,10 @@ export function toy(o = {}) {
   if (o.gi) {
     // Kimono de judo: el torso ya es blanco; cinturón de color.
     belt.material = mat(o.gi, { r: 0.6 });
-    const lap = at(mesh(G.box(0.06, 0.5, 0.05, 0.02), mat("#e6e6ea", { r: 0.8 })), 0.05, 0.38, 0.3); lap.rotation.z = 0.35; spine.add(lap);
+    const lap = at(mesh(G.box(0.06, 0.5, 0.05, 0.02), mat(o.lapel ?? "#e6e6ea", { r: 0.8 })), 0.05, 0.38, 0.3); lap.rotation.z = 0.35; spine.add(lap);
   }
 
-  root.userData = { body, hips, spine, head, neck, legs, arms, eyes, mouth };
+  root.userData = { body, hips, spine, head, neck, legs, arms, eyes, mouth, dedos };
   if (o.tag) { const tg = etiqueta(o.tag); tg.position.y = 2.82; root.add(tg); root.userData.tag = tg; }
   // Postura: valores en radianes; los que faltan quedan en cero.
   root.pose = (p = {}) => {

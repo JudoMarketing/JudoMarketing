@@ -23,14 +23,16 @@ export const ESCENAS = [
   { id: "caminata", off: 8, t0: 77.8, t1: 98.0, build: caminata, dolly: 1.2 },
 ];
 // mode: 1 fundido, 2 disolución morada, 3 cortina diagonal, 4 zoom, 5 destello
+// Sin cortinas diagonales (auditor, 4 dic, 4.ª pasada: con media escena de
+// cada lado parecía una falla en el teléfono): zoom o fundido corto.
 export const CORTES = [
-  { at: 5.2, dur: 0.36, from: 0, to: 1, mode: 5 },
+  { at: 5.2, dur: 0.3, from: 0, to: 1, mode: 5 },
   { at: 14.8, dur: 0.5, from: 1, to: 2, mode: 4 },
-  { at: 22.4, dur: 0.5, from: 2, to: 3, mode: 3 },
-  { at: 34.6, dur: 0.6, from: 3, to: 4, mode: 3 },
+  { at: 22.4, dur: 0.45, from: 2, to: 3, mode: 4 },
+  { at: 34.6, dur: 0.35, from: 3, to: 4, mode: 1 },
   { at: 45.4, dur: 0.5, from: 4, to: 5, mode: 4 },
-  { at: 58.6, dur: 0.5, from: 5, to: 6, mode: 3 },
-  { at: 63.8, dur: 0.6, from: 6, to: 7, mode: 3 },
+  { at: 58.6, dur: 0.45, from: 5, to: 6, mode: 4 },
+  { at: 63.8, dur: 0.3, from: 6, to: 7, mode: 1 },
   { at: 71.0, dur: 0.2, from: 7, to: 8, mode: 1 },
   { at: 77.8, dur: 0.25, from: 8, to: 9, mode: 1 },
 ];

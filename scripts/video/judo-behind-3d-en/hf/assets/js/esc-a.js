@@ -382,12 +382,14 @@ export async function cantera(ctx) {
     // Cámara primero (todo lo demás la usa en este mismo cuadro).
     // Ronda 3: todo (golpe, roca y piernas) arriba de la franja del subtítulo;
     // al final un plano de la roca abierta con el obrero entero detrás.
-    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [3.85, [-1.2, 2.2, 5.3], E.inOutSine], [4.6, [0.1, 1.85, 5.4], E.inOut], [5.25, [0.15, 1.8, 4.95], E.in]]);
-    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, 0.08, 0.15]], [4.6, [0.0, 0.72, 0.1]], [5.25, [0.05, 0.74, 0.15], E.in]]);
+    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [3.85, [-1.2, 2.2, 5.3], E.inOutSine], [4.6, [0.1, 1.95, 5.7], E.inOut], [5.25, [0.13, 2.3, 6.9], E.out]]);
+    // Ronda 4: de 3.85 al final mira más abajo (la roca que se parte y el oro
+    // quedan arriba de la franja del subtítulo).
+    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, -0.1, 0.15]], [4.6, [0.0, 0.08, 0.1]], [5.25, [0.05, 0.12, 0.15], E.out]]);
     const [sx, sy] = shake(t, T.hits[3], 0.07, 0.45);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0], tg[1], tg[2]);
-    camera.fov = key(t, [[0, 44], [3.0, 45], [3.85, 45], [4.6, 46], [5.25, 43, E.in]]);
+    camera.fov = key(t, [[0, 44], [3.0, 45], [3.85, 49], [4.6, 52], [5.25, 50, E.out]]);
     camera.updateProjectionMatrix();
 
     const k = swing(t);
@@ -648,7 +650,9 @@ export async function cuarto(ctx) {
   const mug = at(new THREE.Group(), -0.95, 1.56, 0.2); desk.add(mug);
   mug.add(at(mesh(G.cyl(0.11, 0.1, 0.24, 24), mat(C.purple, { r: 0.5 })), 0, 0.12, 0));
   const hnd = at(mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), mat(C.purple, { r: 0.5 })), 0.12, 0.13, 0); mug.add(hnd);
-  const lamp = at(new THREE.Group(), -1.3, 1.56, -0.3); desk.add(lamp);
+  // Ronda 4: lámpara chica en la esquina de adelante a la izquierda (la
+  // pantalla le tocaba la sien a Junior desde la cámara del saludo).
+  const lamp = at(new THREE.Group(), -1.6, 1.56, 0.4); lamp.scale.setScalar(0.6); lamp.rotation.y = Math.PI; desk.add(lamp);
   lamp.add(at(mesh(G.cyl(0.18, 0.2, 0.05, 24), dark), 0, 0.03, 0));
   const arm = at(mesh(G.cyl(0.025, 0.025, 0.8, 8), dark), 0.1, 0.42, 0); arm.rotation.z = -0.3; lamp.add(arm);
   const shade = at(mesh(new THREE.ConeGeometry(0.2, 0.25, 24, 1, true), mat("#c8471c", { r: 0.6, side: THREE.DoubleSide })), 0.28, 0.82, 0.05); shade.rotation.z = 0.9; lamp.add(shade);
@@ -656,14 +660,17 @@ export async function cuarto(ctx) {
   const lampLight = new THREE.PointLight("#ffc27a", 2.6, 4, 1.8); lampLight.position.set(0.4, 0.7, 0.1); lamp.add(lampLight);
   // Bandera de Venezuela en la esquina derecha del escritorio, lejos de su
   // cara; salta con un rebote cuando dice «Venezuela».
+  // Ronda 4: la base ya está en la mesa desde el principio; en «Venezuela» el
+  // mástil sube (0.25 s) y la tela se despliega desde el mástil (0.35 s).
   const flag = at(new THREE.Group(), 1.05, 1.56, -0.1); desk.add(flag);
-  const flagIn = new THREE.Group(); flag.add(flagIn);
+  const flagIn = new THREE.Group(); flagIn.scale.setScalar(1.3); flag.add(flagIn);
   flagIn.add(at(mesh(G.cyl(0.07, 0.08, 0.05, 16), dark), 0, 0.025, 0));
-  flagIn.add(at(mesh(G.cyl(0.011, 0.011, 0.78, 8), mat("#d8d8e0", { r: 0.45, m: 0.6 })), 0, 0.39, 0));
-  flagIn.add(at(mesh(G.sph(0.022, 10), mat(C.gold, { r: 0.45, m: 0.6 })), 0, 0.79, 0));
+  const poste = at(new THREE.Group(), 0, 0.05, 0); flagIn.add(poste);
+  poste.add(at(mesh(G.cyl(0.011, 0.011, 0.78, 8), mat("#d8d8e0", { r: 0.45, m: 0.6 })), 0, 0.34, 0));
+  poste.add(at(mesh(G.sph(0.022, 10), mat(C.gold, { r: 0.45, m: 0.6 })), 0, 0.74, 0));
   const flagGeo = new THREE.PlaneGeometry(0.42, 0.28, 12, 4);
   const flagBase = flagGeo.attributes.position.array.slice();
-  const fl = at(mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: 0.75 })), 0.21, 0.62, 0); flagIn.add(fl);
+  const fl = at(mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: 0.75 })), 0.21, 0.57, 0); poste.add(fl);
   fl.material.map.colorSpace = THREE.SRGBColorSpace;
   // Silla con ruedas: rueda un poco hacia atrás al girar.
   const chair = at(new THREE.Group(), 0, 0, -0.05); scene.add(chair);
@@ -700,6 +707,55 @@ export async function cuarto(ctx) {
   const aro = at(mesh(new THREE.TorusGeometry(AROR, 0.024, 10, 48), aroM), 0, pieY - 0.024, 0); aro.rotation.x = Math.PI / 2; seatG.add(aro);
   for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; const sp = at(mesh(G.cyl(0.014, 0.014, AROR, 6), aroM), Math.sin(a) * AROR / 2, pieY - 0.024, Math.cos(a) * AROR / 2); sp.rotation.order = "YXZ"; sp.rotation.set(Math.PI / 2, a, 0); seatG.add(sp); }
   const boca = bocaJunior(J.head);
+  // Ronda 4: mano del saludo legible (auditor: «cilindro sin dedos»). Mientras
+  // saluda, la palma se aplana y mira a la cámara, los 4 dedos se alargan y se
+  // abren en abanico y el pulgar sale de lado.
+  const HW = J.arms[-1].hand, HR = J.arms[1].hand;
+  HW.rotation.order = "ZYX"; HR.rotation.order = "ZYX";
+  const manos = {};
+  for (const s of [-1, 1]) {
+    const H = J.arms[s].hand, pul = H.children[1];
+    manos[s] = {
+      palma: H.children[0], pul, dedos: H.children.slice(2, 6),
+      p0: pul.position.clone(), q0: pul.quaternion.clone(),
+      p1: new THREE.Vector3(-0.01 * s, -0.005, 0.115),
+      q1: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -0.45, 1).normalize()),
+    };
+  }
+  function manoAbierta(s, w, k0 = 0.35) {
+    const M = manos[s], palmaW = M.palma, pulgarW = M.pul, dedosW = M.dedos;
+    palmaW.scale.set(lerp(1, 0.6, w), lerp(1, 1.0, w), lerp(1, 1.12, w));
+    pulgarW.position.lerpVectors(M.p0, M.p1, w);
+    pulgarW.quaternion.slerpQuaternions(M.q0, M.q1, w);
+    pulgarW.scale.set(lerp(1, 0.85, w), lerp(1, 1.4, w), lerp(1, 0.85, w));
+    J.dedos[s](lerp(k0, 0, w));
+    // Dedos más separados en la base, más finos y más largos (se lee cada uno).
+    dedosW.forEach((f, i) => {
+      f.position.z = lerp(-0.052 + i * 0.035, -0.072 + i * 0.048, w);
+      f.position.y = lerp(-0.075, -0.07, w);
+      // Abanico abierto (el de kit junta las puntas) y casi sin curvatura.
+      f.rotation.x = lerp(f.rotation.x, -0.2 * (i - 1.5), w);
+      f.rotation.z = lerp(f.rotation.z, -0.04 * s, w);
+      const m = f.children[0];
+      m.scale.set(lerp(1, 0.72, w), lerp(1, 1.75, w), lerp(1, 0.72, w));
+      m.position.y = lerp(-0.05, -0.088, w);
+    });
+  }
+  // Orienta una mano en el mundo: hacia dónde apuntan los dedos y hacia dónde
+  // mira la palma (la palma es -s·x local, los dedos -y local), mezclado con
+  // la pose que ya tiene (w de 0 a 1).
+  const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _mb = new THREE.Matrix4();
+  function orientaMano(hand, s, dedosDir, palmaDir, w) {
+    if (w <= 0) return;
+    const y = dedosDir.clone().normalize().negate();
+    const x = palmaDir.clone().multiplyScalar(-s);
+    x.addScaledVector(y, -x.dot(y)).normalize();
+    const z = new THREE.Vector3().crossVectors(x, y);
+    _qb.setFromRotationMatrix(_mb.makeBasis(x, y, z));
+    hand.parent.getWorldQuaternion(_qa);
+    _qb.premultiply(_qa.invert());
+    hand.quaternion.slerp(_qb, clamp(w));
+  }
   const logo = logo3d(ctx.logo, 1.2); logo.visible = false; scene.add(logo);
   logo.children.forEach((m) => m.material.color.multiplyScalar(0.82));
   decoCuarto(scene);
@@ -711,7 +767,7 @@ export async function cuarto(ctx) {
   // Ronda 3: la bandera ya está completa a 11.25 (antes de «Venezuela», 11.45);
   // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
   // al pecho es la del lado de la bandera y la que sube al logo es la otra.
-  const T = { ant: 9.12, swivel: 9.36, settle: 10.02, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.8, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
+  const T = { ant: 9.12, swivel: 9.36, settle: 10.02, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.65, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
   const SILABAS = [9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
   const habla = (t) => {
     let a = 0;
@@ -754,12 +810,16 @@ export async function cuarto(ctx) {
       [5.95, [kbW.x, kbW.y, kbW.z + 0.03], E.inOutSine],
       [6.25, [0.02, 1.58, -1.18], E.inOutSine],
       [6.6, [0.0, 1.8, -1.42], E.inOutSine],
-      [7.0, [0.0, 1.7, -1.0], E.inOutSine],
-      [7.8, [0.0, 1.45, -0.6], E.inOutSine],
-      [8.8, [0.1, 1.45, -0.45], E.inOutSine],
+      // Ronda 4: mira más abajo de 7 a 8.9 para que las manos que teclean
+      // queden arriba de la franja del subtítulo.
+      [7.0, [0.0, 1.28, -0.9], E.inOutSine],
+      [7.8, [0.0, 1.2, -0.6], E.inOutSine],
+      [8.8, [0.1, 1.2, -0.45], E.inOutSine],
       [9.3, [0.25, 1.48, -0.25], E.inOutSine],
-      [10.1, [0.14, 1.5, -0.2], E.inOut],
-      [12.4, [0.18, 1.52, -0.2], E.inOutSine],
+      // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
+      // sobre la franja del subtítulo.
+      [10.1, [0.14, 1.3, -0.2], E.inOut],
+      [12.4, [0.18, 1.32, -0.2], E.inOutSine],
       [13.5, [0.2, 1.72, -0.3], E.inOutSine],
       [14.8, [0.2, 1.8, -0.4], E.inOut],
     ]);
@@ -800,10 +860,14 @@ export async function cuarto(ctx) {
     // antebrazo arriba y la muñeca que va y viene.
     const waveUp = seg(t, T.wave, T.wave + 0.25, E.outBack) * (1 - seg(t, T.waveEnd, T.waveEnd + 0.25));
     const waveOsc = Math.sin((t - T.wave - 0.2) * 12) * seg(t, T.wave + 0.15, T.wave + 0.35);
-    // Presenta la bandera con la otra mano (palma abierta hacia ella).
-    const present = seg(t, T.present - 0.15, T.present + 0.25, E.outBack) * (1 - seg(t, T.lookBack, T.lookBack + 0.3));
-    // «director»: la mano al pecho; «Judo»: la mano arriba hacia el logo.
-    const chest = seg(t, T.chest, T.chest + 0.25, E.outBack) * (1 - seg(t, 13.25, 13.5));
+    // Presenta la bandera con la otra mano: brazo afuera a la altura del
+    // hombro y la palma hacia arriba, abierta hacia ella.
+    const present = seg(t, T.present - 0.25, T.present + 0.2, E.out) * (1 - seg(t, T.lookBack, T.lookBack + 0.3, E.inOutSine));
+    // Ronda 4 («director»): ya no va al pecho (quedaba detrás del subtítulo).
+    // Explica con la palma arriba a media altura, marca las sílabas con la
+    // mano, se inclina un poco hacia la cámara y asiente.
+    const chest = seg(t, T.chest - 0.15, T.chest + 0.2, E.out) * (1 - seg(t, 13.25, 13.6, E.inOutSine));
+    const asiente = Math.sin(clamp((t - 12.6) / 0.4) * Math.PI) + 0.6 * Math.sin(clamp((t - 13.0) / 0.3) * Math.PI);
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
     // Más vida: antes de subir el brazo lo baja y se encoge (anticipación); al
     // terminar de girar la silla rebota en el asiento; al hablar marca las
@@ -819,38 +883,64 @@ export async function cuarto(ctx) {
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.75], [chest, -1.1]),
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.35], [chest, -1.2]),
       shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [up, 0.45]),
-      shRz: mix(lerp(0.0, 0.12, restK), [present, 0.42], [chest, -0.1]),
+      shRz: mix(lerp(0.0, 0.12, restK), [present, 1.3], [chest, 0.3]),
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]),
-      elR: mix(lerp(tyRe, -0.85, restK), [present, -1.05], [chest, -1.4]),
+      elR: mix(lerp(tyRe, -0.85, restK), [present, -0.9], [chest, -1.7 + habla(t) * 0.16]),
       ...LEGS,
-      bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 - chest * 0.05 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
+      bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
       y: -rebote * 0.035,
-      twist: present * -0.12,
-      nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 - chest * 0.08 + acento * 0.045 + upAnt * 0.08 + rebote * 0.06,
+      twist: present * 0.1 - chest * 0.06 + up * 0.06,
+      nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 + asiente * 0.13 + acento * 0.06 + upAnt * 0.08 + rebote * 0.06,
       look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.85 - up * 0.12,
       cock: waveUp * 0.1 + present * 0.06,
       blink: blinkAt(t, 5), brow: waveUp * 0.025 + up * 0.03,
     });
     // Codo y muñeca del saludo; mano al pecho; palma hacia la bandera.
     J.arms[-1].el.rotation.z = waveUp * (-1.25 + waveOsc * 0.32);
-    J.arms[1].el.rotation.z = -chest * 0.8;
-    J.arms[-1].hand.rotation.set(0, 0, waveOsc * 0.45);
-    J.arms[1].hand.rotation.set(0, 0, present * 0.5);
+    J.arms[1].el.rotation.z = 0;
+    const wk = clamp(waveUp);
+    manoAbierta(-1, wk);
+    HW.rotation.set(0, 0, 0);
+    HR.rotation.set(0, 0, 0);
+    const palmaR = clamp(Math.max(present, chest));
+    manoAbierta(1, palmaR);
+    // Matrices de este cuadro (la silla giró): nada del cuadro anterior.
+    chair.updateMatrixWorld(true);
+    // Saludo: la palma mira a la cámara, los dedos arriba y la muñeca que va
+    // y viene alrededor de la palma.
+    if (wk > 0) {
+      const hp = HW.getWorldPosition(new THREE.Vector3());
+      const pal = camera.position.clone().sub(hp).normalize();
+      const fin = new THREE.Vector3(-0.12, 1, 0);
+      fin.addScaledVector(pal, -fin.dot(pal)).normalize().applyAxisAngle(pal, waveOsc * 0.4);
+      orientaMano(HW, -1, fin, pal, wk);
+    }
+    // La otra mano: palma arriba hacia la bandera al presentar; palma arriba
+    // y dedos hacia la cámara al explicar.
+    if (palmaR > 0) {
+      const F = new THREE.Vector3(0.75, 0.2, 0.6).multiplyScalar(present).add(new THREE.Vector3(0.9, 0.35, 0.35).multiplyScalar(chest));
+      const P = new THREE.Vector3(0, 0.85, 0.5).multiplyScalar(present).add(new THREE.Vector3(-0.1, 0.65, 0.75).multiplyScalar(chest));
+      orientaMano(HR, 1, F, P, palmaR);
+    }
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
     if (J.tag) J.tag.visible = t > 10.1 && t < T.logo - 0.12;
 
     // ---- bandera: salta en «Venezuela» y ondea ----
-    const fk = seg(t, T.flag, T.flag + 0.42, E.outBack);
-    flagIn.scale.set(1.3, Math.max(0.001, lerp(0.05, 1.3, fk)), 1.3);
-    flagIn.visible = t > T.flag;
+    const fk = seg(t, T.flag, T.flag + 0.25, E.inOutSine);
+    const fu = seg(t, T.flag + 0.2, T.flag + 0.55, E.out);
+    poste.scale.y = Math.max(0.001, fk);
+    poste.visible = fk > 0;
+    fl.visible = fu > 0;
+    fl.scale.x = Math.max(0.001, fu);
+    fl.position.x = 0.21 * fu;
     const fp = flagGeo.attributes.position;
     for (let i = 0; i < fp.count; i++) {
       const x = flagBase[i * 3], y = flagBase[i * 3 + 1];
-      const amp = (x + 0.21) * 0.12;
-      fp.setXYZ(i, x, y + Math.sin(t * 5 + x * 9) * amp * 0.25, Math.sin(t * 6 - x * 10) * amp);
+      const amp = (x + 0.21) * (0.12 + (1 - fu) * 0.25);
+      fp.setXYZ(i, x, y + Math.sin(t * 5 + x * 9) * amp * 0.25 - (1 - fu) * (x + 0.21) * 0.25, Math.sin(t * 6 - x * 10) * amp);
     }
     fp.needsUpdate = true;
 
@@ -858,9 +948,13 @@ export async function cuarto(ctx) {
     const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
     logo.visible = t > T.logo;
     mon.getWorldPosition(v); v.y += 0.95;
-    const dest = new THREE.Vector3(-0.1, 3.5, -1.15);
-    const rush = seg(t, T.rush, 15.0, E.in);
-    logo.position.set(lerp(v.x, dest.x, lk) + rush * 0.05, lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk) + rush * 1.2);
+    const dest = new THREE.Vector3(-0.1, 3.3, -1.15);
+    const rush = seg(t, 14.45, 14.95, E.inOutSine);
+    logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk));
+    // Ronda 4: al final se acerca a la cámara por su misma línea de vista y
+    // baja un poco, para que el borde de arriba no entre en los 230 px.
+    // (el zoom del corte de 14.8 lo agranda: aquí solo baja).
+    logo.position.y -= rush * 0.8;
     logo.scale.setScalar(Math.max(0.001, lerp(0.12, 1, lk)));
     logo.rotation.y = lerp(-0.5, 0, lk) + Math.sin(t * 1.6) * 0.12 * lk;
     logo.rotation.x = Math.sin(t * 1.3) * 0.05;

@@ -16,21 +16,8 @@ const DOLLY_DOJO = 1.25;
 
 // Dedos: cuatro dedos por mano que se cierran al agarrar (auditor, 4 dic: «las
 // manos son mitones»). Nacen del lado de afuera y se doblan hacia la palma.
-function dedos(U) {
-  const out = {};
-  for (const s of [-1, 1]) {
-    const hand = U.arms[s].hand, skin = hand.children[0].material;
-    const fs = [];
-    for (let i = 0; i < 4; i++) {
-      const piv = at(new THREE.Group(), 0.03 * s, -0.075, -0.052 + i * 0.035);
-      piv.add(at(mesh(G.cap(0.03, 0.055 - Math.abs(i - 1.5) * 0.012, 8), skin), 0, -0.05, 0));
-      hand.add(piv); fs.push(piv);
-    }
-    out[s] = (k) => fs.forEach((p, i) => { p.rotation.set(0.08 * (i - 1.5), 0, -s * (0.2 + k * 1.45)); });
-    out[s](0.2);
-  }
-  return out;
-}
+// Ahora los dedos vienen en toy() (kit.js) para todos los muñecos.
+function dedos(U) { return U.dedos; }
 
 export async function dojo(ctx) {
   const { scene, camera } = stage({ top: "#1d120c", bottom: "#3b2416", fog: "#2a1a10", fogNear: 12, fogFar: 28, keyColor: "#ffe0b8", key: 2.5, keyPos: [3, 9, 6], rimColor: "#a77bff", rim: 1.5, rimPos: [-5, 4, -4], hemiTop: "#ffd9b0", hemiBottom: "#3a2414", hemi: 0.5, shadowSize: 7 });
@@ -76,7 +63,10 @@ export async function dojo(ctx) {
   const S = small.userData;
   const BIG = 1.32, HIPB = 0.745, PIER = 1.2; // escala, alto de la cadera y largo de las piernas del grande
   const bigRoot = new THREE.Group(); scene.add(bigRoot); // en la cadera; gira sobre z al volar
-  const big = toy({ shirt: "#2f5fd0", pants: "#2f5fd0", shoes: "#e0b088", belt: "#141414", gi: "#141414", hair: "short", skin: "#e0b088", skin2: "#cf9a72" });
+  // Pelo de mechones con degradado a la nuca (auditor, 4.ª pasada: el «short»
+  // era una media esfera, un casco) y solapa azul oscura (la blanca de fábrica
+  // se leía como una tabla suelta sobre el gi azul).
+  const big = toy({ shirt: "#2f5fd0", pants: "#2f5fd0", shoes: "#e0b088", belt: "#141414", gi: "#141414", lapel: "#1f3f94", hair: "tufts", hairColor: "#1b130e", fadeColor: "#2a1d15", skin: "#e0b088", skin2: "#cf9a72" });
   const B = big.userData;
   for (const s of [-1, 1]) {
     const L = B.legs[s], thigh = L.hip.children[0], shin = L.knee.children[0], foot = L.knee.children[1];
@@ -86,6 +76,12 @@ export async function dojo(ctx) {
   B.hips.position.y = HIPB; B.spine.scale.setScalar(1.08); B.head.scale.setScalar(0.78);
   big.scale.setScalar(BIG); big.rotation.y = -Math.PI / 2; big.position.y = -HIPB * BIG; bigRoot.add(big);
   const dS = dedos(S), dB = dedos(B);
+  // Mangas largas del judogi: el antebrazo va de tela (como un gi de verdad),
+  // así cada mano que agarra la manga cierra sobre tela y no sobre piel.
+  for (const U of [S, B]) for (const s of [-1, 1]) {
+    const A = U.arms[s], tela = A.sh.children[0].material;
+    A.el.add(mesh(G.sph(0.118, 20), tela), at(mesh(G.cyl(0.118, 0.124, 0.22, 20), tela), 0, -0.11, 0));
+  }
   // Sombras de contacto bajo los pies (discos oscuros suaves).
   const sombraM = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.35, depthWrite: false });
   const sombra = (r) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), sombraM.clone()); m.rotation.x = -Math.PI / 2; m.position.y = 0.006; scene.add(m); return m; };
@@ -177,6 +173,86 @@ export async function dojo(ctx) {
     dir.z = 0; if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
     return { pen: worst, dir };
   }
+  // ---- agarres sin atravesar ----
+  // Colisionadores de cada muñeco (cápsulas, esferas, cilindros y cajas, en el
+  // espacio de cada pieza). Los mechones de pelo no cuentan: los cubre el cráneo.
+  function colisionadores(root) {
+    const L = [];
+    root.traverse((m) => {
+      if (!m.isMesh) return;
+      const g = m.geometry, P = g.parameters || {};
+      if (g.type === "CapsuleGeometry") L.push({ m, k: 0, r: P.radius, h: P.length / 2 });
+      else if (g.type === "SphereGeometry" && P.radius < 0.99 && P.thetaLength >= Math.PI - 0.01 && P.phiLength >= Math.PI * 2 - 0.01) L.push({ m, k: 1, r: P.radius });
+      else if (g.type === "CylinderGeometry") L.push({ m, k: 2, r: Math.max(P.radiusTop, P.radiusBottom), h: P.height / 2 });
+      else if (P.width !== undefined) { g.computeBoundingBox(); const b = g.boundingBox; L.push({ m, k: 3, c: b.getCenter(new V3()), e: b.getSize(new V3()).multiplyScalar(0.5) }); }
+    });
+    L.forEach((c) => { c.inv = new THREE.Matrix4(); c.sc = 1; });
+    return L;
+  }
+  const colS = colisionadores(small), colB = colisionadores(big);
+  const preparar = (L) => L.forEach((c) => { c.inv.copy(c.m.matrixWorld).invert(); c.sc = c.m.matrixWorld.getMaxScaleOnAxis(); });
+  const _q3 = new V3();
+  function distancia(c, p) {
+    const q = _q3.copy(p).applyMatrix4(c.inv);
+    let d;
+    if (c.k === 0) d = Math.hypot(q.x, q.y - clamp(q.y, -c.h, c.h), q.z) - c.r;
+    else if (c.k === 1) d = q.length() - c.r;
+    else if (c.k === 2) { const dx = Math.hypot(q.x, q.z) - c.r, dy = Math.abs(q.y) - c.h; d = Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)); }
+    else { const dx = Math.abs(q.x - c.c.x) - c.e.x, dy = Math.abs(q.y - c.c.y) - c.e.y, dz = Math.abs(q.z - c.c.z) - c.e.z; d = Math.min(Math.max(dx, dy, dz), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)); }
+    return d * c.sc;
+  }
+  // Puntos de muestra de una mano: palma, pulgar y los cuatro dedos (con su radio).
+  function puntosMano(A, conDedos) {
+    const H = A.hand, sc = H.getWorldScale(_s).x, out = [];
+    out.push([H.localToWorld(new V3()), 0.115 * sc]);
+    const th = H.children[1];
+    for (const y of [-0.03, 0, 0.03]) out.push([th.localToWorld(new V3(0, y, 0)), 0.045 * sc]);
+    if (conDedos) for (let i = 2; i < H.children.length; i++) { const f = H.children[i].children[0]; const L = f.geometry.parameters.length / 2 + 0.01; for (const y of [-L, 0, L]) out.push([f.localToWorld(new V3(0, y, 0)), 0.03 * sc]); }
+    return out;
+  }
+  function penetra(pts, cols) {
+    let w = -9;
+    for (const [p, r] of pts) for (const c of cols) { const d = r - distancia(c, p); if (d > w) w = d; }
+    return w;
+  }
+  // Gira la mano sobre el eje del antebrazo para que la palma mire hacia «dir».
+  function rolar(A, s, dir, w) {
+    A.hand.rotation.set(0, 0, 0);
+    const d = dir.clone().applyQuaternion(A.el.getWorldQuaternion(new Q()).invert());
+    A.hand.rotation.y = Math.atan2(s * d.z, -s * d.x) * w;
+    A.hand.updateWorldMatrix(true, true);
+  }
+  // Agarre: la mano de U (lado s) va al punto P de la tela (n = normal hacia
+  // afuera), la palma mira a la tela y los dedos se cierran hasta tocarla, sin
+  // entrar. «w» mezcla desde donde estaba la mano.
+  function agarrar(U, s, P, n, pole, cols, w, rest, kMax = 0.95) {
+    if (w <= 0) return;
+    const A = U.arms[s];
+    A.sh.updateWorldMatrix(true, true);
+    const rH = 0.115 * A.hand.getWorldScale(_s).x;
+    preparar(cols);
+    let off = rH * 0.92;
+    for (let it = 0; it < 10; it++) {
+      alcanzar(A, rest.clone().lerp(P.clone().addScaledVector(n, off), w), pole);
+      rolar(A, s, n.clone().negate(), w);
+      U.dedos[s](0.15);
+      const pen = penetra(puntosMano(A, false), cols);
+      if (pen <= 0.002) break;
+      off += pen + 0.004;
+    }
+    let k = 0.15;
+    for (let kk = kMax; kk >= 0.15; kk -= 0.05) { U.dedos[s](kk); A.hand.updateWorldMatrix(false, true); if (penetra(puntosMano(A, true), cols) <= 0.002) { k = kk; break; } }
+    U.dedos[s](lerp(0.3, k, w));
+  }
+  // Punto de agarre sobre un tramo de brazo (eje de la pieza «o», a la altura y
+  // local), del lado que mira hacia «hacia».
+  function sobreBrazo(o, y, r, hacia) {
+    o.updateWorldMatrix(true, false);
+    const a = o.localToWorld(new V3(0, y, 0)), ax = o.localToWorld(new V3(0, y - 0.1, 0)).sub(a).normalize();
+    const n = hacia.clone().sub(a); n.addScaledVector(ax, -n.dot(ax)).normalize();
+    return { P: a.addScaledVector(n, r * o.getWorldScale(_s).x), n };
+  }
+
   const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 21.0, up: 21.05, bow2: 21.75 };
   const SX0 = 0.75, BX0 = 2.9;
 
@@ -332,27 +408,47 @@ export async function dojo(ctx) {
     if (flying) { big.updateWorldMatrix(true, true); let lo = 9; for (const e of esB) { e.o.localToWorld(_a.copy(e.c)); lo = Math.min(lo, _a.y - e.r); } if (lo < 0) bigRoot.position.y -= lo; }
     big.updateWorldMatrix(true, true); small.updateWorldMatrix(true, true);
 
+    for (const U of [S, B]) for (const s of [-1, 1]) U.arms[s].hand.rotation.set(0, 0, 0);
+    dB[-1](0.3); dB[1](0.3);
     if (reach > 0 && t < T.suelta + 0.2) {
-      // El grande: antes del giro su brazo derecho va al frente; en la
-      // proyección la mano queda delante del pecho del pequeño.
-      const restBR = wp(B.arms[1].hand);
-      const delante = S.spine.localToWorld(new V3(0.12, 0.42, 0.62));
-      const kb = Math.max(clamp(turn * 1.2), reach * 0.85) * kManga;
-      if (kb > 0) alcanzar(B.arms[1], restBR.lerp(delante, kb), new V3(0, 1, 0.3));
-      // Su mano izquierda agarra la manga del pequeño (arriba del codo) mientras se miran.
-      const hom = S.arms[-1].sh.localToWorld(new V3(0, -0.24, 0.1));
-      const kh = reach * (1 - seg(t, T.turn, T.turn + 0.2));
-      if (kh > 0) { const restBL = wp(B.arms[-1].hand); alcanzar(B.arms[-1], restBL.lerp(hom, kh), new V3(0, -1, -0.3)); }
-      dB[-1](0.2 + kh * 0.9); dB[1](0.3);
-      big.updateWorldMatrix(true, true);
-      // El pequeño: mano izquierda en la manga (antebrazo derecho del grande),
-      // mano derecha en la solapa (frente del pecho del grande).
-      const slv = B.arms[1].el.localToWorld(new V3(0, -0.12, 0));
-      const lap = B.spine.localToWorld(new V3(0.12, 0.45, 0.3));
-      const restL = wp(S.arms[-1].hand), restR = wp(S.arms[1].hand);
-      alcanzar(S.arms[-1], restL.lerp(slv, kManga), new V3(0, -1, 0.3).applyAxisAngle(new V3(0, 1, 0), small.rotation.y - Math.PI / 2));
-      alcanzar(S.arms[1], restR.lerp(lap, kSolapa), new V3(0, -1, -0.3).applyAxisAngle(new V3(0, 1, 0), small.rotation.y - Math.PI / 2));
-    } else { dB[-1](0.2); dB[1](0.2); }
+      const giro = small.rotation.y - Math.PI / 2;
+      const polo = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), giro);
+      // Cuándo agarra cada uno. El pequeño: izquierda en la manga derecha del
+      // grande (arriba del codo y, al girar, en el antebrazo); derecha en la
+      // solapa y, al girar, debajo de la axila del mismo brazo (ippon seoi).
+      // El grande: sus manos en las mangas del pequeño, arriba del codo, por
+      // fuera; las suelta cuando el pequeño gira.
+      const u = seg(t, T.turn, T.load - 0.05, E.inOut);
+      const kGB = seg(t, T.grip - 0.2, T.grip + 0.05, E.out) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
+      // 1) Brazo derecho del grande: lo jalan hacia el frente del pequeño, a la
+      // altura de la barriga y por su costado (nunca frente a la cara).
+      const kb = seg(t, T.turn, T.load, E.inOut) * kManga;
+      const delante = S.spine.localToWorld(new V3(0.22, 0.12, 0.55));
+      if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.4, -0.3, 1));
+      small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
+      const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
+      for (let pasada = 0; pasada < 2; pasada++) {
+        // 2) El grande agarra las mangas del pequeño (antes del giro).
+        if (kGB > 0) {
+          small.updateWorldMatrix(true, true);
+          const gR = sobreBrazo(S.arms[-1].sh, -0.2, 0.11, S.arms[-1].sh.localToWorld(new V3(-1, 0.5, 0)));
+          agarrar(B, 1, gR.P, gR.n, new V3(0, -1, 0.6), colS, kGB, rBR);
+          const gL = sobreBrazo(S.arms[1].sh, -0.2, 0.11, S.arms[1].sh.localToWorld(new V3(1, 0.5, 0)));
+          agarrar(B, -1, gL.P, gL.n, new V3(0, -1, -0.6), colS, kGB, rBL);
+        }
+        big.updateWorldMatrix(true, true);
+        // 3) El pequeño: manga (izquierda) y solapa (derecha).
+        const hombroL = wp(S.arms[-1].sh), hombroR = wp(S.arms[1].sh);
+        const mArr = sobreBrazo(B.arms[1].sh, -0.27, 0.11, hombroL), mAnt = sobreBrazo(B.arms[1].el, -0.15, 0.124, hombroL);
+        const Pm = mArr.P.lerp(mAnt.P, u), nm = mArr.n.lerp(mAnt.n, u).normalize();
+        agarrar(S, -1, Pm, nm, polo(0, -1, 0.35), colB, kManga, rSL);
+        const Ps = B.spine.localToWorld(new V3(0.0, 0.47, 0.33)), ns = B.spine.localToWorld(new V3(0.0, 0.47, 1.33)).sub(B.spine.localToWorld(new V3(0.0, 0.47, 0.33))).normalize();
+        const ax = sobreBrazo(B.arms[1].sh, -0.1, 0.11, hombroR);
+        const Pr = Ps.lerp(ax.P, u), nr = ns.lerp(ax.n, u).normalize();
+        agarrar(S, 1, Pr, nr, polo(0, -1, -0.35), colB, kSolapa, rSR);
+        small.updateWorldMatrix(true, true);
+      }
+    }
 
     // ---- sombras de contacto ----
     shS.position.set(small.position.x, 0.006, 0.6); shS.material.opacity = 0.32;
@@ -398,6 +494,7 @@ export async function dojo(ctx) {
     });
     ps.needsUpdate = true;
     sp.material.opacity = t > T.land ? 0.8 * (1 - clamp((t - T.land - 0.2) / 0.4)) : 0;
+    if (globalThis.__probeB) globalThis.__probeB("dojo", t, { small, big, scene, camera }); // PROBE-TMP
   }
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }

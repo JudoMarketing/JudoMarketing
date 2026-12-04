@@ -164,8 +164,10 @@ export async function ajedrez(ctx) {
   const trail = sparkles(40, "#d9c2ff", 0.1, 44); scene.add(trail);
   const promo = sparkles(60, "#ffe08a", 0.12, 45); scene.add(promo);
   const rings = [0, 1, 2].map(() => { const rg = mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.3), transparent: true }), false); rg.rotation.x = Math.PI / 2; scene.add(rg); return rg; });
-  const icons = ["web", "pin", "star"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.36, 40), new THREE.MeshBasicMaterial({ map: iconTex(k), transparent: true })); scene.add(b); return b; });
+  const icons = ["web", "pin", "star"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.44, 40), new THREE.MeshBasicMaterial({ map: iconTex(k), transparent: true })); scene.add(b); return b; });
   const iconT = [43.25, 43.6, 43.95];
+  const ARCO = [[-1.4, 0.12], [1.25, 0.3], [1.3, -0.75]];
+  const camR = new THREE.Vector3(), camU = new THREE.Vector3(), camF = new THREE.Vector3();
 
   // Tiempos con la voz nueva: «stop» 35.58, «players» 36.33, «head-on» 36.67,
   // «build strategies» 38.17, «less friction» 40.27, «more agility» 41.38,
@@ -193,12 +195,19 @@ export async function ajedrez(ctx) {
     } else if (t < T.land) { const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(toque(0.9), start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.8; spin = -k * Math.PI * 2; sq_ = 1.1; }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
     else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2; sq_ = 1.06; }
-    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.6; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.4; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.15; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 0.9; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
   const d8 = P(6);
+  const qHead = new THREE.Vector3(d8.x, 0.06 + 1.25 * 1.8, d8.z);
+  // Ronda 4: plano final más alto y un poco más abierto, con todo corrido
+  // hacia abajo y a la derecha: las pastillas HTML («Less friction», «More
+  // agility», «Scale») van arriba (y 236 a 561) sobre la pared, el rey y la
+  // reina debajo de ellas (de y≈570 a 1050) y el tablero llena la mitad de
+  // abajo hasta y≈1450. Nada se encima.
+  const CX = 10.0, CY = 6.2, TY = 0.5, ZF = 0.82, OF = 25, OX = -40;
   function camara(t) {
     const pf = pawnState(t).pos;
     let p, tg;
@@ -218,8 +227,8 @@ export async function ajedrez(ctx) {
     } else {
       // Plano final de lado: la reina (derecha) frente al rey (izquierda),
       // los dos por encima de la línea del subtítulo y debajo de las fichas.
-      p = key(t, [[T.promo, [d8.x + 6.0, 4.4, d8.z + 0.6]], [43.35, [11.0, 4.2, -1.4], E.inOut], [45.4, [10.6, 4.3, -1.6], E.inOutSine]]);
-      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, 0.2, -1.85], E.inOut], [45.4, [-0.5, 0.25, -1.9], E.inOutSine]]);
+      p = key(t, [[T.promo, [d8.x + 6.0, 4.4, d8.z + 0.6]], [43.35, [CX + 0.4, CY - 0.1, -1.4], E.inOut], [45.4, [CX, CY, -1.6], E.inOutSine]]);
+      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, TY - 0.05, -1.85], E.inOut], [45.4, [-0.5, TY, -1.9], E.inOutSine]]);
     }
     const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
@@ -227,15 +236,20 @@ export async function ajedrez(ctx) {
     // debía (el peón, la reina y el rey quedaban detrás del subtítulo, y≈1050
     // a 1200). Un poco más abierto (zoom) y el cuadro corrido hacia abajo
     // (setViewOffset: la acción sube en la pantalla sin cambiar la perspectiva).
-    // En el plano final (reina y rey, más bajos) vuelve al zoom normal y sube
-    // un poco más, para no dejar media pantalla de mesa vacía.
+    // En el plano final ver CX..OX arriba (ronda 4).
     const fin = seg(t, T.promo, 43.35, E.inOut);
-    camera.fov = 50; camera.zoom = lerp(0.86, 1.0, fin);
-    camera.setViewOffset(1080, 1920, 0, lerp(130, 175, fin), 1080, 1920);
+    // Ronda 4: en el primer salto (41.4 a 41.85) el peón subía hasta las
+    // pastillas HTML (y 236 a 451): el cuadro baja 140 px mientras salta y
+    // vuelve antes de que caiga cerca del subtítulo. Saltos un poco más bajos.
+    const salto = seg(t, 41.2, 41.45, E.inOut) * (1 - seg(t, 41.7, 41.95, E.inOut));
+    camera.fov = 50; camera.zoom = lerp(0.86, ZF, fin);
+    camera.setViewOffset(1080, 1920, lerp(0, OX, fin), lerp(130 - 140 * salto, OF, fin), 1080, 1920);
     camera.updateMatrixWorld();
   }
   function update(t) {
     camara(t);
+    // La taza gigante entraba por el borde izquierdo en el plano final.
+    mug.visible = t < T.promo;
     const st = pawnState(t);
     const promoK = seg(t, T.promo, T.promo + 0.55, E.outBack);
     pawn.visible = promoK < 0.35;
@@ -288,14 +302,19 @@ export async function ajedrez(ctx) {
     pp.needsUpdate = true; promo.material.opacity = t > T.promo ? 1 - clamp((t - T.promo - 0.8) / 0.7) : 0;
     // Presencia: ondas desde la corona y los íconos alrededor
     const topQ = 0.06 + 1.72 * 1.8;
-    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.2, d8.z); rg.scale.setScalar(0.6 + k * 2.6); rg.material.opacity = (1 - k) * 0.8; });
+    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.1, d8.z); rg.scale.setScalar(0.6 + k * 1.1); rg.material.opacity = (1 - k) * 0.8; });
+    // Ronda 4: los íconos van en arco alrededor de la reina (web arriba a la
+    // izquierda, mapa arriba a la derecha y reseñas abajo a la derecha), un
+    // poco hacia la cámara para no meterse en la corona. Se calculan con los
+    // ejes de la cámara de este cuadro: nunca tapan al rey, a la reina ni a las
+    // pastillas HTML (que van arriba, de y 236 a 561).
+    camR.set(1, 0, 0).applyQuaternion(camera.quaternion); camU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    camF.copy(camera.position).sub(qHead).normalize();
     icons.forEach((b, i) => {
-      const k = seg(t, iconT[i], iconT[i] + 0.35, E.outBack);
-            b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      // Solo en el arco del lado del rey (z mayor = izquierda de la pantalla):
-      // antes daban la vuelta entera y el pin se salía por el borde derecho.
-      // En fila hacia el rey, a distintas alturas, sin taparse entre ellos.
-      b.position.set(d8.x + 0.45 + Math.sin(t * 1.3 + i) * 0.06, [1.45, 2.05, 1.5][i] + Math.sin(t * 2 + i) * 0.08, d8.z + 0.95 + i * 0.8);
+      const k = seg(t, iconT[i], iconT[i] + 0.35, E.outBack) * (1 - seg(t, 44.62 + i * 0.12, 44.92 + i * 0.12, E.in));
+      b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
+      const [dx, dy] = ARCO[i];
+      b.position.copy(qHead).addScaledVector(camR, dx + Math.sin(t * 1.3 + i) * 0.04).addScaledVector(camU, dy + Math.sin(t * 2 + i) * 0.06).addScaledVector(camF, 0.9);
       b.quaternion.copy(camera.quaternion);
     });
   }

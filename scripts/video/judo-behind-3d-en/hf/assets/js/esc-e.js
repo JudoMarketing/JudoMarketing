@@ -89,21 +89,27 @@ export async function caminata(ctx) {
   const jr = junior(), cl = cliente();
   scene.add(jr, cl);
   const fb = [0, 1, 2, 3].map(() => { const b = blob(0.34, 0.5); scene.add(b); return b; });
-  // El plan (con la USB): se toma de los bordes, nunca por el centro.
+  // El plan (con la USB). Nunca está solo: siempre va pegado a una mano, que lo
+  // toma por el borde con los dedos de kit cerrados por detrás de la hoja y el
+  // pulgar por delante (auditor, 4.ª pasada: flotaba y los dedos lo cruzaban).
   const doc = new THREE.Group(); scene.add(doc);
-  const DW = 0.36, DH = 0.48;
-  doc.add(mesh(G.box(DW, DH, 0.015, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.7 }), mat("#f1eef8")]));
-  // La USB va abajo al centro, lejos de los dos bordes que se agarran (antes
-  // quedaba junto al borde del cliente y se dibujaba delante de su puño).
-  const usb = at(new THREE.Group(), -0.03, -0.15, 0.03); doc.add(usb);
+  const DW = 0.4, DH = 0.53, HT = 0.0075;
+  doc.add(mesh(G.box(DW, DH, HT * 2, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.7 }), mat("#f1eef8")]));
+  // La USB va abajo al centro, lejos de los dos bordes que se agarran.
+  const usb = at(new THREE.Group(), 0, -0.17, 0.03); doc.add(usb);
   usb.add(mesh(G.box(0.09, 0.17, 0.035, 0.015), mat(C.purple, { r: 0.45, m: 0.2 })));
   usb.add(at(mesh(G.box(0.055, 0.055, 0.02, 0.005), mat("#d9dde6", { m: 0.8, r: 0.35 })), 0, 0.11, 0));
-  // Agarre por el borde, con el puño por FUERA de la hoja: el centro de la mano
-  // queda a 10 cm del borde (el puño mide 11.5 cm de radio: el papel solo roza
-  // su orilla) y un pulgar cruza por delante del papel. Nada de la mano queda
-  // sobre la cara de la hoja ni entre la hoja y la USB.
-  const GRIP = 0.1;
-  const thumbs = [["#c98f62", -1], ["#e0b088", 1]].map(([c, sd]) => { const th = at(mesh(G.cap(0.03, 0.06, 8), mat(c, { r: 0.62 }), false), sd * (DW / 2 - 0.012), 0.035, 0.026); th.rotation.z = Math.PI / 2 + sd * 0.35; doc.add(th); return th; });
+  // Agarre, en el marco de la mano (kit: la palma mira a -s·x, los dedos nacen
+  // abajo en y = -0.075 y se cierran hacia la palma, en fila a lo largo de z).
+  // La hoja queda en el plano y = YP de la mano, metida OUT dentro del borde de
+  // la palma: los dedos cerrados (k = 0.9) pasan por debajo (= detrás de la
+  // hoja, a ≥ 1 cm) y el pulgar se acuesta encima (= delante).
+  const YP = -0.03, OUT = 0.04, KG = 0.9;
+  // Mano en el marco de la hoja: x de la mano = x de la hoja, y de la mano = el
+  // frente de la hoja, z de la mano = hacia abajo de la hoja (sirve igual para la
+  // mano izquierda de Junior en el borde izquierdo y la derecha del cliente en el derecho).
+  const qGrip = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
+  const gJ = new THREE.Vector3(-(DW / 2 + OUT), 0.04, -YP), gC = new THREE.Vector3(DW / 2 + OUT, 0.07, -YP);
   const ringG = new THREE.Group(); scene.add(ringG);
   // Radio 1.3 y centro más atrás: el arco de adelante ya no cae en la franja
   // del subtítulo.
@@ -123,12 +129,17 @@ export async function caminata(ctx) {
   // Security 75.64, maintenance 76.27, updates 77.11, fixes 78.14 (internos)
   const badgeT = [75.55, 76.2, 77.05, 78.05];
 
-  const T = { give: 70.0, take: 70.45, held: 70.9, release: 71.2, read: 71.3, ring: 71.5, side: 72.95, leave: 73.3, back: 73.75, five: 74.3, walk: 74.85, turn: 79.3, away: 80.1 };
-  // turn/away (87.3 y 87.9 del video): al terminar «on us» (86.98) se dan la
-  // miran, asienten, se dan la vuelta y echan a andar hacia el sol; antes quedaban 2.3 s quietos sin voz.
+  // Entrega (internos; video = +8): Junior alza el plan (services 70.25), el
+  // cliente lo toma por el otro borde, los dos lo tienen 0.45 s (monthly 71.19)
+  // y Junior abre los dedos y saca la mano por fuera del borde.
+  // Giros con pasos: turnA de frente a la cámara después del choque (deliver
+  // 74.20), turn de espaldas cuando termina «on us» (78.98).
+  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.5, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.5, walk: 75.25, turn: 79.2, away: 80.05 };
+  const DUR_A = 0.85, DUR_B = 0.9;
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
-  const qTmp = new THREE.Quaternion(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eTmp = new THREE.Euler();
+  const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qW = new THREE.Quaternion(), qEl = new THREE.Quaternion(), eTmp = new THREE.Euler();
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
   // Caminar con peso: la cadera baja al abrir el paso, el cuerpo se mece sobre
   // el pie de apoyo, los hombros van contra la cadera y los brazos contra las piernas.
   function walkPeso(ph, amp = 1) {
@@ -140,40 +151,100 @@ export async function caminata(ctx) {
       y: -0.615 * (1 - Math.cos(a)) - 0.012 * amp * (1 - Math.abs(Math.cos(w))), lean: 0.03 * amp * Math.cos(w), twist: 0.1 * amp * Math.sin(w), tilt: 0.05 * amp, nod: -0.03 * amp * Math.abs(Math.cos(w)),
     };
   }
+  // Distancia recorrida a velocidad 1 entre a y b, con rampas de arranque (ra) y frenado (rb).
+  function rampa(t, a, b, ra, rb) {
+    const u = clamp(t, a, b), x = Math.min(u - a, ra);
+    let d = (x * x) / (2 * ra) + Math.max(0, Math.min(u, b - rb) - (a + ra));
+    if (rb > 0 && u > b - rb) d += (rb * rb - (b - u) * (b - u)) / (2 * rb);
+    return d;
+  }
+  // Giro con pasos: n pasos alternados; en cada paso el cuerpo gira dpsi/n
+  // sobre el pie de apoyo (que queda plantado) mientras el otro se levanta.
+  const FOOT = (s) => [0.17 * s, 0.05];
+  const rotY = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
+  function pasos(t, t0, dur, psi0, dpsi, x0, z0, n, first) {
+    let psi = psi0, x = x0, z = z0;
+    const o = { lift: { [-1]: 0, [1]: 0 }, plant: { [-1]: 0, [1]: 0 }, stance: 0, w: 0 };
+    const ds = dpsi / n, sd = dur / n;
+    for (let i = 0; i < n; i++) {
+      const lifted = i % 2 ? -first : first, stance = -lifted;
+      const u = clamp((t - t0 - i * sd) / sd), e = E.inOutSine(u);
+      const [fx, fz] = rotY(...FOOT(stance), psi), qx = x + fx, qz = z + fz;
+      const psiS = psi; psi += ds * e;
+      const [gx, gz] = rotY(...FOOT(stance), psi); x = qx - gx; z = qz - gz;
+      if (u > 0 && u < 1) {
+        o.lift[lifted] = Math.sin(Math.PI * u); o.stance = stance; o.w = Math.sin(Math.PI * u);
+        // El pie de apoyo pivota sobre la punta: se queda atrás del cuerpo y lo alcanza al final.
+        o.plant[stance] = (psiS - psi) * (1 - e);
+      }
+      if (u < 1) break;
+    }
+    return { ...o, psi, x, z };
+  }
+  const D1 = V * rampa(1e9, T.walk, T.turn, 0.4, 0.45);
+  function trayecto(t, sd) {
+    // sd = -1 Junior (a la izquierda), +1 el cliente.
+    const x0 = 0.6 * sd, d1 = V * rampa(t, T.walk, T.turn, 0.4, 0.45), d2 = V * rampa(t, T.away, 1e9, 0.45, 0);
+    // Al girar hacia la cámara cada uno se abre 10 cm (lado a lado no chocan los brazos).
+    const A = pasos(t, T.turnA, DUR_A, -sd * RF, sd * RF, x0, 1.0, 2, sd);
+    A.x += sd * 0.1 * E.inOutSine(clamp((t - T.turnA) / DUR_A));
+    if (t < T.turnA + DUR_A) return { ...A, z: A.z + d1 };
+    const xA = x0 + sd * 0.1;
+    const B = pasos(t, T.turn, DUR_B, 0, -sd * Math.PI, xA, 1.0 + D1, 3, -sd);
+    if (t < T.turn + DUR_B) return { ...B, z: t < T.turn ? 1.0 + d1 : B.z };
+    return { ...B, z: B.z - d2 };
+  }
+  function rumbo(t, sd) { return trayecto(t, sd).psi; }
+  const vel = (t) => (rampa(t + 0.01, T.walk, T.turn, 0.4, 0.45) - rampa(t - 0.01, T.walk, T.turn, 0.4, 0.45) + rampa(t + 0.01, T.away, 1e9, 0.45, 0) - rampa(t - 0.01, T.away, 1e9, 0.45, 0)) / 0.02;
+  // ---- Mano que agarra: muñeca, dedos de kit y pulgar sobre la cara de la hoja.
+  const kids = (ch, s) => ch.userData.arms[s].hand.children;
+  function manoLibre(ch) {
+    for (const s of [-1, 1]) {
+      const h = ch.userData.arms[s].hand; h.quaternion.identity();
+      const th = h.children[1]; th.position.set(-0.07 * s, 0.02, 0.06); th.rotation.set(0, 0, 0.6 * s); th.scale.set(1, 1, 1);
+      ch.userData.dedos[s](0.35);
+    }
+  }
+  // w: cuánto gira la muñeca hacia el agarre; tw: pulgar a la cara de la hoja; k: dedos.
+  function mano(ch, s, qDoc, w, tw, k) {
+    const A = ch.userData.arms[s];
+    A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(qEl);
+    qW.copy(qDoc).multiply(qGrip);
+    qA.copy(qEl).invert().multiply(qW);
+    A.hand.quaternion.identity().slerp(qA, w);
+    const th = A.hand.children[1];
+    th.position.set(lerp(-0.07 * s, -0.075 * s, tw), lerp(0.02, YP + HT + 0.036, tw), lerp(0.06, 0.0, tw));
+    th.rotation.set(0, 0, lerp(0.6 * s, (s * Math.PI) / 2, tw)); th.scale.set(lerp(1, 0.62, tw), 1, 1);
+    ch.userData.dedos[s](k);
+    ch.updateMatrixWorld(true);
+  }
   function update(t) {
     // ---- Posiciones y giros (sin cámara aún)
-    let zw = 1.0;
-    if (t > T.walk) zw = 1.0 + (Math.min(t, T.turn) - T.walk) * V;
-    const zTurn = 1.0 + (T.turn - T.walk) * V;
-    if (t > T.away) zw = zTurn - (t - T.away) * V;
-    // Giro hacia la cámara: primero la cabeza y los hombros, después los pies (0.85 s).
-    const faceSh = seg(t, T.walk - 0.55, T.walk + 0.3, E.inOutSine), faceIn = seg(t, T.walk - 0.35, T.walk + 0.55, E.inOutSine);
-    const turnK = seg(t, T.turn, T.away, E.inOut);
+    const d1 = V * rampa(t, T.walk, T.turn, 0.4, 0.45), d2 = V * rampa(t, T.away, 1e9, 0.45, 0);
+    const zw = 1.0 + d1 - d2, zTurn = 1.0 + D1;
+    const PJ = trayecto(t, -1), PC = trayecto(t, 1);
+    jr.position.set(PJ.x, 0, PJ.z); cl.position.set(PC.x, 0, PC.z);
+    jr.rotation.y = PJ.psi; cl.rotation.y = PC.psi;
+    // La cabeza y los hombros se adelantan al giro de los pies.
+    const leadJ = rumbo(t + 0.2, -1) - PJ.psi, leadC = rumbo(t + 0.2, 1) - PC.psi;
     // «No desaparecemos»: Junior niega con la cabeza y se queda (sin vueltas).
     const nope = seg(t, 72.85, 73.05) * (1 - seg(t, 73.75, 74.0));
-    const jx = lerp(-0.6, -0.7, faceIn), cx = lerp(0.6, 0.7, faceIn);
-    jr.position.set(jx, 0, zw); cl.position.set(cx, 0, zw);
-    jr.rotation.y = lerp(RF, 0, faceIn) + turnK * Math.PI;
-    cl.rotation.y = lerp(-RF, 0, faceIn) - turnK * Math.PI;
-    const leadTw = RF * (faceIn - faceSh); // hombros adelantados al giro de los pies
-    // Piernas: caminata con peso; pasitos cuando Junior se va y vuelve.
-    const walking = t > T.walk - 0.1;
-    const wph = (t - T.walk) * 0.85;
-    const stepJ = 0.35 * Math.sin(clamp((t - T.walk + 0.45) / 0.65) * Math.PI), stepC = stepJ;
-    const ampW = seg(t, T.walk - 0.1, T.walk + 0.4) * (1 - 0.55 * Math.sin(clamp((t - T.turn) / (T.away - T.turn)) * Math.PI));
-    // Al girar, un pasito en el sitio (los pies acompañan el giro).
-    const wj = walking ? walkPeso(wph, ampW) : walkPeso((t - T.walk) * 1.6, stepJ);
-    const wc = walking ? walkPeso(wph + 0.5, ampW) : walkPeso((t - T.walk) * 1.6 + 0.5, stepC);
+    // Piernas: caminata con peso (fase según la distancia, sin patinar) y pasos en los giros.
+    const amp = clamp(vel(t)), wph = d1 + d2;
+    const wj = walkPeso(wph, amp), wc = walkPeso(wph + 0.5, amp);
+    for (const [w, P] of [[wj, PJ], [wc, PC]]) {
+      w.hipL -= 0.5 * P.lift[-1]; w.knL += 0.95 * P.lift[-1]; w.hipR -= 0.5 * P.lift[1]; w.knR += 0.95 * P.lift[1];
+      w.lean += -0.05 * P.stance * P.w; w.y += -0.012 * P.w; w.bend = 0.04 * P.w;
+      w.shLx = (w.shLx ?? 0) + 0.12 * P.lift[1]; w.shRx = (w.shRx ?? 0) + 0.12 * P.lift[-1];
+    }
     // ---- Cámara (calculada antes de usarla para las insignias)
     // LOW: la cámara mira más abajo para que los dos (manos, hoja, choque y
     // piernas) queden ARRIBA de la franja del subtítulo (y 1050 a 1200).
-    // (0.92 en la entrega, 1.15 al caminar: las etiquetas ME/YOU no suben a
-    // los 220 px de arriba y los pies no bajan a la franja al acercarse)
     const LOW = lerp(0.92, 1.15, seg(t, 73.8, 75.7, E.inOutSine));
     let p, tg;
     if (t < T.walk) {
-      p = key(t, [[69.5, [0.55, 1.95, 7.3]], [72.0, [0.2, 1.85, 6.8], E.inOutSine], [74.85, [0.0, 1.9, 7.0], E.inOutSine]]);
-      tg = key(t, [[69.5, [0, 1.08 - LOW, 1.15]], [74.85, [0, 1.3 - LOW, 1.0]]]);
+      p = key(t, [[69.5, [0.55, 1.95, 7.3]], [72.0, [0.2, 1.85, 6.8], E.inOutSine], [T.walk, [0.0, 1.9, 7.0], E.inOutSine]]);
+      tg = key(t, [[69.5, [0, 1.08 - LOW, 1.15]], [T.walk, [0, 1.3 - LOW, 1.0]]]);
     } else if (t < T.turn) {
       const kk = seg(t, T.walk, T.walk + 0.9, E.inOut);
       p = [lerp(0.0, 0.3, kk), lerp(1.9, 2.0, kk), zw + lerp(6.0, 6.6, kk)];
@@ -186,8 +257,9 @@ export async function caminata(ctx) {
       // arriba del subtítulo mientras se alejan (y el cielo arriba de ellos).
       tg = [0, lerp(1.45 - LOW, -6.0, ck), lerp(zTurn, -20, ck)];
     }
-    camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50; camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50;
+    if (typeof window !== "undefined" && window.__camE) { camera.position.set(...window.__camE.p); camera.lookAt(...window.__camE.tg); camera.fov = window.__camE.fov ?? 50; }
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
     // ---- Atardecer
     const dusk = seg(t, 79.5, 85.0, E.inOutSine);
@@ -203,90 +275,95 @@ export async function caminata(ctx) {
     // ---- Poses de cuerpo y cara
     const read = seg(t, T.read, T.read + 0.5) * (1 - seg(t, T.side - 0.1, T.side + 0.3));
     const fiveUp = seg(t, T.five - 0.4, T.five - 0.12, E.inOut) * (1 - seg(t, T.five + 0.12, T.five + 0.5, E.inOut)) * -0.4;
-    // Antes de darse la vuelta se miran y asienten (86.8 a 87.6 del video).
-    const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2)) + seg(t, 78.75, 79.0, E.inOut) * (1 - seg(t, 79.35, 79.7, E.inOut));
-    const nodPre = Math.sin(clamp((t - 78.95) / 0.4) * Math.PI) * 0.12;
+    // Antes de darse la vuelta se miran y asienten (86.6 a 87.5 del video).
+    const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2)) + seg(t, 78.55, 78.8, E.inOut) * (1 - seg(t, 79.2, 79.5, E.inOut));
+    const nodPre = Math.sin(clamp((t - 78.75) / 0.4) * Math.PI) * 0.12;
     const shake = nope * Math.sin((t - 72.85) * 15) * 0.32;
-    jr.pose({ ...wj, twist: (wj.twist ?? 0) + leadTw * 0.8, nod: (wj.nod ?? 0) - 0.03 - fiveUp * 0.12 + nodPre, look: (t < T.walk ? 0.05 : lookEach * 0.5) + shake + leadTw * 0.3, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: (wc.twist ?? 0) - leadTw * 0.8, nod: (wc.nod ?? 0) - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (t < T.walk ? read * 0.35 : -lookEach * 0.5) - leadTw * 0.3, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
-    // ---- Manos de la entrega. El papel nunca está solo: lo tiene Junior por el
-    // borde izquierdo; el cliente agarra el borde derecho (los dos lo tienen
-    // 0.3 s) y desde ahí va pegado a la mano del cliente.
-    const jL = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
-    const cL = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
+    const facing = t > T.turnA + 0.3;
+    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.45, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: (facing ? lookEach * 0.5 : 0.05) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: wc.twist + leadC * 0.45, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (facing ? -lookEach * 0.5 : read * 0.35) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    // Pie de apoyo que pivota en los giros.
+    for (const [ch, P] of [[jr, PJ], [cl, PC]]) for (const s of [-1, 1]) ch.userData.legs[s].hip.rotation.y = P.plant[s];
+    manoLibre(jr); manoLibre(cl);
     jr.updateMatrixWorld(true); cl.updateMatrixWorld(true);
+    const jL = (x, y, z) => jr.localToWorld(v3(x, y, z));
+    const cL = (x, y, z) => cl.localToWorld(v3(x, y, z));
     // Mano natural de la pose (antes de la IK): para soltar la IK sin saltos.
     const poseJ = [handPos(jr, -1), handPos(jr, 1)], poseC = [handPos(cl, -1), handPos(cl, 1)];
-    const offer = new THREE.Vector3(0, 1.16, 1.5);
-    const docFaceCam = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0, 0));
-    const jGrip = offer.clone().add(new THREE.Vector3(-DW / 2 - GRIP, -0.02, 0));
-    // Junior: mano cercana (izquierda) con el papel; lo extiende y lo suelta
-    // hacia afuera (la mano se aleja del borde, no lo cruza).
-    {
-      const rest = jL(-0.52, 0.9, 0.3);
-      const giveK = seg(t, T.give, T.give + 0.45, E.outBack) * (1 - seg(t, T.release + 0.05, T.release + 0.45, E.inOut));
-      const letGo = Math.sin(clamp((t - T.release - 0.05) / 0.3) * Math.PI) * 0.06;
-      const ik = rest.clone().lerp(jGrip, giveK).add(new THREE.Vector3(-letGo, letGo * 0.5, 0));
-      const free = seg(t, T.walk - 0.5, T.walk + 0.3, E.inOut);
-      armIK(jr, -1, ik.lerp(poseJ[0], free), [-0.7, -1, -0.2]);
-    }
-    const hj = handPos(jr, -1);
+
+    // ---- La entrega. La hoja sigue SIEMPRE a la mano que la tiene: se calcula
+    // dónde va la mano, la IK la lleva y la hoja se pone desde la mano real.
+    const qFace = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0, 0));
+    const offer = v3(0, 1.18, 1.5);
     const own = t < T.release + 0.05 ? "jr" : "cl";
-    if (own === "jr") {
-      doc.quaternion.copy(docFaceCam);
-      doc.position.copy(hj).add(new THREE.Vector3(DW / 2 + GRIP, 0.02, 0).applyQuaternion(doc.quaternion));
-    }
-    doc.updateMatrixWorld(true);
-    // Cliente: mano cercana (derecha). Va al borde derecho del papel que tiene
-    // Junior (punto calculado del papel mismo), lo lee y lo lleva al pecho.
-    const takeK = seg(t, T.take, T.held, E.inOut);
-    const sideK = seg(t, T.side, T.side + 0.6, E.inOut);
-    const afterRelease = seg(t, T.read, T.read + 0.55, E.inOut);
+    // Orientación de la hoja según quién la tiene.
+    const afterRel = seg(t, T.read, T.read + 0.55, E.inOut), sideK = seg(t, T.side, T.side + 0.6, E.inOut);
+    const chestK = seg(t, T.turnA, T.turnA + DUR_A, E.inOutSine);
     const { spine: cSpine } = cl.userData;
-    const chest = cSpine.localToWorld(new THREE.Vector3(0.3, 0.36, 0.36));
+    cSpine.updateWorldMatrix(true, false);
+    const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.1, 0.8, 0));
+    const qLow = new THREE.Quaternion().setFromEuler(eTmp.set(-0.15, 0.35, 0));
+    const qChest = new THREE.Quaternion(); cSpine.getWorldQuaternion(qChest); qChest.multiply(qB.setFromEuler(eTmp.set(-0.1, 0, 0)));
+    const qDoc = new THREE.Quaternion();
+    if (own === "jr") qDoc.copy(qFace);
+    else qDoc.copy(qFace).slerp(qRead, afterRel).slerp(qLow, sideK).slerp(qChest, chestK);
+    // Junior: mano izquierda (la cercana). Lo tiene desde el principio.
     {
-      const rest = cL(0.5, 0.72, 0.12), readP = cL(0.32, 1.12, 0.55);
-      const grip = own === "jr" ? doc.localToWorld(new THREE.Vector3(DW / 2 + GRIP, 0, 0)) : null;
-      let tgt = grip ? rest.clone().lerp(grip, takeK) : readP.clone();
-      if (!grip) {
-        // Desde la suelta: del punto de agarre hacia la lectura y luego al pecho.
-        const g0 = offer.clone().add(new THREE.Vector3(DW / 2 + GRIP, 0.0, 0));
-        tgt = g0.lerp(readP, afterRelease).lerp(chest, sideK);
+      const rest = jL(-0.5, 0.86, 0.36);
+      const giveK = seg(t, T.give, T.give + 0.45, E.outBack);
+      let tgt = rest.lerp(offer.clone().add(gJ.clone().applyQuaternion(qFace)), giveK);
+      // Suelta: abre los dedos (hacia atrás de la hoja), saca la mano por fuera
+      // del borde, en el plano de la hoja, y después baja a su pose.
+      const open = seg(t, T.release, T.release + 0.15, E.inOut);
+      const out = seg(t, T.release + 0.1, T.release + 0.38, E.inOut);
+      const back = seg(t, T.release + 0.35, T.release + 0.95, E.inOutSine);
+      tgt.add(v3(-0.17 * out, -0.03 * out, -0.02 * out).applyQuaternion(qFace));
+      tgt.lerp(poseJ[0], back);
+      armIK(jr, -1, tgt, [-0.7, -1, -0.2]);
+      mano(jr, -1, qFace, 1 - back, 1 - back, lerp(lerp(KG, 0.05, open), 0.35, back));
+    }
+    if (own === "jr") {
+      doc.quaternion.copy(qDoc);
+      doc.position.copy(handPos(jr, -1)).sub(gJ.clone().applyQuaternion(qDoc));
+    }
+    // Cliente: mano derecha (la cercana). Llega por fuera del borde derecho con
+    // los dedos abiertos, entra por el plano de la hoja, cierra los dedos y desde
+    // la suelta la hoja va con él: a leerla, más abajo y al pecho.
+    {
+      const app = seg(t, T.take, T.slide, E.inOutSine), slide = seg(t, T.slide, T.slide + 0.15, E.inOut), close = seg(t, T.slide + 0.1, T.held, E.inOut);
+      let tgt;
+      if (own === "jr") {
+        doc.updateMatrixWorld(true);
+        const grip = doc.localToWorld(gC.clone()), pre = doc.localToWorld(gC.clone().add(v3(0.16, -0.02, -0.03)));
+        tgt = poseC[1].clone().lerp(pre, app).lerp(grip, slide);
+      } else {
+        const d0 = offer.clone();
+        const dRead = cL(0.12, 1.25, 0.62), dLow = cL(0.18, 1.02, 0.55);
+        const dChest = cSpine.localToWorld(v3(0.08, 0.42, 0.47));
+        const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dChest, chestK);
+        tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
+      mano(cl, 1, own === "jr" ? qDoc : qDoc, app, app, lerp(lerp(0.35, 0.05, app), KG, close));
     }
-    const hc = handPos(cl, 1);
     if (own === "cl") {
-      // Con el cliente: de frente a la cámara → girado hacia él (lo lee) →
-      // contra el pecho, de frente (nunca de canto a la cámara).
-      const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.12, 0.85, 0));
-      const qChest = new THREE.Quaternion(); cSpine.getWorldQuaternion(qChest);
-      qChest.multiply(qA.setFromEuler(eTmp.set(-0.08, 0, 0)));
-      // Mientras el cliente mira a Junior, la hoja queda de frente a la cámara
-      // (la muestra) y la mano en su borde de afuera: de 3/4 contra el pecho el
-      // puño se veía encima de la hoja. Al girar hacia la cámara pasa al pecho.
-      qChest.copy(qB.setFromEuler(eTmp.set(-0.08, 0, 0)).slerp(qChest, faceIn));
-      qTmp.copy(docFaceCam).slerp(qRead, afterRelease).slerp(qChest, sideK);
-      doc.quaternion.copy(qTmp);
-      doc.position.copy(hc).sub(new THREE.Vector3(DW / 2 + GRIP, 0, 0).applyQuaternion(doc.quaternion));
+      doc.quaternion.copy(qDoc);
+      doc.position.copy(handPos(cl, 1)).sub(gC.clone().applyQuaternion(qDoc));
     }
+    doc.updateMatrixWorld(true);
     // Choque de manos: brazos de atrás (derecho de Junior, izquierdo del cliente).
-    const P5 = new THREE.Vector3(0, 1.36, 1.08);
+    const P5 = v3(0, 1.36, 1.08);
     if (t > T.five - 0.6 && t < T.five + 0.75) {
       const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.08, T.five + 0.6, E.inOut);
       for (const [ch, s, sx, loc, ph] of [[jr, 1, -1, jL, poseJ[1]], [cl, -1, 1, cL, poseC[0]]]) {
-        const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().add(new THREE.Vector3(0.112 * sx, 0, 0));
+        const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().add(v3(0.112 * sx, 0, 0));
         const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.04;
-        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(new THREE.Vector3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down);
+        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down);
         armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
+        // Mano abierta para chocar.
+        ch.userData.dedos[s](lerp(0.35, 0.0, up * (1 - down)));
       }
     }
-    doc.scale.setScalar(1); doc.visible = true;
-    thumbs[0].visible = own === "jr"; thumbs[1].visible = t > T.held - 0.02;
-    // El pulgar propio de la mano se esconde mientras agarra: lo reemplaza el
-    // pulgar que cruza por delante del papel (el propio podía pinchar la hoja).
-    jr.userData.arms[-1].hand.children[1].visible = !thumbs[0].visible;
-    cl.userData.arms[1].hand.children[1].visible = !thumbs[1].visible;
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
     ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 0.8);
@@ -326,6 +403,32 @@ export async function caminata(ctx) {
         const b = fb[n++]; b.position.set(f.x, 0.045, f.z); b.material.opacity = 0.5 * (1 - clamp((f.y - 0.065) / 0.2));
       }
     }
+    if (typeof window !== "undefined" && window.__dbgE) dbg();
+  }
+  // ---- DEPURACIÓN (se quita al final): choques con la hoja y su punto en pantalla.
+  function dbg() {
+    const D = window.__dbgE; D.pen = {};
+    const inv = new THREE.Matrix4().copy(doc.matrixWorld).invert();
+    const boxDist = (p) => { const dx = Math.max(Math.abs(p.x) - DW / 2, 0), dy = Math.max(Math.abs(p.y) - DH / 2, 0), dz = Math.max(Math.abs(p.z) - HT, 0); return Math.hypot(dx, dy, dz); };
+    const capsula = (name, m, half, r) => {
+      m.updateWorldMatrix(true, false);
+      let worst = -1;
+      for (let i = 0; i <= 16; i++) { const p = v3(0, -half + (2 * half * i) / 16, 0).applyMatrix4(m.matrixWorld).applyMatrix4(inv); worst = Math.max(worst, r - boxDist(p)); }
+      D.pen[name] = Math.max(D.pen[name] ?? -1, +worst.toFixed(4));
+    };
+    for (const [nm, ch] of [["jr", jr], ["cl", cl]]) {
+      for (const s of [-1, 1]) {
+        const A = ch.userData.arms[s];
+        A.hand.children.slice(2).forEach((pv, i) => { const fm = pv.children[0]; capsula(`${nm}${s}dedo`, fm, fm.geometry.parameters.length / 2, 0.03); });
+        const th = A.hand.children[1]; capsula(`${nm}${s}pulgar`, th, 0.03, 0.045 * th.scale.x);
+        capsula(`${nm}${s}antebrazo`, A.el.children[0], 0.08, 0.1);
+        capsula(`${nm}${s}brazo`, A.sh.children[0], 0.1, 0.11);
+      }
+      const torso = ch.userData.spine.children[0]; capsula(`${nm}torso`, torso, 0.17, 0.3);
+    }
+    const c = doc.getWorldPosition(v3(0, 0, 0)), tg = camera.userData.tg || c;
+    const cam2 = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 0.05, 200); cam2.position.copy(camera.position).sub(tg).multiplyScalar(1.2).add(tg); cam2.lookAt(tg); cam2.updateMatrixWorld(); cam2.updateProjectionMatrix();
+    const s = c.clone().project(cam2); D.doc = [(s.x + 1) * 540, (1 - s.y) * 960];
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }
