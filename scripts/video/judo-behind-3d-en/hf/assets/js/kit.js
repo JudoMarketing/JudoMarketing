@@ -329,10 +329,13 @@ export function toy(o = {}) {
       aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: false }), frameM, false));
       aro.add(at(mesh(G.box(0.2, 0.118, 0.012, 0.03, 2), lensM, false), 0, 0, 0.016));
       // Patilla: del borde de afuera del aro hasta encima de la oreja (x 0.47, z -0.43 del grupo).
-      const ax = 0.14 + 0.12 * Math.cos(0.42), az = -0.12 * Math.sin(0.42) + 0.015;
-      const bx = 0.475, bz = -0.42, dx = bx - ax, dz = bz - az;
-      const temple = at(mesh(G.box(0.022, 0.032, Math.hypot(dx, dz), 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
-      temple.rotation.y = Math.atan2(dx * s, dz); gl.add(temple);
+      // Dos tramos que rodean el cráneo por fuera (de perfil se ven hasta la oreja).
+      const pts = [[0.14 + 0.12 * Math.cos(0.42), -0.12 * Math.sin(0.42) + 0.015], [0.46, -0.205], [0.485, -0.47]];
+      for (let j = 0; j < 2; j++) {
+        const [ax, az] = pts[j], [bx, bz] = pts[j + 1], dx = bx - ax, dz = bz - az;
+        const temple = at(mesh(G.box(0.022, 0.032, Math.hypot(dx, dz) + 0.02, 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
+        temple.rotation.y = Math.atan2(dx * s, dz); gl.add(temple);
+      }
     }
     gl.add(at(mesh(G.box(0.08, 0.03, 0.03, 0.01, 1), frameM, false), 0, 0.035, 0.015));
   }

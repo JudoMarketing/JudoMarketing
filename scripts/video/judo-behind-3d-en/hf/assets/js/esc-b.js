@@ -1,6 +1,6 @@
 // Escenas 4 y 5: el dojo (14.8 a 22.4 s) y las tiendas contra el gigante (22.4 a 34.6 s).
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, dustPuff, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect } from "./kit.js";
 import { logo3d, polvo } from "./esc-a.js";
 import { decoDojo, decoGigantes } from "./ambientes.js";
 
@@ -63,7 +63,7 @@ export async function dojo(ctx) {
   // nada pasa delante del grande).
   const ring = mesh(new THREE.TorusGeometry(1, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.4), transparent: true, depthWrite: false }), false);
   ring.rotation.x = Math.PI / 2; scene.add(ring);
-  const dustL = dustPuff(6, "#e8dcc0", 91), dustR = dustPuff(6, "#e8dcc0", 92); scene.add(dustL, dustR);
+  const dustL = polvo(40, "#e8dcc0", 91, 0.14), dustR = polvo(40, "#e8dcc0", 92, 0.14); scene.add(dustL, dustR);
   const sp = sparkles(14, "#e6d4ff", 0.07, 5); scene.add(sp);
   const arrow = tuboLuz([new THREE.Vector3(1.9, 2.4, -0.2), new THREE.Vector3(0.9, 3.55, -0.3), new THREE.Vector3(-0.6, 3.6, -0.3), new THREE.Vector3(-2.0, 2.4, -0.2), new THREE.Vector3(-2.6, 1.2, -0.1)], C.lilac, 0.035);
   scene.add(arrow);
@@ -135,8 +135,8 @@ export async function dojo(ctx) {
     // ---- cámara primero ----
     // Plano general a la altura del pecho: los pies quedan arriba del
     // subtítulo y el vuelo, debajo de los 220 px de arriba.
-    const p = key(t, [[14.8, [1.3, 1.11, 8.3]], [16.4, [1.4, 1.11, 8.5], E.inOutSine], [17.8, [1.5, 1.11, 8.6], E.inOutSine], [19.4, [0.8, 1.13, 8.7], E.inOut], [20.85, [-0.75, 1.11, 8.7], E.inOutSine], [22.4, [-0.6, 1.08, 8.0], E.inOut]]);
-    const tg = key(t, [[14.8, [1.3, 0.36, 0.6]], [16.4, [1.4, 0.36, 0.6], E.inOutSine], [17.8, [1.5, 0.36, 0.6], E.inOutSine], [19.4, [0.8, 0.38, 0.6], E.inOut], [20.85, [-0.75, 0.36, 0.6], E.inOutSine], [22.4, [-0.6, 0.34, 0.6], E.inOut]]);
+    const p = key(t, [[14.8, [1.3, 1.11, 8.3]], [16.4, [1.4, 1.11, 8.5], E.inOutSine], [17.8, [1.5, 1.11, 8.6], E.inOutSine], [19.4, [0.8, 1.13, 8.7], E.inOut], [20.85, [-1.0, 1.11, 8.7], E.inOutSine], [22.4, [-0.85, 1.08, 8.0], E.inOut]]);
+    const tg = key(t, [[14.8, [1.3, 0.36, 0.6]], [16.4, [1.4, 0.36, 0.6], E.inOutSine], [17.8, [1.5, 0.36, 0.6], E.inOutSine], [19.4, [0.8, 0.38, 0.6], E.inOut], [20.85, [-1.0, 0.36, 0.6], E.inOutSine], [22.4, [-0.85, 0.34, 0.6], E.inOut]]);
     const [sx, sy] = shake(t, T.land, 0.1, 0.5);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0] + sx * 0.3, tg[1], tg[2]);
@@ -153,7 +153,7 @@ export async function dojo(ctx) {
     const bob = Math.sin(t * 6.2) * 0.02 * guard;
     const reach = seg(t, T.grip - 0.3, T.grip, E.out);
     const turn = seg(t, T.turn, T.load, E.inOut);
-    const loadK = seg(t, T.load - 0.1, 19.85, E.out) * (1 - seg(t, 20.55, T.land + 0.25));
+    const loadK = seg(t, T.load - 0.1, 19.85, E.out) * (1 - seg(t, 20.12, 20.6));
     const rise = seg(t, T.up, T.up + 0.45, E.inOut);
     const bow2 = Math.sin(clamp((t - T.bow2) / 0.65) * Math.PI);
     // Avanza al agarrar, retrocede hacia el grande al girar (su espalda contra
@@ -164,15 +164,17 @@ export async function dojo(ctx) {
     let bx = lerp(BX0, GRIPX, runK);
     bx -= 0.16 * seg(t, T.grip, T.load, E.out); // su impulso lo sigue llevando
     const backX = bx - 0.8; // espalda del pequeño contra su frente
-    small.position.x = lerp(sx0, backX, turn) + 0.3 * rise;
+    // Saluda un paso más atrás (las cabezas no se tocan) y después avanza.
+    const paso = 1 - seg(t, 15.95, 16.4, E.inOut), pasoK = Math.sin(clamp((t - 15.95) / 0.45) * Math.PI);
+    small.position.x = lerp(sx0, backX, turn) + 0.3 * rise - 0.32 * paso;
     small.rotation.y = lerp(Math.PI / 2, -Math.PI / 2, turn);
     const sp0 = {
       bend: bow * 0.6 + guard * 0.1 + reach * -0.08 + loadK * 0.9 - rise * 0.02 + bow2 * 0.5,
       nod: -guard * 0.08 + bow * 0.2 + loadK * 0.35 + bow2 * 0.25,
       shLx: -guard * 0.9, shRx: -guard * 0.9, shLz: guard * 0.2, shRz: guard * 0.2,
       elL: -0.35 - guard * 0.8, elR: -0.35 - guard * 0.8,
-      hipL: -guard * 0.3 - loadK * 0.75 - bow2 * 0.1, hipR: guard * 0.25 - loadK * 0.75 - bow2 * 0.1,
-      knL: guard * 0.42 + loadK * 1.2, knR: guard * 0.32 + loadK * 1.2,
+      hipL: -guard * 0.3 - loadK * 0.75 - bow2 * 0.1 - pasoK * 0.45, hipR: guard * 0.25 - loadK * 0.75 - bow2 * 0.1 + pasoK * 0.15,
+      knL: guard * 0.42 + loadK * 1.2 + pasoK * 0.5, knR: guard * 0.32 + loadK * 1.2,
       twist: loadK * 0.25,
       blink: blinkAt(t, 1), smile: 1 + seg(t, T.up, T.up + 0.4) * 0.5, brow: -loadK * 0.03 - guard * 0.02,
     };
@@ -202,9 +204,11 @@ export async function dojo(ctx) {
     const flying = t >= T.load;
     // Vuelo: cadera y giro (0 de pie, 4.71 de espaldas en el tatami).
     const xt = backX; // dónde quedó el pequeño
-    const hx = key(t, [[T.load, bx], [19.75, xt + 0.2, E.out], [20.05, xt - 0.5, E.inOutSine], [20.35, xt - 1.5, E.inOutSine], [20.6, xt - 2.2, E.inOutSine], [T.land, xt - 2.55, E.out]]);
-    const hy = key(t, [[T.load, 0.62 * BIG], [19.75, 1.7, E.out], [20.05, 2.45, E.out], [20.35, 2.45, E.inOutSine], [20.6, 1.5, E.in], [T.land, HY_LAND, E.out]]);
-    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 1.0, E.in], [20.05, 2.0, E.lin], [20.35, 3.4, E.lin], [20.6, 4.3, E.lin], [T.land, 4.71, E.out]]);
+    // Arco más alto y el giro llega después de pasar por encima: la cabeza del
+    // grande siempre queda a la izquierda (o arriba) de la del pequeño.
+    const hx = key(t, [[T.load, bx], [19.75, xt + 0.2, E.out], [20.05, xt - 0.65, E.inOutSine], [20.35, xt - 2.0, E.inOutSine], [20.6, xt - 2.65, E.inOutSine], [T.land, xt - 2.85, E.out]]);
+    const hy = key(t, [[T.load, 0.62 * BIG], [19.75, 1.85, E.out], [20.05, 2.75, E.out], [20.35, 2.6, E.inOutSine], [20.6, 1.6, E.in], [T.land, HY_LAND, E.out]]);
+    const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.8, E.in], [20.05, 1.5, E.lin], [20.35, 2.7, E.lin], [20.6, 3.9, E.lin], [T.land, 4.71, E.out]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
       bigRoot.position.set(hx, hy + bounce, 0.6 - 0.55 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
@@ -223,6 +227,10 @@ export async function dojo(ctx) {
       bigRoot.rotation.z = th + lean;
       bigRoot.position.set(bx, 0.62 * BIG, 0.6);
     }
+    // El brazo que le agarran (manga) va hacia adelante: la mano del pequeño
+    // queda en la manga, a la altura del hombro, y no en la cadera.
+    const manga = seg(t, T.grip - 0.25, T.grip + 0.1) * (1 - seg(t, T.land - 0.1, T.land + 0.2));
+    bp.shRx = lerp(bp.shRx ?? 0, -1.45, manga); bp.shRz = lerp(bp.shRz ?? 0.12, 0.15, manga); bp.elR = lerp(bp.elR ?? -0.15, -0.35, manga);
     big.pose(bp);
     if (!flying) plantar(B, (dy) => { bigRoot.position.y += dy + (running ? Math.abs(Math.sin(runPh * Math.PI * 2)) * 0.06 : 0) + stomp * 0.04; });
     // Nadie atraviesa a nadie: de pie, el grande se queda un poco más atrás;
@@ -268,7 +276,7 @@ export async function dojo(ctx) {
     // ---- flecha del impulso, anillo, polvo y chispas ----
     arrow.reveal(seg(t, 19.3, 20.6, E.inOut));
     arrow.children.forEach((m) => { m.material.transparent = true; m.material.opacity = 0.85 * (1 - seg(t, 21.0, 21.5)); });
-    const LX = backX - 2.0;
+    const LX = backX - 2.3;
     const ik = clamp((t - T.land) / 0.6);
     ring.visible = t > T.land && ik < 1;
     ring.position.set(LX, 0.03, 0.45); ring.scale.setScalar(0.6 + E.out(ik) * 2.0); ring.material.opacity = 0.6 * (1 - ik);

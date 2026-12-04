@@ -441,11 +441,11 @@ export function logo3d(logoTex, w = 2.2) {
 // teclado se ve raro»). Teclas de borde casi recto, placa oscura con la misma
 // separación entre todas y la J dorada como una tecla más.
 const FILAS = [
-  [[1, "`"], [1, "1"], [1, "2"], [1, "3"], [1, "4"], [1, "5"], [1, "6"], [1, "7"], [1, "8"], [1, "9"], [1, "0"], [1, "-"], [1, "="], [2, "⌫"]],
+  [[1, "`"], [1, "1"], [1, "2"], [1, "3"], [1, "4"], [1, "5"], [1, "6"], [1, "7"], [1, "8"], [1, "9"], [1, "0"], [1, "-"], [1, "="], [2, "Back"]],
   [[1.5, "Tab"], [1, "Q"], [1, "W"], [1, "E"], [1, "R"], [1, "T"], [1, "Y"], [1, "U"], [1, "I"], [1, "O"], [1, "P"], [1, "["], [1, "]"], [1.5, "\\"]],
   [[1.75, "Caps"], [1, "A"], [1, "S"], [1, "D"], [1, "F"], [1, "G"], [1, "H"], [1, "J"], [1, "K"], [1, "L"], [1, ";"], [1, "'"], [2.25, "Enter"]],
   [[2.25, "Shift"], [1, "Z"], [1, "X"], [1, "C"], [1, "V"], [1, "B"], [1, "N"], [1, "M"], [1, ","], [1, "."], [1, "/"], [2.75, "Shift"]],
-  [[1.25, "Ctrl"], [1.25, "⌘"], [1.25, "Alt"], [6.25, ""], [1.25, "Alt"], [1.25, "Fn"], [1.25, "☰"], [1.25, "Ctrl"]],
+  [[1.25, "Ctrl"], [1.25, "Cmd"], [1.25, "Alt"], [6.25, ""], [1.25, "Alt"], [1.25, "Fn"], [1.25, "Menu"], [1.25, "Ctrl"]],
 ];
 function teclado() {
   const U = 0.088, KW = 15 * U, gap = 0.01;
@@ -610,34 +610,46 @@ export async function cuarto(ctx) {
     // Del primer plano de la J se abre hacia la derecha mirando la pantalla
     // (por encima de sus manos) y queda detrás de su hombro derecho.
     const p = key(t, [
-      [5.2, [kbW.x + 0.05, kbW.y + 0.2, kbW.z + 0.24]],
-      [5.85, [kbW.x + 0.13, kbW.y + 0.22, kbW.z + 0.2], E.inOutSine],
-      [6.3, [0.95, 1.8, -0.8], E.inOutSine],
+      // Teclado visto desde arriba, casi a plomo (todas las letras derechas y
+      // con la misma orientación); sube a plomo hasta ver el teclado entero
+      // con sus manos (el «arriba» de la cámara sigue siendo el fondo del
+      // escritorio: las letras no giran) y después se inclina a la pantalla.
+      [5.2, [kbW.x, kbW.y + 0.37, kbW.z + 0.1]],
+      [5.85, [kbW.x + 0.01, kbW.y + 0.34, kbW.z + 0.09], E.inOutSine],
+      [6.15, [0.07, 1.95, -0.9], E.inOutSine],
+      [6.35, [0.6, 2.22, -0.72], E.inOutSine],
+      [6.6, [0.98, 2.02, -0.6], E.inOutSine],
       [7.0, [1.9, 2.2, 0.5], E.inOutSine],
       [7.8, [1.75, 2.05, 1.1], E.inOutSine],
       [8.8, [1.6, 2.1, 1.6], E.inOutSine],
       [9.3, [1.2, 2.0, 2.2], E.inOutSine],
-      [10.1, [0.5, 2.05, 3.7], E.inOut],
-      [12.4, [0.48, 2.0, 3.55], E.inOutSine],
-      [13.5, [0.5, 2.05, 3.6], E.inOutSine],
-      [14.8, [0.6, 2.35, 3.0], E.inOut],
+      // Junior centrado (el saludo ya no se corta por la izquierda) y al
+      // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
+      [10.1, [0.28, 2.05, 3.75], E.inOut],
+      [12.4, [0.3, 2.0, 3.6], E.inOutSine],
+      [13.5, [0.25, 2.25, 3.9], E.inOutSine],
+      [14.8, [0.25, 2.4, 3.6], E.inOut],
     ]);
     const tg = key(t, [
-      [5.2, [kbW.x, kbW.y - 0.01, kbW.z]],
-      [5.85, [kbW.x, kbW.y - 0.01, kbW.z], E.inOutSine],
-      [6.3, [0.0, 1.85, -1.5], E.inOutSine],
+      [5.2, [kbW.x, kbW.y, kbW.z + 0.03]],
+      [5.85, [kbW.x, kbW.y, kbW.z + 0.03], E.inOutSine],
+      [6.15, [0.05, 1.15, -0.78], E.inOutSine],
+      [6.35, [0.02, 1.48, -1.12], E.inOutSine],
+      [6.6, [0.0, 1.8, -1.42], E.inOutSine],
       [7.0, [0.0, 1.7, -1.0], E.inOutSine],
       [7.8, [0.0, 1.45, -0.6], E.inOutSine],
       [8.8, [0.1, 1.45, -0.45], E.inOutSine],
       [9.3, [0.25, 1.48, -0.25], E.inOutSine],
-      [10.1, [0.38, 1.5, -0.2], E.inOut],
-      [12.4, [0.38, 1.52, -0.2], E.inOutSine],
-      [13.5, [0.42, 1.6, -0.25], E.inOutSine],
-      [14.8, [0.55, 2.2, -0.5], E.inOut],
+      [10.1, [0.14, 1.5, -0.2], E.inOut],
+      [12.4, [0.18, 1.52, -0.2], E.inOutSine],
+      [13.5, [0.2, 1.72, -0.3], E.inOutSine],
+      [14.8, [0.2, 1.8, -0.4], E.inOut],
     ]);
     camera.position.set(...p);
+    const upK = seg(t, 6.15, 6.55, E.inOutSine);
+    camera.up.set(0, upK, upK - 1).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 42], [5.85, 40], [6.3, 48], [7.0, 50], [10.1, 54], [13.5, 54], [14.8, 50]]);
+    camera.fov = key(t, [[5.2, 50], [5.85, 48], [6.15, 52], [6.35, 56], [6.6, 50], [7.0, 50], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -675,6 +687,13 @@ export async function cuarto(ctx) {
     // «director»: la mano al pecho; «Judo»: la mano arriba hacia el logo.
     const chest = seg(t, T.chest, T.chest + 0.25, E.outBack) * (1 - seg(t, 13.25, 13.5));
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
+    // Más vida: antes de subir el brazo lo baja y se encoge (anticipación); al
+    // terminar de girar la silla rebota en el asiento; al hablar marca las
+    // sílabas con la cabeza y respira.
+    const upAnt = t < T.logo ? Math.sin(clamp((t - (T.logo - 0.34)) / 0.32) * Math.PI) : 0;
+    const rebote = Math.sin(clamp((t - T.settle + 0.06) / 0.32) * Math.PI) * (t > T.settle - 0.06 ? 1 : 0);
+    const acento = t > 9.5 && t < 14.3 ? habla(t) : 0;
+    const respira = Math.sin(t * 1.7) * 0.014;
     // Cada brazo mezcla poses: teclear, en las piernas, saludo, pecho, bandera, logo.
     const restK = desk2lap;
     const mix = (base, ...ps) => ps.reduce((a, [w, v]) => lerp(a, v, w), base);
@@ -682,15 +701,17 @@ export async function cuarto(ctx) {
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [chest, -1.1]),
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, -1.1], [up, -2.6]),
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, -1.1], [up, -2.6]) + upAnt * 0.35,
       shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [chest, -0.1]),
       shRz: mix(lerp(0.0, 0.12, restK), [present, 0.8], [up, 0.5]),
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [chest, -1.4]),
       elR: mix(lerp(tyRe, -0.85, restK), [present, -0.8], [up, -0.1]),
       hipL: -1.42, hipR: -1.42, knL: 1.3, knR: 1.38,
-      bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 - chest * 0.05,
+      bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 - chest * 0.05 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
+      side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
+      y: -rebote * 0.035,
       twist: present * -0.12,
-      nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.025 * turned - up * 0.28 - chest * 0.08,
+      nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 - chest * 0.08 + acento * 0.045 + upAnt * 0.08 + rebote * 0.06,
       look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.85 + up * 0.25,
       cock: waveUp * 0.1 + present * 0.06,
       blink: blinkAt(t, 5), brow: waveUp * 0.025 + up * 0.03,
@@ -718,7 +739,7 @@ export async function cuarto(ctx) {
     const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
     logo.visible = t > T.logo;
     mon.getWorldPosition(v); v.y += 0.95;
-    const dest = new THREE.Vector3(0.62, 2.95, -0.55);
+    const dest = new THREE.Vector3(0.18, 3.2, -0.55);
     const rush = seg(t, T.rush, 15.0, E.in);
     logo.position.set(lerp(v.x, dest.x, lk) + rush * 0.05, lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk) + rush * 1.2);
     logo.scale.setScalar(Math.max(0.001, lerp(0.12, 1, lk)));
