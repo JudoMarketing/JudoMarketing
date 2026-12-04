@@ -111,7 +111,7 @@ export async function ajedrez(ctx) {
   const light = mat("#9585c4", { r: 0.7 }), dark = mat("#3a2382", { r: 0.7 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];
   for (let f = 0; f < 8; f++) for (let rk = 0; rk < 8; rk++) { const [x, z] = sq(f, rk); scene.add(at(mesh(G.box(0.98, 0.06, 0.98, 0.02), (f + rk) % 2 ? light : dark, false), x, 0.03, z)); }
-  // Utilería gigante en la mesa: taza a la izquierda, libros atrás, lámpara.
+  // Utilería gigante en la mesa: taza a la izquierda y la luz de una lámpara.
   // Sin planta: la cámara del final la atravesaba («la cosa verde»).
   const mugM = mat("#efe8dc", { r: 0.7 });
   const mug = at(new THREE.Group(), -10.5, 0, 7.5); scene.add(mug);
@@ -119,7 +119,8 @@ export async function ajedrez(ctx) {
   mug.add(at(mesh(G.cyl(2.23, 2.23, 0.6, 40), mat("#e0702f", { r: 0.7 })), 0, 3.2, 0));
   const asa = at(mesh(new THREE.TorusGeometry(1.1, 0.35, 12, 32), mugM), 0, 2.4, -2.3); asa.rotation.y = Math.PI / 2; mug.add(asa);
   mug.add(at(mesh(G.cyl(2.0, 2.0, 0.1, 40), mat("#3b2416", { r: 0.6 })), 0, 4.5, 0));
-  for (let i = 0; i < 4; i++) scene.add(at(mesh(G.box(6 - i * 0.4, 0.9, 4.2, 0.08), mat(["#c84a1c", "#1b1928", "#d9d2c6", "#2f5fb0"][i], { r: 0.7 })), 6.5, 0.45 + i * 0.92, -9.0)).children.at(-1).rotation.y = 0.15 * (i % 2 ? 1 : -1);
+  // Ronda 3: sin la pila de libros: el libro naranja de abajo se colaba
+  // cortado en la esquina de arriba a la derecha (39.0 a 40.2 s).
   // Luz cálida de una lámpara fuera de cuadro (la pantalla naranja distraía).
   const lampL = new THREE.PointLight("#ffc27a", 12, 24, 1.6); lampL.position.set(-6.5, 6.5, -5.5); scene.add(lampL);
   for (let i = 0; i < 4; i++) { const c = cloud(410 + i, 1.4); c.position.set(-14 + i * 9, 10 + r() * 3, -20); scene.add(c); }
@@ -222,7 +223,16 @@ export async function ajedrez(ctx) {
     }
     const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
-    camera.fov = 50; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    // Ronda 3: todo el ajedrez se veía 100 a 150 px más abajo de lo que
+    // debía (el peón, la reina y el rey quedaban detrás del subtítulo, y≈1050
+    // a 1200). Un poco más abierto (zoom) y el cuadro corrido hacia abajo
+    // (setViewOffset: la acción sube en la pantalla sin cambiar la perspectiva).
+    // En el plano final (reina y rey, más bajos) vuelve al zoom normal y sube
+    // un poco más, para no dejar media pantalla de mesa vacía.
+    const fin = seg(t, T.promo, 43.35, E.inOut);
+    camera.fov = 50; camera.zoom = lerp(0.86, 1.0, fin);
+    camera.setViewOffset(1080, 1920, 0, lerp(130, 175, fin), 1080, 1920);
+    camera.updateMatrixWorld();
   }
   function update(t) {
     camara(t);
@@ -255,7 +265,7 @@ export async function ajedrez(ctx) {
     // Bombillo sobre la cabeza del peón
     const bk = seg(t, T.idea, T.idea + 0.3, E.outBack) * (1 - seg(t, T.plan + 0.5, T.plan + 0.9));
     bulb.visible = bk > 0.001; bulb.scale.setScalar(Math.max(0.001, bk));
-    bulb.position.set(pawn.position.x, 1.55 + Math.sin(t * 3) * 0.03, pawn.position.z);
+    bulb.position.set(pawn.position.x, 1.49 + Math.sin(t * 3) * 0.03, pawn.position.z);
     bulb.quaternion.copy(camera.quaternion);
     bulbM.emissiveIntensity = seg(t, T.idea + 0.1, T.idea + 0.3) * 1.4;
     rayos.forEach((ry, i) => { const k = seg(t, T.idea + 0.15 + i * 0.03, T.idea + 0.35 + i * 0.03); ry.visible = k > 0.01; ry.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(t * 10 + i) * 0.15))); });
