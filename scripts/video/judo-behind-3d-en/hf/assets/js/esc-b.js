@@ -253,7 +253,19 @@ export async function dojo(ctx) {
     return { P: a.addScaledVector(n, r * o.getWorldScale(_s).x), n };
   }
 
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 21.0, up: 21.05, bow2: 21.75 };
+  // Puntos de la superficie de la cabeza del pequeño (con el pelo), en el
+  // espacio de la cabeza: para que el pelo tampoco entre en el grande.
+  const puntosCabeza = [];
+  small.updateWorldMatrix(true, true);
+  {
+    const inv = S.head.matrixWorld.clone().invert();
+    S.head.traverse((m) => {
+      if (!m.isMesh || m.geometry.type === "CircleGeometry") return;
+      const pos = m.geometry.attributes.position, mm = inv.clone().multiply(m.matrixWorld);
+      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 40))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
+    });
+  }
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 20.3, up: 21.05, bow2: 21.75 };
   const SX0 = 0.75, BX0 = 2.9;
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
@@ -353,16 +365,19 @@ export async function dojo(ctx) {
     // 20.2 a 20.83: el pequeño lo sigue tirando de la manga y cae de espaldas.
     const xt = backX; // dónde quedó el pequeño
     const hx = key(t, [[T.load, bx], [19.75, xt + 0.35, E.inOut], [20.0, xt - 0.1, E.inOutSine], [T.off, xt - 0.65, E.inOutSine], [20.32, xt - 1.45, E.inOutSine], [20.42, xt - 2.15, E.inOutSine], [20.62, xt - 2.65, E.inOutSine], [T.land, xt - 2.8, E.out]]);
-    const hy = key(t, [[T.load, HIPB * BIG], [19.75, 1.4, E.inOut], [20.0, 1.75, E.inOutSine], [T.off, 2.1, E.out], [20.32, 2.6, E.out], [20.42, 2.45, E.inOutSine], [20.62, 1.35, E.in], [T.land, HY_LAND, E.out]]);
+    const hy = key(t, [[T.load, HIPB * BIG], [19.75, 1.4, E.inOut], [20.0, 1.75, E.inOutSine], [T.off, 2.15, E.out], [20.32, 2.72, E.out], [20.42, 2.62, E.inOutSine], [20.62, 1.45, E.in], [T.land, HY_LAND, E.out]]);
     const th = key(t, [[T.grip, 0], [T.load, 0.25, E.inOut], [19.75, 0.9, E.inOut], [20.0, 1.6, E.lin], [T.off, 2.3, E.lin], [20.32, 3.15, E.lin], [20.42, 3.75, E.lin], [20.62, 4.4, E.lin], [T.land, 4.71, E.out]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
       bigRoot.position.set(hx, hy + bounce, 0.6 - 0.12 * Math.sin(clamp((t - T.load) / (T.land - T.load)) * Math.PI));
       bigRoot.rotation.z = th;
       const fk = Math.sin(clamp((t - T.load) / 1.25) * Math.PI);
+      // Al pasar de cabeza se hace bolita (barbilla al pecho, rodillas
+      // recogidas): se lee como una voltereta y no como un muñeco clavado.
+      const bola = Math.exp(-Math.pow((th - Math.PI) / 0.75, 2));
       Object.assign(bp, {
-        bend: 0.25 * (1 - seg(t, T.land - 0.1, T.land + 0.1)), nod: t > T.land - 0.15 ? 0.55 - Math.max(0, Math.sin((t - 21.3) * 2.2)) * 0.25 * seg(t, 21.3, 21.6) : -0.25,
-        hipL: -0.35 - 0.9 * fk, hipR: -0.2 - 0.8 * fk, knL: 0.35 + 1.0 * fk, knR: 0.25 + 0.9 * fk,
+        bend: 0.25 * (1 - seg(t, T.land - 0.1, T.land + 0.1)) + 0.4 * bola, nod: (t > T.land - 0.15 ? 0.55 - Math.max(0, Math.sin((t - 21.3) * 2.2)) * 0.25 * seg(t, 21.3, 21.6) : -0.25) + 0.45 * bola,
+        hipL: -0.35 - 0.9 * fk - 0.45 * bola, hipR: -0.2 - 0.8 * fk - 0.45 * bola, knL: 0.35 + 1.0 * fk + 0.5 * bola, knR: 0.25 + 0.9 * fk + 0.5 * bola,
         // El brazo libre se abre y golpea el tatami al caer (ukemi).
         shLx: -0.4 - 0.8 * fk, shLz: lerp(0.9 + fk * 0.4, 1.25, seg(t, T.land - 0.15, T.land)), elL: -0.2 - 0.5 * fk,
         blink: 0, brow: 0.07, smile: 0.35, smileW: 0.7,
@@ -404,13 +419,30 @@ export async function dojo(ctx) {
       }
     };
     resolver();
+    // Ajuste fino con las formas reales: la cabeza y el torso del pequeño no
+    // entran en el torso, la cabeza ni las piernas del grande.
+    if (t >= T.grip) {
+      const duros = colB.filter((c) => !B.arms[-1].sh.getObjectById(c.m.id) && !B.arms[1].sh.getObjectById(c.m.id));
+      for (let it = 0; it < 12; it++) {
+        small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true); preparar(duros);
+        const hs = S.head.getWorldScale(_s).x;
+        const pts = [[S.head.localToWorld(new V3(0, 0, 0)), 0.45 * hs], ...puntosCabeza.map((q) => [S.head.localToWorld(q.clone()), 0.01]), [S.spine.localToWorld(new V3(0, 0.55, 0)), 0.3], [S.spine.localToWorld(new V3(0, 0.25, 0)), 0.3]];
+        let pen = -9, cual = null;
+        for (const [p, r] of pts) for (const c of duros) { const d = r - distancia(c, p); if (d > pen) { pen = d; cual = p; } }
+        if (globalThis.__dbgSep) globalThis.__dbgSep.push([t, it, pen, duros.length]); // PROBE-TMP
+        if (pen <= 0.003) break;
+        const dir = wp(B.spine).sub(cual); dir.z = 0; dir.normalize();
+        if (t < T.load) dir.set(1, 0, 0);
+        bigRoot.position.addScaledVector(dir, pen + 0.004);
+      }
+    }
     // Y nadie queda bajo el tatami.
     if (flying) { big.updateWorldMatrix(true, true); let lo = 9; for (const e of esB) { e.o.localToWorld(_a.copy(e.c)); lo = Math.min(lo, _a.y - e.r); } if (lo < 0) bigRoot.position.y -= lo; }
     big.updateWorldMatrix(true, true); small.updateWorldMatrix(true, true);
 
     for (const U of [S, B]) for (const s of [-1, 1]) U.arms[s].hand.rotation.set(0, 0, 0);
     dB[-1](0.3); dB[1](0.3);
-    const kGB = seg(t, T.grip - 0.55, T.grip, E.inOut) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
+    const kGB = seg(t, T.grip - 0.85, T.grip, E.inOut) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
     if ((reach > 0 || kGB > 0) && t < T.suelta + 0.2) {
       const giro = small.rotation.y - Math.PI / 2;
       const polo = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), giro);
@@ -423,7 +455,7 @@ export async function dojo(ctx) {
       // 1) Brazo derecho del grande: el pequeño lo jala hacia su propia cadera,
       // por su costado (como el hikite de verdad), nunca frente a la cara.
       const kb = seg(t, T.turn, T.load, E.inOut) * kManga;
-      const delante = S.spine.localToWorld(new V3(0.56, 0.2, 0.28));
+      const delante = S.spine.localToWorld(new V3(0.64, 0.1, 0.08));
       if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
       small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
       const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
@@ -431,9 +463,9 @@ export async function dojo(ctx) {
         // 2) El grande agarra las mangas del pequeño (antes del giro).
         if (kGB > 0) {
           small.updateWorldMatrix(true, true);
-          const gR = sobreBrazo(S.arms[-1].sh, -0.2, 0.11, S.arms[-1].sh.localToWorld(new V3(-1, 0.5, 0)));
+          const gR = sobreBrazo(S.arms[-1].sh, -0.3, 0.11, S.arms[-1].sh.localToWorld(new V3(-1, -0.35, 0)));
           agarrar(B, 1, gR.P, gR.n, new V3(0, -1, 0.6), colS, kGB, rBR);
-          const gL = sobreBrazo(S.arms[1].sh, -0.2, 0.11, S.arms[1].sh.localToWorld(new V3(1, 0.5, 0)));
+          const gL = sobreBrazo(S.arms[1].sh, -0.3, 0.11, S.arms[1].sh.localToWorld(new V3(1, -0.35, 0)));
           agarrar(B, -1, gL.P, gL.n, new V3(0, -1, -0.6), colS, kGB, rBL);
         }
         big.updateWorldMatrix(true, true);
@@ -443,7 +475,7 @@ export async function dojo(ctx) {
         const Pm = mArr.P.lerp(mAnt.P, u), nm = mArr.n.lerp(mAnt.n, u).normalize();
         agarrar(S, -1, Pm, nm, polo(0, -1, 0.35), colB, kManga, rSL);
         const Ps = B.spine.localToWorld(new V3(0.0, 0.47, 0.33)), ns = B.spine.localToWorld(new V3(0.0, 0.47, 1.33)).sub(B.spine.localToWorld(new V3(0.0, 0.47, 0.33))).normalize();
-        const ax = sobreBrazo(B.arms[1].sh, -0.1, 0.11, hombroR);
+        const ax = sobreBrazo(B.arms[1].sh, -0.2, 0.11, hombroR);
         const Pr = Ps.lerp(ax.P, u), nr = ns.lerp(ax.n, u).normalize();
         agarrar(S, 1, Pr, nr, polo(0, -1, -0.35), colB, kSolapa, rSR);
         small.updateWorldMatrix(true, true);

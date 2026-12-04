@@ -76,6 +76,20 @@ export async function caminata(ctx) {
   for (let i = 0; i < 9; i++) { const hh = at(mesh(G.sph(10 + r() * 8, 32), hillM[i % 3]), -50 + i * 13, -6 - r() * 3, -75 - r() * 15); hh.scale.y = 0.5; scene.add(hh); }
   for (let i = 0; i < 8; i++) { const c = cloud(130 + i, 1.4 + r()); c.position.set(-30 + i * 9, 9 + r() * 7, -70); scene.add(c); }
   const sunDisc = at(mesh(G.sph(5, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.6, 0.9), fog: false }), false), 0, 6, -90); scene.add(sunDisc);
+  // Arbustos bajos con flores a los dos lados del camino, cerca de la cámara:
+  // llenan las esquinas de abajo, que eran camino y pasto vacíos (auditor, 3.ª
+  // y 4.ª pasada). Bajos (≤ 0.6 m) y fuera del camino: la cámara pasa por arriba.
+  const bushM = [mat("#3f9a4c", { r: 0.85 }), mat("#4fae55", { r: 0.85 }), mat("#357f43", { r: 0.85 })];
+  const rb = prng(41);
+  for (let z = 12.5; z > -2; z -= 1.05) for (const s of [-1, 1]) {
+    if (s < 0 && Math.abs(z - 8.5) < 0.7) continue; // el farol de la izquierda
+    const b = at(new THREE.Group(), s * (1.72 + rb() * 0.35), 0, z + (rb() - 0.5) * 0.4); scene.add(b);
+    for (let j = 0; j < 3; j++) {
+      const r0 = 0.24 + rb() * 0.14, bl = at(mesh(G.sph(r0, 18), bushM[(j + (z > 0 ? 1 : 0)) % 3]), (j - 1) * 0.26 * s + (rb() - 0.5) * 0.1, r0 * 0.75, (rb() - 0.5) * 0.3);
+      bl.scale.y = 0.85; b.add(bl);
+    }
+    for (let j = 0; j < 5; j++) { const a = rb() * Math.PI * 2, rr = 0.15 + rb() * 0.3; b.add(at(mesh(G.sph(0.05, 8), mat(flowerC[(j + Math.round(z)) % 5], { r: 0.6 }), false), Math.cos(a) * rr, 0.42 + rb() * 0.16, Math.sin(a) * rr * 0.6)); }
+  }
   // Flores que nacen al paso de los dos
   const grow = [];
   for (let i = 0; i < 24; i++) {
@@ -110,15 +124,29 @@ export async function caminata(ctx) {
   // mano izquierda de Junior en el borde izquierdo y la derecha del cliente en el derecho).
   const qGrip = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
   const gJ = new THREE.Vector3(-(DW / 2 + OUT), 0.04, -YP), gC = new THREE.Vector3(DW / 2 + OUT, 0.07, -YP);
-  const ringG = new THREE.Group(); scene.add(ringG);
-  // Radio 1.3 y centro más atrás: el arco de adelante ya no cae en la franja
-  // del subtítulo.
-  const RR = 1.3;
-  ringG.add(mesh(new THREE.TorusGeometry(RR, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff").multiplyScalar(1.2), transparent: true }), false));
+  // Anillo de la suscripción (12 meses): va colgado de la cámara, abajo del
+  // subtítulo (y ≈ 1225 a 1495), donde antes solo había camino vacío; en el
+  // piso su arco de adelante tocaba la franja del subtítulo.
+  const ringG = new THREE.Group(), ringTilt = new THREE.Group(); ringG.add(ringTilt);
+  const RR = 1.3, ringMat = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c), transparent: true, depthTest: false, depthWrite: false, fog: false });
+  const torus = mesh(new THREE.TorusGeometry(RR, 0.05, 10, 120), ringMat("#b48cff"), false); torus.renderOrder = 10; ringTilt.add(torus);
   const months = [];
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.09, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a3fa0") }), false), Math.cos(a) * RR, Math.sin(a) * RR, 0); ringG.add(d); months.push(d); }
-  const arrowHead = mesh(new THREE.ConeGeometry(0.13, 0.32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.2) }), false); ringG.add(arrowHead);
-  ringG.rotation.x = -Math.PI / 2;
+  for (let i = 0; i < 12; i++) { const a = Math.PI / 2 - (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.12, 14), ringMat("#5a3fa0"), false), Math.cos(a) * RR, Math.sin(a) * RR, 0); d.renderOrder = 11; ringTilt.add(d); months.push(d); }
+  const arrowHead = mesh(new THREE.ConeGeometry(0.17, 0.4, 16), ringMat("#f3eaff"), false); arrowHead.renderOrder = 12; ringTilt.add(arrowHead);
+  // De canto se ve como una elipse (como si estuviera en el piso, visto desde arriba).
+  ringTilt.rotation.x = -(Math.PI / 2 - 0.4);
+  const calTex = canvasTex(256, 256, (g) => {
+    const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, "#7b2dff"); gr.addColorStop(1, "#b26bff");
+    g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 6; g.stroke();
+    g.fillStyle = "#ffffff"; roundRect(g, 62, 70, 132, 120, 16); g.fill();
+    g.fillStyle = "#5a2bd6"; g.fillRect(62, 70, 132, 30);
+    g.fillStyle = "#ffffff"; for (const x of [92, 164]) { roundRect(g, x - 7, 56, 14, 30, 7); g.fill(); }
+    g.fillStyle = "#5a2bd6"; g.font = "700 62px Poppins"; g.textAlign = "center"; g.fillText("12", 128, 172);
+  });
+  const cal = new THREE.Mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshBasicMaterial({ map: calTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+  cal.renderOrder = 13; ringG.add(cal);
+  camera.add(ringG);
   const clap = sparkles(30, "#ffe9a8", 0.11, 7); scene.add(clap);
   // Insignias: van abajo del subtítulo (y ≈ 1350 a 1480), donde antes solo
   // había camino vacío; arriba de las cabezas entraban en la franja de la app.
@@ -134,7 +162,7 @@ export async function caminata(ctx) {
   // y Junior abre los dedos y saca la mano por fuera del borde.
   // Giros con pasos: turnA de frente a la cámara después del choque (deliver
   // 74.20), turn de espaldas cuando termina «on us» (78.98).
-  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.5, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.5, walk: 75.25, turn: 79.2, away: 80.05 };
+  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.2, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.5, walk: 75.25, turn: 79.2, away: 80.05 };
   const DUR_A = 0.85, DUR_B = 0.9;
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
@@ -300,7 +328,7 @@ export async function caminata(ctx) {
     const chestK = seg(t, T.turnA, T.turnA + DUR_A, E.inOutSine);
     const { spine: cSpine } = cl.userData;
     cSpine.updateWorldMatrix(true, false);
-    const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.1, 0.8, 0));
+    const qRead = new THREE.Quaternion().setFromEuler(eTmp.set(-0.1, 0.55, 0));
     const qLow = new THREE.Quaternion().setFromEuler(eTmp.set(-0.15, 0.35, 0));
     const qChest = new THREE.Quaternion(); cSpine.getWorldQuaternion(qChest); qChest.multiply(qB.setFromEuler(eTmp.set(-0.1, 0, 0)));
     const qDoc = new THREE.Quaternion();
@@ -365,11 +393,19 @@ export async function caminata(ctx) {
     }
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
-    ringG.visible = rk > 0.001; ringG.scale.setScalar(Math.max(0.001, rk)); ringG.position.set(0, 0.06, 0.8);
+    ringG.visible = rk > 0.001;
+    {
+      // Centro en (540, 1360) px a BADGE_D de la cámara; radio en pantalla ≈ 280 px
+      // (de 1225 a 1495 de alto con las bolitas: fuera del subtítulo y de los 420 px de abajo).
+      const hy = BADGE_D * Math.tan((camera.fov / 2) * Math.PI / 180), hx = hy * camera.aspect, rise = (1 - Math.min(1, rk)) * 40;
+      ringG.position.set(0, (1 - (1360 + rise) / 960) * hy, -BADGE_D);
+      ringG.scale.setScalar(Math.max(0.001, rk) * (280 / 960) * hy / RR);
+      cal.scale.setScalar(0.9 + 0.06 * Math.sin(clamp((t - T.ring - 1.9) / 0.35) * Math.PI));
+    }
     const mk = clamp((t - T.ring - 0.2) / 1.7) * 12;
-    months.forEach((d, i) => d.material.color.set(i < mk ? "#e2cfff" : "#5a3fa0").multiplyScalar(i < mk ? 1.3 : 1));
-    const aa = (mk / 12) * Math.PI * 2;
-    arrowHead.position.set(Math.cos(aa) * RR, Math.sin(aa) * RR, 0); arrowHead.rotation.z = aa;
+    months.forEach((d, i) => { d.material.color.set(i < mk ? "#f0e6ff" : "#4a2f8a"); d.scale.setScalar(i < mk ? 1.15 : 0.85); });
+    const aa = Math.PI / 2 - (mk / 12) * Math.PI * 2;
+    arrowHead.position.set(Math.cos(aa) * RR, Math.sin(aa) * RR, 0); arrowHead.rotation.z = aa + Math.PI;
     // ---- Destellos del choque de manos
     const cp = clap.geometry.attributes.position;
     clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, P5.x + Math.cos(a) * Math.cos(b) * k * 0.7, P5.y + Math.sin(b) * k * 0.7, P5.z + 0.15 + Math.sin(a) * Math.cos(b) * k * 0.4); });

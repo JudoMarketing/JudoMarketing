@@ -11,48 +11,81 @@ import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex
 export function junior() {
   return toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
 }
-// Pelo del cliente: base pegada al cráneo y mechones peinados de lado (con
-// raya), para que no se lea como casco.
+// Pelo del cliente: corto, con raya a la izquierda (auditor, 4.ª pasada: de
+// frente parecía un casco, una cúpula lisa con dos grumos donde van las
+// orejas). Ahora: base pegada al cráneo que se degrada a la piel, volumen solo
+// arriba (los lados van cortos y planos, sin ala), un flequillo de mechones en
+// punta que bajan a la frente con largos distintos (la línea del pelo queda
+// irregular) y patillas finas pegadas delante de la oreja.
+let _mechonG;
+function mechonGeo() {
+  // Mechón en punta: cono acostado, base en el origen y punta en +z.
+  if (!_mechonG) { _mechonG = new THREE.ConeGeometry(1, 1, 10, 1); _mechonG.rotateX(Math.PI / 2); _mechonG.translate(0, 0, 0.5); }
+  return _mechonG;
+}
 function peloCliente(head, color) {
-  const hm = mat(color, { r: 0.82 });
-  // Capa que sigue la línea del pelo: alta en la frente, sobre las orejas y
-  // baja por la nuca con borde irregular (no termina en raya recta).
-  // Baja hasta el cuello y se degrada a la piel (auditor, 3.ª pasada: de espaldas
-  // todavía se leía como casco).
+  const hm = mat(color, { r: 0.82 }), hm2 = mat("#6a4630", { r: 0.8 });
   const fadeM = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.85 });
-  const cap = capaPelo(0.476, Math.PI * 0.27, Math.PI * 0.5, Math.PI * 0.78, fadeM, 4, { piel: "#e0b088", pelo: color, banda: 0.26 }); cap.position.set(0, 0.035, -0.035); head.add(cap);
+  const cap = capaPelo(0.47, Math.PI * 0.27, Math.PI * 0.47, Math.PI * 0.78, fadeM, 4, { piel: "#e0b088", pelo: color, banda: 0.16 }); cap.position.set(0, 0.03, -0.03); head.add(cap);
   let k = 23;
   const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
-  const r = 0.475;
-  for (const [lat, n, len, wid] of [[0.16, 5, 0.2, 0.1], [0.4, 10, 0.21, 0.1], [0.66, 15, 0.19, 0.09], [0.92, 20, 0.15, 0.075], [1.12, 16, 0.1, 0.06], [1.3, 18, 0.08, 0.055], [1.5, 16, 0.08, 0.05], [1.7, 14, 0.07, 0.045]]) {
+  const R = 0.472, PART = -0.13;
+  // Punto, normal y base local (lado, normal, dirección) sobre el cráneo.
+  const onSkull = (az, la, lift, flowFn) => {
+    const x = Math.sin(az) * Math.sin(la) * R, z = Math.cos(az) * Math.sin(la) * R - 0.03, y = Math.cos(la) * R + 0.035;
+    const nrm = new THREE.Vector3(x, y - 0.035, z + 0.03).normalize();
+    const flow = flowFn(x, y, z, nrm);
+    flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
+    const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
+    const o = new THREE.Object3D(); o.position.set(x + nrm.x * lift, y + nrm.y * lift, z + nrm.z * lift);
+    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+    return o;
+  };
+  // Peinado: del lado derecho de la raya hacia la derecha y atrás; del
+  // izquierdo, hacia la izquierda. Los lados y la nuca, hacia abajo y atrás.
+  const peinado = (x, y, z) => x > PART ? new THREE.Vector3(0.8, -0.05, -0.55) : new THREE.Vector3(-0.85, -0.05, -0.35);
+  // Arriba: mechones con volumen (más gruesos en la coronilla).
+  for (const [lat, n, len, th] of [[0.15, 5, 0.2, 0.07], [0.35, 10, 0.21, 0.07], [0.55, 14, 0.2, 0.065], [0.75, 18, 0.17, 0.05]]) {
     for (let i = 0; i < n; i++) {
-      const az = (i / n) * Math.PI * 2 + rnd() * 0.35;
-      const front = Math.cos(az);
-      // La frente queda libre: al frente el pelo nace más arriba.
-      if (lat > 1.0 && lat < 1.2 && front > -0.2) continue;
-      if (lat > 1.2 && lat < 1.4 && (front > 0.15 || Math.abs(Math.sin(az)) < 0.5 && front > -0.5)) continue;
-      // Nuca: solo atrás, y saltando algunos para que el borde quede suelto.
-      if (lat > 1.4 && (front > -0.45 - (lat - 1.5) * 1.2 || rnd() < 0.25)) continue;
-      const la = lat + (front > 0.25 ? -(front - 0.25) * 0.12 : 0);
-      const x = Math.sin(az) * Math.sin(la) * r, z = Math.cos(az) * Math.sin(la) * r - 0.03, y = Math.cos(la) * r + 0.04;
-      const nrm = new THREE.Vector3(x, y - 0.03, z + 0.03).normalize();
-      // Raya a la izquierda (x = -0.13): a un lado peinado hacia la derecha y atrás.
-      const flow = x > -0.13 ? new THREE.Vector3(0.75, 0.05, -0.65 + front * 0.4) : new THREE.Vector3(-0.8, 0.05, -0.4);
-      flow.x += (rnd() - 0.5) * 0.25;
-      flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
-      const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
-      const tuft = at(mesh(G.sph(1, 14), hm), x + nrm.x * 0.03, y + nrm.y * 0.03, z + nrm.z * 0.03);
-      tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
-      tuft.scale.set(wid + rnd() * 0.025, 0.05 + rnd() * 0.015, len);
-      head.add(tuft);
+      const az = (i / n) * Math.PI * 2 + rnd() * 0.35, front = Math.cos(az);
+      if (lat > 0.45 && front > 0.5 - (lat - 0.45)) continue; // la frente es del flequillo
+      const o = onSkull(az, lat, th * 0.45, (x, y, z) => peinado(x, y, z).add(new THREE.Vector3((rnd() - 0.5) * 0.3, 0, 0)));
+      const m = mesh(G.sph(1, 14), i % 5 === 0 ? hm2 : hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
+      m.scale.set(0.085 + rnd() * 0.03, th + rnd() * 0.015, len); head.add(m);
     }
   }
-  // Patillas cortas delante de las orejas.
-  for (const sd of [-1, 1]) { const pt = at(mesh(G.sph(1, 12), hm), sd * 0.43, 0.1, 0.1); pt.scale.set(0.045, 0.1, 0.06); pt.rotation.z = sd * 0.2; head.add(pt); }
-  // Copete del frente peinado hacia la derecha, sobre la línea del pelo.
-  for (let i = 0; i < 4; i++) {
-    const b = at(mesh(G.sph(1, 16), hm), -0.16 + i * 0.1, 0.33 - Math.abs(i - 1.3) * 0.015, 0.26 - Math.abs(i - 1.5) * 0.02);
-    b.scale.set(0.13, 0.06, 0.1); b.rotation.set(-0.5, 0, -0.35); head.add(b);
+  // Lados y nuca: cortos y planos, pegados (sin el ala que hacía de casco).
+  for (const [lat, n] of [[0.98, 22], [1.18, 20], [1.38, 16]]) {
+    for (let i = 0; i < n; i++) {
+      const az = (i / n) * Math.PI * 2 + rnd() * 0.3, front = Math.cos(az);
+      if (front > 0.15 - (lat - 0.98) * 1.2) continue;
+      if (lat > 1.3 && rnd() < 0.3) continue;
+      const o = onSkull(az, lat, 0.008, () => new THREE.Vector3((rnd() - 0.5) * 0.2, -1, -0.35));
+      const m = mesh(G.sph(1, 12), hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
+      m.scale.set(0.055 + rnd() * 0.02, 0.022, 0.07 + rnd() * 0.02); head.add(m);
+    }
+  }
+  // Flequillo: mechones en punta que nacen arriba y bajan a la frente hacia la
+  // derecha, con largos distintos (las puntas quedan arriba de las cejas).
+  const fr = [[-0.78, 0.98], [-0.58, 0.9], [-0.39, 0.99], [-0.2, 0.92], [0.0, 1.0], [0.19, 0.9], [0.38, 0.97], [0.57, 0.88], [0.76, 0.95]];
+  fr.forEach(([az, tipLa], j) => {
+    const la0 = 0.3 + (j % 3) * 0.05;
+    const o = onSkull(az, la0, 0.014, (x, y, z, nrm) => {
+      // hacia abajo por la frente y un poco a la derecha
+      const down = new THREE.Vector3(Math.sin(az) * Math.cos(la0), -Math.sin(la0), Math.cos(az) * Math.cos(la0));
+      return down.add(new THREE.Vector3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(0.35));
+    });
+    const len = (tipLa - la0) * R * 1.08;
+    // Se inclina hacia la piel lo que se curva el cráneo (la punta no flota).
+    o.rotateX(len / (2 * R));
+    const m = mesh(mechonGeo(), j % 3 === 1 ? hm2 : hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
+    m.scale.set(0.1 + (j % 3) * 0.012, 0.03, len); head.add(m);
+  });
+  // Patillas finas y planas delante de la oreja.
+  for (const sd of [-1, 1]) {
+    const o = onSkull(sd * 1.33, 1.48, 0.006, () => new THREE.Vector3(0, -1, 0.15));
+    const m = mesh(mechonGeo(), hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
+    m.scale.set(0.026, 0.012, 0.075); head.add(m);
   }
 }
 export function cliente() {
@@ -179,9 +212,16 @@ export async function deCero(ctx) {
   const [wallsM, roofM, awnM, doorM, winM, signM] = shop.children;
   const bases = shop.children.map((m) => ({ pos: m.position.clone(), rot: m.rotation.clone() }));
   // Orden de armado (internos) y qué pieza (tuerca/tornillo) se va a cada parte.
-  const B = { slab: 53.4, walls: 53.55, door: 53.98, win: 54.12, roof: 54.3, awn: 54.58, sign: 54.82 };
+  // La base sale cuando ya no queda ninguna pieza en las palmas (la última
+  // aterriza en 53.48 y sube enseguida): antes se encimaba con el montón.
+  const B = { slab: 53.62, walls: 53.85, door: 54.1, win: 54.22, roof: 54.38, awn: 54.6, sign: 54.82 };
   const feed = [["walls", 0], ["walls", 1], ["door", 2], ["win", 3], ["roof", 4], ["awn", 5]];
   const feedM = { walls: wallsM, door: doorM, win: winM, roof: roofM, awn: awnM };
+  // Dónde se atornilla cada pieza (espacio de la tienda, sin escala): punto de
+  // la superficie de afuera y su normal. Las dos de las paredes van en las
+  // esquinas de adelante de la base, fuera de donde suben las paredes.
+  const SURF = [[-0.97, 0, 0.78, 0, 1, 0], [0.97, 0, 0.78, 0, 1, 0], [-0.45, 0.4, 0.7, 0, 0, 1], [0.36, 0.55, 0.7, 0, 0, 1], [0, 1.5, 0, 0, 1, 0], [0, 1.15, 0.7, 0, 0, 1]];
+  const SCREW = 0.15, _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);
   // (La tarjeta «Your Business» de arriba se quitó: duraba 0.8 s, no se leía en
   // el teléfono y entraba en la franja de 220 px de la app.)
   const sp = sparkles(36, "#e7d4ff", 0.1, 3); scene.add(sp);
@@ -193,7 +233,8 @@ export async function deCero(ctx) {
   const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
   const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
   // Montón de piezas sobre las palmas (relativo al centro de las manos, ejes del cliente).
-  const pile = [[-0.09, 0.12, 0.02], [0.09, 0.12, -0.03], [0.0, 0.14, 0.06], [-0.05, 0.2, -0.05], [0.07, 0.21, 0.04], [-0.01, 0.27, 0.0]];
+  // (todas acostadas: un tornillo parado se metía en las manos)
+  const pile = [[-0.08, 0.15, 0.02], [0.08, 0.15, -0.03], [0.0, 0.18, 0.07], [-0.05, 0.24, -0.05], [0.06, 0.25, 0.04], [-0.01, 0.31, 0.0]];
   function tossPhase(t) {
     // Devuelve en qué lanzamiento va y su fase 0..1.
     const i = Math.floor((t - T.toss0) / T.gap);
@@ -264,12 +305,15 @@ export async function deCero(ctx) {
     // su parte de la tienda (se encoge al encajar y la parte aparece ahí).
     function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06 + 0.48; }
     shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
-    // (en fila delante de la tienda, del lado de afuera: nunca hacia el pecho)
-    const hover = (i) => onPalm([(i - 2.5) * 0.11, 0.5 + 0.035 * Math.sin(t * 5 + i * 1.3), 0.33 + 0.02 * Math.cos(t * 4 + i)]);
+    // (en fila delante de la tienda y más arriba que su techo, a 0.6 de su
+    // tamaño: así ninguna toca la caja mientras espera su turno)
+    const hover = (i) => onPalm([(i - 2.5) * 0.1, 0.64 + 0.03 * Math.sin(t * 5 + i * 1.3), 0.44 + 0.02 * Math.cos(t * 4 + i)]);
     parts.forEach(({ p, seed }, i) => {
       const t0 = T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06, tl = landT(i);
       const [piece, fi] = feed[i];
-      const tIn = B[piece] + fi * 0.06, tGo = tIn - 0.28;
+      // (fi es el número de la pieza: antes sumaba hasta 0.3 s y el tornillo
+      // seguía afuera cuando la parte ya había salido)
+      const tIn = piece === "walls" ? 53.98 + fi * 0.08 : B[piece], tGo = tIn - 0.34;
       const k = clamp((t - t0) / (tl - t0));
       const dest = onPalm(pile[i]);
       p.visible = t > t0 && t < tIn;
@@ -279,19 +323,31 @@ export async function deCero(ctx) {
       } else {
         p.position.copy(dest);
         const settle = clamp((t - tl) / 0.15);
-        p.rotation.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2 * (i % 2), settle), lerp(tl * 5 + seed[3] * 6, seed[0] * 3, settle), 0);
+        p.rotation.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2, settle), lerp(tl * 5 + seed[3] * 6, seed[0] * 3, settle), 0);
       }
       // Suben a flotar sobre las manos (desde que empieza el armado).
       const up = seg(t, Math.max(tl + 0.05, T.build - 0.15), Math.max(tl + 0.05, T.build - 0.15) + 0.3, E.inOut);
       if (up > 0) { p.position.lerp(hover(i), up); p.rotation.y += up * t * 2; }
-      // Y entran en su parte de la tienda.
-      const go = seg(t, tGo, tIn, E.in);
+      // Y entran en su parte de la tienda (auditor, 4.ª pasada: atravesaban la
+      // caja). Se acercan a la superficie de afuera, se alinean con ella y se
+      // atornillan: giran y se hunden mientras se achican, y se esconden antes
+      // de que aparezca la parte. Nunca cruzan una pared de lado.
+      const go = seg(t, tGo, tIn - SCREW, E.inOut), sc = clamp((t - (tIn - SCREW)) / SCREW);
+      const s0 = piece === "walls" ? 0.24 : 0.3, sH = lerp(1, 0.6, up), sG = lerp(sH, s0, go) * (1 - 0.9 * E.in(sc));
+      p.scale.setScalar(sG);
       if (go > 0) {
-        const m = feedM[piece], bp = bases[shop.children.indexOf(m)].pos;
-        const tgt = shop.localToWorld(new THREE.Vector3(bp.x + (fi ? 0.5 : -0.5) * (piece === "walls" ? 1 : 0), bp.y, bp.z + 0.3));
-        p.position.lerp(tgt, go);
+        const [sx, sy, sz, nx, ny, nz] = SURF[i];
+        const n = new THREE.Vector3(nx, ny, nz).applyQuaternion(shop.quaternion).normalize();
+        const surf = shop.localToWorld(new THREE.Vector3(sx, sy, sz));
+        const half = (i % 2 ? 0.055 : 0.16) * sG;
+        // Centro: la punta toca la superficie y se hunde hasta 0.022.
+        const pre = surf.clone().addScaledVector(n, half + 0.02 * (1 - sc) - 0.022 * sc);
+        p.position.lerp(pre, go);
+        const qa = new THREE.Quaternion().setFromUnitVectors(i % 2 ? _Z : _Y, n);
+        const qs = new THREE.Quaternion().setFromAxisAngle(n, sc * Math.PI * 5);
+        p.quaternion.slerp(qs.multiply(qa), go);
       }
-      p.scale.setScalar(Math.max(0.001, 1 - go * 0.7));
+      p.visible = t > t0 && t < tIn;
     });
     // ---- La tienda se arma pieza por pieza sobre las palmas
     const pop = (t0, d = 0.24) => clamp((t - t0) / d);
@@ -464,7 +520,7 @@ export async function escalones(ctx) {
   const P = 0.5, T0 = 56.2; // pasos más lentos: sube con peso hasta 60.2 (68.2 del video)
   const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
   const TEND = T0 + steps.length * P;
-  const FK0 = 57.6, FK1 = 58.45;
+  const FK0 = 57.35, FK1 = 58.3;
   const T = { turn: TEND + 0.05, pin: 59.25, plan: 60.2, c1: 60.51, c2: 60.75, c3: 61.93, coins: 61.4, cheer: 62.25 };
   function climbState(t) {
     // x, nivel y fase de cada pie (en mundo, plano de la marcha)
@@ -493,7 +549,7 @@ export async function escalones(ctx) {
     // Plano abierto que sigue la altura del cliente: la tienda entera y el pin
     // debajo de y = 230, y los pies arriba de la franja del subtítulo (~1010 px)
     // desde que va a media escalera hasta el final.
-    const DW = 8.7, dirW = new THREE.Vector3(0, 0.155, 0.988).normalize();
+    const DW = 8.7, dirW = new THREE.Vector3(0, 0.36, 0.93).normalize();
     const tgW = [3.8 + 0.06 * seg(t, 60.5, 63.2, E.inOutSine), fy + 0.18, -0.3];
     const fin = { p: tgW.map((v, i) => v + dirW.getComponent(i) * DW), tg: tgW };
     const pc = follow.p.map((v, i) => lerp(v, fin.p[i], fk));

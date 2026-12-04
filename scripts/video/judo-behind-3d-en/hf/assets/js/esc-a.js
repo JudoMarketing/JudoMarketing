@@ -322,12 +322,30 @@ export async function cantera(ctx) {
     pick.updateMatrixWorld(true);
     poleW.set(-1, -0.7, -0.35).applyQuaternion(worker.quaternion).add(shW);
     brazoIK(WA[-1], handW, poleW);
+    // Ronda 4: la muñeca gira para que el mango corra a lo largo de los
+    // nudillos (el pulgar hacia la cabeza del pico) y los dedos, cerrados, lo
+    // rodean por debajo sin cruzarlo.
+    {
+      const H = WA[-1].hand;
+      worker.updateMatrixWorld(true);
+      const hw = H.getWorldPosition(new THREE.Vector3()), ew = WA[-1].el.getWorldPosition(new THREE.Vector3());
+      const z = new THREE.Vector3(0, 0, 1).applyQuaternion(pick.quaternion);
+      const y = ew.sub(hw).normalize(); y.addScaledVector(z, -y.dot(z)).normalize();
+      const x = new THREE.Vector3().crossVectors(y, z);
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+      H.quaternion.copy(q.premultiply(H.parent.getWorldQuaternion(new THREE.Quaternion()).invert()));
+      worker.userData.dedos[-1](GRIP);
+    }
     // La otra mano en la cadera (puño apoyado, codo afuera).
     const sp = worker.userData.spine;
     const hip = sp.localToWorld(new THREE.Vector3(0.47, 0.1, 0.06));
     const sh2 = WA[1].sh.getWorldPosition(new THREE.Vector3());
     brazoIK(WA[1], hip, new THREE.Vector3(1.2, -0.2, -0.8).applyQuaternion(worker.quaternion).add(sh2));
   }
+  // Mano del pico: dedos cerrados alrededor del mango y el pulgar apoyado a lo
+  // largo del mango, por fuera (antes cruzaban el mango).
+  const GRIP = 0.7;
+  { const th = WA[-1].hand.children[1]; th.position.set(0.05, 0.08, 0.06); th.rotation.set(Math.PI / 2, 0, 0); }
   const punta = () => pick.userData.punta.localToWorld(new THREE.Vector3(0, 0.21, 0));
   at(worker, -1.0, 0, -0.6);
   worker.pose(poseObrero(0));
@@ -455,7 +473,6 @@ export async function cantera(ctx) {
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
-    { const _d = new URLSearchParams(location.search).get("dbgcam"); if (_d) { const a = _d.split(",").map(Number); camera.position.set(a[0], a[1], a[2]); camera.up.set(0, 1, 0); camera.lookAt(a[3], a[4], a[5]); camera.fov = a[6] || 30; camera.updateProjectionMatrix(); } } // DBG
   }
   return { scene, camera, update, bloom: 0.3 };
 }
@@ -880,7 +897,8 @@ export async function cuarto(ctx) {
     // Cada brazo mezcla poses: teclear, en las piernas, saludo, pecho, bandera, logo.
     const restK = desk2lap;
     const mix = (base, ...ps) => ps.reduce((a, [w, v]) => lerp(a, v, w), base);
-    const tyLx = -1.0 + tL * 0.07 - push * 0.35, tyRx = -1.0 + tR * 0.07 - push * 0.35;
+    // Ronda 4: manos 2 cm más altas (la palma rozaba las teclas al teclear).
+    const tyLx = -1.07 + tL * 0.05 - push * 0.35, tyRx = -1.07 + tR * 0.05 - push * 0.35;
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
@@ -903,7 +921,8 @@ export async function cuarto(ctx) {
     J.arms[-1].el.rotation.z = waveUp * (-1.25 + waveOsc * 0.32);
     J.arms[1].el.rotation.z = 0;
     const wk = clamp(waveUp);
-    manoAbierta(-1, wk);
+    const uk = clamp(up);
+    manoAbierta(-1, Math.max(wk, uk));
     HW.rotation.set(0, 0, 0);
     HR.rotation.set(0, 0, 0);
     const palmaR = clamp(Math.max(present, chest));
@@ -919,6 +938,9 @@ export async function cuarto(ctx) {
       fin.addScaledVector(pal, -fin.dot(pal)).normalize().applyAxisAngle(pal, waveOsc * 0.4);
       orientaMano(HW, -1, fin, pal, wk);
     }
+    // «Judo Marketing»: la mano que sube al logo va abierta, la palma hacia
+    // la cámara y los dedos hacia el logo.
+    if (uk > 0 && wk <= 0) orientaMano(HW, -1, new THREE.Vector3(0.35, 1, -0.1), new THREE.Vector3(0.25, 0.15, 1), uk);
     // La otra mano: palma arriba hacia la bandera al presentar; palma arriba
     // y dedos hacia la cámara al explicar.
     if (palmaR > 0) {
@@ -927,7 +949,7 @@ export async function cuarto(ctx) {
       orientaMano(HR, 1, F, P, palmaR);
     }
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
-    if (J.tag) J.tag.visible = t > 10.1 && t < T.logo - 0.12;
+    if (J.tag) { J.tag.visible = t > 10.1 && t < T.logo - 0.12; J.tag.position.y = 2.74; }
 
     // ---- bandera: salta en «Venezuela» y ondea ----
     const fk = seg(t, T.flag, T.flag + 0.25, E.inOutSine);
@@ -967,7 +989,6 @@ export async function cuarto(ctx) {
     });
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
-    { const _d = new URLSearchParams(location.search).get("dbgcam"); if (_d) { const a = _d.split(",").map(Number); camera.position.set(a[0], a[1], a[2]); camera.up.set(0, 1, 0); camera.lookAt(a[3], a[4], a[5]); camera.fov = a[6] || 30; camera.updateProjectionMatrix(); } } // DBG
   }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }
