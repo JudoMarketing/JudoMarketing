@@ -555,23 +555,41 @@ export async function escalones(ctx) {
 // propose 65.59, simple 65.83, practical 66.52, solutions 66.99, growth 68.14.
 // ======================================================================
 const MOD = 0.13; // módulo: todos los dientes del mismo paso, para que encajen
-// Engranaje de dientes trapezoidales con holgura (no se tocan al girar).
-function engraneGeo(T, depth = 0.26, missing = []) {
-  const R = (MOD * T) / 2, ra = R + MOD, rf = R - 1.25 * MOD, p = (Math.PI * 2) / T;
+// Engranaje de dientes trapezoidales angostos con holgura. Perfil comprobado
+// en 2D (scratchpad agente-d3/chk-gear.cjs): A-B, B-C y C-cremallera no se
+// cruzan en ningún ángulo (antes los dientes se metían unos en otros).
+// missing: dientes que faltan. bite: [diente desde, diente hasta] de un pedazo
+// arrancado del borde (hasta el 62-75 % del radio, con orilla quebrada).
+const TIP = 0.12, ROOT = 0.27, ADD = 0.9, DED = 1.3, BL = 0.02;
+function engraneGeo(T, depth = 0.26, missing = [], bite = null) {
+  const R = (MOD * T) / 2, ra = R + ADD * MOD, rf = R - DED * MOD, p = (Math.PI * 2) / T;
   const s = new THREE.Shape();
   let first = true;
   const pt = (a, rr) => { const x = Math.cos(a) * rr, y = Math.sin(a) * rr; if (first) { s.moveTo(x, y); first = false; } else s.lineTo(x, y); };
+  const jag = [0.7, 0.62, 0.74, 0.66, 0.6, 0.72, 0.65, 0.7];
+  const inBite = (j) => bite && ((j - bite[0] + T) % T) <= ((bite[1] - bite[0] + T) % T);
   for (let j = 0; j < T; j++) {
     const c = j * p;
-    pt(c - 0.3 * p, rf);
-    if (missing.includes(j)) { pt(c - 0.1 * p, rf * 0.99); pt(c + 0.1 * p, rf * 0.985); }
-    else { pt(c - 0.15 * p, ra); pt(c + 0.15 * p, ra); }
-    pt(c + 0.3 * p, rf);
+    if (inBite(j)) {
+      // Pedazo arrancado: orilla quebrada hacia adentro.
+      for (let q = 0; q < 4; q++) pt(c - 0.5 * p + (q + 0.5) * p / 4, R * jag[(j * 4 + q) % jag.length]);
+      continue;
+    }
+    pt(c - ROOT * p, rf);
+    if (missing.includes(j)) { pt(c - 0.12 * p, rf * 0.96); pt(c, rf * 0.93); pt(c + 0.12 * p, rf * 0.965); }
+    else { pt(c - TIP * p, ra); pt(c + TIP * p, ra); }
+    pt(c + ROOT * p, rf);
     pt(c + 0.5 * p, rf * 0.998);
   }
   const hole = new THREE.Path(); hole.absarc(0, 0, Math.min(0.16, R * 0.25), 0, Math.PI * 2, true); s.holes.push(hole);
-  // Aligerado: cuatro ventanas en los engranajes grandes
-  if (T >= 12) for (let i = 0; i < 4; i++) { const h = new THREE.Path(); const a = i * Math.PI / 2 + Math.PI / 4, rc = (rf + R * 0.25) / 2 + 0.02; h.absarc(Math.cos(a) * rc, Math.sin(a) * rc, (rf - R * 0.25) * 0.32, 0, Math.PI * 2, true); s.holes.push(h); }
+  // Aligerado: cuatro ventanas en los engranajes grandes (sin la que caería
+  // en el pedazo arrancado).
+  const biteA = bite ? ((bite[0] + ((bite[1] - bite[0] + T) % T) / 2) * p) : 0, biteH = bite ? (((bite[1] - bite[0] + T) % T) / 2 + 0.5) * p : 0;
+  if (T >= 12) for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4, rc = (rf + R * 0.25) / 2 + 0.02;
+    if (bite && Math.abs(Math.atan2(Math.sin(a - biteA), Math.cos(a - biteA))) < biteH + 0.45) continue;
+    const h = new THREE.Path(); h.absarc(Math.cos(a) * rc, Math.sin(a) * rc, (rf - R * 0.25) * 0.32, 0, Math.PI * 2, true); s.holes.push(h);
+  }
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 8 });
   g.translate(0, 0, -depth / 2);
   return g;
@@ -597,7 +615,7 @@ function grieta(R, ang, seed, depth) {
     const rr2 = Math.min(R - 1.1 * MOD, rr + R * 0.13), a2 = a + (r() - 0.5) * 0.35;
     const p1 = new THREE.Vector2(Math.cos(a) * rr, Math.sin(a) * rr), p2 = new THREE.Vector2(Math.cos(a2) * rr2, Math.sin(a2) * rr2);
     const len = p1.distanceTo(p2), mid = p1.clone().add(p2).multiplyScalar(0.5);
-    const b = mesh(G.box(len + 0.02, 0.028 - i * 0.002, 0.03, 0.006), m, false); b.position.set(mid.x, mid.y, zf); b.rotation.z = Math.atan2(p2.y - p1.y, p2.x - p1.x); g.add(b);
+    const b = mesh(G.box(len + 0.02, 0.045 - i * 0.004, 0.03, 0.006), m, false); b.position.set(mid.x, mid.y, zf); b.rotation.z = Math.atan2(p2.y - p1.y, p2.x - p1.x); g.add(b);
     rr = rr2; a = a2;
   }
   return g;
@@ -700,8 +718,8 @@ export async function engranajesChat(ctx) {
   const RA = MOD * TA / 2, RB = MOD * TB / 2, RC = MOD * TC / 2;
   const cA = new THREE.Vector2(-1.2, 3.25);
   const angAB = 0.44, angBC = -0.7;
-  const cB = cA.clone().add(new THREE.Vector2(Math.cos(angAB), Math.sin(angAB)).multiplyScalar(RA + RB));
-  const cC = cB.clone().add(new THREE.Vector2(Math.cos(angBC), Math.sin(angBC)).multiplyScalar(RB + RC));
+  const cB = cA.clone().add(new THREE.Vector2(Math.cos(angAB), Math.sin(angAB)).multiplyScalar(RA + RB + BL));
+  const cC = cB.clone().add(new THREE.Vector2(Math.cos(angBC), Math.sin(angBC)).multiplyScalar(RB + RC + BL));
   // Fase de encaje: si A tiene un diente apuntando a B, B tiene un hueco apuntando a A.
   const phB = (fA) => -(TA / TB) * (fA - angAB) + angAB + Math.PI + Math.PI / TB;
   const phC = (fB) => -(TB / TC) * (fB - angBC) + angBC + Math.PI + Math.PI / TC;
@@ -709,14 +727,16 @@ export async function engranajesChat(ctx) {
   const rust = mat("#ffffff", { map: rustTex(), r: 0.9, m: 0.25, unique: true });
   const axleM = mat("#6a6488", { r: 0.45, m: 0.7 });
   const specs = [
-    { c: cA, T: TA, missOld: [3, 9], cracks: [[0.6, 11], [3.4, 12]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
-    { c: cB, T: TB, missOld: [2, 3, 7], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#1d1a2c", { r: 0.5, m: 0.45 }), rimLight: true },
-    { c: cC, T: TC, missOld: [5], cracks: [[2.6, 15], [5.5, 16]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
+    // Viejos de verdad rotos: al A le arrancaron un pedazo (3 dientes), al B le
+    // faltan 4 dientes y al C 2; grietas gruesas.
+    { c: cA, T: TA, missOld: [5, 6, 10], bite: [15, 1], cracks: [[2.2, 11], [3.4, 12], [4.6, 17]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
+    { c: cB, T: TB, missOld: [2, 3, 6, 8], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#1d1a2c", { r: 0.5, m: 0.45 }), rimLight: true },
+    { c: cC, T: TC, missOld: [4, 9], cracks: [[2.6, 15], [5.5, 16], [0.9, 18]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
   ];
   const gears = specs.map((s, i) => {
     scene.add(at(mesh(G.cyl(0.09, 0.09, 0.9, 16), axleM), s.c.x, s.c.y, -0.3)).children.at(-1).rotation.x = Math.PI / 2;
     const old = at(new THREE.Group(), s.c.x, s.c.y, 0); scene.add(old);
-    old.add(mesh(engraneGeo(s.T, DEP, s.missOld), rust));
+    old.add(mesh(engraneGeo(s.T, DEP, s.missOld, s.bite), rust));
     for (const [a, sd] of s.cracks) old.add(grieta((MOD * s.T) / 2, a, sd, DEP));
     old.add(at(mesh(G.cyl(0.2, 0.2, DEP + 0.08, 20), mat("#4a3a30", { r: 0.8, m: 0.3 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
     const nw = at(new THREE.Group(), s.c.x, s.c.y, 0); scene.add(nw);
@@ -736,18 +756,22 @@ export async function engranajesChat(ctx) {
   const dust = dustPuff(10, "#8a6248", 4); scene.add(dust);
   const dust2 = dustPuff(8, "#6e5a6a", 6); scene.add(dust2);
   // Cremallera que sube con C, con la flecha arriba
-  const rackX = cC.x + RC;
+  const rackX = cC.x + RC + BL;
   const rack = new THREE.Group(); scene.add(rack);
   {
-    const s = new THREE.Shape(), pitch = Math.PI * MOD, n = 5, y0 = -n * pitch / 2;
+    // 8 dientes (antes 5: al subir, el engranaje C se quedaba sin cremallera)
+    // con el mismo perfil angosto de los engranajes.
+    const s = new THREE.Shape(), pitch = Math.PI * MOD, n = 8, y0 = -n * pitch / 2;
     s.moveTo(MOD * 1.25 + 0.2, y0); s.lineTo(MOD * 1.25, y0);
-    for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(MOD * 1.25, yc - 0.3 * pitch); s.lineTo(-MOD, yc - 0.15 * pitch); s.lineTo(-MOD, yc + 0.15 * pitch); s.lineTo(MOD * 1.25, yc + 0.3 * pitch); }
+    for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(MOD * 1.25, yc - 0.3 * pitch); s.lineTo(-MOD * ADD, yc - TIP * pitch); s.lineTo(-MOD * ADD, yc + TIP * pitch); s.lineTo(MOD * 1.25, yc + 0.3 * pitch); }
     s.lineTo(MOD * 1.25, -y0); s.lineTo(MOD * 1.25 + 0.2, -y0); s.lineTo(MOD * 1.25 + 0.2, y0);
     const geo = new THREE.ExtrudeGeometry(s, { depth: DEP, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2 }); geo.translate(0, 0, -DEP / 2);
     rack.add(mesh(geo, mat("#3ccf7e", { r: 0.5, m: 0.3 })));
     rack.userData.len = n * pitch;
     const head = at(mesh(new THREE.ConeGeometry(0.3, 0.42, 4), mat("#3ccf7e", { r: 0.5, m: 0.3 })), MOD * 0.6, n * pitch / 2 + 0.21, 0); head.rotation.y = Math.PI / 4; rack.add(head);
   }
+  // Ranura en la base por donde sale la cremallera
+  scene.add(at(mesh(G.box(0.62, 0.05, 0.5, 0.02), mat("#0c0916", { r: 0.9 }), false), rackX + 0.12, 1.87, 0));
   // Guía de la cremallera (fija)
   scene.add(at(mesh(G.box(0.12, 4.2, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + MOD * 1.25 + 0.3, 4.0, -0.12));
   // Letrero GROWTH: apagado, se enciende en «growth»
@@ -767,12 +791,17 @@ export async function engranajesChat(ctx) {
     const tStop = T.stall;
     if (t < tStop) return jerk(t) + (t > T.clank ? 0.04 * Math.sin((t - T.clank) * 40) * Math.exp(-(t - T.clank) * 6) : 0);
     const base = jerk(tStop);
-    if (t < T.run) return base + 0.03 * Math.sin((t - tStop) * 38) * Math.exp(-(t - tStop) * 7);
+    // Trabado: el motor insiste a golpes cada 0.32 s y el tren tiembla sin avanzar.
+    if (t < T.run) return base + 0.04 * Math.sin((t - tStop) * 40) * Math.exp(-((t - tStop) % 0.32) * 9);
     // Arranque: aceleración suave hasta 0.5 rad/s
-    const W = 0.5, ramp = 0.9, u = t - T.run;
+    const W = 0.4, ramp = 0.9, u = t - T.run;
     return base + (u < ramp ? W * u * u / (2 * ramp) : W * ramp / 2 + W * (u - ramp));
   }
   const fA0 = drive(T.run);
+  // Desfase de la cremallera: múltiplo del paso, con el centro 0.55 debajo del
+  // eje de C al empezar. La punta de abajo queda dentro de la base (sale por la
+  // ranura) y al final la flecha no entra en los 220 px de arriba.
+  const PITCH = Math.PI * MOD, RACK_C = Math.round((-0.55 - RC * phC(phB(drive(62.7)))) / PITCH) * PITCH;
   function update(t) {
     // ---- Cámara (primero)
     const p = key(t, [[62.7, [0.25, 2.5, 10.9]], [64.8, [0.22, 2.48, 10.6], E.inOutSine], [66.9, [0.18, 2.45, 10.3], E.inOutSine], [70.1, [0.22, 2.55, 10.5], E.inOutSine]]);
@@ -812,7 +841,9 @@ export async function engranajesChat(ctx) {
     dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
     dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
     // Cremallera: sube lo que gira C (y baja un poco a tirones al principio)
-    const yR = cC.y + RC * (fC - phC(phB(fA0))) + 0.4;
+    // Fase de encaje: con 8 dientes, un hueco de la cremallera queda frente a
+    // cada diente de C cuando RC·fC + c es múltiplo del paso (c = RACK_C).
+    const yR = cC.y + RC * fC + RACK_C;
     rack.position.set(rackX, yR, 0);
     // Letrero y luces: de rojo a verde en «growth»
     const on = t > T.growth;
