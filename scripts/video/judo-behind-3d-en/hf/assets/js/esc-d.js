@@ -5,7 +5,7 @@
 // y engranajes viejos y cuarteados que se cambian por nuevos, sin persona.
 import * as THREE from "three";
 import { decoTaller, decoEscalones } from "./ambientes.js";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, tienda, nut, bolt, coin, roundRect, camoTex, cloud, dustPuff } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, tienda, nut, bolt, coin, roundRect, camoTex, cloud, dustPuff, capaPelo } from "./kit.js";
 
 // ---------- personajes ----------
 export function junior() {
@@ -15,18 +15,21 @@ export function junior() {
 // raya), para que no se lea como casco.
 function peloCliente(head, color) {
   const hm = mat(color, { r: 0.82 });
-  const cap = at(mesh(new THREE.SphereGeometry(0.476, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hm), 0, 0.035, -0.035);
-  cap.rotation.x = -0.22; head.add(cap);
+  // Capa que sigue la línea del pelo: alta en la frente, sobre las orejas y
+  // baja por la nuca con borde irregular (no termina en raya recta).
+  const cap = capaPelo(0.476, Math.PI * 0.27, Math.PI * 0.45, Math.PI * 0.63, hm, 4); cap.position.set(0, 0.035, -0.035); head.add(cap);
   let k = 23;
   const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
   const r = 0.475;
-  for (const [lat, n, len, wid] of [[0.16, 5, 0.2, 0.1], [0.4, 10, 0.21, 0.1], [0.66, 15, 0.19, 0.09], [0.92, 20, 0.15, 0.075], [1.12, 16, 0.1, 0.06], [1.3, 18, 0.08, 0.055]]) {
+  for (const [lat, n, len, wid] of [[0.16, 5, 0.2, 0.1], [0.4, 10, 0.21, 0.1], [0.66, 15, 0.19, 0.09], [0.92, 20, 0.15, 0.075], [1.12, 16, 0.1, 0.06], [1.3, 18, 0.08, 0.055], [1.5, 16, 0.08, 0.05], [1.7, 14, 0.07, 0.045]]) {
     for (let i = 0; i < n; i++) {
       const az = (i / n) * Math.PI * 2 + rnd() * 0.35;
       const front = Math.cos(az);
       // La frente queda libre: al frente el pelo nace más arriba.
       if (lat > 1.0 && lat < 1.2 && front > -0.2) continue;
-      if (lat > 1.2 && (front > 0.15 || Math.abs(Math.sin(az)) < 0.5 && front > -0.5)) continue;
+      if (lat > 1.2 && lat < 1.4 && (front > 0.15 || Math.abs(Math.sin(az)) < 0.5 && front > -0.5)) continue;
+      // Nuca: solo atrás, y saltando algunos para que el borde quede suelto.
+      if (lat > 1.4 && (front > -0.45 - (lat - 1.5) * 1.2 || rnd() < 0.25)) continue;
       const la = lat + (front > 0.25 ? -(front - 0.25) * 0.12 : 0);
       const x = Math.sin(az) * Math.sin(la) * r, z = Math.cos(az) * Math.sin(la) * r - 0.03, y = Math.cos(la) * r + 0.04;
       const nrm = new THREE.Vector3(x, y - 0.03, z + 0.03).normalize();

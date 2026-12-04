@@ -129,8 +129,11 @@ export async function ajedrez(ctx) {
   const silver = mat("#b8bcc8", { r: 0.5, m: 0.6, env: 0.5 }), gold = mat(C.gold, { r: 0.45, m: 0.7, env: 0.6 });
   const KS = 2.4; // el rey es grande, pero su base cabe en el tablero
   const king = rey(charcoal, silver); king.scale.setScalar(KS); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
-  // Piezas blancas bien puestas, cada una centrada en su casilla.
-  const obst = [[torre(ivory), sq(6, 4)], [alfil(ivory), sq(4, 5)], [torre(ivory), sq(0, 5)], [alfil(ivory), sq(6, 1)], [torre(ivory), sq(1, 1)]];
+  // Piezas blancas, cada una centrada en su casilla y lejos del camino del
+  // plan (ronda 2: la torre de g4 y el alfil de e3 quedaban sobre la línea, y
+  // la torre de a3 en el borde). Con estas casillas la curva pasa a ≥0.9 de
+  // cada pieza (medido con scratchpad/agente-b2/curva.mjs).
+  const obst = [[torre(ivory), sq(1, 1)], [alfil(ivory), sq(6, 1)], [torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
   obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
@@ -145,7 +148,9 @@ export async function ajedrez(ctx) {
   const path = [sq(3, 0), sq(4, 1), sq(5, 2), sq(6, 3), sq(5, 5), sq(3, 6), sq(3, 7)];
   const glowM = path.map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false }));
   path.forEach(([x, z], i) => { const p = at(mesh(G.box(0.92, 0.02, 0.92, 0.01), glowM[i], false), x, 0.075, z); scene.add(p); });
-  const route = tuboLuz(path.map(([x, z], i) => new THREE.Vector3(x, 0.14 + (i === 4 || i === 5 ? 0.4 : 0), z)), C.lilac, 0.045);
+  // El camino va pegado al tablero (debajo de la base del peón, que lo tapa
+  // al pasar): antes subía 0.4 en los saltos y atravesaba al peón.
+  const route = tuboLuz(path.map(([x, z]) => new THREE.Vector3(x, 0.09, z)), C.lilac, 0.032);
   scene.add(route);
   // Efectos
   const sweat = [0, 1, 2].map(() => { const d = mesh(G.sph(0.045, 10), new THREE.MeshStandardMaterial({ color: "#9fd8ff", roughness: 0.5, transparent: true, opacity: 0.85 }), false); d.scale.y = 1.4; scene.add(d); return d; });
@@ -209,7 +214,7 @@ export async function ajedrez(ctx) {
       // Plano final de lado: la reina (derecha) frente al rey (izquierda),
       // los dos por encima de la línea del subtítulo y debajo de las fichas.
       p = key(t, [[T.promo, [d8.x + 6.0, 4.4, d8.z + 0.6]], [43.35, [11.0, 4.2, -1.4], E.inOut], [45.4, [10.6, 4.3, -1.6], E.inOutSine]]);
-      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, 0.2, -1.6], E.inOut], [45.4, [-0.5, 0.25, -1.65], E.inOutSine]]);
+      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, 0.2, -1.85], E.inOut], [45.4, [-0.5, 0.25, -1.9], E.inOutSine]]);
     }
     const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
@@ -272,9 +277,11 @@ export async function ajedrez(ctx) {
     rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.2, d8.z); rg.scale.setScalar(0.6 + k * 2.6); rg.material.opacity = (1 - k) * 0.8; });
     icons.forEach((b, i) => {
       const k = seg(t, iconT[i], iconT[i] + 0.35, E.outBack);
-      const a = t * 0.9 + (i / 3) * Math.PI * 2;
-      b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
-      b.position.set(d8.x + Math.cos(a) * 1.15, 1.2 + i * 0.4 + Math.sin(t * 2 + i) * 0.08, d8.z + Math.sin(a) * 1.15);
+            b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
+      // Solo en el arco del lado del rey (z mayor = izquierda de la pantalla):
+      // antes daban la vuelta entera y el pin se salía por el borde derecho.
+      const a2 = 0.45 + i * 0.95 + Math.sin(t * 0.9 + i * 1.7) * 0.3;
+      b.position.set(d8.x + Math.cos(a2) * 1.15, 1.2 + i * 0.4 + Math.sin(t * 2 + i) * 0.08, d8.z + Math.sin(a2) * 1.15);
       b.quaternion.copy(camera.quaternion);
     });
   }
