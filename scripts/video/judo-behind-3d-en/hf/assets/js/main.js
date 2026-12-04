@@ -74,7 +74,7 @@ const mixMat = new THREE.ShaderMaterial({
         float th = e * 1.25 - .12;
         float m = smoothstep(th - .06, th + .06, nz);
         float edge = 1. - smoothstep(0., .07, abs(nz - th));
-        gl_FragColor = mix(b, a, m) + vec4(.62, .24, 1.6, 0.) * edge * 1.1 * (1. - abs(2.*e - 1.) * .4);
+        gl_FragColor = mix(b, a, m) + vec4(.62, .24, 1.6, 0.) * edge * 0.55 * (1. - abs(2.*e - 1.) * .4);
         return;
       }
       if (mode == 3) {

@@ -240,6 +240,41 @@ export function toy(o = {}) {
     // Onda del frente
     const wave = at(mesh(new THREE.TorusGeometry(0.16, 0.075, 12, 24, Math.PI * 1.1), hairMat), 0.06, 0.4, 0.27);
     wave.rotation.set(-0.35, 0.25, 2.6); head.add(wave);
+  } else if (o.hair === "tufts") {
+    // Pelo de verdad (pedido de Junior, 4 dic: «su pelo parece un casco»):
+    // los lados rapados (una capa fina y pegada, un poco más clara) y arriba
+    // mechones sueltos que dejan ver la forma, con la línea del pelo al frente.
+    const fade = mat(o.fadeColor ?? "#1d140f", { r: 0.95, opacity: 0.45, unique: true });
+    const sides = at(mesh(new THREE.SphereGeometry(0.47, 40, 24, 0, Math.PI * 2, Math.PI * 0.12, Math.PI * 0.36), fade), 0, 0.0, -0.01);
+    sides.rotation.x = -0.32; head.add(sides);
+    let k = 7;
+    const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
+    // Mechones: anillos de puntos sobre la parte de arriba de la cabeza.
+    for (const [lat, n, len, atras] of [[0.12, 1, 0.2], [0.32, 7, 0.19], [0.55, 12, 0.17], [0.78, 16, 0.14], [1.0, 30, 0.07, 2.35], [1.17, 28, 0.06, 2.1], [1.33, 22, 0.05, 1.7]]) {
+      for (let i = 0; i < n; i++) {
+        const az = (i / n) * Math.PI * 2 + rnd() * 0.4;
+        // Los anillos de abajo solo van atrás (la nuca), cada vez más cortos.
+        if (atras && Math.abs(Math.atan2(Math.sin(az - Math.PI), Math.cos(az - Math.PI))) > atras) continue;
+        // Al frente (az cerca de 0 = +z) el pelo nace más atrás: deja la frente.
+        const front = Math.cos(az);
+        const la = lat + (front > 0.35 ? (front - 0.35) * 0.35 : 0);
+        if (la > 1.5) continue;
+        const r = 0.47;
+        const x = Math.sin(az) * Math.sin(la) * r, z = Math.cos(az) * Math.sin(la) * r - 0.02, y = Math.cos(la) * r + 0.02;
+        // Cada mechón va acostado sobre el cuero cabelludo y peinado hacia atrás.
+        const nrm = new THREE.Vector3(x, y - 0.02, z + 0.02).normalize();
+        // Arriba, peinado hacia atrás; los lados y la nuca, cortos y hacia arriba.
+        const flow = atras ? new THREE.Vector3((rnd() - 0.5) * 0.3, 1, 0) : new THREE.Vector3((rnd() - 0.5) * 0.5, 0.35, -1);
+        flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
+        const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
+        const alto = atras ? 0.012 : 0.035;
+        const tuft = at(mesh(G.sph(1, 14), hairMat), x + nrm.x * alto, y + nrm.y * alto, z + nrm.z * alto);
+        tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+        if (atras) tuft.scale.set(0.06 + rnd() * 0.015, 0.03, len);
+        else tuft.scale.set(0.085 + rnd() * 0.03, 0.055 + rnd() * 0.02, len);
+        head.add(tuft);
+      }
+    }
   } else if (o.hair === "short") {
     const cap = at(mesh(new THREE.SphereGeometry(0.48, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat), 0, 0.03, -0.02);
     head.add(cap);
@@ -268,10 +303,10 @@ export function toy(o = {}) {
     gl.add(at(mesh(G.box(0.08, 0.03, 0.03, 0.01, 1), frameM, false), 0, 0.035, 0.015));
   }
   if (o.hardhat) {
-    const hm = mat(o.hardhat, { r: 0.28, env: 1.1 });
+    const hm = mat(o.hardhat, { r: 0.42, env: 0.9 });
     const dome = at(mesh(new THREE.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), hm), 0, 0.12, 0); dome.scale.set(1, 0.9, 1.05); head.add(dome);
     const brim = at(mesh(G.cyl(0.6, 0.6, 0.05, 40), hm), 0, 0.12, 0.05); brim.scale.set(1, 1, 1.1); head.add(brim);
-    const band = at(mesh(G.cyl(0.47, 0.47, 0.06, 40), mat("#5a1fd0", { r: 0.4 })), 0, 0.16, 0); head.add(band);
+    const band = at(mesh(G.cyl(0.47, 0.47, 0.06, 40), mat("#3a3226", { r: 0.6 })), 0, 0.16, 0); head.add(band);
   }
   if (o.vest) {
     const vm = mat(o.vest, { r: 0.6 });

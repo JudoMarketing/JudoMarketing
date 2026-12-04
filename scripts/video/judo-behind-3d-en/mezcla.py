@@ -19,14 +19,15 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 88.3
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 50.85, 56.05, 63.25, 70.05, 81.65]
+DUR = 98.0
+OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 58.85, 64.05, 71.25, 78.05, 89.65]
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
     # Cantera
-    (0.93, "pico", 1, -7, None), (1.93, "pico", 2, -7, None), (2.83, "pico", 3, -7, None), (3.70, "pico", 4, -4, None),
-    (3.70, "impacto", 1, -12, None), (4.10, "roca", 1, -5, None), (4.33, "brillo", 1, -10, None),
+    # Picos y roca bajos: el 3 dic Junior dijo que la roca «opaca la voz».
+    (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -14, None),
+    (3.70, "impacto", 1, -22, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
@@ -44,10 +45,7 @@ CUES = [
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
     (43.45, "pop", 1, -11, None), (43.8, "pop", 2, -11, None), (44.15, "pop", 3, -11, None), (45.15, "whoosh", 3, -11, None),
-    # $99
-    (45.9, "impacto", 4, -3, None), (45.95, "monedas", 1, -12, None), (47.3, "whoosh", 4, -13, None),
-    (47.7, "pop", 4, -10, None), (48.35, "pop", 1, -10, None), (49.0, "pop", 2, -10, None), (49.6, "pop", 3, -10, None),
-    (50.35, "brillo", 1, -15, None),
+    # $99 (se rehace con la escena; ver CUES_99)
     # De cero
     (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
     (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
@@ -64,8 +62,21 @@ CUES = [
     (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
     (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
     (75.9, "pop", 1, -11, None), (76.65, "pop", 2, -11, None), (77.7, "pop", 3, -11, None), (78.7, "pop", 4, -11, None),
-    (85.35, "brillo", 3, -9, None), (85.4, "impacto", 2, -15, None),
+    (85.85, "brillo", 3, -9, None), (85.9, "impacto", 2, -15, None),  # cierre (93.9 con el corrido)
 ]
+
+
+# La voz del $99 dura 13 s (antes 5): todo lo que viene después corre 8 s.
+CORRIDO, DESDE = 8.0, 50.6
+CUES = [(t + CORRIDO if t >= DESDE else t, *r) for t, *r in CUES]
+CUES_99 = [
+    # $99 con la voz informativa (4 dic): golpes bajos, ninguno encima de la voz.
+    (45.5, "impacto", 4, -13, None), (45.6, "monedas", 1, -17, None), (46.95, "whoosh", 4, -16, None),
+    (48.4, "pop", 4, -15, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
+    (53.6, "pop", 1, -15, None), (54.4, "pop", 2, -16, None), (54.8, "pop", 3, -16, None),
+    (57.5, "subida", 3, -15, None), (58.35, "whoosh", 3, -15, None),
+]
+CUES += CUES_99
 
 
 def inicio(f):

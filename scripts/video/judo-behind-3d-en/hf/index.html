@@ -20,6 +20,9 @@
       /* Subtítulos: banda baja de la zona segura (termina en 1248 px). */
       .cap { position: absolute; left: 110px; right: 110px; top: 1096px; text-align: center; color: var(--white); font-weight: 700; font-size: 60px; line-height: 1.12; letter-spacing: -0.5px; opacity: 0;
         text-shadow: 0 4px 0 rgba(10, 8, 20, .55), 0 0 28px rgba(10, 8, 20, .85), 0 0 4px rgba(10, 8, 20, .9); }
+      /* Placa oscura detrás de cada línea (auditoría del 4 dic: lila sobre lila
+         y blanco sobre fondos claros no se leían). */
+      .cap .pl { background: rgba(16, 12, 34, .68); padding: 4px 24px 8px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
       .cap b { color: var(--lilac); font-weight: 700; }
       .cap b.oro { color: var(--gold); }
       /* Rebobinar y fichas */
@@ -30,11 +33,11 @@
       #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding-bottom: 120px; opacity: 0; }
       #cierre img { width: 430px; height: auto; filter: drop-shadow(0 0 30px rgba(168, 85, 247, .75)); }
       #cierre .cta { background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; font-weight: 700; font-size: 54px; padding: 26px 54px; border-radius: 999px; box-shadow: 0 18px 50px rgba(123, 45, 255, .55), inset 0 2px 0 rgba(255,255,255,.35); }
-      #cierre .web { color: #fff; font-weight: 600; font-size: 50px; letter-spacing: .5px; text-shadow: 0 0 24px rgba(10,8,20,.9); }
+      #cierre .web { color: #fff; font-weight: 700; font-size: 60px; letter-spacing: .5px; text-shadow: 0 0 24px rgba(10,8,20,.9); }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="88.3" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="98.0" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
       <div class="chip" id="chip1" style="top: 300px"><i>✓</i>Less friction</div>
       <div class="chip" id="chip2" style="top: 410px"><i>⚡</i>More agility</div>
@@ -53,11 +56,11 @@
       window.__timelines["main"] = tl;
       // Subtítulos
       const caps = document.getElementById("caps");
-      const ORO = /\$99|best result|Junior|growth|ours too|grow with you/;
+      const ORO = /\$99|best result|Junior|growth|ours too|grow with you|strategy\.|scale\./;
       (window.SUBS || []).forEach((s, i, all) => {
         const el = document.createElement("div");
         el.className = "cap";
-        el.innerHTML = s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b class="${ORO.test(w) ? "oro" : ""}">${w}</b>`);
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b class="${ORO.test(w) ? "oro" : ""}">${w}</b>`)}</span>`;
         caps.appendChild(el);
         // Un subtítulo se va del todo antes de que entre el siguiente (también
         // entre clips): nunca hay dos encimados.
@@ -73,12 +76,12 @@
       });
       // Cierre: logo, llamado y web
       const cierre = document.getElementById("cierre");
-      tl.to("#velo", { opacity: 1, duration: 0.6, ease: "power1.out" }, 85.2);
-      tl.to(cierre, { opacity: 1, duration: 0.4, ease: "power2.out" }, 85.4);
-      tl.fromTo("#cierre img", { scale: 0.7, y: 40 }, { scale: 1, y: 0, duration: 0.7, ease: "back.out(1.6)" }, 85.4);
-      tl.fromTo("#cierre .cta", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 85.85);
-      tl.fromTo("#cierre .web", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 86.25);
-      tl.set({}, {}, 88.3);
+      tl.to("#velo", { opacity: 1, duration: 0.6, ease: "power1.out" }, 93.7);
+      tl.to(cierre, { opacity: 1, duration: 0.4, ease: "power2.out" }, 93.9);
+      tl.fromTo("#cierre img", { scale: 0.7, y: 40 }, { scale: 1, y: 0, duration: 0.7, ease: "back.out(1.6)" }, 93.9);
+      tl.fromTo("#cierre .cta", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 94.25);
+      tl.fromTo("#cierre .web", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 94.55);
+      tl.set({}, {}, 98.0);
     </script>
     <script type="module" src="assets/js/main.js"></script>
   </body>
