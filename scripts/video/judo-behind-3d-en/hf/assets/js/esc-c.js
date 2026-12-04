@@ -301,7 +301,10 @@ export async function diagnostico(ctx) {
     // La estrategia: el camino se dibuja y aparece la palabra.
     const ck = seg(t, 50.85, V.estrategia + 0.1, E.inOut);
     camino.reveal(ck);
-    paradas.forEach((d, i) => { const k = seg(t, 50.95 + i * 0.18, 51.25 + i * 0.18, E.outBack); d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
+    // Las paradas se van cuando sale el plan: son claras y quedaban detrás de
+    // «monthly» y «ads» en los subtítulos (contraste bajo).
+    const sinParadas = 1 - seg(t, V.adentro + 0.3, V.adentro + 0.8, E.in);
+    paradas.forEach((d, i) => { const k = seg(t, 50.95 + i * 0.18, 51.25 + i * 0.18, E.outBack) * sinParadas; d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
     const ek = seg(t, V.estrategia - 0.15, V.estrategia + 0.25, E.outBack) * (1 - seg(t, V.adentro + 0.2, V.adentro + 0.7));
     estrategia.visible = ek > 0.001;
     estrategia.scale.setScalar(Math.max(0.001, ek));

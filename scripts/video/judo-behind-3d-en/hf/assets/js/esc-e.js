@@ -210,7 +210,8 @@ export async function caminata(ctx) {
     }
     jr.seguir(); cl.seguir();
     bajo(jr, sJ, 0.04); bajo(cl, sC, 0.04);
-    const eti = seg(t, 69.9, 70.2) * (1 - seg(t, 80.4, 80.9));
+    // ME y YOU se van antes de que suban los íconos (75.9), que si no las tapan.
+    const eti = seg(t, 69.9, 70.2) * (1 - seg(t, 75.3, 75.75));
     ponerEtiqueta(jr, eJ, eti); ponerEtiqueta(cl, eC, eti);
     // Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, 73.95, 74.35));

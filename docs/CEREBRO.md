@@ -1493,6 +1493,18 @@ las trampas técnicas.
   - Regla: dentro de `update(t)` todo sale del tiempo `t`: primero se
     calcula la cámara y después se usa. Nunca se lee algo que dejó el
     cuadro anterior.
+- **Cosas claras detrás del subtítulo y etiquetas tapadas** (2026-12-04,
+  mismo video, render completo de 1 h 49 min).
+  - Qué pasó: en la escena de $99 unas paradas blancas del camino quedaron
+    justo detrás de «monthly» y «ads», con letra lila sobre fondo lila. En la
+    caminata, los íconos que suben (escudo, llave) tapaban ME y YOU. Las
+    fotos de prueba con `?t=` no muestran los subtítulos, así que no se vio
+    hasta el render.
+  - Costó: rehacer dos tramos (unos 15 min) antes de entregar.
+  - Regla: detrás de la línea del subtítulo (cerca del 59 % de la altura)
+    solo van cosas oscuras o nada; lo claro se va o se mueve. Una etiqueta
+    flotante se va antes de que entre otra cosa flotante en su zona. Las
+    hojas de revisión se sacan del MP4 (con subtítulos), no de `?t=`.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
