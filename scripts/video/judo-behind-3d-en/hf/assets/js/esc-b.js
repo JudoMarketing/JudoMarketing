@@ -403,7 +403,7 @@ export async function dojo(ctx) {
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
     const tg = key(t, [[14.8, [1.75, 0.3, 0.6]], [16.4, [1.8, 0.3, 0.6], E.inOutSine], [18.9, [1.85, 0.3, 0.6], E.inOutSine], [19.45, [1.5, 0.45, 0.6], E.inOut],
-      [20.3, [0.2, 0.45, 0.6], E.inOutSine], [20.9, [-0.3, 0.38, 0.6], E.inOutSine], [22.4, [0.3, 0.32, 0.6], E.inOut]]);
+      [20.3, [0.2, 0.45, 0.6], E.inOutSine], [20.9, [-0.38, 0.38, 0.6], E.inOutSine], [22.4, [0.22, 0.32, 0.6], E.inOut]]);
     const d = key(t, [[14.8, 9.4], [16.4, 9.2], [18.9, 9.0], [19.45, 9.4, E.inOut], [20.3, 10.6, E.inOutSine], [20.9, 9.7, E.inOutSine], [22.4, 9.1, E.inOut]]);
     const hgt = key(t, [[14.8, 2.45], [19.45, 2.5], [20.3, 2.95, E.inOutSine], [20.9, 2.5, E.inOutSine], [22.4, 2.4, E.inOut]]);
     const [sx, sy] = shake(t, T.land, 0.08, 0.5);
@@ -503,7 +503,7 @@ export async function dojo(ctx) {
     // gira de cabeza lejos de su cara y cae de espaldas delante de él.
     // (auditor, 5.ª pasada: en 20.4 a 20.6 el pelo del grande, cabeza abajo,
     // tocaba la cara del pequeño: el arco va ~13 cm más alto y un poco más lejos).
-    const hx = curva(t, [[T.load, bx], [19.75, xt + 0.85], [20.0, xt], [T.off, xt - 1.38], [20.32, xt - 2.53], [20.42, xt - 2.93], [20.62, xt - 3.2], [T.land, xt - 3.08]]);
+    const hx = curva(t, [[T.load, bx], [19.75, xt + 0.85], [20.0, xt], [T.off, xt - 1.38], [20.32, xt - 2.53], [20.42, xt - 2.93], [20.62, xt - 3.2], [T.land, xt - 3.0]]);
     const hy = curva(t, [[T.load, HIPB * BIG], [19.75, 2.0], [20.0, 2.78], [T.off, 3.1], [20.32, 3.15], [20.42, 3.08], [20.62, 1.88], [T.land, HY_LAND]], true);
     const th = t < T.load ? key(t, [[T.grip, 0], [T.load, 0.25, E.inOut]]) : curva(t, [[T.load, 0.25], [19.75, 0.9], [20.0, 1.6], [T.off, 2.3], [20.32, 3.2], [20.42, 3.8], [20.62, 4.42], [T.land, 4.71]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;

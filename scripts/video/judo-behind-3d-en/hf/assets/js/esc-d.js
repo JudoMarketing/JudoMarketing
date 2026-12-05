@@ -132,11 +132,8 @@ export function peloCliente(head, color = "#5a3a22") {
   const cap = capaPelo(0.468, Math.PI * 0.29, Math.PI * 0.41, Math.PI * 0.66, fadeM, 4, { piel: "#e0b088", pelo: "#4a2f1b", banda: 0.12 }); cap.scale.set(1, 1.02, 0.96); head.add(cap);
   const hm = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.78, envMapIntensity: 0.6 });
   head.add(mesh(peloGeo(), hm));
-  // Patillas finas y planas delante de la oreja.
-  const pm = mat("#3e2817", { r: 0.85 });
-  for (const sd of [-1, 1]) {
-    const m = at(mesh(G.sph(1, 10), pm, false), 0.425 * sd, 0.0, 0.1); m.scale.set(0.02, 0.075, 0.035); m.rotation.y = 0.35 * sd; head.add(m);
-  }
+  // (Sin patillas sueltas delante de la oreja: de perfil se leían como una
+  // ranura oscura; agente K, 5.ª pasada. Los mechones de los lados bajan solos.)
 }
 export function cliente() {
   const t = toy({ shirt: "#2fa36b", pants: "#3a3f4f", hairColor: "#5a3a22", skin: "#e0b088", skin2: "#cf9a72", shoes: "#3a2a20", tag: "YOU" });
