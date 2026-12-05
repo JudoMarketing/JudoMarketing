@@ -253,7 +253,7 @@ export async function ajedrez(ctx) {
   // en todo su recorrido y dentro del cuadro: quedan tres fichas, cada una en
   // su columna (torre en (0,5), caballo en (1,6) y un peón en (6,5)). Con una
   // cuarta siempre se pisaba con otra en algún plano.
-  const obst = [[torre(army), sq(0, 5)], null,
+  const obst = [[torre(army), sq(0, 5)], [alfil(army), sq(7, 0)],
     [peonBlanco(army), sq(6, 5), PB], null, null,
     null, null, [caballo(army), sq(1, 6)], null];
   r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
@@ -267,7 +267,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["torre", null, "peon", null, null, null, null, "caballo", null];
+  const NOM = ["torre", "alfil", "peon", null, null, null, null, "caballo", null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
