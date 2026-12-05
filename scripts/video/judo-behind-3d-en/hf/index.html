@@ -42,9 +42,11 @@
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="98.0" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
-      <div class="chip" id="chip1" style="top: 236px"><i>✓</i>Less friction</div>
-      <div class="chip" id="chip2" style="top: 346px"><i>⚡</i>More agility</div>
-      <div class="chip" id="chip3" style="top: 456px"><i>↑</i>Scale</div>
+      <!-- Ronda 5: las fichas van debajo del subtítulo (y 1236 a 1430), en dos
+           filas: ya no tapan al rey y llenan la mitad de abajo del ajedrez. -->
+      <div class="chip" id="chip1" style="top: 1236px; left: auto; right: 550px; transform: none"><i>✓</i>Less friction</div>
+      <div class="chip" id="chip2" style="top: 1236px; left: 550px; transform: none"><i>⚡</i>More agility</div>
+      <div class="chip" id="chip3" style="top: 1340px"><i>↑</i>Scale</div>
       <div id="caps"></div>
       <div id="velo"></div>
       <div id="cierre">

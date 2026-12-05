@@ -118,7 +118,7 @@ function maderaTex() {
 }
 
 export async function ajedrez(ctx) {
-  const { scene, camera } = stage({ top: "#2a1f5e", bottom: "#c98aa8", fog: "#8e6a9e", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.8, keyPos: [-6, 9, 5], rimColor: "#b9a0ff", rim: 1.2, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#3a2a22", hemi: 0.45, shadowSize: 7 });
+  const { scene, camera } = stage({ top: "#2a1f5e", bottom: "#c98aa8", fog: "#8e6a9e", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.8, keyPos: [6, 9, 7], rimColor: "#b9a0ff", rim: 1.2, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#3a2a22", hemi: 0.45, shadowSize: 7 });
   const r = prng(404);
   // Mesa de nogal oscuro y tablero de tonos medios (nada claro detrás de los
   // subtítulos): casillas lila apagado y morado profundo, marco casi negro.
@@ -184,8 +184,12 @@ export async function ajedrez(ctx) {
   const rings = [0, 1, 2].map(() => { const rg = mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.3), transparent: true }), false); rg.rotation.x = Math.PI / 2; scene.add(rg); return rg; });
   const icons = ["web", "pin", "star"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.44, 40), new THREE.MeshBasicMaterial({ map: iconTex(k), transparent: true })); scene.add(b); return b; });
   const iconT = [43.25, 43.6, 43.95];
-  const ARCO = [[-1.4, 0.12], [1.25, 0.3], [1.3, -0.75]];
+  // Ronda 5: los íconos van en arco ARRIBA de la reina (web a la izquierda,
+  // mapa arriba, reseñas a la derecha): llenan la pared de arriba (las fichas
+  // bajaron) y quedan a más de 60 px del borde derecho.
+  const ARCO = [[-1.2, 0.85], [0, 1.5], [1.1, 0.85]];
   const camR = new THREE.Vector3(), camU = new THREE.Vector3(), camF = new THREE.Vector3();
+  const YAW_P = 1.75;
 
   // Tiempos con la voz nueva: «stop» 35.58, «players» 36.33, «head-on» 36.67,
   // «build strategies» 38.17, «less friction» 40.27, «more agility» 41.38,
@@ -226,27 +230,40 @@ export async function ajedrez(ctx) {
   // reina debajo de ellas (de y≈570 a 1050) y el tablero llena la mitad de
   // abajo hasta y≈1450. Nada se encima.
   const CX = 10.0, CY = 6.2, TY = 0.5, ZF = 0.82, OF = 25, OX = -40;
+  // Ronda 5: los planos del choque y del plan se ven desde el lado derecho
+  // del tablero (+x, como el plano final), un poco por encima: así el tablero
+  // llena la mitad de abajo del cuadro (antes quedaba la mesa vacía de y≈1100
+  // a 1920). Las posiciones van «efectivas» (ya alejadas 1.12 veces, como lo
+  // hace escenas.js) y se acercan aquí. [cámara, mira, zoom, corrimiento y]
+  const DOL = 1.12;
+  const cerca = (p, tg) => p.map((v, i) => tg[i] + (v - tg[i]) / DOL);
+  const PLANOS = {
+    A0: [[7.9, 3.7, 5.4], [-0.5, 1.5, 1.5]],
+    A: [[7.5, 3.5, 5.0], [-0.5, 1.5, 1.5]],
+    B: [[6.8, 3.6, 4.2], [-0.5, 1.5, 1.2]],
+    C: [[7.6, 3.5, 5.6], [-0.5, 1.5, 2.0]],
+    D: [[8.0, 5.5, 5.0], [-1.0, 1.5, 0.5]],
+    D2: [[8.2, 5.6, 4.0], [-1.0, 1.4, -0.6]],
+  };
+  const pc = (n) => cerca(...PLANOS[n]), tc = (n) => PLANOS[n][1];
   function camara(t) {
     const pf = pawnState(t).pos;
     let p, tg;
     if (t < T.plan - 0.1) {
-      p = key(t, [[34.6, [3.2, 2.5, 9.8]], [35.7, [3.0, 2.4, 9.4], E.inOutSine], [36.7, [2.2, 1.9, 7.8], E.inOutSine], [37.3, [1.7, 1.7, 7.4], E.inOut], [38.0, [1.6, 1.75, 7.3], E.inOutSine]]);
-      tg = key(t, [[34.6, [-0.4, 0.2, 1.4]], [35.7, [-0.4, 0.15, 1.4], E.inOutSine], [36.7, [-0.4, -0.05, 2.4], E.inOutSine], [37.3, [-0.5, 0.0, 3.0], E.inOut], [38.0, [-0.5, 0.05, 3.0], E.inOutSine]]);
-    } else if (t < T.glide) {
-      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut);
-      p = [lerp(1.6, 1.6, k), lerp(1.75, 12.5, k), lerp(7.3, 10.5, k)]; tg = [lerp(-0.5, 0.3, k), lerp(0.05, 0, k), lerp(3.0, 2.6, k)];
+      p = key(t, [[34.6, pc("A0")], [35.7, pc("A"), E.inOutSine], [36.45, pc("B"), E.inOutSine], [37.15, pc("C"), E.inOut], [38.0, pc("C"), E.inOutSine]]);
+      tg = key(t, [[34.6, tc("A0")], [35.7, tc("A"), E.inOutSine], [36.45, tc("B"), E.inOutSine], [37.15, tc("C"), E.inOut], [38.0, tc("C"), E.inOutSine]]);
     } else if (t < T.promo) {
-      // Sigue al peón; cuando pasa detrás del rey, la cámara gira a su lado
-      // derecho para que el rey nunca quede entre ella y el peón.
-      const k = seg(t, T.glide, T.glide + 0.5, E.inOut);
-      const g = seg(t, T.hop1 - 0.3, T.step, E.inOut);
-      const off = [lerp(2.0, 6.0, g), lerp(4.8, 4.4, g), lerp(5.6, 0.6, g)], offT = [lerp(-1.2, -0.5, g), -0.2, lerp(-0.4, 1.1, g)];
-      p = [lerp(1.6, pf.x + off[0], k), lerp(12.5, off[1], k), lerp(10.5, pf.z + off[2], k)]; tg = [lerp(0.3, pf.x + offT[0], k), lerp(0, offT[1], k), lerp(2.6, pf.z + offT[2], k)];
+      // Plan, deslizada y saltos en un mismo plano abierto (ronda 5): se ve
+      // todo el camino, el rey entero y el tablero hasta y≈1300 a 1490. La
+      // cámara solo se acerca un poco mientras el peón avanza.
+      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut), d = seg(t, T.hop1, T.promo, E.inOutSine);
+      const a = pc("C"), b = pc("D"), c = pc("D2"), ta = tc("C"), tb = tc("D"), tcc = tc("D2");
+      p = a.map((v, i) => lerp(lerp(v, b[i], k), c[i], d)); tg = ta.map((v, i) => lerp(lerp(v, tb[i], k), tcc[i], d));
     } else {
       // Plano final de lado: la reina (derecha) frente al rey (izquierda),
       // los dos por encima de la línea del subtítulo y debajo de las fichas.
-      p = key(t, [[T.promo, [d8.x + 6.0, 4.4, d8.z + 0.6]], [43.35, [CX + 0.4, CY - 0.1, -1.4], E.inOut], [45.4, [CX, CY, -1.6], E.inOutSine]]);
-      tg = key(t, [[T.promo, [d8.x - 0.5, -0.2, d8.z + 1.1]], [43.35, [-0.5, TY - 0.05, -1.85], E.inOut], [45.4, [-0.5, TY, -1.9], E.inOutSine]]);
+      p = key(t, [[T.promo, pc("D2")], [43.35, [CX + 0.4, CY - 0.1, -1.4], E.inOut], [45.4, [CX, CY, -1.6], E.inOutSine]]);
+      tg = key(t, [[T.promo, tc("D2")], [43.35, [-0.5, TY - 0.05, -1.85], E.inOut], [45.4, [-0.5, TY, -1.9], E.inOutSine]]);
     }
     const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
@@ -256,23 +273,24 @@ export async function ajedrez(ctx) {
     // (setViewOffset: la acción sube en la pantalla sin cambiar la perspectiva).
     // En el plano final ver CX..OX arriba (ronda 4).
     const fin = seg(t, T.promo, 43.35, E.inOut);
-    // Ronda 4: en el primer salto (41.4 a 41.85) el peón subía hasta las
-    // pastillas HTML (y 236 a 451): el cuadro baja 140 px mientras salta y
-    // vuelve antes de que caiga cerca del subtítulo. Saltos un poco más bajos.
-    const salto = seg(t, 41.2, 41.45, E.inOut) * (1 - seg(t, 41.7, 41.95, E.inOut));
-    camera.fov = 50; camera.zoom = lerp(0.86, ZF, fin);
-    camera.setViewOffset(1080, 1920, lerp(0, OX, fin), lerp(130 - 140 * salto, OF, fin), 1080, 1920);
+    // zoom y corrimiento de cada plano (ronda 5): lado 0.75/260, plan 0.68/360.
+    const zo = key(t, [[38.0, [0.75, 260]], [T.plan + 1.0, [0.68, 360], E.inOut]]);
+    camera.fov = 50; camera.zoom = lerp(zo[0], ZF, fin);
+    camera.setViewOffset(1080, 1920, lerp(0, OX, fin), lerp(zo[1], OF, fin), 1080, 1920);
     camera.updateMatrixWorld();
   }
   function update(t) {
     camara(t);
     // La taza gigante entraba por el borde izquierdo en el plano final.
-    mug.visible = t < T.promo;
+    // Ronda 5: con los planos desde el lado derecho la taza quedaba cortada
+    // en el borde izquierdo: no se muestra.
+    mug.visible = false;
     const st = pawnState(t);
     const promoK = seg(t, T.promo, T.promo + 0.55, E.outBack);
     pawn.visible = promoK < 0.35;
     pawn.position.set(st.pos.x, st.hop + 0.06, st.pos.z);
-    pawn.rotation.set(-st.lean, st.spin + (t > T.glide && t < T.promo ? 0.4 : 0), 0);
+    // Ronda 5: la cara mira entre la cámara (lado derecho) y el rey.
+    pawn.rotation.set(-st.lean, YAW_P + st.spin, 0);
     pawn.userData.body.scale.set(1 / Math.sqrt(st.sq), st.sq, 1 / Math.sqrt(st.sq));
     pawn.scale.setScalar(1 + promoK * 0.6);
     const strain = t > T.contact && t < T.bounce;
@@ -281,7 +299,8 @@ export async function ajedrez(ctx) {
     pawn.userData.head.rotation.set(thinking ? -0.35 : strain ? 0.15 : 0, dizzy ? Math.sin(t * 9) * 0.3 : 0, dizzy ? Math.sin(t * 7) * 0.2 : 0);
     pawn.userData.face.set({ blink: blinkAt(t, 3), angry: strain ? 0.5 : t > T.glide && t < T.promo ? 0.25 : -0.1, brow: thinking ? 0.02 : 0, lookY: thinking ? 0.02 : 0, mw: strain ? 1.3 : 1, mh: strain ? 0.4 : thinking ? 0.5 : 0.9 });
     // Sudor mientras empuja
-    sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; d.position.set(pawn.position.x + (i - 1) * 0.2, 1.25 - k * 0.5, pawn.position.z + 0.15 + (i === 1 ? 0.12 : 0)); d.material.opacity = 0.85 * (1 - k); });
+    const fx = Math.sin(YAW_P), fz = Math.cos(YAW_P);
+    sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; const f = 0.15 + (i === 1 ? 0.12 : 0); d.position.set(pawn.position.x + fz * (i - 1) * 0.2 + fx * f, 1.25 - k * 0.5, pawn.position.z - fx * (i - 1) * 0.2 + fz * f); d.material.opacity = 0.85 * (1 - k); });
     // Choque: estrella en el punto de contacto y polvo cuando rebota.
     const ck = clamp((t - T.contact) / 0.3);
     choque.visible = t > T.contact && ck < 1;
@@ -292,7 +311,7 @@ export async function ajedrez(ctx) {
     // El rey gigante: se tambalea apenas con el golpe y al final se sorprende
     const kingLook = seg(t, 43.2, 43.8);
     const golpe = t > T.contact && t < T.contact + 0.4 ? -Math.sin(((t - T.contact) / 0.4) * Math.PI) * 0.025 : 0;
-    king.rotation.set(golpe - kingLook * 0.04, kingLook * 1.9, 0);
+    king.rotation.set(golpe - kingLook * 0.04, lerp(0.6, 1.9, kingLook), 0);
     king.userData.face.set({ blink: blinkAt(t, 8), angry: 0.45 - kingLook * 0.75, brow: kingLook * 0.02, mh: 0.4 + kingLook * 0.6, mw: 1 - kingLook * 0.3, lookX: t < T.plan ? 0.015 : 0 });
     // Bombillo sobre la cabeza del peón
     const bk = seg(t, T.idea, T.idea + 0.3, E.outBack) * (1 - seg(t, T.plan + 0.5, T.plan + 0.9));

@@ -6,10 +6,11 @@
 // Sin sonido se lee así: $99 = DIAGNOSTIC (ronda 2: un solo nombre, igual
 // que el sitio /diagnostic y el cierre). La lupa revisa la tienda de HOY
 // (gris, con sus fallas: web ✗, mapa !, reseñas ✗); arriba aparece la META
-// (holograma grande); el camino de luz entre las dos es la STRATEGY. Del medio
-// del camino sale la tarjeta «Monthly plan · from $250/mo» con dos columnas:
-// Without ads = «Plan only» y With ads = «Plan + your ad budget, from $5/day»
-// con monedas (precios públicos de judomarketing.net, pricing.json).
+// (ronda 5: tienda sólida crema y dorada con halo); el camino de luz entre las
+// dos es la STRATEGY. Del medio del camino sale la tarjeta «Monthly plan ·
+// Quoted for your business» (ronda 5: sin cifra, no está confirmada) con dos
+// opciones: Without ads = «Plan only» y With ads = «Plan + your ad budget,
+// from $5/day» con monedas ($5/día aprobado, decisiones del 14 nov).
 // Al final la tienda recorre el camino y se vuelve la meta (escala).
 //
 // Basada en la versión revisada de ce11004, adaptada a estos segundos, al
@@ -76,10 +77,10 @@ function insignia(icono, marca) {
   sp.scale.set(0.62, 0.62, 1); sp.renderOrder = 21;
   return sp;
 }
-// Tarjeta del plan mensual (ronda 2): el costo se lee sin sonido.
-// Arriba «Monthly plan» y la pastilla «from $250/month» (ronda 3: «/mo» se
-// leía poco y sin sonido se confundía con el $99); abajo dos columnas:
-// «Without ads: Plan only» y «With ads: Plan + your ad budget, from $5/day».
+// Tarjeta del plan mensual. Arriba «Monthly plan» y la pastilla «Quoted for
+// your business» (ronda 5: se quitó «from $250/month», cifra del website sin
+// confirmar para este plan); abajo dos columnas, las dos opciones válidas:
+// «Without ads · No ads: Plan only» y «With ads · + Ads: Plan + your ad budget, from $5/day».
 // Antes había barras W1–W4 que se leían como resultados y ningún costo.
 const TW = 1024, TH = 900;
 const COL = { y: 300, h: 568, w: 452, x: [40, 532] }; // [0] sin anuncios, [1] con anuncios
@@ -409,8 +410,12 @@ export async function diagnostico(ctx) {
       [57.6, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
     const [sx, sy] = shake(t, T.slam, 0.12, 0.45);
     const [sx2, sy2] = shake(t, V.crecer, 0.06, 0.4);
-    const tgv = new THREE.Vector3(...tg);
-    W.set(cp[0] + sx + sx2, cp[1] + sy + sy2, cp[2]);
+    // Ronda 5: mientras la tienda recorre la curva del camino (que se abre a
+    // la derecha), la cámara la acompaña hacia la derecha y vuelve: antes la
+    // tienda y su dueña se salían por el borde derecho (57.0 a 57.2).
+    const pan = 1.25 * seg(t, 56.65, 57.05, E.inOut) * (1 - seg(t, 57.3, 57.85, E.inOut));
+    const tgv = new THREE.Vector3(tg[0] + pan, tg[1], tg[2]);
+    W.set(cp[0] + pan + sx + sx2, cp[1] + sy + sy2, cp[2]);
     // Se pone más cerca: main.js la aleja DOLLY veces y queda en W.
     camera.position.copy(W).sub(tgv).divideScalar(DOLLY).add(tgv);
     camera.lookAt(tgv);
@@ -531,10 +536,13 @@ export async function diagnostico(ctx) {
 
     // La meta: sube con «where it should be».
     const mk = seg(t, V.donde - 0.15, V.ser + 0.1, E.outBack);
-    meta.visible = mk > 0.001 && crece < 1 && oculta < 0.999;
+    // Ronda 5: la meta (ahora sólida) se desvanece cuando la tienda llega a
+    // ella, antes de crecer: así no se ven las dos encimadas.
+    const llega = seg(viaje, 0.45, 0.85, E.inOut);
+    meta.visible = mk > 0.001 && llega < 1 && oculta < 0.999;
     meta.scale.setScalar(Math.max(0.001, 0.95 * mk));
     meta.position.y = Math.sin(t * 1.6) * 0.04;
-    meta.userData.fade((1 - crece) * (1 - oculta));
+    meta.userData.fade((1 - llega) * (1 - oculta)); meta.scale.multiplyScalar(1 - llega * 0.15);
     haz.visible = mk > 0.001; haz.material.opacity = 0.08 * mk * (1 - crece * 0.6) * (1 - oculta); haz.scale.set(1, Math.max(0.001, mk), 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
     // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.
