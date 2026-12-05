@@ -928,7 +928,7 @@ export async function engranajesChat(ctx) {
     { c: cC, T: TC, missOld: [4, 9], cracks: [[2.6, 15], [5.5, 16], [0.9, 18]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
   ];
   const gears = specs.map((s, i) => {
-    scene.add(at(mesh(G.cyl(0.09, 0.09, 0.9, 16), axleM), s.c.x, s.c.y, -0.3)).children.at(-1).rotation.x = Math.PI / 2;
+    scene.add(at(mesh(G.cyl(0.09, 0.09, 0.84, 16), axleM), s.c.x, s.c.y, -0.32)).children.at(-1).rotation.x = Math.PI / 2; // punta en z 0.1
     const old = at(new THREE.Group(), s.c.x, s.c.y, 0); scene.add(old);
     old.add(mesh(engraneGeo(s.T, DEP, s.missOld, s.bite), rust));
     for (const [a, sd] of s.cracks) old.add(grieta((MOD * s.T) / 2, a, sd, DEP));
@@ -989,13 +989,14 @@ export async function engranajesChat(ctx) {
   // y cae derecho dentro de la máquina por la ranura de arriba de la base: el
   // frente de la base lo tapa. Así cae solo por delante de engranajes viejos.
   const tPop = [65.3, 64.9, 65.7], POP = 0.24, WAIT = 0.3, FLY = 0.45, SLIDE = 0.25, GRAV = 18;
-  const ZOFF = 0.36; // la cara de atrás pasa la punta del eje (0.15) y la de adelante no sale de la base (0.5)
+  const ZOFF = 0.32; // el cubo pasa la punta del eje (0.1) y la cara de adelante (0.49) no sale del frente de la base (0.5)
   const HIDE_Y = 1.8; // con la punta más alta debajo de esto, ya está dentro de la base
   // De dónde llega cada nuevo (desde fuera del cuadro): A por la izquierda,
   // B desde arriba y C por la derecha. Llega a z = 1.0, delante de su eje.
   // B llega de frente (desde la cámara), no desde arriba: bajando tapaba las
   // luces del letrero GROWTH.
-  const fromN = [[-2.7, 0.45, 0], [0.0, 0.2, 2.2], [2.5, 0.35, 0]];
+  // (llega por la línea de mira de la cámara: en pantalla solo crece un poco en su sitio)
+  const fromN = [[-2.7, 0.45, 0], [-0.015, 0, 1.0], [2.5, 0.35, 0]];
   const ZN = 1.0;
   // Hacia dónde se va al caer (deriva lateral y giro): hacia adentro, lejos
   // del lado por donde entra el nuevo.
@@ -1047,7 +1048,11 @@ export async function engranajesChat(ctx) {
       const kf = E.inOut(clamp((t - tFly) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
       g.nw.visible = t > tFly;
       const [ox, oy, oz] = fromN[i];
-      g.nw.position.set(g.c.x + ox * (1 - E.out(clamp((t - tFly) / FLY))), g.c.y + oy * (1 - kf), lerp(ZN + oz * (1 - E.out(clamp((t - tFly) / FLY))), 0, ks));
+      const ko = E.out(clamp((t - tFly) / FLY));
+      // Corrección por perspectiva: más cerca de la cámara se vería más arriba
+      // (los dientes de B tapaban las luces de GROWTH); baja lo que sube.
+      const zN = lerp(ZN + oz * (1 - ko), 0, ks);
+      g.nw.position.set(g.c.x + ox * (1 - ko), g.c.y + oy * (1 - (oz ? ko : kf)) + zN * (2.49 - g.c.y) / 11.25, zN);
       g.nw.rotation.z = phs[i] + (1 - kf) * 2.4;
       burstAt(g.spark, t, tEnd - 0.04, new THREE.Vector3(g.c.x, g.c.y, 0.25), 0.9 * g.R);
     });
@@ -1074,6 +1079,5 @@ export async function engranajesChat(ctx) {
     burstAt(spark, t, T.growth, new THREE.Vector3(0.05, 5.55, 0.1), 1.0);
     bay.update(t, fA, T);
   }
-  if (location.search.includes("dbg")) window.__g = { scene, camera, gears, THREE }; // DEBUG
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

@@ -620,15 +620,11 @@ export async function dojo(ctx) {
           small.updateWorldMatrix(true, true);
           // Por debajo y por fuera de la manga (así su brazo va bajo, lejos
           // de la cara del pequeño).
-          // La izquierda del grande (del otro lado) toma la manga derecha del
-          // pequeño junto al codo, por debajo.
           const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, YG_B, 0)); return a.clone().add(e.localToWorld(new V3(sS, YG_B, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
-          // La mano derecha del grande (la del lado de la cámara) toma la
-          // solapa izquierda del pequeño, en el pecho (agarre clásico: solapa
-          // y manga), lejos de las manos del pequeño.
-          const nS = new V3(0, 0, 1).applyQuaternion(S.spine.getWorldQuaternion(new Q()));
-          const solapa = S.spine.localToWorld(new V3(-0.16, LAPY, 0.29));
-          agarrar(B, 1, solapa, nS.clone().add(new V3(0, 0, 0.35)).normalize(), new V3(0.2, -1, 0.6), colS, kGB, rBR);
+          // Cada mano del grande toma la manga del pequeño junto al codo, por
+          // debajo; las suelta antes del giro (ver kGB).
+          const gR = sobreBrazo(S.arms[-1].el, YG_B, 0.124, desde(-1, 1));
+          agarrar(B, 1, gR.P, gR.n, new V3(0.3, -1, 0.3), colS, kGB, rBR);
           const gL = sobreBrazo(S.arms[1].el, YG_B, 0.124, desde(1, -1));
           agarrar(B, -1, gL.P, gL.n, new V3(0.3, -1, -0.3), colS, kGB, rBL);
         }
@@ -1056,9 +1052,9 @@ export async function gigantes(ctx) {
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.6, rise: 27.6, giants: 28.8, spin: 32.55 };
   const CAM = {
-    p0: [-3.05, 1.6, 8.6], p1: [-3.0, 1.55, 9.0], p2: [-2.6, 1.5, 9.3], p3: [-2.5, 1.48, 9.6],
-    t0: [-3.0, 0.16, 1.0], t1: [-2.95, 0.18, 1.0], t2: [-2.5, 0.2, 0.8], t3: [-2.25, 0.2, 0.7],
-    f0: 30, f2: 35, f3: 37,
+    p0: [-3.05, 1.6, 8.6], p1: [-3.0, 1.55, 9.0], p2: [-2.68, 1.5, 9.3], p3: [-2.6, 1.48, 9.6],
+    t0: [-3.0, 0.16, 1.0], t1: [-2.95, 0.18, 1.0], t2: [-2.58, 0.2, 0.8], t3: [-2.4, 0.2, 0.7],
+    f0: 30, f2: 38, f3: 39,
   };
   function update(t) {
     // Cámara primero (todo lo demás la puede usar). Valores antes del dolly de
