@@ -23,20 +23,25 @@ OBJ, PARTE = -24.0, 1.0
 CARPETA = "voz-inf"
 
 # clip: (toma, recorte del principio en s, [(desde, hasta) silencios a quitar])
+# Recortes del 5 dic (auditor v7): 0.12 s se comía el comienzo de la primera
+# consonante en 8 clips. Ahora cada recorte termina 0.02 s antes del primer
+# sonido (medido a -55 dB) y la entrada lleva un fundido de 5 ms. mezcla.py
+# adelanta cada clip lo mismo que se recortó de menos: las palabras siguen en
+# su segundo.
 ELEGIDAS = {
     1: ("b", 0.06, []),
-    2: ("b", 0.12, []),
-    3: ("a", 0.12, []),
-    4: ("b", 0.12, [(1.2, 1.36)]),  # la pausa tras «Why Judo?» queda en 0.12 s menos
-    5: ("a", 0.12, []),
-    6: ("b", 0.12, []),
-    7: ("b", 0.12, []),
-    8: ("a", 0.06, []),
+    2: ("b", 0.07, []),
+    3: ("a", 0.09, []),
+    4: ("b", 0.08, [(1.2, 1.36)]),  # la pausa tras «Why Judo?» queda en 0.12 s menos
+    5: ("a", 0.035, []),
+    6: ("b", 0.08, []),
+    7: ("b", 0.085, []),
+    8: ("a", 0.045, []),
     9: ("b", 0.06, []),
-    10: ("b", 0.12, []),
-    11: ("b", 0.12, []),
+    10: ("b", 0.11, []),
+    11: ("b", 0.06, []),
     12: ("a", 0.06, []),
-    13: ("b", 0.12, []),
+    13: ("b", 0.085, []),
 }
 
 
@@ -58,7 +63,7 @@ def main():
         for k, (a, b) in enumerate(tramos):
             fin = f":end={b}" if b is not None else ""
             filt.append(f"[0:a]atrim=start={a}{fin},asetpts=PTS-STARTPTS[t{k}]")
-        filt.append("".join(f"[t{k}]" for k in range(len(tramos))) + f"concat=n={len(tramos)}:v=0:a=1,volume={gain:.2f}dB,alimiter=limit=0.94:level=false[out]")
+        filt.append("".join(f"[t{k}]" for k in range(len(tramos))) + f"concat=n={len(tramos)}:v=0:a=1,afade=t=in:d=0.005,volume={gain:.2f}dB,alimiter=limit=0.94:level=false[out]")
         out = A / f"voz-{n:02d}.mp3"
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-filter_complex", ";".join(filt), "-map", "[out]",
                         "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "160k", str(out)], check=True)

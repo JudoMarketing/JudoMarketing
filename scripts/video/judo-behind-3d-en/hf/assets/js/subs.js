@@ -25,7 +25,7 @@ window.SUBS = [
 "clip": 1
 },
 {
-"t0": 5.47,
+"t0": 5.42,
 "t1": 6.51,
 "txt": "But few people talk",
 "clip": 2
@@ -43,7 +43,7 @@ window.SUBS = [
 "clip": 2
 },
 {
-"t0": 9.57,
+"t0": 9.54,
 "t1": 10.97,
 "txt": "My name is *Junior.*",
 "clip": 3
@@ -67,7 +67,7 @@ window.SUBS = [
 "clip": 3
 },
 {
-"t0": 14.92,
+"t0": 14.88,
 "t1": 16.02,
 "txt": "*Why Judo?*",
 "clip": 4
@@ -98,12 +98,12 @@ window.SUBS = [
 },
 {
 "t0": 21.04,
-"t1": 22.58,
+"t1": 22.57,
 "txt": "to their advantage does.",
 "clip": 4
 },
 {
-"t0": 22.87,
+"t0": 22.79,
 "t1": 24.43,
 "txt": "Judo Marketing was born",
 "clip": 5
@@ -146,24 +146,24 @@ window.SUBS = [
 },
 {
 "t0": 31.61,
-"t1": 33.33,
+"t1": 33.31,
 "txt": "and *strategy* as leverage.",
 "clip": 5
 },
 {
-"t0": 34.87,
+"t0": 34.83,
 "t1": 35.89,
 "txt": "We don't try to stop",
 "clip": 6
 },
 {
 "t0": 35.89,
-"t1": 37.47,
+"t1": 37.58,
 "txt": "the big players *head-on.*",
 "clip": 6
 },
 {
-"t0": 38.07,
+"t0": 38.04,
 "t1": 39.09,
 "txt": "We build *strategies*",
 "clip": 7
@@ -199,7 +199,7 @@ window.SUBS = [
 "clip": 7
 },
 {
-"t0": 45.02,
+"t0": 45.01,
 "t1": 46.76,
 "txt": "For just *$99,*",
 "clip": 8
@@ -289,7 +289,7 @@ window.SUBS = [
 "clip": 9
 },
 {
-"t0": 64.07,
+"t0": 64.06,
 "t1": 65.42,
 "txt": "We can create a *strategy*",
 "clip": 10
@@ -314,12 +314,12 @@ window.SUBS = [
 },
 {
 "t0": 69.05,
-"t1": 70.69,
+"t1": 70.7,
 "txt": "and an *honest budget.*",
 "clip": 10
 },
 {
-"t0": 71.27,
+"t0": 71.21,
 "t1": 71.83,
 "txt": "Just tell me",
 "clip": 11
@@ -344,7 +344,7 @@ window.SUBS = [
 },
 {
 "t0": 75.55,
-"t1": 76.84,
+"t1": 76.86,
 "txt": "focused on *growth.*",
 "clip": 11
 },
@@ -397,7 +397,7 @@ window.SUBS = [
 "clip": 12
 },
 {
-"t0": 89.67,
+"t0": 89.63,
 "t1": 91.3,
 "txt": "We want to *grow with you,*",
 "clip": 13

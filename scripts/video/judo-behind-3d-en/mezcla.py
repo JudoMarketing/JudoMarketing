@@ -20,49 +20,54 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
 DUR = 98.0
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 58.85, 64.05, 71.25, 78.05, 89.65]
+# 5 dic (auditor v7): los clips se recortan menos al principio (voz-v4.py) y cada
+# uno entra antes lo mismo que se recortó de menos: las palabras quedan en su segundo.
+OFFSETS = [0.3, 5.40, 9.52, 14.86, 22.765, 34.81, 38.015, 44.985, 58.85, 64.04, 71.19, 78.05, 89.615]
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
+    # Auditor v7 (5 dic): golpes que tapaban «Why Judo?», «momentum», «just $99»,
+    # «it really», «monthly» y otras palabras: más bajos o fuera de la frase.
+    # Desde el 5 dic los efectos además bajan solos bajo la voz (ver main).
     # Cantera
     # Auditor (4 dic, 3.ª pasada): el rumor de 29.2, los engranajes de 30.1 a 31.85,
     # los pasos bajo «your business» y el whoosh de 14.55 tapaban la voz: más bajos.
     # Auditor (4 dic): el lanzamiento del dojo, el engranaje de 30.85 y los pops del
     # ajedrez subían 5 a 8 dB sobre la voz; van más bajos.
     # Picos y roca bajos: el 3 dic Junior dijo que la roca «opaca la voz».
-    (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -17, None),
-    (3.70, "impacto", 1, -22, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
+    (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -24, None),
+    (3.70, "impacto", 1, -26, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
-    (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -14, None),
+    (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -19, None),
     # Dojo
-    (15.05, "impacto", 2, -9, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
-    (20.83, "impacto", 3, -12, None), (20.85, "judo", 1, -17, None), (22.15, "brillo", 3, -13, None),
+    (14.72, "impacto", 2, -24, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
+    (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),
-    (30.1, "engranaje", 1, -12, None), (30.85, "engranaje", 2, -20, None), (31.85, "engranaje", 3, -12, None),
+    (30.1, "engranaje", 1, -12, None), (30.85, "engranaje", 2, -20, None), (31.85, "engranaje", 3, -20, None),
     (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
-    (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -7, None), (37.18, "ding", 2, -7, None),
+    (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -15, None), (37.18, "ding", 2, -7, None),
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
-    (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (45.15, "whoosh", 3, -11, None),
+    (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (44.75, "whoosh", 3, -21, None),
     # $99 (se rehace con la escena; ver CUES_99)
     # De cero
     (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
     (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
-    (56.0, "pasos", 1, -25, 3.2), (58.85, "impacto", 1, -13, None), (58.9, "ding", 3, -11, None),
+    (56.0, "pasos", 1, -25, 3.2), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
     (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
-    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -7, None),
+    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -15, None),
     (67.95, "mecanismo", 2, -9, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
-    (70.9, "whoosh", 4, -15, None), (71.5, "ding", 4, -11, None), (71.55, "subida", 1, -15, None),
+    (70.9, "whoosh", 4, -15, None), (72.62, "ding", 4, -18, None), (72.6, "subida", 1, -20, None),
     (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
     (74.85, "pasos", 2, -18, 3.0), (77.85, "pasos", 3, -18, 3.0),
     (75.9, "pop", 1, -11, None), (76.65, "pop", 2, -11, None), (77.7, "pop", 3, -11, None), (78.7, "pop", 4, -11, None),
@@ -77,9 +82,9 @@ CUES_99 = [
     # $99 con la voz informativa (4 dic): golpes bajos, ninguno encima de la voz.
     # Segundos de la escena retocada (ronda 2 del auditor): golpe 45.55, insignia 46.9,
     # tarjeta 52.24 a 53.09, «with» 54.40, monedas 54.55, «without» 54.79, «paid ads» 55.40.
-    (45.55, "impacto", 4, -13, None), (45.65, "monedas", 1, -17, None), (46.9, "pop", 4, -16, None),
+    (45.40, "impacto", 4, -25, None), (45.47, "monedas", 1, -27, None), (46.9, "pop", 4, -16, None),
     (48.4, "pop", 4, -16, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
-    (52.24, "whoosh", 2, -17, None), (53.09, "pop", 1, -15, None), (54.4, "pop", 2, -16, None),
+    (52.24, "whoosh", 2, -17, None), (53.09, "pop", 1, -15, None), (54.4, "pop", 2, -24, None),
     (54.55, "monedas", 2, -18, None), (54.79, "pop", 3, -16, None), (55.4, "monedas", 3, -19, None),
     (56.45, "whoosh", 4, -17, None), (57.5, "subida", 3, -15, None), (58.35, "whoosh", 3, -15, None),
 ]
@@ -118,7 +123,7 @@ def main():
     # empieza a contar desde el primer sonido y corría toda la pista. Los efectos
     # sonaban 0.93 s antes de tiempo (el primero está en 0.93) y la voz 0.3 s antes.
     filt.append("[zero]asplit=2[z1][z2]")
-    filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=2[voz][vozsc]")
+    filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=3[voz][vozsc][vozsc2]")
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
@@ -142,7 +147,10 @@ def main():
         trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
         filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
         labels.append(f"[s{k}]")
-    filt.append("[z2]" + "".join(labels) + f"amix=inputs={len(labels) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx]")
+    filt.append("[z2]" + "".join(labels) + f"amix=inputs={len(labels) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx0]")
+    # 5 dic (auditor v7): los efectos también bajan solos mientras hay voz, rápido
+    # (5 ms), para que ningún golpe tape una palabra aunque caiga encima.
+    filt.append("[fx0][vozsc2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=250:makeup=1[fx]")
     # El silencio va al final de las entradas (con -f lavfi delante, no cuenta de a dos).
     zi = len(inputs) // 2
     inputs += ["-f", "lavfi", "-t", str(DUR), "-i", "anullsrc=r=48000:cl=stereo"]

@@ -1531,6 +1531,21 @@ las trampas técnicas.
     servicio exacto del que se habla. Que un precio sea público no lo hace
     válido para otro servicio. Si no hay cifra confirmada, la pieza dice
     «se cotiza» o no dice nada.
+- **Los efectos tapaban palabras y el recorte de la voz se comía la
+  primera consonante** (2026-12-05, Behind the Screen 3D, auditoría v7).
+  - Qué pasó: tres golpes sonaban de 10 a 24 dB por encima de la voz
+    («Why Judo?», «momentum», «it really»), y otros tres de 6 a 13 dB
+    («just $99», «monthly»). Bajábamos efectos a ojo, uno por uno, y al
+    correr la escena 8 s los golpes cayeron sobre otras palabras. Además,
+    cada clip de voz se recortaba 0.12 s al principio, y en ocho clips la
+    voz ya había empezado.
+  - Costó: una ronda más de render (unas 2 horas).
+  - Regla: la pista de efectos baja sola bajo la voz (`sidechaincompress`
+    con la voz, ataque de 5 ms), y antes de renderizar se mide efectos
+    contra voz cada 50 ms: ningún efecto suena más fuerte que una palabra
+    (en v7 llegaban a +24 dB; después del arreglo, como mucho +4 dB en el
+    final suave de una palabra). El recorte del principio de un clip se mide: termina
+    0.02 s antes del primer sonido (−55 dB) y lleva un fundido de 5 ms.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

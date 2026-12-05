@@ -15,7 +15,8 @@ import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-OFFSETS = [0.3, 5.45, 9.55, 14.9, 22.85, 34.85, 38.05, 45.0, 58.85, 64.05, 71.25, 78.05, 89.65]
+# Igual que en mezcla.py (5 dic: los clips se recortan menos y entran antes).
+OFFSETS = [0.3, 5.40, 9.52, 14.86, 22.765, 34.81, 38.015, 44.985, 58.85, 64.04, 71.19, 78.05, 89.615]
 # Frases de 2 a 5 palabras. *palabra* = resaltada.
 FRASES = [
     ["Everyone knows", "*Latinos* work hard,", "and we always go", "for the *best result.*"],

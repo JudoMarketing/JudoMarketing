@@ -61,7 +61,7 @@
       window.__timelines["main"] = tl;
       // Subtítulos
       const caps = document.getElementById("caps");
-      const CORTES_S = [5.2, 14.8, 22.7, 34.6, 45.4, 58.6, 63.8, 71.0, 77.8];
+      const CORTES_S = [5.2, 14.8, 22.7, 34.6, 45.0, 58.6, 63.8, 71.0, 77.8];
       const ORO = /\$99|best result|Junior|growth|ours too|grow with you|strategy\.|scale\./;
       (window.SUBS || []).forEach((s, i, all) => {
         const el = document.createElement("div");
@@ -84,12 +84,14 @@
           if (t0 < c && end > c + 0.05) end = Math.max(c, s.t1);
         }
         tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
-        tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.1));
+        // Se va del todo 0.04 s antes de que entre el siguiente: ningún cuadro
+        // muestra dos subtítulos mezclados (auditor v7, 27.63).
+        tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
       });
       // Fichas
-      // Se van suaves y en orden (44.45 a 45.25), antes del corte de 45.4.
-      // Ronda 6: entran en 0.5 s (nada nace de golpe) y salen en 0.5 s.
-      [["#chip1", 40.15, 44.45], ["#chip2", 41.2, 44.6], ["#chip3", 42.45, 44.75]].forEach(([id, at, out]) => {
+      // Se van suaves y en orden (44.0 a 44.75), antes del corte de 45.0
+      // (el zoom empieza en 44.75). Entran en 0.5 s y salen en 0.5 s.
+      [["#chip1", 40.15, 43.95], ["#chip2", 41.2, 44.1], ["#chip3", 42.45, 44.25]].forEach(([id, at, out]) => {
         tl.fromTo(id, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, at);
         tl.to(id, { opacity: 0, y: -16, duration: 0.5, ease: "sine.inOut" }, out);
       });
