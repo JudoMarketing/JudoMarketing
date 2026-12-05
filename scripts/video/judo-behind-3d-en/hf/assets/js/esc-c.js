@@ -275,6 +275,9 @@ export async function diagnostico(ctx) {
   // y con un poco de luz propia, para que sea dorado vivo sin quemarse.
   const goldM = new THREE.MeshStandardMaterial({ color: "#ffd040", metalness: 0.1, roughness: 0.5, emissive: "#ffb810", emissiveIntensity: 0.5 });
   const price = text3d(ctx.font, "$99", { size: 2.0, depth: 0.6, mat: goldM, side: mat("#5a1fd0", { r: 0.55 }), bevel: 0.07, bevelSize: 0.045 });
+  // Ronda 8: el $99 no proyecta sombra (dejaba una mancha oscura en el piso
+  // bajo los números, 45.0 a 45.4). La copia chica hereda esto.
+  price.traverse((o) => { o.castShadow = false; });
   scene.add(price);
   // Ronda 7: el $99 chico de la etiqueta de abajo es otra copia. El grande ya
   // no baja cruzando la franja del subtítulo (47.13): se encoge y sube en su
@@ -301,16 +304,26 @@ export async function diagnostico(ctx) {
   const sombraTienda = sombra(2.7, 2.3), sombraDuena = sombra(0.75, 0.55);
   const pD = new THREE.Vector3();
   const meta = holograma(); meta.position.copy(P1); meta.rotation.y = -0.2; scene.add(meta);
-  const haz = mesh(new THREE.CylinderGeometry(1.5, 1.7, 6, 40, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color("#8a55ff"), transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), false);
-  haz.position.set(P1.x, 3.0, P1.z); scene.add(haz);
-  const eHoy = pastilla("TODAY"); scene.add(eHoy);
-  const eMeta = pastilla("GOAL", { bg: "rgba(123,45,255,0.95)", borde: "rgba(255,255,255,0.9)" }); eMeta.renderOrder = 22; scene.add(eMeta);
+  // Ronda 8: el haz era un cilindro abierto y se veía como un rectángulo de
+  // luz con bordes rectos detrás de GOAL (49.3 a 52). Ahora es un halo radial
+  // difuminado (sprite estirado en vertical): sin bordes.
+  const hazTex = canvasTex(256, 256, (c) => {
+    const gr = c.createRadialGradient(128, 128, 4, 128, 128, 128);
+    gr.addColorStop(0, "rgba(170,120,255,1)"); gr.addColorStop(0.45, "rgba(150,95,255,0.55)"); gr.addColorStop(0.8, "rgba(130,80,255,0.12)"); gr.addColorStop(1, "rgba(120,70,255,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+  });
+  const haz = new THREE.Sprite(new THREE.SpriteMaterial({ map: hazTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+  haz.renderOrder = -2; haz.position.set(P1.x, 2.2, P1.z - 0.6); scene.add(haz);
+  // Ronda 8: TODAY, GOAL y STRATEGY al doble (letra de 45 px o más en la
+  // pantalla): letra más grande en la textura y pastillas más grandes.
+  const eHoy = pastilla("TODAY", { size: 84 }); eHoy.material.depthTest = false; eHoy.renderOrder = 22; scene.add(eHoy);
+  const eMeta = pastilla("GOAL", { bg: "rgba(123,45,255,0.95)", borde: "rgba(255,255,255,0.9)", size: 88 }); eMeta.renderOrder = 22; scene.add(eMeta);
   // Ronda 6: la etiqueta va al frente de todo, sin profundidad (antes una
   // punta del toldo 3D la atravesaba, 51.5), y a la altura del letrero OPEN,
   // no encima del toldo.
   eMeta.material.depthTest = false;
   const insignias = [insignia("web", "x"), insignia("mapa", "!"), insignia("resenas", "x")];
-  insignias.forEach((s) => scene.add(s));
+  insignias.forEach((s) => { s.material.depthTest = false; scene.add(s); });
   const tIns = [47.75, 48.1, 48.45];
   // Ronda 5: debajo del subtítulo (y≈1350 px), mientras está la tarjeta del
   // plan, quedan las tres fallas de hoy (web ✗, mapa !, reseñas ✗); cuando el
@@ -406,6 +419,14 @@ export async function diagnostico(ctx) {
   // Ronda 7: el corte pasó a 45.0 (zoom de 44.75 a 45.25): el $99 nace de
   // 44.8 a 45.3, así el zoom ya cae sobre él; cae con «$99» (45.55).
   const T = { pop: 44.95, drop: 45.25, slam: 45.55, up: 46.8 };
+  // Plano cerca de la tienda de hoy: [cámara al llegar, mira al llegar, cámara y mira al salir].
+  const QP = new URLSearchParams(location.search);
+  const CERCA = JSON.parse(QP.get("cerca") || "[[-0.95,4.9,5.9],[-1.1,0.3,-0.7],[-0.9,4.85,5.8],[-1.08,0.3,-0.72]]");
+  const L0 = 48.85, L1 = 49.85; // la cámara se abre de L0 a L1
+  // Lugar en la pantalla (px de 1080x1920) de TODAY y de las tres fallas, en el
+  // plano cerca (C) y en el ancho (A): [x, y, ancho en px].
+  const LAY = JSON.parse(QP.get("lay") || '{"hoyC":[540,330,520],"hoyA":[290,385,440],"insC":[[330,515,230],[540,500,230],[750,515,230]],"insA":[[150,560,170],[320,545,170],[490,560,170]]}');
+  const uX = (px) => (px - 540) / 396, uY = (py) => (960 - py) / 396, uW = (pw) => pw / 396;
   const gris = new THREE.Color("#a7a1b3"), crema = new THREE.Color("#f3e6d6");
   // Ronda 5: al crecer, el techo toma el dorado de la meta (se vuelve la meta).
   const techoHoy = new THREE.Color("#56468a"), techoMeta = new THREE.Color("#ffc93a");
@@ -417,13 +438,16 @@ export async function diagnostico(ctx) {
     // Ronda 7: caída de 0.3 s (antes 0.17) y la cámara baja menos: el golpe no
     // salta entre dos cuadros.
     const caida = (k) => k * k;
+    // Ronda 8: primero un plano cerca de la tienda de hoy (centrada, con TODAY
+    // y sus fallas grandes, 47.0 a 48.85) y en 1.0 s se abre al plano ancho
+    // con la meta (48.85 a 49.85), mientras la meta sube.
     const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.4, 11.5], caida], [46.95, [0, 3.6, 11.0], E.inOutSine],
-      [47.9, [0.1, 6.4, 9.4], E.inOut], [52.0, [0.2, 6.45, 9.35], E.inOutSine], [56.4, [0.1, 6.4, 9.4], E.inOutSine],
+      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, [0.1, 6.4, 9.4], E.inOut], [52.0, [0.2, 6.45, 9.35], E.inOutSine], [56.4, [0.1, 6.4, 9.4], E.inOutSine],
       [57.6, [0.3, 6.1, 9.0], E.inOut], [58.6, [0.35, 6.0, 8.9], E.inOutSine]]);
     // Ronda 7: la mira 0.5 más abajo al principio: el $99 y la onda del golpe
     // quedan ~100 px más arriba, fuera de la franja del subtítulo (y 1050–1200).
     const tg = key(t, [[T.drop, [0, 0.1, 0]], [T.slam, [0, -0.3, 0], caida], [46.95, [0, 0.0, -0.2], E.inOutSine],
-      [47.9, [0, -0.45, -1.7], E.inOut], [52.0, [0.05, -0.45, -1.72], E.inOutSine], [56.4, [0, -0.45, -1.7], E.inOutSine],
+      [47.9, CERCA[1], E.inOut], [L0, CERCA[3], E.inOutSine], [L1, [0, -0.45, -1.7], E.inOut], [52.0, [0.05, -0.45, -1.72], E.inOutSine], [56.4, [0, -0.45, -1.7], E.inOutSine],
       [57.6, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
     // Ronda 7: sin temblor aleatorio (cambiaba todo el cuadro de uno al
     // siguiente): un rebote vertical suave que se apaga.
@@ -543,11 +567,15 @@ export async function diagnostico(ctx) {
     lupa.lookAt(W); lupa.rotateZ(-0.2);
     // Insignias de la evaluación (las fallas de hoy) en arco sobre la tienda.
     const fueraIns = seg(t, V.adentro - 0.5, V.adentro);
+    // Ronda 8: fijas en la pantalla, del lugar del plano cerca al del ancho
+    // con la misma curva que la cámara (antes iban en el mundo y salían chicas).
+    const lay = seg(t, L0, L1, E.inOut);
     insignias.forEach((s, i) => {
       const k = seg(t, tIns[i], tIns[i] + 0.5, E.outBack) * (1 - fueraIns);
       s.visible = k > 0.001 && viaje <= 0;
-      s.position.set(P0.x - 0.6 + i * 0.7, 2.25 + (i === 1 ? 0.25 : 0) + Math.sin(t * 2 + i) * 0.04, P0.z + 0.2);
-      s.scale.setScalar(Math.max(0.001, k) * 0.62);
+      const [cx, cy, cw] = LAY.insC[i], [ax, ay, aw] = LAY.insA[i];
+      enPantalla(6, uX(lerp(cx, ax, lay)), uY(lerp(cy, ay, lay)) + Math.sin(t * 2 + i) * 0.012, s.position);
+      s.scale.setScalar(Math.max(0.001, k) * uW(lerp(cw, aw, lay)));
     });
     const hk = seg(t, V.hoy - 0.3, V.hoy + 0.2, E.outBack) * (1 - fueraIns);
     // La fila de abajo: entra cuando se va la etiqueta $99 y se voltea a ✓ con «scale».
@@ -563,7 +591,9 @@ export async function diagnostico(ctx) {
       const b = filaBien[i];
       b.position.copy(s.position); b.visible = kb > 0.001; b.scale.set(Math.max(0.001, tam * kb), tam * (1 + Math.sin(kb * Math.PI) * 0.12), 1);
     });
-    eHoy.visible = hk > 0.001; eHoy.position.set(P0.x + 0.1, 3.0, P0.z + 0.2); eHoy.scale.set(1.3 * hk, 0.38 * hk, 1);
+    eHoy.visible = hk > 0.001;
+    { const [cx, cy, cw] = LAY.hoyC, [ax, ay, aw] = LAY.hoyA, w = uW(lerp(cw, aw, lay));
+      enPantalla(6, uX(lerp(cx, ax, lay)), uY(lerp(cy, ay, lay)), eHoy.position); eHoy.scale.set(w * hk, w * 0.293 * hk, 1); }
 
     // La meta: sube con «where it should be».
     const mk = seg(t, V.donde - 0.15, V.ser + 0.1, E.outBack);

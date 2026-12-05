@@ -207,6 +207,7 @@ export async function ajedrez(ctx) {
   const purpleM = mat("#7b2dff", { r: 0.62, env: 0.4 });
   const ivory = mat("#e9e1d2", { r: 0.68, env: 0.4 }), charcoal = mat("#2a2735", { r: 0.66, env: 0.35 });
   const silver = mat("#b8bcc8", { r: 0.5, m: 0.6, env: 0.5 }), gold = mat(C.gold, { r: 0.45, m: 0.7, env: 0.6 });
+  const ARMY = new URLSearchParams(location.search).get('army') === 'w' ? ivory : charcoal;
   const KS = 2.4; // el rey es grande, pero su base cabe en el tablero
   const king = rey(charcoal, silver); king.scale.setScalar(KS); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
   // Piezas blancas, cada una centrada en su casilla y lejos del camino del
@@ -219,9 +220,25 @@ export async function ajedrez(ctx) {
   // izquierdo seguían asomando detrás del peón o entre el peón y el rey. El
   // peón queda solo frente al rey (chico contra gigante) y las dos blancas
   // siguen a la derecha del rey.
-  const obst = [[torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
+  // Ronda 8: el auditor veía «3 a 5 piezas sueltas». Ahora el rey tiene su
+  // ejército en su mitad del tablero (filas 4 a 7, lejos del peón morado y de
+  // la cámara): peones en la fila 6, uno adelantado en g4 (6,4) y piezas en la
+  // fila 7. El camino del peón salta como caballo SOBRE el peón de (6,4) y el
+  // de (4,6) y corona en (3,7), con (2,7) y (4,7) vacías para que la reina
+  // (base 0.94) no toque a nadie. Holgura medida con r8/C/chk/choque.mjs
+  // (sólidos de revolución, cada 0.005 s): ≥ 0.1 en el peor cuadro.
+  // Sin piezas en las columnas 5 a 7 de las filas 6 y 7: en el plano final
+  // (cámara del lado +x) quedaban delante de la reina, en la franja del
+  // subtítulo y cortadas por el borde derecho.
+  const PB = 0.85; // los peones del rey, un poco más chicos que el morado
+  const army = ARMY;
+  const obst = [[torre(army), sq(1, 4)], [alfil(army), sq(2, 5)],
+    [peonBlanco(army), sq(0, 6), PB], [peonBlanco(army), sq(0, 4), PB], [peonBlanco(army), sq(4, 6), PB],
+    [peonBlanco(army), sq(1, 5), PB], [torre(army), sq(0, 7)], [caballo(army), sq(1, 6)], [peonBlanco(army), sq(6, 4), PB]];
   r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
-  obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; scene.add(p); });
+  obst.forEach(([p, [x, z], s]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; if (s) p.scale.setScalar(s); scene.add(p); });
+  // Los dos peones que salta el morado se agachan un poco cuando pasa por encima.
+  const saltados = [[obst[8][0], 41.38], [obst[4][0], 41.86]];
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
@@ -293,10 +310,12 @@ export async function ajedrez(ctx) {
     }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
     else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2 * seg(t, T.glide, T.glide + 0.3, E.inOut); sq_ = lerp(0.88, 1.06, seg(t, T.glide, T.glide + 0.25, E.inOut)); }
+    // Ronda 8: saltos más altos (1.8 y 1.6) para pasar POR ENCIMA de los
+    // peones blancos de (6,4) y (4,6); el ladeo se endereza al despegar.
     // Ronda 6: los saltos ya no dan la vuelta entera en 0.4 s: el peón se
     // tuerce menos de 40° en el aire (seno: acelera y frena) y cae derecho.
-    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.15; spin = Math.sin(k * Math.PI) * 0.6; lean = 0.2 * (1 - E.inOut(clamp(k * 2))); sq_ = 1 + Math.sin(k * Math.PI) * 0.12 + 0.06 * (1 - clamp(k * 3)); }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 0.9; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.8; spin = Math.sin(k * Math.PI) * 0.6; lean = 0.2 * (1 - E.inOut(clamp(k * 5))); sq_ = 1 + Math.sin(k * Math.PI) * 0.12 + 0.06 * (1 - clamp(k * 3)); }
+    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.6; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
@@ -417,6 +436,8 @@ export async function ajedrez(ctx) {
     const tp = trail.geometry.attributes.position;
     trail.userData.seeds.forEach((s, i) => { const back = s[0] * 0.5; const tt = Math.max(T.glide, Math.min(t - back, T.promo)); const p = pawnState(tt); tp.setXYZ(i, p.pos.x + (s[1] - 0.5) * 0.3, 0.15 + p.hop + s[2] * 0.6, p.pos.z + (s[3] - 0.5) * 0.3); });
     tp.needsUpdate = true; trail.material.opacity = 0.7 * seg(t, T.glide, T.glide + 0.3) * (1 - seg(t, T.promo - 0.1, T.promo + 0.4));
+    // Ronda 8: los peones saltados se agachan (0.5 s, sube y baja suave).
+    for (const [p, t0] of saltados) { const k = Math.sin(seg(t, t0 - 0.1, t0 + 0.5) * Math.PI); p.userData.cuerpo.scale.set(1 + k * 0.05, 1 - k * 0.12, 1 + k * 0.05); }
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
     queen.visible = qk > 0.001;
     queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));

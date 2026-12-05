@@ -314,16 +314,16 @@ export async function caminata(ctx) {
   // debajo de la insignia en la pantalla, con el índice estirado y los otros
   // tres dedos cerrados (la palma mira hacia abajo).
   const PW = (t, a, hold) => seg(t, a, a + 0.5, E.inOutSine) * (1 - seg(t, hold, hold + 0.55, E.inOutSine));
-  const LK_J1 = -0.28, LK_J2 = 0.08, LK_C1 = -0.1, LK_C2 = 0.28;
+  const LK_J1 = -0.3, LK_J2 = -0.12, LK_C1 = -0.1, LK_C2 = 0.28;
   const PRES = [0.62, 0.95, 0.5], Q_PRES = [-0.25, -0.2, -0.18], qPres = new THREE.Quaternion();
-  const Z_AHEAD = 0.5, HAND_OFF = [0.36, -0.36, 0.3];
+  const Z_AHEAD = 0.15, HAND_OFF = [0.3, -0.34, 0.34], HAND_IN = [0.14, -0.26, 0.45];
   const vS = new THREE.Vector3(), vRay = new THREE.Vector3(), vX = new THREE.Vector3(), vY = new THREE.Vector3(), vZ = new THREE.Vector3();
   function dedo(f, s, k) {
     const i = f.userData.i;
     f.rotation.set(-0.075 * (i - 1.5) * (1 + (1 - k) * 1.2), 0, -s * (0.1 + k * 1.4));
     f.children[1].rotation.set(0, 0, -s * (0.12 + k * 1.25));
   }
-  function apunta(ch, s, px, k) {
+  function apunta(ch, s, px, k, off = HAND_OFF) {
     if (k <= 0.001) return;
     const A = ch.userData.arms[s];
     ch.updateMatrixWorld(true);
@@ -336,7 +336,7 @@ export async function caminata(ctx) {
     // La mano sube a un lado, a la altura de la cintura y por delante del
     // cuerpo (desde la cámara un brazo que apunta abajo se leía como brazo
     // caído), y desde ahí el índice apunta a la insignia.
-    const hp = vS.clone().add(v3(s * HAND_OFF[0], HAND_OFF[1], HAND_OFF[2]).applyQuaternion(ch.quaternion));
+    const hp = vS.clone().add(v3(s * off[0], off[1], off[2]).applyQuaternion(ch.quaternion));
     const dir = camera.position.clone().addScaledVector(vRay, tr).sub(hp).normalize();
     const tgt = from.lerp(hp, k);
     armIK(ch, s, tgt, [0.7 * s, -1, -0.5]);
@@ -347,7 +347,10 @@ export async function caminata(ctx) {
     qW.setFromRotationMatrix(mB.makeBasis(vX, vY, vZ));
     qA.copy(qEl).invert().multiply(qW);
     A.hand.quaternion.slerp(qA, k);
-    for (let i = 2; i < 6; i++) { const f = A.hand.children[i]; f.userData.i = i - 2; dedo(f, s, lerp(0.35, i === 5 ? -0.08 : 1.2, k)); }
+    for (let i = 2; i < 6; i++) { const f = A.hand.children[i]; f.userData.i = i - 2; dedo(f, s, lerp(0.35, i === 5 ? -0.1 : 1.45, k)); }
+    // El pulgar se recoge sobre los dedos cerrados: así el índice queda solo.
+    const th = A.hand.children[1];
+    th.position.lerpVectors(th.userData.p0, v3(-0.035 * s, -0.06, 0.07), k);
     ch.updateMatrixWorld(true);
   }
   function update(t) {
@@ -422,11 +425,12 @@ export async function caminata(ctx) {
     // mano izquierda y la llave con la derecha; YOU, el refresco con la izquierda
     // (la derecha lleva el plan) y, con el «check», levanta el plan hacia él.
     // Cada gesto sube en 0.5 s, se sostiene y baja en 0.55 s.
-    const pJ1 = PW(t, badgeT[0] - 0.2, 76.25), pJ2 = PW(t, badgeT[1] - 0.2, 77.0);
+    const pJ = PW(t, badgeT[0] - 0.2, 77.0), swJ0 = seg(t, badgeT[1] - 0.2, badgeT[1] + 0.3, E.inOutSine);
+    const pJ1 = pJ * (1 - swJ0), pJ2 = pJ * swJ0;
     const pC1 = PW(t, badgeT[2] - 0.2, 77.95), pC2 = PW(t, badgeT[3] - 0.2, 78.45);
-    const pjAny = Math.max(pJ1, pJ2), pcAny = Math.max(pC1, pC2);
-    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre + 0.13 * pjAny, look: lerp(0.05, lookEach * 0.5, fw) + shake + leadJ * 0.5 + LK_J1 * pJ1 + LK_J2 * pJ2, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre + 0.12 * pcAny, look: lerp(read * 0.35, -lookEach * 0.5, fw) + leadC * 0.5 + LK_C1 * pC1 + LK_C2 * pC2, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    const pjAny = pJ, pcAny = Math.max(pC1, pC2);
+    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre + 0.24 * pjAny, look: lerp(0.05, lookEach * 0.5, fw) + shake + leadJ * 0.5 + LK_J1 * pJ1 + LK_J2 * pJ2, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre + 0.22 * pcAny, look: lerp(read * 0.35, -lookEach * 0.5, fw) + leadC * 0.5 + LK_C1 * pC1 + LK_C2 * pC2, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
     // Pie de apoyo que pivota en los giros.
     for (const [ch, P] of [[jr, PJ], [cl, PC]]) for (const s of [-1, 1]) ch.userData.legs[s].hip.rotation.y = P.plant[s];
     manoLibre(jr); manoLibre(cl);
@@ -521,9 +525,12 @@ export async function caminata(ctx) {
       }
     }
     // ---- Señalar las insignias (después de la entrega y del choque: manda la IK)
-    apunta(jr, -1, BADGE_PX[0], pJ1);
-    apunta(jr, 1, BADGE_PX[1], pJ2);
-    apunta(cl, -1, BADGE_PX[2], pC1);
+    // ME usa la misma mano para las dos (del escudo pasa a la llave): la otra
+    // mano no entra en el hueco entre los dos. YOU señala con la mano delante
+    // de su cadera, sin abrirla hacia ME.
+    const swJ = seg(t, badgeT[1] - 0.2, badgeT[1] + 0.3, E.inOutSine);
+    apunta(jr, -1, [lerp(BADGE_PX[0][0], BADGE_PX[1][0], swJ), lerp(BADGE_PX[0][1], BADGE_PX[1][1], swJ)], pJ);
+    apunta(cl, -1, BADGE_PX[2], pC1, HAND_IN);
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.5, E.outBack) * (1 - seg(t, T.leave + 0.5, T.leave + 1.1, E.inOutSine)); // se va en 0.6 s (ronda 7)
     ringG.visible = rk > 0.001;

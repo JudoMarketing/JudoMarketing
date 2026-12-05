@@ -894,7 +894,7 @@ export async function cuarto(ctx) {
   // borde): el retroceso termina a su derecha y un poco por delante de él, de
   // tres cuartos: se le ve la cara de perfil (lentes, barba, boca) con las
   // manos en el teclado, y desde ahí la cámara lo rodea mientras gira la silla.
-  const RETRO = { p1: [2.2, 2.75, -1.25], t1: [0.08, 1.38, -0.55], kb: v.clone() };
+  const RETRO = { p1: [3.3, 2.95, -1.75], t1: [0.0, 1.22, -0.4], kb: v.clone() };
   // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
   // como un corte, y la cámara pasaba rozando la mano, que llenaba el
   // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
@@ -903,8 +903,8 @@ export async function cuarto(ctx) {
   // alta se va atrás, por encima de su hombro. El rumbo de la mirada gira
   // siempre hacia el mismo lado (0° → 35° → 54°): la imagen no rueda de ida
   // y vuelta.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.65, 2.0, -1.2), new THREE.Vector3(1.35, 2.45, -1.35), new THREE.Vector3(1.85, 2.68, -1.32), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.2, 1.25, -0.85), new THREE.Vector3(0.12, 1.32, -0.7), new THREE.Vector3(0.1, 1.36, -0.6), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.7, 1.95, -1.15), new THREE.Vector3(1.6, 2.6, -1.55), new THREE.Vector3(2.6, 2.95, -1.78), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.45, 1.15, -1.15), new THREE.Vector3(0.22, 1.2, -0.9), new THREE.Vector3(0.0, 1.28, -0.32), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -976,7 +976,7 @@ export async function cuarto(ctx) {
       // de la silla): la silla gira hacia la cámara y su cara no se pierde.
       const ORB = (a, r, y) => [0.1 + Math.sin(a) * r, y, -0.1 + Math.cos(a) * r];
       const a0 = Math.atan2(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1), r0 = Math.hypot(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1);
-      const a1 = a0 - 0.12, r1 = r0 + 0.08, a2 = Math.atan2(0.1, 4.2), r2 = Math.hypot(0.1, 4.2);
+      const a1 = a0 + 0.06, r1 = r0 - 0.05, a2 = Math.atan2(0.1, 4.2), r2 = Math.hypot(0.1, 4.2);
       const oa = key(t, [[RETRO.tb, [a0, r0, RETRO.p1[1]]], [8.85, [a1, r1, RETRO.p1[1] - 0.05], E.inOutSine], [10.1, [a2, r2, 1.88], E.inOut]]);
       p = t < 10.1 ? ORB(...oa) : key(t, [
         // Ronda 7 (auditor v7: el subtítulo le caía en el pecho y la mano
@@ -992,7 +992,8 @@ export async function cuarto(ctx) {
       ]);
       tg = key(t, [
         [RETRO.tb, RETRO.t1],
-        [8.85, [0.08, 1.36, -0.5], E.inOutSine],
+        [8.85, [0.0, 1.22, -0.38], E.inOutSine],
+        [9.45, [0.08, 1.2, 0.0], E.inOutSine],
         // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
         // sobre la franja del subtítulo.
         [10.1, [0.08, 0.97, -0.2], E.inOut],
@@ -1005,7 +1006,7 @@ export async function cuarto(ctx) {
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.0, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.0, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -1074,7 +1075,7 @@ export async function cuarto(ctx) {
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
       y: -rebote * 0.035,
       twist: present * 0.1 - chest * 0.06 + up * 0.06,
-      nod: lerp(0.18, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 + asiente * 0.13 + acento * 0.06 + upAnt * 0.08 + rebote * 0.06,
+      nod: lerp(0.06, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 + asiente * 0.13 + acento * 0.06 + upAnt * 0.08 + rebote * 0.06,
       look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.85 - up * 0.12,
       cock: waveUp * 0.1 + present * 0.06,
       blink: blinkAt(t, 5), brow: waveUp * 0.025 + up * 0.03,

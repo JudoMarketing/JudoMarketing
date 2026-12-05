@@ -437,7 +437,10 @@ export function toy(o = {}) {
   }
   if (o.beard) {
     // Barba corta: banda de la mandíbula y la barbilla, bigote y patillas.
-    const bm = mat(o.beardColor ?? o.hairColor ?? "#3a2a1f", { r: 0.98 }); // más clara que el pelo (auditor: se leía como mascarilla)
+    // Ronda 8 (auditor v8: «mancha marrón oscura sobre el mentón»): tono más
+    // claro y cálido, más corta y con textura de barba de pocos días.
+    const BARBA = o.beardColor ?? "#5a3f2c";
+    const bm = mat(BARBA, { r: 0.98 }); // más clara que el pelo (auditor: se leía como mascarilla)
     // Ronda 6 (auditor v6: «banda negra lisa que tapa media cara, la boca es
     // una rayita»): barba corta pegada a la piel (sigue la forma del cráneo a
     // 1 cm), que empieza bajo la boca, sube por la mandíbula hasta las
@@ -445,13 +448,15 @@ export function toy(o = {}) {
     {
       const g = new THREE.SphereGeometry(1, 160, 96);
       const p = g.attributes.position, col = new Float32Array(p.count * 3);
-      const cs = new THREE.Color(o.skin ?? C.skin), cb = new THREE.Color(o.beardColor ?? o.hairColor ?? "#3a2a1f"), cc = new THREE.Color();
+      const cs = new THREE.Color(o.skin ?? C.skin), cb = new THREE.Color(BARBA), cc = new THREE.Color();
       const v = new THREE.Vector3();
       // Borde de arriba: bajo la boca al frente, sube por la mandíbula y
       // llega a la patilla delante de la oreja; ondulado (no una raya).
       const limite = (az) => {
         const aa = Math.abs(az);
-        return (aa < 0.32 ? 2.16 : aa < 1.05 ? lerp(2.16, 1.9, smooth((aa - 0.32) / 0.73)) : lerp(1.9, 1.66, smooth(clamp((aa - 1.05) / 0.4)))) + Math.sin(az * 15 + 1.3) * 0.028 + Math.sin(az * 27) * 0.012;
+        // Ronda 8: más corta (empieza más abajo en la barbilla y en la
+        // mandíbula) y con el borde más irregular (puntas de pelo).
+        return (aa < 0.32 ? 2.27 : aa < 1.05 ? lerp(2.27, 2.03, smooth((aa - 0.32) / 0.73)) : lerp(2.03, 1.78, smooth(clamp((aa - 1.05) / 0.4)))) + Math.sin(az * 15 + 1.3) * 0.03 + Math.sin(az * 27) * 0.016 + Math.sin(az * 53 + 0.7) * 0.012;
       };
       const LOW = 2.88, SIDE = 1.5;
       for (let i = 0; i < p.count; i++) {
@@ -469,7 +474,10 @@ export function toy(o = {}) {
         const grosor = 0.003 + 0.009 * smooth(clamp(dd / 0.1)) + (dd > 0.05 ? 0.0015 * Math.sin(az * 61 + th * 47) : 0);
         v.multiplyScalar(t + grosor);
         p.setXYZ(i, v.x, v.y, v.z);
-        cc.copy(cs).lerp(cb, 0.3 + 0.62 * smooth(clamp(dd / 0.1)));
+        // Textura: pintas de pelo (cada vértice con su propio tono) en vez
+        // de un color liso; el borde se degrada a la piel.
+        const h = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1;
+        cc.copy(cs).lerp(cb, (0.25 + 0.55 * smooth(clamp(dd / 0.1))) * (0.72 + 0.5 * h));
         col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
       }
       g.setAttribute("color", new THREE.BufferAttribute(col, 3));

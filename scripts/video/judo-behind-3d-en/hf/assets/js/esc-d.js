@@ -510,7 +510,7 @@ function checkMark(sz = 1) {
 }
 export async function escalones(ctx) {
   // Plano abierto final: punto de mira, giro, inclinación y distancia de la cámara.
-  const FIN = [4.0, 1.68, -0.55, -0.42, 0.48, 9.4];
+  const FIN = [3.78, 1.68, -0.55, -0.42, 0.48, 9.4];
   const CRX = 1.6, CRY = 0, CRD = 2.5; // cuánto más a la izquierda mira la grúa al empezar
   const PIES_Y = 990, DOLLY = 1.22; // DOLLY: el de escenas.js para esta escena
   const _cam = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 200);
@@ -546,9 +546,16 @@ export async function escalones(ctx) {
   scene.add(at(mesh(G.box(PW, 0.05, 6.35, 0.02), topM), PX0 + PW / 2, PY + 0.005, 1.325));
   const levelAt = (x) => (x < 0 ? 0 : x >= PX0 ? PY : H(Math.floor(x / SX) + 1));
   // Monedas: una pila por escalón, cada una más alta (la gráfica que crece).
-  const stacks = [];
-  for (let i = 1; i <= N; i++) {
-    const st = at(new THREE.Group(), (i - 0.5) * SX, H(i) + 0.026, -0.5); scene.add(st);
+  // (auditor v8: la pila del primer escalón quedaba cortada por el borde
+  // izquierdo en el plano abierto. El primer escalón queda sin monedas, «de
+  // cero», y la gráfica crece desde el segundo.)
+  const stacks = [], STACK_Z = 1.8;
+  for (let i = 2; i <= N; i++) {
+    // (auditor v8, GRAVE: a z -0.5, detrás de la ruta, la pila del escalón de
+    // arriba quedaba dentro del brazo y de la cadera del cliente en pantalla.)
+    // Ahora van adelante, en el lado de la cámara y lejos de su ruta (z 0.35):
+    // en pantalla quedan abajo y a la derecha de él, nunca encima de su cuerpo.
+    const st = at(new THREE.Group(), (i - 0.5) * SX, H(i) + 0.026, STACK_Z); scene.add(st);
     for (let k = 0; k <= i + 1; k++) { const c = moneda(); c.position.set(Math.sin(k * 2.1) * 0.014, 0.024 + k * 0.05, Math.cos(k * 1.3) * 0.012); c.rotation.y = k * 0.7; st.add(c); }
     // Una moneda de canto apoyada en la pila: se lee como moneda, no como galleta.
     const lean = moneda(0.15, 0.04); lean.position.set(0.2, 0.15, 0.05); lean.rotation.set(Math.PI / 2 - 0.25, 0, 0.3); st.add(lean);
@@ -608,12 +615,16 @@ export async function escalones(ctx) {
   const shopSp = sparkles(30, "#fff1b8", 0.12, 12); scene.add(shopSp);
   // Continuidad con la escena 9 (auditor v7: YOU terminaba la 9 con su tienda
   // en las manos y empezaba la 10 con las manos vacías). La 10 empieza con la
-  // misma tiendita en sus manos (la de «de cero», a su escala); de 64.0 a 65.0
-  // del video la suelta, sube flotando y sale del cuadro por arriba. Allá crece después como su tienda grande.
+  // misma tiendita en sus manos (la de «de cero», a su escala).
+  // (auditor v8: subía flotando despacio y se leía como una caja gris suelta
+  // en lo alto de la escalera.) Ahora la lanza escaleras arriba: de 63.7 a
+  // 64.05 del video sube las manos, la suelta y vuela en arco 0.9 s hasta su
+  // lugar arriba (donde después crece como su tienda grande, en «belongs»).
   const mini = tienda({ sign: "OPEN", lit: 0.7 }); mini.scale.setScalar(0.235 * 0.78); scene.add(mini);
   mini.add(at(mesh(G.box(2.1, 0.12, 1.7, 0.04), mat("#8a6a4a", { r: 0.8 })), 0, -0.06, 0));
   const miniSp = sparkles(22, "#fff1b8", 0.09, 14); scene.add(miniSp);
-  const MINI = { rel: 56.0, out: 57.0 };
+  // yaw: el frente mira a la cámara (de espaldas era una caja gris lisa).
+  const MINI = { up: 55.7, rel: 56.05, land: 56.95, ARC: 1.0, yaw: -0.5 };
 
   // Plan de pasos: cada uno sube un escalón con el pie que guía y el otro se junta.
   const CZ = 0.35;
@@ -634,7 +645,8 @@ export async function escalones(ctx) {
   const FK0 = 55.8, FK1 = 57.3;
   // Tablero: entra en «create» (64.41) y se palomea con su palabra: strategy
   // 64.91, position 65.61, budget 69.93 (segundos del video).
-  const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.91, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
+  const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.97, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
+  const coinLand = (i) => T.coins + 0.32 + i * 0.16;
   function climbState(t) {
     // x, nivel y fase de cada pie (en mundo, plano de la marcha)
     if (t < T0) return { x: xs[0], y: 0, fL: [xs[0], 0], fR: [xs[0], 0], tilt: 0, arm: 0, idle: true };
@@ -723,16 +735,26 @@ export async function escalones(ctx) {
     }
     // Brazos: bombean al subir; arriba se juntan en cuenco para las monedas.
     const cLocal = (x, y, z) => client.localToWorld(new THREE.Vector3(x, y, z));
+    // Las manos ceden un poco con cada moneda que reciben.
+    const coinDip = [0, 1, 2, 3].reduce((a, i) => a + Math.max(0, Math.sin(clamp((t - coinLand(i)) / 0.22) * Math.PI)) * 0.03, 0);
+    const holdPt = (s, tt) => { const u = E.inOut(seg(tt, MINI.up, MINI.rel)); return [0.13 * s, 0.82 + 0.2 * u, 0.66 + 0.06 * u]; };
+    // Dónde quedan las manos al soltar la tiendita (se calcula con la misma pose).
+    let relP = null;
+    if (t >= MINI.rel) {
+      for (const s of [-1, 1]) armIK(client, s, cLocal(...holdPt(s, MINI.rel)), [0.9 * s, -1, -0.25]);
+      relP = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.095 * CS, 0));
+    }
     for (const s of [-1, 1]) {
       // Brazos que bombean contra las piernas al subir (codo doblado).
       const swing = st.idle ? 0 : st.arm * s * 0.38;
       const walkArm = [0.48 * s, 0.74 + Math.max(0, swing) * 0.45, 0.08 + swing];
       // Cuenco a la altura de la barriga, lejos de la cara (auditor v6: las
       // monedas y su destello quedaban delante de la boca).
-      const cupA = [0.13 * s, 0.8 + cheer * 0.04, 0.5];
+      const cupA = [0.13 * s, 0.8 + cheer * 0.04 - coinDip, 0.5 + coinDip * 0.5];
       const plan = [0.42 * s, 0.75, 0.1];
-      // Al empezar sostiene la tiendita como al final de la escena 9.
-      const hold = [0.13 * s, 0.82, 0.66], holdK = 1 - seg(t, MINI.rel, MINI.rel + 0.4);
+      // Al empezar sostiene la tiendita como al final de la escena 9; sube las
+      // manos para lanzarla y las baja despacio.
+      const hold = holdPt(s, t), holdK = 1 - seg(t, MINI.rel, MINI.rel + 0.45, E.inOut);
       const q = walkArm.map((v, i) => lerp(lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK), hold[i], holdK));
       armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
     }
@@ -760,42 +782,57 @@ export async function escalones(ctx) {
     // La tienda sube del piso con «where it really belongs» (66.5 a 67.15 del
     // video), cuando la grúa ya la deja entera dentro del cuadro. Crece en
     // 0.65 s y frena al final (auditor v6: brotaba en 0.2 s).
-    const shk = seg(t, T.shop, T.shop + 0.65, E.out);
-    shop.visible = shk > 0.001; shop.scale.set(1.32 * Math.min(1, 0.6 + 0.4 * shk), 1.32 * Math.max(0.001, shk), 1.32 * Math.min(1, 0.6 + 0.4 * shk));
-    burstAt(shopSp, t, T.shop + 0.2, new THREE.Vector3(SHX, PY + 1.4, SHZ + 0.4), 1.3);
+    // (ronda 8: crece desde la tiendita que lanzó, que ya está en su lugar.
+    // Arranca del ancho de la tiendita y la tiendita, adentro, se encoge.)
+    const shk = seg(t, T.shop, T.shop + 0.7, E.out);
+    shop.visible = t > T.shop; shop.scale.setScalar(lerp(0.21, 1.32, shk));
+    burstAt(shopSp, t, T.shop, new THREE.Vector3(SHX, PY + 0.5, SHZ + 0.4), 1.1);
     // Plan: entra en «plan» y se palomea en «clear plan» y en «budget»
-    // (auditor v7: aparecía en menos de 0.4 s) Crece en 0.7 s, de 64.1 a 64.8.
-    const bk = seg(t, 56.1, 56.8, E.inOut);
-    plate.scale.setScalar(Math.max(0.001, bk)); board.visible = bk > 0.001;
+    // (auditor v7: aparecía en menos de 0.4 s) Crece en 0.55 s.
+    // (auditor v8: crecía de 64.1 a 64.8 cuando la cámara todavía estaba cerca
+    // y salía cortado arriba, en la zona de la app. Ahora crece de 64.68 a 65.15,
+    // con la grúa ya abriendo: entero debajo de y 220 (crece desde su centro
+    // mientras la cámara sube). El poste está siempre.)
+    const bk = seg(t, 56.68, 57.15, E.out);
+    plate.scale.setScalar(Math.max(0.001, bk)); plate.visible = bk > 0.001;
     checks.forEach((c, i) => { const ti = [T.c1, T.c2, T.c3][i]; const k = seg(t, ti - 0.1, ti + 0.4, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
     // Monedas grandes que caen en sus manos y quedan apiladas
     const mid = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5);
     const toCam = camera.position.clone().sub(mid).setY(0).normalize();
-    // Tiendita de la escena 9: en las manos, y después sube y se va.
+    const camR = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize();
+    // Tiendita de la escena 9: en las manos, la lanza en arco escaleras arriba
+    // y cae en su lugar (donde crece la tienda grande). Rebota una vez.
     {
-      // Punto de sostén fijo (YOU quieto al pie de la escalera hasta 56.2):
-      // las manos en (0, 0.82, 0.66) de su espacio, girado 90° y a escala.
-      const A0 = new THREE.Vector3(xs[0] + 0.66 * CS, 0.03 + 0.82 * CS + 0.095 * CS, CZ);
-      const k = clamp((t - MINI.rel) / (MINI.out - MINI.rel));
-      mini.visible = t < MINI.out;
-      const held = t < MINI.rel ? mid.clone().add(new THREE.Vector3(0, 0.095 * CS, 0)) : A0;
-      // Primero se adelanta (lejos de su cara) y después sube por la izquierda
-      // del cuadro (lejos del tablero PLAN, que queda a la derecha) y sale por arriba.
-      mini.position.copy(held).add(new THREE.Vector3(0.5 * E.inOut(clamp(k / 0.4)), 7.5 * Math.pow(k, 2.5) + 0.3 * k, -1.5 * Math.pow(k, 1.5)));
-      mini.rotation.set(0, Math.PI / 2 + 0.6 * k * k, 0.15 * Math.sin(k * Math.PI));
-      burstAt(miniSp, t, MINI.rel, A0.clone().add(new THREE.Vector3(0, 0.15, 0)), 0.35);
+      const dest = new THREE.Vector3(SHX, PY + 0.027, SHZ);
+      mini.visible = t < T.shop + 0.12;
+      mini.scale.setScalar(0.235 * 0.78 * (1 - seg(t, T.shop, T.shop + 0.12)));
+      if (!relP) {
+        mini.position.copy(mid).add(new THREE.Vector3(0, 0.095 * CS, 0));
+        mini.rotation.set(0, MINI.yaw, 0);
+      } else {
+        const k = clamp((t - MINI.rel) / (MINI.land - MINI.rel));
+        mini.position.lerpVectors(relP, dest, k);
+        mini.position.y += 4 * MINI.ARC * k * (1 - k);
+        const ub = (t - MINI.land) / 0.3;
+        if (ub > 0 && ub < 1) mini.position.y += 0.08 * Math.sin(ub * Math.PI) * (1 - ub);
+        mini.rotation.set(0.12 * Math.sin(k * Math.PI), lerp(MINI.yaw, -0.18, E.inOut(k)), 0.1 * Math.sin(k * Math.PI));
+      }
+      burstAt(miniSp, t, MINI.land, dest.clone().add(new THREE.Vector3(0, 0.05, 0)), 0.35, 0.05);
     }
     let lastLand = -10;
     fallC.forEach((c, i) => {
-      // (auditor v7: salían de la nada encima del toldo) Caen desde fuera del
-      // cuadro, más cerca de la cámara que el toldo, y aterrizan a la misma hora.
-      const FALL = 0.6, t0 = T.coins + 0.32 - FALL + i * 0.16, tl = t0 + FALL, k = clamp((t - t0) / FALL), kk = k * k;
-      const yTop = mid.y + 0.1 + i * 0.04;
+      // (auditor v8: caían desde arriba y en pantalla pasaban por el techo, el
+      // toldo y la cabeza: parecía que caían en el toldo.) Ahora llegan por la
+      // izquierda, desde fuera del cuadro, en un arco bajo a la altura de las
+      // manos (por delante del poste del PLAN y debajo del cartel), y caen en
+      // el cuenco de sus manos: nunca pasan por encima de su cabeza.
+      const FL = 0.55, tl = coinLand(i), t0 = tl - FL, k = clamp((t - t0) / FL);
+      const land = new THREE.Vector3(mid.x + Math.sin(i * 2.3) * 0.012, mid.y + 0.1 + i * 0.04, mid.z + Math.cos(i * 1.7) * 0.01);
+      const start = land.clone().addScaledVector(camR, -3.6).addScaledVector(toCam, 0.6).add(new THREE.Vector3(0, 0.4, 0));
       c.visible = t > t0;
-      // Caen rápido desde arriba del cuadro y por delante de él (nunca a
-      // través de la cabeza ni quietas sobre ella).
-      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012 + (1 - kk) * toCam.x * 1.4, lerp(yTop + 5.5, yTop, kk), mid.z + Math.cos(i * 1.7) * 0.01 + (1 - kk) * toCam.z * 1.4);
-      c.rotation.set(-Math.PI / 2 + (1 - k) * 0.7 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 3);
+      c.position.lerpVectors(start, land, k);
+      c.position.y += 4 * 0.3 * k * (1 - k);
+      c.rotation.set(-Math.PI / 2 + (1 - k) * 0.9 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 6);
       if (t > tl) lastLand = tl;
     });
     // Destello chico encima de la pila, hacia abajo y a los lados (no sube a la cara).
