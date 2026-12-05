@@ -334,10 +334,15 @@ export async function cantera(ctx) {
   // hombro, 1.25 cargado (anticipación). La dirección del golpe sale de resolver
   // que la punta caiga en la grieta (D0).
   let D0 = new THREE.Vector3(0, 0, 1);
+  // Ronda 11 (auditor v11, 1.2 s: al levantar el pico su cabeza pasaba por
+  // delante de la cara del obrero): el pico sale de la roca hacia abajo y
+  // atrás, pasa por el costado a la altura del pecho (del lado de la cámara,
+  // a la izquierda de la cara en el cuadro) y recién ahí sube detrás del
+  // hombro. La bajada hace el mismo camino al revés.
   const PK = [
     [0, [0.1, -0.1, 0.5], null],
-    [0.4, [-0.26, 0.04, 0.34], [-0.9, 0.42, 0.06]],
-    [0.75, [-0.38, 0.3, 0.12], [-0.45, 0.75, -0.48]],
+    [0.4, [-0.3, -0.25, 0.05], [-0.5, -0.3, 0.8]],
+    [0.75, [-0.42, 0.2, -0.05], [-0.7, 0.65, -0.3]],
     [1.0, [-0.42, 0.37, 0.02], [-0.3, 0.6, -0.74]],
     [1.25, [-0.41, 0.36, -0.08], [-0.25, 0.42, -0.87]],
   ];
