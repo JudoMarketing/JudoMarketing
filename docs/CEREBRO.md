@@ -1546,6 +1546,16 @@ las trampas técnicas.
     (en v7 llegaban a +24 dB; después del arreglo, como mucho +4 dB en el
     final suave de una palabra). El recorte del principio de un clip se mide: termina
     0.02 s antes del primer sonido (−55 dB) y lleva un fundido de 5 ms.
+- **Una línea de subtítulo más ancha que la banda dejaba una palabra
+  sola** (2026-12-05, Behind the Screen 3D, ronda 8).
+  - Qué pasó: al juntar dos líneas («more agility, and can scale») la
+    línea medía 868 px y la banda deja unos 860 a 60 px. El navegador la
+    partió y «scale» quedó sola abajo. Lo vimos midiendo antes del render.
+  - Costó: casi una ronda de render.
+  - Regla: cada vez que se cambia una frase de `subtitulos.py`, se mide
+    el ancho de cada línea con la letra real (Poppins Bold 60 px, más el
+    relleno de la placa) en una página de Playwright. Ninguna pasa de
+    860 px.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
