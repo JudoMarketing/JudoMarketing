@@ -86,14 +86,14 @@ window.SUBS = [
 },
 {
 "t0": 18.98,
-"t1": 20.09,
-"txt": "The one who turns the",
+"t1": 19.67,
+"txt": "The one who turns",
 "clip": 4
 },
 {
-"t0": 20.09,
+"t0": 19.67,
 "t1": 21.04,
-"txt": "opponent's *momentum*",
+"txt": "the opponent's *momentum*",
 "clip": 4
 },
 {
@@ -116,14 +116,14 @@ window.SUBS = [
 },
 {
 "t0": 25.82,
-"t1": 26.65,
-"txt": "we help *small* and",
+"t1": 26.46,
+"txt": "we help *small*",
 "clip": 5
 },
 {
-"t0": 26.65,
+"t0": 26.46,
 "t1": 27.64,
-"txt": "*medium businesses*",
+"txt": "and *medium businesses*",
 "clip": 5
 },
 {
@@ -182,14 +182,20 @@ window.SUBS = [
 },
 {
 "t0": 41.36,
-"t1": 42.63,
-"txt": "*more agility,* and can",
+"t1": 42.37,
+"txt": "*more agility,*",
 "clip": 7
 },
 {
-"t0": 42.63,
+"t0": 42.37,
+"t1": 42.99,
+"txt": "and can *scale*",
+"clip": 7
+},
+{
+"t0": 42.99,
 "t1": 44.37,
-"txt": "*scale* its online presence.",
+"txt": "its online presence.",
 "clip": 7
 },
 {
@@ -242,14 +248,14 @@ window.SUBS = [
 },
 {
 "t0": 55.3,
-"t1": 56.79,
-"txt": "a *paid ads* budget, to help",
+"t1": 56.42,
+"txt": "a *paid ads* budget,",
 "clip": 8
 },
 {
-"t0": 56.79,
+"t0": 56.42,
 "t1": 58.09,
-"txt": "your business *scale.*",
+"txt": "to help your business *scale.*",
 "clip": 8
 },
 {

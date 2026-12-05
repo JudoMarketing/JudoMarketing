@@ -1553,8 +1553,10 @@ las trampas técnicas.
     partió y «scale» quedó sola abajo. Lo vimos midiendo antes del render.
   - Costó: casi una ronda de render.
   - Regla: cada vez que se cambia una frase de `subtitulos.py`, se mide
-    el ancho de cada línea con la letra real (Poppins Bold 60 px, más el
-    relleno de la placa) en una página de Playwright. Ninguna pasa de
+    el ancho de cada línea con la letra real (Poppins Bold 58 px desde la
+    ronda 9, más el relleno de la placa) en una página de Playwright,
+    con la fuente cargada de verdad (`document.fonts.check`): con la
+    letra de reemplazo una línea de 1028 px medía 870. Ninguna pasa de
     860 px.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
