@@ -194,6 +194,25 @@ export function capaPelo(r, frente, lado, nuca, material, semilla = 3, fade = nu
   return new THREE.Mesh(g, material);
 }
 
+// Mechón de pelo: una hoja (esfera de radio 1 estirada después con scale)
+// que termina en punta hacia +z (el sentido del peinado) y cuya punta se
+// curva hacia -y (el cuero cabelludo); la raíz (-z) queda redonda y alta.
+let _mechon;
+export function mechonGeo() {
+  if (_mechon) return _mechon;
+  const g = new THREE.SphereGeometry(1, 16, 12);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const u = (z + 1) / 2; // 0 raíz, 1 punta
+    const w = 1 - 0.82 * Math.pow(u, 1.7);
+    p.setXYZ(i, x * w, y * w * (1 - 0.25 * u) - 0.55 * u * u + 0.18, z);
+  }
+  g.computeVertexNormals();
+  _mechon = g;
+  return g;
+}
+
 // Mano de los muñecos: escala de la palma y [falange 1, falange 2, radio] de
 // cada dedo, del meñique al índice.
 export const PALMA = [0.72, 0.85, 0.9];
@@ -342,6 +361,12 @@ export function toy(o = {}) {
     base.castShadow = true; base.position.set(0, 0, -0.01); head.add(base);
     let k = 7;
     const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
+    // Ronda 6 (auditor v6: de espaldas seguía siendo una cúpula de bolitas
+    // iguales): cada mechón es una hoja que termina en punta y se curva hacia
+    // el cuero cabelludo, con la raíz levantada; atrás van en tejas (cada fila
+    // tapa la raíz de la de abajo y deja una sombra), en tres tonos.
+    const hairCol = new THREE.Color(o.hairColor ?? C.hair);
+    const tonos = [hairMat, mat("#" + hairCol.clone().lerp(new THREE.Color("#7a5236"), 0.22).getHexString(), { r: 0.72 }), mat("#" + hairCol.clone().multiplyScalar(0.72).getHexString(), { r: 0.8 })];
     // Mechones: anillos de puntos sobre la parte de arriba de la cabeza.
     // Los anillos de abajo bajan por la nuca (auditor, 4 dic: de espaldas se veía
     // una franja con borde recto, como un gorro): cada vez más angostos y con el
@@ -367,11 +392,16 @@ export function toy(o = {}) {
         const flow = atras ? new THREE.Vector3((rnd() - 0.5) * 0.4, -1, 0) : new THREE.Vector3((rnd() - 0.5) * 0.5, 0.35, -1);
         flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
         const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
-        const alto = atras ? 0.012 + rnd() * 0.015 : 0.035;
-        const tuft = at(mesh(G.sph(1, 14), hairMat), x + nrm.x * alto, y + nrm.y * alto, z + nrm.z * alto);
+        // Atrás (la cara que se ve de espaldas) los mechones son más largos y
+        // la raíz sube más: las filas se montan unas sobre otras.
+        const detras = Math.max(0, -Math.cos(az)) * clamp((lat - 0.3) / 0.5);
+        const alto = atras ? 0.012 + rnd() * 0.015 : 0.035 + detras * 0.02;
+        const tuft = at(mesh(mechonGeo(), tonos[rnd() < 0.5 ? 0 : rnd() < 0.6 ? 1 : 2]), x + nrm.x * alto, y + nrm.y * alto, z + nrm.z * alto);
         tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
-        if (atras) tuft.scale.set(0.05 + rnd() * 0.035, 0.03 + rnd() * 0.02, len * (1.3 + rnd() * 0.6));
-        else tuft.scale.set(0.06 + rnd() * 0.025, 0.045 + rnd() * 0.02, len);
+        // El centro de la hoja va media longitud adelante en el sentido del peinado.
+        if (atras) tuft.scale.set(0.05 + rnd() * 0.035, 0.034 + rnd() * 0.02, len * (1.5 + rnd() * 0.7));
+        else tuft.scale.set(0.065 + rnd() * 0.025, 0.05 + rnd() * 0.02, len * (1.15 + detras * 0.35 + rnd() * 0.2));
+        tuft.position.addScaledVector(flow, tuft.scale.z * 0.35 * (atras ? 1 : detras));
         head.add(tuft);
       }
     }
@@ -382,8 +412,48 @@ export function toy(o = {}) {
   if (o.beard) {
     // Barba corta: banda de la mandíbula y la barbilla, bigote y patillas.
     const bm = mat(o.beardColor ?? o.hairColor ?? "#3a2a1f", { r: 0.98 }); // más clara que el pelo (auditor: se leía como mascarilla)
-    head.add(mesh(new THREE.SphereGeometry(0.472, 40, 20, Math.PI * 0.04, Math.PI * 0.92, Math.PI * 0.665, Math.PI * 0.27), bm));
-    const stache = at(mesh(G.cap(0.036, 0.15, 8), bm), 0, -0.125, 0.43); stache.rotation.z = Math.PI / 2; head.add(stache);
+    // Ronda 6 (auditor v6: «banda negra lisa que tapa media cara, la boca es
+    // una rayita»): barba corta pegada a la piel (sigue la forma del cráneo a
+    // 1 cm), que empieza bajo la boca, sube por la mandíbula hasta las
+    // patillas, con el borde de arriba irregular y degradado a la piel.
+    {
+      const g = new THREE.SphereGeometry(1, 160, 96);
+      const p = g.attributes.position, col = new Float32Array(p.count * 3);
+      const cs = new THREE.Color(o.skin ?? C.skin), cb = new THREE.Color(o.beardColor ?? o.hairColor ?? "#3a2a1f"), cc = new THREE.Color();
+      const v = new THREE.Vector3();
+      // Borde de arriba: bajo la boca al frente, sube por la mandíbula y
+      // llega a la patilla delante de la oreja; ondulado (no una raya).
+      const limite = (az) => {
+        const aa = Math.abs(az);
+        return (aa < 0.32 ? 2.16 : aa < 1.05 ? lerp(2.16, 1.9, smooth((aa - 0.32) / 0.73)) : lerp(1.9, 1.66, smooth(clamp((aa - 1.05) / 0.4)))) + Math.sin(az * 15 + 1.3) * 0.028 + Math.sin(az * 27) * 0.012;
+      };
+      const LOW = 2.88, SIDE = 1.5;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).normalize();
+        let th = Math.acos(clamp(v.y, -1, 1)), az = Math.atan2(v.x, v.z);
+        // Fuera de la barba: el vértice se lleva al borde más cercano (el
+        // borde queda liso, sin escalones).
+        if (Math.abs(az) > SIDE) az = Math.sign(az) * SIDE;
+        const lim = limite(az);
+        const d = Math.min(th - lim, LOW - th);
+        th = clamp(th, lim, LOW);
+        v.set(Math.sin(th) * Math.sin(az), Math.cos(th), Math.sin(th) * Math.cos(az));
+        const dd = Math.min(d, (SIDE - Math.abs(Math.atan2(p.getX(i), p.getZ(i)))) * 1.5);
+        const t = 1 / Math.sqrt((v.x / SK[0]) ** 2 + (v.y / SK[1]) ** 2 + (v.z / SK[2]) ** 2);
+        const grosor = 0.003 + 0.009 * smooth(clamp(dd / 0.1)) + (dd > 0.05 ? 0.0015 * Math.sin(az * 61 + th * 47) : 0);
+        v.multiplyScalar(t + grosor);
+        p.setXYZ(i, v.x, v.y, v.z);
+        cc.copy(cs).lerp(cb, 0.3 + 0.62 * smooth(clamp(dd / 0.1)));
+        col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      g.computeVertexNormals();
+      head.add(mesh(g, new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.97 }), false));
+    }
+    // Bigote fino en dos mitades que bajan un poco hacia las comisuras.
+    for (const s of [-1, 1]) {
+      const st = at(mesh(G.cap(0.019, 0.072, 8), bm, false), 0.043 * s, -0.13, 0.43); st.rotation.set(-0.1, 0.32 * s, Math.PI / 2 + 0.28 * s); head.add(st);
+    }
     mouth.position.set(0, -0.19, 0.418); mouth.scale.set(0.95, 0.7, 1);
   }
   if (o.mustache) {

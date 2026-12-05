@@ -1,7 +1,7 @@
 // Escenas 1 a 3: la cantera (0 a 5.2 s) y el cuarto de noche (5.2 a 14.8 s).
 import * as THREE from "three";
 import { decoCantera, decoCuarto } from "./ambientes.js";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect, PALMA } from "./kit.js";
+import { prng, clamp, lerp, smooth, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect, PALMA } from "./kit.js";
 
 // ---------- polvo suave ----------
 // Reemplaza a dustPuff (auditoría 4 dic: «el polvo parece burbujas grises»):
@@ -255,14 +255,49 @@ export async function cantera(ctx) {
   // Hasta dónde llega la grieta (en radianes de la costura) tras cada golpe.
   const REACH = [[0, 0], [0.14, 0.22], [0.34, 0.62], [0.62, 1.15]];
   const goldLight = new THREE.PointLight("#ffb63a", 0, 4, 1.8); goldLight.position.set(-0.3, 0.1, 0); rock.add(goldLight);
-  const gold = new THREE.Group(); gold.position.set(-0.2, 0.02, 0); rock.add(gold);
-  // Ronda 3: oro amarillo limpio (no mostaza), pepitas de más caras, con su
-  // propia luz cálida; sube por encima de la roca abierta (nada delante).
-  const goldM = new THREE.MeshStandardMaterial({ color: "#ffc93a", metalness: 0.9, roughness: 0.3, emissive: "#ffa21a", emissiveIntensity: 0.16, flatShading: true, envMapIntensity: 1.4 });
-  for (let i = 0; i < 9; i++) {
-    const n = mesh(new THREE.IcosahedronGeometry(0.15 + r() * 0.13, 1), goldM);
-    n.position.set((r() - 0.5) * 0.6, -0.25 + r() * 0.55, (r() - 0.5) * 0.18); n.rotation.set(r() * 3, r() * 3, r() * 3); gold.add(n);
+  // Ronda 6 (auditor v6: «columna de esferas que flota sobre la grieta, sin
+  // tocar la roca»): una pepita ancha y baja, apoyada en el piso dentro de la
+  // roca abierta (entre las dos caras del corte, que la tocan de lado), con
+  // su sombra de contacto. No sube ni crece: aparece porque la roca se abre.
+  const gold = new THREE.Group(); gold.position.set(-0.3, -0.636, 0); gold.scale.setScalar(1.35); rock.add(gold);
+  // La pepita descansa sobre el cascajo del centro de la roca (un montoncito
+  // de piedra partida dentro del corte), así queda arriba de la franja del
+  // subtítulo sin flotar.
+  const PILA = 0.22;
+  const pila = new THREE.Group(); gold.add(pila);
+  {
+    const rp = prng(61);
+    const tierra = mesh(new THREE.DodecahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: "#6f5a48", roughness: 0.95, flatShading: true }));
+    tierra.scale.set(0.62, PILA, 0.42); pila.add(tierra);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + rp() * 0.4, d = 0.25 + rp() * 0.3;
+      const c = mesh(new THREE.DodecahedronGeometry(0.05 + rp() * 0.05, 0), i % 3 ? rockM : rimM);
+      const x = Math.cos(a) * d * 1.1, z = Math.sin(a) * d * 0.62;
+      const yy = PILA * Math.sqrt(Math.max(0, 1 - (x / 0.62) ** 2 - (z / 0.42) ** 2));
+      c.position.set(x, yy, z); c.rotation.set(rp() * 3, rp() * 3, rp() * 3); pila.add(c);
+    }
   }
+  const pepita = at(new THREE.Group(), 0, PILA * 0.82, 0); gold.add(pepita);
+  const goldM = new THREE.MeshStandardMaterial({ color: "#ffc93a", metalness: 0.9, roughness: 0.32, emissive: "#ffa21a", emissiveIntensity: 0.14, flatShading: true, envMapIntensity: 1.4 });
+  {
+    const rg = prng(58);
+    // Bultos de una sola pepita: el del centro grande y los de los lados más
+    // bajos; todos apoyados (la base queda en y = 0, el piso).
+    for (const [x, z, rr, sy] of [[0, 0, 0.3, 0.78], [-0.3, 0.06, 0.22, 0.7], [0.27, -0.05, 0.21, 0.72], [-0.12, -0.18, 0.17, 0.75], [0.12, 0.18, 0.17, 0.7], [-0.46, -0.06, 0.13, 0.7], [0.43, 0.1, 0.12, 0.72], [0.04, 0.05, 0.16, 0.9]]) {
+      const n = mesh(new THREE.IcosahedronGeometry(rr, 1), goldM);
+      const pp = n.geometry.attributes.position;
+      for (let i = 0; i < pp.count; i++) { const k = 1 + (rg() - 0.5) * 0.18; pp.setXYZ(i, pp.getX(i) * k, pp.getY(i) * k, pp.getZ(i) * k); }
+      n.geometry.computeVertexNormals();
+      n.scale.set(1.25, sy * 0.8, 1.05);
+      n.position.set(x, rr * sy * 0.8 * 0.8 + (x === 0.04 ? 0.07 : 0), z);
+      n.rotation.set(rg() * 3, rg() * 3, rg() * 3);
+      pepita.add(n);
+    }
+  }
+  // Sombra de contacto del cascajo en el piso (la de la pepita sobre el
+  // cascajo la da el mapa de sombras).
+  const sombraOro = at(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), new THREE.MeshBasicMaterial({ map: (() => { const t = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, "rgba(20,10,4,0.85)"); gr.addColorStop(0.5, "rgba(20,10,4,0.45)"); gr.addColorStop(1, "rgba(20,10,4,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }); return t; })(), transparent: true, depthWrite: false })), 0, 0.006, 0);
+  sombraOro.rotation.x = -Math.PI / 2; gold.add(sombraOro);
   const glint = sparkles(10, "#fff1c0", 0.14, 9); rock.add(glint);
   const chips = [];
   for (let i = 0; i < 16; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.04 + r() * 0.05, 0), rockM); c.userData.v = [(r() - 0.5) * 2.2, 1.2 + r() * 1.2, (r() - 0.2) * 2.0, r() * 10]; if (i % 4 === 3) c.userData.v[2] = -Math.abs(c.userData.v[2]) - 0.6; scene.add(c); chips.push(c); }
@@ -414,7 +449,7 @@ export async function cantera(ctx) {
     const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [3.85, [-1.2, 2.2, 5.3], E.inOutSine], [4.6, [0.1, 1.95, 5.7], E.inOut], [5.25, [0.13, 2.3, 6.9], E.out]]);
     // Ronda 4: de 3.85 al final mira más abajo (la roca que se parte y el oro
     // quedan arriba de la franja del subtítulo).
-    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, -0.1, 0.15]], [4.6, [0.0, 0.08, 0.1]], [5.25, [0.05, 0.12, 0.15], E.out]]);
+    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, -0.1, 0.15]], [4.6, [0.0, 0.0, 0.1]], [5.25, [0.05, 0.04, 0.15], E.out]]);
     const [sx, sy] = shake(t, T.hits[3], 0.07, 0.45);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0], tg[1], tg[2]);
@@ -453,13 +488,12 @@ export async function cantera(ctx) {
     const op = split ? E.outBack(clamp((t - T.split) / 0.38)) : 0;
     pivA.rotation.y = op * 0.45; pivB.rotation.y = -op * 0.45;
     capM.emissiveIntensity = split ? 0.35 + 0.45 * seg(t, T.split, T.split + 0.5) : 0;
-    goldLight.intensity = split ? 1.3 * seg(t, T.split, T.split + 0.6) : 0.25 * Math.max(0, done - 1);
+    goldLight.intensity = split ? 0.9 * seg(t, T.split, T.split + 0.6) : 0.25 * Math.max(0, done - 1);
     gold.visible = split;
-    const sube = E.outBack(clamp((t - T.split - 0.12) / 0.55));
-    gold.position.y = 0.02 + 1.2 * sube + Math.sin(Math.max(0, t - T.split - 0.67) * 3) * 0.03;
-    goldLight.position.set(-0.3, 0.1 + 1.2 * sube, 0.5);
-    gold.scale.setScalar(Math.max(0.001, 0.8 + 0.35 * sube));
-    gold.rotation.y = 0.3 * Math.sin(t * 0.8);
+    // Queda quieta en el piso; solo da un saltito cuando la roca golpea el
+    // suelo al abrirse (4.10) y vuelve a apoyarse.
+    pepita.position.y = PILA * 0.82 + 0.045 * Math.sin(clamp((t - 4.08) / 0.22) * Math.PI);
+    goldLight.position.set(-0.55, 0.0, 0.25);
     // Chispas, polvo y pedacitos desde donde pega el pico.
     T.hits.forEach((h, i) => { dusts[i].position.copy(hitW).y -= 0.15; dusts[i].update(clamp((t - h) / 0.9), 0.7 + i * 0.12); });
     bigDust.position.set(0.3, 0.15, 0.6); bigDust.update(clamp((t - T.split - 0.3) / 1.1), 1.9);
@@ -482,7 +516,7 @@ export async function cantera(ctx) {
     const gp = glint.geometry.attributes.position;
     glint.userData.seeds.forEach((s, i) => {
       const life = (t * 0.7 + s[3]) % 1;
-      gp.setXYZ(i, -0.5 + s[0] * 0.65, gold.position.y - 0.3 + s[1] * 0.7 + life * 0.25, 0.15 + (s[2] - 0.5) * 0.3);
+      gp.setXYZ(i, -0.95 + s[0] * 0.9, gold.position.y + 0.45 + s[1] * 0.45 + life * 0.25, (s[2] - 0.5) * 0.5);
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
@@ -541,18 +575,59 @@ function flagTex() {
     }
   });
 }
+// Logo con volumen (auditor v6: 10 copias apiladas del PNG rayado se veían
+// borrosas, con estela). Ahora: una sola capa nítida del PNG adelante y,
+// detrás, un canto macizo de color (la silueta del logo con las rayas
+// rellenas, sin repetir la textura) y una sombra suave. Misma firma: un
+// Group cuyos hijos son mallas con material.color.
+const _siluetas = new Map();
+function siluetaLogo(logoTex) {
+  if (_siluetas.has(logoTex)) return _siluetas.get(logoTex);
+  const img = logoTex.image, W = 700, H = Math.round((700 * img.height) / img.width);
+  const lienzo = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
+  // Dilata (une copias corridas en un círculo) y luego erosiona: las rayas
+  // quedan unidas en letras macizas con el mismo contorno.
+  const dilata = (src, r) => {
+    const c = lienzo(), g = c.getContext("2d");
+    for (let a = 0; a < 24; a++) for (const f of [0.5, 1]) g.drawImage(src, Math.cos((a / 24) * Math.PI * 2) * r * f, Math.sin((a / 24) * Math.PI * 2) * r * f, W, H);
+    g.drawImage(src, 0, 0, W, H);
+    return c;
+  };
+  const base = lienzo(); base.getContext("2d").drawImage(img, 0, 0, W, H);
+  const A = dilata(base, 5);
+  const inv = lienzo(); { const g = inv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "destination-out"; g.drawImage(A, 0, 0); }
+  const B = dilata(inv, 3.5);
+  const maciza = lienzo(); { const g = maciza.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "destination-out"; g.drawImage(B, 0, 0); }
+  const sombra = lienzo(); { const g = sombra.getContext("2d"); g.filter = "blur(14px)"; g.drawImage(maciza, 0, 0); }
+  const tx = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const out = { maciza: tx(maciza), sombra: tx(sombra) };
+  _siluetas.set(logoTex, out);
+  return out;
+}
 export function logo3d(logoTex, w = 2.2) {
   const g = new THREE.Group();
   const h = w * (1233 / 1400);
   const geo = new THREE.PlaneGeometry(w, h);
-  const layers = 10;
-  for (let i = 0; i < layers; i++) {
-    const k = i / (layers - 1);
-    const c = new THREE.Color().lerpColors(new THREE.Color(1.25, 1.2, 1.45), new THREE.Color(0.45, 0.14, 1.0), Math.pow(k, 0.6));
-    const m = new THREE.MeshBasicMaterial({ map: logoTex, color: c, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 1 - k * 0.35 });
-    const p = new THREE.Mesh(geo, m); p.position.z = -k * 0.14; p.renderOrder = 10 + (layers - i);
+  const sil = siluetaLogo(logoTex);
+  logoTex.anisotropy = 8;
+  // Canto: capas muy juntas de la silueta maciza, de lila a morado oscuro
+  // (a esta distancia se leen como un solo bloque, no como copias).
+  const N = 18, D = w * 0.06;
+  for (let i = N; i >= 1; i--) {
+    const k = i / N;
+    const c = new THREE.Color().lerpColors(new THREE.Color(0.5, 0.3, 0.95), new THREE.Color(0.17, 0.05, 0.42), Math.pow(k, 0.7));
+    const p = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: sil.maciza, color: c, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaTest: 0.35 }));
+    p.position.z = -k * D; p.renderOrder = 10 + (N - i);
     g.add(p);
   }
+  // Sombra suave detrás del canto (despega el logo del fondo).
+  const sh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: sil.sombra, color: new THREE.Color(0.03, 0.01, 0.08), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+  sh.position.set(w * 0.025, -w * 0.035, -D - 0.02); sh.renderOrder = 9; sh.scale.setScalar(1.04);
+  g.add(sh);
+  // La cara: el PNG una sola vez, nítido.
+  const cara = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: logoTex, color: new THREE.Color(1.22, 1.18, 1.38), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  cara.renderOrder = 10 + N + 1;
+  g.add(cara);
   return g;
 }
 
@@ -624,17 +699,19 @@ function teclado() {
 function bocaJunior(head) {
   const g = at(new THREE.Group(), 0, -0.198, 0.423); g.rotation.x = -0.28; head.add(g);
   const lipM = mat("#6e2a22", { r: 0.7 });
-  const smile = mesh(new THREE.TorusGeometry(0.052, 0.012, 6, 20, Math.PI), lipM, false);
+  // Ronda 6 (auditor v6: en la portada la boca era una rayita): sonrisa más
+  // ancha y gruesa, y la boca abierta nunca queda como una ranura.
+  const smile = mesh(new THREE.TorusGeometry(0.06, 0.016, 8, 24, Math.PI), lipM, false);
   smile.rotation.z = Math.PI; g.add(smile);
   const open = new THREE.Group(); g.add(open);
   const inside = mesh(new THREE.CircleGeometry(0.055, 24), mat("#4a161b", { r: 0.8 }), false); open.add(inside);
   const teeth = at(mesh(new THREE.PlaneGeometry(0.07, 0.016), mat("#f4efe8", { r: 0.6 }), false), 0, 0.03, 0.002); open.add(teeth);
   const tongue = at(mesh(new THREE.CircleGeometry(0.03, 16), mat("#c9545a", { r: 0.7 }), false), 0, -0.03, 0.003); tongue.scale.y = 0.55; open.add(tongue);
   return (abre, sonrisa = 1) => {
-    open.visible = abre > 0.06;
-    open.scale.set(0.85 + sonrisa * 0.15, Math.max(0.05, abre * 0.62), 1);
+    open.visible = abre > 0.22;
+    open.scale.set(0.85 + sonrisa * 0.15, lerp(0.34, 0.68, clamp((abre - 0.22) / 0.78)), 1);
     open.position.y = -0.006 * abre;
-    smile.visible = abre <= 0.06;
+    smile.visible = abre <= 0.22;
     smile.scale.set(0.9 + sonrisa * 0.15, 0.55 + sonrisa * 0.3, 1);
   };
 }
@@ -795,7 +872,7 @@ export async function cuarto(ctx) {
   // Ronda 3: la bandera ya está completa a 11.25 (antes de «Venezuela», 11.45);
   // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
   // al pecho es la del lado de la bandera y la que sube al logo es la otra.
-  const T = { ant: 9.12, swivel: 9.36, settle: 10.02, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.65, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
+  const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.65, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
   const SILABAS = [9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
   const habla = (t) => {
     let a = 0;
@@ -804,58 +881,79 @@ export async function cuarto(ctx) {
   };
   const SEAT_END = -(Math.PI - 0.1);
   const v = new THREE.Vector3();
+  // Recorrido del retroceso del teclado al cuarto (mundo). La cámara pasa a
+  // más de 0.8 de la cabeza de Junior (≈ 0, 2.0, -0.15) en todo el camino.
+  goldK.getWorldPosition(v); scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
+  const upV = new THREE.Vector3();
+  const RETRO = { p1: [1.9, 2.2, 0.5], t1: [0.0, 1.28, -0.9], kb: v.clone() };
+  // Primero se corre a la derecha (subir derecho pasaría por su cara: la J
+  // está bajo su barbilla) y después sube y se va atrás.
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.4, 1.72, -0.8), new THREE.Vector3(0.75, 2.0, -0.8), new THREE.Vector3(1.3, 2.12, -0.15), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.3, 1.18, -0.86), new THREE.Vector3(0.42, 1.19, -0.92), new THREE.Vector3(0.3, 1.25, -1.0), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
+  // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
+  // de la posición es inestable y la imagen rodaba).
+  RETRO.yaw1 = Math.atan2(-(RETRO.t1[0] - RETRO.p1[0]), -(RETRO.t1[2] - RETRO.p1[2]));
 
   function update(t) {
     // ---- cámara primero ----
-    goldK.getWorldPosition(v);
-    const kbW = v.clone();
     // Del primer plano de la J se abre hacia la derecha mirando la pantalla
     // (por encima de sus manos) y queda detrás de su hombro derecho.
-    const p = key(t, [
-      // Teclado visto desde arriba, casi a plomo (todas las letras derechas y
-      // con la misma orientación); sube a plomo hasta ver el teclado entero
-      // con sus manos (el «arriba» de la cámara sigue siendo el fondo del
-      // escritorio: las letras no giran) y después se inclina a la pantalla.
-      [5.2, [kbW.x, kbW.y + 0.37, kbW.z + 0.1]],
-      [5.95, [kbW.x + 0.01, kbW.y + 0.34, kbW.z + 0.09], E.inOutSine],
-      // Ronda 3: del teclado a la pantalla en 0.4 s, sin pasar por el
-      // escritorio vacío (a 6.2 se veía medio cuadro de fondo naranja).
-      [6.25, [0.5, 2.14, -0.7], E.inOutSine],
-      [6.6, [0.98, 2.02, -0.6], E.inOutSine],
-      [7.0, [1.9, 2.2, 0.5], E.inOutSine],
-      [7.8, [1.75, 2.05, 1.1], E.inOutSine],
-      [8.8, [1.6, 2.1, 1.6], E.inOutSine],
-      [9.3, [1.2, 2.0, 2.2], E.inOutSine],
-      // Junior centrado (el saludo ya no se corta por la izquierda) y al
-      // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
-      [10.1, [0.28, 2.05, 3.75], E.inOut],
-      [12.4, [0.3, 2.0, 3.6], E.inOutSine],
-      [13.5, [0.25, 2.25, 3.9], E.inOutSine],
-      [14.8, [0.25, 2.4, 3.6], E.inOut],
-    ]);
-    const tg = key(t, [
-      [5.2, [kbW.x, kbW.y, kbW.z + 0.03]],
-      [5.95, [kbW.x, kbW.y, kbW.z + 0.03], E.inOutSine],
-      [6.25, [0.02, 1.58, -1.18], E.inOutSine],
-      [6.6, [0.0, 1.8, -1.42], E.inOutSine],
-      // Ronda 4: mira más abajo de 7 a 8.9 para que las manos que teclean
-      // queden arriba de la franja del subtítulo.
-      [7.0, [0.0, 1.28, -0.9], E.inOutSine],
-      [7.8, [0.0, 1.2, -0.6], E.inOutSine],
-      [8.8, [0.1, 1.2, -0.45], E.inOutSine],
-      [9.3, [0.25, 1.48, -0.25], E.inOutSine],
-      // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
-      // sobre la franja del subtítulo.
-      [10.1, [0.14, 1.3, -0.2], E.inOut],
-      [12.4, [0.18, 1.32, -0.2], E.inOutSine],
-      [13.5, [0.2, 1.72, -0.3], E.inOutSine],
-      [14.8, [0.2, 1.8, -0.4], E.inOut],
-    ]);
+    // Ronda 6 (auditor v6: de 5.97 a 6.23 la cámara giraba 90° en 8 cuadros,
+    // un latigazo): del primer plano de la J la cámara retrocede en UN solo
+    // movimiento continuo de 1.4 s (5.95 a 7.35) por una curva suave: sube y
+    // se va a la derecha, por encima de sus manos y lejos de su cabeza, y se
+    // inclina poco a poco del teclado a la pantalla. Sin paradas en el medio.
+    let p, tg;
+    upV.set(0, 1, -1);
+    if (t < 5.95) {
+      const u = E.inOutSine(clamp((t - 5.2) / 0.75));
+      const kbW = RETRO.kb; // la J sin presionar (nada del cuadro anterior)
+      p = [kbW.x + 0.01 * u, kbW.y + 0.37 - 0.03 * u, kbW.z + 0.1 - 0.01 * u];
+      tg = [kbW.x, kbW.y, kbW.z + 0.03];
+    } else if (t < 7.35) {
+      const u = E.inOutSine(clamp((t - 5.95) / 1.4));
+      p = RETRO.cam.getPoint(u).toArray();
+      tg = RETRO.mira.getPoint(u).toArray();
+      // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
+      // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
+      // la mirada (así las líneas verticales no se inclinan).
+      const yaw = RETRO.yaw1 * u;
+      const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
+      const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
+      const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
+      upV.set(hx / hl, 1, hz / hl);
+    } else {
+      p = key(t, [
+        [7.35, RETRO.p1],
+        [8.8, [1.6, 2.1, 1.6], E.inOutSine],
+        [9.3, [1.2, 2.0, 2.2], E.inOutSine],
+        // Junior centrado (el saludo ya no se corta por la izquierda) y al
+        // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
+        [10.1, [0.28, 2.05, 3.75], E.inOut],
+        [12.4, [0.3, 2.0, 3.6], E.inOutSine],
+        [13.5, [0.25, 2.25, 3.9], E.inOutSine],
+        [14.8, [0.25, 2.4, 3.6], E.inOut],
+      ]);
+      tg = key(t, [
+        [7.35, RETRO.t1],
+        // Ronda 4: mira más abajo de 7 a 8.9 para que las manos que teclean
+        // queden arriba de la franja del subtítulo.
+        [8.8, [0.1, 1.2, -0.45], E.inOutSine],
+        [9.3, [0.25, 1.48, -0.25], E.inOutSine],
+        // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
+        // sobre la franja del subtítulo.
+        [10.1, [0.14, 1.3, -0.2], E.inOut],
+        [12.4, [0.18, 1.32, -0.2], E.inOutSine],
+        [13.5, [0.2, 1.72, -0.3], E.inOutSine],
+        [14.8, [0.2, 1.8, -0.4], E.inOut],
+      ]);
+      upV.set(0, 1, 0);
+    }
     camera.position.set(...p);
-    const upK = seg(t, 5.97, 6.22, E.inOutSine);
-    camera.up.set(0, upK, upK - 1).normalize();
+    camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.95, 48], [6.25, 56], [6.6, 50], [7.0, 50], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.95, 48], [7.35, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -873,7 +971,9 @@ export async function cuarto(ctx) {
     // ---- silla: anticipación, giro de 0.66 s con pasada y asiento ----
     const ant = seg(t, T.ant, T.swivel, E.out) * (1 - seg(t, T.swivel, T.swivel + 0.15));
     const sw = seg(t, T.swivel, T.settle, E.outBack);
-    seatG.rotation.y = t < T.swivel ? ant * 0.22 : key(t, [[T.swivel, ant * 0.22], [T.swivel + 0.5, SEAT_END - 0.2, E.inOut], [T.settle + 0.14, SEAT_END, E.inOutSine]]);
+    // Ronda 6 (auditor v6: 180° en 0.3 s, un latigazo): el giro dura 0.8 s
+    // (9.0 a 9.8) con aceleración y frenado, pasa apenas y se asienta a 10.0.
+    seatG.rotation.y = t < T.swivel ? ant * 0.22 : key(t, [[T.swivel, 0.22], [T.swivel + 0.8, SEAT_END - 0.07, E.inOutSine], [T.swivel + 1.0, SEAT_END, E.inOutSine]]);
     chair.position.z = -0.05 + 0.38 * seg(t, T.ant, T.settle + 0.1, E.out);
     const turned = seg(t, T.swivel + 0.2, T.settle);
 

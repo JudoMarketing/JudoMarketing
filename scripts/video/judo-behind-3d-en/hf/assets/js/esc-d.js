@@ -190,9 +190,9 @@ export function blob(size = 0.34, op = 0.5) {
   m.userData.op = op; m.renderOrder = 2;
   return m;
 }
-function burstAt(sp, t, t0, c, rad = 1.2) {
+function burstAt(sp, t, t0, c, rad = 1.2, rise = 0.3) {
   const ps = sp.geometry.attributes.position;
-  sp.userData.seeds.forEach((s, i) => { const k = clamp((t - t0 - s[3] * 0.15) / 0.8); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; ps.setXYZ(i, c.x + Math.cos(a) * Math.cos(b) * k * rad, c.y + Math.sin(b) * k * rad + k * 0.3, c.z + Math.sin(a) * Math.cos(b) * k * rad * 0.6); });
+  sp.userData.seeds.forEach((s, i) => { const k = clamp((t - t0 - s[3] * 0.15) / 0.8); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; ps.setXYZ(i, c.x + Math.cos(a) * Math.cos(b) * k * rad, c.y + Math.sin(b) * k * rad + k * rise, c.z + Math.sin(a) * Math.cos(b) * k * rad * 0.6); });
   ps.needsUpdate = true;
   sp.material.opacity = t > t0 ? 0.8 * (1 - clamp((t - t0 - 0.35) / 0.5)) : 0;
 }
@@ -316,8 +316,11 @@ export async function deCero(ctx) {
     // Más cerca que antes (CAM): los dos más grandes, las manos y las piezas
     // arriba del subtítulo y los pies debajo de él (y no un piso vacío abajo).
     const CAM = 0.9;
-    const p0 = key(t, [[50.3, [0.0, 2.3, 6.3]], [52.1, [0.12, 2.25, 6.1], E.inOutSine], [53.8, [0.3, 2.15, 5.7], E.inOutSine], [56.1, [0.45, 2.05, 5.3], E.inOutSine]]);
-    const tg = key(t, [[50.3, [-0.1, 0.8, 0.05]], [52.1, [-0.08, 0.8, 0.05], E.inOutSine], [53.8, [0.0, 0.84, 0.1], E.inOutSine], [56.1, [0.1, 0.9, 0.15], E.inOutSine]]);
+    // (auditor v6: de 62.0 a 63.0 del video ME quedaba pegado al borde
+    // izquierdo. La cámara ya no se corre a la derecha: el punto de mira se
+    // queda entre los dos y el acercamiento final es más suave.)
+    const p0 = key(t, [[50.3, [0.0, 2.3, 6.3]], [52.1, [0.03, 2.25, 6.1], E.inOutSine], [53.8, [0.06, 2.17, 5.95], E.inOutSine], [56.1, [0.08, 2.1, 5.85], E.inOutSine]]);
+    const tg = key(t, [[50.3, [-0.1, 0.8, 0.05]], [52.1, [-0.09, 0.8, 0.05], E.inOutSine], [53.8, [-0.08, 0.84, 0.1], E.inOutSine], [56.1, [-0.07, 0.9, 0.15], E.inOutSine]]);
     const p = p0.map((v, i) => tg[i] + (v - tg[i]) * CAM);
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 46; camera.updateProjectionMatrix();
 
@@ -507,7 +510,10 @@ function checkMark(sz = 1) {
 }
 export async function escalones(ctx) {
   // Plano abierto final: punto de mira, giro, inclinación y distancia de la cámara.
-  const FIN = [4.0, 1.68, -0.55, -0.42, 0.48, 8.7];
+  const FIN = [4.0, 1.68, -0.55, -0.42, 0.48, 9.4];
+  const CRX = 1.6, CRY = 0, CRD = 2.5; // cuánto más a la izquierda mira la grúa al empezar
+  const PIES_Y = 990, DOLLY = 1.22; // DOLLY: el de escenas.js para esta escena
+  const _cam = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 200);
   const { scene, camera } = stage({ top: "#3346c4", bottom: "#ffad80", fog: "#eab09c", fogNear: 16, fogFar: 46, keyColor: "#ffe2c0", key: 3.0, keyPos: [-3, 9, 6], rimColor: "#c9a5ff", rim: 1.3, rimPos: [6, 4, -4], hemiTop: "#c8d0ff", hemiBottom: "#6a4a3a", hemi: 0.45, shadowSize: 7 });
   decoEscalones(scene);
   const r = prng(77);
@@ -516,7 +522,9 @@ export async function escalones(ctx) {
   for (let i = 0; i < 7; i++) scene.add(at(mesh(G.box(0.05, 0.01, 18, 0.002), mat("#b89a78", { r: 0.9 }), false), -4 + i * 2.4, 0.005, -2));
   // Escalones más hondos hacia la cámara (de z -0.9 a 2.5): con la cámara en
   // diagonal llenan la parte de abajo del cuadro (auditor, 5.ª pasada).
-  const N = 6, SX = 0.5, SY = 0.24, D = 3.4, DZ = 0.8;
+  // (auditor v6: con la grúa más abierta, abajo quedaba piso vacío; los
+  // escalones, el descanso y la plataforma llegan hasta z 4.5.)
+  const N = 6, SX = 0.5, SY = 0.24, D = 5.4, DZ = 1.8;
   const H = (k) => k * SY; // altura del escalón k (k = N + 1 es la plataforma)
   const barCols = ["#8c74d8", "#8167d4", "#765ad0", "#6b4ccc", "#6040c8", "#5634c2"];
   const treads = [];
@@ -530,12 +538,12 @@ export async function escalones(ctx) {
   // cerca, llena la parte de abajo del cuadro (antes era piso beige vacío).
   {
     const tile = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#5f4a9a"; g.fillRect(0, 0, w, h); const r2 = prng(41); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const c = 150 + Math.floor(r2() * 14); g.fillStyle = `rgb(${c - 10},${c - 30},${c + 50})`; g.fillRect(x * 64 + 3, y * 64 + 3, 58, 58); } }, { repeat: [3, 4] });
-    scene.add(at(mesh(G.box(2.8, 0.024, 3.4, 0.01), mat("#ffffff", { map: tile, r: 0.8, unique: true })), -1.4, 0.012, DZ));
+    scene.add(at(mesh(G.box(2.8, 0.024, D, 0.01), mat("#ffffff", { map: tile, r: 0.8, unique: true })), -1.4, 0.012, DZ));
   }
   const PX0 = N * SX, PW = 3.8, PY = H(N + 1);
-  scene.add(at(mesh(G.box(PW, PY, 4.35, 0.05), mat("#4c2bb8", { r: 0.7 })), PX0 + PW / 2, PY / 2, 0.325));
+  scene.add(at(mesh(G.box(PW, PY, 6.35, 0.05), mat("#4c2bb8", { r: 0.7 })), PX0 + PW / 2, PY / 2, 1.325));
   const topM = new THREE.MeshStandardMaterial({ color: "#e2d8fb", roughness: 0.6, emissive: "#7b2dff", emissiveIntensity: 0 });
-  scene.add(at(mesh(G.box(PW, 0.05, 4.35, 0.02), topM), PX0 + PW / 2, PY + 0.005, 0.325));
+  scene.add(at(mesh(G.box(PW, 0.05, 6.35, 0.02), topM), PX0 + PW / 2, PY + 0.005, 1.325));
   const levelAt = (x) => (x < 0 ? 0 : x >= PX0 ? PY : H(Math.floor(x / SX) + 1));
   // Monedas: una pila por escalón, cada una más alta (la gráfica que crece).
   const stacks = [];
@@ -565,7 +573,7 @@ export async function escalones(ctx) {
   const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
   pin.add(at(mesh(G.sph(0.1, 20), mat("#ffffff", { r: 0.5 })), 0, 0.74, 0.19));
   // (más a la derecha: el tablero quedaba a 20 px del borde; margen ≥ 80 px)
-  const BX = 2.45, BZ = -1.2, BY = 2.35;
+  const BX = 2.45, BZ = -1.2, BY = 2.7;
   const board = at(new THREE.Group(), BX, 0, BZ); board.rotation.y = 0.12; scene.add(board);
   board.add(at(mesh(G.box(0.09, BY, 0.09, 0.02), mat("#6a4128", { r: 0.8 })), 0, BY / 2, -0.06));
   const BW = 1.5, BH = BW * 620 / 560;
@@ -607,8 +615,16 @@ export async function escalones(ctx) {
   const P = 0.5, T0 = 56.2; // pasos más lentos: sube con peso hasta 60.2 (68.2 del video)
   const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
   const TEND = T0 + steps.length * P;
-  const FK0 = 57.35, FK1 = 58.3;
-  const T = { shop: 58.05, turn: TEND + 0.05, pin: 59.25, plan: 60.2, c1: 60.51, c2: 60.75, c3: 61.93, coins: 61.4, cheer: 62.25 };
+  // El plano se abre justo después del corte (auditor v6: el tablero tenía que
+  // verse desde 64.5 del video y YOU quedaba detrás del subtítulo mientras la
+  // cámara abría en 65.8 a 67.0). Abre de 63.95 a 65.05 del video y después es
+  // una grúa: el plano abierto cuyo punto de mira sube con YOU, así sus pies
+  // quedan siempre arriba de y≈1000 y la tienda y el pin entran cuando él ya
+  // va arriba.
+  const FK0 = 55.85, FK1 = 56.8;
+  // Tablero: entra en «create» (64.41) y se palomea con su palabra: strategy
+  // 64.91, position 65.61, budget 69.93 (segundos del video).
+  const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.91, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
   function climbState(t) {
     // x, nivel y fase de cada pie (en mundo, plano de la marcha)
     if (t < T0) return { x: xs[0], y: 0, fL: [xs[0], 0], fR: [xs[0], 0], tilt: 0, arm: 0, idle: true };
@@ -623,41 +639,69 @@ export async function escalones(ctx) {
     const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
     return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
+  if (typeof location !== "undefined" && location.search.includes("dbgD")) window.__dbgD = { THREE, camera, client, shop, board, plate, pin, stacks, fallC }; // DBG-D
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
     const st = climbState(t);
     // Abre antes (auditor, 4.ª pasada: a los 67.0 del video la tienda quedaba
     // cortada arriba y a la derecha, con el letrero en los 220 px de arriba).
     const fk = seg(t, FK0, FK1, E.inOut);
-    const fx = lerp(st.x, xs.at(-1), 0) , fy = st.y;
+    const fx = st.x, fy = st.y;
     // Cámara en diagonal desde adelante a la izquierda, mirando escaleras
     // arriba (auditor, 5.ª pasada: de frente la mitad de abajo era piso beige
     // vacío). Así los escalones de abajo, más cerca, llenan la parte de abajo
     // del cuadro y la tienda con el pin queda arriba a la derecha.
     const orbit = (tg, yaw, pit, dist) => { const d = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)]; return { p: tg.map((v, i) => v + d[i] * dist), tg }; };
     // Siguiéndolo: más cerca; los pies quedan arriba de la franja del subtítulo.
-    const follow = orbit([fx + 0.55, fy + 0.1, 0.25], -0.5, 0.3, 5.0);
+    const follow = orbit([fx + 0.55, fy + 0.02, 0.25], -0.5, 0.3, 5.0);
     // Abierto: la tienda entera, el pin debajo de los 220 px de arriba y los
     // escalones hasta abajo.
-    const fin = orbit(FIN.slice(0, 3), FIN[3], FIN[4], FIN[5]);
+    // Grúa: el punto de mira sube y avanza parejo con la subida (una curva
+    // suave del tiempo, no los saltos de cada escalón).
+    const cu = E.inOutSine(clamp((t - T0 + 0.1) / (N * P + 0.5)));
+    const fin = orbit([FIN[0] + (cu - 1) * CRX, FIN[1] + (cu - 1) * CRY, FIN[2]], FIN[3], FIN[4], FIN[5] + (1 - cu) * CRD);
+    {
+      // Y además baja lo justo para que los pies (en su subida suavizada)
+      // queden en y ≤ PIES_Y del cuadro: se mide con la cámara de verdad
+      // (con el alejamiento de escenas.js) y se corrige dos veces.
+      // Pies suavizados: promedio de la subida en una ventana de un paso
+      // (así la cámara no salta con cada escalón).
+      let ax = 0, ay = 0;
+      for (let k = 0; k <= 4; k++) { const w = k % 4 ? 0.25 : 0.125, c = climbState(t + (k / 4 - 0.5) * P); ax += c.x * w; ay += c.y * w; }
+      const A = new THREE.Vector3(ax, ay, CZ);
+      for (let it = 0; it < 2; it++) {
+        const tgv = new THREE.Vector3(...fin.tg), pv = new THREE.Vector3(...fin.p);
+        _cam.fov = 55; _cam.aspect = 1080 / 1920; _cam.updateProjectionMatrix();
+        _cam.position.copy(pv.sub(tgv).multiplyScalar(DOLLY).add(tgv)); _cam.lookAt(tgv); _cam.updateMatrixWorld();
+        const q = A.clone().project(_cam), y = (1 - q.y) / 2 * 1920;
+        const d = A.clone().sub(_cam.position).length();
+        const dy = Math.max(0, y - PIES_Y) * d / (960 / Math.tan(THREE.MathUtils.degToRad(27.5)));
+        fin.p[1] -= dy; fin.tg[1] -= dy;
+      }
+    }
     const pc = follow.p.map((v, i) => lerp(v, fin.p[i], fk));
     const tc = follow.tg.map((v, i) => lerp(v, fin.tg[i], fk));
     camera.position.set(...pc); camera.lookAt(...tc); camera.fov = lerp(50, 55, fk); camera.updateProjectionMatrix();
 
     // ---- Cliente
-    const turnK = seg(t, T.turn, T.turn + 0.45, E.inOut);
+    const turnK = seg(t, T.turn, T.turn + 0.65, E.inOut); // ~80°: 0.65 s con aceleración y frenado
     client.position.set(st.x, st.y + 0.03, CZ); // suela sobre la huella (no hundida)
     // YOU entra después del fundido de 63.8 (que no haya dos YOU a la vez) y
     // se va al llegar arriba (quedaba encima del toldo).
-    { const tg2 = client.userData.tag, k = seg(t, 56.0, 56.2) * (1 - seg(t, steps[N].t0, steps[N].t0 + 0.3)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
+    // (auditor v6: con el tablero a la vista, la etiqueta pasaba por encima de
+    // «Position» y «Budget»; se funde en 0.45 s antes de llegar a él.)
+    { const tg2 = client.userData.tag, k = seg(t, 55.95, 56.4) * (1 - seg(t, 57.35, 57.8)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
-    const lookPlan = seg(t, T.plan, T.plan + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
+    const lookPlan = seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
     const cheer = Math.sin(clamp((t - T.cheer) / 0.7) * Math.PI);
     const lookUp = t < T0 ? seg(t, 55.6, 56.0) * (1 - seg(t, 56.0, 56.3)) : 0;
     const climbing = st.idle ? 0 : 1;
     const breathe = st.idle ? Math.sin(t * 2.2) * 0.012 : 0;
-    client.pose({ tilt: st.tilt, twist: st.arm * 0.14, side: st.arm * 0.04, nod: climbing * 0.12 - lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: cheer * 0.04, y: cheer * 0.05 + breathe });
+    // Cejas relajadas (auditor v6: recibía el dinero con el ceño fruncido):
+    // la punta de adentro sube en vez de bajar, y suben un poco más al recibir.
+    for (const e of client.userData.eyes) e.brow.rotation.z = Math.PI / 2 - 0.1 * e.s;
+    client.pose({ tilt: st.tilt, twist: st.arm * 0.14, side: st.arm * 0.04, nod: climbing * 0.12 - lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: 0.012 + catchK * 0.015 + cheer * 0.02, y: cheer * 0.05 + breathe });
     // Piernas: IK a cada pie mientras sube; de pie, rectas.
     if (!st.idle && turnK === 0) {
       legIK(client, -1, new THREE.Vector3(st.fL[0], st.fL[1] + 0.03, CZ + 0.17 * CS));
@@ -671,7 +715,9 @@ export async function escalones(ctx) {
       // Brazos que bombean contra las piernas al subir (codo doblado).
       const swing = st.idle ? 0 : st.arm * s * 0.38;
       const walkArm = [0.48 * s, 0.74 + Math.max(0, swing) * 0.45, 0.08 + swing];
-      const cupA = [0.12 * s, 1.02 + cheer * 0.12, 0.5];
+      // Cuenco a la altura de la barriga, lejos de la cara (auditor v6: las
+      // monedas y su destello quedaban delante de la boca).
+      const cupA = [0.13 * s, 0.8 + cheer * 0.04, 0.5];
       const plan = [0.42 * s, 0.75, 0.1];
       const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
       armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
@@ -689,21 +735,24 @@ export async function escalones(ctx) {
     // Escalones que se encienden al pisarlos; pilas de monedas que crecen
     treads.forEach((m, i) => { m.emissiveIntensity = seg(t, steps[i].t0 + 0.15, steps[i].t0 + 0.4) * 0.28; });
     topM.emissiveIntensity = seg(t, steps[N].t0 + 0.15, steps[N].t0 + 0.4) * 0.22;
-    stacks.forEach((s, i) => { const k = seg(t, 56.35 + i * 0.12, 56.7 + i * 0.12, E.outBack); s.scale.set(1, Math.max(0.001, k), 1); s.visible = k > 0.001; });
+    stacks.forEach((s, i) => { const k = seg(t, 56.3 + i * 0.12, 56.8 + i * 0.12, E.outBack); s.scale.set(1, Math.max(0.001, k), 1); s.visible = k > 0.001; });
     // Pin que cae sobre el techo de la tienda en «belongs»
-    const pk = seg(t, T.pin - 0.35, T.pin + 0.2, E.outBounce);
-    pin.position.y = PIN_Y + lerp(2.4, 0, pk) + (pk >= 1 ? Math.sin(t * 2.4) * 0.03 : 0); pin.visible = t > T.pin - 0.35; pin.rotation.y = Math.sin(t * 1.6) * 0.25;
+    // Cae en 0.35 s y da un solo rebote chico (antes el rebote lo subía de
+    // nuevo hasta los 220 px de arriba).
+    const pu = t - (T.pin - 0.35);
+    const pdy = pu < 0.35 ? 2.4 * (1 - E.in(clamp(pu / 0.35))) : pu < 0.65 ? 0.12 * Math.sin(((pu - 0.35) / 0.3) * Math.PI) : Math.sin(t * 2.4) * 0.03 * seg(t, T.pin + 0.3, T.pin + 0.8);
+    pin.position.y = PIN_Y + pdy; pin.visible = t > T.pin - 0.35; pin.rotation.y = Math.sin(t * 1.6) * 0.25;
     burstAt(pinSp, t, T.pin + 0.1, new THREE.Vector3(SHX, PIN_Y + 0.25, SHZ), 0.8);
-    // La tienda sale del piso en «business» (66.25 del video), cuando la cámara
-    // ya abrió (auditor, 5.ª pasada: mientras abría se veía cortada arriba y a
-    // la derecha entre 65.4 y 65.9).
-    const shk = seg(t, T.shop, T.shop + 0.42, E.outBack);
+    // La tienda sube del piso con «where it really belongs» (66.5 a 67.15 del
+    // video), cuando la grúa ya la deja entera dentro del cuadro. Crece en
+    // 0.65 s y frena al final (auditor v6: brotaba en 0.2 s).
+    const shk = seg(t, T.shop, T.shop + 0.65, E.out);
     shop.visible = shk > 0.001; shop.scale.set(1.32 * Math.min(1, 0.6 + 0.4 * shk), 1.32 * Math.max(0.001, shk), 1.32 * Math.min(1, 0.6 + 0.4 * shk));
     burstAt(shopSp, t, T.shop + 0.2, new THREE.Vector3(SHX, PY + 1.4, SHZ + 0.4), 1.3);
     // Plan: entra en «plan» y se palomea en «clear plan» y en «budget»
-    const bk = seg(t, T.plan - 0.35, T.plan + 0.15, E.outBack);
+    const bk = seg(t, T.plan - 0.3, T.plan + 0.2, E.out);
     plate.scale.setScalar(Math.max(0.001, bk)); board.visible = bk > 0.001;
-    checks.forEach((c, i) => { const ti = [T.c1, T.c2, T.c3][i]; const k = seg(t, ti, ti + 0.25, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
+    checks.forEach((c, i) => { const ti = [T.c1, T.c2, T.c3][i]; const k = seg(t, ti - 0.1, ti + 0.4, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
     // Monedas grandes que caen en sus manos y quedan apiladas
     const mid = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5);
     let lastLand = -10;
@@ -717,7 +766,8 @@ export async function escalones(ctx) {
       c.rotation.set(-Math.PI / 2 + (1 - k) * 0.7 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 3);
       if (t > tl) lastLand = tl;
     });
-    burstAt(glint, t, lastLand, mid.clone().add(new THREE.Vector3(0, 0.3, 0)), 0.45);
+    // Destello chico encima de la pila, hacia abajo y a los lados (no sube a la cara).
+    burstAt(glint, t, lastLand, mid.clone().add(new THREE.Vector3(0, 0.2, 0)), 0.22, -0.05);
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.55 };
 }

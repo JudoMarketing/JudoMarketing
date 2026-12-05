@@ -87,10 +87,11 @@
         tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.1));
       });
       // Fichas
-      // Se van suaves y en orden (44.45 a 45.15), antes del corte de 45.4.
-      [["#chip1", 40.25, 44.45], ["#chip2", 41.3, 44.6], ["#chip3", 42.55, 44.75]].forEach(([id, at, out]) => {
-        tl.fromTo(id, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, at);
-        tl.to(id, { opacity: 0, y: -16, duration: 0.4, ease: "sine.inOut" }, out);
+      // Se van suaves y en orden (44.45 a 45.25), antes del corte de 45.4.
+      // Ronda 6: entran en 0.5 s (nada nace de golpe) y salen en 0.5 s.
+      [["#chip1", 40.15, 44.45], ["#chip2", 41.2, 44.6], ["#chip3", 42.45, 44.75]].forEach(([id, at, out]) => {
+        tl.fromTo(id, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, at);
+        tl.to(id, { opacity: 0, y: -16, duration: 0.5, ease: "sine.inOut" }, out);
       });
       // Cierre: logo, llamado y web
       const cierre = document.getElementById("cierre");

@@ -152,7 +152,14 @@ export async function ajedrez(ctx) {
   // plan (ronda 2: la torre de g4 y el alfil de e3 quedaban sobre la línea, y
   // la torre de a3 en el borde). Con estas casillas la curva pasa a ≥0.9 de
   // cada pieza (medido con scratchpad/agente-b2/curva.mjs).
-  const obst = [[torre(ivory), sq(1, 1)], [alfil(ivory), sq(2, 1)], [torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
+  // Ronda 6: sin la torre y el alfil de la fila 1 (b7, c7): desde la cámara
+  // del lado derecho quedaban justo detrás del rebote del peón y el peón
+  // parecía meterse dentro del alfil (36.7 a 37.1). Movidos al fondo
+  // izquierdo seguían asomando detrás del peón o entre el peón y el rey. El
+  // peón queda solo frente al rey (chico contra gigante) y las dos blancas
+  // siguen a la derecha del rey.
+  const obst = [[torre(ivory), sq(1, 4)], [alfil(ivory), sq(2, 5)]];
+  r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
   obst.forEach(([p, [x, z]]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
@@ -208,17 +215,24 @@ export async function ajedrez(ctx) {
     // Distancia de contacto: base del rey + base del peón (ensanchada por el aplastamiento).
     const toque = (s) => KZ[1] + KR + 0.42 / Math.sqrt(s) + 0.01;
     if (t < T.dash) { const ant = seg(t, T.dash - 0.45, T.dash); sq_ = 1 - ant * 0.12 + Math.sin(t * 5) * 0.02; lean = -ant * 0.2; pos.z = start.z + ant * 0.08; }
-    else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); sq_ = 1.08; pos.z = lerp(start.z + 0.08, toque(sq_), k); lean = 0.28 * k; }
+    else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); sq_ = 1.08; pos.z = lerp(start.z + 0.08, toque(sq_), k); lean = lerp(-0.2, 0.3, seg(t, T.dash, T.dash + 0.25, E.inOut)); }
     else if (t < T.bounce) {
       // Choque: se aplasta contra la base, empuja con fuerza y no la atraviesa.
       const k = clamp((t - T.contact) / 0.14);
       sq_ = k < 1 ? 1.08 - Math.sin(k * Math.PI) * 0.2 : 0.9 + Math.sin(t * 40) * 0.02;
       pos.z = toque(sq_) + (k < 1 ? Math.sin(k * Math.PI) * 0.06 : 0); lean = 0.3;
-    } else if (t < T.land) { const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(toque(0.9), start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.8; spin = -k * Math.PI * 2; sq_ = 1.1; }
+    } else if (t < T.land) {
+      // Ronda 6: sin la vuelta entera en 0.45 s: el rebote solo lo ladea
+      // (menos de 30°, con aceleración y frenado) y endereza al caer.
+      const k = clamp((t - T.bounce) / (T.land - T.bounce)); pos.z = lerp(toque(0.9), start.z + 0.15, E.out(k)); hop = Math.sin(k * Math.PI) * 0.8;
+      spin = -Math.sin(k * Math.PI) * 0.45; sq_ = lerp(0.9, 1.1, seg(k, 0, 0.25)); lean = 0.3 * (1 - E.inOut(k));
+    }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
-    else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2; sq_ = 1.06; }
-    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.15; spin = k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 0.9; spin = -k * Math.PI * 2; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2 * seg(t, T.glide, T.glide + 0.3, E.inOut); sq_ = lerp(0.88, 1.06, seg(t, T.glide, T.glide + 0.25, E.inOut)); }
+    // Ronda 6: los saltos ya no dan la vuelta entera en 0.4 s: el peón se
+    // tuerce menos de 40° en el aire (seno: acelera y frena) y cae derecho.
+    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.15; spin = Math.sin(k * Math.PI) * 0.6; lean = 0.2 * (1 - E.inOut(clamp(k * 2))); sq_ = 1 + Math.sin(k * Math.PI) * 0.12 + 0.06 * (1 - clamp(k * 3)); }
+    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 0.9; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
@@ -287,22 +301,31 @@ export async function ajedrez(ctx) {
     mug.visible = false;
     const st = pawnState(t);
     const promoK = seg(t, T.promo, T.promo + 0.55, E.outBack);
-    pawn.visible = promoK < 0.35;
+    // Ronda 6: el peón se vuelve reina en el mismo cuadro en que ella aparece
+    // (antes había 0.1 s sin ninguno de los dos, 42.7).
+    const qk = seg(t, T.promo + 0.04, T.promo + 0.7, E.outBack);
+    pawn.visible = qk <= 0.001;
     pawn.position.set(st.pos.x, st.hop + 0.06, st.pos.z);
     // Ronda 5: la cara mira entre la cámara (lado derecho) y el rey.
     pawn.rotation.set(-st.lean, YAW_P + st.spin, 0);
     pawn.userData.body.scale.set(1 / Math.sqrt(st.sq), st.sq, 1 / Math.sqrt(st.sq));
     pawn.scale.setScalar(1 + promoK * 0.6);
     const strain = t > T.contact && t < T.bounce;
-    const dizzy = t > T.bounce && t < T.idea;
-    const thinking = t > T.land + 0.2 && t < T.plan + 1.2;
-    pawn.userData.head.rotation.set(thinking ? -0.35 : strain ? 0.15 : 0, dizzy ? Math.sin(t * 9) * 0.3 : 0, dizzy ? Math.sin(t * 7) * 0.2 : 0);
-    pawn.userData.face.set({ blink: blinkAt(t, 3), angry: strain ? 0.5 : t > T.glide && t < T.promo ? 0.25 : -0.1, brow: thinking ? 0.02 : 0, lookY: thinking ? 0.02 : 0, mw: strain ? 1.3 : 1, mh: strain ? 0.4 : thinking ? 0.5 : 0.9 });
+    // Ronda 6: cada gesto entra y sale con su curva (antes la cabeza saltaba
+    // de una pose a otra en un cuadro).
+    const sK = seg(t, T.contact - 0.05, T.contact + 0.1) * (1 - seg(t, T.bounce - 0.05, T.bounce + 0.2));
+    const dK = seg(t, T.bounce, T.bounce + 0.2) * (1 - seg(t, T.idea - 0.35, T.idea));
+    const thK = seg(t, T.land + 0.2, T.land + 0.6, E.inOut) * (1 - seg(t, T.plan + 1.0, T.plan + 1.5, E.inOut));
+    const enK = seg(t, T.glide - 0.2, T.glide + 0.1) * (1 - seg(t, T.promo - 0.3, T.promo));
+    pawn.userData.head.rotation.set(-0.35 * thK + 0.15 * sK, Math.sin(t * 9) * 0.3 * dK, Math.sin(t * 7) * 0.2 * dK);
+    pawn.userData.face.set({ blink: blinkAt(t, 3), angry: lerp(lerp(-0.1, 0.25, enK), 0.5, sK), brow: 0.02 * thK, lookY: 0.02 * thK, mw: 1 + 0.3 * sK, mh: lerp(lerp(0.9, 0.5, thK), 0.4, sK) });
     // Sudor mientras empuja
     const fx = Math.sin(YAW_P), fz = Math.cos(YAW_P);
-    sweat.forEach((d, i) => { const k = ((t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = strain; const f = 0.15 + (i === 1 ? 0.12 : 0); d.position.set(pawn.position.x + fz * (i - 1) * 0.2 + fx * f, 1.25 - k * 0.5, pawn.position.z - fx * (i - 1) * 0.2 + fz * f); d.material.opacity = 0.85 * (1 - k); });
+    // Ronda 6: las gotas nacen chicas y se funden en 0.4 s cuando el peón rebota.
+    const swK = seg(t, T.contact, T.contact + 0.12) * (1 - seg(t, T.bounce, T.bounce + 0.4));
+    sweat.forEach((d, i) => { const k = (Math.max(0, t - T.contact) * 1.6 + i * 0.33) % 1; d.visible = swK > 0.01 && t < T.bounce + 0.4; const f = 0.15 + (i === 1 ? 0.12 : 0); d.position.set(pawn.position.x + fz * (i - 1) * 0.2 + fx * f, 1.25 - k * 0.5, pawn.position.z - fx * (i - 1) * 0.2 + fz * f); d.material.opacity = 0.85 * (1 - k) * swK; d.scale.set(swK, 1.4 * swK, swK); });
     // Choque: estrella en el punto de contacto y polvo cuando rebota.
-    const ck = clamp((t - T.contact) / 0.3);
+    const ck = clamp((t - T.contact) / 0.5);
     choque.visible = t > T.contact && ck < 1;
     choque.position.set(pawn.position.x + 0.25, 0.5, KZ[1] + KR + 0.05);
     choque.quaternion.copy(camera.quaternion);
@@ -314,32 +337,35 @@ export async function ajedrez(ctx) {
     king.rotation.set(golpe - kingLook * 0.04, lerp(0.6, 1.9, kingLook), 0);
     king.userData.face.set({ blink: blinkAt(t, 8), angry: 0.45 - kingLook * 0.75, brow: kingLook * 0.02, mh: 0.4 + kingLook * 0.6, mw: 1 - kingLook * 0.3, lookX: t < T.plan ? 0.015 : 0 });
     // Bombillo sobre la cabeza del peón
-    const bk = seg(t, T.idea, T.idea + 0.3, E.outBack) * (1 - seg(t, T.plan + 0.5, T.plan + 0.9));
+    // Ronda 6: nace en 0.5 s y se va en 0.5 s (antes 0.3).
+    const bk = seg(t, T.idea - 0.1, T.idea + 0.4, E.outBack) * (1 - seg(t, T.plan + 0.4, T.plan + 0.9, E.inOut));
     bulb.visible = bk > 0.001; bulb.scale.setScalar(Math.max(0.001, bk));
     bulb.position.set(pawn.position.x, 1.49 + Math.sin(t * 3) * 0.03, pawn.position.z);
     bulb.quaternion.copy(camera.quaternion);
     bulbM.emissiveIntensity = seg(t, T.idea + 0.1, T.idea + 0.3) * 1.4;
-    rayos.forEach((ry, i) => { const k = seg(t, T.idea + 0.15 + i * 0.03, T.idea + 0.35 + i * 0.03); ry.visible = k > 0.01; ry.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(t * 10 + i) * 0.15))); });
+    rayos.forEach((ry, i) => { const k = seg(t, T.idea + 0.05 + i * 0.04, T.idea + 0.55 + i * 0.04, E.out); ry.visible = k > 0.01; ry.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(t * 10 + i) * 0.15))); });
     // Plan: casillas que se encienden en orden y la flecha que las une
-    glowM.forEach((m, i) => { m.opacity = seg(t, T.plan + i * 0.17, T.plan + i * 0.17 + 0.2) * (0.6 + Math.sin(t * 4 + i) * 0.12) * (1 - seg(t, T.promo + 0.6, T.promo + 1.2)); });
+    glowM.forEach((m, i) => { m.opacity = seg(t, T.plan + i * 0.17, T.plan + i * 0.17 + 0.45) * (0.6 + Math.sin(t * 4 + i) * 0.12) * (1 - seg(t, T.promo + 0.6, T.promo + 1.2)); });
     route.reveal(seg(t, T.plan + 0.2, T.plan + 1.3, E.inOut));
     route.children.forEach((c) => { c.material.transparent = true; c.material.opacity = 1 - seg(t, T.promo + 0.3, T.promo + 0.9); });
     // Estela al deslizarse
     const tp = trail.geometry.attributes.position;
     trail.userData.seeds.forEach((s, i) => { const back = s[0] * 0.5; const tt = Math.max(T.glide, Math.min(t - back, T.promo)); const p = pawnState(tt); tp.setXYZ(i, p.pos.x + (s[1] - 0.5) * 0.3, 0.15 + p.hop + s[2] * 0.6, p.pos.z + (s[3] - 0.5) * 0.3); });
-    tp.needsUpdate = true; trail.material.opacity = t > T.glide && t < T.promo + 0.3 ? 0.7 : 0;
+    tp.needsUpdate = true; trail.material.opacity = 0.7 * seg(t, T.glide, T.glide + 0.3) * (1 - seg(t, T.promo - 0.1, T.promo + 0.4));
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
-    const qk = seg(t, T.promo + 0.12, T.promo + 0.75, E.outBack);
     queen.visible = qk > 0.001;
-    queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.8, 1.8, qk)));
-    queen.rotation.y = 1.15 + (1 - qk) * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
+    queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));
+    // Ronda 6: la vuelta de la coronación dura 0.9 s, acelera y frena (antes
+    // seguía al rebote del tamaño y arrancaba de golpe).
+    const qr = seg(t, T.promo + 0.04, T.promo + 0.94, E.inOut);
+    queen.rotation.y = 1.15 + (1 - qr) * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
     queen.userData.face.set({ blink: blinkAt(t, 5), mh: 0.9, mw: 1.1, angry: -0.15 });
     const pp = promo.geometry.attributes.position;
     promo.userData.seeds.forEach((s, i) => { const k = clamp((t - T.promo - s[3] * 0.3) / 1.0); const a = s[0] * Math.PI * 2; pp.setXYZ(i, d8.x + Math.cos(a) * (0.4 + k * 1.6), 0.3 + s[1] * 3.8 * k, d8.z + Math.sin(a) * (0.4 + k * 1.6)); });
     pp.needsUpdate = true; promo.material.opacity = t > T.promo ? 1 - clamp((t - T.promo - 0.8) / 0.7) : 0;
     // Presencia: ondas desde la corona y los íconos alrededor
     const topQ = 0.06 + 1.72 * 1.8;
-    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.1, d8.z); rg.scale.setScalar(0.6 + k * 1.1); rg.material.opacity = (1 - k) * 0.8; });
+    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.1, d8.z); rg.scale.setScalar(0.6 + k * 1.1); rg.material.opacity = (1 - k) * 0.8 * seg(t, T.presence, T.presence + 0.5); });
     // Ronda 4: los íconos van en arco alrededor de la reina (web arriba a la
     // izquierda, mapa arriba a la derecha y reseñas abajo a la derecha), un
     // poco hacia la cámara para no meterse en la corona. Se calculan con los
@@ -348,8 +374,10 @@ export async function ajedrez(ctx) {
     camR.set(1, 0, 0).applyQuaternion(camera.quaternion); camU.set(0, 1, 0).applyQuaternion(camera.quaternion);
     camF.copy(camera.position).sub(qHead).normalize();
     icons.forEach((b, i) => {
-      const k = seg(t, iconT[i], iconT[i] + 0.35, E.outBack) * (1 - seg(t, 44.62 + i * 0.12, 44.92 + i * 0.12, E.in));
-      b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, k));
+      // Ronda 6: nacen en 0.5 s y se van con un fundido de 0.5 s que termina
+      // en el corte (antes se encogían en 0.15 s, de 44.8 a 45.1).
+      const k = seg(t, iconT[i], iconT[i] + 0.5, E.outBack), fo = 1 - seg(t, 44.75 + i * 0.06, 45.25 + i * 0.06, E.inOut);
+      b.visible = k > 0.001 && fo > 0.001; b.scale.setScalar(Math.max(0.001, k)); b.material.opacity = fo;
       const [dx, dy] = ARCO[i];
       b.position.copy(qHead).addScaledVector(camR, dx + Math.sin(t * 1.3 + i) * 0.04).addScaledVector(camU, dy + Math.sin(t * 2 + i) * 0.06).addScaledVector(camF, 0.9);
       b.quaternion.copy(camera.quaternion);

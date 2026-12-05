@@ -367,7 +367,7 @@ export async function dojo(ctx) {
     const hs = S.head.getWorldScale(_s).x;
     const pts = [[S.head.localToWorld(new V3(0, 0, 0)), 0.45 * hs], ...puntosCabeza.map((q) => [S.head.localToWorld(q.clone()), 0.01]), [S.spine.localToWorld(new V3(0, 0.55, 0)), 0.3], [S.spine.localToWorld(new V3(0, 0.25, 0)), 0.3]];
     let pen = -9;
-    for (const [p, r] of pts) for (const c of durosB) { const d = r - distancia(c, p); if (d > pen) pen = d; }
+    for (const [p, r] of pts) for (const c of durosB) { const d = r - distancia(c, p); if (d > pen) { pen = d; penB.peor = [p.toArray().map((x) => +x.toFixed(2)), c.m.geometry?.type, r, c.m.name]; } }
     return pen;
   }
   // Cuánto hay que subir (o bajar, si debe quedar apoyado) al grande para que
@@ -390,7 +390,9 @@ export async function dojo(ctx) {
     return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
   }
 
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 19.8, up: 21.05, bow2: 21.75 };
+  // (6.ª pasada: el giro del pequeño dura 0.55 s, de 18.95 a 19.5; antes eran
+  // 180° en 0.3 s. El agarre llega antes, en 18.7.)
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.7, turn: 18.95, load: 19.5, off: 20.2, land: 20.83, suelta: 19.85, up: 21.05, bow2: 21.75 };
   const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 2.9;
   // Agarre (auditor, 5.ª pasada: en 19.2 las cuatro manos se juntaban):
@@ -398,7 +400,7 @@ export async function dojo(ctx) {
   // corrección de la distancia de llegada; YS_DIR > 0 = el pequeño toma la
   // manga por arriba; LAPY = alto de la solapa que toma el grande; BAJO_Y/Z =
   // dónde deja el grande las manos (abajo, al frente del pequeño) al soltar.
-  const YG_B = 0.0, YG_S = -0.13, SEP = -0.25, YS_DIR = 0.8, LAPY = 0.46, BAJO_Y = 0.02, BAJO_Z = 0.5;
+  const YG_B = -0.17, YG_S = -0.2, SEP = -0.25, YS_DIR = -0.5, LAPY = 0.46, BAJO_Y = 0.02, BAJO_Z = 0.5;
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
@@ -453,8 +455,8 @@ export async function dojo(ctx) {
     const g2 = guard * (1 - turn);
     const abre = Math.sin(Math.PI * clamp((t - T.turn) / 0.45));
     small.pose({
-      bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.06 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.3, 20.4, E.inOut)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
-      nod: -g2 * 0.08 + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
+      bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.2 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.3, 20.4, E.inOut)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
+      nod: -g2 * 0.08 + reach * 0.12 * (1 - turn) + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
       shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.85 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.8 - ajL * 0.2,
       // Al girar abre un poco los codos: las manos no rozan su propio gi.
       shLz: g2 * 0.22 + br * 0.025 + 0.1 + abre * 0.35, shRz: g2 * 0.18 + br * 0.025 + 0.1 + abre * 0.35,
@@ -467,7 +469,7 @@ export async function dojo(ctx) {
     });
     plantar(S, (dy) => { S.body.position.y = dy + Math.max(0, bote) * 0.035; });
     dS[-1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)));
-    dS[1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.off, T.off + 0.15)));
+    dS[1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)));
 
     // ---- el grande ----
     const brB = Math.sin(t * 1.9 + 1);
@@ -492,6 +494,14 @@ export async function dojo(ctx) {
       blink: blinkAt(t, 3), brow: -0.05, smile: 0.7, smileW: 1, y: 0,
     };
     if (running) { bp.elL = lerp(-1.25, -0.95, garra); bp.elR = lerp(-1.25, -0.95, garra); }
+    // Pesos del agarre del grande (ver «agarre» abajo). Al agarrar se agacha un
+    // poco (rodillas dobladas, torso adelante): sus brazos cortos llegan a la
+    // solapa del pequeño sin subir a la barbilla.
+    const kBR = seg(t, T.grip - 0.45, T.grip - 0.05, E.inOut) * (1 - seg(t, T.turn + 0.02, T.turn + 0.24, E.inOut));
+    const kBL = seg(t, T.grip - 0.35, T.grip + 0.05, E.inOut) * (1 - seg(t, T.turn - 0.02, T.turn + 0.2, E.inOut));
+    const kGB = Math.max(kBR, kBL);
+    const kumi = seg(t, T.grip - 0.5, T.grip, E.inOut) * (1 - seg(t, T.turn + 0.1, T.load, E.inOut));
+    bp.hipL -= 0.38 * kumi; bp.hipR -= 0.38 * kumi; bp.knL += 0.7 * kumi; bp.knR += 0.7 * kumi;
     const flying = t >= T.load;
     // ---- la proyección ----
     // 19.5 a 20.2: el grande se apoya con la panza en la espalda y la cadera
@@ -532,13 +542,14 @@ export async function dojo(ctx) {
     // ---- agarre ----
     // Brazo de la manga (derecho del grande): el pequeño lo trae sobre su
     // hombro y lo tira hacia adelante y abajo hasta la caída.
-    const conManga = reach > 0 && t < T.suelta + 0.1;
-    const kManga = reach * (1 - seg(t, T.suelta, T.suelta + 0.15));
-    const kSolapa = reach * (1 - seg(t, T.off, T.off + 0.15));
     const pegado = t >= T.load && t < T.off;
-    // El grande suelta antes de que el pequeño gire y baja los brazos: en el
-    // giro solo quedan las manos del pequeño en sus mangas (auditor, 5.ª pasada).
-    const kGB = seg(t, T.grip - 0.85, T.grip - 0.1, E.inOut) * (1 - seg(t, T.grip - 0.1, T.grip + 0.18, E.inOut));
+    // (6.ª pasada) Agarre de judo de verdad, de frente: la derecha del grande
+    // en la solapa izquierda del pequeño (en el pecho, lejos de la barbilla) y
+    // su izquierda en la manga derecha del pequeño; el pequeño, con la
+    // izquierda en la manga derecha del grande y la derecha en su solapa.
+    // Al girar, el grande suelta la solapa y deja la mano en el hombro (por
+    // fuera del brazo) del pequeño, que le toma el brazo con las dos manos.
+    // (kBR, kBL y kGB están arriba, antes de la pose del grande.)
     const agarrados = (reach > 0 || kGB > 0) && t < T.off + 0.15;
     // Nadie atraviesa a nadie. De pie: el grande se queda atrás. En la
     // proyección: el grande queda apoyado (ni se mete ni se separa). Después:
@@ -582,71 +593,61 @@ export async function dojo(ctx) {
 
     for (const U of [S, B]) for (const s of [-1, 1]) U.arms[s].hand.rotation.set(0, 0, 0);
     dB[-1](0.3); dB[1](0.3);
-    if ((reach > 0 || kGB > 0) && t < T.suelta + 0.2) {
+    if ((reach > 0 || kGB > 0) && t < T.suelta + 0.3) {
       const giro = small.rotation.y - Math.PI / 2;
       const polo = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), giro);
-      // Cuándo agarra cada uno. El pequeño: izquierda en la manga derecha del
-      // grande (arriba del codo y, al girar, en el antebrazo); derecha en la
-      // solapa y, al girar, debajo de la axila del mismo brazo (ippon seoi).
-      // El grande: sus manos en las mangas del pequeño, arriba del codo, por
-      // fuera; las suelta cuando el pequeño gira.
       const u = seg(t, T.turn, T.load - 0.05, E.inOut);
-      // 1) Brazo derecho del grande: le cuelga por el hombro derecho al pequeño,
-      // por fuera de la cabeza, hasta el costado de su pecho.
-      const suelta = 1 - seg(t, T.suelta, T.suelta + 0.15);
-      const wSL = reach * (1 - seg(t, T.turn, T.turn + 0.2));
-      const wSR = reach * (u < 0.5 ? 1 - seg(u, 0, 0.4) : seg(u, 0.5, 0.9)) * suelta;
-      const kb = seg(t, T.turn + 0.2, T.load + 0.1, E.inOut) * suelta;
-      // Después de soltar la solapa, el grande deja los brazos adelante y
-      // bajos (las manos abiertas a la altura del cinturón del pequeño) y el
-      // pequeño le agarra las mangas desde arriba: sus puños quedan arriba y
-      // las manos del grande abajo, separadas (auditor, 5.ª pasada).
-      const wBajo = seg(t, T.grip - 0.15, T.grip + 0.2, E.inOut) * (1 - seg(t, T.turn + 0.05, T.turn + 0.3, E.inOut));
-      if (wBajo > 0) for (const [sB, sS] of [[1, -1], [-1, 1]]) {
-        const w = sB === 1 ? wBajo : wBajo * (1 - seg(t, T.turn - 0.05, T.turn + 0.1));
-        alcanzar(B.arms[sB], wp(B.arms[sB].hand).lerp(S.spine.localToWorld(new V3(0.42 * sS, BAJO_Y, BAJO_Z)), w), new V3(0.3, -0.3, 1.2 * sB));
-      }
-      big.updateWorldMatrix(true, true);
-      const delante = S.spine.localToWorld(new V3(0.62, 0.42, 0.48));
-      if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
-      small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
-      // Al cambiar de manga, la mano derecha pasa recogida junto a su pecho.
-      const wP = clamp(1 - Math.abs(u - 0.5) / 0.2) * reach;
-      if (wP > 0) alcanzar(S.arms[1], wp(S.arms[1].hand).lerp(S.spine.localToWorld(new V3(0.32, 0.38, 0.4)), wP), polo(0, -1, -0.35));
-      const rBR = wp(B.arms[1].hand), rBL = wp(B.arms[-1].hand), rSL = wp(S.arms[-1].hand), rSR = wp(S.arms[1].hand);
-      for (let pasada = 0; pasada < 4; pasada++) {
-        // 2) El grande agarra las mangas del pequeño (antes del giro).
-        if (kGB > 0) {
-          small.updateWorldMatrix(true, true);
-          // Por debajo y por fuera de la manga (así su brazo va bajo, lejos
-          // de la cara del pequeño).
-          const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, YG_B, 0)); return a.clone().add(e.localToWorld(new V3(sS, YG_B, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
-          // Cada mano del grande toma la manga del pequeño junto al codo, por
-          // debajo; las suelta antes del giro (ver kGB).
-          const gR = sobreBrazo(S.arms[-1].el, YG_B, 0.124, desde(-1, 1));
-          agarrar(B, 1, gR.P, gR.n, new V3(0.3, -1, 0.3), colS, kGB, rBR);
-          const gL = sobreBrazo(S.arms[1].el, YG_B, 0.124, desde(1, -1));
-          agarrar(B, -1, gL.P, gL.n, new V3(0.3, -1, -0.3), colS, kGB, rBL);
+      const suelta = 1 - seg(t, T.suelta, T.suelta + 0.25, E.inOut);
+      // De frente (antes del giro): el pequeño con la izquierda en la manga
+      // derecha del grande y la derecha en su solapa izquierda.
+      const wSL1 = reach * (1 - seg(t, T.turn - 0.02, T.turn + 0.2, E.inOut));
+      const wSR1 = reach * (1 - seg(t, T.turn, T.turn + 0.2, E.inOut));
+      // De espaldas (después del giro): el grande apoya las dos manos en los
+      // hombros del pequeño, por fuera de los brazos (lejos de la cara y de las
+      // orejas), y el pequeño le toma las dos muñecas y tira hacia abajo:
+      // lo carga a la espalda.
+      const kSh = seg(t, T.turn + 0.24, T.load, E.inOut) * suelta;
+      const wS2 = seg(t, T.turn + 0.32, T.load + 0.04, E.inOut) * suelta;
+      const rB = { 1: wp(B.arms[1].hand), [-1]: wp(B.arms[-1].hand) };
+      // Al cambiar de agarre, las manos del pequeño pasan recogidas junto a su pecho.
+      const wP = clamp(1 - Math.abs(u - 0.45) / 0.28) * reach;
+      if (wP > 0) for (const s of [-1, 1]) alcanzar(S.arms[s], wp(S.arms[s].hand).lerp(S.spine.localToWorld(new V3(0.3 * s, 0.34, 0.42)), wP), polo(0, -1, -0.35 * s));
+      const rS = { 1: wp(S.arms[1].hand), [-1]: wp(S.arms[-1].hand) };
+      // Punto donde se encuentran (de espaldas): sobre la línea que va del
+      // hombro del pequeño al del grande, a medio brazo del pequeño y un poco
+      // hacia afuera (lejos de su cabeza).
+      const enlace = (s) => {
+        const a = wp(S.arms[s].sh), b = wp(B.arms[s].sh), d = b.clone().sub(a), L = d.length();
+        return a.addScaledVector(d.normalize(), Math.min(0.42, L * 0.4)).add(new V3(0.2 * s, 0.05, 0).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
+      };
+      // Desde dónde llega la mano del grande a la manga del pequeño: por debajo y por fuera.
+      const desdeB = (sS, sB, y) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, y, 0)); return a.clone().add(e.localToWorld(new V3(sS, y, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
+      for (let pasada = 0; pasada < 3; pasada++) {
+        small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
+        const qB = B.spine.getWorldQuaternion(new Q());
+        // a) El pequeño, derecha: la solapa izquierda del grande, en el pecho.
+        if (wSR1 > 0) agarrar(S, 1, B.spine.localToWorld(new V3(-0.2, 0.26, 0.25)), new V3(-0.45, 0.1, 1).normalize().applyQuaternion(qB), polo(0.2, -1, -0.5), colB, wSR1, rS[1]);
+        // b) El pequeño, izquierda: la manga derecha del grande, cerca del
+        // puño, tomada por debajo (la mano queda baja, lejos de su boca).
+        if (wSL1 > 0) {
+          const hombroL = wp(S.arms[-1].sh), o = B.arms[1].el, a = o.localToWorld(new V3(0, YG_S, 0));
+          const m = sobreBrazo(o, YG_S, 0.124, a.clone().add(new V3(0, YS_DIR, 0)).add(hombroL.clone().sub(a).normalize().multiplyScalar(0.45)));
+          agarrar(S, -1, m.P, m.n, polo(0, -1, 0.35), colB, wSL1, rS[-1]);
         }
+        small.updateWorldMatrix(true, true);
+        // c) El grande (de frente): cada mano en la manga del pequeño, junto
+        // al puño, por debajo y por fuera. Con sus brazos cortos y la cabeza
+        // grande del pequeño, es lo que alcanza sin tocarle la cara.
+        if (kBR > 0) { const g = sobreBrazo(S.arms[-1].el, YG_B, 0.124, desdeB(-1, 1, YG_B)); agarrar(B, 1, g.P, g.n, new V3(0.3, -1, 0.5), colS, kBR, rB[1]); }
+        if (kBL > 0) { const g = sobreBrazo(S.arms[1].el, YG_B, 0.124, desdeB(1, -1, YG_B)); agarrar(B, -1, g.P, g.n, new V3(0.3, -1, -0.5), colS, kBL, rB[-1]); }
+        // d) De espaldas: los brazos del grande bajan hacia los hombros del
+        // pequeño (por fuera) y el pequeño le toma las dos muñecas.
+        if (kSh > 0) for (const s of [1, -1]) alcanzar(B.arms[s], rB[s].clone().lerp(enlace(s), kSh), new V3(s, 0.6, -0.4).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
         big.updateWorldMatrix(true, true);
-        // 3) El pequeño: cada mano en una manga del grande, cerca del puño. Al
-        // girar suelta la izquierda y con la derecha toma el antebrazo derecho
-        // del grande, que le cuelga por el hombro (lo carga como una mochila).
-        const hombroL = wp(S.arms[-1].sh), hombroR = wp(S.arms[1].sh);
-        // Por debajo de la manga: la mano queda baja, lejos de su propia cara.
-        const bajo = (o, y, h) => { const a = o.localToWorld(new V3(0, y, 0)); return a.clone().add(new V3(0, YS_DIR, 0)).add(h.clone().sub(a).normalize().multiplyScalar(0.45)); };
-        const mL = sobreBrazo(B.arms[1].el, YG_S, 0.124, bajo(B.arms[1].el, YG_S, hombroL));
-        if (wSL <= 0) dS[-1](0.15);
-        agarrar(S, -1, mL.P, mL.n, polo(0, -1, 0.35), colB, wSL, rSL);
-        let mR;
-        if (u < 0.5) mR = sobreBrazo(B.arms[-1].el, YG_S, 0.124, bajo(B.arms[-1].el, YG_S, hombroR));
-        else {
-          // Donde el brazo del grande pasa más cerca de su hombro derecho.
-          const e0 = wp(B.arms[1].el), e1 = wp(B.arms[1].hand), d = e1.clone().sub(e0), kk = clamp(hombroR.clone().sub(e0).dot(d) / d.lengthSq(), 0, 0.75);
-          mR = sobreBrazo(B.arms[1].el, -0.3 * kk, 0.124, hombroR);
+        if (wS2 > 0) for (const s of [1, -1]) {
+          const m = sobreBrazo(B.arms[s].el, -0.2, 0.124, S.spine.localToWorld(new V3(0.8 * s, 0.1, 0.6)));
+          agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, rS[s]);
         }
-        if (wSR <= 0) dS[1](0.15); // cambia de manga con la mano abierta
-        agarrar(S, 1, mR.P, mR.n, polo(0, -1, -0.35), colB, wSR, rSR);
         small.updateWorldMatrix(true, true);
       }
     }
@@ -714,6 +715,7 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
+  if (new URLSearchParams(location.search).has("dbgB")) window.__dbgDojo = { S, B, small, big, bigRoot, update, wp, T, choque, esSc, esBc, esS, esB, penB }; // DEBUG-B6
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
