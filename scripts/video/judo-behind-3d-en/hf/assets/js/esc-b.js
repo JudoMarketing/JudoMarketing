@@ -754,6 +754,37 @@ export async function dojo(ctx) {
 // tiendas van sobre una plataforma pegada al rascacielos; la cremallera está
 // en la pared del gigante y los engranajes TECH, AI y STRATEGY van montados en
 // la plataforma: cuando giran, la plataforma trepa por la cremallera.
+// (8.ª pasada, auditor v8: «STRATEGY, AI y TECH no engranan: se montan uno
+// encima del otro».) Rueda con dientes de verdad: radio de paso rp = n·p/2π,
+// cabeza rp + 0.7·m y pie rp − 0.9·m (m = p/π), flancos con holgura (medio
+// ancho 0.27·paso al pie y 0.15·paso en la cabeza). Comprobado en 2D en todas
+// las fases: dos ruedas con ejes a rp1 + rp2 nunca se tocan (holgura ≥ 1.4 cm).
+// El diente n.º 0 queda centrado en el ángulo 0.
+const ADD = 0.7, DED = 0.9, HPIE = 0.27, HCAB = 0.15;
+function ruedaGeo(n, p, depth = 0.28) {
+  const m = p / Math.PI, rp = (n * p) / (2 * Math.PI), rr = rp - DED * m, rt = rp + ADD * m, P = (2 * Math.PI) / n;
+  const s = new THREE.Shape();
+  const pts = [];
+  for (let k = 0; k < n; k++) {
+    const c = k * P;
+    pts.push([c - 0.5 * P, rr], [c - HPIE * P, rr], [c - HCAB * P, rt], [c + HCAB * P, rt], [c + HPIE * P, rr]);
+  }
+  // Pie de cada valle como arco (varios puntos), flancos rectos.
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [a0, r0] = pts[i], [a1, r1] = pts[(i + 1) % pts.length];
+    const a1n = i + 1 === pts.length ? a1 + 2 * Math.PI : a1;
+    const seg = r0 === rr && r1 === rr ? 4 : 1;
+    for (let q = 0; q < seg; q++) { const u = q / seg; out.push([a0 + (a1n - a0) * u, r0 + (r1 - r0) * u]); }
+  }
+  out.forEach(([a, r], i) => (i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r)));
+  s.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, rp * 0.16, 0, Math.PI * 2, true); s.holes.push(h);
+  // Bisel muy fino: el bisel engorda el contorno y se comería la holgura.
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.02, bevelSegments: 1, curveSegments: 4 });
+  g.translate(0, 0, -depth / 2);
+  return { geo: g, rp, rr, rt, P, m };
+}
 function gearLabel(txt, r, o) {
   const tex = canvasTex(512, 512, (g, w) => {
     g.fillStyle = o.bg; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, Math.PI * 2); g.fill();
@@ -761,9 +792,10 @@ function gearLabel(txt, r, o) {
     g.fillStyle = o.color; g.textAlign = "center"; g.textBaseline = "middle";
     // (7.ª pasada: rótulos de 40 px o más en el video.) Las palabras largas
     // van un poco angostas para que quepan con letra grande.
-    const size = txt.length > 4 ? 102 : txt.length > 2 ? 142 : 196;
+    // (8.ª pasada: más grandes; las largas, angostas.)
+    const size = txt.length > 4 ? 128 : txt.length > 2 ? 168 : 210;
     g.font = `700 ${size}px Poppins`;
-    const sx = Math.min(1, (w - 70) / g.measureText(txt).width);
+    const sx = Math.min(1, (w - 44) / g.measureText(txt).width);
     g.save(); g.translate(w / 2, w / 2 + size * 0.05); g.scale(sx, 1);
     g.fillText(txt, 0, 0); g.restore();
   });
@@ -772,6 +804,8 @@ function gearLabel(txt, r, o) {
 // Cremallera: barra con dientes del lado izquierdo (-x). Dientes en y0 + k·p.
 // (7.ª pasada) Va separada de la pared con ménsulas: el engranaje TECH no
 // toca la torre. «dep» = alto de los dientes; «sep» = separación de la pared.
+// (8.ª pasada) Dientes con el mismo módulo y perfil que las ruedas: alto
+// (ADD + DED)·m, la línea de paso a DED·m de la base, y la misma holgura.
 function rack(len, p, y0, dep = 0.16, sep = 0) {
   const g = new THREE.Group();
   const m = mat("#9aa1b3", { r: 0.5, m: 0.6 }), tm = mat("#d0d5df", { r: 0.5, m: 0.6 });
@@ -779,7 +813,7 @@ function rack(len, p, y0, dep = 0.16, sep = 0) {
   if (sep > 0) for (let y = 0.9; y < len; y += 1.5) g.add(at(mesh(G.box(sep + 0.04, 0.16, 0.22, 0.02), m), 0.18 + sep / 2, y, 0));
   for (let y = y0 - Math.floor(y0 / p) * p; y < len - 0.1; y += p) {
     const th = new THREE.Shape();
-    th.moveTo(0, -p * 0.3); th.lineTo(-dep, -p * 0.12); th.lineTo(-dep, p * 0.12); th.lineTo(0, p * 0.3); th.closePath();
+    th.moveTo(0.02, -p * HPIE); th.lineTo(0, -p * HPIE); th.lineTo(-dep, -p * HCAB); th.lineTo(-dep, p * HCAB); th.lineTo(0, p * HPIE); th.lineTo(0.02, p * HPIE); th.closePath();
     const geo = new THREE.ExtrudeGeometry(th, { depth: 0.26, bevelEnabled: false }); geo.translate(0, 0, -0.13);
     g.add(at(mesh(geo, tm), 0, y, 0));
   }
@@ -835,9 +869,9 @@ function asfaltoTex() {
 // El gigante: «MEGA CORP», una torre de oficinas con cientos de ventanas
 // encendidas, letrero luminoso, vestíbulo de vidrio y corona en el techo.
 // Marca inventada (ninguna real).
-function megaCorp() {
+function megaCorp(w = 2.6) {
   const g = new THREE.Group();
-  const w = 2.6, h = 12, d = 2.6;
+  const h = 12, d = 2.6;
   const pinta = (emis) => (c, W, H) => {
     c.fillStyle = emis ? "#000" : "#26304c"; c.fillRect(0, 0, W, H);
     const rr = prng(808);
@@ -872,7 +906,11 @@ function megaCorp() {
     c.font = "800 190px Poppins"; c.fillText("MEGA", W / 2, H * 0.3 + 6); c.fillText("CORP", W / 2, H * 0.7 + 6);
   });
   const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.5 });
-  g.add(at(mesh(G.box(1.2, 0.96, 0.1, 0.04), signM), -0.55, 3.6, d / 2 + 0.06));
+  // (8.ª pasada: «MEGA CORP» medía ~25 px.) Letrero casi del ancho de la torre.
+  g.add(at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM), 0, 3.75, d / 2 + 0.06));
+  // Otro más arriba, fuera del cuadro hasta que la cámara sube con las
+  // tiendas: entra por arriba mientras el de abajo sale por abajo.
+  g.userData.sign2 = at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM), 0, 10.6, d / 2 + 0.06); g.add(g.userData.sign2);
   g.add(at(mesh(G.box(w * 0.72, 0.7, d * 0.72, 0.06), mat("#1d2438", { r: 0.5 })), 0, h + 0.35, 0));
   g.add(at(mesh(G.box(w * 0.4, 0.5, d * 0.4, 0.05), trimM), 0, h + 0.95, 0));
   g.add(at(mesh(G.cyl(0.04, 0.04, 1.6, 8), trimM), 0, h + 2.0, 0));
@@ -893,7 +931,7 @@ export async function gigantes(ctx) {
   // elevador (x -4.05 a 0.55, z -0.8 a 1.75), cordón y calle con detalles.
   const aceraM = new THREE.MeshStandardMaterial({ map: baldosaTex("#a39886", "#857a69", [14, 2]), roughness: 0.85 });
   scene.add(at(mesh(G.box(16, 0.08, 2.55, 0.01), aceraM, false), -12.05, 0.04, 0.475));
-  scene.add(at(mesh(G.box(16, 0.08, 2.55, 0.01), aceraM, false), 8.55, 0.04, 0.475));
+  scene.add(at(mesh(G.box(17.4, 0.08, 2.55, 0.01), aceraM, false), 7.85, 0.04, 0.475)); // 8.ª pasada: el hueco del elevador termina en -0.85
   const acera2 = new THREE.MeshStandardMaterial({ map: baldosaTex("#a39886", "#857a69", [40, 1]), roughness: 0.85 });
   scene.add(at(mesh(G.box(40, 0.08, 0.6, 0.01), acera2, false), 0, 0.04, 2.05));
   scene.add(at(mesh(G.box(40, 0.1, 0.09, 0.02), mat("#8d8794", { r: 0.8 }), false), 0, 0.05, 2.36));
@@ -915,14 +953,14 @@ export async function gigantes(ctx) {
   const rojo = mat("#d23a2c", { r: 0.5 });
   hid.add(at(mesh(G.cyl(0.07, 0.08, 0.3, 14), rojo), 0, 0.15, 0), at(mesh(G.sph(0.075, 14), rojo), 0, 0.31, 0), at(mesh(G.cyl(0.03, 0.03, 0.2, 8), rojo), 0, 0.2, 0));
   hid.children.at(-1).rotation.z = Math.PI / 2;
-  const pap = at(new THREE.Group(), -0.6, 0.08, 2.1); scene.add(pap);
+  const pap = at(new THREE.Group(), 2.5, 0.08, 2.1); scene.add(pap); // fuera del plano abierto (no tapa las tiendas)
   pap.add(at(mesh(G.cyl(0.11, 0.1, 0.32, 14), mat("#2f7d5a", { r: 0.6 })), 0, 0.16, 0), at(mesh(G.cyl(0.12, 0.12, 0.04, 14), mat("#255f45", { r: 0.6 })), 0, 0.34, 0));
   const banca = at(new THREE.Group(), -6.6, 0.08, 2.1); scene.add(banca);
   const maderaB = mat("#8a5a36", { r: 0.7 }), fierro = mat("#2b2a33", { r: 0.5, m: 0.5 });
   banca.add(at(mesh(G.box(0.9, 0.05, 0.28, 0.02), maderaB), 0, 0.22, 0), at(mesh(G.box(0.9, 0.2, 0.04, 0.02), maderaB), 0, 0.38, -0.13));
   for (const x of [-0.38, 0.38]) banca.add(at(mesh(G.box(0.05, 0.22, 0.26, 0.01), fierro), x, 0.11, 0));
   const faroles = [];
-  for (const x of [-5.1, 1.05]) {
+  for (const x of [-5.1, 2.7]) { // el de la derecha, fuera del plano abierto (quedaba delante de la torre)
     const f = at(new THREE.Group(), x, 0.08, 2.2); scene.add(f);
     f.add(at(mesh(G.cyl(0.035, 0.05, 1.9, 10), fierro), 0, 0.95, 0));
     f.add(at(mesh(G.box(0.2, 0.08, 0.2, 0.03), fierro), 0, 1.92, 0));
@@ -988,41 +1026,51 @@ export async function gigantes(ctx) {
   for (let i = 0; i < 9; i++) { const c = cloud(60 + i, 1.2 + r() * 0.9); c.position.set((r() - 0.5) * 50, 13 + r() * 7, -30 - r() * 14); scene.add(c); }
 
   // El gigante: MEGA CORP, con la cremallera en su pared izquierda.
-  const TX = 2.4, TZ = -1.2;
-  const tower = megaCorp(); at(tower, TX, 0, TZ); scene.add(tower);
-  // Engranajes: radio de paso 0.91·r; todos con el mismo paso de diente.
-  // (7.ª pasada: 1.2 veces más grandes y STRATEGY con 16 dientes, para que
-  // los rótulos se lean en el teléfono.)
-  const RP = (rr) => rr * 0.91;
-  const R0 = 1.02, PITCH = (2 * Math.PI * RP(R0)) / 12, rDe = (n) => (n * PITCH) / (2 * Math.PI * 0.91);
+  // (8.ª pasada, auditor v8: todo diminuto y la mitad de abajo vacía.) El tren
+  // de engranajes ya no va entre las tiendas y la torre sino ENCIMA de las
+  // tiendas: TECH sobre el café, muerde la cremallera; AI arriba a la
+  // izquierda y STRATEGY arriba. Así la escena es más angosta (5.9 m en vez de
+  // 7.7) y la cámara se acerca: tiendas y torre más grandes, el horizonte baja
+  // y la mitad de abajo tiene las tiendas, la calle y el edificio que crece.
+  const TW = 1.8; // ancho de la torre (angosta y alta: se lee como gigante)
+  const PITCH = (2 * Math.PI * 0.91 * 1.02) / 12, MOD = PITCH / Math.PI;
+  const GZ = -0.35; // plano de los engranajes y de la cremallera
+  const SEPR = 0.18; // separación de la cremallera y la pared
+  const DECKR = -0.85; // borde derecho de la losa de las tiendas
+  const PL = DECKR + 0.05 + 0.15 + MOD; // línea de paso de la cremallera (las puntas quedan 0.2 a la derecha de la losa)
+  const RACKX = PL + DED * MOD; // base de los dientes
+  const WL = RACKX + 0.18 + SEPR; // pared izquierda de la torre
+  const TX = WL + TW / 2, TZ = -1.2;
+  const tower = megaCorp(TW); at(tower, TX, 0, TZ); scene.add(tower);
+  // Engranajes: mismo paso de diente (mismo módulo) en los tres.
   const gearDef = [
-    { txt: "TECH", r: R0, teeth: 12, m: mat("#6a2ae0", { r: 0.5, m: 0.3 }), lab: { bg: "#5a1fd0", ring: "#c9a5ff", color: "#ffffff" }, at: 29.45 },
-    { txt: "AI", r: rDe(9), teeth: 9, m: mat("#2c2a3e", { r: 0.5, m: 0.4 }), lab: { bg: "#12111d", ring: "#c9a5ff", color: "#ffffff" }, at: 30.3 },
-    { txt: "STRATEGY", r: rDe(16), teeth: 16, m: mat("#aeb3c0", { r: 0.5, m: 0.75 }), lab: { bg: "#e7e9ef", ring: "#5b6070", color: "#1b1928" }, at: 31.7 },
+    { txt: "TECH", teeth: 10, m: mat("#6a2ae0", { r: 0.5, m: 0.3 }), lab: { bg: "#5a1fd0", ring: "#c9a5ff", color: "#ffffff" }, at: 29.45 },
+    { txt: "AI", teeth: 9, m: mat("#2c2a3e", { r: 0.5, m: 0.4 }), lab: { bg: "#12111d", ring: "#c9a5ff", color: "#ffffff" }, at: 30.3 },
+    { txt: "STRATEGY", teeth: 14, m: mat("#aeb3c0", { r: 0.5, m: 0.75 }), lab: { bg: "#e7e9ef", ring: "#5b6070", color: "#1b1928" }, at: 31.7 },
   ];
+  gearDef.forEach((d) => { d.R = ruedaGeo(d.teeth, PITCH); d.rp = d.R.rp; d.r = d.R.rt; });
   const [gT, gA, gS] = gearDef;
   // Elevador: la acera de las tiendas (losa de 0.6 m hundida en el suelo: su
   // cara de arriba queda al ras de la acera hasta que sube).
   const lift = new THREE.Group(); scene.add(lift);
-  const GZ = -0.35; // plano de los engranajes y de la cremallera
-  const SEPR = 0.18, DEPR = 0.18 * R0; // separación de la pared y alto de los dientes de la cremallera
-  const RACKX = TX - 1.3 - 0.18 - SEPR; // base de los dientes; la punta queda en RACKX - DEPR
-  const xPaso = RACKX - 0.02 - 0.09 * R0 - 0.005; // la punta de TECH no toca el fondo del valle
+  const DEPR = (ADD + DED) * MOD; // alto de los dientes de la cremallera
   const DH = 0.6; // alto de la losa
   const BASE = 0.08 - DH - 0.03; // la cara de arriba de la losa, al ras de la acera (y = 0.08)
-  // (7.ª pasada) TECH más alto (su borde de abajo libre sobre la losa), AI
-  // encima y STRATEGY arriba a la izquierda, sobre las tiendas: el tren de
-  // engranajes es un brazo que pasa por encima del negocio y no sube tanto.
-  const c0 = new THREE.Vector3(xPaso - RP(R0), DH + 1.25, GZ);
-  const a1 = 1.75, a2 = 2.5;
-  // (6.ª pasada: STRATEGY tapaba los dientes de AI.) Los centros se separan
-  // lo justo para que la punta de cada diente quede dentro del valle del otro
-  // sin tocar su fondo: los dientes se ven encajar, no encimados.
-  const D01 = gT.r + 0.82 * gA.r + 0.042, D12 = gS.r + 0.82 * gA.r + 0.042;
+  // TECH: su borde de abajo libre sobre el techo del café (1.92 m); su centro a
+  // un radio de paso de la línea de paso de la cremallera. Distancia entre
+  // ejes = suma de los radios de paso (regla de engranajes).
+  const CAFE_TOP = 1.95;
+  // GAP: hueco entre los techos y TECH, donde cae la línea del subtítulo (solo
+  // se ven las columnas del mástil y el fondo).
+  const GAP = 1.0;
+  const c0 = new THREE.Vector3(PL - gT.rp, DH + 0.03 + CAFE_TOP + gT.r + GAP, GZ);
+  const a1 = (140 * Math.PI) / 180, a2 = (75 * Math.PI) / 180;
+  const D01 = gT.rp + gA.rp, D12 = gA.rp + gS.rp;
   const c1 = c0.clone().add(new THREE.Vector3(Math.cos(a1), Math.sin(a1), 0).multiplyScalar(D01));
   const c2 = c1.clone().add(new THREE.Vector3(Math.cos(a2), Math.sin(a2), 0).multiplyScalar(D12));
   const centers = [c0, c1, c2];
   const rk = rack(12, PITCH, c0.y + BASE, DEPR, SEPR); at(rk, RACKX - TX, 0, GZ - TZ); tower.add(rk);
+  const DW = DECKR + 4.05, DX = (DECKR - 4.05) / 2; // ancho y centro de la losa (de -4.05 a -0.85)
   // El negocio crece como un edificio (pedido de Junior: «que no parezca un
   // pedazo de tierra flotante»): debajo de las tiendas salen pisos del suelo,
   // uno sobre otro, y el edificio siempre se apoya en la calle.
@@ -1035,16 +1083,16 @@ export async function gigantes(ctx) {
     for (let i = 0; i < 7; i++) { const x = 22 + i * 70; c.fillStyle = "#150f30"; c.fillRect(x - 4, 26, 52, 70); c.fillStyle = i % 3 === 1 ? "#6a4f8a" : "#8a6a52"; c.fillRect(x, 30, 44, 62); c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(x, 30, 44, 8); }
   }, { repeat: [1, HB / PISO] });
   const fachadaM = new THREE.MeshStandardMaterial({ map: fachadaTex, emissiveMap: fachadaTex, emissive: "#ffffff", emissiveIntensity: 0.06, roughness: 0.8 });
-  lift.add(at(mesh(G.box(4.6, HB, 2.55, 0.03), fachadaM), -1.75, DH - HB / 2, 0.475));
+  lift.add(at(mesh(G.box(DW, HB, 2.55, 0.03), fachadaM), DX, DH - HB / 2, 0.475));
   const cornisaM = mat("#4a3d78", { r: 0.7 });
-  for (let k = 1; k <= HB / PISO - 1; k++) lift.add(at(mesh(G.box(4.68, 0.05, 2.63, 0.01), cornisaM), -1.75, DH - k * PISO, 0.475));
-  lift.add(at(mesh(G.box(4.56, 0.04, 2.51, 0.01), aceraM.clone()), -1.75, DH + 0.01, 0.475));
+  for (let k = 1; k <= HB / PISO - 1; k++) lift.add(at(mesh(G.box(DW + 0.08, 0.05, 2.63, 0.01), cornisaM), DX, DH - k * PISO, 0.475));
+  lift.add(at(mesh(G.box(DW - 0.04, 0.04, 2.51, 0.01), aceraM.clone()), DX, DH + 0.01, 0.475));
   lift.children.at(-1).material.map = baldosaTex("#ada08c", "#8b7f6d", [5, 3]);
   // Baranda de la azotea: sube justo antes de que el edificio crezca.
   const barM = mat("#d9cdf5", { r: 0.5, m: 0.3 });
   const baranda = new THREE.Group(); baranda.position.y = DH + 0.03; lift.add(baranda);
-  baranda.add(at(mesh(G.box(4.5, 0.05, 0.05, 0.02), barM), -1.75, 0.26, 1.68));
-  for (let x = -3.95; x <= 0.45; x += 0.55) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), x, 0.13, 1.68));
+  baranda.add(at(mesh(G.box(DW - 0.1, 0.05, 0.05, 0.02), barM), DX, 0.26, 1.68));
+  for (let x = -3.95; x <= DECKR - 0.08; x += 0.5) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), x, 0.13, 1.68));
   baranda.add(at(mesh(G.box(0.05, 0.05, 2.45, 0.02), barM), -3.98, 0.26, 0.475));
   for (let z = -0.7; z <= 1.6; z += 0.57) baranda.add(at(mesh(G.cyl(0.025, 0.025, 0.26, 6), barM), -3.98, 0.13, z));
   // Mástil de acero amarillo: dos postes y travesaños donde van los ejes de los
@@ -1056,24 +1104,26 @@ export async function gigantes(ctx) {
   // una columna bajo cada eje (la de STRATEGY se ve sobre el techo del café,
   // la de TECH bajo su borde), una viga que une los tres ejes y, en cada eje,
   // una placa con pernos que asoma alrededor del cubo.
-  const viga = (x0, y0, x1, y1, w = 0.24) => { const L = Math.hypot(x1 - x0, y1 - y0); const b = mesh(G.box(w, L + w, 0.2, 0.04), mastM); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, MZ); b.rotation.z = Math.atan2(x0 - x1, y1 - y0); mast.add(b); return b; };
+  const viga = (x0, y0, x1, y1, w = 0.2) => { const L = Math.hypot(x1 - x0, y1 - y0); const b = mesh(G.box(w, L + w, 0.2, 0.04), mastM); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, MZ); b.rotation.z = Math.atan2(x0 - x1, y1 - y0); mast.add(b); return b; };
   const yRel = (c) => c.y - DH;
-  viga(c0.x, 0, c0.x, yRel(c0), 0.3); viga(c2.x, 0, c2.x, yRel(c2), 0.3);
-  viga(c1.x, 0, c1.x, yRel(c1), 0.26);
+  // (8.ª pasada) Una columna bajo cada eje (detrás de las tiendas: asoman
+  // entre los techos y los engranajes) y vigas entre los ejes, todo detrás del
+  // plano de los engranajes.
+  viga(c0.x, 0, c0.x, yRel(c0), 0.26); viga(c1.x, 0, c1.x, yRel(c1), 0.26); viga(c2.x, 0, c2.x, yRel(c2), 0.26);
   viga(c0.x, yRel(c0), c1.x, yRel(c1)); viga(c1.x, yRel(c1), c2.x, yRel(c2));
-  viga(c2.x, 0.9, c0.x, 0.9, 0.2); // travesaño bajo, detrás de las tiendas
+  viga(c1.x, 1.6, c0.x, 1.6, 0.18); // travesaño bajo, detrás de las tiendas
   for (const c of centers) {
-    mast.add(at(mesh(G.box(0.62, 0.62, 0.12, 0.05), mastM), c.x, yRel(c), MZ + 0.16));
+    mast.add(at(mesh(G.box(0.5, 0.5, 0.12, 0.05), mastM), c.x, yRel(c), MZ + 0.16));
     for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) mast.add(at(mesh(G.cyl(0.045, 0.045, 0.06, 8), mat("#8a6a1c", { r: 0.5, m: 0.4 })), c.x + dx * 0.22, yRel(c) + dy * 0.22, MZ + 0.24)).children.at(-1).rotation.x = Math.PI / 2;
   }
   // Guías que abrazan la cremallera (sujetas a la columna de TECH).
-  for (const y of [0.25, yRel(c0) + R0 + 0.3]) {
+  for (const y of [yRel(c0) - gT.r - 0.25, yRel(c0) + gT.r + 0.25]) {
     mast.add(at(mesh(G.box(0.42, 0.3, 0.46, 0.05), mastM), RACKX + 0.0, y, GZ));
-    viga(c0.x + 0.15, y, RACKX - 0.2, y, 0.18);
+    viga(c0.x, y, RACKX - 0.2, y, 0.16);
   }
   const ESC = 0.85; // tiendas más grandes: se leen en el teléfono
-  const shop = tienda({ sign: "OPEN", lit: 0.05 }); shop.scale.setScalar(ESC); at(shop, -3.2, DH + 0.03, 0.55); lift.add(shop);
-  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.1, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(ESC); at(cafe, -1.62, DH + 0.03, 0.45); lift.add(cafe);
+  const shop = tienda({ sign: "OPEN", w: 1.6, lit: 0.05 }); shop.scale.setScalar(ESC); at(shop, -3.2, DH + 0.03, 0.55); lift.add(shop);
+  const cafe = tienda({ sign: "CAFÉ", w: 1.6, h: 2.05, wall: "#ffd9b8", aw1: "#ff5a1f", signBg: "#ff5a1f", lit: 0.6 }); cafe.scale.setScalar(ESC); at(cafe, -1.62, DH + 0.03, 0.45); lift.add(cafe);
   // Puertas más altas que la gente (la de fábrica medía 0.54 m a esta escala).
   for (const tt of [shop, cafe]) { const door = tt.children[3]; door.scale.y = 1.38; door.position.y = 0.38 * 1.38; }
   const shopLight = new THREE.PointLight("#ffc46a", 0, 3, 1.8); shopLight.position.set(-3.0, DH + 0.6, 1.4); lift.add(shopLight);
@@ -1092,24 +1142,32 @@ export async function gigantes(ctx) {
   const polvoBase = polvo(70, "#cdbda6", 6, 0.26); scene.add(polvoBase);
   const gears = gearDef.map((d, i) => {
     const g = new THREE.Group();
-    const wheel = mesh(gearGeo(d.r, d.teeth, 0.28, 0.16), d.m); g.add(wheel);
-    const lab = gearLabel(d.txt, d.r * 0.76, d.lab); lab.position.z = 0.19; g.add(lab);
+    const wheel = mesh(d.R.geo, d.m); g.add(wheel);
+    const lab = gearLabel(d.txt, d.R.rr * 0.93, d.lab); lab.position.z = 0.17; g.add(lab);
     const ax = at(mesh(G.cyl(0.13, 0.13, 0.5, 14), mat("#e2b33c", { m: 0.3, r: 0.5 })), 0, 0, -0.22); ax.rotation.x = Math.PI / 2; g.add(ax);
     g.position.copy(centers[i]); lift.add(g);
-    g.userData = { wheel, d };
+    g.userData = { wheel, d, lab };
     return g;
   });
-  // Fases para que los dientes engranen (punta contra valle).
-  const fase = (ang, rot, n) => { const f = ((ang - rot) / ((2 * Math.PI) / n)) % 1; return f < 0 ? f + 1 : f; };
-  const rot0 = [-0.875 * ((2 * Math.PI) / 12)];
-  { const f = fase(a1, rot0[0], gT.teeth); const gph = ((0.25 - f) % 1 + 1) % 1; rot0[1] = a1 + Math.PI - gph * ((2 * Math.PI) / gA.teeth); }
-  { const f = fase(a2, rot0[1], gA.teeth); const gph = ((0.25 - f) % 1 + 1) % 1; rot0[2] = a2 + Math.PI - gph * ((2 * Math.PI) / gS.teeth); }
+  // Fases: TECH tiene un valle frente a cada diente de la cremallera (giro
+  // P/2 cuando la losa no ha subido); cada rueda siguiente pone un valle donde
+  // la anterior pone un diente, sobre la línea entre los ejes. Se calcula en
+  // cada cuadro a partir de TECH: el encaje nunca se corre.
+  const giros = (rise) => {
+    const rT = gT.R.P / 2 - rise / gT.rp;
+    const rA = a1 + Math.PI + gA.R.P / 2 - (rT - a1) * (gT.teeth / gA.teeth);
+    const rS = a2 + Math.PI + gS.R.P / 2 - (rA - a2) * (gA.teeth / gS.teeth);
+    return [rT, rA, rS];
+  };
   const glow = sparkles(30, "#d7b8ff", 0.1, 71); scene.add(glow);
   const dust = polvo(110, "#cdbda6", 5, 0.32); scene.add(dust);
   const chispas = sparkles(24, "#ffe08a", 0.09, 72); scene.add(chispas);
   const V = new THREE.Vector3();
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.3, rise: 27.3, giants: 28.85, spin: 32.55 };
+  // Plano abierto (valores antes del dolly 1.12 de escenas.js).
+  const WX = -1.17, WY = 2.95, WZ = 13.4, WT = 0.54; // WT: la cámara mira un poco hacia arriba (baja el horizonte)
+  const WIDE = { p0: [WX, WY, WZ + 0.25], p1: [WX, WY, WZ], p2: [WX, WY + 0.03, WZ - 0.1], t0: [WX, WY + WT, 0], t1: [WX, WY + WT, 0], t2: [WX, WY + WT + 0.02, 0] };
   const CAM = {
     p0: [-3.05, 1.6, 8.6], p1: [-3.0, 1.55, 9.0], p2: [-2.68, 1.5, 9.3], p3: [-2.6, 1.48, 9.6],
     t0: [-3.0, 0.16, 1.0], t1: [-2.95, 0.18, 1.0], t2: [-2.58, 0.2, 0.8], t3: [-2.4, 0.2, 0.7],
@@ -1134,14 +1192,18 @@ export async function gigantes(ctx) {
     // enfrente (primer plano). Después se abre al plano de la torre.
     // (7.ª pasada: el retroceso de 27.6 a 28.2 era un latigazo de 0.5 s.)
     // Ahora dura 1.4 s, de 27.1 a 28.5, con arranque y frenado suaves.
+    // (8.ª pasada, auditor v8: «todo es diminuto y la mitad de abajo es parque
+    // vacío».) Plano abierto más cerca y casi horizontal: la calle queda abajo
+    // (y ≈ 1500), las tiendas en la mitad de abajo, los engranajes encima y la
+    // torre sale por arriba del cuadro. Ver WIDE.
     const p = key(t, [[22.4, CAM.p0], [24.0, CAM.p1, E.inOut], [26.3, CAM.p2, E.inOutSine],
-      [27.1, CAM.p3, E.inOutSine], [28.5, [-0.28, 2.6, 18.0], E.inOutSine], [32.5, [-0.28, 2.55, 17.7], E.inOutSine],
-      [34.6, [-0.18, 2.7, 18.3], E.inOutSine]]);
+      [27.1, CAM.p3, E.inOutSine], [28.5, WIDE.p0, E.inOutSine], [32.5, WIDE.p1, E.inOutSine],
+      [34.6, WIDE.p2, E.inOutSine]]);
     const tg = key(t, [[22.4, CAM.t0], [24.0, CAM.t1, E.inOut], [26.3, CAM.t2, E.inOutSine],
-      [27.1, CAM.t3, E.inOutSine], [28.5, [-0.28, -0.5, 0.5], E.inOutSine], [32.5, [-0.28, -0.5, 0.5], E.inOutSine],
-      [34.6, [-0.18, -0.37, 0.5], E.inOutSine]]);
+      [27.1, CAM.t3, E.inOutSine], [28.5, WIDE.t0, E.inOutSine], [32.5, WIDE.t1, E.inOutSine],
+      [34.6, WIDE.t2, E.inOutSine]]);
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
-    const sube = rise * 0.88;
+    const sube = rise * 0.97; // la cámara sube con la losa: la calle baja y se ve el edificio salir
     camera.position.set(p[0] + sx, p[1] + sy + sube, p[2]);
     camera.lookAt(tg[0], tg[1] + sube, tg[2]);
     camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.1, CAM.f3, E.inOutSine], [28.5, 46, E.inOutSine]]);
@@ -1207,25 +1269,29 @@ export async function gigantes(ctx) {
     const tk = seg(t, T.rise, T.giants, E.inOutSine); // sube parejo, sin salir disparada del suelo
     tower.position.y = lerp(-14.5, 0, tk);
     tower.visible = tk > 0.001;
+    // El segundo letrero no pasa por el cuadro mientras la torre sale del suelo
+    // (se verían tres); aparece cuando ya está fuera de cuadro, arriba.
+    tower.userData.sign2.visible = t > 28.95;
     dust.position.set(TX - 0.3, 0.1, TZ + 1.6); dust.update(clamp((t - T.rise) / 1.8), 2.2);
     // Engranajes: entran a su eje, engranan y suben la losa por la cremallera
     lift.position.y = rise + BASE;
     baranda.scale.y = Math.max(0.001, seg(t, T.spin - 0.65, T.spin - 0.1, E.outBack)); baranda.visible = t > T.spin - 0.65; // 0.55 s
-    const mk = seg(t, 28.85, 29.4, E.outBack); // 0.55 s (nada nace en menos de 0.5 s)
+    const mk = seg(t, 28.85, 29.45, E.out); // 0.6 s (nada nace en menos de 0.5 s)
     mast.scale.y = Math.max(0.001, mk); mast.visible = mk > 0.001;
-    const ang = -rise / RP(R0);
-    const ratios = [1, -gT.teeth / gA.teeth, gT.teeth / gS.teeth]; // por número de dientes: el encaje no se corre al girar
+    // (8.ª pasada) Cada rueda crece en su eje, en el mismo plano que las otras
+    // (0.6 s, sin pasarse de tamaño), girando un poco hasta caer en fase; los
+    // giros salen de giros(): sentidos opuestos y velocidades en proporción
+    // inversa al número de dientes.
+    const gr = giros(rise);
     gears.forEach((g, i) => {
       const d = g.userData.d;
-      const k = seg(t, d.at, d.at + 0.55, E.outBack);
-      g.visible = t > d.at;
-      g.scale.setScalar(Math.max(0.001, k));
-      // Bajan desde arriba y un poco de frente, girando, y se calzan en su eje.
-      const kk = seg(t, d.at, d.at + 0.55, E.out);
-      g.position.set(centers[i].x, centers[i].y + (1 - kk) * 1.6, centers[i].z + (1 - kk) * 1.5);
-      const intro = (1 - kk) * 3 * (i % 2 ? 1 : -1);
-      const clic = t > d.at + 0.5 ? Math.sin(clamp((t - d.at - 0.5) / 0.25) * Math.PI) * 0.04 : 0;
-      g.userData.wheel.rotation.z = rot0[i] + intro + ang * ratios[i] + clic;
+      const kk = seg(t, d.at, d.at + 0.6, E.out);
+      g.visible = kk > 0.001;
+      g.scale.setScalar(Math.max(0.001, kk));
+      g.position.copy(centers[i]);
+      const intro = Math.pow(1 - kk, 3) * 1.6 * (i % 2 ? 1 : -1);
+      g.userData.wheel.rotation.z = gr[i] + intro;
+      g.userData.lab.rotation.z = 0;
     });
     polvoBase.position.set(-1.75, 0.05, 1.75); polvoBase.update(clamp((t - T.spin) / 1.6), 2.6);
     // Pies de la dueña en la losa y escoba sin atravesar el piso.
@@ -1248,7 +1314,7 @@ export async function gigantes(ctx) {
     const cp = chispas.geometry.attributes.position;
     chispas.userData.seeds.forEach((s, i) => {
       const k = ((t - T.spin) * 2.2 + s[3]) % 1;
-      cp.setXYZ(i, xPaso + (s[0] - 0.7) * 0.6 * k, c0.y + rise + BASE + (s[1] - 0.5) * 0.4 - k * 0.6, GZ + 0.2 + s[2] * 0.3);
+      cp.setXYZ(i, PL + (s[0] - 0.7) * 0.6 * k, c0.y + rise + BASE + (s[1] - 0.5) * 0.4 - k * 0.6, GZ + 0.2 + s[2] * 0.3);
     });
     cp.needsUpdate = true;
     chispas.material.opacity = seg(t, T.spin + 0.1, T.spin + 0.3) * 0.9;
@@ -1257,10 +1323,12 @@ export async function gigantes(ctx) {
       const c = centers[i % 3];
       const k = ((t - T.spin) * 0.8 + s[3]) % 1;
       const a = s[0] * Math.PI * 2 + t;
-      gp.setXYZ(i, c.x + Math.cos(a) * (0.9 + k), c.y + rise + BASE + Math.sin(a) * (0.9 + k) + k * 0.4, c.z + 0.25);
+      const rg = gearDef[i % 3].r + 0.1 + k * 0.5;
+      gp.setXYZ(i, c.x + Math.cos(a) * rg, c.y + rise + BASE + Math.sin(a) * rg + k * 0.2, c.z + 0.25);
     });
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.7;
   }
+  globalThis.__gig = { THREE, camera, shop, cafe, tower, gears, lift, duena }; // DEBUG-R8
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

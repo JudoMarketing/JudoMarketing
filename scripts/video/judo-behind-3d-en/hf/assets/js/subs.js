@@ -182,14 +182,14 @@ window.SUBS = [
 },
 {
 "t0": 41.36,
-"t1": 42.99,
-"txt": "*more agility,* and can *scale*",
+"t1": 42.63,
+"txt": "*more agility,* and can",
 "clip": 7
 },
 {
-"t0": 42.99,
+"t0": 42.63,
 "t1": 44.37,
-"txt": "its online presence.",
+"txt": "*scale* its online presence.",
 "clip": 7
 },
 {
@@ -242,14 +242,14 @@ window.SUBS = [
 },
 {
 "t0": 55.3,
-"t1": 56.42,
-"txt": "a *paid ads* budget,",
+"t1": 56.79,
+"txt": "a *paid ads* budget, to help",
 "clip": 8
 },
 {
-"t0": 56.42,
+"t0": 56.79,
 "t1": 58.09,
-"txt": "to help your business *scale.*",
+"txt": "your business *scale.*",
 "clip": 8
 },
 {

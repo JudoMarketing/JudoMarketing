@@ -311,12 +311,12 @@ export async function ajedrez(ctx) {
     }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
     else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2 * seg(t, T.glide, T.glide + 0.3, E.inOut); sq_ = lerp(0.88, 1.06, seg(t, T.glide, T.glide + 0.25, E.inOut)); }
-    // Ronda 8: saltos más altos (1.8 y 1.6) para pasar POR ENCIMA de los
-    // peones blancos de (6,4) y (4,6); el ladeo se endereza al despegar.
+    // Ronda 8: saltos más altos (1.8 y 1.95) para pasar POR ENCIMA de los
+    // peones del rey de (6,4) y (4,6); el ladeo se endereza al despegar.
     // Ronda 6: los saltos ya no dan la vuelta entera en 0.4 s: el peón se
     // tuerce menos de 40° en el aire (seno: acelera y frena) y cae derecho.
     else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.8; spin = Math.sin(k * Math.PI) * 0.6; lean = 0.2 * (1 - E.inOut(clamp(k * 5))); sq_ = 1 + Math.sin(k * Math.PI) * 0.12 + 0.06 * (1 - clamp(k * 3)); }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.6; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
+    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.95; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
     else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
     return { pos, hop, spin, sq: sq_, lean };
   }
@@ -441,6 +441,11 @@ export async function ajedrez(ctx) {
     tp.needsUpdate = true; trail.material.opacity = 0.7 * seg(t, T.glide, T.glide + 0.3) * (1 - seg(t, T.promo - 0.1, T.promo + 0.4));
     // Ronda 8: los peones saltados se agachan (0.5 s, sube y baja suave).
     for (const [p, t0] of saltados) { const k = Math.sin(seg(t, t0 - 0.1, t0 + 0.5) * Math.PI); p.userData.cuerpo.scale.set(1 + k * 0.05, 1 - k * 0.12, 1 + k * 0.05); }
+    // El peón de (4,6), al ver crecer a la reina a su lado, se aparta de un
+    // brinco en diagonal a (5,5) (0.6 s): en el plano final quedaba pegado
+    // delante de la base de la reina.
+    { const p = obst[4][0], mv = seg(t, 42.6, 43.2, E.inOut), [x0, z0] = sq(4, 6), [x1, z1] = sq(5, 5);
+      p.position.set(lerp(x0, x1, mv), 0.06 + Math.sin(mv * Math.PI) * 0.3, lerp(z0, z1, mv)); p.rotation.z = Math.sin(mv * Math.PI) * 0.15; }
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
     queen.visible = qk > 0.001;
     queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));

@@ -626,7 +626,7 @@ export async function diagnostico(ctx) {
     // Ronda 3: el GOAL final se va antes de la cortina (58.35): no se mezcla
     // con los textos del taller. Ronda 6: vuelve cuando se va la tarjeta y
     // marca el lugar de la meta mientras la tienda viaja; entra y sale en 0.45 s o más.
-    const gk2 = seg(t, 56.8, 57.3, E.outBack) * (1 - seg(t, 57.95, 58.4, E.in));
+    const gk2 = seg(t, 56.8, 57.3, E.outBack) * (1 - seg(t, 57.85, 58.4, E.inOutSine)); // ronda 8: sale sin acelerar al final (scdet 2.2 en 58.42)
     const gg = Math.max(gk, gk2);
     eMeta.visible = gg > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
     eMeta.position.set(P1.x + GOALP[0], GOALP[1], P1.z + GOALP[2]); eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);

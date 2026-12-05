@@ -287,16 +287,19 @@ export async function deCero(ctx) {
   const sp = sparkles(36, "#e7d4ff", 0.1, 3); scene.add(sp);
   const sp2 = sparkles(26, "#fff1b8", 0.1, 9); scene.add(sp2);
 
-  const T = { shrug: 51.35, cup: 51.95, toss0: 52.0, gap: 0.36, build: 53.4, done: 55.0, lift: 55.12 };
+  // Ronda 8 (auditor v8: Junior tenía los brazos quietos y las piezas volaban
+  // solas). Tres lanzamientos de 0.45 s: mete la mano en el cajón, saca dos
+  // piezas (se ven en su mano), echa el brazo atrás girando el torso y lanza
+  // por abajo; las piezas salen de su mano. El cliente estira el cuenco hacia
+  // cada par y lo baja un poco al recibirlo.
+  const T = { shrug: 51.35, cup: 51.8, toss0: 51.7, gap: 0.45, build: 53.4, done: 55.0, lift: 55.12 };
+  const FLY = 0.48, REL_U = 0.62;
   const NT = NP / 2; // lanzamientos de dos piezas
   // Puntos del cuerpo del cliente (en su espacio local) para las manos.
   const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
   const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
-  // Montón de piezas sobre las palmas (relativo al centro de las manos, ejes del cliente).
-  // (todas acostadas: un tornillo parado se metía en las manos)
-  // (más bajo y más adelante: el de arriba quedaba a 0.31 y se veía pegado a
-  // la camisa; auditor, 5.ª pasada)
-  const pile = [[-0.07, 0.13, 0.04], [0.08, 0.13, 0.0], [0.0, 0.15, 0.1], [-0.05, 0.19, -0.02], [0.07, 0.2, 0.07], [0.0, 0.23, 0.03]];
+  // Cuánto descansa cada tornillo en las palmas y cuánto tarda en subir a su lugar.
+  const REST = 0.16, RISE_D = 0.32;
   function tossPhase(t) {
     // Devuelve en qué lanzamiento va y su fase 0..1.
     const i = Math.floor((t - T.toss0) / T.gap);
@@ -310,7 +313,7 @@ export async function deCero(ctx) {
   // Punto de suelta del lanzamiento (fijo: Junior no se desplaza).
   // Tiro por abajo, suave (antes salía a la altura del hombro y el arco pasaba
   // delante de la cara y del pecho del cliente).
-  const RELEASE_LOCAL = [0.52, 1.02, 0.55];
+  const RELEASE_LOCAL = [0.5, 1.02, 0.56];
   function update(t) {
     // ---- Cámara primero (todo lo demás no depende de ella)
     // Más cerca que antes (CAM): los dos más grandes, las manos y las piezas
@@ -334,9 +337,16 @@ export async function deCero(ctx) {
     const breathe = Math.sin(t * 2.1) * 0.008;
     cl.pose({ y: breathe + shrug * 0.025, nod: -0.05 + lookShop * 0.2 - lift * 0.08, look: -0.35 * (1 - lookShop) + lift * 0.25, cock: shrug * 0.12, blink: blinkAt(t, 4), brow: shrug * 0.04 + lift * 0.03, smile: 0.9 + lift * 0.5 - shrug * 0.2, smileW: 1 + lift * 0.25, bend: lookShop * 0.06 });
     // Manos: caídas, se abren en el encogimiento, se juntan en cuenco y suben la tienda.
-    const catchDip = parts.reduce((acc, _, i) => { const tl = landT(i); return acc + Math.max(0, Math.sin(clamp((t - tl) / 0.2) * Math.PI)) * 0.025; }, 0);
+    // Recibe: el cuenco va al encuentro de cada par (hacia Junior y arriba) y
+    // cede al recibirlo.
+    let catchDip = 0, reach = 0;
+    for (let k = 0; k < NT; k++) {
+      const tl = landT(2 * k) + 0.03;
+      reach = Math.max(reach, Math.sin(clamp((t - (tl - 0.32)) / 0.42) * Math.PI));
+      catchDip += Math.max(0, Math.sin(clamp((t - tl) / 0.26) * Math.PI)) * 0.04;
+    }
     for (const s of [-1, 1]) {
-      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.77 + lift * 0.05 - catchDip, 0.56 + lift * 0.1]; // (más abajo: el techo de la tienda llegaba a la barbilla)
+      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s - reach * 0.05, 0.77 + lift * 0.05 - catchDip + reach * 0.05, 0.56 + lift * 0.1 + reach * 0.06]; // (más abajo: el techo de la tienda llegaba a la barbilla)
       const q = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
       armIK(cl, s, cLocal(...q), [0.9 * s, -1, -0.2]);
     }
@@ -347,30 +357,37 @@ export async function deCero(ctx) {
     // ---- Junior: abraza el cajón con la izquierda y lanza con la derecha
     const tp = tossPhase(t);
     const ready = Math.sin(clamp((t - 51.55) / 0.5) * Math.PI);
-    jr.pose({ y: Math.sin(t * 2.3) * 0.008 + ready * 0.03, bend: -ready * 0.07, cock: ready * -0.1, look: 0.45, nod: 0.05 - ready * 0.12, blink: blinkAt(t, 9), smile: 1.25, smileW: 1.15, twist: tp ? Math.sin(tp.u * Math.PI) * 0.18 : 0, side: tp ? -Math.sin(tp.u * Math.PI) * 0.04 : 0 });
+    // Torso: se tuerce hacia atrás al echar el brazo y hacia el cliente al soltar.
+    const twistK = tp ? key(tp.u, [[0.3, [0]], [0.52, [-0.26], E.inOut], [0.68, [0.22], E.inOut], [1.0, [0.02], E.inOut]])[0] : 0;
+    const dipK = tp ? Math.sin(clamp((tp.u - 0.4) / 0.35) * Math.PI) : 0;
+    jr.pose({ y: Math.sin(t * 2.3) * 0.008 + ready * 0.03 - dipK * 0.025, bend: -ready * 0.07 + dipK * 0.06, cock: ready * -0.1, look: 0.45 - twistK * 0.4, nod: 0.05 - ready * 0.12, blink: blinkAt(t, 9), smile: 1.25, smileW: 1.15, twist: twistK, side: -twistK * 0.15 });
     jr.updateMatrixWorld(true);
     const crateTop = new THREE.Vector3(0.1, 0.18, 0.02); crate.localToWorld(crateTop);
     armIK(jr, -1, (() => { const v = new THREE.Vector3(-0.2, -0.02, 0.05); crate.localToWorld(v); return v; })(), [-0.9, -1, -0.3]);
     {
       const inCrate = crateTop.clone().add(new THREE.Vector3(0, 0.02, 0));
-      const back = jLocal(0.46, 0.74, -0.06), rel = jLocal(...RELEASE_LOCAL), follow = jLocal(0.56, 1.24, 0.6);
+      // Atrás y abajo, detrás de la cadera (el brazo se ve echar atrás), y
+      // adelante por abajo hasta la suelta; después sigue hacia arriba.
+      const back = jLocal(0.45, 0.72, -0.3), rel = jLocal(...RELEASE_LOCAL), follow = jLocal(0.48, 1.42, 0.56);
       let tgt;
-      if (!tp) tgt = t < T.toss0 ? jLocal(0.46, 0.75, 0.15).lerp(inCrate, seg(t, T.toss0 - 0.4, T.toss0)) : jLocal(0.46, 0.75, 0.15).lerp(follow, 1 - seg(t, T.toss0 + NT * T.gap, T.toss0 + NT * T.gap + 0.35));
+      if (!tp) tgt = t < T.toss0 ? jLocal(0.46, 0.75, 0.15).lerp(inCrate, seg(t, T.toss0 - 0.4, T.toss0)) : jLocal(0.46, 0.75, 0.15).lerp(follow, 1 - seg(t, T.toss0 + NT * T.gap, T.toss0 + NT * T.gap + 0.4, E.inOut));
       else {
         const u = tp.u;
-        if (u < 0.3) tgt = (tp.i === 0 ? inCrate.clone() : follow.clone().lerp(inCrate, E.inOut(u / 0.3)));
-        else if (u < 0.45) tgt = inCrate.clone().lerp(back, E.inOut((u - 0.3) / 0.15));
-        else if (u < 0.62) tgt = back.clone().lerp(rel, E.in((u - 0.45) / 0.17));
-        else tgt = rel.clone().lerp(follow, E.out((u - 0.62) / 0.38));
+        if (u < 0.25) tgt = (tp.i === 0 ? inCrate.clone() : follow.clone().lerp(inCrate, E.inOut(u / 0.25)));
+        else if (u < 0.32) tgt = inCrate.clone();
+        else if (u < 0.5) tgt = inCrate.clone().lerp(back, E.inOut((u - 0.32) / 0.18));
+        else if (u < REL_U) tgt = back.clone().lerp(rel, E.in((u - 0.5) / (REL_U - 0.5)));
+        else tgt = rel.clone().lerp(follow, E.out((u - REL_U) / (1 - REL_U)));
       }
       armIK(jr, 1, tgt, [0.8, -1, -0.5]);
     }
     const relW = jLocal(...RELEASE_LOCAL);
+    const handJ = handPos(jr, 1);
 
     // ---- Piezas: salen de la mano en la suelta, vuelan en arco y caen en las
     // palmas; al empezar el armado flotan sobre las manos y cada una entra en
     // su parte de la tienda (se encoge al encajar y la parte aparece ahí).
-    function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06 + 0.48; }
+    function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + REL_U * T.gap + (i % 2) * 0.06 + FLY; }
     shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
     // (en fila delante de la tienda y más arriba que su techo, a 0.6 de su
     // tamaño: así ninguna toca la caja mientras espera su turno)
@@ -378,39 +395,76 @@ export async function deCero(ctx) {
     // cara). Ahora flota en arco delante de las manos, del lado de Junior y por
     // fuera de la silueta del torso, a la altura del pecho; desde ahí cada pieza
     // va a su parte por delante de la tienda.
-    const hover = (i) => onPalm([-0.52 + i * 0.07, 0.36 + 0.05 * Math.sin((i / 5) * Math.PI) + 0.025 * Math.sin(t * 5 + i * 1.3), 0.5 + 0.06 * Math.sin((i / 5) * Math.PI) + 0.015 * Math.cos(t * 4 + i)]);
+    // Ronda 8 (auditor v8: la tuerca se metía en la cabeza del tornillo; con
+    // dos piezas sueltas por lanzamiento se encimaban en la mano, en el aire y
+    // en las palmas). Ahora cada lanzamiento es un tornillo con su tuerca
+    // enroscada en la rosca (debajo de la cabeza): vuelan juntos como una sola
+    // pieza. En las palmas el tornillo sube a su lugar de espera, parado, y la
+    // tuerca se desenrosca girando hasta salir por la punta y baja a su lugar,
+    // justo debajo. Lugares separados 0.17 (antes 0.07).
+    // (al costado del cliente, del lado de Junior y detrás del plano por donde
+    // llegan los lanzamientos: así el que llega nunca pasa por un lugar ocupado)
+    const HB = (k) => [-0.5 - 0.17 * k, 0.5], HN = (k) => [-0.5 - 0.17 * k, 0.25];
+    const slot = (h, i) => onPalm([h[0], h[1] + 0.012 * Math.sin(t * 5 + i * 1.3), 0.12 + 0.01 * Math.cos(t * 4 + i)]);
+    const _qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+    const _qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.4, 0.12));
+    const NUT_ON = -0.02, NUT_OFF = -0.27, UNS = 0.26, NUT_GO = 0.26;
+    // Pose del tornillo k (con su tuerca) y su escala antes del armado.
+    function unitPose(k, seed) {
+      const tGrab = T.toss0 + k * T.gap + 0.3 * T.gap, t0 = T.toss0 + k * T.gap + REL_U * T.gap, tl = t0 + FLY;
+      const pos = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      let sc = 1;
+      if (t < t0) {
+        // En la mano de Junior, desde que lo saca del cajón hasta soltarlo.
+        pos.copy(handJ).add(new THREE.Vector3(0, 0.07, 0.03));
+        q.setFromEuler(e.set(0.4 + seed[2], seed[3] * 3, 0.3));
+      } else if (t < tl) {
+        // Curva que entra a las palmas por delante y desde arriba (el punto de
+        // control queda delante de las manos: nunca cruza el torso ni la cara).
+        const k2 = clamp((t - t0) / FLY), dest = onPalm([0, 0.14, 0.05]);
+        const ctrl = cLocal(-0.22, 0, 0.98); ctrl.y = Math.max(relW.y, dest.y) + 0.26;
+        const a = (1 - k2) * (1 - k2), b = 2 * k2 * (1 - k2), c = k2 * k2;
+        pos.set(a * relW.x + b * ctrl.x + c * dest.x, a * relW.y + b * ctrl.y + c * dest.y, a * relW.z + b * ctrl.z + c * dest.z);
+        q.setFromEuler(e.set(t * 7 + seed[2] * 6, t * 5 + seed[3] * 6, 0));
+        sc = lerp(1, 0.8, k2);
+      } else {
+        // Rebote corto en la palma y se acuesta a lo largo (apunta adelante).
+        const ub = (t - tl) / 0.22;
+        pos.copy(onPalm([0, 0.14, 0.05])); if (ub < 1) pos.y += Math.abs(Math.sin(ub * Math.PI)) * 0.045 * (1 - ub);
+        const settle = clamp((t - tl) / 0.15);
+        q.setFromEuler(e.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2, settle), lerp(tl * 5 + seed[3] * 6, 0, settle), 0));
+        sc = 0.8;
+      }
+      // Sube a su lugar de espera y se para (cabeza arriba).
+      const up = seg(t, tl + REST, tl + REST + RISE_D, E.inOut);
+      if (up > 0) { pos.lerp(slot(HB(k), 2 * k), up); q.slerp(_qUp, up); sc = lerp(sc, 0.6, up); }
+      return { pos, q, sc, tGrab, t0, tl, tU: tl + REST + RISE_D };
+    }
     parts.forEach(({ p, seed }, i) => {
-      const t0 = T.toss0 + Math.floor(i / 2) * T.gap + 0.62 * T.gap + (i % 2) * 0.06, tl = landT(i);
+      const k = Math.floor(i / 2), U = unitPose(k, parts[2 * k].seed);
       const [piece, fi] = feed[i];
       // (fi es el número de la pieza: antes sumaba hasta 0.3 s y el tornillo
       // seguía afuera cuando la parte ya había salido)
       const tIn = piece === "walls" ? 53.98 + fi * 0.08 : B[piece], tGo = tIn - 0.34;
-      const k = clamp((t - t0) / (tl - t0));
-      const dest = onPalm(pile[i]);
-      p.visible = t > t0 && t < tIn;
-      if (t < tl) {
-        // Curva que entra a las palmas por delante y desde arriba: el punto de
-        // control queda delante de las manos (nunca cruza el torso ni la cara).
-        const ctrl = cLocal(-0.22, 0, 0.98); ctrl.y = Math.max(relW.y, dest.y) + 0.26;
-        const a = (1 - k) * (1 - k), b = 2 * k * (1 - k), c = k * k;
-        p.position.set(a * relW.x + b * ctrl.x + c * dest.x, a * relW.y + b * ctrl.y + c * dest.y, a * relW.z + b * ctrl.z + c * dest.z);
-        p.rotation.set(t * 7 + seed[2] * 6, t * 5 + seed[3] * 6, 0);
-      } else {
-        // Rebote corto en la palma y se asienta.
-        const ub = (t - tl) / 0.22;
-        p.position.copy(dest); if (ub < 1) p.position.y += Math.abs(Math.sin(ub * Math.PI)) * 0.045 * (1 - ub);
-        const settle = clamp((t - tl) / 0.15);
-        p.rotation.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2, settle), lerp(tl * 5 + seed[3] * 6, seed[0] * 3, settle), 0);
+      let sH = U.sc;
+      if (i % 2 === 0) { p.position.copy(U.pos); p.quaternion.copy(U.q); }
+      else {
+        // Tuerca: enroscada en la rosca del tornillo; se desenrosca girando por
+        // el eje hasta salir por la punta y baja a su lugar.
+        const uns = seg(t, U.tU, U.tU + UNS, E.inOut), off = lerp(NUT_ON, NUT_OFF, uns);
+        const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(U.q);
+        p.position.copy(U.pos).addScaledVector(axis, off * U.sc);
+        p.quaternion.copy(U.q).multiply(_qx).multiply(new THREE.Quaternion().setFromAxisAngle(_Z, -uns * Math.PI * 4));
+        const ng = seg(t, U.tU + UNS, U.tU + UNS + NUT_GO, E.inOut);
+        if (ng > 0) { p.position.lerp(slot(HN(k), i), ng); p.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.25, 0, 0)), ng); }
       }
-      // Suben a flotar sobre las manos (desde que empieza el armado).
-      const up = seg(t, Math.max(tl + 0.05, T.build - 0.15), Math.max(tl + 0.05, T.build - 0.15) + 0.3, E.inOut);
-      if (up > 0) { p.position.lerp(hover(i), up); p.rotation.y += up * t * 2; }
+      const vis0 = U.tGrab;
       // Y entran en su parte de la tienda (auditor, 4.ª pasada: atravesaban la
       // caja). Se acercan a la superficie de afuera, se alinean con ella y se
       // atornillan: giran y se hunden mientras se achican, y se esconden antes
       // de que aparezca la parte. Nunca cruzan una pared de lado.
       const go = seg(t, tGo, tIn - SCREW, E.inOut), sc = clamp((t - (tIn - SCREW)) / SCREW);
-      const s0 = piece === "walls" ? 0.24 : 0.3, sH = lerp(1, 0.6, up), sG = lerp(sH, s0, go) * (1 - 0.9 * E.in(sc));
+      const s0 = piece === "walls" ? 0.24 : 0.3, sG = lerp(sH, s0, go) * (1 - 0.9 * E.in(sc));
       p.scale.setScalar(sG);
       if (go > 0) {
         const [sx, sy, sz, nx, ny, nz] = SURF[i];
@@ -424,7 +478,7 @@ export async function deCero(ctx) {
         const qs = new THREE.Quaternion().setFromAxisAngle(n, sc * Math.PI * 5);
         p.quaternion.slerp(qs.multiply(qa), go);
       }
-      p.visible = t > t0 && t < tIn;
+      p.visible = t > vis0 && t < tIn;
     });
     // ---- La tienda se arma pieza por pieza sobre las palmas
     const pop = (t0, d = 0.24) => clamp((t - t0) / d);
@@ -451,6 +505,7 @@ export async function deCero(ctx) {
     }
     { const k = E.outBack(pop(B.sign, 0.25)); signM.visible = k > 0.001; signM.scale.setScalar(Math.max(0.001, k)); }
     shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
+    if (globalThis.__dbgD) { const ax = new THREE.Vector3(); globalThis.__dbgD.deCero = { t, parts: parts.map(({ p }, i) => ({ i, v: p.visible, s: p.scale.x, pos: p.position.toArray(), ax: ax.set(0, i % 2 ? 0 : 1, i % 2 ? 1 : 0).applyQuaternion(p.quaternion).toArray() })), hJ: handPos(jr, 1).toArray(), hJL: handPos(jr, -1).toArray(), hC: [handPos(cl, -1).toArray(), handPos(cl, 1).toArray()], headC: cl.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), headJ: jr.userData.head.getWorldPosition(new THREE.Vector3()).toArray() }; } // DBG-R8
     burstAt(sp, t, B.roof + 0.2, onPalm([0, 0.35, 0]), 0.45);
     burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }
