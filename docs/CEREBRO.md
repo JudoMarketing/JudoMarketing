@@ -1519,6 +1519,18 @@ las trampas técnicas.
     en 0 (`anullsrc` de la duración del video) como una entrada más. Para
     comprobarlo, el primer sonido de un efecto se mide en la mezcla final,
     no en una pista suelta.
+- **Pusimos el precio del website como precio del plan mensual**
+  (2026-12-05, Behind the Screen 3D).
+  - Qué pasó: la tarjeta del plan mensual decía «from $250/month». Los $250
+    son el Website Esencial (`pricing.json`, con $500 de inicio y contrato
+    de 12 meses), no la estrategia ni los anuncios, que se cotizan según el
+    negocio. En la ronda 3 lo dimos por bueno porque «es un precio
+    público», sin mirar a qué servicio pertenece. Lo encontró el auditor.
+  - Costó: una ronda más de render (unas 2 horas).
+  - Regla: una cifra en pantalla se comprueba contra su fuente y contra el
+    servicio exacto del que se habla. Que un precio sea público no lo hace
+    válido para otro servicio. Si no hay cifra confirmada, la pieza dice
+    «se cotiza» o no dice nada.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

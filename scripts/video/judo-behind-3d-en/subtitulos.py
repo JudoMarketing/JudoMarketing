@@ -96,6 +96,9 @@ def main():
                 cerca = min(medios, key=lambda m: abs(m - c), default=None)
                 if cerca is not None and abs(cerca - c) < 0.3:
                     c = cerca
+                # Nunca antes de que termine la palabra anterior (ronda 5:
+                # «Junior.» y «the project.» se iban 0.2 s antes de tiempo).
+                c = min(max(c, ws[k - 1][2]), ws[k][1] - 0.02)
                 cortes.append(c)
         else:
             if ws:
@@ -110,6 +113,11 @@ def main():
                 if cerca is not None and abs(cerca - c) < 0.35:
                     c = cerca
                 cortes.append(c)
+        # El último bloque se queda hasta 0.2 s después de la última palabra:
+        # silencedetect corta la cola suave de la voz (ronda 5: seis bloques se
+        # apagaban 0.15–0.26 s antes de que terminara la palabra).
+        if ws:
+            fin = min(dur, max(fin, ws[-1][2]) + 0.2)
         bordes = [ini] + cortes + [fin]
         for j, f in enumerate(frases):
             subs.append({"t0": round(OFFSETS[i] + bordes[j], 2), "t1": round(OFFSETS[i] + bordes[j + 1], 2), "txt": f, "clip": i + 1})

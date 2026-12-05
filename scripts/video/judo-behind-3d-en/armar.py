@@ -63,9 +63,15 @@ def main():
     ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "2", "-passlogfile", str(log), "-c:a", "copy", "-movflags", "+faststart", str(bib)])
     for p in salida.glob("x264pass*"):
         p.unlink()
-    # Portada: Junior de frente con la bandera (auditor, 4.ª pasada: la de 10.6
-    # mostraba la mano del saludo y no decía de qué trata).
-    ff(["-ss", "12.45", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
+    # Portada propia (auditor, 5.ª pasada: un cuadro del video traía el subtítulo
+    # cortado a media frase): portada.py la arma desde la vista previa, sin
+    # subtítulo y con título. Si el servidor de vista previa no está, queda un
+    # cuadro del video como respaldo.
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("portada.py")), str(salida / "portada.jpg")], check=True, timeout=300)
+    except Exception:
+        print("aviso: sin servidor de vista previa en 8790; la portada es un cuadro del video")
+        ff(["-ss", "12.45", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
     for f in (final, bib):
         print(f, round(f.stat().st_size / 1e6, 1), "MB")
 
