@@ -13,8 +13,8 @@ const c01 = (x) => Math.min(1, Math.max(0, x));
 export const ESCENAS = [
   { id: "cantera", t0: 0, t1: 5.2, build: cantera, dolly: (t) => 1.34 - 0.34 * c01((t - 4.2) / 0.9) },
   { id: "cuarto", t0: 5.2, t1: 14.8, build: cuarto, dolly: (t) => 1 + 0.3 * c01((t - 6.0) / 1.6) },
-  { id: "dojo", t0: 14.8, t1: 22.4, build: dojo, dolly: 1.25 },
-  { id: "gigantes", t0: 22.4, t1: 34.6, build: gigantes, dolly: 1.12 },
+  { id: "dojo", t0: 14.8, t1: 22.7, build: dojo, dolly: 1.25 },
+  { id: "gigantes", t0: 22.7, t1: 34.6, build: gigantes, dolly: 1.12 },
   { id: "ajedrez", t0: 34.6, t1: 45.4, build: ajedrez, dolly: 1.12 },
   { id: "diagnostico", t0: 45.4, t1: 58.6, build: diagnostico, dolly: 1.1 },
   { id: "deCero", off: 8, t0: 58.6, t1: 63.8, build: deCero, dolly: 1.22 },
@@ -28,7 +28,7 @@ export const ESCENAS = [
 export const CORTES = [
   { at: 5.2, dur: 0.3, from: 0, to: 1, mode: 5 },
   { at: 14.8, dur: 0.5, from: 1, to: 2, mode: 4 },
-  { at: 22.4, dur: 0.45, from: 2, to: 3, mode: 4 },
+  { at: 22.7, dur: 0.45, from: 2, to: 3, mode: 4 }, // 22.7: «does.» termina en 22.62 (auditor v6),
   { at: 34.6, dur: 0.35, from: 3, to: 4, mode: 1 },
   { at: 45.4, dur: 0.5, from: 4, to: 5, mode: 4 },
   { at: 58.6, dur: 0.45, from: 5, to: 6, mode: 4 },

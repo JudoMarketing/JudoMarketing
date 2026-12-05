@@ -37,7 +37,7 @@ CUES = [
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
     (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -14, None),
     # Dojo
-    (15.05, "impacto", 2, -6, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
+    (15.05, "impacto", 2, -9, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
     (20.83, "impacto", 3, -12, None), (20.85, "judo", 1, -17, None), (22.15, "brillo", 3, -13, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),

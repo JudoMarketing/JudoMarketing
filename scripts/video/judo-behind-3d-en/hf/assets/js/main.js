@@ -60,8 +60,11 @@ const mixMat = new THREE.ShaderMaterial({
     float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<4;i++){ v += a*n(p); p *= 2.03; a *= .5; } return v; }
     vec4 zb(sampler2D t, vec2 uv, float s, float blur){
       vec2 c = vec2(.5); vec2 p = c + (uv - c) / s; vec4 acc = vec4(0.);
-      for(int i=0;i<10;i++){ float f = 1. - blur * float(i) / 10.; acc += texture2D(t, c + (p - c) * f); }
-      return acc / 10.;
+      // 32 muestras con un desfase por píxel: sin las copias en escalera que
+      // el auditor vio en los latigazos (5 dic, v6).
+      float j = h(uv * 1920.);
+      for(int i=0;i<32;i++){ float f = 1. - blur * (float(i) + j) / 32.; acc += texture2D(t, c + (p - c) * f); }
+      return acc / 32.;
     }
     void main(){
       vec4 a = tx(tA, vUv);
