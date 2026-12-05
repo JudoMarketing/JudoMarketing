@@ -207,7 +207,6 @@ export async function ajedrez(ctx) {
   const purpleM = mat("#7b2dff", { r: 0.62, env: 0.4 });
   const ivory = mat("#e9e1d2", { r: 0.68, env: 0.4 }), charcoal = mat("#2a2735", { r: 0.66, env: 0.35 });
   const silver = mat("#b8bcc8", { r: 0.5, m: 0.6, env: 0.5 }), gold = mat(C.gold, { r: 0.45, m: 0.7, env: 0.6 });
-  const ARMY = new URLSearchParams(location.search).get('army') === 'w' ? ivory : charcoal;
   const KS = 2.4; // el rey es grande, pero su base cabe en el tablero
   const king = rey(charcoal, silver); king.scale.setScalar(KS); const KZ = sq(3, 3); at(king, KZ[0], 0.06, KZ[1]); scene.add(king);
   // Piezas blancas, cada una centrada en su casilla y lejos del camino del
@@ -231,7 +230,9 @@ export async function ajedrez(ctx) {
   // (cámara del lado +x) quedaban delante de la reina, en la franja del
   // subtítulo y cortadas por el borde derecho.
   const PB = 0.85; // los peones del rey, un poco más chicos que el morado
-  const army = ARMY;
+  // El ejército es del color del rey (carbón): se lee como «su» bando y
+  // detrás del subtítulo solo quedan piezas oscuras.
+  const army = charcoal;
   const obst = [[torre(army), sq(1, 4)], [alfil(army), sq(2, 5)],
     [peonBlanco(army), sq(0, 6), PB], [peonBlanco(army), sq(0, 4), PB], [peonBlanco(army), sq(4, 6), PB],
     [peonBlanco(army), sq(1, 5), PB], [torre(army), sq(0, 7)], [caballo(army), sq(1, 6)], [peonBlanco(army), sq(6, 4), PB]];
@@ -335,7 +336,9 @@ export async function ajedrez(ctx) {
   const DOL = 1.12;
   const cerca = (p, tg) => p.map((v, i) => tg[i] + (v - tg[i]) / DOL);
   const PLANOS = {
-    A0: [[7.9, 3.7, 5.4], [-0.5, 1.5, 1.5]],
+    // Ronda 8: A0 algo más cerca de A: con el ejército nuevo, los peones de
+    // (6,4) y (4,6) asomaban partidos por el borde derecho en 34.6–35.3.
+    A0: [[7.6, 3.6, 5.05], [-0.5, 1.5, 1.5]],
     A: [[7.5, 3.5, 5.0], [-0.5, 1.5, 1.5]],
     B: [[6.8, 3.6, 4.2], [-0.5, 1.5, 1.2]],
     C: [[7.6, 3.5, 5.6], [-0.5, 1.5, 2.0]],

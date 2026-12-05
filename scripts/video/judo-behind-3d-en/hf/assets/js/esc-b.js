@@ -637,7 +637,7 @@ export async function dojo(ctx) {
       // (8.ª pasada) Mientras el grande pasa por encima, el punto se abre hacia los
       // lados y sube: sus manos no rozan la cabeza del pequeño.
       const u2 = seg(t, 19.85, 20.25, E.inOut);
-      const enlace = (s) => S.spine.localToWorld(new V3(lerp(0.6, 0.85, u2) * s, lerp(0.55, 0.7, u2), lerp(-0.72, -0.45, u2)));
+      const enlace = (s) => S.spine.localToWorld(new V3(lerp(0.6, 1.0, u2) * s, lerp(0.55, 0.8, u2), lerp(-0.72, -0.45, u2)));
       // Desde dónde llega la mano del grande a la manga del pequeño: por debajo y por fuera.
       const desdeB = (sS, sB, y) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, y, 0)); return a.clone().add(e.localToWorld(new V3(sS, y, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
       for (let pasada = 0; pasada < 3; pasada++) {

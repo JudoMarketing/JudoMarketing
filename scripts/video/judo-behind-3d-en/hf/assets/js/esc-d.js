@@ -1140,9 +1140,23 @@ export async function engranajesChat(ctx) {
   //    C sube desde la ranura rodando por la cremallera (engranado con ella
   //    todo el camino); B llega por la izquierda, alto, y entra hacia C; A
   //    llega por la izquierda, más abajo, y entra hacia B.
-  const tPop = [65.25, 65.1, 64.95], POP = 0.25, GRAV = 18;
-  const tIn = [66.35, 66.0, 65.7], DUR = 0.7;
-  const ZOFF = 0.32; // la cara de adelante (0.49) no sale del frente de la base (0.5)
+  // Ronda 8 (auditor v8: los oxidados se iban y el panel quedaba vacío medio
+  // segundo antes de que entraran los nuevos). Ahora cada viejo sigue en su eje
+  // hasta que lo toca un nuevo: en ese momento el golpe lo zafa hacia adelante
+  // y cae, y el nuevo sigue de largo hasta su eje en el mismo movimiento. Nunca
+  // hay un hueco quieto: siempre hay un viejo o un nuevo en cada lugar.
+  // El momento del golpe se calcula: el primer instante en que el círculo de
+  // las puntas de algún nuevo llega a 0.03 del círculo de las puntas del viejo
+  // (en ese instante el viejo ya terminó de salir hacia adelante, POP antes).
+  // Comprobado en 2D (scratchpad r8/D/tools/tren.mjs): ningún nuevo toca a un
+  // viejo que siga en el plano, los nuevos no se tocan antes de asentarse y
+  // los viejos que caen en el mismo plano (A y C) no se tocan.
+  const tIn = [66.3, 65.95, 65.55], DUR = 0.7, POP = 0.22, GRAV = 18;
+  // Hasta dónde sale cada viejo hacia adelante: A y C caen por la ranura de la
+  // base (la cara de adelante, 0.49, no sale del frente de la base, 0.5); B,
+  // que engrana con los dos, sale más (1.05, delante de la sala del motor) y
+  // cae al cajón de chatarra: así nunca queda en el mismo plano que A o C.
+  const ZOFF = [0.32, 1.05, 0.32], DRIFT = [-0.8, 0.3, 0.0];
   const HIDE_Y = 1.8; // con la punta más alta debajo de esto, ya está dentro de la base
   // Caminos de entrada (curva de Bézier: inicio fuera del cuadro, punto de
   // control en la recta de centros con el vecino, final en su eje).
@@ -1160,6 +1174,18 @@ export async function engranajesChat(ctx) {
     (1 - s) * (1 - s) * P[0].y + 2 * s * (1 - s) * P[1].y + s * s * P[2].y);
   // Hacia dónde gira al caer (tumbos).
   const fallSpin = [0.7, -0.8, -0.6];
+  // Centro del nuevo i en el instante t (null si todavía no entra).
+  const newC = (i, t) => {
+    if (t <= tIn[i]) return null;
+    const k = E.inOut(clamp((t - tIn[i]) / DUR));
+    return i === 2 ? new THREE.Vector2(cC.x, cC.y - RISE * (1 - k)) : bez(pathIn[i], k);
+  };
+  const ROUT = [RA, RB, RC].map((r) => r + ADD * MOD), cs = [cA, cB, cC];
+  const tPop = [0, 1, 2].map((j) => {
+    for (let t = Math.min(...tIn); t < Math.max(...tIn) + DUR; t += 0.002)
+      for (let i = 0; i < 3; i++) { const q = newC(i, t); if (q && q.distanceTo(cs[j]) < ROUT[i] + ROUT[j] + 0.03) return t - POP; }
+    return tIn[j] + DUR - POP;
+  });
   const phAt = (i, tt) => { const a = drive(tt), b = phB(a); return [a, b, phC(b)][i]; };
   const oldY = (i, t) => { const tf = tPop[i] + POP; return t < tf ? 0 : -0.5 * GRAV * (t - tf) * (t - tf); };
   // Ángulo del motor (A).
@@ -1180,8 +1206,9 @@ export async function engranajesChat(ctx) {
     const base = jerk(tStop);
     if (t < T.run) {
       // Trabado: tiembla y se apaga antes de que salga el primer viejo.
-      const env = 1 - seg(t, tPop[2] - 0.1, tPop[2] + 0.05);
-      return base + 0.05 * Math.sin((t - tStop) * 38) * Math.exp(-(t - tStop) * 5) * env;
+      // (sigue temblando, más suave, hasta que llega el primer nuevo)
+      const env = 1 - seg(t, Math.min(...tPop) - 0.1, Math.min(...tPop) + 0.05);
+      return base + 0.05 * Math.sin((t - tStop) * 38) * (0.3 + 0.7 * Math.exp(-(t - tStop) * 5)) * env;
     }
     // Arranque: aceleración suave hasta 0.4 rad/s
     const W = 0.4, ramp = 0.9, u = t - T.run;
@@ -1208,14 +1235,15 @@ export async function engranajesChat(ctx) {
       const kp = E.inOut(clamp((t - t0) / POP)), v = Math.max(0, t - tFall);
       const yO = g.c.y + Math.sin(kp * Math.PI) * 0.06 + oldY(i, t);
       const topO = yO + g.R + ADD * MOD;
-      g.old.visible = topO > HIDE_Y;
-      g.old.position.set(g.c.x + Math.sin(kp * Math.PI * 2) * 0.03, yO, kp * ZOFF);
+      // A y C se esconden dentro de la base; B, detrás de la pared del cajón.
+      g.old.visible = i === 1 ? topO > -1.15 : topO > HIDE_Y;
+      g.old.position.set(g.c.x + Math.sin(kp * Math.PI * 2) * 0.03 + DRIFT[i] * v, yO, kp * ZOFF[i]);
       g.old.rotation.set(Math.sin(kp * Math.PI) * 0.04, Math.sin(kp * Math.PI * 2) * 0.03, (t < t0 ? phs[i] : phAt(i, t0)) + fallSpin[i] * v * v);
       g.pop.position.set(g.c.x, g.c.y, 0.35); g.pop.update(clamp((t - t0 - 0.05) / 0.8), 0.9);
       g.pop.visible = t > t0 + 0.05 && t < t0 + 0.9;
       // Nuevo: entra en su plano (z = 0) y se asienta en su eje.
       const k = E.inOut(clamp((t - tIn[i]) / DUR));
-      g.nw.visible = t > tIn[i];
+      g.nw.visible = t > tIn[i]; // (entra desde fuera del cuadro o desde dentro de la base)
       if (i === 2) {
         // C sube por la ranura rodando sobre la cremallera (que está quieta):
         // gira lo que sube, así sus dientes nunca dejan los huecos de ella.

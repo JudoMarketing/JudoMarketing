@@ -183,7 +183,11 @@ function poseObrero(k, extra = {}) {
 export async function cantera(ctx) {
   // Golpes del pico (con los efectos de mezcla.py: 0.93, 1.93, 2.83 y 3.70).
   // El cuarto golpe parte la roca en ese mismo instante.
-  const T = { hits: [0.95, 1.95, 2.85, 3.72], split: 3.72 };
+  // Ronda 8 (auditor v8: la roca se abría 0.6 s antes de «best», 4.35): el
+  // cuarto golpe (3.72) termina de rajarla y la grieta brilla cada vez más;
+  // la roca se abre en 4.2, justo antes de «best» (la «roca» de mezcla.py
+  // suena en 4.10 y el «brillo» en 4.33).
+  const T = { hits: [0.95, 1.95, 2.85, 3.72], split: 4.2 };
   const { scene, camera } = stage({ top: "#5b7fe0", bottom: "#ffc58a", fog: "#f3b98a", fogNear: 14, fogFar: 42, keyColor: "#ffd9a8", key: 3.0, keyPos: [6, 8, 5], rimColor: "#9fb4ff", rim: 1.2, hemiTop: "#bcd0ff", hemiBottom: "#8a5a32", hemi: 0.62 });
   const sand = mat("#e0a46a", { r: 0.95 }), sand2 = mat("#c98a55", { r: 0.95 });
   scene.add(at(mesh(G.cyl(16, 16, 0.6, 64), sand), 0, -0.3, 0));
@@ -446,18 +450,24 @@ export async function cantera(ctx) {
     // Cámara primero (todo lo demás la usa en este mismo cuadro).
     // Ronda 3: todo (golpe, roca y piernas) arriba de la franja del subtítulo;
     // al final un plano de la roca abierta con el obrero entero detrás.
-    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [3.85, [-1.2, 2.2, 5.3], E.inOutSine], [4.6, [0.1, 1.95, 5.7], E.inOut], [5.25, [0.13, 2.3, 6.9], E.out]]);
+    // Ronda 8: el acercamiento se reparte (3.0 a 4.25) y sigue de corrido al
+    // plano de la roca abierta (sin salto de cámara en el golpe).
+    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [4.25, [-1.2, 2.2, 5.3], E.inOutSine], [4.85, [0.1, 1.95, 5.7], E.inOutSine], [5.25, [0.13, 2.3, 6.9], E.out]]);
     // Ronda 4: de 3.85 al final mira más abajo (la roca que se parte y el oro
     // quedan arriba de la franja del subtítulo).
-    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [3.85, [-0.3, -0.1, 0.15]], [4.6, [0.0, 0.0, 0.1]], [5.25, [0.05, 0.04, 0.15], E.out]]);
-    const [sx, sy] = shake(t, T.hits[3], 0.07, 0.45);
+    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [4.25, [-0.3, -0.1, 0.15], E.inOutSine], [4.85, [0.0, 0.0, 0.1], E.inOutSine], [5.25, [0.05, 0.04, 0.15], E.out]]);
+    // Temblor suave (auditor v8: el de kit, de 14 Hz y 7 cm, saltaba de un
+    // cuadro al siguiente): 4 a 5 Hz, sube en 0.08 s y se apaga solo.
+    const tiembla = (t0, amp, dur) => { const k = (t - t0) / dur; if (k < 0 || k > 1) return 0; return amp * Math.sin(Math.min(1, k * dur / 0.08) * Math.PI / 2) * Math.pow(1 - k, 2); };
+    const ta = tiembla(T.hits[3], 0.03, 0.45) + tiembla(T.split, 0.022, 0.5);
+    const sx = Math.sin(t * 29) * ta, sy = Math.cos(t * 25) * ta * 0.7;
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0], tg[1], tg[2]);
     // Ronda 7 (auditor v7: el pico entraba en la zona alta de la app): el
     // plano se abre un poco (fov 44 → 47.5) y el centro queda donde estaba:
     // el casco y el pico bajan y la roca sube (nada arriba de y 220 ni la
     // roca en la franja del subtítulo).
-    camera.fov = key(t, [[0, 47.5], [3.0, 48.5], [3.85, 50], [4.6, 52], [5.25, 50, E.out]]);
+    camera.fov = key(t, [[0, 47.5], [3.0, 48.5], [4.25, 50, E.inOutSine], [4.85, 52, E.inOutSine], [5.25, 50, E.out]]);
     camera.updateProjectionMatrix();
 
     const k = swing(t);
@@ -481,22 +491,32 @@ export async function cantera(ctx) {
     const r0 = reachAt(done - 1), r1 = reachAt(done);
     const g1 = grow(done);
     const lo = TH0 - lerp(r0[0], r1[0], g1), hi = TH0 + lerp(r0[1], r1[1], g1);
+    // Se abre en 0.38 s con un rebote y queda abierta. La grieta sigue
+    // encendida en los primeros cuadros de la apertura y el oro aparece
+    // cuando ya hay hueco (en 4.2 asomaba por fuera de la roca cerrada).
+    const op = split ? E.outBack(clamp((t - T.split) / 0.38)) : 0;
+    const cerrada = op < 0.14;
     crackSegs.forEach((s) => {
-      if (s.branch) s.m.visible = !split && done >= s.branch && s.j <= Math.floor(grow(s.branch) * 5);
-      else s.m.visible = !split && done > 0 && s.th >= lo && s.th <= hi;
+      if (s.branch) s.m.visible = cerrada && done >= s.branch && s.j <= Math.floor(grow(s.branch) * 5);
+      else s.m.visible = cerrada && done > 0 && s.th >= lo && s.th <= hi;
     });
-    crackM.emissiveIntensity = [0, 0, 0.25, 0.6, 0.6][done];
+    // Tras el último golpe la grieta se enciende poco a poco hasta que la
+    // roca se abre (la espera tiene tensión y no es un hueco).
+    crackM.emissiveIntensity = [0, 0, 0.25, 0.6, 0.6][done] + (done >= 4 ? 0.5 * seg(t, T.hits[3] + 0.1, T.split, E.inOutSine) : 0);
+    // La roca tiembla un poco antes de abrirse (no sale de su sitio).
+    const tens = done >= 4 && !split ? seg(t, T.hits[3] + 0.15, T.split, E.in) : 0;
+    rock.rotation.z = Math.sin(t * 34) * 0.012 * tens;
     whole.visible = !split;
     hA.visible = hB.visible = split;
-    // Se abre en 0.38 s con un rebote y queda abierta (golpe en el piso a 4.10).
-    const op = split ? E.outBack(clamp((t - T.split) / 0.38)) : 0;
     pivA.rotation.y = op * 0.45; pivB.rotation.y = -op * 0.45;
     capM.emissiveIntensity = split ? 0.35 + 0.45 * seg(t, T.split, T.split + 0.5) : 0;
-    goldLight.intensity = split ? 0.9 * seg(t, T.split, T.split + 0.6) : 0.25 * Math.max(0, done - 1);
-    gold.visible = split;
+    // Sin apagones: la luz sube del brillo de la grieta al del oro.
+    const luzGrieta = 0.25 * Math.max(0, done - 1) + (done >= 4 ? 0.25 * seg(t, T.hits[3] + 0.1, T.split, E.inOutSine) : 0);
+    goldLight.intensity = split ? lerp(luzGrieta, 1.1, seg(t, T.split, T.split + 0.6)) : luzGrieta;
+    gold.visible = !cerrada;
     // Queda quieta en el piso; solo da un saltito cuando la roca golpea el
     // suelo al abrirse (4.10) y vuelve a apoyarse.
-    pepita.position.y = PILA * 0.82 + 0.045 * Math.sin(clamp((t - 4.08) / 0.22) * Math.PI);
+    pepita.position.y = PILA * 0.82 + 0.045 * Math.sin(clamp((t - T.split - 0.36) / 0.22) * Math.PI);
     goldLight.position.set(-0.55, 0.0, 0.25);
     // Chispas, polvo y pedacitos desde donde pega el pico.
     T.hits.forEach((h, i) => { dusts[i].position.copy(hitW).y -= 0.15; dusts[i].update(clamp((t - h) / 0.9), 0.7 + i * 0.12); });
@@ -560,7 +580,11 @@ function cityTex() {
     for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; g.fillRect(r() * w, r() * h * 0.5, 2, 2); }
     let x = 0;
     while (x < w) {
-      const bw = 60 + r() * 90, bh = 180 + r() * 380;
+      // Ronda 8 (auditor v8: «marketing», del logo, se perdía sobre las
+      // ventanas encendidas): a la izquierda de la ventana, donde flota el
+      // logo, los edificios son bajos (quedan detrás del monitor) y el logo
+      // se lee sobre el cielo oscuro.
+      const bw = 60 + r() * 90, bh = (x < w * 0.5 ? 0.3 : 1) * (180 + r() * 380);
       g.fillStyle = r() > 0.5 ? "#140f2e" : "#1b1540"; g.fillRect(x, h - bh, bw, bh);
       for (let yy = h - bh + 14; yy < h - 10; yy += 22) for (let xx = x + 8; xx < x + bw - 10; xx += 16) if (r() > 0.55) { g.fillStyle = r() > 0.3 ? "#ffd27a" : "#b78cff"; g.fillRect(xx, yy, 7, 10); }
       x += bw + 6;
@@ -765,12 +789,17 @@ export async function cuarto(ctx) {
   const hnd = at(mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), mat(C.purple, { r: 0.5 })), 0.12, 0.13, 0); mug.add(hnd);
   // Ronda 4: lámpara chica en la esquina de adelante a la izquierda (la
   // pantalla le tocaba la sien a Junior desde la cámara del saludo).
+  // Ronda 8 (auditor v8: en la portada la lámpara salía cortada por el
+  // borde izquierdo). Probada más adentro del escritorio, su pantalla quedaba
+  // detrás de la mano que saluda (10.4–11.0) y junto a su cara en el plano de
+  // tres cuartos (8.0): se quita la lámpara y se queda solo su luz cálida.
   const lamp = at(new THREE.Group(), -1.6, 1.56, 0.4); lamp.scale.setScalar(0.6); lamp.rotation.y = Math.PI; desk.add(lamp);
   lamp.add(at(mesh(G.cyl(0.18, 0.2, 0.05, 24), dark), 0, 0.03, 0));
   const arm = at(mesh(G.cyl(0.025, 0.025, 0.8, 8), dark), 0.1, 0.42, 0); arm.rotation.z = -0.3; lamp.add(arm);
   const shade = at(mesh(new THREE.ConeGeometry(0.2, 0.25, 24, 1, true), mat("#c8471c", { r: 0.6, side: THREE.DoubleSide })), 0.28, 0.82, 0.05); shade.rotation.z = 0.9; lamp.add(shade);
   const bulb = at(mesh(G.sph(0.06, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.85) })), 0.33, 0.76, 0.05); lamp.add(bulb);
   const lampLight = new THREE.PointLight("#ffc27a", 2.6, 4, 1.8); lampLight.position.set(0.4, 0.7, 0.1); lamp.add(lampLight);
+  lamp.children.forEach((o) => { if (o.isMesh) o.visible = false; });
   // Bandera de Venezuela en la esquina derecha del escritorio, lejos de su
   // cara; salta con un rebote cuando dice «Venezuela».
   // Ronda 4: la base ya está en la mesa desde el principio; en «Venezuela» el

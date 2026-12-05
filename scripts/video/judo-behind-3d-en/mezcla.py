@@ -38,7 +38,7 @@ CUES = [
     # ajedrez subían 5 a 8 dB sobre la voz; van más bajos.
     # Picos y roca bajos: el 3 dic Junior dijo que la roca «opaca la voz».
     (0.93, "pico", 1, -16, None), (1.93, "pico", 2, -16, None), (2.83, "pico", 3, -16, None), (3.70, "pico", 4, -24, None),
-    (3.70, "impacto", 1, -26, None), (4.10, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
+    (3.70, "impacto", 1, -26, None), (4.18, "roca", 1, -20, 1.0), (4.33, "brillo", 1, -16, None),
     (5.02, "whoosh", 1, -12, None), (5.08, "brillo", 2, -14, None),
     # Cuarto
     (5.35, "teclado", 1, -15, 4.0), (12.2, "teclado", 2, -17, 0.45), (9.55, "silla", 1, -9, None),
