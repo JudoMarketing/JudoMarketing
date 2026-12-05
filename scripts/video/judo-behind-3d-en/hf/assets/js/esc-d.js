@@ -315,10 +315,6 @@ export async function deCero(ctx) {
     if (i < 0 || i > NT - 1) return null;
     return { i, u: (t - T.toss0 - i * T.gap) / T.gap };
   }
-  function cuppedMid(t) {
-    cl.updateMatrixWorld(true);
-    return handPos(cl, -1).add(handPos(cl, 1)).multiplyScalar(0.5);
-  }
   // Punto de suelta del lanzamiento (fijo: Junior no se desplaza).
   // Tiro por abajo, suave (antes salía a la altura del hombro y el arco pasaba
   // delante de la cara y del pecho del cliente).

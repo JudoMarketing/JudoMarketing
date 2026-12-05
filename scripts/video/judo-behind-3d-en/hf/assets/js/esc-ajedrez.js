@@ -247,16 +247,17 @@ export async function ajedrez(ctx) {
   // de revolución y máscaras en pantalla).
   // Ronda 11 (auditor v11, 43.5: el caballo y un peón negros se veían como
   // una sola pieza). Desde el lado +x (todos los planos) las fichas de una
-  // misma fila quedan en la misma columna de la pantalla y se funden, negro
-  // sobre negro. Busqué con máscaras de píxeles (r11/C/h/lay.mjs) qué casillas
-  // quedan con aire en la pantalla entre sí, con la reina, con el peón morado
-  // en todo su recorrido y dentro del cuadro: quedan tres fichas, cada una en
-  // su columna (torre en (0,5), caballo en (1,6) y un peón en (6,5)). Con una
-  // cuarta siempre se pisaba con otra en algún plano.
-  const obst = [[torre(army), sq(0, 5)], [alfil(army), sq(7, 0)],
-    [peonBlanco(army), sq(6, 5), PB], null, null,
-    null, null, [caballo(army), sq(1, 6)], null];
-  r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
+  // misma fila caen en la misma columna de la pantalla y se funden, negro
+  // sobre negro. Las casillas salen de una búsqueda con máscaras de píxeles
+  // (r11/C/h/lay2.mjs): en el plano final (42.95–45) cada ficha queda con
+  // 12 px o más de aire en la pantalla con todas las demás, el rey y la reina;
+  // el peón morado no pisa ninguna en todo su recorrido; ninguna queda cortada
+  // por los bordes. Seis fichas: alfil (0,5), caballo (0,6), peones en (3,5),
+  // (6,5) y una fila de dos peones adelantados en (6,0) y (7,0).
+  const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 6)],
+    [peonBlanco(army), sq(3, 5), PB], [peonBlanco(army), sq(6, 0), PB], [peonBlanco(army), sq(6, 5), PB],
+    [peonBlanco(army), sq(7, 0), PB], null, null, null];
+  r(); r(); // (la secuencia de giros de antes: cada casilla conserva el suyo)
   obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   // Ronda 11: sombra redonda en el tablero, justo debajo del peón: en los
@@ -267,7 +268,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["torre", "alfil", "peon", null, null, null, null, "caballo", null];
+  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", null, null, null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
