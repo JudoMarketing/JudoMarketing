@@ -17,7 +17,7 @@
 // muñeco de juguete del 2 dic (la dueña de la tienda) y a la regla del
 // subtítulo: entre y≈1050 y 1230 px solo queda el piso oscuro.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, sparkles, shake, blinkAt, text3d, roundRect, toy } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, sparkles, blinkAt, text3d, roundRect, toy } from "./kit.js";
 
 // Segundos de la voz (frase 08, segundos del video).
 const V = {
@@ -425,8 +425,10 @@ export async function diagnostico(ctx) {
     const tg = key(t, [[T.drop, [0, 0.1, 0]], [T.slam, [0, -0.3, 0], caida], [46.95, [0, 0.0, -0.2], E.inOutSine],
       [47.9, [0, -0.45, -1.7], E.inOut], [52.0, [0.05, -0.45, -1.72], E.inOutSine], [56.4, [0, -0.45, -1.7], E.inOutSine],
       [57.6, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
-    const [sx, sy] = shake(t, T.slam, 0.07, 0.45);
-    const [sx2, sy2] = shake(t, V.crecer, 0.06, 0.4);
+    // Ronda 7: sin temblor aleatorio (cambiaba todo el cuadro de uno al
+    // siguiente): un rebote vertical suave que se apaga.
+    const rebote = (t0, amp, dur) => { const k = (t - t0) / dur; return k < 0 || k > 1 ? 0 : -amp * Math.sin(k * Math.PI * 3) * (1 - k) * (1 - k); };
+    const sx = 0, sy = rebote(T.slam, 0.09, 0.6), sx2 = 0, sy2 = rebote(V.crecer, 0.06, 0.5);
     // Ronda 5: mientras la tienda recorre la curva del camino (que se abre a
     // la derecha), la cámara la acompaña hacia la derecha y vuelve: antes la
     // tienda y su dueña se salían por el borde derecho (57.0 a 57.2).
@@ -446,7 +448,7 @@ export async function diagnostico(ctx) {
 
     // $99 cae, golpea (sobre la línea del subtítulo) y sube a ser el encabezado.
     const dk = seg(t, T.drop, T.slam, caida);
-    const squash = t > T.slam ? 1 - Math.sin(clamp((t - T.slam) / 0.3) * Math.PI) * 0.16 : 1;
+    const squash = t > T.slam ? 1 - Math.sin(clamp((t - T.slam) / 0.4) * Math.PI) * 0.12 : 1;
     // Ronda 5: el $99 grande ya no se apaga: en 0.55 s se encoge y vuela a su
     // lugar en la etiqueta fija de abajo (y≈1340 px, debajo de los subtítulos)
     // y «DIAGNOSTIC» entra con él. La lupa sale después.
@@ -459,8 +461,10 @@ export async function diagnostico(ctx) {
     const esc = 1 - vuelo;
     // Ronda 6: el $99 nace en 0.5 s (antes 0.28).
     const pop = seg(t, T.pop - 0.15, T.pop + 0.35, E.outBack), sube = seg(t, T.pop + 0.1, T.drop, E.out);
-    const pSlam = new THREE.Vector3(0, lerp(3.0 + sube * 0.3, 1.2, dk), 0.4);
-    price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk) - sube * 0.1 * (1 - dk), Math.sin(t * 1.3) * 0.1 * (t > T.slam ? 1 : 0) - (1 - pop) * 1.4, 0);
+    // Ronda 7: arranca más abajo (2.35 en vez de 3.0): con la mira más baja
+    // el $99 entraba en los 220 px de arriba.
+    const pSlam = new THREE.Vector3(0, lerp(2.35 + sube * 0.25, 1.2, dk), 0.4);
+    price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk) - sube * 0.1 * (1 - dk), Math.sin(t * 1.3) * 0.1 * seg(t, T.slam, T.slam + 0.6, E.inOutSine) - (1 - pop) * 1.4, 0);
     price.position.y += vuelo * 0.6; // sube un poco mientras se encoge
     const escPop = Math.max(0.001, pop);
     price.scale.set((Math.max(0.001, esc) * escPop) / Math.sqrt(squash), Math.max(0.001, esc) * escPop * squash, Math.max(0.001, esc) * escPop);
@@ -473,11 +477,11 @@ export async function diagnostico(ctx) {
     // Ronda 6: «DIAGNOSTIC» entra con el golpe del $99 (45.55), centrado debajo
     // del subtítulo (antes la mitad de abajo quedaba vacía hasta 46.9); cuando
     // el $99 baja a la etiqueta, se corre a la derecha para hacerle lugar.
-    const ek0 = seg(t, T.slam - 0.05, T.slam + 0.45, E.outBack) * (1 - fuera);
+    const ek0 = seg(t, T.slam - 0.05, T.slam + 0.55, E.out) * (1 - fuera);
     evalP.visible = ek0 > 0.001;
     enPantalla(6, lerp(0, 0.42, seg(t, T.up - 0.3, T.up + 0.2, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
     const sk = clamp((t - T.slam) / 0.6);
-    shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.15); shock.material.opacity = (1 - sk) * 0.45;
+    shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.15); shock.material.opacity = Math.sin(Math.min(1, sk * 2.5) * Math.PI / 2) * (1 - sk) * 0.5;
     const ps = sp.geometry.attributes.position;
     sp.userData.seeds.forEach((s, i) => { const k = clamp((t - T.slam - s[3] * 0.2) / 1.0); const a = s[0] * Math.PI * 2; ps.setXYZ(i, Math.cos(a) * (1 + k * 2.4), 0.3 + s[1] * 2.2 * Math.sin(k * Math.PI), 0.4 + Math.sin(a) * (1 + k * 1.4)); });
     ps.needsUpdate = true; sp.material.opacity = t > T.slam ? 0.8 * (1 - clamp((t - T.slam - 0.6) / 0.6)) : 0;

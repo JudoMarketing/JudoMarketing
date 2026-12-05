@@ -53,7 +53,7 @@ CUES = [
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
     (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
-    (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (44.75, "whoosh", 3, -21, None),
+    (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (44.65, "whoosh", 3, -27, None),
     # $99 (se rehace con la escena; ver CUES_99)
     # De cero
     (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
@@ -82,7 +82,7 @@ CUES_99 = [
     # $99 con la voz informativa (4 dic): golpes bajos, ninguno encima de la voz.
     # Segundos de la escena retocada (ronda 2 del auditor): golpe 45.55, insignia 46.9,
     # tarjeta 52.24 a 53.09, «with» 54.40, monedas 54.55, «without» 54.79, «paid ads» 55.40.
-    (45.40, "impacto", 4, -25, None), (45.47, "monedas", 1, -27, None), (46.9, "pop", 4, -16, None),
+    (45.55, "impacto", 4, -25, None), (45.62, "monedas", 1, -27, None), (46.9, "pop", 4, -16, None),
     (48.4, "pop", 4, -16, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
     (52.24, "whoosh", 2, -17, None), (53.09, "pop", 1, -15, None), (54.4, "pop", 2, -24, None),
     (54.55, "monedas", 2, -18, None), (54.79, "pop", 3, -16, None), (55.4, "monedas", 3, -19, None),

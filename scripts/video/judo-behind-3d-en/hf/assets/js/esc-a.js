@@ -887,10 +887,14 @@ export async function cuarto(ctx) {
   goldK.getWorldPosition(v); scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
   const upV = new THREE.Vector3();
   const RETRO = { p1: [1.9, 2.2, 0.5], t1: [0.0, 1.28, -0.9], kb: v.clone() };
-  // Primero se corre a la derecha (subir derecho pasaría por su cara: la J
-  // está bajo su barbilla) y después sube y se va atrás.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.4, 1.72, -0.8), new THREE.Vector3(0.75, 2.0, -0.8), new THREE.Vector3(1.3, 2.12, -0.15), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.3, 1.18, -0.86), new THREE.Vector3(0.42, 1.19, -0.92), new THREE.Vector3(0.3, 1.25, -1.0), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  // Ronda 7 (auditor v7: la cámara pasaba rozando la mano derecha, que
+  // llenaba el cuadro, y el teclado salía de lado en 0.3 s): primero SUBE
+  // casi derecho sobre la J (hacia el monitor, lejos de su cara: el teclado
+  // se achica y entran las manos desde arriba, pequeñas), y ya alta se va a
+  // la derecha y atrás, por encima de su hombro, mientras se inclina hacia
+  // la pantalla.
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(v.x + 0.05, v.y + 0.78, v.z - 0.14), new THREE.Vector3(0.6, 2.45, -0.75), new THREE.Vector3(1.35, 2.35, -0.05), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.02, v.y, v.z - 0.02), new THREE.Vector3(0.2, 1.22, -0.85), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -923,7 +927,7 @@ export async function cuarto(ctx) {
       if (i > 0) {
         // Distancia a lo que se ve: lo que mira o el teclado, lo más cercano.
         const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]));
-        RETRO.S.push(RETRO.S[i - 1] + q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.max(0.2, d));
+        RETRO.S.push(RETRO.S[i - 1] + q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.pow(Math.max(0.2, d), 1.4));
       }
       q0.copy(o.quaternion); p0.copy(o.position);
     }
@@ -936,7 +940,8 @@ export async function cuarto(ctx) {
       return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
     };
   }
-  RETRO.ta = 5.75; RETRO.tb = 7.75;
+  RETRO.ta = 5.68; RETRO.tb = 8.0;
+  window.__dbg = { kb: RETRO.kb.toArray(), head: junior.userData.head.getWorldPosition(new THREE.Vector3()).toArray() }; // KDBG
 
   function update(t) {
     // ---- cámara primero ----
@@ -964,10 +969,10 @@ export async function cuarto(ctx) {
         [9.3, [1.2, 2.0, 2.2], E.inOutSine],
         // Junior centrado (el saludo ya no se corta por la izquierda) y al
         // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
-        [10.1, [0.28, 2.2, 4.55], E.inOut],
-        [12.4, [0.3, 2.15, 4.4], E.inOutSine],
-        [13.5, [0.25, 2.35, 4.6], E.inOutSine],
-        [14.8, [0.25, 2.5, 4.3], E.inOut],
+        [10.1, [0.2, 1.88, 4.1], E.inOut],
+        [12.4, [0.22, 1.88, 4.0], E.inOutSine],
+        [13.5, [0.2, 2.15, 4.35], E.inOutSine],
+        [14.8, [0.2, 2.25, 4.05], E.inOut],
       ]);
       tg = key(t, [
         [RETRO.tb, RETRO.t1],
@@ -977,17 +982,17 @@ export async function cuarto(ctx) {
         [9.3, [0.25, 1.48, -0.25], E.inOutSine],
         // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
         // sobre la franja del subtítulo.
-        [10.1, [0.14, 1.12, -0.2], E.inOut],
-        [12.4, [0.18, 1.14, -0.2], E.inOutSine],
-        [13.5, [0.2, 1.55, -0.3], E.inOutSine],
-        [14.8, [0.2, 1.62, -0.4], E.inOut],
+        [10.1, [0.08, 0.97, -0.2], E.inOut],
+        [12.4, [0.12, 0.99, -0.2], E.inOutSine],
+        [13.5, [0.15, 1.26, -0.3], E.inOutSine],
+        [14.8, [0.15, 1.33, -0.4], E.inOut],
       ]);
       upV.set(0, 1, 0);
     }
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.75, 48], [7.75, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.0, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -1097,7 +1102,7 @@ export async function cuarto(ctx) {
     // aparecía y se apagaba de golpe).
     if (J.tag) {
       const tk = seg(t, 10.1, 10.55, E.inOutSine) * (1 - seg(t, T.logo - 0.55, T.logo - 0.1, E.inOutSine));
-      J.tag.visible = tk > 0.001; J.tag.material.opacity = tk; J.tag.position.y = 2.74;
+      J.tag.visible = tk > 0.001; J.tag.material.opacity = tk; J.tag.position.y = 2.6;
     }
 
     // ---- bandera: salta en «Venezuela» y ondea ----
@@ -1122,14 +1127,14 @@ export async function cuarto(ctx) {
     const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
     logo.visible = t > T.logo;
     mon.getWorldPosition(v); v.y += 0.95;
-    const dest = new THREE.Vector3(-0.1, 3.3, -1.15);
+    const dest = new THREE.Vector3(-0.1, 3.2, -1.15);
     const rush = seg(t, 14.45, 14.95, E.inOutSine);
     logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk));
     // Ronda 4: al final se acerca a la cámara por su misma línea de vista y
     // baja un poco, para que el borde de arriba no entre en los 230 px.
     // (el zoom del corte de 14.8 lo agranda: aquí solo baja).
     logo.position.y -= rush * 0.8;
-    logo.scale.setScalar(Math.max(0.001, lerp(0.12, 1, lk)));
+    logo.scale.setScalar(Math.max(0.001, lerp(0.12, 0.88, lk)));
     logo.rotation.y = lerp(-0.5, 0, lk) + Math.sin(t * 1.6) * 0.12 * lk;
     logo.rotation.x = Math.sin(t * 1.3) * 0.05;
     const ls = logoSpark.geometry.attributes.position;

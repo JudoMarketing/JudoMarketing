@@ -606,6 +606,14 @@ export async function escalones(ctx) {
   const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
   const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
   const shopSp = sparkles(30, "#fff1b8", 0.12, 12); scene.add(shopSp);
+  // Continuidad con la escena 9 (auditor v7: YOU terminaba la 9 con su tienda
+  // en las manos y empezaba la 10 con las manos vacías). La 10 empieza con la
+  // misma tiendita en sus manos (la de «de cero», a su escala); de 64.0 a 65.0
+  // del video la suelta, sube flotando y sale del cuadro por arriba. Allá crece después como su tienda grande.
+  const mini = tienda({ sign: "OPEN", lit: 0.7 }); mini.scale.setScalar(0.235 * 0.78); scene.add(mini);
+  mini.add(at(mesh(G.box(2.1, 0.12, 1.7, 0.04), mat("#8a6a4a", { r: 0.8 })), 0, -0.06, 0));
+  const miniSp = sparkles(22, "#fff1b8", 0.09, 14); scene.add(miniSp);
+  const MINI = { rel: 56.0, out: 57.0 };
 
   // Plan de pasos: cada uno sube un escalón con el pie que guía y el otro se junta.
   const CZ = 0.35;
@@ -621,7 +629,9 @@ export async function escalones(ctx) {
   // una grúa: el plano abierto cuyo punto de mira sube con YOU, así sus pies
   // quedan siempre arriba de y≈1000 y la tienda y el pin entran cuando él ya
   // va arriba.
-  const FK0 = 55.85, FK1 = 56.8;
+  // (auditor v7: la cámara subía en unos 0.5 s de 64.1 a 64.6; ahora el
+  // cambio de plano dura 1.6 s con una curva suave.)
+  const FK0 = 55.8, FK1 = 57.4;
   // Tablero: entra en «create» (64.41) y se palomea con su palabra: strategy
   // 64.91, position 65.61, budget 69.93 (segundos del video).
   const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.91, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
@@ -644,7 +654,7 @@ export async function escalones(ctx) {
     const st = climbState(t);
     // Abre antes (auditor, 4.ª pasada: a los 67.0 del video la tienda quedaba
     // cortada arriba y a la derecha, con el letrero en los 220 px de arriba).
-    const fk = seg(t, FK0, FK1, E.inOut);
+    const fk = seg(t, FK0, FK1, E.inOutSine);
     const fx = st.x, fy = st.y;
     // Cámara en diagonal desde adelante a la izquierda, mirando escaleras
     // arriba (auditor, 5.ª pasada: de frente la mitad de abajo era piso beige
@@ -718,7 +728,9 @@ export async function escalones(ctx) {
       // monedas y su destello quedaban delante de la boca).
       const cupA = [0.13 * s, 0.8 + cheer * 0.04, 0.5];
       const plan = [0.42 * s, 0.75, 0.1];
-      const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
+      // Al empezar sostiene la tiendita como al final de la escena 9.
+      const hold = [0.13 * s, 0.82, 0.66], holdK = 1 - seg(t, MINI.rel, MINI.rel + 0.4);
+      const q = walkArm.map((v, i) => lerp(lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK), hold[i], holdK));
       armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
     }
     // Sombras de contacto de los pies
@@ -749,19 +761,36 @@ export async function escalones(ctx) {
     shop.visible = shk > 0.001; shop.scale.set(1.32 * Math.min(1, 0.6 + 0.4 * shk), 1.32 * Math.max(0.001, shk), 1.32 * Math.min(1, 0.6 + 0.4 * shk));
     burstAt(shopSp, t, T.shop + 0.2, new THREE.Vector3(SHX, PY + 1.4, SHZ + 0.4), 1.3);
     // Plan: entra en «plan» y se palomea en «clear plan» y en «budget»
-    const bk = seg(t, T.plan - 0.3, T.plan + 0.2, E.out);
+    // (auditor v7: aparecía en menos de 0.4 s) Crece en 0.7 s, de 64.1 a 64.8.
+    const bk = seg(t, 56.1, 56.8, E.inOut);
     plate.scale.setScalar(Math.max(0.001, bk)); board.visible = bk > 0.001;
     checks.forEach((c, i) => { const ti = [T.c1, T.c2, T.c3][i]; const k = seg(t, ti - 0.1, ti + 0.4, E.outBack); c.scale.setScalar(Math.max(0.001, k)); c.visible = k > 0.001; });
     // Monedas grandes que caen en sus manos y quedan apiladas
     const mid = handPos(client, -1).add(handPos(client, 1)).multiplyScalar(0.5);
+    const toCam = camera.position.clone().sub(mid).setY(0).normalize();
+    // Tiendita de la escena 9: en las manos, y después sube y se va.
+    {
+      // Punto de sostén fijo (YOU quieto al pie de la escalera hasta 56.2):
+      // las manos en (0, 0.82, 0.66) de su espacio, girado 90° y a escala.
+      const A0 = new THREE.Vector3(xs[0] + 0.66 * CS, 0.03 + 0.82 * CS + 0.095 * CS, CZ);
+      const k = seg(t, MINI.rel, MINI.out, (x) => x * x);
+      mini.visible = t < MINI.out;
+      const held = t < MINI.rel ? mid.clone().add(new THREE.Vector3(0, 0.095 * CS, 0)) : A0;
+      // Sube casi derecho (por delante de su cara, lejos del tablero PLAN).
+      mini.position.copy(held).add(new THREE.Vector3(1.0 * k, 7.5 * k * k + 0.6 * k, -0.6 * k));
+      mini.rotation.set(0, Math.PI / 2 + 0.6 * k * k, 0.15 * Math.sin(k * Math.PI));
+      burstAt(miniSp, t, MINI.rel, A0.clone().add(new THREE.Vector3(0, 0.15, 0)), 0.35);
+    }
     let lastLand = -10;
     fallC.forEach((c, i) => {
-      const t0 = T.coins + i * 0.16, tl = t0 + 0.32, k = clamp((t - t0) / 0.32);
+      // (auditor v7: salían de la nada encima del toldo) Caen desde fuera del
+      // cuadro, más cerca de la cámara que el toldo, y aterrizan a la misma hora.
+      const FALL = 0.6, t0 = T.coins + 0.32 - FALL + i * 0.16, tl = t0 + FALL, k = clamp((t - t0) / FALL), kk = k * k;
       const yTop = mid.y + 0.1 + i * 0.04;
       c.visible = t > t0;
       // Caen rápido desde arriba del cuadro y por delante de él (nunca a
       // través de la cabeza ni quietas sobre ella).
-      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012, lerp(yTop + 1.9, yTop, E.in(k)), mid.z + Math.cos(i * 1.7) * 0.01 + (1 - E.in(k)) * 0.6);
+      c.position.set(mid.x + Math.sin(i * 2.3) * 0.012 + (1 - kk) * toCam.x * 1.4, lerp(yTop + 5.5, yTop, kk), mid.z + Math.cos(i * 1.7) * 0.01 + (1 - kk) * toCam.z * 1.4);
       c.rotation.set(-Math.PI / 2 + (1 - k) * 0.7 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 3);
       if (t > tl) lastLand = tl;
     });
@@ -1068,8 +1097,8 @@ export async function engranajesChat(ctx) {
   //    frenado, y el último tramo de cada entrada es derecho hacia el vecino
   //    ya puesto (punta contra hueco): nunca pasan por delante de otra pieza.
   //    C sube desde la ranura rodando por la cremallera (engranado con ella
-  //    todo el camino); B baja desde arriba y entra hacia C; A llega por la
-  //    izquierda y entra hacia B.
+  //    todo el camino); B llega por la izquierda, alto, y entra hacia C; A
+  //    llega por la izquierda, más abajo, y entra hacia B.
   const tPop = [65.25, 65.1, 64.95], POP = 0.25, GRAV = 18;
   const tIn = [66.35, 66.0, 65.7], DUR = 0.7;
   const ZOFF = 0.32; // la cara de adelante (0.49) no sale del frente de la base (0.5)
@@ -1079,7 +1108,9 @@ export async function engranajesChat(ctx) {
   const uB = new THREE.Vector2(Math.cos(Math.PI + angBC), Math.sin(Math.PI + angBC)), uA = new THREE.Vector2(Math.cos(Math.PI + angAB), Math.sin(Math.PI + angAB));
   const pathIn = [
     [new THREE.Vector2(-4.7, 3.4), cA.clone().addScaledVector(uA, 0.5), cA.clone()],
-    [new THREE.Vector2(cB.x - 1.3, 8.6), cB.clone().addScaledVector(uB, 0.7), cB.clone()],
+    // (B también llega por la izquierda, bajo las luces del letrero: desde
+    // arriba pasaba por delante del letrero GROWTH.)
+    [new THREE.Vector2(-4.7, 4.3), cB.clone().addScaledVector(uB, 0.7), cB.clone()],
   ];
   const spinIn = [-1.4, 1.6];
   const RISE = 2.2; // C sube desde 2.2 debajo de su eje (dentro de la base)
