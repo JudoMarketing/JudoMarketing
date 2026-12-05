@@ -1,4 +1,4 @@
-// Escenas 4 y 5: el dojo (14.8 a 22.4 s) y las tiendas contra el gigante (22.4 a 34.6 s).
+// Escenas 4 y 5: el dojo (14.8 a 22.7 s) y las tiendas contra el gigante (22.7 a 34.6 s).
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect, capaPelo } from "./kit.js";
 import { logo3d, polvo } from "./esc-a.js";
@@ -405,9 +405,9 @@ export async function dojo(ctx) {
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
     const tg = key(t, [[14.8, [1.75, 0.3, 0.6]], [16.4, [1.8, 0.3, 0.6], E.inOutSine], [18.9, [1.85, 0.3, 0.6], E.inOutSine], [19.45, [1.5, 0.45, 0.6], E.inOut],
-      [20.3, [0.2, 0.45, 0.6], E.inOutSine], [20.9, [-0.38, 0.38, 0.6], E.inOutSine], [22.4, [0.22, 0.32, 0.6], E.inOut]]);
-    const d = key(t, [[14.8, 9.4], [16.4, 9.2], [18.9, 9.0], [19.45, 9.4, E.inOut], [20.3, 10.6, E.inOutSine], [20.9, 9.7, E.inOutSine], [22.4, 9.1, E.inOut]]);
-    const hgt = key(t, [[14.8, 2.45], [19.45, 2.5], [20.3, 2.95, E.inOutSine], [20.9, 2.5, E.inOutSine], [22.4, 2.4, E.inOut]]);
+      [20.3, [0.2, 0.45, 0.6], E.inOutSine], [20.9, [-0.38, 0.38, 0.6], E.inOutSine], [22.7, [0.28, 0.32, 0.6], E.inOut]]);
+    const d = key(t, [[14.8, 9.4], [16.4, 9.2], [18.9, 9.0], [19.45, 9.4, E.inOut], [20.3, 10.6, E.inOutSine], [20.9, 9.7, E.inOutSine], [22.7, 9.0, E.inOut]]);
+    const hgt = key(t, [[14.8, 2.45], [19.45, 2.5], [20.3, 2.95, E.inOutSine], [20.9, 2.5, E.inOutSine], [22.7, 2.38, E.inOut]]);
     const [sx, sy] = shake(t, T.land, 0.08, 0.5);
     const tgt = new V3(tg[0] + sx * 0.3, tg[1], tg[2]);
     const pos = new V3(tg[0] + sx, hgt + sy, tg[2] + d);
@@ -423,7 +423,7 @@ export async function dojo(ctx) {
     ponCamara(t);
 
     // ---- estandarte ----
-    banPiv.scale.y = Math.max(0.02, E.outBounce(clamp((t - T.ban) / 0.42)));
+    banPiv.scale.y = Math.max(0.02, E.outBounce(clamp((t - T.ban) / 0.6))); // (6.ª pasada: 0.6 s, nada nace en menos de 0.5 s)
     banPiv.rotation.x = Math.sin(clamp((t - T.ban - 0.3) / 1.2) * Math.PI * 3) * 0.04 * (1 - clamp((t - T.ban - 0.3) / 1.2));
 
     // ---- el pequeño ----
@@ -1077,11 +1077,13 @@ export async function gigantes(ctx) {
     const tg = key(t, [[22.4, CAM.t0], [24.0, CAM.t1, E.inOut], [26.3, CAM.t2, E.inOutSine],
       [27.5, CAM.t3, E.inOut], [28.8, [-0.75, 0.3, 0.5], E.inOut], [32.5, [-0.8, 0.3, 0.5], E.inOutSine],
       [34.6, [-0.85, 0.3, 0.5], E.inOutSine]]);
+    { const q = new URLSearchParams(location.search).get("gcam"); if (q && t >= 28.8) { const v = q.split(",").map(Number); p[0] = v[0]; p[1] = v[1]; p[2] = v[2]; tg[0] = v[3]; tg[1] = v[4]; tg[2] = v[5]; } } // DEBUG-B6
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
     const sube = rise * 0.88;
     camera.position.set(p[0] + sx, p[1] + sy + sube, p[2]);
     camera.lookAt(tg[0], tg[1] + sube, tg[2]);
     camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.5, CAM.f3, E.inOut], [28.8, 46, E.inOut]]);
+    { const q = new URLSearchParams(location.search).get("gcam"); if (q && t >= 28.8) camera.fov = Number(q.split(",")[6]); } // DEBUG-B6
     camera.updateProjectionMatrix();
 
     jard.position.x = JARD.x - 1.8 * seg(t, 27.55, 28.6, E.inOut);
