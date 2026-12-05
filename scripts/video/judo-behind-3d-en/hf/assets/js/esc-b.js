@@ -908,10 +908,11 @@ function megaCorp(w = 2.6) {
   });
   const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.5 });
   // (8.ª pasada: «MEGA CORP» medía ~25 px.) Letrero casi del ancho de la torre.
-  g.add(at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM), 0, 3.75, d / 2 + 0.06));
+  g.userData.sign1 = at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM.clone()), 0, 3.75, d / 2 + 0.06); g.add(g.userData.sign1);
   // Otro más arriba, fuera del cuadro hasta que la cámara sube con las
   // tiendas: entra por arriba mientras el de abajo sale por abajo.
-  g.userData.sign2 = at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM), 0, 10.6, d / 2 + 0.06); g.add(g.userData.sign2);
+  g.userData.sign2 = at(mesh(G.box(w * 0.8, w * 0.64, 0.1, 0.04), signM.clone()), 0, 10.6, d / 2 + 0.06); g.add(g.userData.sign2);
+  for (const m of [g.userData.sign1, g.userData.sign2]) m.material.transparent = true;
   g.add(at(mesh(G.box(w * 0.72, 0.7, d * 0.72, 0.06), mat("#1d2438", { r: 0.5 })), 0, h + 0.35, 0));
   g.add(at(mesh(G.box(w * 0.4, 0.5, d * 0.4, 0.05), trimM), 0, h + 0.95, 0));
   g.add(at(mesh(G.cyl(0.04, 0.04, 1.6, 8), trimM), 0, h + 2.0, 0));
@@ -1272,7 +1273,14 @@ export async function gigantes(ctx) {
     tower.visible = tk > 0.001;
     // El segundo letrero no pasa por el cuadro mientras la torre sale del suelo
     // (se verían tres); aparece cuando ya está fuera de cuadro, arriba.
-    tower.userData.sign2.visible = t > 28.95;
+    // (8.ª pasada, coordinador: se veían dos letreros a la vez.) Un solo
+    // letrero visible en cada momento: el de abajo se funde (0.5 s) cuando la
+    // cámara empieza a subir, antes de llegar a la franja del subtítulo, y
+    // después el de arriba entra por arriba con un fundido de 0.5 s.
+    const k1 = 1 - seg(t, 32.45, 32.95, E.inOut), k2 = seg(t, 33.0, 33.5, E.inOut);
+    const { sign1, sign2 } = tower.userData;
+    sign1.material.opacity = k1; sign1.visible = k1 > 0.001;
+    sign2.material.opacity = k2; sign2.visible = t > 28.95 && k2 > 0.001;
     dust.position.set(TX - 0.3, 0.1, TZ + 1.6); dust.update(clamp((t - T.rise) / 1.8), 2.2);
     // Engranajes: entran a su eje, engranan y suben la losa por la cremallera
     lift.position.y = rise + BASE;
