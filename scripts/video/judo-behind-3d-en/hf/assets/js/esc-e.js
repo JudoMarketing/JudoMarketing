@@ -39,7 +39,6 @@ function docTex() {
 }
 
 export async function caminata(ctx) {
-  const DBG_E = typeof location !== "undefined" && /[?&]dbg=e/.test(location.search); // TEMP
   const { scene, camera, key: sun, hemi, rim } = stage({ top: "#5b86ff", bottom: "#ffd3a6", fog: "#ffd1b0", fogNear: 22, fogFar: 95, keyColor: "#ffe2b8", key: 2.6, keyPos: [-2, 7, -14], rimColor: "#fff1dc", rim: 1.1, rimPos: [3, 5, 9], hemiTop: "#cfdcff", hemiBottom: "#6a8a4a", hemi: 0.75, shadowSize: 10 });
   const skyU = scene.children[0].material.uniforms;
   sun.target.position.set(0, 0, 4);
@@ -527,7 +526,7 @@ export async function caminata(ctx) {
     // y la palma de YOU detrás. PALM_HALF = medio grueso de la palma de kit
     // (0.115 · PALMA[0]) más 1.5 mm: las palmas quedan a 3 mm (se tocan).
     const NF = v3(Math.cos(-0.3), 0, Math.sin(-0.3)), PALM_HALF = 0.115 * 0.72 + 0.0015;
-    if (t > T.five - 0.6 && t < T.five + 0.75) {
+    if (t > T.five - 0.6 && t < T.five + 1.3) {
       // (auditor, 10.ª pasada, 82.30 a 82.45 del video: el pulgar y la palma de
       // Junior se metían 3.4 cm en la mano del cliente. El pulgar de kit apunta
       // hacia el lado de la palma y sobresalía 2 cm de ella; con la normal girada
@@ -537,14 +536,17 @@ export async function caminata(ctx) {
       // palmas se tocan (3 mm) de T.five a T.five + 0.07 (82.30 a 82.37 del
       // video). Después rebotan hacia afuera y se separan.
       const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in);
-      // Bajada en dos tramos: la IK lleva la mano a un punto más bajo, por fuera
-      // del hombro y un poco atrás (dn1: lejos de la otra mano, de la hoja y del
-      // torso), y de ahí a su sitio de la pose (dn2), que en el giro queda atrás.
-      const dn1 = seg(t, T.five + 0.07, T.five + 0.4, E.inOut), dn2 = seg(t, T.five + 0.36, T.five + 0.72, E.inOut);
+      // Bajada en dos tramos: la IK baja la mano por delante, cada una de su
+      // lado del hueco entre los dos (dn1: lejos de la otra mano, de la hoja y
+      // del torso), y la deja ahí mientras giran hacia la cámara; cuando su
+      // sitio de la pose ya quedó al costado, vuelve a él (dn2). (Si volvía
+      // enseguida, ese sitio todavía estaba detrás del cuerpo y la mano pasaba
+      // por dentro del torso.)
+      const dn1 = seg(t, T.five + 0.07, T.five + 0.5, E.inOut), dn2 = seg(t, T.five + 0.75, T.five + 1.25, E.inOut);
       // Los giros de hombro y codo pasan de la pose a la IK solo cuando la mano
       // todavía está (o ya está) en su sitio de la pose: así no salta.
       const ow = E.inOut(clamp(up / 0.3)) * (1 - E.inOut(clamp((dn2 - 0.7) / 0.3)));
-      const oh = up * (1 - seg(t, T.five + 0.1, T.five + 0.5, E.inOut));
+      const oh = up * (1 - seg(t, T.five + 0.7, T.five + 1.15, E.inOut));
       // Rebote: las dos manos saltan hacia afuera (a lo largo de la normal) y un
       // poco arriba justo después del contacto.
       const rb = Math.sin(clamp((t - T.five - 0.07) / 0.3) * Math.PI);
@@ -552,12 +554,13 @@ export async function caminata(ctx) {
         // Carga: la mano sube por SU lado, por fuera del hombro y a su altura
         // (antes subía junto a la barba; un poco más adelante quedaba en medio
         // de los dos y las manos se cruzaban al subir). La IK lleva la mano de la
-        // carga al contacto, al rebote y a un punto bajo por fuera del hombro, y
-        // de vuelta a su sitio; al empezar y al terminar, los giros de
+        // carga al contacto, al rebote y a un punto bajo delante (la de YOU,
+        // detrás de su hoja, como si la sostuviera: si quedaba a medias, los
+        // dedos asomaban junto al pendrive), y de vuelta a su sitio; al empezar y al terminar, los giros de
         // hombro y codo se mezclan con los de la pose (antes la IK iba a la
         // posición de la pose con otro giro del antebrazo: la mano saltaba al
         // empezar y al terminar, y al bajar pasaba por dentro del torso).
-        const wind = loc(0.56 * s, 1.3, 0.04), contact = P5.clone().addScaledVector(NF, PALM_HALF * sx), low = loc(0.66 * s, 1.0, 0.14);
+        const wind = loc(0.64 * s, 1.16, 0.04), contact = P5.clone().addScaledVector(NF, PALM_HALF * sx), low = sx > 0 ? v3(0.2, 0.82, 1.15) : v3(-0.22, 0.88, 1.12);
         const A = ch.userData.arms[s];
         qSh0.copy(A.sh.quaternion); qElb0.copy(A.el.quaternion);
         // Polo del codo: el de la pose al empezar y al terminar (así la IK en el
@@ -568,7 +571,6 @@ export async function caminata(ctx) {
         const pole = poleP.lerp(v3(0.9 * s, -1, -0.3).normalize(), up * (1 - dn2));
         const tgt = ph.clone().lerp(wind, up).lerp(contact, hit).addScaledVector(NF, 0.05 * sx * rb).add(v3(0, 0.025 * rb, 0)).lerp(low, dn1).lerp(ph, dn2);
         armIK(ch, s, tgt, pole.toArray());
-        if (DBG_E) { (window.__dbgC ||= {})[s] = { t, tgt: tgt.toArray(), ph: ph.toArray(), ik: handPos(ch, s).toArray(), ow, dn2 }; } // TEMP
         A.sh.quaternion.copy(qSh0.slerp(A.sh.quaternion, ow));
         A.el.quaternion.copy(qElb0.slerp(A.el.quaternion, ow));
         ch.updateMatrixWorld(true);
@@ -617,9 +619,10 @@ export async function caminata(ctx) {
     const cp = clap.geometry.attributes.position;
     // (auditor, 10.ª pasada: el destello iba 15 cm delante de las manos y tapaba
     // a medias el contacto.) Nace DETRÁS de las manos (25 cm atrás, las palmas lo
-    // tapan con el depth test) y sale en un anillo en el plano de la pantalla
-    // que empieza a 14 cm del contacto: la línea donde se tocan queda limpia.
-    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, rr = 0.14 + k * (0.35 + s[2] * 0.3); cp.setXYZ(i, P5.x + Math.cos(a) * rr, P5.y + 0.03 + Math.sin(a) * rr * 0.85, P5.z - 0.25 - s[1] * 0.1); });
+    // tapan con el depth test) y sale en un abanico hacia arriba, en el plano de
+    // la pantalla, que empieza a 14 cm del contacto: la línea donde se tocan
+    // queda limpia y las manos, que bajan, no pasan por las chispas.
+    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = Math.PI * (0.08 + 0.84 * s[0]), rr = 0.14 + k * (0.35 + s[2] * 0.3); cp.setXYZ(i, P5.x + Math.cos(a) * rr, P5.y + 0.03 + Math.sin(a) * rr * 0.85, P5.z - 0.25 - s[1] * 0.1); });
     cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - E.inOutSine(clamp((t - T.five - 0.2) / 0.55))) : 0;
     // ---- ME/YOU se van antes de que suban las insignias
     const tagK = 1 - seg(t, 74.9, 75.5, E.inOut);
@@ -647,7 +650,6 @@ export async function caminata(ctx) {
     grow.forEach((g, i) => { const k = seg(t, T.away + 0.6 + i * 0.13, T.away + 1.1 + i * 0.13, E.outBack); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; g.position.z = zTurn - 0.6 - i * 0.2; });
     // ---- Sombras de contacto de los pies
     let n = 0;
-    if (DBG_E) window.__E = { jr, cl, doc, camera, THREE, clap, P5, NF, T };
     for (const ch of [jr, cl]) {
       ch.updateMatrixWorld(true);
       for (const s of [-1, 1]) {
