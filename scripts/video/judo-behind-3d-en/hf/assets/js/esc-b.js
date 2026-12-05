@@ -867,11 +867,11 @@ export async function dojo(ctx) {
 // (10.ª pasada) Dientes más finos (más holgura entre flancos) y ruedas de
 // canto fino: vistos desde abajo y de lado, el canto de un diente no pisa en
 // pantalla al diente vecino (medido en cada cuadro, ver gigantes).
-// (11.ª pasada) Dientes más anchos y más cortos (cabeza 0.6·m, pie 0.8·m,
-// medio ancho 0.25·paso al pie y 0.15·paso en la cabeza): el engrane se lee
-// como engrane y no como dos estrellas encimadas. Holgura de flanco ~0.11·paso
-// a cada lado y 0.2·m en el fondo.
-const ADD = 0.6, DED = 0.8, HPIE = 0.25, HCAB = 0.15;
+// (11.ª pasada) Dientes más anchos y más cortos (cabeza 0.6·m, pie 0.9·m,
+// medio ancho 0.24·paso al pie y 0.14·paso en la cabeza): el engrane se lee
+// como engrane y no como dos estrellas encimadas. Holgura de flanco ~0.12·paso
+// a cada lado y 0.3·m en el fondo (medido en pantalla: 2 px o más).
+const ADD = 0.6, DED = 0.9, HPIE = 0.24, HCAB = 0.14;
 function ruedaGeo(n, p, depth = 0.28) {
   const m = p / Math.PI, rp = (n * p) / (2 * Math.PI), rr = rp - DED * m, rt = rp + ADD * m, P = (2 * Math.PI) / n;
   const s = new THREE.Shape();
@@ -1168,7 +1168,7 @@ export async function gigantes(ctx) {
     { txt: "AI", teeth: 7, m: mat("#2c2a3e", { r: 0.5, m: 0.4 }), lab: { bg: "#12111d", ring: "#c9a5ff", color: "#ffffff" }, at: 30.3 },
     { txt: "STRATEGY", teeth: 9, m: mat("#aeb3c0", { r: 0.5, m: 0.75 }), lab: { bg: "#e7e9ef", ring: "#5b6070", color: "#1b1928" }, at: 31.7 },
   ];
-  const CANTO = 0.08;
+  const CANTO = 0.06;
   gearDef.forEach((d) => { d.R = ruedaGeo(d.teeth, PITCH, CANTO); d.rp = d.R.rp; d.r = d.R.rt; });
   const [gT, gA, gS] = gearDef;
   // Elevador: la acera de las tiendas (losa de 0.6 m hundida en el suelo: su
