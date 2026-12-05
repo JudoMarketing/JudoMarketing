@@ -392,7 +392,7 @@ export async function dojo(ctx) {
 
   // (6.ª pasada: el giro del pequeño dura 0.55 s, de 18.95 a 19.5; antes eran
   // 180° en 0.3 s. El agarre llega antes, en 18.7.)
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.7, turn: 18.95, load: 19.5, off: 20.2, land: 20.83, suelta: 19.85, up: 21.05, bow2: 21.75 };
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.7, turn: 18.95, load: 19.5, off: 20.2, land: 20.83, suelta: 19.72, up: 21.05, bow2: 21.75 };
   const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 2.9;
   // Agarre (auditor, 5.ª pasada: en 19.2 las cuatro manos se juntaban):
@@ -442,6 +442,9 @@ export async function dojo(ctx) {
     const tira = seg(t, T.load, 20.15, E.inOut) * (1 - seg(t, 20.95, 21.25, E.inOut));
     const rise = seg(t, T.up, T.up + 0.45, E.inOut);
     const bow2 = Math.sin(clamp((t - T.bow2) / 0.65) * Math.PI);
+    // Al soltar, remata el tirón: puños cerrados que bajan hacia su pecho
+    // (se lee que él tiró al grande, no que se agachó).
+    const tiron = seg(t, T.suelta, T.suelta + 0.35, E.inOut) * (1 - seg(t, 20.85, 21.35, E.inOut));
     const paso = 1 - seg(t, 15.95, 16.4, E.inOut), pasoK = Math.sin(clamp((t - 15.95) / 0.45) * Math.PI);
     const sx0 = SX0 - 0.3 * paso + 0.14 * ajK + 0.12 * seg(t, T.grip - 0.35, T.grip, E.inOut);
     // Grande: dónde está su cadera en x antes de volar.
@@ -457,10 +460,10 @@ export async function dojo(ctx) {
     small.pose({
       bend: bow * 0.6 + g2 * 0.12 + planta * 0.12 - reach * 0.2 * (1 - turn) + carga * 0.3 + tira * (1.0 - 0.8 * seg(t, T.off - 0.3, 20.4, E.inOut)) - rise * 0.02 + bow2 * 0.5 + br * 0.015,
       nod: -g2 * 0.08 + reach * 0.12 * (1 - turn) + bow * 0.2 + carga * 0.2 - tira * 0.25 + bow2 * 0.25 + br * 0.01,
-      shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.85 + ajR * 0.2, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.8 - ajL * 0.2,
+      shLx: -g2 * (0.95 + bote * 0.06) + planta * 0.85 + ajR * 0.2 - tiron * 0.55, shRx: -g2 * (0.85 - bote * 0.06) + planta * 0.8 - ajL * 0.2 - tiron * 0.55,
       // Al girar abre un poco los codos: las manos no rozan su propio gi.
-      shLz: g2 * 0.22 + br * 0.025 + 0.1 + abre * 0.35, shRz: g2 * 0.18 + br * 0.025 + 0.1 + abre * 0.35,
-      elL: -0.3 - g2 * 0.85 + planta * 0.2, elR: -0.3 - g2 * 0.75 + planta * 0.2,
+      shLz: g2 * 0.22 + br * 0.025 + 0.1 + abre * 0.35 + tiron * 0.15, shRz: g2 * 0.18 + br * 0.025 + 0.1 + abre * 0.35 + tiron * 0.15,
+      elL: -0.3 - g2 * 0.85 + planta * 0.2 - tiron * 1.5, elR: -0.3 - g2 * 0.75 + planta * 0.2 - tiron * 1.5,
       hipL: -g2 * 0.3 - planta * 0.25 - carga * 0.75 - tira * 0.2 - bow2 * 0.1 - pasoK * 0.45 - ajL * 0.55, hipR: g2 * 0.25 - planta * 0.2 - carga * 0.75 - tira * 0.1 - bow2 * 0.1 + pasoK * 0.15 - ajR * 0.4,
       knL: g2 * 0.42 + planta * 0.35 + carga * 1.15 + tira * 0.25 + pasoK * 0.5 + ajL * 0.8, knR: g2 * 0.32 + planta * 0.35 + carga * 1.15 + tira * 0.2 + ajR * 0.6,
       twist: carga * 0.25 + tira * 0.2, side: Math.sin((t - T.guard) * 3.6) * 0.03 * g2,
@@ -468,8 +471,7 @@ export async function dojo(ctx) {
       y: 0,
     });
     plantar(S, (dy) => { S.body.position.y = dy + Math.max(0, bote) * 0.035; });
-    dS[-1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)));
-    dS[1](lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)));
+    for (const s of [-1, 1]) dS[s](Math.max(lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)), 0.9 * tiron));
 
     // ---- el grande ----
     const brB = Math.sin(t * 1.9 + 1);
@@ -613,13 +615,11 @@ export async function dojo(ctx) {
       const wP = clamp(1 - Math.abs(u - 0.45) / 0.28) * reach;
       if (wP > 0) for (const s of [-1, 1]) alcanzar(S.arms[s], wp(S.arms[s].hand).lerp(S.spine.localToWorld(new V3(0.3 * s, 0.34, 0.42)), wP), polo(0, -1, -0.35 * s));
       const rS = { 1: wp(S.arms[1].hand), [-1]: wp(S.arms[-1].hand) };
-      // Punto donde se encuentran (de espaldas): sobre la línea que va del
-      // hombro del pequeño al del grande, a medio brazo del pequeño y un poco
-      // hacia afuera (lejos de su cabeza).
-      const enlace = (s) => {
-        const a = wp(S.arms[s].sh), b = wp(B.arms[s].sh), d = b.clone().sub(a), L = d.length();
-        return a.addScaledVector(d.normalize(), Math.min(0.42, L * 0.4)).add(new V3(0.2 * s, 0.05, 0).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
-      };
+      // Punto donde se encuentran (de espaldas): detrás del hombro del
+      // pequeño y a su altura (como quien toma las correas de una mochila).
+      // Visto desde la cámara queda detrás de la nuca, no encima de la cara
+      // ni de la oreja.
+      const enlace = (s) => S.spine.localToWorld(new V3(0.6 * s, 0.55, -0.72));
       // Desde dónde llega la mano del grande a la manga del pequeño: por debajo y por fuera.
       const desdeB = (sS, sB, y) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, y, 0)); return a.clone().add(e.localToWorld(new V3(sS, y, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
       for (let pasada = 0; pasada < 3; pasada++) {
@@ -645,7 +645,7 @@ export async function dojo(ctx) {
         if (kSh > 0) for (const s of [1, -1]) alcanzar(B.arms[s], rB[s].clone().lerp(enlace(s), kSh), new V3(s, 0.6, -0.4).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
         big.updateWorldMatrix(true, true);
         if (wS2 > 0) for (const s of [1, -1]) {
-          const m = sobreBrazo(B.arms[s].el, -0.2, 0.124, S.spine.localToWorld(new V3(0.8 * s, 0.1, 0.6)));
+          const m = sobreBrazo(B.arms[s].el, -0.2, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
           agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, rS[s]);
         }
         small.updateWorldMatrix(true, true);
@@ -715,7 +715,7 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
-  if (new URLSearchParams(location.search).has("dbgB")) window.__dbgDojo = { S, B, small, big, bigRoot, update, wp, T, choque, esSc, esBc, esS, esB, penB }; // DEBUG-B6
+  if (new URLSearchParams(location.search).has("dbgB")) window.__dbgDojo = { S, B, small, big, bigRoot, update, wp, T, choque, esSc, esBc, esS, esB, penB, tabla: () => tablaAlto, T0A }; // DEBUG-B6
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 

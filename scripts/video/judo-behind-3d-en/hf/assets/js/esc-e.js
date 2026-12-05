@@ -385,7 +385,9 @@ export async function caminata(ctx) {
     const own = t < T.release + 0.05 ? "jr" : "cl";
     // Orientación de la hoja según quién la tiene.
     const afterRel = seg(t, T.read, T.read + 0.55, E.inOut), sideK = seg(t, T.side, T.side + 0.6, E.inOut);
-    const chestK = seg(t, T.turnA, T.turnA + DUR_A, E.inOutSine);
+    // (La hoja sube al pecho después de que la mano del choque bajó por delante
+    // de ella: antes subían a la vez y la mano pasaba por encima de la USB.)
+    const chestK = seg(t, T.turnA + 0.35, T.turnA + DUR_A, E.inOutSine);
     const { spine: cSpine } = cl.userData;
     cSpine.updateWorldMatrix(true, false);
     // Para leer, YOU inclina la hoja hacia su cara (en vez de subirla a la cara).
@@ -439,17 +441,18 @@ export async function caminata(ctx) {
       doc.position.copy(handPos(cl, 1)).sub(gC.clone().applyQuaternion(qDoc));
     }
     doc.updateMatrixWorld(true);
-    { const zq = new URLSearchParams(location.search); const ZE = +zq.get("zoomE"); if (ZE) { camera.fov = 50 / ZE; camera.updateProjectionMatrix(); const w = (zq.get("zw") || "doc") === "doc" ? doc.getWorldPosition(new THREE.Vector3()) : handPos(cl, 1); camera.lookAt(w); } } // DBG-E
     // Choque de manos: brazos de atrás (derecho de Junior, izquierdo del cliente).
     // (A la altura de los hombros: a 1.36 las manos quedaban delante de las
     // barbillas en la imagen; un poco hacia ME para no rozar la USB de YOU.)
-    const P5 = v3(-0.06, 1.3, 1.08);
+    const P5 = v3(-0.02, 1.28, 1.08);
     if (t > T.five - 0.6 && t < T.five + 0.75) {
       const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.08, T.five + 0.6, E.inOut);
       for (const [ch, s, sx, loc, ph] of [[jr, 1, -1, jL, poseJ[1]], [cl, -1, 1, cL, poseC[0]]]) {
         const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().add(v3(0.112 * sx, 0, 0));
         const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.04;
-        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down);
+        // Al bajar, la mano va por detrás y hacia afuera (lejos de la cámara), no
+        // por encima de la USB.
+        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down).add(v3(0.3 * sx * Math.sin(Math.PI * down), 0, -0.24 * Math.sin(Math.PI * down)));
         armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
         // Mano abierta para chocar.
         ch.userData.dedos[s](lerp(0.35, 0.0, up * (1 - down)));
@@ -507,7 +510,6 @@ export async function caminata(ctx) {
         const b = fb[n++]; b.position.set(f.x, 0.045, f.z); b.material.opacity = 0.5 * (1 - clamp((f.y - 0.065) / 0.2));
       }
     }
-    globalThis.__E = { jr, cl, doc, usb, camera, THREE }; // DBG-E
   }
   return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }

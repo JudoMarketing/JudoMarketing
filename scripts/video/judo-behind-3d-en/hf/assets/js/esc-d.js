@@ -325,7 +325,7 @@ export async function deCero(ctx) {
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 46; camera.updateProjectionMatrix();
 
     // ME y YOU se van antes del fundido de 63.8 (que no se vean dos YOU a la vez).
-    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag, k = 1 - seg(t, 55.4, 55.6); tg2.visible = k > 0.01; tg2.material.opacity = k; }
+    for (const ch of [jr, cl]) { const tg2 = ch.userData.tag, k = 1 - seg(t, 55.2, 55.6); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     // ---- Cliente
     const shrug = Math.sin(clamp((t - T.shrug) / 0.75) * Math.PI);
     const cup = seg(t, T.cup - 0.25, T.cup + 0.2, E.inOut);
@@ -639,7 +639,6 @@ export async function escalones(ctx) {
     const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
     return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
-  if (typeof location !== "undefined" && location.search.includes("dbgD")) window.__dbgD = { THREE, camera, client, shop, board, plate, pin, stacks, fallC }; // DBG-D
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
     const st = climbState(t);
@@ -690,7 +689,7 @@ export async function escalones(ctx) {
     // se va al llegar arriba (quedaba encima del toldo).
     // (auditor v6: con el tablero a la vista, la etiqueta pasaba por encima de
     // «Position» y «Budget»; se funde en 0.45 s antes de llegar a él.)
-    { const tg2 = client.userData.tag, k = seg(t, 55.95, 56.4) * (1 - seg(t, 57.35, 57.8)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
+    { const tg2 = client.userData.tag, k = seg(t, 55.95, 56.4) * (1 - seg(t, 57.1, 57.55)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
     const lookPlan = seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
