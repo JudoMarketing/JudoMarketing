@@ -1574,6 +1574,13 @@ las trampas técnicas.
     choques, aire, bordes, texto fuera de su tarjeta y palabras solas
     tienen que dar 0. El pie va dentro del flujo (no `absolute`), así
     nada puede quedar debajo de él. Sin adornos que crucen el contenido.
+  - Y en el iPhone (el mismo día): las sombras difusas (`box-shadow`) y las
+    máscaras (`mask-image`) se guardan en el PDF como imágenes con
+    transparencia, y el visor del iPhone las pinta como bloques sólidos
+    (cuadrados morados en las etiquetas, una franja sobre las tarjetas).
+    En un PDF no van sombras difusas ni máscaras. Los adornos van en
+    vectores (SVG), y se comprueba con `pdfimages -list` que solo queden
+    las imágenes de verdad, como el logo.
 - **Choques que nadie vio mirando cuadros** (2026-12-05, Behind the
   Screen 3D, ronda 9).
   - Qué pasó: los agentes miraron cuadros y dijeron «ya no se tocan»,
