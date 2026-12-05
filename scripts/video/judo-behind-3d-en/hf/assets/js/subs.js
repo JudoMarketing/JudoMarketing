@@ -182,14 +182,8 @@ window.SUBS = [
 },
 {
 "t0": 41.36,
-"t1": 42.37,
-"txt": "*more agility,*",
-"clip": 7
-},
-{
-"t0": 42.37,
 "t1": 42.99,
-"txt": "and can *scale*",
+"txt": "*more agility,* and can *scale*",
 "clip": 7
 },
 {
@@ -254,14 +248,8 @@ window.SUBS = [
 },
 {
 "t0": 56.42,
-"t1": 57.05,
-"txt": "to help your",
-"clip": 8
-},
-{
-"t0": 57.05,
 "t1": 58.09,
-"txt": "business *scale.*",
+"txt": "to help your business *scale.*",
 "clip": 8
 },
 {
@@ -320,14 +308,14 @@ window.SUBS = [
 },
 {
 "t0": 71.21,
-"t1": 71.83,
-"txt": "Just tell me",
+"t1": 72.06,
+"txt": "Just tell me what",
 "clip": 11
 },
 {
-"t0": 71.83,
+"t0": 72.06,
 "t1": 73.19,
-"txt": "what your business *needs,*",
+"txt": "your business *needs,*",
 "clip": 11
 },
 {

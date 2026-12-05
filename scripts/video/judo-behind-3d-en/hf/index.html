@@ -26,8 +26,8 @@
       .cap b { color: var(--lilac); font-weight: 700; }
       .cap b.oro { color: var(--gold); }
       /* Rebobinar y fichas */
-      .chip { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 16px; white-space: nowrap; background: rgba(18, 17, 29, .82); border: 2px solid rgba(201, 165, 255, .55); color: #fff; font-weight: 700; font-size: 56px; padding: 16px 34px 16px 22px; border-radius: 999px; opacity: 0; box-shadow: 0 12px 40px rgba(10, 6, 30, .45); }
-      .chip i { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, #7b2dff, #a855f7); font-style: normal; font-size: 32px; }
+      .chip { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 16px; white-space: nowrap; background: rgba(18, 17, 29, .82); border: 2px solid rgba(201, 165, 255, .55); color: #fff; font-weight: 700; font-size: 50px; padding: 14px 30px 14px 20px; border-radius: 999px; opacity: 0; box-shadow: 0 12px 40px rgba(10, 6, 30, .45); }
+      .chip i { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #7b2dff, #a855f7); font-style: normal; font-size: 32px; }
       /* Cierre */
       /* Fondo limpio del cierre (auditor, 5.ª pasada: con el velo a medias se
          veían los muñecos y el sol gris detrás del logo): opaco, morado oscuro,
@@ -44,9 +44,9 @@
       <canvas id="gl" width="1080" height="1920"></canvas>
       <!-- Ronda 5: las fichas van debajo del subtítulo (y 1236 a 1430), en dos
            filas: ya no tapan al rey y llenan la mitad de abajo del ajedrez. -->
-      <div class="chip" id="chip1" style="top: 1236px; left: auto; right: 550px; transform: none"><i>✓</i>Less friction</div>
-      <div class="chip" id="chip2" style="top: 1236px; left: 550px; transform: none"><i>⚡</i>More agility</div>
-      <div class="chip" id="chip3" style="top: 1340px"><i>↑</i>Scale</div>
+      <div class="chip" id="chip1" style="top: 1236px; left: auto; right: 552px; transform: none"><i>✓</i>Less friction</div>
+      <div class="chip" id="chip2" style="top: 1236px; left: 552px; transform: none"><i>⚡</i>More agility</div>
+      <div class="chip" id="chip3" style="top: 1366px"><i>↑</i>Scale</div>
       <div id="caps"></div>
       <div id="velo"></div>
       <div id="cierre">
@@ -72,7 +72,9 @@
         // entre clips): nunca hay dos encimados.
         const next = all[i + 1];
         let t0 = s.t0;
-        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.3, next.t0);
+        // La última frase de cada clip se queda 0.6 s después de su última palabra
+        // (auditor v8: «are on us.» se apagaba con la cola de la voz).
+        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.6, next.t0);
         // Respeta los cortes de escena (auditoría del 4 dic): si empieza hasta 0.5 s
         // antes de un corte, espera al corte; si se pasa de un corte, termina ahí.
         // Si empieza entre 0.3 y 0.6 s antes del corte (como «For just $99,» con la
