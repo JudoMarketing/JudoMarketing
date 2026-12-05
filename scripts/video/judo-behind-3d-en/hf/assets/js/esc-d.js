@@ -580,9 +580,9 @@ function checkMark(sz = 1) {
 }
 export async function escalones(ctx) {
   // Plano abierto final: punto de mira, giro, inclinación y distancia de la cámara.
-  const FIN = [3.78, 1.68, -0.55, -0.42, 0.48, 9.4];
+  const FIN = [3.86, 1.68, -0.55, -0.42, 0.48, 9.4]; // (ronda 9: x 3.78 → 3.86, con la tienda más a la derecha)
   const CRX = 1.6, CRY = 0, CRD = 2.5; // cuánto más a la izquierda mira la grúa al empezar
-  const PIES_Y = 990, TOP_Y = 250, DOLLY = 1.22; // DOLLY: el de escenas.js para esta escena
+  const PIES_Y = 990, TOP_Y = 265, DOLLY = 1.22; // DOLLY: el de escenas.js para esta escena
   const _cam = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 200);
   const { scene, camera } = stage({ top: "#3346c4", bottom: "#ffad80", fog: "#eab09c", fogNear: 16, fogFar: 46, keyColor: "#ffe2c0", key: 3.0, keyPos: [-3, 9, 6], rimColor: "#c9a5ff", rim: 1.3, rimPos: [6, 4, -4], hemiTop: "#c8d0ff", hemiBottom: "#6a4a3a", hemi: 0.45, shadowSize: 7 });
   decoEscalones(scene);
@@ -643,8 +643,19 @@ export async function escalones(ctx) {
     shop.userData.awning.position.y = SH * 0.82;
     const win = shop.children[4]; win.position.y = 1.02; win.scale.y = 1.45;
   }
+  // Puntos que tienen que quedar dentro del cuadro (ronda 9): las esquinas del
+  // techo, del toldo y de la base de la tienda, y la punta del pin.
+  const shopPts = [];
+  {
+    shop.updateMatrixWorld(true);
+    const L = [];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { L.push([sx * 0.86, SH + 0.16, sz * 0.76], [sx * 0.8, 0, sz * 0.7]); }
+    for (const sx of [-1, 1]) L.push([sx * 0.85, SH * 0.82, 1.2]);
+    for (const q of L) shopPts.push(new THREE.Vector3(...q).applyMatrix4(shop.matrixWorld));
+  }
   // (más chico y más bajo: con la cámara nueva quedaba en los 220 px de arriba)
   const PIN_Y = PY + 3.1; const pin = at(new THREE.Group(), SHX, PIN_Y, SHZ); pin.scale.setScalar(0.64); scene.add(pin);
+  shopPts.push(new THREE.Vector3(SHX, PIN_Y + 0.68, SHZ));
   const pm = mat(C.purple, { r: 0.45, m: 0.1, emissive: "#4a17b0", ei: 0.25 });
   pin.add(at(mesh(G.sph(0.26, 32), pm), 0, 0.72, 0));
   const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
@@ -658,6 +669,10 @@ export async function escalones(ctx) {
   const plate = at(new THREE.Group(), 0, BY + BH / 2, 0); board.add(plate);
   plate.add(mesh(G.box(BW + 0.08, BH + 0.08, 0.05, 0.03), [mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), face, mat("#3a2a20")]));
   const checks = [0, 1, 2].map((i) => { const c = checkMark(1.0); c.position.set(-BW / 2 + (79 / 560) * BW, BH / 2 - ((230 + i * 140) / 620) * BH, 0.045); plate.add(c); return c; });
+  // Lo que no puede salir por la izquierda cuando la cámara se corre (ronda 9).
+  const leftPts = [];
+  { board.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(board); for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) leftPts.push(new THREE.Vector3(bb.min.x, y, z)); }
+  for (const st of stacks) leftPts.push(st.position.clone().add(new THREE.Vector3(-0.2, 0, 0)));
   const client = cliente(); client.scale.setScalar(0.78); scene.add(client);
   const CS = 0.78; // el cliente a escala: la tienda y su puerta le quedan grandes
   // Etiqueta YOU del mismo tamaño en pantalla que en las otras escenas (unos
@@ -773,8 +788,57 @@ export async function escalones(ctx) {
     }
     const pc = follow.p.map((v, i) => lerp(v, fin.p[i], fk));
     const tc = follow.tg.map((v, i) => lerp(v, fin.tg[i], fk));
+    // (ronda 9: la tienda grande está desde el principio. Mientras la grúa
+    // abre, la cámara se corre de lado y sube lo justo para que la tienda
+    // quede entera: a más de 70 px del borde derecho y con el techo y el pin
+    // debajo de TOP_Y, sin bajar los pies de PIES_Y. El ajuste entra poco a
+    // poco, de 64.3 a 65.0 del video, así no hay saltos.)
+    {
+      const w = seg(t, 56.3, 57.0, E.inOutSine);
+      if (w > 0) {
+        const f1 = 960 / Math.tan(THREE.MathUtils.degToRad(lerp(50, 55, fk) / 2));
+        const feet = new THREE.Vector3(ax, ay, CZ);
+        const R3 = new THREE.Vector3(), U3 = new THREE.Vector3();
+        let sx = 0, sy = 0;
+        for (let it = 0; it < 4; it++) {
+          const tv = new THREE.Vector3(...tc).addScaledVector(R3, sx).addScaledVector(U3, sy);
+          const pv = new THREE.Vector3(...pc).sub(new THREE.Vector3(...tc)).multiplyScalar(DOLLY).add(tv);
+          _cam.fov = lerp(50, 55, fk); _cam.aspect = 1080 / 1920; _cam.updateProjectionMatrix();
+          _cam.position.copy(pv); _cam.lookAt(tv); _cam.updateMatrixWorld();
+          R3.set(1, 0, 0).applyQuaternion(_cam.quaternion); U3.set(0, 1, 0).applyQuaternion(_cam.quaternion);
+          let dx = 0, dy = 0, room = 1e9;
+          const fwd = _cam.getWorldDirection(new THREE.Vector3());
+          for (const c of shopPts) {
+            const q = c.clone().project(_cam), x = (q.x + 1) / 2 * 1080, y = (1 - q.y) / 2 * 1920;
+            const d = c.clone().sub(_cam.position).dot(fwd);
+            if (x > 1020) dx = Math.max(dx, (x - 1020) * d / f1);
+            if (y < TOP_Y) dy = Math.max(dy, (TOP_Y - y) * d / f1);
+          }
+          // Cuánto se puede correr sin sacar el cartel o las pilas por la izquierda.
+          for (const c of leftPts) {
+            const q = c.clone().project(_cam), x = (q.x + 1) / 2 * 1080;
+            if (q.z < 1 && x > -200) room = Math.min(room, Math.max(0, (x - 70) * c.clone().sub(_cam.position).dot(fwd) / f1));
+          }
+          dx = Math.min(dx, room);
+          // Los pies no bajan de PIES_Y.
+          const qf = feet.clone().project(_cam), yf = (1 - qf.y) / 2 * 1920;
+          const df = feet.clone().sub(_cam.position).dot(_cam.getWorldDirection(new THREE.Vector3()));
+          dy = Math.min(dy, Math.max(0, (PIES_Y - yf) * df / f1));
+          sx += dx; sy += dy;
+        }
+        for (let i = 0; i < 3; i++) { const o = (R3.getComponent(i) * sx + U3.getComponent(i) * sy) * w; pc[i] += o; tc[i] += o; }
+      }
+    }
     camera.position.set(...pc); camera.lookAt(...tc); camera.fov = lerp(50, 55, fk); camera.updateProjectionMatrix();
 
+    if (globalThis.__dbgD) {
+      const tv = new THREE.Vector3(...tc);
+      _cam.fov = camera.fov; _cam.aspect = 1080 / 1920; _cam.updateProjectionMatrix();
+      _cam.position.copy(camera.position).sub(tv).multiplyScalar(DOLLY).add(tv); _cam.lookAt(tv); _cam.updateMatrixWorld();
+      const pr = (v) => { const q = v.clone().project(_cam); return [Math.round((q.x + 1) / 2 * 1080), Math.round((1 - q.y) / 2 * 1920)]; };
+      board.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(board);
+      globalThis.__dbgD.esc = { shop: shopPts.map(pr), left: leftPts.map(pr), feet: pr(new THREE.Vector3(ax, ay, CZ)) };
+    }
     // ---- Cliente
     const turnK = seg(t, T.turn, T.turn + 0.65, E.inOut); // ~80°: 0.65 s con aceleración y frenado
     client.position.set(st.x, st.y + 0.03, CZ); // suela sobre la huella (no hundida)

@@ -558,22 +558,6 @@ export async function cantera(ctx) {
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
-    if (window.__dbgK) {
-      // DBGK: vertices de las mitades dentro de las cajas de las piernas.
-      scene.updateMatrixWorld(true);
-      const res = {};
-      for (const [nm, half] of [["A", hA], ["B", hB]]) {
-        const pos = half.children[0].geometry.attributes.position, vv = new THREE.Vector3();
-        let inside = 0, minD = 9;
-        const boxes = [-1, 1].flatMap((s) => [worker.userData.legs[s].hip.children[0], worker.userData.legs[s].knee.children[0], worker.userData.legs[s].knee.children[1]]).map((o) => new THREE.Box3().setFromObject(o));
-        for (let i = 0; i < pos.count; i += 2) {
-          vv.fromBufferAttribute(pos, i); half.children[0].localToWorld(vv);
-          for (const b of boxes) { const d = b.distanceToPoint(vv); minD = Math.min(minD, d); if (d === 0) inside++; }
-        }
-        res[nm] = [inside, +minD.toFixed(3)];
-      }
-      window.__dbg = res;
-    }
   }
   return { scene, camera, update, bloom: 0.3 };
 }
@@ -935,7 +919,7 @@ export async function cuarto(ctx) {
   // Ronda 3: la bandera ya está completa a 11.25 (antes de «Venezuela», 11.45);
   // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
   // al pecho es la del lado de la bandera y la que sube al logo es la otra.
-  const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 10.65, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
+  const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 11.4, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
   const SILABAS = [9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
   const habla = (t) => {
     let a = 0;
@@ -963,14 +947,14 @@ export async function cuarto(ctx) {
   // y vuelta.
   // Ronda 9 (auditor v9: de 6.2 a 7.0 la cámara pasaba rasante por el
   // escritorio y por casi 1 s solo se veían notas y un rincón del teclado):
-  // la cámara sube primero (de la J a 1.1 sobre la mesa) mirando el teclado
-  // entero con sus manos, y desde ahí se abre hacia su derecha; la mirada
-  // nunca baja a la esquina de las notas.
-  const QR = new URLSearchParams(location.search);
-  const R1 = (QR.get("r1") || "0.45,2.3,-0.95").split(",").map(Number), R2 = (QR.get("r2") || "1.4,2.85,-1.45").split(",").map(Number);
-  const M1 = (QR.get("m1") || "0.15,1.18,-0.72").split(",").map(Number), M2 = (QR.get("m2") || "0.08,1.25,-0.5").split(",").map(Number);
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(...R1), new THREE.Vector3(...R2), new THREE.Vector3(2.6, 2.95, -1.78), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(...M1), new THREE.Vector3(...M2), new THREE.Vector3(0.0, 1.28, -0.32), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  // la cámara sube casi en vertical sobre el teclado (de la J a 1 sobre la
+  // mesa) y se ve el teclado entero con sus manos; desde ahí se abre hacia
+  // su derecha y entra su cara. La mirada nunca baja a la esquina de las
+  // notas.
+  const RC = [[0.1, 2.1, -0.9], [0.9, 2.65, -1.4], [2.6, 2.95, -1.78]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.05, 1.14, -0.72], [0.1, 1.22, -0.55], [0.0, 1.28, -0.32]].map((a) => new THREE.Vector3(...a));
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -1109,11 +1093,15 @@ export async function cuarto(ctx) {
     const waveOsc = Math.sin((t - T.wave - 0.2) * 12) * seg(t, T.wave + 0.15, T.wave + 0.35);
     // Presenta la bandera con la otra mano: brazo afuera a la altura del
     // hombro y la palma hacia arriba, abierta hacia ella.
-    const present = seg(t, T.present - 0.25, T.present + 0.2, E.out) * (1 - seg(t, T.lookBack, T.lookBack + 0.3, E.inOutSine));
+    const present = seg(t, T.present - 0.25, T.present + 0.2, E.out) * (1 - seg(t, 12.5, 12.8, E.inOutSine));
     // Ronda 4 («director»): ya no va al pecho (quedaba detrás del subtítulo).
     // Explica con la palma arriba a media altura, marca las sílabas con la
     // mano, se inclina un poco hacia la cámara y asiente.
-    const chest = seg(t, T.chest - 0.15, T.chest + 0.2, E.out) * (1 - seg(t, 13.25, 13.6, E.inOutSine));
+    // Ronda 9 (auditor v9: de 12.2 a 12.4 el brazo pasaba en 0.2 s de
+    // extendido a bajado y a palma arriba): va directo de presentar a
+    // explicar en 0.5 s con ease, sin bajar en el medio (presentar se suelta
+    // cuando explicar ya llegó).
+    const chest = seg(t, 12.15, 12.65, E.inOutSine) * (1 - seg(t, 13.25, 13.6, E.inOutSine));
     const asiente = Math.sin(clamp((t - 12.6) / 0.4) * Math.PI) + 0.6 * Math.sin(clamp((t - 13.0) / 0.3) * Math.PI);
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
     // Más vida: antes de subir el brazo lo baja y se encoge (anticipación); al
@@ -1186,8 +1174,10 @@ export async function cuarto(ctx) {
     }
 
     // ---- bandera: salta en «Venezuela» y ondea ----
-    // Ronda 6: el mástil sube en 0.55 s y la tela se despliega en 0.55 s
-    // (completa a 11.25, antes de «Venezuela»).
+    // Ronda 6: el mástil sube en 0.55 s y la tela se despliega en 0.55 s.
+    // Ronda 9 (auditor v9: crecía mientras la voz aún decía «Junior»): el
+    // mástil sube de 11.15 a 11.7 y la tela se abre de 11.45 («Venezuela»)
+    // a 12.0.
     const fk = seg(t, T.flag - 0.25, T.flag + 0.3, E.inOutSine);
     const fu = seg(t, T.flag + 0.05, T.flag + 0.6, E.out);
     poste.scale.y = Math.max(0.001, fk);

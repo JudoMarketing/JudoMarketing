@@ -301,8 +301,8 @@ export async function diagnostico(ctx) {
   const { M, piso2 } = tienda.userData;
   // La dueña: un muñeco del 2 dic, más chica que su tienda, al lado de la puerta.
   const duena = toy({ shirt: "#ff5a1f", pants: "#2b2f3a", hair: "tufts", hairColor: "#2a1a12", apron: "#f3e6d6", skin: "#c98b5c" });
-  // Ronda 9: 0.17 más a la derecha: la punta del toldo le tocaba el brazo (49.6).
-  duena.scale.setScalar(0.42); at(duena, 1.42, 0, 0.55); duena.rotation.y = -0.2; tienda.add(duena);
+  // Ronda 9: 0.3 más a la derecha: la punta del toldo le tocaba el brazo (49.6).
+  duena.scale.setScalar(0.42); at(duena, 1.55, 0, 0.55); duena.rotation.y = -0.2; tienda.add(duena);
   const sTex = sombraTex();
   const sombra = (w, d) => {
     const m = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: sTex, transparent: true, depthWrite: false, opacity: 0.6 }), false);
@@ -345,7 +345,7 @@ export async function diagnostico(ctx) {
   // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
   const ESTR = [0, -1.07, 520 / 396]; // ronda 8: abajo, centrada, 520 px de ancho
   // Etiqueta GOAL (ronda 6): [dx, y, dz, ancho] respecto a la meta.
-  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL_SUBE = 1.15;
+  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL_LADO = [-1.75, 0.3];
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
@@ -654,9 +654,12 @@ export async function diagnostico(ctx) {
     const gk2 = seg(t, 56.8, 57.3, E.outBack) * (1 - seg(t, 57.85, 58.4, E.inOutSine)); // ronda 8: sale sin acelerar al final (scdet 2.2 en 58.42)
     const gg = Math.max(gk, gk2);
     eMeta.visible = gg > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
-    // Ronda 9: mientras la tienda crece (piso alto), GOAL sube con ella y no le
-    // queda encima del segundo piso (57.4–57.9).
-    eMeta.position.set(P1.x + GOALP[0], GOALP[1] + GOAL_SUBE * clamp(crece), P1.z + GOALP[2]); eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);
+    // Ronda 9: la segunda vez (56.8–58.4) GOAL va a la IZQUIERDA del lugar de
+    // la meta, a la altura del piso alto: la tienda llega y crece a su lado sin
+    // que la etiqueta le quede encima (57.4–57.9). La primera vez, como antes.
+    const gLado = gk2 > gk ? 1 : 0;
+    eMeta.position.set(P1.x + GOALP[0] + GOAL_LADO[0] * gLado, GOALP[1] + GOAL_LADO[1] * gLado, P1.z + GOALP[2]);
+    eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);
 
     // La estrategia: el camino se dibuja y aparece la palabra.
     const ck = seg(t, V.eso, V.estrategia + 0.1, E.inOut);
