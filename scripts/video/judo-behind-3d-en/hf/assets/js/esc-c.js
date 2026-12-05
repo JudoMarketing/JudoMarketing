@@ -77,68 +77,49 @@ function insignia(icono, marca) {
   sp.scale.set(0.62, 0.62, 1); sp.renderOrder = 21;
   return sp;
 }
-// Tarjeta del plan mensual. Arriba «Monthly plan» y la pastilla «Quoted for
-// your business» (ronda 5: se quitó «from $250/month», cifra del website sin
-// confirmar para este plan); abajo dos columnas, las dos opciones válidas:
-// «Without ads · No ads: Plan only» y «With ads · + Ads: Plan + your ad budget, from $5/day».
-// Antes había barras W1–W4 que se leían como resultados y ningún costo.
-// Ronda 9: 40 px más alta (las monedas rozaban «Meta/Google», 54.4–56.0).
-const TW = 1024, TH = 940;
-const COL = { y: 300, h: 608, w: 452, x: [40, 532] }; // [0] sin anuncios, [1] con anuncios
+// Tarjeta del plan mensual. Ronda 10 (auditor v10, 53–56: 9 líneas de letra
+// chica, ~28 px, en 3 s con el subtítulo a la vez): ahora son 5 líneas cortas
+// y grandes (letra de 62 en la textura = 52 px en la pantalla, ~42 px de
+// alto), con aire entre líneas (la «/» de «$5/day» ya no toca la línea de
+// arriba). Arriba el título; debajo dos cajas: «Without ads: plan only» y
+// «With ads: plan + ad budget» con el presupuesto de anuncios («Ad budget from
+// $5/day, paid to Meta/Google», cifra confirmada por Junior) y sus monedas a
+// la izquierda. Sin «Quoted for your business» ni columnas.
+const TW = 1024, TH = 610;
+// Cajas [x, y, ancho, alto] en px de la textura: [0] sin anuncios, [1] con anuncios.
+const CAJA = [[32, 150, 960, 100], [32, 266, 960, 320]];
+const MON = { x: [86, 150], y: [438, 532], s: 0.72 }; // monedas: 2x2 a la izquierda del presupuesto
 function tarjetaTex() {
   return canvasTex(TW, TH, (g, w, h) => {
-    g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 64); g.fill();
+    g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 56); g.fill();
     // ícono de calendario y título
-    g.fillStyle = "#7b2dff"; roundRect(g, 48, 40, 104, 104, 24); g.fill();
-    g.fillStyle = "#ffffff"; g.fillRect(66, 74, 68, 54);
-    g.fillStyle = "#7b2dff"; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(72 + i * 21, 82 + j * 22, 14, 13);
-    g.fillStyle = "#12111d"; g.font = "700 86px Poppins"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("Monthly plan", 180, 96);
-    // Ronda 5: sin cifra del plan (no está confirmada): la pastilla dice que
-    // se cotiza según el negocio. La letra se ajusta para que quepa con margen.
-    g.fillStyle = "#7b2dff"; roundRect(g, 48, 172, w - 96, 104, 52); g.fill();
-    g.fillStyle = "#ffffff"; g.textAlign = "center";
-    let fs = 66; g.font = `700 ${fs}px Poppins`;
-    while (fs > 40 && g.measureText("Quoted for your business").width > w - 96 - 120) { fs -= 2; g.font = `700 ${fs}px Poppins`; }
-    g.fillText("Quoted for your business", w / 2, 228);
-    // Ronda 5: las dos columnas son opciones válidas: cada una con su marca
-    // morada (✓), nada de interruptor apagado en gris.
-    // Ronda 7: sin las pastillas «No ads» / «+ Ads» (su letra quedaba de unos
-    // 20 px en el teléfono y repetían el título de la columna). El título de
-    // cada columna es más grande y lleva debajo una raya morada.
-    for (const i of [0, 1]) { g.fillStyle = i ? "#f3ecff" : "#f0ebfb"; roundRect(g, COL.x[i], COL.y, COL.w, COL.h, 40); g.fill(); }
-    // Sin anuncios: solo el plan.
-    const titulo = (cx, txt) => {
-      g.fillStyle = "#3b1d8f"; g.font = "700 62px Poppins"; g.fillText(txt, cx, 372);
-      g.fillStyle = "#7b2dff"; roundRect(g, cx - 70, 418, 140, 10, 5); g.fill();
+    g.fillStyle = "#7b2dff"; roundRect(g, 40, 34, 100, 100, 24); g.fill();
+    g.fillStyle = "#ffffff"; g.fillRect(57, 66, 66, 52);
+    g.fillStyle = "#7b2dff"; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(63 + i * 20, 73 + j * 21, 14, 13);
+    g.fillStyle = "#12111d"; g.font = "700 84px Poppins"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("Monthly plan", 168, 88);
+    CAJA.forEach(([x, y, cw, ch], i) => { g.fillStyle = i ? "#f3ecff" : "#f0ebfb"; roundRect(g, x, y, cw, ch, 36); g.fill(); });
+    // Una línea en varios colores, centrada en cx (se achica solo si no cabe).
+    const linea = (partes, cx, cy, fs = 62, max = 900) => {
+      g.font = `700 ${fs}px Poppins`;
+      let ancho = partes.reduce((a, [t]) => a + g.measureText(t).width, 0);
+      while (ancho > max && fs > 56) { fs -= 1; g.font = `700 ${fs}px Poppins`; ancho = partes.reduce((a, [t]) => a + g.measureText(t).width, 0); }
+      let x = cx - ancho / 2; g.textAlign = "left"; g.textBaseline = "middle";
+      for (const [t, c] of partes) { g.fillStyle = c; g.fillText(t, x, cy); x += g.measureText(t).width; }
     };
-    let cx = COL.x[0] + COL.w / 2;
-    titulo(cx, "Without ads");
-    g.fillStyle = "#12111d"; g.font = "700 70px Poppins"; g.fillText("Plan only", cx, 520);
-    // portapapeles del plan con tres líneas marcadas
-    g.fillStyle = "#ffffff"; roundRect(g, cx - 84, 626, 168, 210, 18); g.fill();
-    g.lineWidth = 8; g.strokeStyle = "#7b2dff"; g.stroke();
-    g.fillStyle = "#7b2dff"; roundRect(g, cx - 38, 610, 76, 36, 10); g.fill();
-    for (let k = 0; k < 3; k++) {
-      const y = 692 + k * 46;
-      g.strokeStyle = "#16a34a"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
-      g.beginPath(); g.moveTo(cx - 52, y); g.lineTo(cx - 40, y + 11); g.lineTo(cx - 20, y - 10); g.stroke();
-      g.strokeStyle = "#c9c3d6"; g.beginPath(); g.moveTo(cx - 4, y); g.lineTo(cx + 54, y); g.stroke();
-    }
-    // Con anuncios: el plan más el presupuesto que elige el cliente.
-    cx = COL.x[1] + COL.w / 2;
-    titulo(cx, "With ads");
-    // Ronda 8: «from $5/day» se podía leer como pago a Judo. Ahora dice que es
-    // presupuesto de anuncios que se le paga a Meta/Google (sin precio nuevo).
-    // Letra de 48 o más en la textura: ≥ 41 px en la pantalla (0.86 px por px).
-    const cabe = (txt, fs, peso = 700) => { g.font = `${peso} ${fs}px Poppins`; while (fs > 40 && g.measureText(txt).width > COL.w - 36) { fs -= 2; g.font = `${peso} ${fs}px Poppins`; } };
-    g.fillStyle = "#12111d"; cabe("ad budget", 58); g.fillText("Plan +", cx, 466); g.fillText("ad budget", cx, 526);
-    g.fillStyle = "#c2410c"; cabe("from $5/day", 66); g.fillText("from $5/day", cx, 598);
-    g.fillStyle = "#3b1d8f"; cabe("Meta/Google", 58); g.fillText("paid to", cx, 668); g.fillText("Meta/Google", cx, 728);
+    const mor = "#3b1d8f", neg = "#12111d", nar = "#c2410c";
+    linea([["Without ads: ", mor], ["plan only", neg]], 512, 202);
+    linea([["With ads: ", mor], ["plan + ad budget", neg]], 512, 318);
+    // raya fina entre el plan y su presupuesto
+    g.fillStyle = "#d9ccf7"; roundRect(g, 72, 368, 880, 6, 3); g.fill();
+    // Presupuesto de anuncios: dos líneas a la derecha de las monedas, 96 px
+    // entre líneas (la «/» queda a ~25 px de la línea de arriba).
+    linea([["Ad budget ", neg], ["from $5/day,", nar]], 596, 438, 62, 780);
+    linea([["paid to ", neg], ["Meta/Google", mor]], 596, 534, 62, 780);
   });
 }
-function marcoTex() {
-  return canvasTex(COL.w + 24, COL.h + 24, (g, w, h) => {
-    g.strokeStyle = "#ffffff"; g.lineWidth = 14; roundRect(g, 8, 8, w - 16, h - 16, 46); g.stroke();
+function marcoTex(w, h) {
+  return canvasTex(w + 24, h + 24, (g, W, H) => {
+    g.strokeStyle = "#ffffff"; g.lineWidth = 12; roundRect(g, 8, 8, W - 16, H - 16, 40); g.stroke();
   });
 }
 // Sombra de contacto: mancha oscura suave en el piso (ronda 2: la tienda y la
@@ -345,7 +326,10 @@ export async function diagnostico(ctx) {
   // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
   const ESTR = [0, -1.07, 520 / 396]; // ronda 8: abajo, centrada, 520 px de ancho
   // Etiqueta GOAL (ronda 6): [dx, y, dz, ancho] respecto a la meta.
-  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL2 = [232, 400, 310];
+  // Ronda 10 (auditor v10, 52.0: GOAL tapaba el letrero OPEN de la meta):
+  // la etiqueta va encima del techo del segundo piso (techo en y≈2.61 con la
+  // escala 0.95; la etiqueta mide 0.61 de alto), sin tocarlo.
+  const GOALP = [0.0, 3.26, -0.1, 2.08], GOAL2 = [232, 400, 310];
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
@@ -382,10 +366,10 @@ export async function diagnostico(ctx) {
   planCara.renderOrder = 31; plan.add(planCara);
   const px = (x, y) => [((x / TW) - 0.5) * CW, (0.5 - y / TH) * CH];
   // Marcos naranjas que se encienden con «with» y «without».
-  const mTex = marcoTex();
   const marcos = [0, 1].map((i) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(((COL.w + 24) / TW) * CW, ((COL.h + 24) / TH) * CH), new THREE.MeshBasicMaterial({ map: mTex, color: "#ff8a1a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    const [mx, my] = px(COL.x[i] + COL.w / 2, COL.y + COL.h / 2); m.position.set(mx, my, 0.02); m.renderOrder = 32; plan.add(m); return m;
+    const [x, y, cw, ch] = CAJA[i];
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(((cw + 24) / TW) * CW, ((ch + 24) / TH) * CH), new THREE.MeshBasicMaterial({ map: marcoTex(cw, ch), color: "#ff8a1a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    const [mx, my] = px(x + cw / 2, y + ch / 2); m.position.set(mx, my, 0.02); m.renderOrder = 32; plan.add(m); return m;
   });
   // Presupuesto de anuncios: cuatro monedas en la columna «With ads».
   // Ronda 3: se leían café, como galletas. Ahora: cara dorada con aro y «$»
@@ -447,13 +431,19 @@ export async function diagnostico(ctx) {
   // 56.2 a 57.6, cuando la tarjeta ya bajó a la parada. [cámara, mira]
   const PLANO = [[1.655, 11.28, 16.6], [1.4, -0.45, -2.22]];
   // Tarjeta en la pantalla: centro x, centro y, ancho (px de 1080x1920).
-  // 610 px de ancho: la letra más chica (58 en la textura) queda en ~35 px.
-  const TARJ = [705, 528, 610];
+  // Ronda 10: 860 px de ancho (letra de 52 px), centrada, de y≈248 a y≈782
+  // (≥ 15 px de aire sobre el techo de la tienda de hoy, y≈805).
+  const TARJ = [540, 515, 860];
   // La parada de la que sale (la de más arriba del camino, la más cercana a la
   // tarjeta): desde la del medio, el poste pasaba por delante de esta.
   const PARADA = 2;
   const HAZ = [0.45, 3.6, 6.5]; // opacidad, ancho y alto del halo de la meta
   const L0 = 48.85, L1 = 49.85; // la cámara se abre de L0 a L1
+  // Ronda 10: el plano ancho queda 1.16 veces más lejos de su mira (antes la
+  // etiqueta GOAL tapaba el letrero OPEN de la meta, 52.0, y encima del techo
+  // no había lugar sin entrar en los 220 px de arriba). TODAY y las fallas van
+  // fijas en la pantalla y no cambian.
+  const ANCHO = (x, y, z, tx, ty, tz, k = 1.16) => [tx + (x - tx) * k, ty + (y - ty) * k, tz + (z - tz) * k];
   // Lugar en la pantalla (px de 1080x1920) de TODAY y de las tres fallas, en el
   // plano cerca (C) y en el ancho (A): [x, y, ancho en px].
   const LAY = { hoyC: [540, 300, 470], hoyA: [290, 345, 400], insC: [[335, 482, 215], [540, 470, 215], [745, 482, 215]], insA: [[140, 520, 180], [315, 520, 180], [490, 520, 180]] };
@@ -473,7 +463,7 @@ export async function diagnostico(ctx) {
     // y sus fallas grandes, 47.0 a 48.85) y en 1.0 s se abre al plano ancho
     // con la meta (48.85 a 49.85), mientras la meta sube.
     const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.4, 11.5], caida], [46.95, [0, 3.6, 11.0], E.inOutSine],
-      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, [0.1, 6.4, 9.4], E.inOut], [52.05, [0.2, 6.45, 9.35], E.inOutSine], [53.05, PLANO[0], E.inOut], [56.2, PLANO[0], E.inOutSine],
+      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, ANCHO(0.1, 6.4, 9.4, 0, -0.45, -1.7), E.inOut], [52.05, ANCHO(0.2, 6.45, 9.35, 0.05, -0.45, -1.72), E.inOutSine], [53.05, PLANO[0], E.inOut], [56.2, PLANO[0], E.inOutSine],
       [57.6, [0.3, 6.1, 9.0], E.inOut], [58.6, [0.35, 6.0, 8.9], E.inOutSine]]);
     // Ronda 7: la mira 0.5 más abajo al principio: el $99 y la onda del golpe
     // quedan ~100 px más arriba, fuera de la franja del subtítulo (y 1050–1200).
@@ -487,7 +477,11 @@ export async function diagnostico(ctx) {
     // Ronda 5: mientras la tienda recorre la curva del camino (que se abre a
     // la derecha), la cámara la acompaña hacia la derecha y vuelve: antes la
     // tienda y su dueña se salían por el borde derecho (57.0 a 57.2).
-    const pan = 1.25 * seg(t, 56.65, 57.05, E.inOut) * (1 - seg(t, 57.3, 57.85, E.inOut));
+    // Ronda 10 (auditor v10, 58.4: la dueña que celebra quedaba cortada por el
+    // borde derecho): la cámara ya no vuelve del todo, se queda PAN_FIN a la
+    // derecha y la tienda y la dueña quedan dentro de x < 1020 hasta el corte.
+    const PAN_FIN = 0.75;
+    const pan = seg(t, 56.65, 57.05, E.inOut) * (1.25 - (1.25 - PAN_FIN) * seg(t, 57.3, 57.85, E.inOut));
     const tgv = new THREE.Vector3(tg[0] + pan, tg[1], tg[2]);
     W.set(cp[0] + pan + sx + sx2, cp[1] + sy + sy2, cp[2]);
     // Se pone más cerca: main.js la aleja DOLLY veces y queda en W.
@@ -651,18 +645,24 @@ export async function diagnostico(ctx) {
     haz.visible = mk > 0.001; haz.material.opacity = HAZ[0] * mk * (1 - crece * 0.6) * (1 - oculta); haz.scale.set(HAZ[1], Math.max(0.001, mk) * HAZ[2], 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
     // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.
-    const gk = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack) * (1 - seg(t, V.adentro + 0.05, V.adentro + 0.6));
+    // Ronda 10 (auditor v10, 58.0–58.4: GOAL se encogía hasta un punto y
+    // desaparecía de golpe): las dos salidas son fundidos de 0.55 s (opacidad)
+    // con la etiqueta a su tamaño; solo las entradas crecen.
+    const gIn1 = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack), gOut1 = seg(t, V.adentro + 0.05, V.adentro + 0.6, E.inOutSine);
+    const gk = gIn1 * (1 - gOut1);
     // Ronda 3: el GOAL final se va antes de la cortina (58.35): no se mezcla
     // con los textos del taller. Ronda 6: vuelve cuando se va la tarjeta y
     // marca el lugar de la meta mientras la tienda viaja; entra y sale en 0.45 s o más.
-    const gk2 = seg(t, 56.8, 57.3, E.outBack) * (1 - seg(t, 57.85, 58.4, E.inOutSine)); // ronda 8: sale sin acelerar al final (scdet 2.2 en 58.42)
-    const gg = Math.max(gk, gk2);
-    eMeta.visible = gg > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
+    const gIn2 = seg(t, 56.8, 57.3, E.outBack), gOut2 = seg(t, 57.8, 58.35, E.inOutSine);
+    const gk2 = gIn2 * (1 - gOut2);
+    const segunda = t > 55, gg = segunda ? gIn2 : gIn1;
+    eMeta.material.opacity = segunda ? 1 - gOut2 : 1 - gOut1;
+    eMeta.visible = Math.max(gk, gk2) > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
     // Ronda 9: la segunda vez (56.8–58.4) GOAL va fijo en la pantalla, arriba a
     // la izquierda (centro 232, 400 px), al lado del halo de la meta: la tienda
     // llega y crece a su derecha sin que la etiqueta le quede encima (antes le
     // tapaba el piso alto, 57.4–57.9). La primera vez, como antes.
-    if (gk2 > gk) {
+    if (segunda) {
       const w = uW(GOAL2[2]);
       enPantalla(6, uX(GOAL2[0]), uY(GOAL2[1]), eMeta.position); eMeta.scale.set(w * gg, w * 0.292 * gg, 1);
     } else {
@@ -751,12 +751,14 @@ export async function diagnostico(ctx) {
       const k = seg(t, t0, t0 + 0.5, E.outBack), caeK = seg(t, t0, t0 + 0.5, E.inOut);
       // Ronda 4: más chicas y más arriba (pisaban el borde naranja de abajo).
       // Ronda 9: 40 px más abajo (la tarjeta creció): ≥ 20 px de aire bajo «Meta/Google».
-      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 856);
+      // Ronda 10: 2x2 a la izquierda de «Ad budget… / paid to…» (≥ 25 px de
+      // aire con la letra y con el borde de la caja).
+      const [mx, my] = px(MON.x[i % 2], MON.y[i >> 1]);
       const brinco = Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 0.05;
       c.visible = k > 0.001;
       c.position.set(mx, my + (1 - caeK) * 0.08 + brinco, 0.11);
       c.rotation.set(0.42, (1 - caeK) * Math.PI + Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 1.2 - 0.25, 0);
-      c.scale.setScalar(Math.max(0.001, k));
+      c.scale.setScalar(Math.max(0.001, k * MON.s));
     });
 
     // Final: chispas alrededor de la meta cumplida.

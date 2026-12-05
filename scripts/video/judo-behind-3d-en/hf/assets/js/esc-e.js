@@ -39,6 +39,7 @@ function docTex() {
 }
 
 export async function caminata(ctx) {
+  const DBG_E = typeof location !== "undefined" && /[?&]dbg=e/.test(location.search); // TEMP
   const { scene, camera, key: sun, hemi, rim } = stage({ top: "#5b86ff", bottom: "#ffd3a6", fog: "#ffd1b0", fogNear: 22, fogFar: 95, keyColor: "#ffe2b8", key: 2.6, keyPos: [-2, 7, -14], rimColor: "#fff1dc", rim: 1.1, rimPos: [3, 5, 9], hemiTop: "#cfdcff", hemiBottom: "#6a8a4a", hemi: 0.75, shadowSize: 10 });
   const skyU = scene.children[0].material.uniforms;
   sun.target.position.set(0, 0, 4);
@@ -211,6 +212,7 @@ export async function caminata(ctx) {
   T.away = T.turn + DUR_B - 0.25;
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
+  const qSh0 = new THREE.Quaternion(), qElb0 = new THREE.Quaternion();
   const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qW = new THREE.Quaternion(), qEl = new THREE.Quaternion(), eTmp = new THREE.Euler();
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
   // Caminar con peso: la cadera baja al abrir el paso, el cuerpo se mece sobre
@@ -519,36 +521,73 @@ export async function caminata(ctx) {
     // (A la altura de los hombros: a 1.36 las manos quedaban delante de las
     // barbillas en la imagen; un poco hacia ME para no rozar la USB de YOU.)
     const P5 = v3(-0.02, 1.28, 1.08);
-  // Normal del choque (de ME a YOU) y medio grueso de la palma de kit (0.115 · PALMA[0]) más 1 mm.
-  const NF = v3(Math.cos(0.35), 0, Math.sin(0.35)), PALM_HALF = 0.115 * 0.72 + 0.001;
+    // Normal del choque (de ME a YOU), horizontal y girada 17° desde el perfil
+    // (de perfil puro los dedos se apilaban y la mano se leía como un dedo
+    // levantado): la línea donde se tocan se ve entera, el dorso de ME delante
+    // y la palma de YOU detrás. PALM_HALF = medio grueso de la palma de kit
+    // (0.115 · PALMA[0]) más 1.5 mm: las palmas quedan a 3 mm (se tocan).
+    const NF = v3(Math.cos(-0.3), 0, Math.sin(-0.3)), PALM_HALF = 0.115 * 0.72 + 0.0015;
     if (t > T.five - 0.6 && t < T.five + 0.75) {
-      // (auditor, 9.ª pasada: las palmas quedaban a 20-40 px y aun así sonaba la
-      // palmada. Las manos se giraban con el antebrazo y la palma miraba a la
-      // cámara, no a la otra mano.) Ahora las dos palmas se ponen cara a cara
-      // (normal NF, girada 20° hacia la cámara para que se vea la palma de ME),
-      // los centros quedan a dos medios gruesos de palma (se tocan sin
-      // atravesarse) de T.five a T.five + 0.07 (82.30 a 82.37 del video: 3
-      // cuadros) y después se separan.
-      const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.07, T.five + 0.6, E.inOut);
-      const ow = up * (1 - down);
+      // (auditor, 10.ª pasada, 82.30 a 82.45 del video: el pulgar y la palma de
+      // Junior se metían 3.4 cm en la mano del cliente. El pulgar de kit apunta
+      // hacia el lado de la palma y sobresalía 2 cm de ella; con la normal girada
+      // 20° hacia la cámara las dos manos se leían «mirando a cámara».) Ahora:
+      // normales opuestas (casi de perfil a la cámara), el pulgar se pega al lado del
+      // índice por DETRÁS del plano de la palma, los dedos rectos, y solo las
+      // palmas se tocan (3 mm) de T.five a T.five + 0.07 (82.30 a 82.37 del
+      // video). Después rebotan hacia afuera y se separan.
+      const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in);
+      // Bajada en dos tramos: la IK lleva la mano a un punto más bajo, por fuera
+      // del hombro y un poco atrás (dn1: lejos de la otra mano, de la hoja y del
+      // torso), y de ahí a su sitio de la pose (dn2), que en el giro queda atrás.
+      const dn1 = seg(t, T.five + 0.07, T.five + 0.4, E.inOut), dn2 = seg(t, T.five + 0.36, T.five + 0.72, E.inOut);
+      // Los giros de hombro y codo pasan de la pose a la IK solo cuando la mano
+      // todavía está (o ya está) en su sitio de la pose: así no salta.
+      const ow = E.inOut(clamp(up / 0.3)) * (1 - E.inOut(clamp((dn2 - 0.7) / 0.3)));
+      const oh = up * (1 - seg(t, T.five + 0.1, T.five + 0.5, E.inOut));
+      // Rebote: las dos manos saltan hacia afuera (a lo largo de la normal) y un
+      // poco arriba justo después del contacto.
+      const rb = Math.sin(clamp((t - T.five - 0.07) / 0.3) * Math.PI);
       for (const [ch, s, sx, loc, ph] of [[jr, 1, -1, jL, poseJ[1]], [cl, -1, 1, cL, poseC[0]]]) {
-        const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().addScaledVector(NF, PALM_HALF * sx);
-        // Rebote hacia arriba, igual para las dos manos (no las separa).
-        const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.03;
-        // Al bajar, la mano va por detrás y hacia afuera (lejos de la cámara), no
-        // por encima de la USB.
-        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0, bounce, 0)).lerp(rest, down).add(v3(0.3 * sx * Math.sin(Math.PI * down), 0, -0.24 * Math.sin(Math.PI * down)));
-        armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
+        // Carga: la mano sube por SU lado, por fuera del hombro y a su altura
+        // (antes subía junto a la barba; un poco más adelante quedaba en medio
+        // de los dos y las manos se cruzaban al subir). La IK lleva la mano de la
+        // carga al contacto, al rebote y a un punto bajo por fuera del hombro, y
+        // de vuelta a su sitio; al empezar y al terminar, los giros de
+        // hombro y codo se mezclan con los de la pose (antes la IK iba a la
+        // posición de la pose con otro giro del antebrazo: la mano saltaba al
+        // empezar y al terminar, y al bajar pasaba por dentro del torso).
+        const wind = loc(0.56 * s, 1.3, 0.04), contact = P5.clone().addScaledVector(NF, PALM_HALF * sx), low = loc(0.66 * s, 1.0, 0.14);
+        const A = ch.userData.arms[s];
+        qSh0.copy(A.sh.quaternion); qElb0.copy(A.el.quaternion);
+        // Polo del codo: el de la pose al empezar y al terminar (así la IK en el
+        // sitio de la pose dobla el codo igual que la pose y la mezcla no barre
+        // la mano por dentro del torso), el del choque en medio.
+        const sp = ch.userData.spine, eW = A.el.getWorldPosition(vS), sW = A.sh.getWorldPosition(vRay);
+        const poleP = sp.worldToLocal(eW.clone()).sub(sp.worldToLocal(sW.clone().lerp(ph, 0.5))).normalize();
+        const pole = poleP.lerp(v3(0.9 * s, -1, -0.3).normalize(), up * (1 - dn2));
+        const tgt = ph.clone().lerp(wind, up).lerp(contact, hit).addScaledVector(NF, 0.05 * sx * rb).add(v3(0, 0.025 * rb, 0)).lerp(low, dn1).lerp(ph, dn2);
+        armIK(ch, s, tgt, pole.toArray());
+        if (DBG_E) { (window.__dbgC ||= {})[s] = { t, tgt: tgt.toArray(), ph: ph.toArray(), ik: handPos(ch, s).toArray(), ow, dn2 }; } // TEMP
+        A.sh.quaternion.copy(qSh0.slerp(A.sh.quaternion, ow));
+        A.el.quaternion.copy(qElb0.slerp(A.el.quaternion, ow));
+        ch.updateMatrixWorld(true);
         // Palma hacia la otra mano: x de la mano = -NF (la palma mira a -s·x),
         // dedos hacia arriba (y de la mano hacia abajo).
-        const A = ch.userData.arms[s];
         A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(qEl);
         vX.copy(NF).negate(); vY.set(0, -1, 0); vZ.crossVectors(vX, vY);
         qW.setFromRotationMatrix(mB.makeBasis(vX, vY, vZ));
         qA.copy(qEl).invert().multiply(qW);
-        A.hand.quaternion.identity().slerp(qA, ow);
-        // Mano abierta para chocar.
-        ch.userData.dedos[s](lerp(0.35, 0.0, ow));
+        A.hand.quaternion.identity().slerp(qA, oh);
+        // Mano abierta y plana para chocar (dedos rectos, detrás del plano de la palma).
+        ch.userData.dedos[s](lerp(0.35, -0.07, oh));
+        // Pulgar junto al índice, hacia arriba, 1.2 cm detrás del centro de la
+        // palma: su cara de la palma queda 5 cm detrás del plano de contacto (en
+        // kit sobresalía 2 cm por delante).
+        const th = A.hand.children[1];
+        th.position.lerpVectors(th.userData.p0, v3(0.012 * s, -0.045, 0.098), oh);
+        qB.setFromEuler(th.userData.r0); qEl.setFromUnitVectors(v3(0, 1, 0), v3(0.05 * s, -0.85, 0.5).normalize());
+        th.quaternion.copy(qB).slerp(qEl, oh);
         ch.updateMatrixWorld(true);
       }
     }
@@ -576,7 +615,11 @@ export async function caminata(ctx) {
     arrowHead.position.set(Math.cos(aa) * RR, Math.sin(aa) * RR, 0); arrowHead.rotation.z = aa + Math.PI;
     // ---- Destellos del choque de manos
     const cp = clap.geometry.attributes.position;
-    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, P5.x + Math.cos(a) * Math.cos(b) * k * 0.7, P5.y + Math.sin(b) * k * 0.7, P5.z + 0.15 + Math.sin(a) * Math.cos(b) * k * 0.4); });
+    // (auditor, 10.ª pasada: el destello iba 15 cm delante de las manos y tapaba
+    // a medias el contacto.) Nace DETRÁS de las manos (25 cm atrás, las palmas lo
+    // tapan con el depth test) y sale en un anillo en el plano de la pantalla
+    // que empieza a 14 cm del contacto: la línea donde se tocan queda limpia.
+    clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, rr = 0.14 + k * (0.35 + s[2] * 0.3); cp.setXYZ(i, P5.x + Math.cos(a) * rr, P5.y + 0.03 + Math.sin(a) * rr * 0.85, P5.z - 0.25 - s[1] * 0.1); });
     cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - E.inOutSine(clamp((t - T.five - 0.2) / 0.55))) : 0;
     // ---- ME/YOU se van antes de que suban las insignias
     const tagK = 1 - seg(t, 74.9, 75.5, E.inOut);
@@ -604,6 +647,7 @@ export async function caminata(ctx) {
     grow.forEach((g, i) => { const k = seg(t, T.away + 0.6 + i * 0.13, T.away + 1.1 + i * 0.13, E.outBack); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; g.position.z = zTurn - 0.6 - i * 0.2; });
     // ---- Sombras de contacto de los pies
     let n = 0;
+    if (DBG_E) window.__E = { jr, cl, doc, camera, THREE, clap, P5, NF, T };
     for (const ch of [jr, cl]) {
       ch.updateMatrixWorld(true);
       for (const s of [-1, 1]) {

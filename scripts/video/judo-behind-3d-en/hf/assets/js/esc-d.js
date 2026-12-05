@@ -285,7 +285,13 @@ export async function deCero(ctx) {
   // Dónde se atornilla cada pieza (espacio de la tienda, sin escala): punto de
   // la superficie de afuera y su normal. Las dos de las paredes van en las
   // esquinas de adelante de la base, fuera de donde suben las paredes.
-  const SURF = [[-0.97, 0, 0.78, 0, 1, 0], [0.97, 0, 0.78, 0, 1, 0], [-0.45, 0.4, 0.7, 0, 0, 1], [0.36, 0.55, 0.7, 0, 0, 1], [0, 1.5, 0, 0, 1, 0], [0, 1.15, 0.7, 0, 0, 1]];
+  // Ronda 10 (auditor v10, 62.0: el perno entraba de lado en el bloque y una
+  // tuerca quedaba en la arista; medido, las piezas se hundían 0.02 en la
+  // pared y el tornillo del techo pasaba a 5 mm de la cara). Las dos de las
+  // paredes van más afuera de la esquina (la cabeza ya no toca la pared), la
+  // de la puerta arriba de la puerta (pasa por encima del tornillo acostado de
+  // al lado) y la del techo al frente, arriba a la derecha (no sube a la cara).
+  const SURF = [[0.93, 0, 0.92, 0, 1, 0], [-0.95, 0, 1.0, 0, 1, 0], [-0.45, 0.78, 0.7, 0, 0, 1], [0.36, 0.55, 0.7, 0, 0, 1], [0.5, 1.32, 0.7, 0, 0, 1], [0, 1.15, 0.7, 0, 0, 1]];
   const SCREW = 0.15, _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);
   // (La tarjeta «Your Business» de arriba se quitó: duraba 0.8 s, no se leía en
   // el teléfono y entraba en la franja de 220 px de la app.)
@@ -317,6 +323,8 @@ export async function deCero(ctx) {
   // Tiro por abajo, suave (antes salía a la altura del hombro y el arco pasaba
   // delante de la cara y del pecho del cliente).
   const RELEASE_LOCAL = [0.5, 1.02, 0.56];
+  const _inv = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  if (globalThis.__dbgD) globalThis.__dbgD.deCero = { cl, jr, shop, slab, parts: parts.map((o) => o.p), wallsM, roofM, awnM, doorM, winM, signM };
   function update(t) {
     // ---- Cámara primero (todo lo demás no depende de ella)
     // Más cerca que antes (CAM): los dos más grandes, las manos y las piezas
@@ -349,7 +357,7 @@ export async function deCero(ctx) {
       catchDip += Math.max(0, Math.sin(clamp((t - tl) / 0.26) * Math.PI)) * 0.04;
     }
     for (const s of [-1, 1]) {
-      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s - reach * 0.05, 0.77 + lift * 0.05 - catchDip + reach * 0.05, 0.56 + lift * 0.1 + reach * 0.06]; // (más abajo: el techo de la tienda llegaba a la barbilla)
+      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s - reach * 0.05, 0.72 + lift * 0.05 - catchDip + reach * 0.05, 0.56 + lift * 0.1 + reach * 0.06]; // (más abajo: el techo de la tienda llegaba a la barbilla)
       const q = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
       armIK(cl, s, cLocal(...q), [0.9 * s, -1, -0.2]);
     }
@@ -391,7 +399,35 @@ export async function deCero(ctx) {
     // palmas; al empezar el armado flotan sobre las manos y cada una entra en
     // su parte de la tienda (se encoge al encajar y la parte aparece ahí).
     function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + REL_U * T.gap + (i % 2) * 0.06 + FLY; }
-    shop.position.copy(onPalm([0, 0.095, -0.01])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
+    shop.position.copy(onPalm([0, 0.095, 0.15])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
+    // Ronda 10 (auditor v10, 63.2: el antebrazo quedaba delante de la esquina
+    // de la tienda; medido, los dedos y las muñecas se metían 0.03 a 0.05 en la
+    // bandeja y en la pared). La bandeja se apoya encima de lo más alto de las
+    // manos y los antebrazos que queda debajo de ella: la tabla toca la piel
+    // (0.003) sin meterse.
+    {
+      shop.updateMatrixWorld(true);
+      _inv.copy(shop.matrixWorld).invert();
+      // Huella de la bandeja (unidades de mundo, en los ejes de la tienda) y,
+      // para cada cápsula o esfera de los brazos, la altura que necesita la
+      // cara de abajo de la tabla para quedar encima de ella.
+      const sk0 = Math.max(0.001, E.out(clamp((t - B.slab) / 0.5))), hx = 1.05 * SS * sk0;
+      const zc = ((TRAY_Z0 + TRAY_Z1) / 2) * SS, hz = ((TRAY_Z1 - TRAY_Z0) / 2) * SS * sk0;
+      let top = -1e9;
+      const need = (p, r) => {
+        _w.copy(p).applyMatrix4(_inv);
+        const dx = Math.max(0, Math.abs(_w.x * SS) - hx), dz = Math.max(0, Math.abs(_w.z * SS - zc) - hz), dh = Math.hypot(dx, dz);
+        if (dh < r) top = Math.max(top, p.y + Math.sqrt(r * r - dh * dh));
+      };
+      for (const s of [-1, 1]) cl.userData.arms[s].sh.traverse((o) => {
+        if (!o.isMesh) return;
+        const P = o.geometry.parameters, sc = o.getWorldScale(_v), rs = Math.max(sc.x, sc.y, sc.z);
+        if (o.geometry.type === "CapsuleGeometry") {
+          for (let i = 0; i <= 10; i++) need(_v.set(0, (i / 10 - 0.5) * P.length, 0).applyMatrix4(o.matrixWorld), P.radius * rs);
+        } else if (o.geometry.type === "SphereGeometry") need(_v.set(0, 0, 0).applyMatrix4(o.matrixWorld), P.radius * rs);
+      });
+      if (top > -1e9) { shop.position.y = top + 0.12 * SS + 0.004; shop.updateMatrixWorld(true); }
+    }
     // (en fila delante de la tienda y más arriba que su techo, a 0.6 de su
     // tamaño: así ninguna toca la caja mientras espera su turno)
     // (auditor, 5.ª pasada: la fila quedaba a la altura de la boca, pegada a la
@@ -418,8 +454,8 @@ export async function deCero(ctx) {
     // antes de irse a su parte, la tuerca se desenrosca girando hasta salir
     // por la punta y queda parada en la bandeja, delante del tornillo.
     const _qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
-    const NUT_ON = -0.02, NUT_OFF = -0.24, UNS = 0.24, LIE = 0.55, LIE_H = 0.057;
-    const REST_X = [0.6, 0, -0.6], REST_Z = 1.3;
+    const NUT_ON = -0.02, NUT_OFF = -0.24, UNS = 0.24, LIE = 0.55, LIE_H = 0.059;
+    const REST_X = [0.65, 0.05, -0.55], REST_Z = 1.3; // (ronda 10: corridas 0.05, la tuerca de la esquina izquierda ya no toca la de al lado)
     const restQ = new THREE.Quaternion().setFromUnitVectors(_Y, new THREE.Vector3(0, 0, -1)).premultiply(shop.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(_Y, Math.PI / 6));
     const restW = (k) => shop.localToWorld(new THREE.Vector3(REST_X[k], 0, REST_Z)).add(new THREE.Vector3(0, LIE_H, 0));
     // Pose del tornillo k (con su tuerca) y su escala antes del armado.
@@ -469,7 +505,12 @@ export async function deCero(ctx) {
         const uns = seg(t, U.tU, U.tU + UNS, E.inOut), off = lerp(NUT_ON, NUT_OFF, uns);
         const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(U.q);
         p.position.copy(U.pos).addScaledVector(axis, off * U.sc);
-        p.quaternion.copy(U.q).multiply(_qx).multiply(new THREE.Quaternion().setFromAxisAngle(_Z, -uns * Math.PI * 4));
+        // (ronda 10: al girar, la punta del hexágono bajaba 0.009 dentro de la
+        // bandeja; sube lo que sobresale la punta en cada ángulo)
+        { const ph = (uns * Math.PI * 4) % (Math.PI / 3); p.position.y += 0.1188 * U.sc * (Math.cos(Math.PI / 6 - ph) - Math.cos(Math.PI / 6)); }
+        // (ronda 10: girada 30°, apoyada en una cara y no en una punta: la punta
+        // se metía 0.009 en la bandeja)
+        p.quaternion.copy(U.q).multiply(_qx).multiply(new THREE.Quaternion().setFromAxisAngle(_Z, Math.PI / 6 - uns * Math.PI * 4));
       }
       const vis0 = U.tGrab;
       // Y entran en su parte de la tienda (auditor, 4.ª pasada: atravesaban la
@@ -485,13 +526,17 @@ export async function deCero(ctx) {
         const surf = shop.localToWorld(new THREE.Vector3(sx, sy, sz));
         const half = (i % 2 ? 0.055 : 0.16) * sG;
         // Centro: la punta toca la superficie y se hunde hasta 0.022.
-        const pre = surf.clone().addScaledVector(n, half + 0.02 * (1 - sc) - 0.022 * sc);
+        // (ronda 10: la punta toca la superficie, a 0.004, y ahí se achica; antes
+        // se hundía 0.022)
+        const pre = surf.clone().addScaledVector(n, half + 0.004 + 0.02 * (1 - sc));
         p.position.lerp(pre, go);
         // (ronda 8: sale hacia adelante en arco; en línea recta pasaba por el
         // lugar de la pieza de al lado)
         // (ronda 9: desde la bandeja sube primero, así no roza la tuerca que
         // queda delante ni las piezas acostadas de al lado)
-        { const bu = Math.pow(Math.sin(go * Math.PI), 0.3); p.position.addScaledVector(az, 0.25 * bu).y += 0.3 * bu; }
+        // (ronda 10: sube 0.14, lo justo para pasar sobre las acostadas; con 0.3
+        // el tornillo del techo pasaba delante de la boca)
+        { const bu = Math.pow(Math.sin(go * Math.PI), 0.3); p.position.addScaledVector(az, 0.12 * bu).y += 0.14 * bu; }
         const qa = new THREE.Quaternion().setFromUnitVectors(i % 2 ? _Z : _Y, n);
         const qs = new THREE.Quaternion().setFromAxisAngle(n, sc * Math.PI * 5);
         p.quaternion.slerp(qs.multiply(qa), go);
@@ -515,7 +560,7 @@ export async function deCero(ctx) {
       // Techo: baja desde arriba y rebota al encajar.
       const k = E.outBounce(pop(B.roof, 0.32)), b = bases[1].pos;
       // (baja poco: desde 1.6 cruzaba la cara del cliente; auditor, 5.ª pasada)
-      roofM.visible = t > B.roof; roofM.position.set(b.x, b.y + (1 - k) * 0.55, b.z);
+      roofM.visible = t > B.roof; roofM.position.set(b.x, b.y + (1 - k) * 0.12, b.z + (1 - E.out(pop(B.roof, 0.32))) * 0.4); // (ronda 10: desde arriba rozaba la barbilla; ahora baja desde adelante)
     }
     {
       // Toldo: se despliega girando sobre su borde.
@@ -743,6 +788,7 @@ export async function escalones(ctx) {
     const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
     return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
+  if (globalThis.__dbgD) globalThis.__dbgD.escalones = { client, shop, stacks, fallC, board, pin };
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
     const st = climbState(t);

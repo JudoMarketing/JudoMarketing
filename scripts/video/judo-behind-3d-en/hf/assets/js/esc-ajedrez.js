@@ -222,9 +222,9 @@ export async function ajedrez(ctx) {
   // Ronda 8: el auditor veía «3 a 5 piezas sueltas». Ahora el rey tiene su
   // ejército en su mitad del tablero (filas 4 a 7, lejos del peón morado y de
   // la cámara): peones en la fila 6, uno adelantado en g4 (6,4) y piezas en la
-  // fila 7. El camino del peón salta como caballo SOBRE el peón de (6,4) y el
-  // de (4,6) y corona en (3,7), con (2,7) y (4,7) vacías para que la reina
-  // (base 0.94) no toque a nadie. Holgura medida con r8/C/chk/choque.mjs
+  // fila 7. El camino del peón salta como caballo (ronda 10: por casillas
+  // vacías, ver abajo) y corona en (3,7), con (2,7) y (4,7) vacías para que la
+  // reina (base 0.94) no toque a nadie. Holgura medida con r8/C/chk/choque.mjs
   // (sólidos de revolución, cada 0.005 s): ≥ 0.1 en el peor cuadro.
   // Sin piezas en las columnas 5 a 7 de las filas 6 y 7: en el plano final
   // (cámara del lado +x) quedaban delante de la reina, en la franja del
@@ -233,15 +233,25 @@ export async function ajedrez(ctx) {
   // El ejército es del color del rey (carbón): se lee como «su» bando y
   // detrás del subtítulo solo quedan piezas oscuras.
   const army = charcoal;
+  // Ronda 10 (auditor v10, 41.5–41.7: el peón morado parecía montado en un
+  // peón negro): en 3D el salto ya pasaba por encima (holgura ≥ 0.19), pero
+  // desde la cámara el peón de (6,4) quedaba delante de la casilla de llegada
+  // (5,5) y el de (4,6) justo detrás: en la pantalla las siluetas se pisaban
+  // de 41.47 a 42.6. El camino ahora esquiva esas casillas: esos dos peones
+  // ya no están (en cualquier casilla libre cerca del camino se pisaban en la
+  // pantalla con el peón morado, y en (7,4)-(7,6) asomaban cortados por el
+  // borde derecho). El de (4,6) además ya no tiene que apartarse de la reina.
+  // Ninguna ficha queda en el pasillo del salto: medido con r10/C/h (sólidos
+  // de revolución y máscaras en pantalla).
   const obst = [[torre(army), sq(1, 4)], [alfil(army), sq(2, 5)],
-    [peonBlanco(army), sq(0, 6), PB], [peonBlanco(army), sq(0, 4), PB], [peonBlanco(army), sq(4, 6), PB],
-    [peonBlanco(army), sq(1, 5), PB], [torre(army), sq(0, 7)], [caballo(army), sq(1, 6)], [peonBlanco(army), sq(6, 4), PB]];
+    [peonBlanco(army), sq(0, 6), PB], [peonBlanco(army), sq(0, 4), PB], null,
+    [peonBlanco(army), sq(1, 5), PB], [torre(army), sq(0, 7)], [caballo(army), sq(1, 6)], null];
   r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
-  obst.forEach(([p, [x, z], s]) => { at(p, x, 0.06, z); p.rotation.y = r() * 0.6 - 0.3; if (s) p.scale.setScalar(s); scene.add(p); });
-  // Los dos peones que salta el morado se agachan un poco cuando pasa por encima.
-  const saltados = [[obst[8][0], 41.38], [obst[4][0], 41.86]];
+  obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   const queen = reina(purpleM, gold); scene.add(queen);
+  // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
+  scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
   const bulb = new THREE.Group(); scene.add(bulb);
   const bulbM = new THREE.MeshStandardMaterial({ color: "#fff4c8", emissive: "#ffcf4a", emissiveIntensity: 0, roughness: 0.5 });
@@ -444,13 +454,6 @@ export async function ajedrez(ctx) {
     const tp = trail.geometry.attributes.position;
     trail.userData.seeds.forEach((s, i) => { const back = s[0] * 0.5; const tt = Math.max(T.glide, Math.min(t - back, T.promo)); const p = pawnState(tt); tp.setXYZ(i, p.pos.x + (s[1] - 0.5) * 0.3, 0.15 + p.hop + s[2] * 0.6, p.pos.z + (s[3] - 0.5) * 0.3); });
     tp.needsUpdate = true; trail.material.opacity = 0.7 * seg(t, T.glide, T.glide + 0.3) * (1 - seg(t, T.promo - 0.1, T.promo + 0.4));
-    // Ronda 8: los peones saltados se agachan (0.5 s, sube y baja suave).
-    for (const [p, t0] of saltados) { const k = Math.sin(seg(t, t0 - 0.1, t0 + 0.5) * Math.PI); p.userData.cuerpo.scale.set(1 + k * 0.05, 1 - k * 0.12, 1 + k * 0.05); }
-    // El peón de (4,6), al ver crecer a la reina a su lado, se aparta de un
-    // brinco en diagonal a (5,5) (0.6 s): en el plano final quedaba pegado
-    // delante de la base de la reina.
-    { const p = obst[4][0], mv = seg(t, 42.6, 43.2, E.inOut), [x0, z0] = sq(4, 6), [x1, z1] = sq(5, 5);
-      p.position.set(lerp(x0, x1, mv), 0.06 + Math.sin(mv * Math.PI) * 0.3, lerp(z0, z1, mv)); p.rotation.z = Math.sin(mv * Math.PI) * 0.15; }
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
     queen.visible = qk > 0.001;
     queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));

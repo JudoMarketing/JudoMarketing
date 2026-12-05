@@ -113,7 +113,8 @@ function pickaxe() {
   const head = at(new THREE.Group(), 0, 0, 0.84); g.add(head);
   head.add(mesh(G.box(0.1, 0.14, 0.12, 0.025), steel));
   const punta = at(mesh(new THREE.ConeGeometry(0.052, 0.42, 12), steel), 0, -0.25, -0.02); punta.rotation.x = Math.PI + 0.1; head.add(punta);
-  const pala = at(mesh(G.box(0.1, 0.3, 0.03, 0.012), steel), 0, 0.21, -0.015); pala.rotation.x = -0.1; head.add(pala);
+  // Ronda 10: pala algo más corta (su punta ya no llega al ala del casco).
+  const pala = at(mesh(G.box(0.1, 0.24, 0.03, 0.012), steel), 0, 0.18, -0.015); pala.rotation.x = -0.1; head.add(pala);
   g.userData.punta = punta;
   return g;
 }
@@ -176,7 +177,10 @@ function poseObrero(k, extra = {}, liftL = 0, liftR = 0) {
   const coil = Math.max(0, k - 1);
   return {
     // Los brazos los pone ponPico() con IK (mano en el mango, la otra en la cadera).
-    bend: lerp(0.2, -0.12, clamp(k)) - coil * 0.6, nod: lerp(0.2, 0.02, clamp(k)), twist: lerp(0.08, -0.22, clamp(k)) - coil * 0.3,
+    // Ronda 10 (auditor v10, 1.0 s: en cada golpe la pala del pico se veía
+    // cruzando el ala del casco): al clavar se inclina y baja la cabeza menos
+    // (el ala ya no cae sobre la cabeza del pico).
+    bend: lerp(0.1, -0.12, clamp(k)) - coil * 0.6, nod: lerp(0.0, 0.02, clamp(k)), twist: lerp(0.08, -0.22, clamp(k)) - coil * 0.3,
     hipL, hipR, knL, knR, y: ext - 0.555 + coil * 0.12,
     ...extra,
   };
@@ -559,6 +563,8 @@ export async function cantera(ctx) {
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
   }
+  // Solo para medir choques desde la vista previa (?medir=1); no cambia nada.
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cantera = { THREE, scene, camera, worker, pick }; }
   return { scene, camera, update, bloom: 0.3 };
 }
 
@@ -728,7 +734,7 @@ function teclado() {
         k.add(lg);
       }
       idx++;
-      k.userData.base = 0.052; keys.push(k); g.add(k);
+      k.userData.base = 0.052; k.userData.w = kw; k.userData.d = kd; keys.push(k); g.add(k);
       if (isGold) gold = k;
       x += w * U;
     });
@@ -951,9 +957,21 @@ export async function cuarto(ctx) {
   // mesa) y se ve el teclado entero con sus manos; desde ahí se abre hacia
   // su derecha y entra su cara. La mirada nunca baja a la esquina de las
   // notas.
-  const RC = [[0.1, 2.1, -0.9], [0.9, 2.65, -1.4], [2.6, 2.95, -1.78]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.05, 1.14, -0.72], [0.1, 1.22, -0.55], [0.0, 1.28, -0.32]].map((a) => new THREE.Vector3(...a));
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  // Ronda 10 (auditor v10, GRAVE 6.4–7.0: al retroceder, la cámara pasaba
+  // por dentro de la cara y la cabeza de Junior). Dos causas: la curva pasaba
+  // a 15 cm de su nariz y, encima, el dolly de escenas.js (la cámara se aleja
+  // de su punto de mira ×1.3 entre 6.0 y 7.6) la empujaba hacia su cabeza.
+  // Ahora la curva está escrita en coordenadas finales (con el dolly ya
+  // descontado, ver dollyCuarto) y nunca pasa por encima ni detrás de él: de
+  // la J la cámara se adelanta hacia el monitor y levanta la vista a la
+  // pantalla (el código: «tech»), se corre a la derecha por fuera de la
+  // esquina del monitor girando hacia él y lo descubre de tres cuartos. La
+  // imagen nunca mira hacia él desde arriba, así que no rueda ni se invierte.
+  const DOLLY_FIN = 1.3;
+  RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
+  const RC = [[0.12, 1.62, -0.98], [2.0, 2.5, -1.7]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.1, 1.85, -1.5], [0.35, 1.8, -0.9]].map((a) => new THREE.Vector3(...a));
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
@@ -965,7 +983,9 @@ export async function cuarto(ctx) {
     // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
     // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
     // la mirada (así las líneas verticales no se inclinan).
-    const yaw = RETRO.yaw1 * u;
+    // Ronda 10: el único tramo a plomo es el de la J (rumbo 0, el teclado
+    // como lo ve Junior); después la cámara mira de frente y manda el rumbo real.
+    const yaw = 0;
     const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
     const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
     const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
@@ -1001,6 +1021,104 @@ export async function cuarto(ctx) {
     };
   }
   RETRO.ta = 5.68; RETRO.tb = 8.0;
+  // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
+  // allí cambia, hay que cambiarlo aquí también.
+  const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
+
+  // ---- tecleo (ronda 10) ----
+  // Golpes de tecla: uno cada ~0.125 s, alternando manos; cada dedo se
+  // levanta 1.4 cm, baja y hunde su tecla 1 cm junto con ella.
+  const hsh = (n) => Math.abs((Math.sin(n * 12.9898 + 4.1) * 43758.5453) % 1);
+  const GOLPES = [];
+  for (let n = 0; n < 34; n++) {
+    const tt = 5.25 + n * 0.125 + (hsh(n) - 0.5) * 0.05;
+    GOLPES.push({ t: tt, s: n % 2 ? 1 : -1, i: Math.floor(hsh(n + 50) * 4) });
+  }
+  const dedoGolpe = (s, i, t) => {
+    let lift = 0, press = 0;
+    for (const g of GOLPES) {
+      if (g.s !== s || g.i !== i) continue;
+      const d = t - g.t;
+      if (d > -0.1 && d < 0) lift = Math.max(lift, Math.sin(((d + 0.1) / 0.1) * Math.PI));
+      if (d >= 0 && d < 0.07) press = Math.max(press, Math.sin((d / 0.07) * Math.PI));
+    }
+    return { lift: lift * (1 - press), press };
+  };
+  // Mano en el mundo: centro de la palma sobre la fila del medio.
+  const kbInv = new THREE.Matrix4();
+  const HOME = { [1]: new THREE.Vector3(-0.31, 1.31, -0.55), [-1]: new THREE.Vector3(0.31, 1.31, -0.55) };
+  const DEDOS_DIR = new THREE.Vector3(0, -0.55, -1), PALMA_DIR = new THREE.Vector3();
+  const _tp = new THREE.Vector3(), _pole = new THREE.Vector3(), _sh = new THREE.Vector3();
+  const curl = (f, i, s, k) => { f.rotation.set(-0.075 * (i - 1.5) * (1 + (1 - k) * 1.2), 0, -s * (0.1 + k * 1.4)); f.children[1].rotation.set(0, 0, -s * (0.12 + k * 1.25)); };
+  // Distancia de la yema a lo que tiene debajo (tecla o placa), en local del
+  // teclado. Devuelve también la tecla.
+  const yema = (f) => {
+    const nud = f.children[1], cap = nud.children[0], P = cap.geometry.parameters;
+    f.updateMatrixWorld(true);
+    _tp.set(0, cap.position.y - P.length / 2, 0); nud.localToWorld(_tp);
+    _tp.applyMatrix4(kbInv);
+    // La yema (2 cm de radio) no cabe entre dos teclas (1 cm): se apoya en la
+    // tecla más alta que toca su huella.
+    let top = -1, key = null;
+    for (const k of keys) {
+      if (Math.abs(_tp.x - k.position.x) <= k.userData.w / 2 + P.radius * 0.7 && Math.abs(_tp.z - k.position.z) <= k.userData.d / 2 + P.radius * 0.7) {
+        const tk = k.position.y + 0.026;
+        const dentro = Math.abs(_tp.x - k.position.x) <= k.userData.w / 2 && Math.abs(_tp.z - k.position.z) <= k.userData.d / 2;
+        if (tk > top || (dentro && tk === top)) { top = tk; if (dentro || !key) key = k; }
+        if (dentro) key = k;
+      }
+    }
+    if (top < 0) top = 0.032;
+    return { gap: _tp.y - P.radius - top, key };
+  };
+  function teclea(t, w) {
+    if (w <= 0) return;
+    kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert();
+    for (const s of [-1, 1]) {
+      const A = J.arms[s], H = A.hand, fs = manos[s].dedos;
+      const qFK = A.sh.quaternion.clone(), eFK = A.el.rotation.x;
+      A.sh.getWorldPosition(_sh);
+      _pole.set(-s * 0.55, -0.6, 0.4).add(_sh);
+      const tg = HOME[s].clone();
+      tg.x += Math.sin(t * 3.1 + s) * 0.012; tg.z += Math.sin(t * 2.3 + s * 2) * 0.01;
+      const pon = (ww) => {
+        brazoIK(A, tg, _pole);
+        A.sh.quaternion.copy(qFK.clone().slerp(A.sh.quaternion, ww));
+        A.el.rotation.x = lerp(eFK, A.el.rotation.x, ww);
+        H.rotation.set(0, 0, 0);
+        H.updateMatrixWorld(true);
+        PALMA_DIR.set(s * 0.22, -1, 0.25);
+        orientaMano(H, s, DEDOS_DIR, PALMA_DIR, ww);
+      };
+      // La mano baja hasta que el dedo que queda más alto (el meñique),
+      // curvado a 0.38, toca su tecla: los demás la alcanzan curvándose menos.
+      for (let it = 0; it < 3; it++) {
+        pon(1);
+        fs.forEach((f, i) => curl(f, i, s, 0.38));
+        let g = -1e9; fs.forEach((f) => { g = Math.max(g, yema(f).gap); });
+        tg.y -= g - 0.004;
+      }
+      // Al dejar de teclear la mano se levanta de las teclas mientras vuelve a
+      // la pose de empujar el escritorio.
+      tg.y += (1 - w) * 0.07;
+      pon(w);
+      // Cada dedo: curva que deja la yema a la distancia que pide su golpe.
+      fs.forEach((f, i) => {
+        const { lift, press } = dedoGolpe(s, i, t);
+        curl(f, i, s, 0.3);
+        const under = yema(f).key;
+        if (under && press > 0 && under !== goldK) under.position.y = under.userData.base - 0.01 * press;
+        const want = 0.0015 + 0.014 * lift;
+        // Entre 0.02 y 0.42 la yema baja al curvar más el dedo (monótono).
+        let lo = 0.02, hi = 0.42;
+        for (let it = 0; it < 14; it++) {
+          const m = (lo + hi) / 2; curl(f, i, s, m);
+          if (yema(f).gap > want) lo = m; else hi = m;
+        }
+        curl(f, i, s, lerp(0.35, (lo + hi) / 2, w));
+      });
+    }
+  }
 
   function update(t) {
     // ---- cámara primero ----
@@ -1019,6 +1137,10 @@ export async function cuarto(ctx) {
     } else if (t < RETRO.tb) {
       const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))));
       p = r.p; tg = r.tg; upV.set(...r.up);
+      // La curva está en coordenadas finales: se descuenta el dolly que
+      // main.js aplica después (cámara = mira + (cámara - mira)·K).
+      const K = dollyCuarto(t);
+      p = p.map((x, i) => tg[i] + (x - tg[i]) / K);
     } else {
       // Ronda 8: de RETRO.tb a 8.85 se queda a su derecha, de tres cuartos
       // (se acerca apenas); de 8.85 a 10.1 lo rodea por la derecha hasta
@@ -1061,12 +1183,8 @@ export async function cuarto(ctx) {
 
     // ---- teclado y pantalla ----
     const typingOn = t < T.ant ? 1 : 0;
-    keys.forEach((k, i) => {
-      const hsh = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
-      const ph = (t * 6.5 + hsh * 7) % 1;
-      const press = typingOn && ph < 0.12 && hsh > 0.45 ? 1 : 0;
-      k.position.y = k.userData.base - press * 0.012;
-    });
+    // Ronda 10: las teclas bajan solo bajo el dedo que las pulsa (ver teclea).
+    keys.forEach((k) => { k.position.y = k.userData.base; });
     goldK.position.y = goldK.userData.base - (t > 5.5 && t < 5.66 ? 0.014 : 0);
     code.offset.y = -(t - 5.2) * 0.06;
     screenM.color.setScalar(0.88 + (t > 8.1 && t < 8.7 ? Math.sin(((t - 8.1) / 0.6) * Math.PI) * 0.3 : 0));
@@ -1125,7 +1243,7 @@ export async function cuarto(ctx) {
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]),
       elR: mix(lerp(tyRe, -0.85, restK), [present, -0.75], [chest, -1.7 + habla(t) * 0.16]),
       ...LEGS,
-      bend: lerp(0.14 + Math.sin(t * 2) * 0.015, -0.04, turned) - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
+      bend: lerp(0.03 + Math.sin(t * 2) * 0.012, -0.04, turned) - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
       y: -rebote * 0.035,
       twist: present * 0.1 - chest * 0.06 + up * 0.06,
@@ -1146,6 +1264,10 @@ export async function cuarto(ctx) {
     manoAbierta(1, palmaR);
     // Matrices de este cuadro (la silla giró): nada del cuadro anterior.
     chair.updateMatrixWorld(true);
+    // Ronda 10 (auditor v10, 6.8 s: las manos flotaban sobre el teclado con
+    // la palma hacia arriba): mientras teclea, cada mano va con IK a su lugar
+    // del teclado, la palma hacia abajo, y cada dedo se apoya en su tecla.
+    teclea(t, 1 - seg(t, T.ant - 0.08, T.ant + 0.3, E.inOutSine));
     // Saludo: la palma mira a la cámara, los dedos arriba y la muñeca que va
     // y viene alrededor de la palma.
     if (wk > 0) {
@@ -1216,5 +1338,6 @@ export async function cuarto(ctx) {
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
   }
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, kb, keys, J, chair, seatG, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }, debug: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); const s = -1, f = manos[s].dedos[2], r0 = [f.rotation.z, f.children[1].rotation.z]; const out = { hand: J.arms[s].hand.getWorldPosition(new THREE.Vector3()).toArray(), sh: J.arms[s].sh.getWorldPosition(new THREE.Vector3()).toArray(), curva: [] }; for (let k = 0; k <= 1.2; k += 0.1) { curl(f, 2, s, k); out.curva.push([+k.toFixed(1), +yema(f).gap.toFixed(3), _tp.toArray().map((x) => +x.toFixed(3))]); } f.rotation.z = r0[0]; f.children[1].rotation.z = r0[1]; return out; } }; }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }
