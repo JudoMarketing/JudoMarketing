@@ -405,11 +405,15 @@ export async function deCero(ctx) {
     // (en arco delante de las manos, del lado de Junior, más adelante que el
     // camino por donde llegan los lanzamientos; el primero va al lugar más
     // lejano, así los que suben después no pasan por un lugar ocupado)
-    const HB = (k) => [-0.42 - 0.17 * (2 - k), 0.55], HN = (k) => [-0.42 - 0.17 * (2 - k), 0.3];
+    // (en el arco quedan los tres tornillos con su tuerca puesta; la tuerca se
+    // desenrosca justo antes de que su tornillo o ella se vayan a la tienda y
+    // espera debajo)
+    const HX = [0.56, 0.4, 0.24], HY = [0.42, 0.52, 0.42];
+    const HB = (k) => [HX[k], HY[k]], HN = (k) => [HX[k], HY[k] - 0.25];
     const slot = (h, i) => onPalm([h[0], h[1] + 0.012 * Math.sin(t * 5 + i * 1.3), 0.6 + 0.01 * Math.cos(t * 4 + i)]);
     const _qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
     const _qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.4, 0.12));
-    const NUT_ON = -0.02, NUT_OFF = -0.27, UNS = 0.26, NUT_GO = 0.26;
+    const NUT_ON = -0.02, NUT_OFF = -0.27, UNS = 0.24, NUT_GO = 0.12;
     // Pose del tornillo k (con su tuerca) y su escala antes del armado.
     function unitPose(k, seed) {
       const tGrab = T.toss0 + k * T.gap + 0.3 * T.gap, t0 = T.toss0 + k * T.gap + REL_U * T.gap, tl = t0 + FLY;
@@ -422,7 +426,7 @@ export async function deCero(ctx) {
       } else if (t < tl) {
         // Curva que entra a las palmas por delante y desde arriba (el punto de
         // control queda delante de las manos: nunca cruza el torso ni la cara).
-        const k2 = clamp((t - t0) / FLY), dest = onPalm([0, 0.14, 0.05]);
+        const k2 = clamp((t - t0) / FLY), dest = onPalm([0, 0.16, 0.05]);
         const ctrl = cLocal(-0.22, 0, 0.98); ctrl.y = Math.max(relW.y, dest.y) + 0.26;
         const a = (1 - k2) * (1 - k2), b = 2 * k2 * (1 - k2), c = k2 * k2;
         pos.set(a * relW.x + b * ctrl.x + c * dest.x, a * relW.y + b * ctrl.y + c * dest.y, a * relW.z + b * ctrl.z + c * dest.z);
@@ -431,7 +435,7 @@ export async function deCero(ctx) {
       } else {
         // Rebote corto en la palma y se acuesta a lo largo (apunta adelante).
         const ub = (t - tl) / 0.22;
-        pos.copy(onPalm([0, 0.14, 0.05])); if (ub < 1) pos.y += Math.abs(Math.sin(ub * Math.PI)) * 0.045 * (1 - ub);
+        pos.copy(onPalm([0, 0.16, 0.05])); if (ub < 1) pos.y += Math.abs(Math.sin(ub * Math.PI)) * 0.045 * (1 - ub);
         const settle = clamp((t - tl) / 0.15);
         q.setFromEuler(e.set(lerp(tl * 7 + seed[2] * 6, Math.PI / 2, settle), lerp(tl * 5 + seed[3] * 6, 0, settle), 0));
         sc = 0.8;
@@ -445,7 +449,9 @@ export async function deCero(ctx) {
         pos.set(a * pos.x + b * c1.x + c * s1.x, a * pos.y + b * c1.y + c * s1.y, a * pos.z + b * c1.z + c * s1.z);
         q.slerp(_qUp, up); sc = lerp(sc, 0.6, up);
       }
-      return { pos, q, sc, tGrab, t0, tl, tU: tl + REST + RISE_D };
+      // Cuándo se desenrosca la tuerca: antes de que salga el primero de los dos.
+      const tGoMin = Math.min(...[2 * k, 2 * k + 1].map((j) => { const [pc, f] = feed[j]; return (pc === "walls" ? 53.98 + f * 0.08 : B[pc]) - 0.34; }));
+      return { pos, q, sc, tGrab, t0, tl, tU: Math.max(tl + REST + RISE_D, tGoMin - UNS - 0.02) };
     }
     parts.forEach(({ p, seed }, i) => {
       const k = Math.floor(i / 2), U = unitPose(k, parts[2 * k].seed);
@@ -481,6 +487,9 @@ export async function deCero(ctx) {
         // Centro: la punta toca la superficie y se hunde hasta 0.022.
         const pre = surf.clone().addScaledVector(n, half + 0.02 * (1 - sc) - 0.022 * sc);
         p.position.lerp(pre, go);
+        // (ronda 8: sale hacia adelante en arco; en línea recta pasaba por el
+        // lugar de la pieza de al lado)
+        { const bu = Math.pow(Math.sin(go * Math.PI), 0.3); p.position.addScaledVector(az, 0.46 * bu).y += 0.08 * bu; }
         const qa = new THREE.Quaternion().setFromUnitVectors(i % 2 ? _Z : _Y, n);
         const qs = new THREE.Quaternion().setFromAxisAngle(n, sc * Math.PI * 5);
         p.quaternion.slerp(qs.multiply(qa), go);
@@ -512,7 +521,6 @@ export async function deCero(ctx) {
     }
     { const k = E.outBack(pop(B.sign, 0.25)); signM.visible = k > 0.001; signM.scale.setScalar(Math.max(0.001, k)); }
     shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
-    if (globalThis.__dbgD) { const ax = new THREE.Vector3(); globalThis.__dbgD.deCero = { t, parts: parts.map(({ p }, i) => ({ i, v: p.visible, s: p.scale.x, pos: p.position.toArray(), ax: ax.set(0, i % 2 ? 0 : 1, i % 2 ? 1 : 0).applyQuaternion(p.quaternion).toArray() })), hJ: handPos(jr, 1).toArray(), hJL: handPos(jr, -1).toArray(), hC: [handPos(cl, -1).toArray(), handPos(cl, 1).toArray()], headC: cl.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), headJ: jr.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), loc: parts.map(({ p }) => cl.worldToLocal(p.position.clone()).sub(cl.worldToLocal(mid.clone())).toArray().map((v) => +v.toFixed(2))) }; } // DBG-R8
     burstAt(sp, t, B.roof + 0.2, onPalm([0, 0.35, 0]), 0.45);
     burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }
