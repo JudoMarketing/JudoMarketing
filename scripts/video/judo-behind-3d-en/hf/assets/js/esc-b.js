@@ -973,8 +973,12 @@ export async function gigantes(ctx) {
   const BASE = 0.08 - DH - 0.03; // la cara de arriba de la losa, al ras de la acera (y = 0.08)
   const c0 = new THREE.Vector3(xPaso - RP(0.85), DH + 0.92, GZ);
   const a1 = 1.9, a2 = 1.6;
-  const c1 = c0.clone().add(new THREE.Vector3(Math.cos(a1), Math.sin(a1), 0).multiplyScalar(RP(0.85) + RP(0.64)));
-  const c2 = c1.clone().add(new THREE.Vector3(Math.cos(a2), Math.sin(a2), 0).multiplyScalar(RP(0.64) + RP(1.06)));
+  // (6.ª pasada: STRATEGY tapaba los dientes de AI.) Los centros se separan
+  // lo justo para que la punta de cada diente quede dentro del valle del otro
+  // sin tocar su fondo: los dientes se ven encajar, no encimados.
+  const D01 = 0.85 + 0.82 * 0.64 + 0.035, D12 = 1.06 + 0.82 * 0.64 + 0.035;
+  const c1 = c0.clone().add(new THREE.Vector3(Math.cos(a1), Math.sin(a1), 0).multiplyScalar(D01));
+  const c2 = c1.clone().add(new THREE.Vector3(Math.cos(a2), Math.sin(a2), 0).multiplyScalar(D12));
   const centers = [c0, c1, c2];
   const rk = rack(12, PITCH, c0.y + BASE); at(rk, RACKX - TX, 0, GZ - TZ); tower.add(rk);
   // El negocio crece como un edificio (pedido de Junior: «que no parezca un
@@ -1008,7 +1012,9 @@ export async function gigantes(ctx) {
   const mastM = mat("#e2b33c", { r: 0.55, m: 0.3 }), MZ = GZ - 0.34;
   const altoM = c2.y + 0.4 - DH;
   for (const x of [-1.5, 0.62]) mast.add(at(mesh(G.box(0.16, altoM, 0.16, 0.03), mastM), x, altoM / 2, MZ));
-  for (const c of centers) mast.add(at(mesh(G.box(2.28, 0.16, 0.14, 0.03), mastM), -0.44, c.y - DH, MZ));
+  // Travesaños más anchos que los engranajes: se ven a los dos lados de cada
+  // uno, así se lee que el eje está montado en el mástil (no flota).
+  for (const c of centers) mast.add(at(mesh(G.box(2.9, 0.2, 0.16, 0.03), mastM), -0.5, c.y - DH, MZ));
   for (const [ya, yb] of [[0, c0.y - DH], [c0.y - DH, c1.y - DH], [c1.y - DH, c2.y - DH]]) {
     const d = mesh(G.box(0.08, Math.hypot(2.12, yb - ya), 0.08, 0.02), mastM); d.position.set(-0.44, (ya + yb) / 2, MZ - 0.02); d.rotation.z = Math.atan2(2.12, yb - ya); mast.add(d);
   }
@@ -1060,10 +1066,14 @@ export async function gigantes(ctx) {
   };
   function update(t) {
     // Cámara primero (todo lo demás la puede usar). Valores antes del dolly de
-    // escenas.js (1.12). Desde 28.8 s, plano medio cerca de las tiendas (el
-    // negocio mide unos 250 px de ancho) con la torre y su letrero a la
-    // derecha; al crecer el edificio la cámara sube un poco menos que él, para
-    // que se vea que los pisos salen de la calle.
+    // escenas.js (1.12). Desde 28.8 s, plano abierto (6.ª pasada: antes la
+    // tienda OPEN salía cortada a la izquierda y MEGA CORP era una franja en
+    // el borde derecho): las tiendas enteras a la izquierda (x ≥ 60 px) y la
+    // torre entera a la derecha, que sale por arriba del cuadro como un
+    // gigante, con el letrero lejos del borde. La cámara mira un poco hacia
+    // abajo: las tiendas quedan arriba de la línea del subtítulo. Al crecer
+    // el edificio la cámara sube un poco menos que él, para que se vea que
+    // los pisos salen de la calle.
     const sp = Math.max(0, t - T.spin);
     const rise = Math.min(sp * sp * 0.75 + sp * 0.35, 4.4);
     // (auditor, 5.ª pasada: de 23 a 27.5 la mitad de abajo era asfalto vacío.)
@@ -1072,21 +1082,21 @@ export async function gigantes(ctx) {
     // queda detrás del subtítulo y abajo entra la jardinera de la acera de
     // enfrente (primer plano). Después se abre al plano de la torre.
     const p = key(t, [[22.4, CAM.p0], [24.0, CAM.p1, E.inOut], [26.3, CAM.p2, E.inOutSine],
-      [27.5, CAM.p3, E.inOut], [28.8, [-0.75, 0.93, 13.0], E.inOut], [32.5, [-0.8, 0.93, 12.7], E.inOutSine],
-      [34.6, [-0.85, 0.95, 13.7], E.inOutSine]]);
+      [27.3, CAM.p3, E.inOut], [28.4, [-0.28, 2.6, 18.0], E.inOut], [32.5, [-0.28, 2.55, 17.7], E.inOutSine],
+      [34.6, [-0.18, 2.62, 18.3], E.inOutSine]]);
     const tg = key(t, [[22.4, CAM.t0], [24.0, CAM.t1, E.inOut], [26.3, CAM.t2, E.inOutSine],
-      [27.5, CAM.t3, E.inOut], [28.8, [-0.75, 0.3, 0.5], E.inOut], [32.5, [-0.8, 0.3, 0.5], E.inOutSine],
-      [34.6, [-0.85, 0.3, 0.5], E.inOutSine]]);
+      [27.3, CAM.t3, E.inOut], [28.4, [-0.28, -0.5, 0.5], E.inOut], [32.5, [-0.28, -0.5, 0.5], E.inOutSine],
+      [34.6, [-0.18, -0.45, 0.5], E.inOutSine]]);
     { const q = new URLSearchParams(location.search).get("gcam"); if (q && t >= 28.8) { const v = q.split(",").map(Number); p[0] = v[0]; p[1] = v[1]; p[2] = v[2]; tg[0] = v[3]; tg[1] = v[4]; tg[2] = v[5]; } } // DEBUG-B6
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
     const sube = rise * 0.88;
     camera.position.set(p[0] + sx, p[1] + sy + sube, p[2]);
     camera.lookAt(tg[0], tg[1] + sube, tg[2]);
-    camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.5, CAM.f3, E.inOut], [28.8, 46, E.inOut]]);
+    camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.3, CAM.f3, E.inOut], [28.4, 46, E.inOut]]);
     { const q = new URLSearchParams(location.search).get("gcam"); if (q && t >= 28.8) camera.fov = Number(q.split(",")[6]); } // DEBUG-B6
     camera.updateProjectionMatrix();
 
-    jard.position.x = JARD.x - 1.8 * seg(t, 27.55, 28.6, E.inOut);
+    jard.position.x = JARD.x - 1.8 * seg(t, 27.35, 28.35, E.inOut);
 
     // Luces de la tienda y café que aparece
     const lk = seg(t, T.lights, T.lights + 0.4);
@@ -1148,11 +1158,11 @@ export async function gigantes(ctx) {
     dust.position.set(TX - 0.3, 0.1, TZ + 1.6); dust.update(clamp((t - T.rise) / 1.8), 2.2);
     // Engranajes: entran a su eje, engranan y suben la losa por la cremallera
     lift.position.y = rise + BASE;
-    baranda.scale.y = Math.max(0.001, seg(t, T.spin - 0.45, T.spin - 0.15, E.outBack)); baranda.visible = t > T.spin - 0.45;
-    const mk = seg(t, 29.0, 29.4, E.outBack);
+    baranda.scale.y = Math.max(0.001, seg(t, T.spin - 0.65, T.spin - 0.1, E.outBack)); baranda.visible = t > T.spin - 0.65; // 0.55 s
+    const mk = seg(t, 28.85, 29.4, E.outBack); // 0.55 s (nada nace en menos de 0.5 s)
     mast.scale.y = Math.max(0.001, mk); mast.visible = mk > 0.001;
     const ang = -rise / RP(0.85);
-    const ratios = [1, -RP(0.85) / RP(0.64), RP(0.85) / RP(1.06)];
+    const ratios = [1, -12 / 9, 12 / 15]; // por número de dientes: el encaje no se corre al girar
     gears.forEach((g, i) => {
       const d = g.userData.d;
       const k = seg(t, d.at, d.at + 0.55, E.outBack);

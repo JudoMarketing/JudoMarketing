@@ -507,8 +507,9 @@ export async function cantera(ctx) {
     chips.forEach((c, i) => {
       const h = T.hits[i % 4]; const dt = t - h;
       const [vx, vy, vz, rr] = c.userData.v;
-      if (dt < 0 || dt > 0.9) { c.visible = false; return; }
-      c.visible = true;
+      // Los pedacitos caen y se encogen en 0.5 s (no se apagan de golpe).
+      if (dt < 0 || dt > 1.3) { c.visible = false; return; }
+      c.visible = true; c.scale.setScalar(Math.max(0.001, 1 - smooth(clamp((dt - 0.8) / 0.5))));
       const yy = hitW.y + vy * dt - 4.9 * dt * dt;
       c.position.set(hitW.x + vx * dt * 0.6, Math.max(0.04, yy), hitW.z + vz * dt * 0.6);
       c.rotation.set(rr + dt * 8, rr * 2 + dt * 6, 0);
@@ -1059,11 +1060,18 @@ export async function cuarto(ctx) {
       orientaMano(HR, 1, F, P, palmaR);
     }
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
-    if (J.tag) { J.tag.visible = t > 10.1 && t < T.logo - 0.12; J.tag.position.y = 2.74; }
+    // Ronda 6: la etiqueta «ME» entra y sale con un fundido de 0.45 s (antes
+    // aparecía y se apagaba de golpe).
+    if (J.tag) {
+      const tk = seg(t, 10.1, 10.55, E.inOutSine) * (1 - seg(t, T.logo - 0.55, T.logo - 0.1, E.inOutSine));
+      J.tag.visible = tk > 0.001; J.tag.material.opacity = tk; J.tag.position.y = 2.74;
+    }
 
     // ---- bandera: salta en «Venezuela» y ondea ----
-    const fk = seg(t, T.flag, T.flag + 0.25, E.inOutSine);
-    const fu = seg(t, T.flag + 0.2, T.flag + 0.55, E.out);
+    // Ronda 6: el mástil sube en 0.55 s y la tela se despliega en 0.55 s
+    // (completa a 11.25, antes de «Venezuela»).
+    const fk = seg(t, T.flag - 0.25, T.flag + 0.3, E.inOutSine);
+    const fu = seg(t, T.flag + 0.05, T.flag + 0.6, E.out);
     poste.scale.y = Math.max(0.001, fk);
     poste.visible = fk > 0;
     fl.visible = fu > 0;
