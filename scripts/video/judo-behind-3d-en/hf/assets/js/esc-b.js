@@ -774,7 +774,6 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
-  if (typeof location !== "undefined" && location.search.includes("dbgB")) window.__dbgB = { S, B, small, big, update, camera, colS, colB, distancia, preparar, puntosMano, wp };
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
