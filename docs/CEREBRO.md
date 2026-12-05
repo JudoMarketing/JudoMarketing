@@ -1558,6 +1558,22 @@ las trampas técnicas.
     con la fuente cargada de verdad (`document.fonts.check`): con la
     letra de reemplazo una línea de 1028 px medía 870. Ninguna pasa de
     860 px.
+- **Un PDF entregado tras mirarlo en miniatura** (2026-12-05, propuesta
+  de redes sociales).
+  - Qué pasó: revisé las 4 páginas juntas en una imagen chica y el
+    revisor de desbordes de `pdf.mjs` dijo «sin desbordes» (solo mira lo
+    que se sale de la hoja). Junior encontró:
+    - un hexágono decorativo montado sobre una tarjeta y cortado en el
+      borde;
+    - viñetas que parecían casillas vacías;
+    - palabras solas al final de línea;
+    - bloques pegados al pie.
+  - Costó: una entrega rechazada.
+  - Regla: antes de entregar un PDF, mira cada página a tamaño real
+    (110 dpi o más) y corre `node scripts/propuestas/auditar.cjs <html>`:
+    choques, aire, bordes, texto fuera de su tarjeta y palabras solas
+    tienen que dar 0. El pie va dentro del flujo (no `absolute`), así
+    nada puede quedar debajo de él. Sin adornos que crucen el contenido.
 - **Choques que nadie vio mirando cuadros** (2026-12-05, Behind the
   Screen 3D, ronda 9).
   - Qué pasó: los agentes miraron cuadros y dijeron «ya no se tocan»,
