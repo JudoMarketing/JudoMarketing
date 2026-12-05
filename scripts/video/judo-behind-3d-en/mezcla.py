@@ -54,7 +54,8 @@ CUES = [
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -15, None), (37.18, "ding", 2, -7, None),
     (37.95, "subida", 2, -12, None), (40.72, "ficha", 3, -9, None), (40.74, "whoosh", 2, -15, None),
-    (41.36, "boing", 2, -10, None), (41.84, "boing", 3, -10, None), (42.28, "ficha", 4, -13, None),
+    # Ronda 11: el peón da dos saltos de caballo (despega 41.0 y 41.62, cae 41.55 y 42.17) y un saltito (cae 42.60).
+    (41.02, "boing", 2, -12, None), (41.55, "ficha", 2, -11, None), (41.64, "boing", 3, -12, None), (42.17, "ficha", 4, -11, None), (42.60, "ficha", 3, -14, None),
     (42.6, "subida", 3, -7, None), (42.62, "brillo", 4, -11, None),
     (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (44.65, "whoosh", 3, -27, None),
     # $99 (se rehace con la escena; ver CUES_99)
