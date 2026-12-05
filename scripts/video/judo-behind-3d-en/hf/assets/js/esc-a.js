@@ -442,6 +442,20 @@ export async function cantera(ctx) {
 
   // Ciclo del pico: sube despacio, se carga atrás (anticipación), baja rápido,
   // rebota al pegar y se asienta. El último golpe se carga más.
+  // Largo del camino de la cabeza del pico (en ejes del obrero) según k, y su
+  // inversa: para mover el pico a velocidad pareja en el cuadro.
+  const KT = [], LT = [];
+  {
+    let prev = null, L = 0;
+    for (let i = 0; i <= 250; i++) {
+      const kk = (i / 250) * 1.25, { h, d } = clavePico(kk);
+      const q = h.clone().addScaledVector(d, 0.84);
+      if (prev) L += q.distanceTo(prev);
+      prev = q; KT.push(kk); LT.push(L);
+    }
+  }
+  const LK = (kk) => { const f = clamp(kk / 1.25) * 250, i = Math.min(249, Math.floor(f)); return lerp(LT[i], LT[i + 1], f - i); };
+  const kDeL = (L) => { let lo = 0, hi = 250; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (LT[m] < L) lo = m; else hi = m; } const a = LT[lo], b = LT[hi]; return lerp(KT[lo], KT[hi], b > a ? clamp((L - a) / (b - a)) : 0); };
   function swing(t) {
     const hs = T.hits;
     let i = hs.findIndex((h) => t < h + 0.14);
@@ -457,11 +471,13 @@ export async function cantera(ctx) {
     // golpe) y acelera con una curva más suave, así el recorrido se ve en 5 o
     // más cuadros (rápido, pero sin teletransportarse). El instante del golpe
     // no cambia (va con el sonido).
-    const top = last ? 1.22 : 1.1, hold = last ? 0.6 : 0.42, strike = last ? 0.28 : 0.22;
+    // La subida y la bajada se reparten por el camino de la cabeza del pico
+    // (kDeL): la cabeza avanza pareja en el cuadro, sin tramos de un salto.
+    const top = last ? 1.22 : 1.1, hold = last ? 0.45 : 0.42, strike = last ? 0.28 : 0.25;
     if (t >= h) return Math.sin(clamp((t - h) / 0.14) * Math.PI) * 0.07; // rebote del pico
-    if (t >= h - strike) return top * (1 - Math.pow(clamp((t - h + strike) / strike), 1.25));
+    if (t >= h - strike) return kDeL(LK(top) * (1 - Math.pow(clamp((t - h + strike) / strike), 1.35)));
     if (t >= h - hold) return lerp(1, top, E.out(clamp((t - h + hold) / (hold - strike))));
-    return E.inOutSine(clamp((t - p - 0.14) / (h - hold - p - 0.14)));
+    return kDeL(LK(1) * E.inOutSine(clamp((t - p - 0.14) / (h - hold - p - 0.14))));
   }
 
   function update(t) {
@@ -523,7 +539,10 @@ export async function cantera(ctx) {
     // Se abre en 0.38 s con un rebote y queda abierta. La grieta sigue
     // encendida en los primeros cuadros de la apertura y el oro aparece
     // cuando ya hay hueco (en 4.2 asomaba por fuera de la roca cerrada).
-    const op = split ? E.outBack(clamp((t - T.split) / 0.38)) : 0;
+    // Ronda 11 (auditor v11, 4.20→4.23: la roca pasaba de entera a abierta
+    // con el oro en un solo cuadro): se abre en 0.45 s, arrancando suave (la
+    // grieta se ensancha y deja ver el brillo) y con un rebote chico al final.
+    const op = split ? key(t - T.split, [[0, 0], [0.42, 1.06, E.inOutSine], [0.58, 1, E.inOutSine]]) : 0;
     const cerrada = op < 0.14;
     crackSegs.forEach((s) => {
       if (s.branch) s.m.visible = cerrada && done >= s.branch && s.j <= Math.floor(grow(s.branch) * 5);
@@ -890,6 +909,11 @@ export async function cuarto(ctx) {
   const aro = at(mesh(new THREE.TorusGeometry(AROR, 0.024, 10, 48), aroM), 0, pieY - 0.024, 0); aro.rotation.x = Math.PI / 2; seatG.add(aro);
   for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; const sp = at(mesh(G.cyl(0.014, 0.014, AROR, 6), aroM), Math.sin(a) * AROR / 2, pieY - 0.024, Math.cos(a) * AROR / 2); sp.rotation.order = "YXZ"; sp.rotation.set(Math.PI / 2, a, 0); seatG.add(sp); }
   const boca = bocaJunior(J.head);
+  // Ronda 11 (auditor v11: en el cuarto el pelo se leía como una masa oscura
+  // y compacta): luz de contorno suave desde atrás y arriba que recorta los
+  // mechones contra el fondo (solo alumbra de atrás: no quema la cara).
+  const luzPelo = new THREE.SpotLight("#c9b2ff", 2.2, 4.5, 0.42, 0.6, 1.2);
+  luzPelo.position.set(0.2, 3.9, 1.6); scene.add(luzPelo); scene.add(luzPelo.target);
   // Ronda 4: mano del saludo legible (auditor: «cilindro sin dedos»). Mientras
   // saluda, la palma se aplana y mira a la cámara, los 4 dedos se alargan y se
   // abren en abanico y el pulgar sale de lado.
@@ -1380,6 +1404,14 @@ export async function cuarto(ctx) {
       orientaMano(HR, 1, F, P, palmaR);
     }
     boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
+    // La luz del pelo sigue a la cabeza (siempre detrás y arriba de ella,
+    // del lado contrario a la cámara).
+    J.head.getWorldPosition(luzPelo.target.position);
+    {
+      const dx = luzPelo.target.position.x - camera.position.x, dz = luzPelo.target.position.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
+      luzPelo.position.set(luzPelo.target.position.x + (dx / dl) * 1.4, luzPelo.target.position.y + 1.7, luzPelo.target.position.z + (dz / dl) * 1.4);
+      luzPelo.intensity = 7 * seg(t, 8.6, 9.6, E.inOutSine);
+    }
     // Ronda 6: la etiqueta «ME» entra y sale con un fundido de 0.45 s (antes
     // aparecía y se apagaba de golpe).
     if (J.tag) {
@@ -1408,17 +1440,20 @@ export async function cuarto(ctx) {
     fp.needsUpdate = true;
 
     // ---- logo: sale del monitor en «Judo» y queda dentro del cuadro ----
+    // Ronda 11 (auditor v11, 14.55–14.75: el logo bajaba detrás del pelo de
+    // Junior y, con el zoom del corte de 14.8, entraba en los 220 px de
+    // arriba). Ahora nace del borde de arriba del monitor (sobre su cabeza,
+    // sin cruzarla en el cuadro), sube a su lugar y se queda quieto encima de
+    // él; cuando termina «Judo Marketing» se recoge hacia su centro (0.5 s,
+    // con destellos) y ya no está cuando empieza el zoom del corte (14.55):
+    // nunca baja a la cabeza ni lo empuja el zoom hacia arriba.
     const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
-    logo.visible = t > T.logo;
-    mon.getWorldPosition(v); v.y += 0.95;
+    const lout = seg(t, 14.05, 14.55, E.inOutSine);
+    logo.visible = t > T.logo && lout < 0.999;
+    mon.getWorldPosition(v); v.y += 1.62;
     const dest = new THREE.Vector3(-0.1, 3.2, -1.15);
-    const rush = seg(t, 14.45, 14.95, E.inOutSine);
-    logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.25 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk));
-    // Ronda 4: al final se acerca a la cámara por su misma línea de vista y
-    // baja un poco, para que el borde de arriba no entre en los 230 px.
-    // (el zoom del corte de 14.8 lo agranda: aquí solo baja).
-    logo.position.y -= rush * 0.8;
-    logo.scale.setScalar(Math.max(0.001, lerp(0.12, 0.88, lk)));
+    logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.12 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk));
+    logo.scale.setScalar(Math.max(0.001, lerp(0.12, 0.88, lk) * (1 - lout)));
     logo.rotation.y = lerp(-0.5, 0, lk) + Math.sin(t * 1.6) * 0.12 * lk;
     logo.rotation.x = Math.sin(t * 1.3) * 0.05;
     const ls = logoSpark.geometry.attributes.position;
@@ -1428,7 +1463,8 @@ export async function cuarto(ctx) {
       ls.setXYZ(i, logo.position.x + Math.cos(a) * (0.3 + life * 0.8), logo.position.y + Math.sin(a) * (0.25 + life * 0.6) + (s[1] - 0.5) * 0.2, logo.position.z + (s[2] - 0.5) * 0.3);
     });
     ls.needsUpdate = true;
-    logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
+    // Ronda 11: los destellos se apagan antes del zoom del corte (14.55).
+    logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.4) / 0.6)) : 0;
   }
   if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, planta, logo, mon, kb, keys, J, chair, seatG, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };

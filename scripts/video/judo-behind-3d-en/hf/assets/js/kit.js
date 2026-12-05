@@ -443,6 +443,32 @@ export function toy(o = {}) {
       head.add(tuft);
     }
     if (flq) {
+      // Ronda 11 (auditor v11, 9.6–14.7: el pelo de Junior todavía se leía
+      // como una masa compacta en el cuarto): mechones sueltos y finos que
+      // salen del contorno de arriba y de los lados, más levantados que los
+      // rebeldes y en el tono claro (la luz los recorta contra el fondo).
+      // Ninguno va hacia la frente ni baja a la patilla de los lentes.
+      let k2 = 11;
+      const rnd2 = () => { k2 = (k2 * 16807) % 2147483647; return (k2 - 1) / 2147483646; };
+      for (let i = 0; i < 40; i++) {
+        const azg = -180 + (i / 40) * 360 + (rnd2() - 0.5) * 10;
+        if (Math.abs(azg) < 40) continue; // el frente es del flequillo
+        const lat = 0.5 + rnd2() * 0.42;
+        if (lat > 0.8 && Math.abs(Math.abs(azg) - 90) < 35) continue; // lejos de las patillas
+        const len = 0.075 + rnd2() * 0.04, tilt = 0.42 + rnd2() * 0.25;
+        const az = (azg * Math.PI) / 180, r = 0.47;
+        const base = new THREE.Vector3(Math.sin(az) * Math.sin(lat) * r, Math.cos(lat) * r + 0.02, Math.cos(az) * Math.sin(lat) * r - 0.02);
+        const nrm = base.clone().setY(base.y - 0.02).setZ(base.z + 0.02).normalize();
+        const tan = new THREE.Vector3(Math.sin(az) * 0.8 + (rnd2() - 0.5) * 0.6, 0.3, -1);
+        tan.addScaledVector(nrm, -tan.dot(nrm)).normalize();
+        const dir = tan.multiplyScalar(Math.cos(tilt)).addScaledVector(nrm, Math.sin(tilt)).normalize();
+        const side = new THREE.Vector3().crossVectors(nrm, dir).normalize(), up = new THREE.Vector3().crossVectors(dir, side).normalize();
+        const tuft = mesh(mechonGeo(), tonos[i % 3 === 2 ? 0 : 1]);
+        tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, dir));
+        tuft.scale.set(0.036, 0.026, len);
+        tuft.position.copy(base).addScaledVector(nrm, 0.04).addScaledVector(dir, len * 0.55);
+        head.add(tuft);
+      }
       // Mechón que cae: nace en (az, lat) sobre el cuero cabelludo y baja por
       // la cabeza hasta la latitud «latFin» (siempre por encima de las cejas o
       // de la patilla de los lentes), un poco de lado («ladeo»).

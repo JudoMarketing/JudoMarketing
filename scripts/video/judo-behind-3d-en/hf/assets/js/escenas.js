@@ -27,7 +27,7 @@ export const ESCENAS = [
 // cada lado parecía una falla en el teléfono): zoom o fundido corto.
 export const CORTES = [
   { at: 5.2, dur: 0.3, from: 0, to: 1, mode: 5 },
-  { at: 14.8, dur: 0.5, from: 1, to: 2, mode: 4 },
+  { at: 14.8, dur: 0.5, from: 1, to: 2, mode: 1 }, // auditor v11: el zoom con desenfoque dejaba borroso el final de Junior; fundido
   { at: 22.7, dur: 0.45, from: 2, to: 3, mode: 4 }, // 22.7: «does.» termina en 22.62 (auditor v6),
   { at: 34.6, dur: 0.35, from: 3, to: 4, mode: 1 },
   { at: 45.0, dur: 0.5, from: 4, to: 5, mode: 4 }, // 45.0: «For just» empieza en 45.0 (auditor v7)
