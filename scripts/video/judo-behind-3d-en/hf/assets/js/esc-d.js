@@ -274,7 +274,7 @@ export async function deCero(ctx) {
   // delante de donde suben las paredes, y se quedan acostadas ahí (tocándola)
   // hasta que les toca ir a su parte de la tienda.
   const TRAY_Z0 = -0.85, TRAY_Z1 = 2.05;
-  const slab = at(mesh(G.box(2.1, 0.12, TRAY_Z1 - TRAY_Z0, 0.04), mat("#8a6a4a", { r: 0.8 })), 0, -0.06, (TRAY_Z0 + TRAY_Z1) / 2); shop.add(slab);
+  const slab = at(mesh(G.box(2.6, 0.12, TRAY_Z1 - TRAY_Z0, 0.04), mat("#8a6a4a", { r: 0.8 })), 0, -0.06, (TRAY_Z0 + TRAY_Z1) / 2); shop.add(slab);
   const [wallsM, roofM, awnM, doorM, winM, signM] = shop.children;
   const bases = shop.children.map((m) => ({ pos: m.position.clone(), rot: m.rotation.clone() }));
   // Orden de armado (internos) y qué pieza (tuerca/tornillo) se va a cada parte.
@@ -324,6 +324,29 @@ export async function deCero(ctx) {
   // delante de la cara y del pecho del cliente).
   const RELEASE_LOCAL = [0.5, 1.02, 0.56];
   const _inv = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  // Ronda 11: agarre de la bandeja por los lados (ver «Ronda 11» en update).
+  const SLAB_HX = 1.3, GRIP_Z = -0.05, GRIP_K = 0.6, GRIP_TILT = [0.72, 0.69], TH_R = 0.036;
+  const _qG = new THREE.Quaternion(), _qE = new THREE.Quaternion(), _mG = new THREE.Matrix4(), _iS = new THREE.Matrix4(), _p = new THREE.Vector3();
+  // Distancia (mundo) de la palma y los dedos (sin el pulgar) a la tabla;
+  // negativa si se meten. Con los vértices de cada pieza.
+  const slabGrow = (k) => { slab.scale.set(1, 1, k); slab.position.z = lerp(GRIP_Z, (TRAY_Z0 + TRAY_Z1) / 2, k); };
+  function handToSlab(hand, sk) {
+    // (en el espacio de la tienda, sin la escala de la tabla que crece)
+    slabGrow(sk); shop.updateWorldMatrix(true, false); _iS.copy(shop.matrixWorld).invert();
+    const hx = SLAB_HX, hy = 0.06, hz = ((TRAY_Z1 - TRAY_Z0) / 2) * sk, cz = slab.position.z, cy = slab.position.y;
+    let m = 1e9;
+    hand.traverse((o) => {
+      if (!o.isMesh || o === hand.children[1]) return;
+      const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i += 2) {
+        _p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(_iS);
+        const dx = Math.abs(_p.x) - hx, dy = Math.abs(_p.y - cy) - hy, dz = Math.abs(_p.z - cz) - hz;
+        const out = Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)), ins = Math.min(Math.max(dx, dy, dz), 0);
+        m = Math.min(m, (out + ins) * SS);
+      }
+    });
+    return m;
+  }
   // (ronda 10: solo para medir choques con números; no hace nada en el video)
   if (globalThis.__dbgD) globalThis.__dbgD.deCero = { cl, jr, shop, slab, parts: parts.map((o) => o.p), wallsM, roofM, awnM, doorM, winM, signM };
   function update(t) {
@@ -357,14 +380,55 @@ export async function deCero(ctx) {
       reach = Math.max(reach, Math.sin(clamp((t - (tl - 0.32)) / 0.42) * Math.PI));
       catchDip += Math.max(0, Math.sin(clamp((t - tl) / 0.26) * Math.PI)) * 0.04;
     }
+    // Ronda 11 (auditor v11, 60.4 a 63.8: la bandeja parecía flotar delante
+    // de la panza, apoyada en los antebrazos, con las manos colgando debajo).
+    // Ahora la bandeja va en su lugar fijo delante de él (sube, baja y se
+    // adelanta con cada recibida) y las manos la toman por los lados: la palma
+    // mira hacia adentro y arriba, apoyada en el canto de abajo, los dedos se
+    // doblan por debajo y el pulgar queda encima de la tabla. La mano se
+    // acerca hasta tocar la tabla (a 0.003) sin meterse; se mide con los
+    // vértices de la palma y de los dedos contra la caja de la tabla.
+    const boardL = [0, 1.03 + lift * 0.05 - catchDip + reach * 0.05, 0.57 + lift * 0.1 + reach * 0.06];
+    shop.position.copy(cLocal(...boardL)); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
+    const gw = E.inOut(clamp((t - (B.slab - 0.4)) / 0.4)) * cup;
+    const axW = new THREE.Vector3(1, 0, 0).applyQuaternion(cl.quaternion), azW = new THREE.Vector3(0, 0, 1).applyQuaternion(cl.quaternion);
     for (const s of [-1, 1]) {
-      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s - reach * 0.05, 0.72 + lift * 0.05 - catchDip + reach * 0.05, 0.56 + lift * 0.1 + reach * 0.06]; // (más abajo: el techo de la tienda llegaba a la barbilla)
-      const q = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
-      armIK(cl, s, cLocal(...q), [0.9 * s, -1, -0.2]);
+      const A = cl.userData.arms[s];
+      const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.72, 0.56];
+      const qc = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
+      // Palma hacia adentro y arriba (45°), dedos hacia adelante, pulgar arriba.
+      const n = axW.clone().multiplyScalar(-s * GRIP_TILT[0]).add(new THREE.Vector3(0, GRIP_TILT[1], 0)).normalize();
+      const f = azW.clone().addScaledVector(n, -azW.dot(n)).normalize();
+      const X = n.clone().multiplyScalar(-s), Y = f.clone().negate(), Z = new THREE.Vector3().crossVectors(X, Y);
+      _qG.setFromRotationMatrix(_mG.makeBasis(X, Y, Z));
+      const edge = shop.localToWorld(new THREE.Vector3(s * SLAB_HX, -0.12, GRIP_Z));
+      const grip = edge.clone().addScaledVector(n, -0.095);
+      const tgt = cLocal(...qc).lerp(grip, gw);
+      for (let it = 0; it < 4; it++) {
+        armIK(cl, s, tgt, [0.9 * s, -1, -0.2]);
+        A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(_qE);
+        A.hand.quaternion.identity().slerp(_qE.invert().multiply(_qG), gw);
+        cl.userData.dedos[s](lerp(0.35, GRIP_K, gw));
+        cl.updateMatrixWorld(true);
+        if (t <= B.slab - 0.4) break;
+        const d = handToSlab(A.hand, Math.max(0.001, E.out(clamp((t - B.slab) / 0.5))));
+        if (gw > 0.999 || d < 0.003) tgt.addScaledVector(n, d - 0.003); else break;
+      }
+      // Pulgar encima de la tabla, junto al canto, apuntando adelante y adentro.
+      const th = A.hand.children[1];
+      const ta = azW.clone().multiplyScalar(0.83).addScaledVector(axW, -s * 0.55).normalize();
+      const top = shop.localToWorld(new THREE.Vector3(s * (SLAB_HX - 0.07), 0, GRIP_Z + 0.32));
+      top.y += TH_R + 0.003;
+      A.hand.updateWorldMatrix(true, false);
+      const thL = A.hand.worldToLocal(top.clone());
+      A.hand.getWorldQuaternion(_qE);
+      const thQ = _qE.invert().multiply(new THREE.Quaternion().setFromUnitVectors(_Y, ta));
+      th.position.copy(th.userData.p0).lerp(thL, gw);
+      th.quaternion.setFromEuler(th.userData.r0).slerp(thQ, gw);
     }
-    const mid = cuppedMid(t);
-    const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(cl.quaternion), az = new THREE.Vector3(0, 0, 1).applyQuaternion(cl.quaternion);
-    const onPalm = (o) => mid.clone().addScaledVector(ax, o[0]).add(new THREE.Vector3(0, o[1], 0)).addScaledVector(az, o[2]);
+    cl.updateMatrixWorld(true);
+    const az = azW;
+    const onPalm = (o) => shop.localToWorld(new THREE.Vector3(0, 0, 0)).addScaledVector(axW, o[0]).add(new THREE.Vector3(0, o[1] - 0.2, 0)).addScaledVector(azW, o[2] - 0.15);
 
     // ---- Junior: abraza el cajón con la izquierda y lanza con la derecha
     const tp = tossPhase(t);
@@ -400,35 +464,6 @@ export async function deCero(ctx) {
     // palmas; al empezar el armado flotan sobre las manos y cada una entra en
     // su parte de la tienda (se encoge al encajar y la parte aparece ahí).
     function landT(i) { return T.toss0 + Math.floor(i / 2) * T.gap + REL_U * T.gap + (i % 2) * 0.06 + FLY; }
-    shop.position.copy(onPalm([0, 0.095, 0.15])); shop.rotation.y = cl.rotation.y; shop.updateMatrixWorld(true);
-    // Ronda 10 (auditor v10, 63.2: el antebrazo quedaba delante de la esquina
-    // de la tienda; medido, los dedos y las muñecas se metían 0.03 a 0.05 en la
-    // bandeja y en la pared). La bandeja se apoya encima de lo más alto de las
-    // manos y los antebrazos que queda debajo de ella: la tabla toca la piel
-    // (0.003) sin meterse.
-    {
-      shop.updateMatrixWorld(true);
-      _inv.copy(shop.matrixWorld).invert();
-      // Huella de la bandeja (unidades de mundo, en los ejes de la tienda) y,
-      // para cada cápsula o esfera de los brazos, la altura que necesita la
-      // cara de abajo de la tabla para quedar encima de ella.
-      const sk0 = Math.max(0.001, E.out(clamp((t - B.slab) / 0.5))), hx = 1.05 * SS * sk0;
-      const zc = ((TRAY_Z0 + TRAY_Z1) / 2) * SS, hz = ((TRAY_Z1 - TRAY_Z0) / 2) * SS * sk0;
-      let top = -1e9;
-      const need = (p, r) => {
-        _w.copy(p).applyMatrix4(_inv);
-        const dx = Math.max(0, Math.abs(_w.x * SS) - hx), dz = Math.max(0, Math.abs(_w.z * SS - zc) - hz), dh = Math.hypot(dx, dz);
-        if (dh < r) top = Math.max(top, p.y + Math.sqrt(r * r - dh * dh));
-      };
-      for (const s of [-1, 1]) cl.userData.arms[s].sh.traverse((o) => {
-        if (!o.isMesh) return;
-        const P = o.geometry.parameters, sc = o.getWorldScale(_v), rs = Math.max(sc.x, sc.y, sc.z);
-        if (o.geometry.type === "CapsuleGeometry") {
-          for (let i = 0; i <= 10; i++) need(_v.set(0, (i / 10 - 0.5) * P.length, 0).applyMatrix4(o.matrixWorld), P.radius * rs);
-        } else if (o.geometry.type === "SphereGeometry") need(_v.set(0, 0, 0).applyMatrix4(o.matrixWorld), P.radius * rs);
-      });
-      if (top > -1e9) { shop.position.y = top + 0.12 * SS + 0.004; shop.updateMatrixWorld(true); }
-    }
     // (en fila delante de la tienda y más arriba que su techo, a 0.6 de su
     // tamaño: así ninguna toca la caja mientras espera su turno)
     // (auditor, 5.ª pasada: la fila quedaba a la altura de la boca, pegada a la
@@ -547,7 +582,9 @@ export async function deCero(ctx) {
     // ---- La tienda se arma pieza por pieza sobre las palmas
     const pop = (t0, d = 0.24) => clamp((t - t0) / d);
     // Bandeja: crece en 0.5 s en sus manos (ronda 9).
-    const sk = E.out(pop(B.slab, 0.5)); slab.visible = t > B.slab; slab.scale.set(Math.max(0.001, sk), 1, Math.max(0.001, sk));
+    // (ronda 11: la tabla sale de entre sus manos, a lo ancho completo, y
+    // crece hacia adelante; las manos ya la toman por los cantos)
+    const sk = E.out(pop(B.slab, 0.5)); slab.visible = t > B.slab; slabGrow(Math.max(0.001, sk));
     {
       // Paredes: suben desde la base (no aparece un cubo entero de golpe).
       const k = E.out(pop(B.walls, 0.45)), b = bases[0].pos;
@@ -1019,7 +1056,7 @@ export async function escalones(ctx) {
 // Voz (internos): Just 63.27, tell 63.53, business 64.36, needs 64.83,
 // propose 65.59, simple 65.83, practical 66.52, solutions 66.99, growth 68.14.
 // ======================================================================
-const MOD = 0.12; // módulo: todos los dientes del mismo paso, para que encajen
+const MOD = 0.15; // módulo: todos los dientes del mismo paso, para que encajen
 // Ronda 7 (auditor v7: los dientes, largos y finos, se leían montados unos
 // sobre otros). Ahora son dientes de evolvente de verdad (ángulo de presión
 // 20°), cortos y anchos, con holgura: la distancia entre ejes es la suma de
@@ -1031,7 +1068,7 @@ const MOD = 0.12; // módulo: todos los dientes del mismo paso, para que encajen
 // se angosta: así no parece un pétalo).
 // missing: dientes que faltan. bite: [diente desde, diente hasta] de un pedazo
 // arrancado del borde (hasta el 62-75 % del radio, con orilla quebrada).
-const PA = (20 * Math.PI) / 180, ADD = 0.8, DED = 1.3, BLC = 0.1, BEV = 0.012;
+const PA = (20 * Math.PI) / 180, ADD = 0.8, DED = 1.15, BLC = 0.16, BEV = 0.012;
 const invo = (a) => Math.tan(a) - a;
 function perfilEngrane(T, missing = [], bite = null) {
   const R = (MOD * T) / 2, rb = R * Math.cos(PA), ra = R + ADD * MOD, rf = R - DED * MOD, p = (Math.PI * 2) / T;
@@ -1073,7 +1110,7 @@ function engraneGeo(T, depth = 0.26, missing = [], bite = null) {
   // Aligerado: cuatro ventanas en los engranajes grandes (sin la que caería
   // en el pedazo arrancado).
   const biteA = bite ? ((bite[0] + ((bite[1] - bite[0] + T) % T) / 2) * p) : 0, biteH = bite ? (((bite[1] - bite[0] + T) % T) / 2 + 0.5) * p : 0;
-  if (T >= 12) for (let i = 0; i < 4; i++) {
+  if (T >= 10) for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4, rc = (rf + R * 0.25) / 2 + 0.02;
     if (bite && Math.abs(Math.atan2(Math.sin(a - biteA), Math.cos(a - biteA))) < biteH + 0.45) continue;
     const h = new THREE.Path(); h.absarc(Math.cos(a) * rc, Math.sin(a) * rc, (rf - R * 0.25) * 0.32, 0, Math.PI * 2, true); s.holes.push(h);
@@ -1152,7 +1189,7 @@ function machineBay(scene) {
   motor.add(at(mesh(G.sph(0.06, 14), ledM, false), 0.3, 0.4, 0.27));
   // Piñones y cadena
   const RS = 0.3, x1 = -1.2, x2 = 1.6, yc = Y + 0.05;
-  const spr = (x) => { const g = at(new THREE.Group(), x, yc, Z + 0.1); scene.add(g); const m = mesh(engraneGeo(8, 0.1), lightM); m.scale.set(0.52, 0.52, 1); g.add(m); g.add(at(mesh(G.cyl(0.08, 0.08, 0.16, 16), mat("#d9d3ea", { r: 0.45, m: 0.6 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2; return g; };
+  const spr = (x) => { const g = at(new THREE.Group(), x, yc, Z + 0.1); scene.add(g); const m = mesh(engraneGeo(8, 0.1), lightM); m.scale.set(0.0624 / MOD, 0.0624 / MOD, 1); g.add(m); g.add(at(mesh(G.cyl(0.08, 0.08, 0.16, 16), mat("#d9d3ea", { r: 0.45, m: 0.6 })), 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2; return g; };
   const s1 = spr(x1), s2 = spr(x2);
   const run = x2 - x1, Lc = 2 * run + 2 * Math.PI * RS, NL = 46, linkM = mat("#8f88a8", { r: 0.45, m: 0.6 });
   const links = Array.from({ length: NL }, () => { const l = mesh(G.box(0.11, 0.05, 0.06, 0.015), linkM, false); scene.add(l); return l; });
@@ -1233,7 +1270,7 @@ export async function engranajesChat(ctx) {
   // Distancia entre ejes = suma de los radios de paso (sin más): con dientes
   // de evolvente y holgura en el grueso del diente, encajan sin tocarse.
   // Las velocidades van en proporción inversa al número de dientes (phB, phC).
-  const TA = 16, TB = 10, TC = 12;
+  const TA = 13, TB = 8, TC = 10;
   const RA = MOD * TA / 2, RB = MOD * TB / 2, RC = MOD * TC / 2;
   // (auditor v7: el morado grande quedaba a 40 px del borde izquierdo: el
   // tren es un 8 % más chico y va centrado en el cuadro.)
@@ -1244,14 +1281,14 @@ export async function engranajesChat(ctx) {
   // Fase de encaje: si A tiene un diente apuntando a B, B tiene un hueco apuntando a A.
   const phB = (fA) => -(TA / TB) * (fA - angAB) + angAB + Math.PI + Math.PI / TB;
   const phC = (fB) => -(TB / TC) * (fB - angBC) + angBC + Math.PI + Math.PI / TC;
-  const DEP = 0.26;
+  const DEP = 0.2;
   const rust = mat("#ffffff", { map: rustTex(), r: 0.9, m: 0.25, unique: true });
   const axleM = mat("#4a4468", { r: 0.5, m: 0.6 });
   const specs = [
     // Viejos de verdad rotos: al A le arrancaron un pedazo (3 dientes), al B le
     // faltan 4 dientes y al C 2; grietas gruesas.
-    { c: cA, T: TA, missOld: [5, 6, 10], bite: [15, 1], cracks: [[2.2, 11], [3.4, 12], [4.6, 17]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
-    { c: cB, T: TB, missOld: [2, 3, 6, 8], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#c3c6d6", { r: 0.42, m: 0.6, env: 1.0 }) }, // plateado (auditor, 5.ª pasada: el negro no se distinguía del fondo)
+    { c: cA, T: TA, missOld: [5, 6, 9], bite: [12, 1], cracks: [[2.2, 11], [3.4, 12], [4.6, 17]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
+    { c: cB, T: TB, missOld: [2, 3, 6], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#c3c6d6", { r: 0.42, m: 0.6, env: 1.0 }) }, // plateado (auditor, 5.ª pasada: el negro no se distinguía del fondo)
     { c: cC, T: TC, missOld: [4, 9], cracks: [[2.6, 15], [5.5, 16], [0.9, 18]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
   ];
   const gears = specs.map((s, i) => {
@@ -1282,7 +1319,7 @@ export async function engranajesChat(ctx) {
   const rack = new THREE.Group(); scene.add(rack);
   {
     // 8 dientes de flancos rectos (el perfil que engrana con la evolvente).
-    const n = 8, pitch = Math.PI * MOD;
+    const n = 6, pitch = Math.PI * MOD;
     const geo = new THREE.ExtrudeGeometry(cremalleraShape(n), { depth: DEP, bevelEnabled: true, bevelSize: BEV, bevelThickness: 0.02, bevelSegments: 2 }); geo.translate(0, 0, -DEP / 2);
     rack.add(mesh(geo, mat("#3ccf7e", { r: 0.5, m: 0.3 })));
     rack.userData.len = n * pitch;
@@ -1434,5 +1471,7 @@ export async function engranajesChat(ctx) {
     burstAt(spark, t, T.growth, new THREE.Vector3(0.05, 5.55, 0.1), 1.0);
     bay.update(t, fA, T);
   }
+  // (ronda 11: solo para medir choques en pantalla; no hace nada en el video)
+  if (globalThis.__dbgD) globalThis.__dbgD.engranajes = { scene, camera, gears, rack, chip, THREE };
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

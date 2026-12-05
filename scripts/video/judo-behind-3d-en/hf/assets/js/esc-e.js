@@ -320,11 +320,12 @@ export async function caminata(ctx) {
     ch.updateMatrixWorld(true);
   }
   // ---- Señalar: el brazo se estira hacia el punto del camino que queda
-  // debajo de la insignia en la pantalla, con el índice estirado y los otros
-  // tres dedos cerrados (la palma mira hacia abajo).
+  // debajo de la insignia en la pantalla, con la mano abierta y la palma
+  // hacia arriba (ver «auditor, 11.ª pasada» en apunta).
   const PW = (t, a, hold) => seg(t, a, a + 0.5, E.inOutSine) * (1 - seg(t, hold, hold + 0.55, E.inOutSine));
   const LK_J1 = -0.3, LK_J2 = -0.12, LK_C1 = -0.1, LK_C2 = 0.28;
   const PRES = [0.62, 0.95, 0.5], Q_PRES = [-0.25, -0.2, -0.18], qPres = new THREE.Quaternion();
+  const DIR_Y = 0.55, OPEN_K = -0.04, PALM_CAM = 0.9;
   const Z_AHEAD = 0.15, HAND_OFF = [0.3, -0.34, 0.34], HAND_IN = [0.14, -0.26, 0.45];
   const vS = new THREE.Vector3(), vRay = new THREE.Vector3(), vX = new THREE.Vector3(), vY = new THREE.Vector3(), vZ = new THREE.Vector3();
   function dedo(f, s, k) {
@@ -350,16 +351,23 @@ export async function caminata(ctx) {
     const tgt = from.lerp(hp, k);
     armIK(ch, s, tgt, [0.7 * s, -1, -0.5]);
     A.el.getWorldQuaternion(qEl);
+    // (auditor, 11.ª pasada, 86.0 del video: el índice estirado hacia abajo
+    // desde el puño, con el dorso a la cámara, se leía como un pulgar abajo
+    // justo en «updates and fixes».) Ahora es el gesto de «mira esto» con la
+    // mano abierta: la palma mira hacia arriba y hacia la cámara, los cuatro
+    // dedos juntos y estirados hacia la insignia (menos inclinados hacia el
+    // piso) y el pulgar abierto en su reposo de kit.
+    dir.y *= DIR_Y; dir.normalize();
     vY.copy(dir).negate();
-    vX.set(0, s, 0).addScaledVector(vY, -s * vY.y).normalize();
+    // Normal de la palma: arriba y hacia la cámara (vista desde arriba de
+    // costado se leía como garra), perpendicular a los dedos.
+    vZ.copy(camera.position).sub(hp).normalize();
+    vX.set(0, 1, 0).addScaledVector(vZ, PALM_CAM); vX.addScaledVector(vY, -vX.dot(vY)).normalize().multiplyScalar(-s);
     vZ.crossVectors(vX, vY);
     qW.setFromRotationMatrix(mB.makeBasis(vX, vY, vZ));
     qA.copy(qEl).invert().multiply(qW);
     A.hand.quaternion.slerp(qA, k);
-    for (let i = 2; i < 6; i++) { const f = A.hand.children[i]; f.userData.i = i - 2; dedo(f, s, lerp(0.35, i === 5 ? -0.1 : 1.45, k)); }
-    // El pulgar se recoge sobre los dedos cerrados: así el índice queda solo.
-    const th = A.hand.children[1];
-    th.position.lerpVectors(th.userData.p0, v3(-0.035 * s, -0.06, 0.07), k);
+    for (let i = 2; i < 6; i++) { const f = A.hand.children[i]; f.userData.i = i - 2; dedo(f, s, lerp(0.35, OPEN_K, k)); f.rotation.x *= lerp(1, 0.45, k); }
     ch.updateMatrixWorld(true);
   }
   function update(t) {

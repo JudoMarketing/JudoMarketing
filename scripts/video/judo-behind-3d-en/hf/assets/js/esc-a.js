@@ -980,8 +980,15 @@ export async function cuarto(ctx) {
   // rueda: solo se inclina y gira de lado.
   const DOLLY_FIN = 1.3;
   RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
-  const RC = [[0.02, 2.3, -0.92], [1.75, 2.95, -1.2], [1.4, 2.45, -2.35], [1.0, 2.5, -2.66], [2.4, 2.95, -2.62]].map((a) => new THREE.Vector3(...a));
-  const RM = [[-0.03, 1.2, -1.3], [0.7, 2.1, -1.85], [0.58, 2.05, -1.78], [0.85, 2.25, -1.4], [0.45, 1.85, -0.8]].map((a) => new THREE.Vector3(...a));
+  // Ronda 11 (auditor v11, GRAVE 6.6–7.7: casi 1 s la pantalla era solo la
+  // espalda del monitor y no se veía a nadie mientras la voz dice «about the
+  // Latinos»). El recorrido ya no pasa por detrás del monitor: de la J sube y
+  // se adelanta (lejos de su cabeza) mirando la pantalla de frente, se abre
+  // a la derecha por delante del monitor y gira la vista hacia Junior, que
+  // queda entero y de tres cuartos desde ~6.8; después se aleja despacio al
+  // plano de siempre.
+  const RC = [[0.6, 2.7, -0.9], [1.6, 3.3, -0.25], [2.8, 3.4, -1.2]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.15, 1.3, -0.9], [0.05, 1.55, 0.0], [0.02, 1.5, -0.4]].map((a) => new THREE.Vector3(...a));
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
@@ -989,7 +996,7 @@ export async function cuarto(ctx) {
   // de la posición es inestable y la imagen rodaba).
   RETRO.yaw1 = Math.atan2(-(RETRO.t1[0] - RETRO.p1[0]), -(RETRO.t1[2] - RETRO.p1[2]));
   // Pose del retroceso para u en [0, 1] (posición, mirada y «arriba»).
-  RETRO.pose = (u) => {
+  RETRO.pose = (u, wt = null) => {
     const p = RETRO.cam.getPoint(u).toArray(), tg = RETRO.mira.getPoint(u).toArray();
     // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
     // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
@@ -997,12 +1004,21 @@ export async function cuarto(ctx) {
     // Ronda 10: el único tramo a plomo es el de la J, con el «arriba» hacia
     // el monitor (el teclado como lo ve Junior); al levantar la vista manda
     // el rumbo real y la imagen nunca rueda.
-    const yaw = 0;
+    // Ronda 11: el rumbo del «arriba» gira de a poco, repartido a lo largo
+    // de todo el tramo a plomo (u de 0 a RETRO.uGiro), y no de golpe cuando la
+    // cámara levanta la vista: el teclado gira despacio bajo la cámara que
+    // sube y, cuando ya mira de frente, la imagen no está inclinada.
     const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
-    const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
-    const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
-    return { p, tg, up: [hx / hl, 1, hz / hl] };
+    const pitch = Math.atan2(-dy, dh) * 180 / Math.PI;
+    const w = Math.max(smooth(clamp((pitch - 75) / -18)), wt ?? (RETRO.uGiro ? E.inOutSine(clamp(u / RETRO.uGiro)) : 0));
+    const a0 = Math.PI, aR = Math.atan2(dx, dz);
+    let da = aR - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const a = a0 + da * w;
+    return { p, tg, up: [Math.sin(a), 1, Math.cos(a)], pitch };
   };
+  // Hasta dónde llega el tramo a plomo: donde la mirada sube de 62° bajo el
+  // horizonte (ahí el rumbo ya es el real).
+  for (let i = 1; i <= 400; i++) { if (RETRO.pose(i / 400).pitch < 62) { RETRO.uGiro = i / 400; break; } }
   // Ronda 7 (auditor v7: de 6.00 a 6.35 la cámara giraba y se desplazaba de
   // la J al teclado inclinado en unos 0.3 s, como un corte): pegada a las
   // teclas, el mismo recorrido se ve muchísimo más rápido que lejos. Se mide
@@ -1024,7 +1040,7 @@ export async function cuarto(ctx) {
         const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]), dMon + 0.25);
         // Detrás del monitor (cuando su canto barre el cuadro y descubre a
         // Junior) la cámara va más despacio.
-        const tras = 1 + 1.2 * smooth(clamp((-p[2] - 1.7) / 0.9));
+        const tras = 1;
         RETRO.S.push(RETRO.S[i - 1] + (q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.pow(Math.max(0.2, d), 1.4)) * tras);
       }
       q0.copy(o.quaternion); p0.copy(o.position);
@@ -1038,7 +1054,7 @@ export async function cuarto(ctx) {
       return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
     };
   }
-  RETRO.ta = 5.5; RETRO.tb = 8.8;
+  RETRO.ta = 5.5; RETRO.tb = 7.3;
   // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
   // allí cambia, hay que cambiarlo aquí también.
   const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
@@ -1153,7 +1169,8 @@ export async function cuarto(ctx) {
       p = [kbW.x + 0.01 * u, kbW.y + 0.37 - 0.03 * u, kbW.z + 0.1 - 0.01 * u];
       tg = [kbW.x, kbW.y, kbW.z + 0.03];
     } else if (t < RETRO.tb) {
-      const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))));
+      // El «arriba» gira parejo en el tiempo (5.5 a 6.55, con ease).
+      const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))), E.inOutSine(clamp((t - RETRO.ta) / (6.55 - RETRO.ta))));
       p = r.p; tg = r.tg; upV.set(...r.up);
       // La curva está en coordenadas finales: se descuenta el dolly que
       // main.js aplica después (cámara = mira + (cámara - mira)·K).
@@ -1192,6 +1209,11 @@ export async function cuarto(ctx) {
         [14.8, [0.15, 1.33, -0.4], E.inOut],
       ]);
       upV.set(0, 1, 0);
+      // Ronda 11: el retroceso termina en 7.3, antes que el dolly de
+      // escenas.js (6.0 a 7.6): hasta 7.6 se descuenta lo que falta de dolly
+      // para que la cámara no salte ni se mueva sola.
+      const Kd = dollyCuarto(t);
+      if (Kd < DOLLY_FIN) p = p.map((x, i) => tg[i] + ((x - tg[i]) * DOLLY_FIN) / Kd);
     }
     camera.position.set(...p);
     camera.up.copy(upV).normalize();

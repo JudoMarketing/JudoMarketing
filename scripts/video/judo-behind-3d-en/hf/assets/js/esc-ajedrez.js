@@ -189,6 +189,8 @@ export async function ajedrez(ctx) {
   scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#1c1533", { r: 0.65 })), 0, -0.15, 0));
   const light = mat("#9585c4", { r: 0.7 }), dark = mat("#3a2382", { r: 0.7 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];
+  const PATH = window.__AJ_PATH ?? [[3, 0], [5, 1], [6, 3], [5, 5], [3, 6], [3, 7]];
+  const GL = PATH.length - 4; // casilla donde termina la deslizada (después, 3 saltos)
   for (let f = 0; f < 8; f++) for (let rk = 0; rk < 8; rk++) { const [x, z] = sq(f, rk); scene.add(at(mesh(G.box(0.98, 0.06, 0.98, 0.02), (f + rk) % 2 ? light : dark, false), x, 0.03, z)); }
   // Utilería gigante en la mesa: taza a la izquierda y la luz de una lámpara.
   // Sin planta: la cámara del final la atravesaba («la cosa verde»).
@@ -249,9 +251,17 @@ export async function ajedrez(ctx) {
   r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
   obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
+  // Ronda 11: sombra redonda en el tablero, justo debajo del peón: en los
+  // saltos se queda en el piso, se achica y se aclara (se lee la altura).
+  const sombraP = mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(8,3,20,0.9)"); gr.addColorStop(0.6, "rgba(8,3,20,0.55)"); gr.addColorStop(1, "rgba(8,3,20,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false }), false);
+  sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p) };
+  const NOM = ["torre", "alfil", "peon", "peon", null, "peon", "torre", "caballo", null];
+  scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
+    nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
   const bulb = new THREE.Group(); scene.add(bulb);
   const bulbM = new THREE.MeshStandardMaterial({ color: "#fff4c8", emissive: "#ffcf4a", emissiveIntensity: 0, roughness: 0.5 });
@@ -260,7 +270,13 @@ export async function ajedrez(ctx) {
   const rayoM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd65a").multiplyScalar(1.3), transparent: true });
   const rayos = [-0.9, -0.45, 0, 0.45, 0.9].map((a) => { const ry = mesh(G.cap(0.025, 0.12, 6), rayoM, false); ry.position.set(Math.sin(a) * 0.36, Math.cos(a) * 0.36, 0); ry.rotation.z = -a; bulb.add(ry); return ry; });
   // Camino del plan: casillas que se encienden y una flecha de luz
-  const path = [sq(3, 0), sq(4, 1), sq(5, 2), sq(6, 3), sq(5, 5), sq(3, 6), sq(3, 7)];
+  // Ronda 11 (auditor v11, 39–42.6: «el peón solo se desliza, no salta como
+  // caballo»; y en 40.74–40.94 su silueta pasaba por delante de la base del
+  // rey): se desliza por fuera, más cerca de la cámara, de (3,0) a (7,2), y de
+  // ahí da TRES saltos de caballo en L, en arco y con sombra en el tablero:
+  // (7,2)→(6,4)→(4,5)→(3,7), donde se corona. Cada salto sube y baja con
+  // curva, se agacha antes y se aplasta al caer.
+  const path = PATH.map(([f, r]) => sq(f, r));
   const glowM = path.map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#d9c2ff").multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false }));
   path.forEach(([x, z], i) => { const p = at(mesh(G.box(0.92, 0.02, 0.92, 0.01), glowM[i], false), x, 0.075, z); scene.add(p); });
   // El camino va pegado al tablero (debajo de la base del peón, que lo tapa
@@ -295,12 +311,14 @@ export async function ajedrez(ctx) {
   // Tiempos con la voz nueva: «stop» 35.58, «players» 36.33, «head-on» 36.67,
   // «build strategies» 38.17, «less friction» 40.27, «more agility» 41.38,
   // «scale» 42.65, «online presence» 43.2.
-  const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, hop1: 41.38, hop2: 41.86, step: 42.3, promo: 42.62, presence: 43.2 };
+  const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, camD: 41.38, promo: 42.62, presence: 43.2 };
+  // Ventanas de vuelo de los tres saltos y su altura (encima de toda ficha).
+  const HOPS = window.__AJ_HOPS ?? [[41.0, 41.55], [41.62, 42.17], [42.24, 42.6]], HH = window.__AJ_HH ?? [1.6, 1.7, 0.45];
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
   // El peón va SOBRE la misma curva que dibuja la línea (antes iba en recta
   // y la línea le pasaba por un lado). u en casillas del camino: 0..6.
   const curvaPeon = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0.06, z)));
-  const C6 = (u) => curvaPeon.getPoint(clamp(u / 6));
+  const Cu = (u) => curvaPeon.getPoint(clamp(u / (path.length - 1)));
   const KR = 0.52 * KS; // radio de la base del rey
   const GAP_P = 0.07;
   function pawnState(t) {
@@ -325,17 +343,30 @@ export async function ajedrez(ctx) {
       spin = -Math.sin(k * Math.PI) * 0.45; sq_ = lerp(0.9, 1.1, seg(k, 0, 0.25)); lean = 0.3 * (1 - E.inOut(k));
     }
     else if (t < T.glide) { pos.z = start.z + 0.15 * (1 - seg(t, 39.6, 40.0)); sq_ = t < T.land + 0.25 ? 0.82 + seg(t, T.land, T.land + 0.25, E.outBack) * 0.18 : 1 - seg(t, 39.9, 40.25) * 0.12; }
-    else if (t < T.hop1) { const k = seg(t, T.glide, T.hop1 - 0.03, E.inOut); pos = C6(k * 3); lean = 0.2 * seg(t, T.glide, T.glide + 0.3, E.inOut); sq_ = lerp(0.88, 1.06, seg(t, T.glide, T.glide + 0.25, E.inOut)); }
-    // Ronda 8: saltos más altos (1.8 y 1.95) para pasar POR ENCIMA de los
-    // peones del rey de (6,4) y (4,6); el ladeo se endereza al despegar.
-    // Ronda 6: los saltos ya no dan la vuelta entera en 0.4 s: el peón se
-    // tuerce menos de 40° en el aire (seno: acelera y frena) y cae derecho.
-    else if (t < T.hop2) { const k = seg(t, T.hop1, T.hop2 - 0.06, E.inOut); pos = C6(3 + k); hop = Math.sin(k * Math.PI) * 1.8; spin = Math.sin(k * Math.PI) * 0.6; lean = 0.2 * (1 - E.inOut(clamp(k * 5))); sq_ = 1 + Math.sin(k * Math.PI) * 0.12 + 0.06 * (1 - clamp(k * 3)); }
-    else if (t < T.step) { const k = seg(t, T.hop2, T.step - 0.04, E.inOut); pos = C6(4 + k); hop = Math.sin(k * Math.PI) * 1.95; spin = -Math.sin(k * Math.PI) * 0.6; sq_ = 1 + Math.sin(k * Math.PI) * 0.12; }
-    else { const k = seg(t, T.step, T.promo - 0.02, E.inOut); pos = C6(5 + k); hop = Math.sin(k * Math.PI) * 0.35; }
+    else if (t < HOPS[0][0]) {
+      const k = seg(t, T.glide, HOPS[0][0] - 0.1, E.inOut); pos = Cu(k * GL);
+      lean = 0.2 * seg(t, T.glide, T.glide + 0.3, E.inOut) * (1 - seg(t, HOPS[0][0] - 0.25, HOPS[0][0] - 0.05, E.inOut));
+      sq_ = lerp(0.88, 1.06, seg(t, T.glide, T.glide + 0.25, E.inOut)) - 0.06 * seg(t, HOPS[0][0] - 0.3, HOPS[0][0] - 0.1, E.inOut);
+    } else {
+      let j = 0; while (j < HOPS.length - 1 && t >= HOPS[j + 1][0]) j++;
+      const [a, b] = HOPS[j];
+      if (t < b) {
+        // En el aire: avanza en línea recta (con algo de curva al salir y al
+        // llegar) y la altura es un arco: sube frenando y baja acelerando.
+        const k = seg(t, a, b), kh = (k + E.inOutSine(k)) / 2;
+        pos = P(GL + j).lerp(P(GL + j + 1), kh); hop = HH[j] * Math.sin(k * Math.PI);
+        spin = (j % 2 ? -1 : 1) * Math.sin(k * Math.PI) * 0.35; sq_ = 1 + Math.sin(k * Math.PI) * 0.1;
+      } else {
+        pos = P(GL + j + 1);
+        // Cae aplastándose (0.16 s) y, si viene otro salto, se agacha para tomar impulso.
+        sq_ = 1 - 0.16 * Math.sin(seg(t, b, b + 0.18) * Math.PI);
+      }
+    }
+    // Se agacha justo antes de cada despegue (impulso).
+    for (const [a] of HOPS) sq_ -= 0.14 * Math.sin(seg(t, a - 0.12, a + 0.02) * Math.PI) * (t >= a - 0.12 && t < a + 0.02 ? 1 : 0);
     return { pos, hop, spin, sq: sq_, lean };
   }
-  const d8 = P(6);
+  const d8 = P(path.length - 1);
   const qHead = new THREE.Vector3(d8.x, 0.06 + 1.25 * 1.8, d8.z);
   // Ronda 4: plano final más alto y un poco más abierto, con todo corrido
   // hacia abajo y a la derecha: las pastillas HTML («Less friction», «More
@@ -357,9 +388,10 @@ export async function ajedrez(ctx) {
     A: [[7.5, 3.5, 5.0], [-0.5, 1.5, 1.5]],
     B: [[6.8, 3.6, 4.2], [-0.5, 1.5, 1.2]],
     C: [[7.6, 3.5, 5.6], [-0.5, 1.5, 2.0]],
-    D: [[8.0, 5.5, 5.0], [-1.0, 1.5, 0.5]],
+    D: [[8.0, 8.0, 5.0], [-1.0, 1.5, 0.5]],
     D2: [[8.2, 5.6, 4.0], [-1.0, 1.4, -0.6]],
   };
+  Object.assign(PLANOS, window.__AJ_PL ?? {});
   const pc = (n) => cerca(...PLANOS[n]), tc = (n) => PLANOS[n][1];
   function camara(t) {
     const pf = pawnState(t).pos;
@@ -371,7 +403,7 @@ export async function ajedrez(ctx) {
       // Plan, deslizada y saltos en un mismo plano abierto (ronda 5): se ve
       // todo el camino, el rey entero y el tablero hasta y≈1300 a 1490. La
       // cámara solo se acerca un poco mientras el peón avanza.
-      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut), d = seg(t, T.hop1, T.promo, E.inOutSine);
+      const k = seg(t, T.plan - 0.1, T.plan + 1.0, E.inOut), d = seg(t, T.camD, T.promo, E.inOutSine);
       const a = pc("C"), b = pc("D"), c = pc("D2"), ta = tc("C"), tb = tc("D"), tcc = tc("D2");
       p = a.map((v, i) => lerp(lerp(v, b[i], k), c[i], d)); tg = ta.map((v, i) => lerp(lerp(v, tb[i], k), tcc[i], d));
     } else {
@@ -390,7 +422,7 @@ export async function ajedrez(ctx) {
     // En el plano final ver CX..OX arriba (ronda 4).
     const fin = seg(t, T.promo, 43.35, E.inOut);
     // zoom y corrimiento de cada plano (ronda 5): lado 0.75/260, plan 0.68/360.
-    const zo = key(t, [[38.0, [0.75, 260]], [T.plan + 1.0, [0.68, 360], E.inOut]]);
+    const zo = key(t, [[38.0, [0.75, 260]], [T.plan + 1.0, window.__AJ_ZO ?? [0.68, 450], E.inOut]]);
     camera.fov = 50; camera.zoom = lerp(zo[0], ZF, fin);
     camera.setViewOffset(1080, 1920, lerp(0, OX, fin), lerp(zo[1], OF, fin), 1080, 1920);
     camera.updateMatrixWorld();
@@ -412,6 +444,9 @@ export async function ajedrez(ctx) {
     pawn.rotation.set(-st.lean, YAW_P + st.spin, 0);
     pawn.userData.body.scale.set(1 / Math.sqrt(st.sq), st.sq, 1 / Math.sqrt(st.sq));
     pawn.scale.setScalar(1 + promoK * 0.6);
+    const alto = clamp(st.hop / 1.7);
+    sombraP.visible = pawn.visible; sombraP.position.set(st.pos.x, 0.106, st.pos.z);
+    sombraP.scale.setScalar(1 - 0.45 * alto); sombraP.material.opacity = 0.7 * (1 - 0.55 * alto);
     const strain = t > T.contact && t < T.bounce;
     // Ronda 6: cada gesto entra y sale con su curva (antes la cabeza saltaba
     // de una pose a otra en un cuadro).
