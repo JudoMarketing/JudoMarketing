@@ -322,7 +322,7 @@ export async function ajedrez(ctx) {
   // «scale» 42.65, «online presence» 43.2.
   const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, camD: 41.38, promo: 42.62, presence: 43.2 };
   // Ventanas de vuelo de los tres saltos y su altura (encima de toda ficha).
-  const HOPS = [[41.0, 41.55], [41.62, 42.17], [42.24, 42.6]], HH = [1.6, 1.7, 0.45];
+  const HOPS = [[41.0, 41.55], [41.62, 42.17], [42.24, 42.6]], HH = [1.15, 1.7, 0.45];
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
   // Al deslizarse el peón va SOBRE la misma curva que dibuja la línea (antes
   // iba en recta y la línea le pasaba por un lado). u en casillas del camino.
