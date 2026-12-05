@@ -785,6 +785,16 @@ export async function cuarto(ctx) {
   mon.add(at(mesh(G.box(0.5, 0.05, 0.3, 0.02), dark), 0, 0.02, 0));
   mon.add(at(mesh(G.box(0.08, 0.5, 0.06, 0.02), dark), 0, 0.27, -0.05));
   mon.add(at(mesh(G.box(1.9, 1.15, 0.08, 0.04), dark), 0, 0.95, 0));
+  // Ronda 10: tira de luz morada en la espalda del monitor (solo se ve de
+  // atrás, cuando la cámara pasa detrás de él antes de descubrir a Junior).
+  {
+    const ledM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.36, 1.0) });
+    for (const [x, y, w, h] of [[0, 0.42, 1.5, 0.025], [0, -0.42, 1.5, 0.025], [-0.74, 0, 0.025, 0.86], [0.74, 0, 0.025, 0.86]]) {
+      mon.add(at(mesh(G.box(w, h, 0.012, 0.005, 1), ledM, false), x, 0.95 + y, -0.046));
+    }
+    const dorso = at(mesh(new THREE.PlaneGeometry(0.42, 0.42 * (1233 / 1400)), new THREE.MeshBasicMaterial({ map: ctx.logo, transparent: true, depthWrite: false, color: new THREE.Color(0.75, 0.7, 0.9) }), false), 0, 1.0, -0.047);
+    dorso.rotation.y = Math.PI; mon.add(dorso);
+  }
   const code = codeTex();
   code.wrapT = THREE.RepeatWrapping; code.repeat.set(1, 0.55);
   const screenM = new THREE.MeshBasicMaterial({ map: code, color: new THREE.Color(0.85, 0.85, 0.95) });
@@ -963,15 +973,15 @@ export async function cuarto(ctx) {
   // de su punto de mira ×1.3 entre 6.0 y 7.6) la empujaba hacia su cabeza.
   // Ahora la curva está escrita en coordenadas finales (con el dolly ya
   // descontado, ver dollyCuarto) y nunca pasa cerca de él: de la J la cámara
-  // levanta la vista hacia la pantalla (el código: «tech») sin rodar, se
-  // corre a la derecha por delante del monitor, lo rodea por su costado y
-  // pasa detrás de él (Junior queda tapado por el monitor, nunca cortado por
-  // un borde del cuadro) y, al seguir a la derecha, lo descubre entero, de
-  // tres cuartos. La imagen no rueda: solo se inclina y gira de lado.
+  // sube mirando el teclado, levanta la vista hacia el monitor sin rodar, rodea
+  // el monitor por su costado derecho y pasa detrás de él (Junior queda
+  // tapado por el monitor, nunca cortado por un borde del cuadro) y, al
+  // seguir a la derecha, lo descubre entero, de tres cuartos. La imagen no
+  // rueda: solo se inclina y gira de lado.
   const DOLLY_FIN = 1.3;
   RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
-  const RC = [[0.08, 1.72, -0.95], [1.05, 2.05, -1.15], [1.75, 2.35, -1.85], [1.0, 2.5, -2.65], [2.6, 3.0, -2.6]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.06, 1.75, -1.55], [0.35, 2.0, -1.6], [0.6, 2.0, -1.9], [0.2, 1.9, -1.2], [0.1, 1.5, -0.6]].map((a) => new THREE.Vector3(...a));
+  const RC = [[0.02, 2.3, -0.92], [1.75, 2.95, -1.2], [1.4, 2.45, -2.35], [1.0, 2.5, -2.66], [2.4, 2.95, -2.62]].map((a) => new THREE.Vector3(...a));
+  const RM = [[-0.03, 1.2, -1.3], [0.7, 2.1, -1.85], [0.58, 2.05, -1.78], [0.85, 2.25, -1.4], [0.45, 1.85, -0.8]].map((a) => new THREE.Vector3(...a));
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
@@ -1008,8 +1018,14 @@ export async function cuarto(ctx) {
       o.position.set(...p); o.up.set(...up).normalize(); o.lookAt(...tg);
       if (i > 0) {
         // Distancia a lo que se ve: lo que mira o el teclado, lo más cercano.
-        const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]));
-        RETRO.S.push(RETRO.S[i - 1] + q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.pow(Math.max(0.2, d), 1.4));
+        // Ronda 10: también la espalda y el canto del monitor (la cámara lo
+        // rodea; cerca de él la imagen cambia mucho más rápido).
+        const dMon = Math.hypot(Math.max(0, Math.abs(p[0]) - 0.95), Math.max(0, Math.abs(p[1] - 2.06) - 0.58), Math.max(0, Math.abs(p[2] + 1.55) - 0.05));
+        const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]), dMon + 0.25);
+        // Detrás del monitor (cuando su canto barre el cuadro y descubre a
+        // Junior) la cámara va más despacio.
+        const tras = 1 + 1.2 * smooth(clamp((-p[2] - 1.7) / 0.9));
+        RETRO.S.push(RETRO.S[i - 1] + (q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.pow(Math.max(0.2, d), 1.4)) * tras);
       }
       q0.copy(o.quaternion); p0.copy(o.position);
     }
@@ -1022,7 +1038,7 @@ export async function cuarto(ctx) {
       return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
     };
   }
-  RETRO.ta = 5.68; RETRO.tb = 8.4;
+  RETRO.ta = 5.5; RETRO.tb = 8.8;
   // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
   // allí cambia, hay que cambiarlo aquí también.
   const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
@@ -1180,14 +1196,15 @@ export async function cuarto(ctx) {
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.4, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.5, 48], [8.8, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
     const typingOn = t < T.ant ? 1 : 0;
     // Ronda 10: las teclas bajan solo bajo el dedo que las pulsa (ver teclea).
     keys.forEach((k) => { k.position.y = k.userData.base; });
-    goldK.position.y = goldK.userData.base - (t > 5.5 && t < 5.66 ? 0.014 : 0);
+    // La J baja y sube suave (ronda 10: antes saltaba de un cuadro al otro).
+    goldK.position.y = goldK.userData.base - 0.014 * Math.sin(Math.PI * clamp((t - 5.46) / 0.24));
     code.offset.y = -(t - 5.2) * 0.06;
     screenM.color.setScalar(0.88 + (t > 8.1 && t < 8.7 ? Math.sin(((t - 8.1) / 0.6) * Math.PI) * 0.3 : 0));
 
