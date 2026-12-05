@@ -415,7 +415,8 @@ export function toy(o = {}) {
       [-12, 0.2, 0.19, 0.5], [18, 0.26, 0.21, 0.5], [44, 0.36, 0.2, 0.6], [66, 0.55, 0.23, 0.55], [84, 0.74, 0.21, 0.5], [102, 0.9, 0.2, 0.45],
       [124, 0.6, 0.22, 0.55], [152, 0.42, 0.2, 0.6], [180, 0.3, 0.21, 0.6], [-176, 0.7, 0.18, 0.4], [168, 0.86, 0.17, 0.4], [-132, 0.95, 0.17, 0.4],
     ]) {
-      const len = len0 * 0.82, tilt = tilt0 * 0.72;
+      // Los de la coronilla, más cortos y acostados (no llegan a la etiqueta «ME»).
+      const len = len0 * 0.82 * (lat < 0.4 ? 0.8 : 1), tilt = tilt0 * (lat < 0.55 ? 0.42 : 0.72);
       const az = (azg * Math.PI) / 180, r = 0.47;
       const base = new THREE.Vector3(Math.sin(az) * Math.sin(lat) * r, Math.cos(lat) * r + 0.02, Math.cos(az) * Math.sin(lat) * r - 0.02);
       const nrm = base.clone().setY(base.y - 0.02).setZ(base.z + 0.02).normalize();

@@ -453,7 +453,11 @@ export async function cantera(ctx) {
     const [sx, sy] = shake(t, T.hits[3], 0.07, 0.45);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]);
     camera.lookAt(tg[0], tg[1], tg[2]);
-    camera.fov = key(t, [[0, 44], [3.0, 45], [3.85, 49], [4.6, 52], [5.25, 50, E.out]]);
+    // Ronda 7 (auditor v7: el pico entraba en la zona alta de la app): el
+    // plano se abre un poco (fov 44 → 47.5) y el centro queda donde estaba:
+    // el casco y el pico bajan y la roca sube (nada arriba de y 220 ni la
+    // roca en la franja del subtítulo).
+    camera.fov = key(t, [[0, 47.5], [3.0, 48.5], [3.85, 50], [4.6, 52], [5.25, 50, E.out]]);
     camera.updateProjectionMatrix();
 
     const k = swing(t);
@@ -890,11 +894,13 @@ export async function cuarto(ctx) {
   // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
   // como un corte, y la cámara pasaba rozando la mano, que llenaba el
   // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
-  // derecha y SUBE a la vez (por encima de su mano izquierda, a 0.5 de ella y
-  // a 0.75 de su cabeza), sigue subiendo y ya alta se va atrás, por encima
-  // de su hombro, mientras se inclina hacia la pantalla.
+  // derecha y SUBE a la vez (a 0.75 de su cabeza) mientras levanta la vista
+  // hacia la pantalla (sus manos y su cara quedan detrás de la cámara); ya
+  // alta se va atrás, por encima de su hombro. El rumbo de la mirada gira
+  // siempre hacia el mismo lado (0° → 35° → 54°): la imagen no rueda de ida
+  // y vuelta.
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.62, 1.9, -0.74), new THREE.Vector3(1.1, 2.4, -0.52), new THREE.Vector3(1.5, 2.33, 0.02), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.04, v.y, v.z - 0.04), new THREE.Vector3(0.2, 1.22, -0.88), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.3, 1.2, -1.2), new THREE.Vector3(0.2, 1.25, -1.1), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -946,11 +952,9 @@ export async function cuarto(ctx) {
     // ---- cámara primero ----
     // Del primer plano de la J se abre hacia la derecha mirando la pantalla
     // (por encima de sus manos) y queda detrás de su hombro derecho.
-    // Ronda 6 (auditor v6: de 5.97 a 6.23 la cámara giraba 90° en 8 cuadros,
-    // un latigazo): del primer plano de la J la cámara retrocede en UN solo
-    // movimiento continuo de 1.4 s (5.95 a 7.35) por una curva suave: sube y
-    // se va a la derecha, por encima de sus manos y lejos de su cabeza, y se
-    // inclina poco a poco del teclado a la pantalla. Sin paradas en el medio.
+    // Ronda 6/7: del primer plano de la J la cámara retrocede en UN solo
+    // movimiento continuo de 2.3 s (RETRO.ta a RETRO.tb) por una curva suave,
+    // con la imagen avanzando pareja (ver RETRO.S). Sin paradas en el medio.
     let p, tg;
     upV.set(0, 1, -1);
     if (t < RETRO.ta) {
@@ -966,6 +970,10 @@ export async function cuarto(ctx) {
         [RETRO.tb, RETRO.p1],
         [8.8, [1.6, 2.1, 1.6], E.inOutSine],
         [9.3, [1.2, 2.0, 2.2], E.inOutSine],
+        // Ronda 7 (auditor v7: el subtítulo le caía en el pecho y la mano
+        // que gesticula llegaba a y≈1055): cámara más baja y algo más lejos;
+        // la etiqueta queda bajo y 220 y el torso y las manos arriba de y 1050
+        // (el subtítulo pasa por las rodillas y la silla).
         // Junior centrado (el saludo ya no se corta por la izquierda) y al
         // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
         [10.1, [0.2, 1.88, 4.1], E.inOut],
@@ -1145,6 +1153,5 @@ export async function cuarto(ctx) {
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
   }
-  const _upd = update; update = (t) => { _upd(t); const J = junior.userData; scene.updateMatrixWorld(true); const w = (o) => o.getWorldPosition(new THREE.Vector3()).toArray().map((x) => +x.toFixed(2)); window.__dbg = { cam: camera.position.toArray().map((x) => +x.toFixed(2)), head: w(J.head), handL: w(J.arms[-1].hand), handR: w(J.arms[1].hand) }; }; // KDBG
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }
