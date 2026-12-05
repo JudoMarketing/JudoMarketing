@@ -890,7 +890,11 @@ export async function cuarto(ctx) {
   // más de 0.8 de la cabeza de Junior (≈ 0, 2.0, -0.15) en todo el camino.
   goldK.getWorldPosition(v); scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
   const upV = new THREE.Vector3();
-  const RETRO = { p1: [1.9, 2.2, 0.5], t1: [0.0, 1.28, -0.9], kb: v.clone() };
+  // Ronda 8 (auditor v8: de 7.6 a 9.3 solo se veía su nuca, cortada por el
+  // borde): el retroceso termina a su derecha y un poco por delante de él, de
+  // tres cuartos: se le ve la cara de perfil (lentes, barba, boca) con las
+  // manos en el teclado, y desde ahí la cámara lo rodea mientras gira la silla.
+  const RETRO = { p1: [2.2, 2.75, -1.25], t1: [0.08, 1.38, -0.55], kb: v.clone() };
   // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
   // como un corte, y la cámara pasaba rozando la mano, que llenaba el
   // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
@@ -899,8 +903,8 @@ export async function cuarto(ctx) {
   // alta se va atrás, por encima de su hombro. El rumbo de la mirada gira
   // siempre hacia el mismo lado (0° → 35° → 54°): la imagen no rueda de ida
   // y vuelta.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.62, 1.9, -0.74), new THREE.Vector3(1.1, 2.4, -0.52), new THREE.Vector3(1.5, 2.33, 0.02), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.3, 1.2, -1.2), new THREE.Vector3(0.2, 1.25, -1.1), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.65, 2.0, -1.2), new THREE.Vector3(1.35, 2.45, -1.35), new THREE.Vector3(1.85, 2.68, -1.32), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.2, 1.25, -0.85), new THREE.Vector3(0.12, 1.32, -0.7), new THREE.Vector3(0.1, 1.36, -0.6), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -966,10 +970,15 @@ export async function cuarto(ctx) {
       const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))));
       p = r.p; tg = r.tg; upV.set(...r.up);
     } else {
-      p = key(t, [
-        [RETRO.tb, RETRO.p1],
-        [8.8, [1.6, 2.1, 1.6], E.inOutSine],
-        [9.3, [1.2, 2.0, 2.2], E.inOutSine],
+      // Ronda 8: de RETRO.tb a 8.85 se queda a su derecha, de tres cuartos
+      // (se acerca apenas); de 8.85 a 10.1 lo rodea por la derecha hasta
+      // quedar de frente, en un solo arco (ángulo, radio y altura alrededor
+      // de la silla): la silla gira hacia la cámara y su cara no se pierde.
+      const ORB = (a, r, y) => [0.1 + Math.sin(a) * r, y, -0.1 + Math.cos(a) * r];
+      const a0 = Math.atan2(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1), r0 = Math.hypot(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1);
+      const a1 = a0 - 0.12, r1 = r0 + 0.08, a2 = Math.atan2(0.1, 4.2), r2 = Math.hypot(0.1, 4.2);
+      const oa = key(t, [[RETRO.tb, [a0, r0, RETRO.p1[1]]], [8.85, [a1, r1, RETRO.p1[1] - 0.05], E.inOutSine], [10.1, [a2, r2, 1.88], E.inOut]]);
+      p = t < 10.1 ? ORB(...oa) : key(t, [
         // Ronda 7 (auditor v7: el subtítulo le caía en el pecho y la mano
         // que gesticula llegaba a y≈1055): cámara más baja y algo más lejos;
         // la etiqueta queda bajo y 220 y el torso y las manos arriba de y 1050
@@ -983,10 +992,7 @@ export async function cuarto(ctx) {
       ]);
       tg = key(t, [
         [RETRO.tb, RETRO.t1],
-        // Ronda 4: mira más abajo de 7 a 8.9 para que las manos que teclean
-        // queden arriba de la franja del subtítulo.
-        [8.8, [0.1, 1.2, -0.45], E.inOutSine],
-        [9.3, [0.25, 1.48, -0.25], E.inOutSine],
+        [8.85, [0.08, 1.36, -0.5], E.inOutSine],
         // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
         // sobre la franja del subtítulo.
         [10.1, [0.08, 0.97, -0.2], E.inOut],

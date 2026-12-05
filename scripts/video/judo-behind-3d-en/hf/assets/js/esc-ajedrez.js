@@ -82,6 +82,27 @@ function alfil(m) {
   g.add(at(mesh(G.sph(0.06, 12), m), 0, 1.06, 0));
   return g;
 }
+// Ronda 8: el ejército del rey gigante (peones sin cara y caballos), para que
+// el tablero se lea como una partida y no como piezas sueltas.
+function peonBlanco(m) {
+  const g = new THREE.Group();
+  const cuerpo = new THREE.Group(); g.add(cuerpo);
+  cuerpo.add(lathe([[0, 0], [0.4, 0], [0.42, 0.04], [0.42, 0.1], [0.36, 0.14], [0.3, 0.2], [0.24, 0.3], [0.2, 0.45], [0.19, 0.55], [0.27, 0.6], [0.28, 0.64], [0.18, 0.69], [0, 0.69]], m, 32));
+  cuerpo.add(at(mesh(G.sph(0.25, 24), m), 0, 0.9, 0));
+  g.userData = { cuerpo };
+  return g;
+}
+function caballo(m) {
+  // Base de torre baja, cuello inclinado, cabeza con hocico hacia delante (+z),
+  // orejas y crin: se lee como caballo de ajedrez desde cualquier lado.
+  const g = new THREE.Group();
+  g.add(lathe([[0, 0], [0.42, 0], [0.42, 0.1], [0.34, 0.16], [0.3, 0.26], [0.3, 0.32], [0, 0.32]], m, 32));
+  const cuello = at(mesh(G.box(0.3, 0.56, 0.36, 0.1), m), 0, 0.56, -0.04); cuello.rotation.x = -0.28; g.add(cuello);
+  const cabeza = at(mesh(G.box(0.26, 0.24, 0.5, 0.1), m), 0, 0.84, 0.1); cabeza.rotation.x = 0.42; g.add(cabeza);
+  for (const s of [-1, 1]) { const o = at(mesh(new THREE.ConeGeometry(0.05, 0.15, 8), m), 0.07 * s, 1.0, -0.06); o.rotation.x = -0.2; g.add(o); }
+  const crin = at(mesh(G.box(0.08, 0.6, 0.12, 0.04), m), 0, 0.66, -0.2); crin.rotation.x = -0.3; g.add(crin);
+  return g;
+}
 function iconTex(kind) {
   return canvasTex(256, 256, (g) => {
     g.fillStyle = "#ffffff"; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.fill();

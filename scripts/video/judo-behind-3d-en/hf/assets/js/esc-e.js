@@ -310,6 +310,46 @@ export async function caminata(ctx) {
     for (let i = 2; i < 6; i++) A.hand.children[i].rotation.x *= jn;
     ch.updateMatrixWorld(true);
   }
+  // ---- Señalar: el brazo se estira hacia el punto del camino que queda
+  // debajo de la insignia en la pantalla, con el índice estirado y los otros
+  // tres dedos cerrados (la palma mira hacia abajo).
+  const PW = (t, a, hold) => seg(t, a, a + 0.5, E.inOutSine) * (1 - seg(t, hold, hold + 0.55, E.inOutSine));
+  const LK_J1 = -0.28, LK_J2 = 0.08, LK_C1 = -0.1, LK_C2 = 0.28;
+  const PRES = [0.62, 0.95, 0.5], Q_PRES = [-0.25, -0.2, -0.18], qPres = new THREE.Quaternion();
+  const Z_AHEAD = 0.5, HAND_OFF = [0.36, -0.36, 0.3];
+  const vS = new THREE.Vector3(), vRay = new THREE.Vector3(), vX = new THREE.Vector3(), vY = new THREE.Vector3(), vZ = new THREE.Vector3();
+  function dedo(f, s, k) {
+    const i = f.userData.i;
+    f.rotation.set(-0.075 * (i - 1.5) * (1 + (1 - k) * 1.2), 0, -s * (0.1 + k * 1.4));
+    f.children[1].rotation.set(0, 0, -s * (0.12 + k * 1.25));
+  }
+  function apunta(ch, s, px, k) {
+    if (k <= 0.001) return;
+    const A = ch.userData.arms[s];
+    ch.updateMatrixWorld(true);
+    const from = handPos(ch, s);
+    A.sh.getWorldPosition(vS);
+    // Rayo de la cámara por el píxel de la insignia, hasta el plano un poco
+    // delante del personaje.
+    vRay.set(px[0] / 540 - 1, 1 - px[1] / 960, 0.5).unproject(camera).sub(camera.position).normalize();
+    const zp = vS.z + Z_AHEAD, tr = (zp - camera.position.z) / vRay.z;
+    // La mano sube a un lado, a la altura de la cintura y por delante del
+    // cuerpo (desde la cámara un brazo que apunta abajo se leía como brazo
+    // caído), y desde ahí el índice apunta a la insignia.
+    const hp = vS.clone().add(v3(s * HAND_OFF[0], HAND_OFF[1], HAND_OFF[2]).applyQuaternion(ch.quaternion));
+    const dir = camera.position.clone().addScaledVector(vRay, tr).sub(hp).normalize();
+    const tgt = from.lerp(hp, k);
+    armIK(ch, s, tgt, [0.7 * s, -1, -0.5]);
+    A.el.getWorldQuaternion(qEl);
+    vY.copy(dir).negate();
+    vX.set(0, s, 0).addScaledVector(vY, -s * vY.y).normalize();
+    vZ.crossVectors(vX, vY);
+    qW.setFromRotationMatrix(mB.makeBasis(vX, vY, vZ));
+    qA.copy(qEl).invert().multiply(qW);
+    A.hand.quaternion.slerp(qA, k);
+    for (let i = 2; i < 6; i++) { const f = A.hand.children[i]; f.userData.i = i - 2; dedo(f, s, lerp(0.35, i === 5 ? -0.08 : 1.2, k)); }
+    ch.updateMatrixWorld(true);
+  }
   function update(t) {
     // ---- Posiciones y giros (sin cámara aún)
     const d1 = V * rampa(t, T.walk, T.turn, 0.4, 0.45), d2 = V * rampa(t, T.away, 1e9, 0.45, 0);
@@ -377,8 +417,16 @@ export async function caminata(ctx) {
     const shake = nope * Math.sin((t - 72.85) * 15) * 0.32;
     // De «mirarse» a «de frente» de corrido (antes cambiaba en un cuadro).
     const fw = seg(t, T.turnA + 0.1, T.turnA + 0.8, E.inOutSine);
-    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: lerp(0.05, lookEach * 0.5, fw) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: lerp(read * 0.35, -lookEach * 0.5, fw) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    // Señalan cada insignia cuando sale (auditor, 8.ª pasada: de 83.6 a 87.0 del
+    // video quedaban de frente con los brazos abajo). ME señala el escudo con la
+    // mano izquierda y la llave con la derecha; YOU, el refresco con la izquierda
+    // (la derecha lleva el plan) y, con el «check», levanta el plan hacia él.
+    // Cada gesto sube en 0.5 s, se sostiene y baja en 0.55 s.
+    const pJ1 = PW(t, badgeT[0] - 0.2, 76.25), pJ2 = PW(t, badgeT[1] - 0.2, 77.0);
+    const pC1 = PW(t, badgeT[2] - 0.2, 77.95), pC2 = PW(t, badgeT[3] - 0.2, 78.45);
+    const pjAny = Math.max(pJ1, pJ2), pcAny = Math.max(pC1, pC2);
+    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre + 0.13 * pjAny, look: lerp(0.05, lookEach * 0.5, fw) + shake + leadJ * 0.5 + LK_J1 * pJ1 + LK_J2 * pJ2, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre + 0.12 * pcAny, look: lerp(read * 0.35, -lookEach * 0.5, fw) + leadC * 0.5 + LK_C1 * pC1 + LK_C2 * pC2, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
     // Pie de apoyo que pivota en los giros.
     for (const [ch, P] of [[jr, PJ], [cl, PC]]) for (const s of [-1, 1]) ch.userData.legs[s].hip.rotation.y = P.plant[s];
     manoLibre(jr); manoLibre(cl);
@@ -408,7 +456,7 @@ export async function caminata(ctx) {
     const qChest = new THREE.Quaternion(); cSpine.getWorldQuaternion(qChest); qChest.multiply(qB.setFromEuler(eTmp.set(-0.1, 0, 0)));
     const qDoc = new THREE.Quaternion();
     if (own === "jr") qDoc.copy(qFace);
-    else qDoc.copy(qFace).slerp(qRead, afterRel).slerp(qLow, sideK).slerp(qChest, chestK);
+    else qDoc.copy(qFace).slerp(qRead, afterRel).slerp(qLow, sideK).slerp(qChest, chestK).slerp(qPres.copy(qChest).multiply(qB.setFromEuler(eTmp.set(Q_PRES[0], Q_PRES[1], Q_PRES[2]))), pC2);
     // Junior: mano izquierda (la cercana). Lo tiene desde el principio.
     {
       const rest = jL(-0.5, 0.86, 0.36);
@@ -442,7 +490,9 @@ export async function caminata(ctx) {
         const d0 = offer.clone();
         const dRead = cL(0.1, 1.0, 0.62), dLow = cL(0.2, 0.8, 0.55);
         const dChest = cSpine.localToWorld(v3(0.04, 0.31, 0.51));
-        const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dChest, chestK);
+        // Con el «check», YOU adelanta el plan hacia su lado (afuera, lejos de ME).
+        const dPres = cL(PRES[0], PRES[1], PRES[2]);
+        const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dChest, chestK).lerp(dPres, pC2);
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
@@ -470,6 +520,10 @@ export async function caminata(ctx) {
         ch.userData.dedos[s](lerp(0.35, 0.0, up * (1 - down)));
       }
     }
+    // ---- Señalar las insignias (después de la entrega y del choque: manda la IK)
+    apunta(jr, -1, BADGE_PX[0], pJ1);
+    apunta(jr, 1, BADGE_PX[1], pJ2);
+    apunta(cl, -1, BADGE_PX[2], pC1);
     // ---- Anillo de suscripción con los 12 meses
     const rk = seg(t, T.ring, T.ring + 0.5, E.outBack) * (1 - seg(t, T.leave + 0.5, T.leave + 1.1, E.inOutSine)); // se va en 0.6 s (ronda 7)
     ringG.visible = rk > 0.001;
