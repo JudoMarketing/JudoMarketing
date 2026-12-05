@@ -63,11 +63,10 @@
       const caps = document.getElementById("caps");
       const CORTES_S = [5.2, 14.8, 22.7, 34.6, 45.0, 58.6, 63.8, 71.0, 77.8];
       const ORO = /\$99|best result|Junior|growth|ours too|grow with you|strategy\.|scale\./;
-      (window.SUBS || []).forEach((s, i, all) => {
-        const el = document.createElement("div");
-        el.className = "cap";
-        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b class="${ORO.test(w) ? "oro" : ""}">${w}</b>`)}</span>`;
-        caps.appendChild(el);
+      // Primero los tiempos de todos; después la animación (auditor v10: el
+      // fundido de salida y el de entrada dejaban un cuadro vacío en cada
+      // cambio, un parpadeo por segundo).
+      const T = (window.SUBS || []).map((s, i, all) => {
         // Un subtítulo se va del todo antes de que entre el siguiente (también
         // entre clips): nunca hay dos encimados.
         const next = all[i + 1];
@@ -75,7 +74,7 @@
         // La última frase de cada clip se queda 0.6 s después de su última palabra
         // (auditor v8: «are on us.» se apagaba con la cola de la voz).
         let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.6, next.t0);
-        // Respeta los cortes de escena (auditoría del 4 dic): si empieza hasta 0.5 s
+        // Respeta los cortes de escena (auditoría del 4 dic): si empieza hasta 0.3 s
         // antes de un corte, espera al corte; si se pasa de un corte, termina ahí.
         // Si empieza entre 0.3 y 0.6 s antes del corte (como «For just $99,» con la
         // voz en 45.06), entra con la voz y cruza el corte (auditor, 3.ª pasada).
@@ -85,10 +84,22 @@
           // ...pero nunca antes de que termine la voz (s.t1 = última palabra + 0.2 s).
           if (t0 < c && end > c + 0.05) end = Math.max(c, s.t1);
         }
-        tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
-        // Se va del todo 0.04 s antes de que entre el siguiente: ningún cuadro
-        // muestra dos subtítulos mezclados (auditor v7, 27.63).
-        tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
+        return { s, t0, end };
+      });
+      // «Pegado»: el siguiente entra justo cuando este se va (misma frase
+      // seguida). Ahí el cambio es un corte limpio: en el mismo instante se
+      // apaga uno y se enciende el otro, sin cuadro vacío y sin mezcla.
+      const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06;
+      T.forEach(({ s, t0, end }, i) => {
+        const el = document.createElement("div");
+        el.className = "cap";
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b class="${ORO.test(w) ? "oro" : ""}">${w}</b>`)}</span>`;
+        caps.appendChild(el);
+        if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1, y: 0, scale: 1 }, t0);
+        else tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
+        if (pegado(i)) tl.set(el, { opacity: 0 }, T[i + 1].t0);
+        // Si no, se va del todo 0.04 s antes de que entre el siguiente (auditor v7, 27.63).
+        else tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
       });
       // Fichas
       // Entran en orden y se van las tres juntas (auditor v9: una a una se

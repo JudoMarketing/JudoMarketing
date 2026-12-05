@@ -26,6 +26,7 @@ OFFSETS = [0.3, 5.40, 9.52, 14.86, 22.765, 34.81, 38.015, 44.985, 58.85, 64.04, 
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
+    # Auditor v10 (5 dic): el brillo de 22.66 subía 8.7 dB el arranque de «Judo Marketing»: pasa a 22.48 y 4 dB más bajo.
     # Auditor v8 (5 dic): el brillo del final del dojo tapaba «does.»: pasa a 22.66 y más bajo;
     # la música se queda baja 0.7 s en las pausas cortas entre palabras («scale», «belongs»).
     # Auditor v7 (5 dic): golpes que tapaban «Why Judo?», «momentum», «just $99»,
@@ -45,7 +46,7 @@ CUES = [
     (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -19, None),
     # Dojo
     (14.72, "impacto", 2, -24, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
-    (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.66, "brillo", 3, -18, None),
+    (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.48, "brillo", 3, -22, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),
     (30.1, "engranaje", 1, -12, None), (30.85, "engranaje", 2, -20, None), (31.85, "engranaje", 3, -20, None),

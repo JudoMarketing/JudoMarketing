@@ -25,7 +25,7 @@ FRASES = [
     ["*Why Judo?*", "In judo, the *biggest*", "fighter doesn't win.", "The one who turns", "the opponent's *momentum*", "to their advantage does."],
     ["Judo Marketing was born", "from that philosophy:", "we help *small*", "and *medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
     ["We don't try to stop", "the big players *head-on.*"],
-    ["We build *strategies*", "so your business has", "*less friction,*", "*more agility,*", "and can *scale*", "its online presence."],
+    ["We build *strategies*", "so your business has", "*less friction,*", "*more agility,* and can *scale*", "its online presence."],
     ["For just *$99,*", "I'll evaluate where", "your business is *today,*", "and where it *should be.*", "That's your *strategy.*", "And inside that strategy", "is our *monthly plan,*", "with or without", "a *paid ads* budget,", "to help your business *scale.*"],
     ["If you don't have", "anything yet,", "we build it *from scratch,*", "based on what *you need.*"],
     ["We can create a *strategy*", "to position your business", "where it *really belongs,*", "with a *clear plan*", "and an *honest budget.*"],
@@ -120,6 +120,20 @@ def main():
         if ws:
             fin = min(dur, max(fin, ws[-1][2]) + 0.2)
         bordes = [ini] + cortes + [fin]
+        # Ninguno dura menos de 0.85 s (auditor v10: «The one who turns»,
+        # «we help small» y «and can scale» duraban 0.62–0.69 s). Se toma hasta
+        # 0.12 s de cada vecino, si al vecino le queda 1 s o más: entra un poco
+        # antes de su palabra y el siguiente entra como mucho 0.1 s tarde.
+        for j in range(len(frases)):
+            falta = 0.85 - (bordes[j + 1] - bordes[j])
+            if falta <= 0:
+                continue
+            if j > 0 and bordes[j] - bordes[j - 1] > 1.0:
+                d = min(0.12, falta, bordes[j] - bordes[j - 1] - 1.0)
+                bordes[j] -= d
+                falta -= d
+            if falta > 0 and j + 2 < len(bordes) and bordes[j + 2] - bordes[j + 1] > 1.0:
+                bordes[j + 1] += min(0.12, falta, bordes[j + 2] - bordes[j + 1] - 1.0)
         for j, f in enumerate(frases):
             subs.append({"t0": round(OFFSETS[i] + bordes[j], 2), "t1": round(OFFSETS[i] + bordes[j + 1], 2), "txt": f, "clip": i + 1})
     # Un subtítulo nunca se queda encima del siguiente.
