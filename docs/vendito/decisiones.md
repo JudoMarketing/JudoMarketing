@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **5 dic · Propuesta de redes sociales (community manager):** Junior trajo
+  una propuesta de referencia (planes Essential, Monthly Creative y Monthly
+  Management, con extras y condiciones) y pidió una igual pero con **los
+  precios al doble**, todo el branding de Judo Marketing y un diseño que no
+  sea «femenino». Queda en la marca: fondo noche morada, Poppins e Inter,
+  morado `#7B2DFF`, logo cromado. Los servicios se explican un poco más,
+  sin agregar entregables nuevos. Los montos van solo en el PDF, fuera del
+  repositorio.
 - **4 dic · Behind the Screen 3D, se queda la del 2 dic y se retoca:** «la
   nueva no me gustó, elimínala, quédate con la del 2 de diciembre». Los
   cambios de su pedido se hacen sobre esa versión: «sin crear uno nuevo, lo
