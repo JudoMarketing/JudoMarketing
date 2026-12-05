@@ -142,8 +142,16 @@ export async function caminata(ctx) {
   // delante (donde la cámara los ve cerrados sobre el papel) y el pulgar va
   // por detrás. PZ = palma delante de la hoja: con KG los dedos se arquean y
   // las yemas apoyan en la cara de delante, sin cruzarla.
-  const PO = 0.105, PZ = 0.105, KG = 0.4;
-  const gJ = new THREE.Vector3(-(DW / 2 + PO), 0.03, PZ), gC = new THREE.Vector3(DW / 2 + PO, 0.06, PZ);
+  // (auditor, 9.ª pasada: de 79.85 a 79.95 del video la hoja parecía en el aire:
+  // las yemas de YOU entraban apenas 2 cm en la hoja y, al girarla para leer,
+  // se veía la mano al lado del borde. YOU la toma más adentro, PO_C: los
+  // dedos quedan 7 a 8 cm sobre la cara de delante, la palma sigue fuera de la
+  // hoja y delante de ella, sin cruzarla.)
+  // PZL: la palma 1.2 cm más afuera de la cara (las yemas se hundían 4 a 11 mm
+  // en el grueso de la hoja); el pulgar, que va por detrás, se corre lo mismo
+  // (lift) y no cambia de sitio.
+  const PO = 0.105, PO_C = 0.05, PZL = 0.012, PZ = 0.105, KG = 0.4;
+  const gJ = new THREE.Vector3(-(DW / 2 + PO), 0.03, PZ + PZL), gC = new THREE.Vector3(DW / 2 + PO_C, 0.06, PZ + PZL);
   // Pulgar sobre la cara de delante (en el marco de la mano): a lo largo de -y,
   // separado de la palma hacia el frente de la hoja, un poco inclinado hacia arriba.
   const TH_X = HT + 0.03 + PZ, TH_Y = -0.15, TH_A = 0.3;
@@ -474,7 +482,7 @@ export async function caminata(ctx) {
       tgt.add(v3(-0.17 * out, -0.03 * out, 0.03 * out).applyQuaternion(qFace));
       tgt.lerp(poseJ[0], back);
       armIK(jr, -1, tgt, [-0.7, -1, -0.2]);
-      mano(jr, -1, qFace, 1 - back, 1 - back, lerp(lerp(KG, -0.35, open), 0.35, back), 0.045 * open);
+      mano(jr, -1, qFace, 1 - back, 1 - back, lerp(lerp(KG, -0.35, open), 0.35, back), 0.045 * open + PZL);
     }
     if (own === "jr") {
       doc.quaternion.copy(qDoc);
@@ -500,7 +508,7 @@ export async function caminata(ctx) {
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
-      mano(cl, 1, qDoc, app, app, lerp(lerp(0.35, -0.35, app), KG, close), 0.05 * (1 - close));
+      mano(cl, 1, qDoc, app, app, lerp(lerp(0.35, -0.35, app), KG, close), 0.05 * (1 - close) + PZL);
     }
     if (own === "cl") {
       doc.quaternion.copy(qDoc);
@@ -511,17 +519,37 @@ export async function caminata(ctx) {
     // (A la altura de los hombros: a 1.36 las manos quedaban delante de las
     // barbillas en la imagen; un poco hacia ME para no rozar la USB de YOU.)
     const P5 = v3(-0.02, 1.28, 1.08);
+  // Normal del choque (de ME a YOU) y medio grueso de la palma de kit (0.115 · PALMA[0]) más 1 mm.
+  const NF = v3(Math.cos(0.35), 0, Math.sin(0.35)), PALM_HALF = 0.115 * 0.72 + 0.001;
     if (t > T.five - 0.6 && t < T.five + 0.75) {
-      const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.08, T.five + 0.6, E.inOut);
+      // (auditor, 9.ª pasada: las palmas quedaban a 20-40 px y aun así sonaba la
+      // palmada. Las manos se giraban con el antebrazo y la palma miraba a la
+      // cámara, no a la otra mano.) Ahora las dos palmas se ponen cara a cara
+      // (normal NF, girada 20° hacia la cámara para que se vea la palma de ME),
+      // los centros quedan a dos medios gruesos de palma (se tocan sin
+      // atravesarse) de T.five a T.five + 0.07 (82.30 a 82.37 del video: 3
+      // cuadros) y después se separan.
+      const up = seg(t, T.five - 0.5, T.five - 0.12, E.inOut), hit = seg(t, T.five - 0.12, T.five, E.in), down = seg(t, T.five + 0.07, T.five + 0.6, E.inOut);
+      const ow = up * (1 - down);
       for (const [ch, s, sx, loc, ph] of [[jr, 1, -1, jL, poseJ[1]], [cl, -1, 1, cL, poseC[0]]]) {
-        const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().add(v3(0.112 * sx, 0, 0));
-        const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.04;
+        const rest = ph, wind = loc(0.5 * s, 1.3, 0.12), contact = P5.clone().addScaledVector(NF, PALM_HALF * sx);
+        // Rebote hacia arriba, igual para las dos manos (no las separa).
+        const bounce = Math.sin(clamp((t - T.five) / 0.2) * Math.PI) * 0.03;
         // Al bajar, la mano va por detrás y hacia afuera (lejos de la cámara), no
         // por encima de la USB.
-        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0.1 * sx * bounce * 3, bounce, 0)).lerp(rest, down).add(v3(0.3 * sx * Math.sin(Math.PI * down), 0, -0.24 * Math.sin(Math.PI * down)));
+        const tgt = rest.clone().lerp(wind, up).lerp(contact, hit).add(v3(0, bounce, 0)).lerp(rest, down).add(v3(0.3 * sx * Math.sin(Math.PI * down), 0, -0.24 * Math.sin(Math.PI * down)));
         armIK(ch, s, tgt, [0.9 * s, -1, -0.3]);
+        // Palma hacia la otra mano: x de la mano = -NF (la palma mira a -s·x),
+        // dedos hacia arriba (y de la mano hacia abajo).
+        const A = ch.userData.arms[s];
+        A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(qEl);
+        vX.copy(NF).negate(); vY.set(0, -1, 0); vZ.crossVectors(vX, vY);
+        qW.setFromRotationMatrix(mB.makeBasis(vX, vY, vZ));
+        qA.copy(qEl).invert().multiply(qW);
+        A.hand.quaternion.identity().slerp(qA, ow);
         // Mano abierta para chocar.
-        ch.userData.dedos[s](lerp(0.35, 0.0, up * (1 - down)));
+        ch.userData.dedos[s](lerp(0.35, 0.0, ow));
+        ch.updateMatrixWorld(true);
       }
     }
     // ---- Señalar las insignias (después de la entrega y del choque: manda la IK)
