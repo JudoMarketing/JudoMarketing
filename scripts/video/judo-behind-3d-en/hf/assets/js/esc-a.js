@@ -346,7 +346,9 @@ export async function cantera(ctx) {
     k = clamp(k, 0, 1.25);
     let i = 1; while (i < PK.length - 1 && k > PK[i][0]) i++;
     const [k0, h0, d0] = PK[i - 1], [k1, h1, d1] = PK[i];
-    const u = E.inOutSine(clamp((k - k0) / (k1 - k0)));
+    // Ronda 11: tramos lineales (con inOutSine el pico se frenaba en cada
+    // clave y la bajada iba a tirones: 181, 87, 275 px por cuadro).
+    const u = clamp((k - k0) / (k1 - k0));
     _h.set(lerp(h0[0], h1[0], u), lerp(h0[1], h1[1], u), lerp(h0[2], h1[2], u));
     const a = d0 ? new THREE.Vector3(...d0).normalize() : D0, b = new THREE.Vector3(...d1).normalize();
     _d.copy(a).lerp(b, u).normalize();
@@ -445,9 +447,14 @@ export async function cantera(ctx) {
     }
     const h = hs[i], p = i === 0 ? -0.6 : hs[i - 1];
     const last = i === hs.length - 1;
-    const top = last ? 1.22 : 1.1, hold = last ? 0.6 : 0.42, strike = last ? 0.19 : 0.17;
+    // Ronda 11 (auditor v11, 3.70→3.73: el pico pasaba de detrás del hombro
+    // a la roca sin cuadros intermedios): la bajada dura más (0.25 s el último
+    // golpe) y acelera con una curva más suave, así el recorrido se ve en 5 o
+    // más cuadros (rápido, pero sin teletransportarse). El instante del golpe
+    // no cambia (va con el sonido).
+    const top = last ? 1.22 : 1.1, hold = last ? 0.6 : 0.42, strike = last ? 0.28 : 0.22;
     if (t >= h) return Math.sin(clamp((t - h) / 0.14) * Math.PI) * 0.07; // rebote del pico
-    if (t >= h - strike) return top * (1 - E.in(clamp((t - h + strike) / strike)));
+    if (t >= h - strike) return top * (1 - Math.pow(clamp((t - h + strike) / strike), 1.25));
     if (t >= h - hold) return lerp(1, top, E.out(clamp((t - h + hold) / (hold - strike))));
     return E.inOutSine(clamp((t - p - 0.14) / (h - hold - p - 0.14)));
   }
@@ -564,7 +571,7 @@ export async function cantera(ctx) {
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
   }
   // Solo para medir choques desde la vista previa (?medir=1); no cambia nada.
-  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cantera = { THREE, scene, camera, worker, pick, rock, hA, hB, rockPt }; }
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cantera = { THREE, scene, camera, worker, pick, rock, hA, hB, rockPt, gold, renderer: ctx.renderer }; }
   return { scene, camera, update, bloom: 0.3 };
 }
 
@@ -926,7 +933,14 @@ export async function cuarto(ctx) {
   }
   const logo = logo3d(ctx.logo, 1.2); logo.visible = false; scene.add(logo);
   logo.children.forEach((m) => m.material.color.multiplyScalar(0.82));
+  const antesDeco = scene.children.length;
   decoCuarto(scene);
+  // Ronda 11 (auditor v11, 8.1 s: la planta asomaba detrás de la cabeza de
+  // Junior, como si le saliera de la cabeza): la planta pasa al rincón del
+  // fondo, entre la repisa y la pared de la ventana, lejos de su silueta en
+  // todos los planos.
+  const planta = scene.children.slice(antesDeco).find((o) => o.isGroup && o.position.x === -3.3 && o.position.z === 1.6);
+  if (planta) planta.position.set(3.4, 0, -2.7);
   const logoSpark = sparkles(24, "#c9a5ff", 0.09, 12); scene.add(logoSpark);
 
   // Segundos de la voz (4 dic): «few» 5.72, «talk» 6.26, «Latinos» 7.07,
@@ -987,8 +1001,8 @@ export async function cuarto(ctx) {
   // a la derecha por delante del monitor y gira la vista hacia Junior, que
   // queda entero y de tres cuartos desde ~6.8; después se aleja despacio al
   // plano de siempre.
-  const RC = [[0.6, 2.7, -0.9], [1.6, 3.3, -0.25], [2.8, 3.4, -1.2]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.15, 1.3, -0.9], [0.05, 1.55, 0.0], [0.02, 1.5, -0.4]].map((a) => new THREE.Vector3(...a));
+  const RC = [[0.6, 2.7, -0.9], [2.5, 3.3, -0.65], [3.2, 3.4, -1.4]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.15, 1.3, -0.9], [0.05, 1.45, 0.0], [0.02, 1.4, -0.35]].map((a) => new THREE.Vector3(...a));
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
@@ -1411,6 +1425,6 @@ export async function cuarto(ctx) {
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
   }
-  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, kb, keys, J, chair, seatG, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, planta, logo, mon, kb, keys, J, chair, seatG, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }

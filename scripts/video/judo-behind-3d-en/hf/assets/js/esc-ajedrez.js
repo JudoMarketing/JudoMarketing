@@ -189,7 +189,7 @@ export async function ajedrez(ctx) {
   scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#1c1533", { r: 0.65 })), 0, -0.15, 0));
   const light = mat("#9585c4", { r: 0.7 }), dark = mat("#3a2382", { r: 0.7 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];
-  const PATH = window.__AJ_PATH ?? [[3, 0], [5, 1], [6, 3], [5, 5], [3, 6], [3, 7]];
+  const PATH = [[3, 0], [5, 1], [6, 3], [5, 5], [3, 6], [3, 7]];
   const GL = PATH.length - 4; // casilla donde termina la deslizada (después, 3 saltos)
   for (let f = 0; f < 8; f++) for (let rk = 0; rk < 8; rk++) { const [x, z] = sq(f, rk); scene.add(at(mesh(G.box(0.98, 0.06, 0.98, 0.02), (f + rk) % 2 ? light : dark, false), x, 0.03, z)); }
   // Utilería gigante en la mesa: taza a la izquierda y la luz de una lámpara.
@@ -245,9 +245,17 @@ export async function ajedrez(ctx) {
   // borde derecho). El de (4,6) además ya no tiene que apartarse de la reina.
   // Ninguna ficha queda en el pasillo del salto: medido con r10/C/h (sólidos
   // de revolución y máscaras en pantalla).
-  const obst = [[torre(army), sq(1, 4)], [alfil(army), sq(2, 5)],
-    [peonBlanco(army), sq(0, 6), PB], [peonBlanco(army), sq(0, 4), PB], null,
-    [peonBlanco(army), sq(1, 5), PB], [torre(army), sq(0, 7)], [caballo(army), sq(1, 6)], null];
+  // Ronda 11 (auditor v11, 43.5: el caballo y un peón negros se veían como
+  // una sola pieza). Desde el lado +x (todos los planos) las fichas de una
+  // misma fila quedan en la misma columna de la pantalla y se funden, negro
+  // sobre negro. Busqué con máscaras de píxeles (r11/C/h/lay.mjs) qué casillas
+  // quedan con aire en la pantalla entre sí, con la reina, con el peón morado
+  // en todo su recorrido y dentro del cuadro: quedan tres fichas, cada una en
+  // su columna (torre en (0,5), caballo en (1,6) y un peón en (6,5)). Con una
+  // cuarta siempre se pisaba con otra en algún plano.
+  const obst = [[torre(army), sq(0, 5)], null,
+    [peonBlanco(army), sq(6, 5), PB], null, null,
+    null, null, [caballo(army), sq(1, 6)], null];
   r(); r(); // (los giros de las dos piezas quitadas: las que quedan conservan el suyo)
   obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
@@ -259,7 +267,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["torre", "alfil", "peon", "peon", null, "peon", "torre", "caballo", null];
+  const NOM = ["torre", null, "peon", null, null, null, null, "caballo", null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
@@ -313,10 +321,10 @@ export async function ajedrez(ctx) {
   // «scale» 42.65, «online presence» 43.2.
   const T = { dash: 35.75, contact: 36.25, bounce: 36.7, land: 37.15, idea: 37.55, plan: 38.1, glide: 40.27, camD: 41.38, promo: 42.62, presence: 43.2 };
   // Ventanas de vuelo de los tres saltos y su altura (encima de toda ficha).
-  const HOPS = window.__AJ_HOPS ?? [[41.0, 41.55], [41.62, 42.17], [42.24, 42.6]], HH = window.__AJ_HH ?? [1.6, 1.7, 0.45];
+  const HOPS = [[41.0, 41.55], [41.62, 42.17], [42.24, 42.6]], HH = [1.6, 1.7, 0.45];
   const P = (i) => new THREE.Vector3(path[i][0], 0.06, path[i][1]);
-  // El peón va SOBRE la misma curva que dibuja la línea (antes iba en recta
-  // y la línea le pasaba por un lado). u en casillas del camino: 0..6.
+  // Al deslizarse el peón va SOBRE la misma curva que dibuja la línea (antes
+  // iba en recta y la línea le pasaba por un lado). u en casillas del camino.
   const curvaPeon = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0.06, z)));
   const Cu = (u) => curvaPeon.getPoint(clamp(u / (path.length - 1)));
   const KR = 0.52 * KS; // radio de la base del rey
@@ -388,10 +396,13 @@ export async function ajedrez(ctx) {
     A: [[7.5, 3.5, 5.0], [-0.5, 1.5, 1.5]],
     B: [[6.8, 3.6, 4.2], [-0.5, 1.5, 1.2]],
     C: [[7.6, 3.5, 5.6], [-0.5, 1.5, 2.0]],
+    // Ronda 11: D más alto (y 8, antes 5.5) y el cuadro 90 px más arriba
+    // (corrimiento 450, antes 360): desde arriba, el peón que se desliza por
+    // (5,1) ya no tapa la base del rey en la pantalla (≥ 17 px de aire) y
+    // todo su recorrido queda por encima del subtítulo (y ≤ 974).
     D: [[8.0, 8.0, 5.0], [-1.0, 1.5, 0.5]],
     D2: [[8.2, 5.6, 4.0], [-1.0, 1.4, -0.6]],
   };
-  Object.assign(PLANOS, window.__AJ_PL ?? {});
   const pc = (n) => cerca(...PLANOS[n]), tc = (n) => PLANOS[n][1];
   function camara(t) {
     const pf = pawnState(t).pos;
@@ -421,8 +432,8 @@ export async function ajedrez(ctx) {
     // (setViewOffset: la acción sube en la pantalla sin cambiar la perspectiva).
     // En el plano final ver CX..OX arriba (ronda 4).
     const fin = seg(t, T.promo, 43.35, E.inOut);
-    // zoom y corrimiento de cada plano (ronda 5): lado 0.75/260, plan 0.68/360.
-    const zo = key(t, [[38.0, [0.75, 260]], [T.plan + 1.0, window.__AJ_ZO ?? [0.68, 450], E.inOut]]);
+    // zoom y corrimiento de cada plano (ronda 5): lado 0.75/260, plan 0.68/450 (ronda 11).
+    const zo = key(t, [[38.0, [0.75, 260]], [T.plan + 1.0, [0.68, 450], E.inOut]]);
     camera.fov = 50; camera.zoom = lerp(zo[0], ZF, fin);
     camera.setViewOffset(1080, 1920, lerp(0, OX, fin), lerp(zo[1], OF, fin), 1080, 1920);
     camera.updateMatrixWorld();

@@ -214,10 +214,12 @@ function tiendaViva() {
 function holograma() {
   const g = tiendaViva();
   const { M } = g.userData;
-  const pared = new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffe2a8", emissiveIntensity: 0.45, roughness: 0.7, transparent: true });
-  const techo = new THREE.MeshStandardMaterial({ color: "#ffc93a", emissive: "#ffb21a", emissiveIntensity: 0.35, roughness: 0.55, transparent: true });
-  const vidrio = new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffcf6a", emissiveIntensity: 0.9, roughness: 0.5, transparent: true });
-  const toldo = M.toldo.clone(); toldo.transparent = true; toldo.emissive = new THREE.Color("#ffffff"); toldo.emissiveMap = M.toldo.map; toldo.emissiveIntensity = 0.25;
+  // Ronda 11 (auditor v11, 49.3–51.8: la meta se veía lechosa, frente crema
+  // plano): menos luz propia en paredes, vidrios y toldo, y el halo a la mitad.
+  const pared = new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffe2a8", emissiveIntensity: 0.16, roughness: 0.7, transparent: true });
+  const techo = new THREE.MeshStandardMaterial({ color: "#ffc93a", emissive: "#ffb21a", emissiveIntensity: 0.25, roughness: 0.55, transparent: true });
+  const vidrio = new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffcf6a", emissiveIntensity: 0.6, roughness: 0.5, transparent: true });
+  const toldo = M.toldo.clone(); toldo.transparent = true; toldo.emissive = new THREE.Color("#ffffff"); toldo.emissiveMap = M.toldo.map; toldo.emissiveIntensity = 0.1;
   const puerta = M.puerta.clone(); puerta.transparent = true;
   const letrero = M.letrero.clone(); letrero.transparent = true; letrero.emissiveIntensity = 0.35;
   const cambio = new Map([[M.pared, pared], [M.techo, techo], [M.vitrina, vidrio], [M.toldo, toldo], [M.puerta, puerta], [M.letrero, letrero]]);
@@ -236,13 +238,13 @@ function holograma() {
   // Halo claro detrás (sprite): despega la meta del fondo morado.
   const haloTex = canvasTex(256, 256, (c) => {
     const gr = c.createRadialGradient(128, 128, 10, 128, 128, 128);
-    gr.addColorStop(0, "rgba(255,240,210,0.95)"); gr.addColorStop(0.35, "rgba(255,214,150,0.55)"); gr.addColorStop(0.7, "rgba(190,140,255,0.18)"); gr.addColorStop(1, "rgba(150,100,255,0)");
+    gr.addColorStop(0, "rgba(255,226,170,0.8)"); gr.addColorStop(0.35, "rgba(255,206,140,0.45)"); gr.addColorStop(0.7, "rgba(190,140,255,0.18)"); gr.addColorStop(1, "rgba(150,100,255,0)");
     c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
   });
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, toneMapped: false }));
   halo.scale.set(5.2, 5.2, 1); halo.position.set(0, 1.5, -1.2); halo.renderOrder = -1; g.add(halo);
   // fundido de toda la meta (k = 0 invisible, 1 sólida)
-  g.userData.fade = (k) => { for (const m of mats) { m.opacity = k; m.depthWrite = k > 0.98; } linea.opacity = 0.8 * k; halo.material.opacity = 0.85 * k; };
+  g.userData.fade = (k) => { for (const m of mats) { m.opacity = k; m.depthWrite = k > 0.98; } linea.opacity = 0.8 * k; halo.material.opacity = 0.42 * k; };
   g.userData.fade(1);
   return g;
 }
@@ -330,13 +332,23 @@ export async function diagnostico(ctx) {
   // la etiqueta va encima del techo del segundo piso (techo en y≈2.61 con la
   // escala 0.95; la etiqueta mide 0.61 de alto), sin tocarlo.
   const GOALP = [0.0, 3.26, -0.1, 2.08], GOAL2 = [232, 400, 310];
+  // Ronda 11: la meta chica mientras está la tarjeta: base en (x, y) px y su
+  // escala a 6 de la cámara; GOAL encima: centro (x, y) y ancho en px.
+  const MINI = [885, 1008, 0.115], MINI_G = [880, 829, 250];
+  const pMini = new THREE.Vector3(), pMeta = new THREE.Vector3();
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
-  lupa.add(mesh(new THREE.TorusGeometry(0.42, 0.06, 12, 48), mat("#2a1f4a", { r: 0.5, m: 0.2 })));
-  const mango = at(mesh(G.cap(0.065, 0.62, 10), mat(C.purple, { r: 0.55 })), 0.45, -0.52, 0); mango.rotation.z = 0.7; lupa.add(mango);
-  lupa.add(mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshBasicMaterial({ color: "#d8ecff", transparent: true, opacity: 0.12, depthWrite: false }), false));
-  lupa.add(at(mesh(new THREE.RingGeometry(0.3, 0.37, 40, 1, 0.5, 1.1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthWrite: false }), false), 0, 0, 0.01));
+  // Ronda 11: materiales propios (la lupa entra y sale con un fundido).
+  const lupaM = [mat("#2a1f4a", { r: 0.5, m: 0.2, unique: true }), mat(C.purple, { r: 0.55, unique: true }),
+    new THREE.MeshBasicMaterial({ color: "#d8ecff", transparent: true, opacity: 0.12, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthWrite: false })];
+  const lupaOp = lupaM.map((m) => m.opacity); lupaM[0].transparent = lupaM[1].transparent = true;
+  const aro = mesh(new THREE.TorusGeometry(0.42, 0.06, 12, 48), lupaM[0]); lupa.add(aro);
+  const mango = at(mesh(G.cap(0.065, 0.62, 10), lupaM[1]), 0.45, -0.52, 0); mango.rotation.z = 0.7; lupa.add(mango);
+  lupa.add(mesh(new THREE.CircleGeometry(0.4, 40), lupaM[2], false));
+  lupa.add(at(mesh(new THREE.RingGeometry(0.3, 0.37, 40, 1, 0.5, 1.1), lupaM[3], false), 0, 0, 0.01));
+  const letreroL = new THREE.Vector3(), haciaL = new THREE.Vector3(), camRL = new THREE.Vector3(), camUL = new THREE.Vector3();
 
   // La estrategia: un camino ancho de hoy a la meta, con tres paradas.
   // Ronda 4: antes era un tubo fino que se enroscaba detrás de la dueña. Ahora
@@ -422,7 +434,7 @@ export async function diagnostico(ctx) {
   const T = { pop: 44.95, drop: 45.25, slam: 45.55, up: 46.8 };
   // Plano cerca de la tienda de hoy: [cámara al llegar, mira al llegar, cámara y mira al salir].
   const CERCA = [[-0.63, 5.9, 7.8], [-0.82, 0.0, -0.7], [-0.6, 5.86, 7.7], [-0.8, 0.0, -0.72]];
-  const LUPA_Y = 1.8;
+  const LUPA_Z = -0.05; // giro del mango (ronda 11)
   // Ronda 9 (pedido de Junior: el plan mensual se ve DENTRO de la estrategia):
   // con «inside that strategy» la cámara se aleja 1.7 veces en 1.0 s (52.05 a
   // 53.05) y se corre a la derecha: la tienda de hoy y el camino STRATEGY
@@ -488,6 +500,17 @@ export async function diagnostico(ctx) {
     camera.position.copy(W).sub(tgv).divideScalar(DOLLY).add(tgv);
     camera.lookAt(tgv);
     camera.fov = 44;
+    // Ronda 11 (auditor v11, 58.3–58.6: con el zoom del corte a 58.6 el techo
+    // de la tienda entraba en los 220 px de arriba y la estrella se cortaba en
+    // el borde): el corte (escenas.js, modo 4, 58.375 a 58.825) agranda este
+    // cuadro 1 + 0.9·e veces desde el centro. Aquí la cámara se abre lo mismo
+    // (zoom < 1) a partir de 1.05: el cuadro crece como mucho 1.05 veces (el
+    // contenido aguanta 1.069 sin salir de y 220 ni de x 60–1020) y el corte se
+    // lee por el desenfoque y el fundido.
+    const kC = clamp((t - 58.375) / 0.45), eC = kC * kC * (3 - 2 * kC), sC = 1 + 0.9 * eC;
+    // (el desenfoque radial del corte también estira hacia afuera hasta
+    // 1 / (1 − 0.35·e) veces: también se compensa)
+    camera.zoom = Math.min(1, (1.05 * (1 - 0.35 * eC)) / sC);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     Q.copy(camera.quaternion);
     // Ronda 5: mientras la tarjeta del plan está arriba, el camino y la meta se
@@ -588,13 +611,24 @@ export async function diagnostico(ctx) {
     sombraDuena.material.opacity = 0.95 * (1 - altura * 0.5);
 
     // Lupa: entra con «evaluate», revisa la tienda y se va con «where it should be».
-    const lk = seg(t, T.up + 0.45, T.up + 0.95, E.outBack) * (1 - seg(t, V.donde - 0.25, V.donde + 0.25));
-    lupa.visible = lk > 0.001; lupa.scale.setScalar(Math.max(0.001, lk));
+    // Ronda 11 (auditor v11, 48.0: el aro cortaba el letrero y se leía «OF N»):
+    // la lupa queda centrada sobre el letrero OPEN, en la línea de la cámara,
+    // 1.65 más cerca que la tienda, y solo se mece un poco (≤ 0.04): la palabra
+    // entera queda siempre dentro del vidrio. Entra y sale con un fundido de
+    // 0.5 s mientras crece de 0.8 a 1 (nunca es tan chica que el aro corte la
+    // palabra). El mango va hacia abajo a la derecha, más tendido, sin llegar
+    // a la dueña ni a la franja del subtítulo.
+    const lIn = seg(t, 47.5, 48.0, E.out), lOut = seg(t, V.donde - 0.25, V.donde + 0.25, E.inOutSine);
+    const lk = lIn * (1 - lOut);
+    lupa.visible = lk > 0.001; lupa.scale.setScalar(0.8 + 0.2 * lk);
+    lupaM.forEach((m, i) => { m.opacity = lupaOp[i] * lk; });
     const a = (t - V.evalua) * 2.2;
-    // Ronda 6: más adelante (z +1.65): antes el aro atravesaba el toldo (48.6 a 49.2).
-    // Ronda 8: más alta (1.8): en el plano cerca el mango bajaba a la franja del subtítulo.
-    lupa.position.set(P0.x + 0.1 + Math.cos(a) * 0.45, LUPA_Y + Math.sin(a * 1.3) * 0.15, P0.z + 1.65 + Math.sin(a) * 0.12);
-    lupa.lookAt(W); lupa.rotateZ(-0.2);
+    letreroL.set(0, 1.45, 0.75); tienda.localToWorld(letreroL);
+    haciaL.copy(letreroL).sub(W); const dL = haciaL.length();
+    lupa.position.copy(W).addScaledVector(haciaL, (dL - 1.65) / dL);
+    camRL.set(1, 0, 0).applyQuaternion(Q); camUL.set(0, 1, 0).applyQuaternion(Q);
+    lupa.position.addScaledVector(camRL, Math.cos(a) * 0.035).addScaledVector(camUL, Math.sin(a * 1.3) * 0.025);
+    lupa.lookAt(W); lupa.rotateZ(LUPA_Z);
     // Insignias de la evaluación (las fallas de hoy) en arco sobre la tienda.
     const fueraIns = seg(t, V.adentro - 0.5, V.adentro);
     // Ronda 8: fijas en la pantalla, del lugar del plano cerca al del ancho
@@ -637,36 +671,58 @@ export async function diagnostico(ctx) {
     // la etiqueta GOAL: la tienda recorre el camino, entra en la luz y crece
     // hasta ser la meta.
     // Ronda 7: los que se van con «inside» tardan 0.55 s (antes 0.4).
-    const metaFuera = seg(t, V.adentro, V.adentro + 0.55); // ronda 8: termina en 52.64, antes de la tarjeta
-    meta.visible = mk > 0.001 && metaFuera < 0.999;
-    meta.scale.setScalar(Math.max(0.001, 0.95 * mk));
-    meta.position.y = Math.sin(t * 1.6) * 0.04;
-    meta.userData.fade(1 - metaFuera);
+    // Ronda 11 (auditor v11, 52.3–56.5: la meta se apagaba como un fantasma
+    // mientras estaba la tarjeta): ya no se funde. Con «inside» se achica y
+    // viaja (0.6 s) a una esquina libre de la pantalla, abajo a la derecha, con
+    // su etiqueta GOAL encima, y se queda ahí, chica y sólida, mientras está la
+    // tarjeta (sin tocarla: ver MINI). Cuando la tarjeta ya se fue vuelve a su
+    // lugar encogiéndose hasta desaparecer en su halo (56.5 a 57.0), y la
+    // tienda de hoy recorre el camino y crece hasta ser la meta.
+    const mini = seg(t, V.adentro, V.adentro + 0.6, E.inOut), vuelve = seg(t, 56.4, 56.85, E.inOut);
+    const enMini = mini * (1 - vuelve);
+    meta.visible = mk > 0.001 && vuelve < 0.999;
+    enPantalla(6, uX(MINI[0]), uY(MINI[1]), pMini);
+    pMeta.set(P1.x, Math.sin(t * 1.6) * 0.04, P1.z);
+    meta.position.copy(pMeta).lerp(pMini, enMini);
+    meta.position.y += Math.sin(t * 1.6) * 0.012 * enMini;
+    meta.scale.setScalar(Math.max(0.001, lerp(0.95 * mk, MINI[2], enMini) * (1 - E.in(vuelve))));
+    meta.traverse((o) => { if (o.isMesh) o.castShadow = enMini < 0.01; });
+    meta.userData.fade(1);
     haz.visible = mk > 0.001; haz.material.opacity = HAZ[0] * mk * (1 - crece * 0.6) * (1 - oculta); haz.scale.set(HAZ[1], Math.max(0.001, mk) * HAZ[2], 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
     // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.
     // Ronda 10 (auditor v10, 58.0–58.4: GOAL se encogía hasta un punto y
     // desaparecía de golpe): las dos salidas son fundidos de 0.55 s (opacidad)
     // con la etiqueta a su tamaño; solo las entradas crecen.
-    const gIn1 = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack), gOut1 = seg(t, V.adentro + 0.05, V.adentro + 0.6, E.inOutSine);
-    const gk = gIn1 * (1 - gOut1);
+    // Ronda 11: GOAL se funde al irse la meta (52.09–52.6) y vuelve a crecer
+    // sobre la meta chica cuando la tarjeta ya llegó (53.3–53.8); se va antes
+    // de que la tarjeta baje (55.45–55.95): así nunca la cruza.
+    const gIn1 = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack), gOut1 = seg(t, V.adentro, V.adentro + 0.5, E.inOutSine);
+    const gInM = seg(t, 53.3, 53.8, E.outBack), gOutM = seg(t, 55.45, 55.95, E.inOutSine), enG = t > 52.8;
+    const gk = enG ? gInM * (1 - gOutM) : gIn1 * (1 - gOut1);
     // Ronda 3: el GOAL final se va antes de la cortina (58.35): no se mezcla
     // con los textos del taller. Ronda 6: vuelve cuando se va la tarjeta y
     // marca el lugar de la meta mientras la tienda viaja; entra y sale en 0.45 s o más.
     const gIn2 = seg(t, 56.8, 57.3, E.outBack), gOut2 = seg(t, 57.8, 58.35, E.inOutSine);
     const gk2 = gIn2 * (1 - gOut2);
-    const segunda = t > 55, gg = segunda ? gIn2 : gIn1;
-    eMeta.material.opacity = segunda ? 1 - gOut2 : 1 - gOut1;
+    const segunda = t > 56.0, gg = segunda ? gIn2 : enG ? gInM : gIn1;
+    eMeta.material.opacity = segunda ? 1 - gOut2 : enG ? 1 - gOutM : 1 - gOut1;
     eMeta.visible = Math.max(gk, gk2) > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
     // Ronda 9: la segunda vez (56.8–58.4) GOAL va fijo en la pantalla, arriba a
     // la izquierda (centro 232, 400 px), al lado del halo de la meta: la tienda
     // llega y crece a su derecha sin que la etiqueta le quede encima (antes le
-    // tapaba el piso alto, 57.4–57.9). La primera vez, como antes.
+    // tapaba el piso alto, 57.4–57.9). La primera vez va encima de la meta y,
+    // mientras está la tarjeta (ronda 11), encima de la meta chica.
     if (segunda) {
       const w = uW(GOAL2[2]);
       enPantalla(6, uX(GOAL2[0]), uY(GOAL2[1]), eMeta.position); eMeta.scale.set(w * gg, w * 0.292 * gg, 1);
     } else {
-      eMeta.position.set(P1.x + GOALP[0], GOALP[1], P1.z + GOALP[2]); eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);
+      pMeta.set(P1.x + GOALP[0], GOALP[1], P1.z + GOALP[2]); enPantalla(6, uX(MINI_G[0]), uY(MINI_G[1]), pMini);
+      // (de 52.09 a 52.6 se funde viajando con la meta; desde 53.0 en su lugar)
+      const kG = enG ? 1 : 0;
+      eMeta.position.copy(pMeta).lerp(pMini, kG);
+      const w = lerp(GOALP[3], uW(MINI_G[2]), kG);
+      eMeta.scale.set(w * gg, w * 0.292 * gg, 1);
     }
 
     // La estrategia: el camino se dibuja y aparece la palabra.

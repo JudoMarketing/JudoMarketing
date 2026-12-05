@@ -174,6 +174,23 @@ export async function dojo(ctx) {
   // se leía como una tabla suelta sobre el gi azul).
   const big = toy({ shirt: "#2f5fd0", pants: "#2f5fd0", shoes: "#e0b088", belt: "#141414", gi: "#141414", lapel: "#1f3f94", hair: "tufts", hairColor: "#1b130e", fadeColor: "#2a1d15", skin: "#e0b088", skin2: "#cf9a72" });
   const B = big.userData;
+  // (11.ª pasada, auditor v11: «el pelo del grande le tapa la cara: no se le
+  // ven los ojos, parece un casco».) Ningún mechón baja a la zona de la cara:
+  // delante de las orejas (z > 0) nada pasa de y 0.31 (las cejas están en
+  // ~0.18 y el ojo en 0.05). Si un mechón baja, se acorta; si ni así, no va.
+  {
+    const cuenta = new Map();
+    B.head.children.forEach((m) => { if (m.isMesh) cuenta.set(m.geometry, (cuenta.get(m.geometry) || 0) + 1); });
+    const geoM = [...cuenta.entries()].sort((x, y) => y[1] - x[1])[0][0];
+    const v = new THREE.Vector3();
+    const baja = (m) => { m.updateMatrix(); const P = m.geometry.attributes.position; for (let j = 0; j < P.count; j++) { v.fromBufferAttribute(P, j).applyMatrix4(m.matrix); if (v.z > 0.0 && v.y < 0.31) return true; } return false; };
+    for (const m of [...B.head.children]) {
+      if (!m.isMesh || m.geometry !== geoM) continue;
+      let k = 0;
+      while (baja(m) && k < 8) { m.scale.z *= 0.82; k++; }
+      if (baja(m)) B.head.remove(m);
+    }
+  }
   for (const s of [-1, 1]) {
     const L = B.legs[s], thigh = L.hip.children[0], shin = L.knee.children[0], foot = L.knee.children[1];
     thigh.scale.y = PIER; thigh.position.y = -0.16 * PIER; L.knee.position.y = -0.3 * PIER;
@@ -418,6 +435,37 @@ export async function dojo(ctx) {
       alcanzar(A, H0.clone().addScaledVector(g.normalize(), -(pen + HOLGURA + 0.003)), pole);
     }
   }
+  // Aire en pantalla entre manos (11.ª pasada). Siluetas aproximadas por los
+  // puntos de muestra de cada mano con su radio, proyectados con la cámara
+  // final (escenas.js la aleja DOLLY_DOJO de su punto de mira).
+  const AIRE_PX = 6;
+  const camF = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.1, 100);
+  const _pp = new V3();
+  function aPantalla(L) {
+    const tg = camera.userData.tg || new V3();
+    camF.position.copy(camera.position).sub(tg).multiplyScalar(DOLLY_DOJO).add(tg); camF.fov = camera.fov; camF.updateProjectionMatrix(); camF.lookAt(tg); camF.updateMatrixWorld(true);
+    const f = 960 / Math.tan((camF.fov * Math.PI) / 360);
+    return L.map(([p, r]) => { const d = _pp.copy(p).applyMatrix4(camF.matrixWorldInverse).z; _pp.copy(p).project(camF); return [(_pp.x + 1) * 540, (1 - _pp.y) * 960, (r * f) / Math.max(0.1, -d)]; });
+  }
+  function aireEnPantalla(A, otras) {
+    const P = aPantalla(puntosMano(A, true)); let m = 1e9;
+    for (const B2 of otras) for (const q of aPantalla(puntosMano(B2, true))) for (const p of P) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]) - p[2] - q[2]);
+    return m;
+  }
+  function apartarEnPantalla(A, otras) {
+    A.hand.updateWorldMatrix(true, true);
+    for (let it = 0; it < 16; it++) {
+      const m = aireEnPantalla(A, otras); if (m >= AIRE_PX) return;
+      // Hacia afuera: del centro de las otras manos a esta, en el plano de la pantalla (y un poco hacia abajo).
+      const c = new V3(); otras.forEach((B2) => c.add(wp(B2.hand))); c.multiplyScalar(1 / otras.length);
+      const H0 = wp(A.hand), dir = H0.clone().sub(c);
+      const vista = H0.clone().sub(camF.position).normalize();
+      dir.addScaledVector(vista, -dir.dot(vista)); dir.y -= 0.3 * dir.length(); dir.normalize();
+      const pole = wp(A.el).sub(wp(A.sh));
+      alcanzar(A, H0.addScaledVector(dir, 0.012 + Math.max(0, AIRE_PX - m) * 0.002), pole);
+      A.hand.updateWorldMatrix(true, true);
+    }
+  }
   // Punto de agarre sobre un tramo de brazo (eje de la pieza «o», a la altura y
   // local), del lado que mira hacia «hacia».
   function sobreBrazo(o, y, r, hacia) {
@@ -479,7 +527,11 @@ export async function dojo(ctx) {
   // -0.3 = muñeca; 6.ª pasada: cerca del puño, lejos de la cara del pequeño);
   // SEP = corrección de la distancia de llegada; YS_DIR < 0 = el pequeño toma
   // la manga por debajo (su mano queda baja, lejos de su boca).
-  const YG_B = -0.17, YG_S = -0.2, SEP = -0.25, YS_DIR = 0.3, SL_Z = 0.9;
+  const YG_B = -0.03, YG_S = -0.2, SEP = -0.25, YS_DIR = 0.3, SL_Z = 0.9;
+  // (11.ª pasada, auditor v11: las manos de los dos, del mismo color de piel,
+  // se juntaban y no se veía quién agarraba qué.) En la carga el pequeño toma
+  // la manga del grande a media manga (YG_C), lejos de la mano del grande.
+  const YG_C = 0.0;
   const LAP = [-0.05, 0.3, 0.27, -0.2, 0.1]; // punto de la solapa (espacio del torso del grande) y su normal (x, y)
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
@@ -590,7 +642,12 @@ export async function dojo(ctx) {
     // izquierdo se va hacia afuera: ese par de agarres (su izquierda en la
     // manga del grande y la derecha del grande en su manga) se suelta antes.
     const kBR = 0; // (10.ª pasada) la derecha del grande no agarra: su manga la toma el pequeño
-    const kBL = seg(t, T.grip - 0.2, T.grip + 0.12, E.inOut) * (1 - seg(t, T.grip + 0.14, T.grip + 0.36, E.inOut)); // (10.ª) llega cuando el brazo del pequeño ya bajó de su cara
+    // (11.ª pasada, auditor v11: «la mano del pequeño se funde con la manga y la
+    // mano del grande: no se ve quién agarra qué».) El grande ya no toma la
+    // manga del pequeño (su mano quedaba pegada a la del pequeño, del mismo
+    // color): agarra solo el pequeño, en la solapa, y las manos del grande se
+    // apartan en pantalla (ver apartarEnPantalla).
+    const kBL = 0;
     const kGB = Math.max(kBR, kBL);
     const kumi = seg(t, T.grip - 0.5, T.grip, E.inOut) * (1 - seg(t, T.turn + 0.1, T.load, E.inOut));
     bp.hipL -= 0.38 * kumi; bp.hipR -= 0.38 * kumi; bp.knL += 0.7 * kumi; bp.knR += 0.7 * kumi;
@@ -764,11 +821,20 @@ export async function dojo(ctx) {
         if (kSh > 0) for (const s of [1, -1]) alcanzar(B.arms[s], rB[s].clone().lerp(enlace(s), kSh), new V3(s, 0.6, -0.4).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
         big.updateWorldMatrix(true, true);
         if (wS2 > 0) for (const s of [1, -1]) {
-          const m = sobreBrazo(B.arms[s].el, -0.13, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
+          const m = sobreBrazo(B.arms[s].el, YG_C, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
           agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, rS[s]);
         }
         small.updateWorldMatrix(true, true);
       }
+    }
+    // (11.ª pasada, auditor v11: en 18.1 a 18.9 la mano del pequeño y la del
+    // grande, del mismo color de piel, se juntaban en pantalla y no se veía
+    // quién agarraba qué.) Mientras no agarra, cada mano del grande se aparta
+    // EN PANTALLA de las manos del pequeño: entre las dos siluetas queda aire
+    // (AIRE_PX), medido con la cámara final (con el dolly).
+    if (t > 17.9 && t < T.turn + 0.15) {
+      for (const s of [1, -1]) if (!(s === -1 && kBL > 0.002)) apartarEnPantalla(B.arms[s], [S.arms[1], S.arms[-1]]);
+      big.updateWorldMatrix(true, true);
     }
     // (10.ª pasada) Ninguna mano dentro del otro, ni un cuadro: se mide con la
     // punta de los dedos y, si hace falta, la mano se aparta.
@@ -1107,7 +1173,8 @@ export async function gigantes(ctx) {
   }
   // Acera de enfrente con arbolitos.
   scene.add(at(mesh(G.box(40, 0.08, 0.7, 0.02), acera2), 0, 0.04, 5.92));
-  for (const x of [-9, -7.4, -5.8, 4.2, 5.8, 7.4]) {
+  // (11.ª) -1.05 y -0.2: llenan la parte de abajo del plano abierto (fuera del plano cerrado de la tienda).
+  for (const x of [-9, -7.4, -5.8, -1.05, -0.2, 4.2, 5.8, 7.4]) {
     const tr = at(new THREE.Group(), x, 0.08, 5.92); scene.add(tr);
     tr.add(at(mesh(G.cyl(0.05, 0.07, 0.45, 8), troncoM), 0, 0.22, 0));
     tr.add(at(mesh(G.sph(0.3, 14), x > 1 ? copaM : copa2), 0, 0.62, 0));
@@ -1351,7 +1418,7 @@ export async function gigantes(ctx) {
     camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.1, CAM.f3, E.inOutSine], [28.5, 46, E.inOutSine]]);
     camera.updateProjectionMatrix();
 
-    jard.position.x = JARD.x - 3.4 * seg(t, 27.1, 28.4, E.inOutSine); // (11.ª) sale entera por la izquierda del plano abierto
+    jard.position.x = JARD.x + 0.55 * seg(t, 27.1, 28.4, E.inOutSine); // (11.ª) queda entera en el plano abierto (llena la parte de abajo)
 
     // Luces de la tienda y café que aparece
     const lk = seg(t, T.lights, T.lights + 0.4);

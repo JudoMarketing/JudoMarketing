@@ -325,7 +325,7 @@ export async function deCero(ctx) {
   const RELEASE_LOCAL = [0.5, 1.02, 0.56];
   const _inv = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
   // Ronda 11: agarre de la bandeja por los lados (ver «Ronda 11» en update).
-  const SLAB_HX = 1.3, GRIP_Z = -0.05, GRIP_K = 0.6, GRIP_TILT = [0.72, 0.69], TH_R = 0.036;
+  const SLAB_HX = 1.3, GRIP_Z = -0.05, GRIP_K = 0.85, GRIP_TILT = [0.94, 0.34], TH_R = 0.036;
   const _qG = new THREE.Quaternion(), _qE = new THREE.Quaternion(), _mG = new THREE.Matrix4(), _iS = new THREE.Matrix4(), _p = new THREE.Vector3();
   // Distancia (mundo) de la palma y los dedos (sin el pulgar) a la tabla;
   // negativa si se meten. Con los vértices de cada pieza.
@@ -338,7 +338,7 @@ export async function deCero(ctx) {
     hand.traverse((o) => {
       if (!o.isMesh || o === hand.children[1]) return;
       const P = o.geometry.attributes.position;
-      for (let i = 0; i < P.count; i += 2) {
+      for (let i = 0; i < P.count; i++) {
         _p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(_iS);
         const dx = Math.abs(_p.x) - hx, dy = Math.abs(_p.y - cy) - hy, dz = Math.abs(_p.z - cz) - hz;
         const out = Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)), ins = Math.min(Math.max(dx, dy, dz), 0);
@@ -396,35 +396,49 @@ export async function deCero(ctx) {
       const A = cl.userData.arms[s];
       const rest = [0.36 * s, 0.68, 0.12], sh = [0.5 * s, 0.98, 0.22], cp = [0.13 * s, 0.72, 0.56];
       const qc = rest.map((v, j) => lerp(lerp(v, sh[j], shrug), cp[j], cup));
-      // Palma hacia adentro y arriba (45°), dedos hacia adelante, pulgar arriba.
+      // Palma de canto contra el canto de la tabla (un poco hacia arriba),
+      // dedos hacia adelante: el índice estirado a lo largo del canto, los
+      // otros tres doblados por debajo; el pulgar nace arriba y se acuesta
+      // encima de la tabla, hacia adentro.
       const n = axW.clone().multiplyScalar(-s * GRIP_TILT[0]).add(new THREE.Vector3(0, GRIP_TILT[1], 0)).normalize();
       const f = azW.clone().addScaledVector(n, -azW.dot(n)).normalize();
       const X = n.clone().multiplyScalar(-s), Y = f.clone().negate(), Z = new THREE.Vector3().crossVectors(X, Y);
       _qG.setFromRotationMatrix(_mG.makeBasis(X, Y, Z));
-      const edge = shop.localToWorld(new THREE.Vector3(s * SLAB_HX, -0.12, GRIP_Z));
-      const grip = edge.clone().addScaledVector(n, -0.095);
+      const out = axW.clone().multiplyScalar(s);
+      const root = shop.localToWorld(new THREE.Vector3(s * SLAB_HX, 0, GRIP_Z)).addScaledVector(out, TH_R + 0.002).add(new THREE.Vector3(0, TH_R + 0.003, 0));
+      const grip = root.clone().sub(A.hand.children[1].userData.p0.clone().applyQuaternion(_qG));
       const tgt = cLocal(...qc).lerp(grip, gw);
       for (let it = 0; it < 4; it++) {
         armIK(cl, s, tgt, [0.9 * s, -1, -0.2]);
         A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(_qE);
         A.hand.quaternion.identity().slerp(_qE.invert().multiply(_qG), gw);
         cl.userData.dedos[s](lerp(0.35, GRIP_K, gw));
+        // (el índice casi estirado, a lo largo del canto)
+        { const fi = A.hand.children[5]; fi.rotation.z = lerp(fi.rotation.z, -s * 0.2, gw); fi.children[1].rotation.z = lerp(fi.children[1].rotation.z, -s * 0.15, gw); }
         cl.updateMatrixWorld(true);
         if (t <= B.slab - 0.4) break;
         const d = handToSlab(A.hand, Math.max(0.001, E.out(clamp((t - B.slab) / 0.5))));
-        if (gw > 0.999 || d < 0.003) tgt.addScaledVector(n, d - 0.003); else break;
+        if (d < 0.004) tgt.addScaledVector(out, 0.005 - d); else break;
       }
-      // Pulgar encima de la tabla, junto al canto, apuntando adelante y adentro.
+      // Pulgar: desde su raíz, acostado encima de la tabla (a 0.003), hacia
+      // adelante y adentro.
       const th = A.hand.children[1];
-      const ta = azW.clone().multiplyScalar(0.83).addScaledVector(axW, -s * 0.55).normalize();
-      const top = shop.localToWorld(new THREE.Vector3(s * (SLAB_HX - 0.07), 0, GRIP_Z + 0.32));
-      top.y += TH_R + 0.003;
       A.hand.updateWorldMatrix(true, false);
-      const thL = A.hand.worldToLocal(top.clone());
+      const rootW = th.userData.p0.clone(); A.hand.localToWorld(rootW);
+      const ta = azW.clone().multiplyScalar(0.6).addScaledVector(axW, -s * 0.8).normalize();
+      const yTop = shop.localToWorld(new THREE.Vector3(s * SLAB_HX, 0, GRIP_Z)).y;
+      // El centro va 0.07 adelante de la raíz (así el pulgar queda sobre la tabla); si la raíz quedó más alta, el
+      // pulgar baja hacia la punta y es la punta la que se apoya (a 0.004).
+      const thC = rootW.clone().addScaledVector(ta, 0.07);
+      let a2 = ta.clone();
+      for (let k = 0; k < 4; k++) { thC.y = yTop + TH_R + 0.004 - Math.min(0, a2.y) * 0.0375; thC.copy(rootW).addScaledVector(a2, 0.07).setY(yTop + TH_R + 0.004 - Math.min(0, a2.y) * 0.0375); a2 = thC.clone().sub(rootW).normalize(); if (a2.y > 0) a2 = ta.clone(); }
+      ta.copy(a2);
+      const thL = A.hand.worldToLocal(thC.clone());
       A.hand.getWorldQuaternion(_qE);
-      const thQ = _qE.invert().multiply(new THREE.Quaternion().setFromUnitVectors(_Y, ta));
-      th.position.copy(th.userData.p0).lerp(thL, gw);
-      th.quaternion.setFromEuler(th.userData.r0).slerp(thQ, gw);
+      const thQ = _qE.invert().multiply(new THREE.Quaternion().setFromUnitVectors(_Y, ta.clone().negate()));
+      const tw = gw * E.inOut(clamp((t - B.slab) / 0.3)); // (con la tabla ya a la vista)
+      th.position.copy(th.userData.p0).lerp(thL, tw);
+      th.quaternion.setFromEuler(th.userData.r0).slerp(thQ, tw);
     }
     cl.updateMatrixWorld(true);
     const az = azW;
@@ -508,7 +522,9 @@ export async function deCero(ctx) {
         // Curva que entra a la bandeja por delante y desde arriba (el punto de
         // control queda delante de las manos: nunca cruza el torso ni la cara).
         const k2 = clamp((t - t0) / FLY);
-        const ctrl = cLocal(-0.22, 0, 0.98); ctrl.y = Math.max(relW.y, dest.y) + 0.26;
+        // (ronda 11: con las manos en los cantos de la tabla, el arco pasa más
+        // alto y más adelante, por encima de la mano del lado de Junior)
+        const ctrl = cLocal(-0.22, 0, 1.12); ctrl.y = Math.max(relW.y, dest.y) + 0.42;
         const a = (1 - k2) * (1 - k2), b = 2 * k2 * (1 - k2), c = k2 * k2;
         pos.set(a * relW.x + b * ctrl.x + c * dest.x, a * relW.y + b * ctrl.y + c * dest.y, a * relW.z + b * ctrl.z + c * dest.z);
         q.setFromEuler(e.set(t * 7 + seed[2] * 6, t * 5 + seed[3] * 6, 0));
@@ -720,6 +736,22 @@ export async function escalones(ctx) {
     for (let k = 0; k < n; k++) { const c = moneda(COIN_R, COIN_H); c.position.set(Math.sin(k * 2.1) * 0.012, COIN_H / 2 + k * (COIN_H + 0.003), Math.cos(k * 1.3) * 0.01); c.rotation.y = k * 0.7; st.add(c); }
     stacks.push(st);
   }
+  // Ronda 11 (auditor v11, 67.8: las pilas aparecían de golpe abajo, cuando él
+  // ya había subido). Cada pila sube desde adentro de su escalón por una ranura
+  // oscura, con un aro dorado que se enciende en el escalón y un destello al
+  // terminar: se ve que algo pasa (la gráfica que crece) y nada nace de la
+  // nada. Crecen cuando la grúa ya casi se detuvo, así nunca pasan por detrás
+  // de la franja del subtítulo.
+  const slotM = mat("#1c1230", { r: 0.9 });
+  const ringMs = [], stackSp = [];
+  for (const [i, z] of STK) {
+    scene.add(at(mesh(G.cyl(COIN_R + 0.035, COIN_R + 0.035, 0.002, 40), slotM, false), (i - 0.5) * SX, H(i) + 0.0305, z));
+    const rm = new THREE.MeshStandardMaterial({ color: "#7a5a10", emissive: "#ffc23a", emissiveIntensity: 0, roughness: 0.5, metalness: 0.4 });
+    const ring = at(mesh(new THREE.TorusGeometry(COIN_R + 0.05, 0.018, 10, 40), rm, false), (i - 0.5) * SX, H(i) + 0.03 + 0.018, z); ring.rotation.x = Math.PI / 2; scene.add(ring);
+    ringMs.push(rm);
+    const sp = sparkles(20, "#ffe08a", 0.09, 60 + i); scene.add(sp); stackSp.push(sp);
+  }
+  const STACK_T = [59.7, 60.25, 60.8], STACK_D = 0.6; // (internos: 67.7, 68.25 y 68.8 del video)
   // Arriba: su negocio (más grande que él), el pin «aquí» y el plan.
   const SHX = PX0 + 2.3, SHZ = -0.8; // (ronda 9: 0.3 más a la derecha, con aire entre él y la puerta)
   // Tienda alta con una puerta por la que el cliente cabe (más alta que él).
@@ -981,7 +1013,13 @@ export async function escalones(ctx) {
     treads.forEach((m, i) => { m.emissiveIntensity = seg(t, steps[i].t0 + 0.15, steps[i].t0 + 0.4) * 0.28; });
     topM.emissiveIntensity = seg(t, steps[N].t0 + 0.15, steps[N].t0 + 0.4) * 0.22;
     // (ronda 10: crecen de 67.65 a 68.85 del video, una tras otra, 0.6 s cada una)
-    stacks.forEach((s, i) => { const k = seg(t, 59.65 + i * 0.3, 60.25 + i * 0.3, E.outBack); s.scale.set(1, Math.max(0.001, k), 1); s.visible = k > 0.001; });
+    // (ronda 11: suben desde adentro del escalón, 0.6 s cada una)
+    stacks.forEach((s, i) => {
+      const k = seg(t, STACK_T[i], STACK_T[i] + STACK_D, E.out), n = STK[i][2], hS = n * (COIN_H + 0.003);
+      s.position.y = H(STK[i][0]) + 0.032 - hS * (1 - k); s.visible = k > 0.001;
+      ringMs[i].emissiveIntensity = 1.2 * seg(t, STACK_T[i] - 0.25, STACK_T[i]) * (1 - 0.6 * seg(t, STACK_T[i] + STACK_D, STACK_T[i] + STACK_D + 0.6));
+      burstAt(stackSp[i], t, STACK_T[i] + STACK_D - 0.05, new THREE.Vector3((STK[i][0] - 0.5) * SX, H(STK[i][0]) + 0.06, STK[i][1]), 0.32, 0.02); // (en el aro, abajo: no sube a la franja del subtítulo)
+    });
     // Pin que cae sobre el techo de la tienda en «belongs»
     // Cae en 0.35 s y da un solo rebote chico (antes el rebote lo subía de
     // nuevo hasta los 220 px de arriba).
@@ -1121,12 +1159,18 @@ function engraneGeo(T, depth = 0.26, missing = [], bite = null) {
 }
 // Cremallera de flancos rectos (el perfil que engrana con la evolvente):
 // dientes hacia -x, línea de paso en x = 0, huecos en y = k·paso (n par).
+// Ronda 11 (auditor v11: los dientes del engranaje se montaban en pantalla
+// sobre la cremallera). La línea de paso sigue tangente al círculo de paso,
+// pero el fondo de la cremallera es más hondo y sus dientes más cortos: el
+// canto de atrás de cada pieza (la profundidad, vista en perspectiva a la
+// derecha del cuadro) ya no tapa al vecino.
+const RACK_ADD = 0.6, RACK_XR = (DED + 0.4) * MOD;
 function cremalleraShape(n) {
   const pitch = Math.PI * MOD, y0 = (-n * pitch) / 2, sp = (Math.PI * MOD) / 2 - BLC / 2, ta = Math.tan(PA);
-  const xr = DED * MOD, back = xr + 0.2, hr = sp / 2 + xr * ta, ht = sp / 2 - ADD * MOD * ta;
+  const xr = RACK_XR, back = xr + 0.2, hr = sp / 2 + xr * ta, ht = sp / 2 - RACK_ADD * MOD * ta;
   const s = new THREE.Shape();
   s.moveTo(back, y0); s.lineTo(xr, y0);
-  for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(xr, yc - hr); s.lineTo(-ADD * MOD, yc - ht); s.lineTo(-ADD * MOD, yc + ht); s.lineTo(xr, yc + hr); }
+  for (let j = 0; j < n; j++) { const yc = y0 + (j + 0.5) * pitch; s.lineTo(xr, yc - hr); s.lineTo(-RACK_ADD * MOD, yc - ht); s.lineTo(-RACK_ADD * MOD, yc + ht); s.lineTo(xr, yc + hr); }
   s.lineTo(xr, -y0); s.lineTo(back, -y0); s.lineTo(back, y0);
   return s;
 }
@@ -1323,12 +1367,12 @@ export async function engranajesChat(ctx) {
     const geo = new THREE.ExtrudeGeometry(cremalleraShape(n), { depth: DEP, bevelEnabled: true, bevelSize: BEV, bevelThickness: 0.02, bevelSegments: 2 }); geo.translate(0, 0, -DEP / 2);
     rack.add(mesh(geo, mat("#3ccf7e", { r: 0.5, m: 0.3 })));
     rack.userData.len = n * pitch;
-    const head = at(mesh(new THREE.ConeGeometry(0.3, 0.42, 4), mat("#3ccf7e", { r: 0.5, m: 0.3 })), DED * MOD * 0.5 + 0.04, n * pitch / 2 + 0.21, 0); head.rotation.y = Math.PI / 4; rack.add(head);
+    const head = at(mesh(new THREE.ConeGeometry(0.3, 0.42, 4), mat("#3ccf7e", { r: 0.5, m: 0.3 })), RACK_XR * 0.5 + 0.04, n * pitch / 2 + 0.21, 0); head.rotation.y = Math.PI / 4; rack.add(head);
   }
   // Ranura en la base por donde sale la cremallera
   scene.add(at(mesh(G.box(0.62, 0.05, 0.5, 0.02), mat("#0c0916", { r: 0.9 }), false), rackX + 0.12, 1.87, 0));
   // Guía de la cremallera (fija)
-  scene.add(at(mesh(G.box(0.12, 4.2, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + DED * MOD + 0.3, 4.0, -0.12));
+  scene.add(at(mesh(G.box(0.12, 4.2, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 })), rackX + RACK_XR + 0.3, 4.0, -0.12));
   // Letrero GROWTH: apagado, se enciende en «growth»
   const signOff = new THREE.MeshBasicMaterial({ map: growthTex(false) }), signOn = new THREE.MeshBasicMaterial({ map: growthTex(true) });
   const sign = at(mesh(G.box(2.0, 0.61, 0.08, 0.04), [mat("#151024"), mat("#151024"), mat("#151024"), mat("#151024"), signOff, mat("#151024")]), 0.05, 5.55, -0.4); scene.add(sign);
@@ -1452,9 +1496,12 @@ export async function engranajesChat(ctx) {
     // Pedazo que se desprende en «business»
     const ck = Math.max(0, t - T.clank);
     chip.visible = t > T.clank && t < T.clank + 1.4;
-    const chipA = phs[1] + 2.5 * (Math.PI * 2 / TB);
-    chip.position.set(cB.x + Math.cos(chipA) * (RB + 0.05) + ck * 0.25, cB.y + Math.sin(chipA) * (RB + 0.05) + ck * 1.2 - 4.9 * ck * ck, 0.3);
-    chip.rotation.set(ck * 6, ck * 4, chipA);
+    // (ronda 11: caía por delante del oxidado de la derecha. Ahora se suelta
+    // por abajo de B, en el plano de los engranajes, y cae derecho por el
+    // hueco entre A y C hasta la ranura de la base.)
+    const chipA = -Math.PI / 2;
+    chip.position.set(cB.x + 0.02 * Math.sin(ck * 9), cB.y - (RB + ADD * MOD + 0.13) - 4.9 * ck * ck, 0);
+    chip.rotation.set(0, 0, chipA + ck * 5);
     if (chip.position.y < 1.75) chip.visible = false; // cae dentro de la base
     dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
     dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
