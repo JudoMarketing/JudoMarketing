@@ -1558,6 +1558,31 @@ las trampas técnicas.
     con la fuente cargada de verdad (`document.fonts.check`): con la
     letra de reemplazo una línea de 1028 px medía 870. Ninguna pasa de
     860 px.
+- **Choques que nadie vio mirando cuadros** (2026-12-05, Behind the
+  Screen 3D, ronda 9).
+  - Qué pasó: los agentes miraron cuadros y dijeron «ya no se tocan»,
+    pero en el MP4 el auditor encontró:
+    - un peón metido en otro;
+    - palmas que se atraviesan;
+    - la cámara pasando por dentro de la cabeza de Junior.
+
+    A ojo, un contacto de 1–2 cuadros o un objeto tapado se escapa.
+  - Costó: una ronda completa (render de 90 minutos y auditoría).
+  - Regla: en cada contacto (manos, fichas, engranajes, cámara y
+    personaje) se mide en Three.js la distancia mínima entre las piezas
+    cada 1/30 s y se imprime la tabla. «Se tocan» es una distancia de 0 a
+    0.01, nunca negativa. Después se confirma con cuadros ampliados.
+- **Un cuadro vacío entre subtítulos parpadeaba** (2026-12-05, Behind
+  the Screen 3D, v10).
+  - Qué pasó: cada subtítulo se apagaba 0.04 s antes de que entrara el
+    siguiente, para que nunca hubiera dos mezclados. El resultado fue un
+    cuadro sin texto en cada cambio: un parpadeo por segundo.
+  - Costó: una falla más en la auditoría.
+  - Regla: dentro de una misma frase, un subtítulo se cambia por el
+    siguiente en el mismo instante, sin fundido. El fundido se usa solo
+    al empezar y al terminar cada frase. Se comprueba con
+    `caps-check.cjs`, que recorre el video cuadro por cuadro y cuenta los
+    cuadros vacíos y los dobles: los dos tienen que dar 0.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
