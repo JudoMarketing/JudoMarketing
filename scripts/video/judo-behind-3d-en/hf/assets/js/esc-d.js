@@ -299,7 +299,7 @@ export async function deCero(ctx) {
   const cLocal = (x, y, z) => cl.localToWorld(new THREE.Vector3(x, y, z));
   const jLocal = (x, y, z) => jr.localToWorld(new THREE.Vector3(x, y, z));
   // Cuánto descansa cada tornillo en las palmas y cuánto tarda en subir a su lugar.
-  const REST = 0.16, RISE_D = 0.32;
+  const REST = 0.06, RISE_D = 0.3;
   function tossPhase(t) {
     // Devuelve en qué lanzamiento va y su fase 0..1.
     const i = Math.floor((t - T.toss0) / T.gap);
@@ -402,10 +402,11 @@ export async function deCero(ctx) {
     // pieza. En las palmas el tornillo sube a su lugar de espera, parado, y la
     // tuerca se desenrosca girando hasta salir por la punta y baja a su lugar,
     // justo debajo. Lugares separados 0.17 (antes 0.07).
-    // (al costado del cliente, del lado de Junior y detrás del plano por donde
-    // llegan los lanzamientos: así el que llega nunca pasa por un lugar ocupado)
-    const HB = (k) => [-0.5 - 0.17 * k, 0.5], HN = (k) => [-0.5 - 0.17 * k, 0.25];
-    const slot = (h, i) => onPalm([h[0], h[1] + 0.012 * Math.sin(t * 5 + i * 1.3), 0.12 + 0.01 * Math.cos(t * 4 + i)]);
+    // (en arco delante de las manos, del lado de Junior, más adelante que el
+    // camino por donde llegan los lanzamientos; el primero va al lugar más
+    // lejano, así los que suben después no pasan por un lugar ocupado)
+    const HB = (k) => [-0.42 - 0.17 * (2 - k), 0.55], HN = (k) => [-0.42 - 0.17 * (2 - k), 0.3];
+    const slot = (h, i) => onPalm([h[0], h[1] + 0.012 * Math.sin(t * 5 + i * 1.3), 0.6 + 0.01 * Math.cos(t * 4 + i)]);
     const _qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
     const _qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.4, 0.12));
     const NUT_ON = -0.02, NUT_OFF = -0.27, UNS = 0.26, NUT_GO = 0.26;
@@ -437,7 +438,13 @@ export async function deCero(ctx) {
       }
       // Sube a su lugar de espera y se para (cabeza arriba).
       const up = seg(t, tl + REST, tl + REST + RISE_D, E.inOut);
-      if (up > 0) { pos.lerp(slot(HB(k), 2 * k), up); q.slerp(_qUp, up); sc = lerp(sc, 0.6, up); }
+      // Primero hacia adelante y arriba (lejos del que viene volando) y
+      // después de lado a su lugar.
+      if (up > 0) {
+        const c1 = onPalm([0, 0.4, 0.62]), s1 = slot(HB(k), 2 * k), a = (1 - up) * (1 - up), b = 2 * up * (1 - up), c = up * up;
+        pos.set(a * pos.x + b * c1.x + c * s1.x, a * pos.y + b * c1.y + c * s1.y, a * pos.z + b * c1.z + c * s1.z);
+        q.slerp(_qUp, up); sc = lerp(sc, 0.6, up);
+      }
       return { pos, q, sc, tGrab, t0, tl, tU: tl + REST + RISE_D };
     }
     parts.forEach(({ p, seed }, i) => {
@@ -505,7 +512,7 @@ export async function deCero(ctx) {
     }
     { const k = E.outBack(pop(B.sign, 0.25)); signM.visible = k > 0.001; signM.scale.setScalar(Math.max(0.001, k)); }
     shop.userData.win.emissiveIntensity = 0.15 + seg(t, T.done, T.done + 0.3) * 0.8;
-    if (globalThis.__dbgD) { const ax = new THREE.Vector3(); globalThis.__dbgD.deCero = { t, parts: parts.map(({ p }, i) => ({ i, v: p.visible, s: p.scale.x, pos: p.position.toArray(), ax: ax.set(0, i % 2 ? 0 : 1, i % 2 ? 1 : 0).applyQuaternion(p.quaternion).toArray() })), hJ: handPos(jr, 1).toArray(), hJL: handPos(jr, -1).toArray(), hC: [handPos(cl, -1).toArray(), handPos(cl, 1).toArray()], headC: cl.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), headJ: jr.userData.head.getWorldPosition(new THREE.Vector3()).toArray() }; } // DBG-R8
+    if (globalThis.__dbgD) { const ax = new THREE.Vector3(); globalThis.__dbgD.deCero = { t, parts: parts.map(({ p }, i) => ({ i, v: p.visible, s: p.scale.x, pos: p.position.toArray(), ax: ax.set(0, i % 2 ? 0 : 1, i % 2 ? 1 : 0).applyQuaternion(p.quaternion).toArray() })), hJ: handPos(jr, 1).toArray(), hJL: handPos(jr, -1).toArray(), hC: [handPos(cl, -1).toArray(), handPos(cl, 1).toArray()], headC: cl.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), headJ: jr.userData.head.getWorldPosition(new THREE.Vector3()).toArray(), loc: parts.map(({ p }) => cl.worldToLocal(p.position.clone()).sub(cl.worldToLocal(mid.clone())).toArray().map((v) => +v.toFixed(2))) }; } // DBG-R8
     burstAt(sp, t, B.roof + 0.2, onPalm([0, 0.35, 0]), 0.45);
     burstAt(sp2, t, T.done, onPalm([0, 0.35, 0]), 0.6);
   }

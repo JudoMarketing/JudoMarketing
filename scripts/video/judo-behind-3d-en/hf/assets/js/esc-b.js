@@ -414,7 +414,7 @@ export async function dojo(ctx) {
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
-    const tg = key(t, [[14.8, [1.75, 0.3, 0.6]], [16.4, [1.8, 0.3, 0.6], E.inOutSine], [18.9, [1.85, 0.3, 0.6], E.inOutSine], [19.45, [1.5, 0.45, 0.6], E.inOut],
+    const tg = key(t, [[14.8, [1.75, 0.3, 0.6]], [16.4, [1.88, 0.3, 0.6], E.inOutSine], [18.9, [1.92, 0.3, 0.6], E.inOutSine], [19.45, [1.5, 0.45, 0.6], E.inOut],
       [20.45, [-0.45, 0.5, 0.6], E.inOutSine], [21.05, [-1.0, 0.4, 0.6], E.inOutSine], [22.7, [-0.9, 0.35, 0.6], E.inOut]]);
     // (8.ª pasada: el proyectado caía cortado por el borde izquierdo.) La
     // cámara acompaña la caída más a la izquierda y un poco más abierta.
@@ -461,7 +461,9 @@ export async function dojo(ctx) {
     // Grande: dónde está su cadera en x antes de volar.
     const GRIPX = SX0 + 0.26 + 0.95 + SEP; // cerca: con estos brazos cortos, las manos llegan a la tela
     const runK = seg(t, T.run, T.grip, (k) => k * k * (2.2 - 1.2 * k)); // arranca, acelera, llega con impulso
-    let bx = lerp(BX0, GRIPX, runK);
+    // (8.ª pasada) Saluda medio cuerpo más lejos y, al ponerse en guardia, da
+    // un paso corto adelante (así los brazos abiertos de 17 s quedan en cuadro).
+    let bx = lerp(lerp(BX0, 2.9, seg(t, 16.05, 16.6, E.inOut)), GRIPX, runK);
     bx -= 0.14 * seg(t, T.grip, T.load, E.out); // su impulso lo sigue llevando
     const backX = bx - 0.86; // espalda del pequeño contra su frente
     // Al soltar, el pequeño da un paso atrás (remata el tirón y deja sitio a la caída).
@@ -743,7 +745,6 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
-  globalThis.__dojo = { THREE, S, B, small, big, bigRoot, camera, alumnos }; // DEBUG-R8
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
@@ -1329,6 +1330,5 @@ export async function gigantes(ctx) {
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.7;
   }
-  globalThis.__gig = { THREE, camera, shop, cafe, tower, gears, lift, duena }; // DEBUG-R8
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }
