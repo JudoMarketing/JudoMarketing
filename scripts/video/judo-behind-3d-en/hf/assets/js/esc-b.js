@@ -420,7 +420,7 @@ export async function dojo(ctx) {
 
   // (6.ª pasada: el giro del pequeño dura 0.55 s, de 18.95 a 19.5; antes eran
   // 180° en 0.3 s. El agarre llega antes, en 18.7.)
-  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.7, turn: 18.95, load: 19.5, off: 20.2, land: 20.83, suelta: 20.08, up: 21.05, bow2: 21.75 };
+  const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.7, turn: 18.95, load: 19.5, off: 20.2, land: 20.83, suelta: 19.84, up: 21.05, bow2: 21.75 };
   const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 3.15; // 8.ª pasada: más separados en el saludo (las cabezas se tocaban)
   // Agarre: YG_B/YG_S = alto del agarre en el antebrazo del otro (0 = codo,
@@ -568,7 +568,18 @@ export async function dojo(ctx) {
         hipL: -0.35 - 0.9 * fk - 0.45 * bola, hipR: -0.2 - 0.8 * fk - 0.45 * bola, knL: 0.35 + 1.0 * fk + 0.5 * bola, knR: 0.25 + 0.9 * fk + 0.5 * bola,
         // El brazo libre se abre y golpea el tatami al caer (ukemi).
         shLx: -0.4 - 0.8 * fk, shLz: lerp(0.9 + fk * 0.4, 1.25, seg(t, T.land - 0.15, T.land)), elL: -0.2 - 0.5 * fk,
+
         blink: 0, brow: 0.07, smile: 0.35, smileW: 0.7,
+      });
+      // (9.ª pasada, auditor v9: en 20.10 a 20.23 la mano del grande, aún
+      // tomada, pasaba pegada a la cabeza del pequeño.) El pequeño suelta
+      // antes (19.74 a 20.06) y el grande abre los dos brazos en cruz, a la
+      // altura de sus hombros, mientras pasa por encima: las manos cruzan
+      // por arriba del pelo, con aire, y luego vuelven a la pose de caída.
+      const cruz = seg(t, 19.84, 20.12, E.inOut) * (1 - seg(t, 20.3, 20.6, E.inOut));
+      Object.assign(bp, {
+        shLx: lerp(bp.shLx, 0.05, cruz), shLz: lerp(bp.shLz, 1.55, cruz), elL: lerp(bp.elL, -0.15, cruz),
+        shRx: lerp(bp.shRx ?? 0, 0.05, cruz), shRz: lerp(bp.shRz ?? 0.1, 1.55, cruz), elR: lerp(bp.elR ?? -0.3, -0.15, cruz),
       });
     } else {
       const lean = runIn * 0.12 - flex * 0.05;
@@ -763,6 +774,7 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
+  if (typeof location !== "undefined" && location.search.includes("dbgB")) window.__dbgB = { S, B, small, big, update, camera, colS, colB, distancia, preparar, puntosMano, wp };
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
@@ -1289,16 +1301,17 @@ export async function gigantes(ctx) {
     const tk = seg(t, T.rise, T.giants, E.inOutSine); // sube parejo, sin salir disparada del suelo
     tower.position.y = lerp(-14.5, 0, tk);
     tower.visible = tk > 0.001;
-    // El segundo letrero no pasa por el cuadro mientras la torre sale del suelo
-    // (se verían tres); aparece cuando ya está fuera de cuadro, arriba.
-    // (8.ª pasada, coordinador: se veían dos letreros a la vez.) Un solo
-    // letrero visible en cada momento: el de abajo se funde (0.5 s) cuando la
-    // cámara empieza a subir, antes de llegar a la franja del subtítulo, y
-    // después el de arriba entra por arriba con un fundido de 0.5 s.
-    const k1 = 1 - seg(t, 32.45, 32.95, E.inOut), k2 = seg(t, 33.0, 33.5, E.inOut);
+    // Un solo letrero «MEGA CORP», siempre entero y a la vista.
+    // (9.ª pasada, auditor v9: el de abajo se fundía a media torre, faltaba
+    // de 32.9 a 33.1 y el de arriba entraba cortado por arriba, «CORP» en los
+    // 220 px de la app.) Ahora el de abajo acompaña a la cámara cuando la losa
+    // sube: se desliza por la fachada lo mismo que sube la cámara (queda
+    // quieto en pantalla, en y ≈ 760 a 1030) y, con calma, unos 0.35 más
+    // arriba, lejos de la franja del subtítulo. El de arriba ya no se usa.
     const { sign1, sign2 } = tower.userData;
-    sign1.material.opacity = k1; sign1.visible = k1 > 0.001;
-    sign2.material.opacity = k2; sign2.visible = t > 28.95 && k2 > 0.001;
+    sign1.position.y = 3.75 + sube + 0.35 * seg(t, 32.55, 33.6, E.inOutSine);
+    sign1.material.opacity = 1; sign1.visible = true;
+    sign2.visible = false;
     dust.position.set(TX - 0.3, 0.1, TZ + 1.6); dust.update(clamp((t - T.rise) / 1.8), 2.2);
     // Engranajes: entran a su eje, engranan y suben la losa por la cremallera
     lift.position.y = rise + BASE;

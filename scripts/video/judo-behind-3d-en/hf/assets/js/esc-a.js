@@ -167,9 +167,11 @@ function excavator() {
 // hacia atrás antes del golpe). Los pies quedan en el piso: la altura del
 // cuerpo sale del largo de las piernas.
 function piernas(h, k) { return 0.3 * Math.cos(h) + 0.25 * Math.cos(h + k); }
-function poseObrero(k, extra = {}) {
-  const hipL = lerp(-0.45, -0.18, clamp(k)), hipR = lerp(0.18, 0.06, clamp(k));
-  const knL = lerp(0.62, 0.06, clamp(k)), knR = lerp(0.42, 0.04, clamp(k));
+function poseObrero(k, extra = {}, liftL = 0, liftR = 0) {
+  // liftL/liftR (0..1): levanta esa pierna (muslo adelante, rodilla doblada)
+  // para dar un paso; el cuerpo se apoya en la otra.
+  const hipL = lerp(-0.45, -0.18, clamp(k)) - 0.55 * liftL, hipR = lerp(0.18, 0.06, clamp(k)) - 0.55 * liftR;
+  const knL = lerp(0.62, 0.06, clamp(k)) + 0.95 * liftL, knR = lerp(0.42, 0.04, clamp(k)) + 0.95 * liftR;
   const ext = Math.max(piernas(hipL, knL), piernas(hipR, knR));
   const coil = Math.max(0, k - 1);
   return {
@@ -452,10 +454,15 @@ export async function cantera(ctx) {
     // al final un plano de la roca abierta con el obrero entero detrás.
     // Ronda 8: el acercamiento se reparte (3.0 a 4.25) y sigue de corrido al
     // plano de la roca abierta (sin salto de cámara en el golpe).
-    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [4.25, [-1.2, 2.2, 5.3], E.inOutSine], [4.85, [0.1, 1.95, 5.7], E.inOutSine], [5.25, [0.13, 2.3, 6.9], E.out]]);
+    // Ronda 9 (auditor v9: de 4.4 a 5.0 la mitad izquierda de la roca tapaba
+    // las piernas del obrero): el plano final se abre un poco (cámara 0.6 más
+    // atrás y 0.3 a la izquierda) y el obrero se aparta a su izquierda antes
+    // de que la roca se abra (ver «paso»): queda entero al lado de la roca.
+    const cx = -0.3, tx = -0.3, cz = 0.6, tx0 = -0.2, cz0 = 0.4;
+    const p = key(t, [[0, [-1.7, 2.35, 6.2]], [3.0, [-1.5, 2.3, 5.75], E.inOutSine], [4.25, [-1.2, 2.2, 5.3 + cz0], E.inOutSine], [4.85, [0.1 + cx, 1.95, 5.7 + cz], E.inOutSine], [5.25, [0.13 + cx, 2.3, 6.9 + cz], E.out]]);
     // Ronda 4: de 3.85 al final mira más abajo (la roca que se parte y el oro
     // quedan arriba de la franja del subtítulo).
-    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [4.25, [-0.3, -0.1, 0.15], E.inOutSine], [4.85, [0.0, 0.0, 0.1], E.inOutSine], [5.25, [0.05, 0.04, 0.15], E.out]]);
+    const tg = key(t, [[0, [-0.4, 0.0, -0.05]], [3.0, [-0.45, 0.0, 0.05]], [4.25, [-0.3 + tx0, -0.1, 0.15], E.inOutSine], [4.85, [0.0 + tx, 0.0, 0.1], E.inOutSine], [5.25, [0.05 + tx, 0.04, 0.15], E.out]]);
     // Temblor suave (auditor v8: el de kit, de 14 Hz y 7 cm, saltaba de un
     // cuadro al siguiente): 4 a 5 Hz, sube en 0.08 s y se apaga solo.
     const tiembla = (t0, amp, dur) => { const k = (t - t0) / dur; if (k < 0 || k > 1) return 0; return amp * Math.sin(Math.min(1, k * dur / 0.08) * Math.PI / 2) * Math.pow(1 - k, 2); };
@@ -473,8 +480,14 @@ export async function cantera(ctx) {
     const k = swing(t);
     const split = t >= T.split;
     const after = seg(t, T.split + 0.12, T.split + 0.6, E.out);
-    worker.position.copy(W0).addScaledVector(back, after * 0.3);
-    worker.pose(poseObrero(k, split ? { brow: 0.05 * after, smile: 1 + after * 0.5, smileW: 1 + after * 0.2, nod: lerp(0.28, 0.12, after), blink: blinkAt(t, 2) } : { blink: blinkAt(t, 2), smile: 1, brow: 0 }));
+    // Ronda 9: el paso al costado empieza cuando suelta el pico de la roca
+    // (3.9) y termina al abrirse (4.35): dos pasos (cada pierna se levanta)
+    // hacia su izquierda y un poco atrás, sin deslizarse quieto.
+    const kStep = 0.25, kSide = 0.7, kP0 = -0.3, kP1 = 0.15;
+    const paso = seg(t, T.split + kP0, T.split + kP1, E.inOut), pasoL = clamp((t - T.split - kP0) / (kP1 - kP0));
+    const liftA = Math.sin(clamp(pasoL / 0.55) * Math.PI), liftB = Math.sin(clamp((pasoL - 0.45) / 0.55) * Math.PI);
+    worker.position.copy(W0).addScaledVector(back, paso * kStep); worker.position.x -= paso * kSide;
+    worker.pose(poseObrero(k, split ? { brow: 0.05 * after, smile: 1 + after * 0.5, smileW: 1 + after * 0.2, nod: lerp(0.28, 0.12, after), blink: blinkAt(t, 2) } : { blink: blinkAt(t, 2), smile: 1, brow: 0 }, liftB * 0.8, liftA * 0.8));
     ponPico(k);
     // Excavadora
     const ex = exc.userData;
@@ -948,8 +961,16 @@ export async function cuarto(ctx) {
   // alta se va atrás, por encima de su hombro. El rumbo de la mirada gira
   // siempre hacia el mismo lado (0° → 35° → 54°): la imagen no rueda de ida
   // y vuelta.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.7, 1.95, -1.15), new THREE.Vector3(1.6, 2.6, -1.55), new THREE.Vector3(2.6, 2.95, -1.78), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(0.45, 1.15, -1.15), new THREE.Vector3(0.22, 1.2, -0.9), new THREE.Vector3(0.0, 1.28, -0.32), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  // Ronda 9 (auditor v9: de 6.2 a 7.0 la cámara pasaba rasante por el
+  // escritorio y por casi 1 s solo se veían notas y un rincón del teclado):
+  // la cámara sube primero (de la J a 1.1 sobre la mesa) mirando el teclado
+  // entero con sus manos, y desde ahí se abre hacia su derecha; la mirada
+  // nunca baja a la esquina de las notas.
+  const QR = new URLSearchParams(location.search);
+  const R1 = (QR.get("r1") || "0.45,2.3,-0.95").split(",").map(Number), R2 = (QR.get("r2") || "1.4,2.85,-1.45").split(",").map(Number);
+  const M1 = (QR.get("m1") || "0.15,1.18,-0.72").split(",").map(Number), M2 = (QR.get("m2") || "0.08,1.25,-0.5").split(",").map(Number);
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(...R1), new THREE.Vector3(...R2), new THREE.Vector3(2.6, 2.95, -1.78), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(...M1), new THREE.Vector3(...M2), new THREE.Vector3(0.0, 1.28, -0.32), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).

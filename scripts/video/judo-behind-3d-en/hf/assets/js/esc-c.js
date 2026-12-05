@@ -82,8 +82,9 @@ function insignia(icono, marca) {
 // confirmar para este plan); abajo dos columnas, las dos opciones válidas:
 // «Without ads · No ads: Plan only» y «With ads · + Ads: Plan + your ad budget, from $5/day».
 // Antes había barras W1–W4 que se leían como resultados y ningún costo.
-const TW = 1024, TH = 900;
-const COL = { y: 300, h: 568, w: 452, x: [40, 532] }; // [0] sin anuncios, [1] con anuncios
+// Ronda 9: 40 px más alta (las monedas rozaban «Meta/Google», 54.4–56.0).
+const TW = 1024, TH = 940;
+const COL = { y: 300, h: 608, w: 452, x: [40, 532] }; // [0] sin anuncios, [1] con anuncios
 function tarjetaTex() {
   return canvasTex(TW, TH, (g, w, h) => {
     g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 64); g.fill();
@@ -114,11 +115,11 @@ function tarjetaTex() {
     titulo(cx, "Without ads");
     g.fillStyle = "#12111d"; g.font = "700 70px Poppins"; g.fillText("Plan only", cx, 520);
     // portapapeles del plan con tres líneas marcadas
-    g.fillStyle = "#ffffff"; roundRect(g, cx - 84, 606, 168, 210, 18); g.fill();
+    g.fillStyle = "#ffffff"; roundRect(g, cx - 84, 626, 168, 210, 18); g.fill();
     g.lineWidth = 8; g.strokeStyle = "#7b2dff"; g.stroke();
-    g.fillStyle = "#7b2dff"; roundRect(g, cx - 38, 590, 76, 36, 10); g.fill();
+    g.fillStyle = "#7b2dff"; roundRect(g, cx - 38, 610, 76, 36, 10); g.fill();
     for (let k = 0; k < 3; k++) {
-      const y = 672 + k * 46;
+      const y = 692 + k * 46;
       g.strokeStyle = "#16a34a"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
       g.beginPath(); g.moveTo(cx - 52, y); g.lineTo(cx - 40, y + 11); g.lineTo(cx - 20, y - 10); g.stroke();
       g.strokeStyle = "#c9c3d6"; g.beginPath(); g.moveTo(cx - 4, y); g.lineTo(cx + 54, y); g.stroke();
@@ -300,7 +301,8 @@ export async function diagnostico(ctx) {
   const { M, piso2 } = tienda.userData;
   // La dueña: un muñeco del 2 dic, más chica que su tienda, al lado de la puerta.
   const duena = toy({ shirt: "#ff5a1f", pants: "#2b2f3a", hair: "tufts", hairColor: "#2a1a12", apron: "#f3e6d6", skin: "#c98b5c" });
-  duena.scale.setScalar(0.42); at(duena, 1.25, 0, 0.55); duena.rotation.y = -0.2; tienda.add(duena);
+  // Ronda 9: 0.17 más a la derecha: la punta del toldo le tocaba el brazo (49.6).
+  duena.scale.setScalar(0.42); at(duena, 1.42, 0, 0.55); duena.rotation.y = -0.2; tienda.add(duena);
   const sTex = sombraTex();
   const sombra = (w, d) => {
     const m = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: sTex, transparent: true, depthWrite: false, opacity: 0.6 }), false);
@@ -343,7 +345,7 @@ export async function diagnostico(ctx) {
   // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
   const ESTR = [0, -1.07, 520 / 396]; // ronda 8: abajo, centrada, 520 px de ancho
   // Etiqueta GOAL (ronda 6): [dx, y, dz, ancho] respecto a la meta.
-  const GOALP = [0.0, 1.62, 0.75, 2.08];
+  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL_SUBE = 1.15;
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
@@ -415,6 +417,15 @@ export async function diagnostico(ctx) {
     plan.add(c); return c;
   });
   const finSp = sparkles(40, "#e3cbff", 0.12, 77); scene.add(finSp);
+  // Ronda 9: poste de luz que une la parada del medio del camino con el borde
+  // de abajo de la tarjeta (el plan sale DE la estrategia). Es una cinta que
+  // mira a la cámara, con el mismo ancho en px en sus dos puntas.
+  const posteGeo = new THREE.BufferGeometry();
+  posteGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(12), 3));
+  posteGeo.setIndex([0, 1, 2, 1, 3, 2]);
+  const poste = new THREE.Mesh(posteGeo, new THREE.MeshBasicMaterial({ color: "#d9c4ff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
+  poste.frustumCulled = false; poste.renderOrder = 4; scene.add(poste);
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3(), lado = new THREE.Vector3(), vista = new THREE.Vector3();
 
   // Ronda 2: el $99 golpea en 45.55, apenas termina el corte (antes 45.85 y
   // quedaba medio segundo de fondo vacío). El golpe de sonido va en 45.55.
@@ -427,6 +438,16 @@ export async function diagnostico(ctx) {
   // Plano cerca de la tienda de hoy: [cámara al llegar, mira al llegar, cámara y mira al salir].
   const CERCA = [[-0.63, 5.9, 7.8], [-0.82, 0.0, -0.7], [-0.6, 5.86, 7.7], [-0.8, 0.0, -0.72]];
   const LUPA_Y = 1.8;
+  // Ronda 9 (pedido de Junior: el plan mensual se ve DENTRO de la estrategia):
+  // con «inside that strategy» la cámara se aleja 1.7 veces en 1.0 s (52.05 a
+  // 53.05) y se corre a la derecha: la tienda de hoy y el camino STRATEGY
+  // quedan abajo (y≈800 a 1045) y la tarjeta sale de la parada del medio del
+  // camino, sube por un poste de luz y queda arriba, conectada a él. Vuelve de
+  // 56.2 a 57.6, cuando la tarjeta ya bajó a la parada. [cámara, mira]
+  const PLANO = [[1.505, 11.28, 16.6], [1.25, -0.45, -2.22]];
+  // Tarjeta en la pantalla: centro x, centro y, ancho (px de 1080x1920).
+  // 610 px de ancho: la letra más chica (58 en la textura) queda en ~35 px.
+  const TARJ = [705, 528, 610];
   const HAZ = [0.45, 3.6, 6.5]; // opacidad, ancho y alto del halo de la meta
   const L0 = 48.85, L1 = 49.85; // la cámara se abre de L0 a L1
   // Lugar en la pantalla (px de 1080x1920) de TODAY y de las tres fallas, en el
@@ -448,12 +469,12 @@ export async function diagnostico(ctx) {
     // y sus fallas grandes, 47.0 a 48.85) y en 1.0 s se abre al plano ancho
     // con la meta (48.85 a 49.85), mientras la meta sube.
     const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.4, 11.5], caida], [46.95, [0, 3.6, 11.0], E.inOutSine],
-      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, [0.1, 6.4, 9.4], E.inOut], [52.0, [0.2, 6.45, 9.35], E.inOutSine], [56.4, [0.1, 6.4, 9.4], E.inOutSine],
+      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, [0.1, 6.4, 9.4], E.inOut], [52.05, [0.2, 6.45, 9.35], E.inOutSine], [53.05, PLANO[0], E.inOut], [56.2, PLANO[0], E.inOutSine],
       [57.6, [0.3, 6.1, 9.0], E.inOut], [58.6, [0.35, 6.0, 8.9], E.inOutSine]]);
     // Ronda 7: la mira 0.5 más abajo al principio: el $99 y la onda del golpe
     // quedan ~100 px más arriba, fuera de la franja del subtítulo (y 1050–1200).
     const tg = key(t, [[T.drop, [0, 0.1, 0]], [T.slam, [0, -0.3, 0], caida], [46.95, [0, 0.0, -0.2], E.inOutSine],
-      [47.9, CERCA[1], E.inOut], [L0, CERCA[3], E.inOutSine], [L1, [0, -0.45, -1.7], E.inOut], [52.0, [0.05, -0.45, -1.72], E.inOutSine], [56.4, [0, -0.45, -1.7], E.inOutSine],
+      [47.9, CERCA[1], E.inOut], [L0, CERCA[3], E.inOutSine], [L1, [0, -0.45, -1.7], E.inOut], [52.05, [0.05, -0.45, -1.72], E.inOutSine], [53.05, PLANO[1], E.inOut], [56.2, PLANO[1], E.inOutSine],
       [57.6, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
     // Ronda 7: sin temblor aleatorio (cambiaba todo el cuadro de uno al
     // siguiente): un rebote vertical suave que se apaga.
@@ -474,7 +495,8 @@ export async function diagnostico(ctx) {
     // Ronda 5: mientras la tarjeta del plan está arriba, el camino y la meta se
     // apagan (asomaban por la derecha y por debajo de la tarjeta).
     // Ronda 7: vuelven mientras la tarjeta se funde (56.0 a 56.75).
-    const oculta = seg(t, V.adentro + 0.05, V.adentro + 0.6) * (1 - seg(t, 56.05, 56.75, E.inOutSine));
+    // Ronda 9: solo el halo de la meta se apaga; el camino y STRATEGY se quedan.
+    const oculta = seg(t, V.adentro + 0.05, V.adentro + 0.6) * (1 - seg(t, 56.3, 57.0, E.inOutSine));
 
     // $99 cae, golpea (sobre la línea del subtítulo) y sube a ser el encabezado.
     const dk = seg(t, T.drop, T.slam, caida);
@@ -482,7 +504,9 @@ export async function diagnostico(ctx) {
     // Ronda 5: el $99 grande ya no se apaga: en 0.55 s se encoge y vuela a su
     // lugar en la etiqueta fija de abajo (y≈1340 px, debajo de los subtítulos)
     // y «DIAGNOSTIC» entra con él. La lupa sale después.
-    const vuelo = seg(t, T.up, T.up + 0.6, E.inOutSine);
+    // Ronda 9: había dos «$99» a la vez (46.9–47.2). El grande se encoge y se
+    // va del todo (46.8 a 47.35) y recién entonces crece el chico (47.4 a 48.0).
+    const vuelo = seg(t, T.up, T.up + 0.55, E.inOutSine);
     // Ronda 3: la etiqueta «$99 DIAGNOSTIC» se va justo antes de que salga la
     // tarjeta del plan mensual (52.2). Así tampoco queda encima de la cortina de 58.6.
     // Ronda 7: se encoge y sale en 0.65 s (antes 0.5 con E.in: el cambio se
@@ -501,7 +525,7 @@ export async function diagnostico(ctx) {
     price.scale.set((Math.max(0.001, esc) * escPop) / Math.sqrt(squash), Math.max(0.001, esc) * escPop * squash, Math.max(0.001, esc) * escPop);
     price.visible = esc > 0.005;
     // El chico: crece en 0.6 s en su lugar de la etiqueta (y≈1380 px, debajo del subtítulo).
-    const chico = seg(t, T.up + 0.05, T.up + 0.65, E.out) * (1 - fuera);
+    const chico = seg(t, T.up + 0.6, T.up + 1.2, E.out) * (1 - fuera);
     enPantalla(6, -0.69, -1.07, price2.position); price2.quaternion.copy(Q);
     price2.scale.setScalar(Math.max(0.001, 0.2 * chico)); price2.visible = chico > 0.005;
     price2.traverse((o) => { o.castShadow = false; });
@@ -510,7 +534,7 @@ export async function diagnostico(ctx) {
     // el $99 baja a la etiqueta, se corre a la derecha para hacerle lugar.
     const ek0 = seg(t, T.slam - 0.05, T.slam + 0.55, E.out) * (1 - fuera);
     evalP.visible = ek0 > 0.001;
-    enPantalla(6, lerp(0, 0.42, seg(t, T.up - 0.3, T.up + 0.2, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
+    enPantalla(6, lerp(0, 0.42, seg(t, T.up + 0.2, T.up + 0.75, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
     const sk = clamp((t - T.slam) / 0.6);
     shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.15); shock.material.opacity = Math.sin(Math.min(1, sk * 2.5) * Math.PI / 2) * (1 - sk) * 0.5;
     const ps = sp.geometry.attributes.position;
@@ -589,7 +613,8 @@ export async function diagnostico(ctx) {
     // La fila de abajo: entra cuando se va la etiqueta $99 y se voltea a ✓ con «scale».
     filaMal.forEach((s, i) => {
       // Ronda 8: entran cuando ya se fue STRATEGY (52.7).
-      const entra = seg(t, 52.7 + i * 0.1, 53.2 + i * 0.1, E.outBack);
+      // Ronda 9: entran cuando se va STRATEGY (56.5), en su lugar.
+      const entra = seg(t, 56.5 + i * 0.1, 57.0 + i * 0.1, E.outBack);
       // Ronda 6: la vuelta de cada insignia dura 0.5 s (antes 0.3).
       const giro = seg(t, V.crecer - 0.45 + i * 0.12, V.crecer + 0.05 + i * 0.12, E.inOut);
       // giro de moneda: la falla se angosta hasta 0 y del otro lado sale el ✓
@@ -629,19 +654,28 @@ export async function diagnostico(ctx) {
     const gk2 = seg(t, 56.8, 57.3, E.outBack) * (1 - seg(t, 57.85, 58.4, E.inOutSine)); // ronda 8: sale sin acelerar al final (scdet 2.2 en 58.42)
     const gg = Math.max(gk, gk2);
     eMeta.visible = gg > 0.001; // Ronda 3: GOAL 1.6 veces más grande (en el teléfono se leía chico).
-    eMeta.position.set(P1.x + GOALP[0], GOALP[1], P1.z + GOALP[2]); eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);
+    // Ronda 9: mientras la tienda crece (piso alto), GOAL sube con ella y no le
+    // queda encima del segundo piso (57.4–57.9).
+    eMeta.position.set(P1.x + GOALP[0], GOALP[1] + GOAL_SUBE * clamp(crece), P1.z + GOALP[2]); eMeta.scale.set(GOALP[3] * gg, GOALP[3] * 0.292 * gg, 1);
 
     // La estrategia: el camino se dibuja y aparece la palabra.
     const ck = seg(t, V.eso, V.estrategia + 0.1, E.inOut);
-    camino.reveal(ck); camino.opacidad(1 - oculta);
-    const sinParadas = 1 - seg(t, V.adentro + 0.3, V.adentro + 0.8, E.in);
-    paradas.forEach((d, i) => { const k = seg(t, V.eso + 0.05 + i * 0.18, V.eso + 0.55 + i * 0.18, E.outBack) * sinParadas; d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
+    // Ronda 9: el camino no se apaga mientras está la tarjeta (sale de él). Las
+    // paradas se van cuando la tarjeta ya bajó (56.4 a 56.9), antes de que la
+    // tienda pase por encima.
+    camino.reveal(ck); camino.opacidad(1);
+    const sinParadas = 1 - seg(t, 56.4, 56.9, E.inOut);
+    // La parada del medio se agranda un poco mientras la tarjeta sale de ella.
+    const pkBase = seg(t, 52.55, 53.25, E.out) * (1 - seg(t, 55.9, 56.5, E.inOutSine));
+    paradas.forEach((d, i) => { const k = seg(t, V.eso + 0.05 + i * 0.18, V.eso + 0.55 + i * 0.18, E.outBack) * sinParadas * (i === 1 ? 1 + 0.35 * pkBase : 1); d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
     camino.flujo(t);
     // Ronda 8: STRATEGY ya no va chica dentro de la curva del camino: entra
     // grande (520 px, letra de ~50 px) debajo del subtítulo, en el lugar que
     // deja «$99 DIAGNOSTIC» (el diagnóstico de $99 ES la estrategia), y se va
     // con «inside» antes de que entre la fila de fallas.
-    const ek = seg(t, 51.0, 51.55, E.outBack) * (1 - seg(t, V.adentro + 0.05, V.adentro + 0.6, E.inOutSine));
+    // Ronda 9: STRATEGY se queda mientras está la tarjeta (el plan va dentro de
+    // la estrategia) y se va de 56.0 a 56.5, antes de que entre la fila de fallas.
+    const ek = seg(t, 51.0, 51.55, E.outBack) * (1 - seg(t, 56.0, 56.5, E.inOutSine));
     estrategia.visible = ek > 0.001;
     enPantalla(6, ESTR[0], ESTR[1] + Math.sin(t * 2.1) * 0.006, estrategia.position);
     estrategia.scale.set(ESTR[2] * ek, ESTR[2] * 0.293 * ek, 1);
@@ -651,7 +685,7 @@ export async function diagnostico(ctx) {
     // subtítulo y fuera de los 220 px de arriba). Completo (con las monedas)
     // desde 54.8 hasta 56.45: 1.65 s antes de irse.
     const dP = 4.2, uP = 1920 / (2 * dP * Math.tan(THREE.MathUtils.degToRad(44 / 2)));
-    const sP = 905 / uP / CW, yP = (960 - 640) / uP; // ronda 8: 905 px (antes 880), letra más grande
+    const sP = TARJ[2] / uP / CW, xP = (TARJ[0] - 540) / uP, yP = (960 - TARJ[1]) / uP;
     // Sin rebote (E.out): con outBack la tarjeta crecía 1.2 veces en 52.8 y
     // entraba en los 220 px de arriba y en el subtítulo. Un pulso chico la
     // asienta al llegar.
@@ -665,13 +699,27 @@ export async function diagnostico(ctx) {
     // camino a través, 56.0–56.5). La tarjeta entra cuando la meta ya se fue
     // (52.7, la meta termina de irse en 52.64) y sale encogiéndose opaca en
     // 0.6 s: lo de detrás aparece por sus bordes, nunca a través de ella.
-    const pkIn = seg(t, 52.7, 53.35, E.out), sale = seg(t, 56.0, 56.6, E.inOutSine);
-    const pk = pkIn * (1 - sale), planOp = 1;
+    // Ronda 9: sale de la parada del medio del camino (52.55 a 53.25), sube
+    // hasta su lugar encima del camino y al final baja encogiéndose a la misma
+    // parada (55.9 a 56.5): nunca pasa sobre la tienda de hoy.
+    const pk = pkBase, planOp = 1;
     plan.visible = pk > 0.001;
-    plan.position.copy(paradas[1].position).lerp(enPantalla(dP, 0, yP), pkIn);
+    plan.position.copy(paradas[1].position).lerp(enPantalla(dP, xP, yP), pk);
     plan.scale.setScalar(Math.max(0.001, pk * sP));
     for (const m of planMats) m.opacity = planOp;
     plan.quaternion.copy(Q);
+    // Poste: de la parada (un poco arriba del disco) al borde de abajo de la tarjeta.
+    poste.visible = pk > 0.02;
+    if (poste.visible) {
+      pA.copy(paradas[1].position); pA.y = 0.08;
+      pB.set(0, -CH / 2 + 0.02, 0).multiplyScalar(pk * sP).applyQuaternion(Q).add(plan.position);
+      vista.copy(pB).sub(pA); lado.set(0, 0, -1).applyQuaternion(Q).cross(vista).normalize();
+      const ancho = (p) => 7 * (2 * p.distanceTo(W) * Math.tan(THREE.MathUtils.degToRad(22))) / 1920; // 14 px de ancho
+      const a = posteGeo.attributes.position, wa = ancho(pA), wb = ancho(pB);
+      a.setXYZ(0, pA.x - lado.x * wa, pA.y - lado.y * wa, pA.z - lado.z * wa); a.setXYZ(1, pA.x + lado.x * wa, pA.y + lado.y * wa, pA.z + lado.z * wa);
+      a.setXYZ(2, pB.x - lado.x * wb, pB.y - lado.y * wb, pB.z - lado.z * wb); a.setXYZ(3, pB.x + lado.x * wb, pB.y + lado.y * wb, pB.z + lado.z * wb);
+      a.needsUpdate = true; poste.material.opacity = 0.9 * clamp(pk * 3);
+    }
     // «with»: se enciende With ads (derecha); «without»: Without ads
     // (izquierda); «paid ads budget»: otra vez With ads, hasta que se va.
     // Ronda 6: los marcos cambian de columna con fundidos de 0.4 s.
@@ -686,7 +734,8 @@ export async function diagnostico(ctx) {
       // Ronda 6: cada moneda cae en 0.5 s y da media vuelta que acelera y frena.
       const k = seg(t, t0, t0 + 0.5, E.outBack), caeK = seg(t, t0, t0 + 0.5, E.inOut);
       // Ronda 4: más chicas y más arriba (pisaban el borde naranja de abajo).
-      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 814); // ronda 8: debajo de «paid to Meta/Google»
+      // Ronda 9: 40 px más abajo (la tarjeta creció): ≥ 20 px de aire bajo «Meta/Google».
+      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 852);
       const brinco = Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 0.05;
       c.visible = k > 0.001;
       c.position.set(mx, my + (1 - caeK) * 0.08 + brinco, 0.11);

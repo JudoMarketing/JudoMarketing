@@ -276,7 +276,9 @@ export async function ajedrez(ctx) {
   // Ronda 5: los íconos van en arco ARRIBA de la reina (web a la izquierda,
   // mapa arriba, reseñas a la derecha): llenan la pared de arriba (las fichas
   // bajaron) y quedan a más de 60 px del borde derecho.
-  const ARCO = [[-1.2, 0.85], [0, 1.5], [1.1, 0.85]];
+  // Ronda 9: el globo y la estrella tocaban el halo de la corona (43.6–44.4):
+  // suben 0.75 (y el mapa con ellos) y el globo se abre un poco a la izquierda.
+  const ARCO = [[-1.3, 1.6], [0, 2.3], [1.15, 1.6]];
   const camR = new THREE.Vector3(), camU = new THREE.Vector3(), camF = new THREE.Vector3();
   const YAW_P = 1.75;
 
@@ -290,12 +292,15 @@ export async function ajedrez(ctx) {
   const curvaPeon = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0.06, z)));
   const C6 = (u) => curvaPeon.getPoint(clamp(u / 6));
   const KR = 0.52 * KS; // radio de la base del rey
+  const GAP_P = 0.07;
   function pawnState(t) {
     // Posición, salto, giro y aplastamiento del peón en cada momento.
     const start = P(0);
     let pos = start.clone(), hop = 0, spin = 0, sq_ = 1, lean = 0;
     // Distancia de contacto: base del rey + base del peón (ensanchada por el aplastamiento).
-    const toque = (s) => KZ[1] + KR + 0.42 / Math.sqrt(s) + 0.01;
+    // Ronda 9: se detiene 0.07 antes (antes 0.01): desde la cámara la base del
+    // rey le tapaba el borde y el peón parecía metido en ella (36.2–36.6).
+    const toque = (s) => KZ[1] + KR + 0.42 / Math.sqrt(s) + GAP_P;
     if (t < T.dash) { const ant = seg(t, T.dash - 0.45, T.dash); sq_ = 1 - ant * 0.12 + Math.sin(t * 5) * 0.02; lean = -ant * 0.2; pos.z = start.z + ant * 0.08; }
     else if (t < T.contact) { const k = seg(t, T.dash, T.contact, E.in); sq_ = 1.08; pos.z = lerp(start.z + 0.08, toque(sq_), k); lean = lerp(-0.2, 0.3, seg(t, T.dash, T.dash + 0.25, E.inOut)); }
     else if (t < T.bounce) {
@@ -414,7 +419,7 @@ export async function ajedrez(ctx) {
     // Choque: estrella en el punto de contacto y polvo cuando rebota.
     const ck = clamp((t - T.contact) / 0.5);
     choque.visible = t > T.contact && ck < 1;
-    choque.position.set(pawn.position.x + 0.25, 0.5, KZ[1] + KR + 0.05);
+    choque.position.set(pawn.position.x + 0.25, 0.5, KZ[1] + KR + GAP_P * 0.5);
     choque.quaternion.copy(camera.quaternion);
     choque.scale.setScalar(0.4 + E.out(ck) * 0.9); choqueM.opacity = 1 - ck;
     bump.position.set(pawn.position.x, 0.4, KZ[1] + KR + 0.2); bump.update(clamp((t - T.bounce) / 0.6), 0.9);
