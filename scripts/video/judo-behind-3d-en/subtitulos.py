@@ -91,6 +91,7 @@ def main():
         if ws and sum(cuenta) == len(ws):
             # Cada corte: justo antes de la primera palabra de la frase siguiente.
             cortes, k = [], 0
+            fin_palabra = []
             for n in cuenta[:-1]:
                 k += n
                 c = ws[k][1] - 0.04
@@ -101,7 +102,9 @@ def main():
                 # «Junior.» y «the project.» se iban 0.2 s antes de tiempo).
                 c = min(max(c, ws[k - 1][2]), ws[k][1] - 0.02)
                 cortes.append(c)
+                fin_palabra.append(ws[k - 1][2])
         else:
+            fin_palabra = None
             if ws:
                 print(f"aviso: el clip {i + 1} tiene {len(ws)} palabras y el texto {sum(cuenta)}; se reparte por sílabas")
             pesos = [silabas(f) for f in frases]
@@ -128,12 +131,15 @@ def main():
             falta = 0.85 - (bordes[j + 1] - bordes[j])
             if falta <= 0:
                 continue
+            # Nunca antes de que termine la última palabra del anterior
+            # (auditor v11: «fighter doesn't win.» se iba 0.12 s antes de «win.»).
             if j > 0 and bordes[j] - bordes[j - 1] > 1.0:
-                d = min(0.12, falta, bordes[j] - bordes[j - 1] - 1.0)
+                tope = bordes[j] - fin_palabra[j - 1] if fin_palabra else 0.12
+                d = max(0, min(0.12, falta, bordes[j] - bordes[j - 1] - 1.0, tope))
                 bordes[j] -= d
                 falta -= d
             if falta > 0 and j + 2 < len(bordes) and bordes[j + 2] - bordes[j + 1] > 1.0:
-                bordes[j + 1] += min(0.12, falta, bordes[j + 2] - bordes[j + 1] - 1.0)
+                bordes[j + 1] += min(0.15, falta, bordes[j + 2] - bordes[j + 1] - 1.0)
         for j, f in enumerate(frases):
             subs.append({"t0": round(OFFSETS[i] + bordes[j], 2), "t1": round(OFFSETS[i] + bordes[j + 1], 2), "txt": f, "clip": i + 1})
     # Un subtítulo nunca se queda encima del siguiente.
