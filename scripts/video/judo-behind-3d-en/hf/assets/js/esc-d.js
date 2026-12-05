@@ -630,8 +630,8 @@ export async function escalones(ctx) {
   // quedan siempre arriba de y≈1000 y la tienda y el pin entran cuando él ya
   // va arriba.
   // (auditor v7: la cámara subía en unos 0.5 s de 64.1 a 64.6; ahora el
-  // cambio de plano dura 1.6 s con una curva suave.)
-  const FK0 = 55.8, FK1 = 57.4;
+  // cambio de plano dura 1.5 s con una curva suave.)
+  const FK0 = 55.8, FK1 = 57.3;
   // Tablero: entra en «create» (64.41) y se palomea con su palabra: strategy
   // 64.91, position 65.61, budget 69.93 (segundos del video).
   const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.91, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
@@ -655,14 +655,17 @@ export async function escalones(ctx) {
     // Abre antes (auditor, 4.ª pasada: a los 67.0 del video la tienda quedaba
     // cortada arriba y a la derecha, con el letrero en los 220 px de arriba).
     const fk = seg(t, FK0, FK1, E.inOutSine);
-    const fx = st.x, fy = st.y;
     // Cámara en diagonal desde adelante a la izquierda, mirando escaleras
     // arriba (auditor, 5.ª pasada: de frente la mitad de abajo era piso beige
     // vacío). Así los escalones de abajo, más cerca, llenan la parte de abajo
     // del cuadro y la tienda con el pin queda arriba a la derecha.
     const orbit = (tg, yaw, pit, dist) => { const d = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)]; return { p: tg.map((v, i) => v + d[i] * dist), tg }; };
     // Siguiéndolo: más cerca; los pies quedan arriba de la franja del subtítulo.
-    const follow = orbit([fx + 0.55, fy + 0.02, 0.25], -0.5, 0.3, 5.0);
+    // (auditor v7: subía en unos 0.5 s de 64.1 a 64.6. La causa: seguía cada
+    // escalón a saltos.) Sigue la subida suavizada (promedio de un paso).
+    let ax = 0, ay = 0;
+    for (let k = 0; k <= 4; k++) { const w = k % 4 ? 0.25 : 0.125, c = climbState(t + (k / 4 - 0.5) * P); ax += c.x * w; ay += c.y * w; }
+    const follow = orbit([ax + 0.55, ay + 0.02, 0.25], -0.5, 0.3, 5.0);
     // Abierto: la tienda entera, el pin debajo de los 220 px de arriba y los
     // escalones hasta abajo.
     // Grúa: el punto de mira sube y avanza parejo con la subida (una curva
@@ -675,8 +678,6 @@ export async function escalones(ctx) {
       // (con el alejamiento de escenas.js) y se corrige dos veces.
       // Pies suavizados: promedio de la subida en una ventana de un paso
       // (así la cámara no salta con cada escalón).
-      let ax = 0, ay = 0;
-      for (let k = 0; k <= 4; k++) { const w = k % 4 ? 0.25 : 0.125, c = climbState(t + (k / 4 - 0.5) * P); ax += c.x * w; ay += c.y * w; }
       const A = new THREE.Vector3(ax, ay, CZ);
       for (let it = 0; it < 2; it++) {
         const tgv = new THREE.Vector3(...fin.tg), pv = new THREE.Vector3(...fin.p);
@@ -699,7 +700,9 @@ export async function escalones(ctx) {
     // se va al llegar arriba (quedaba encima del toldo).
     // (auditor v6: con el tablero a la vista, la etiqueta pasaba por encima de
     // «Position» y «Budget»; se funde en 0.45 s antes de llegar a él.)
-    { const tg2 = client.userData.tag, k = seg(t, 55.95, 56.4) * (1 - seg(t, 57.1, 57.55)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
+    // (ronda 7: entra cuando la tiendita ya pasó por encima de su cabeza; si no,
+    // la tiendita cruzaba por detrás de la etiqueta.)
+    { const tg2 = client.userData.tag, k = seg(t, 56.6, 56.95) * (1 - seg(t, 57.2, 57.6)); tg2.visible = k > 0.01; tg2.material.opacity = k; }
     client.rotation.y = lerp(Math.PI / 2, 0.12, turnK);
     const lookPlan = seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.coins - 0.35, T.coins - 0.05));
     const catchK = seg(t, T.coins - 0.3, T.coins + 0.05, E.inOut);
@@ -773,11 +776,12 @@ export async function escalones(ctx) {
       // Punto de sostén fijo (YOU quieto al pie de la escalera hasta 56.2):
       // las manos en (0, 0.82, 0.66) de su espacio, girado 90° y a escala.
       const A0 = new THREE.Vector3(xs[0] + 0.66 * CS, 0.03 + 0.82 * CS + 0.095 * CS, CZ);
-      const k = seg(t, MINI.rel, MINI.out, (x) => x * x);
+      const k = clamp((t - MINI.rel) / (MINI.out - MINI.rel));
       mini.visible = t < MINI.out;
       const held = t < MINI.rel ? mid.clone().add(new THREE.Vector3(0, 0.095 * CS, 0)) : A0;
-      // Sube casi derecho (por delante de su cara, lejos del tablero PLAN).
-      mini.position.copy(held).add(new THREE.Vector3(1.0 * k, 7.5 * k * k + 0.6 * k, -0.6 * k));
+      // Primero se adelanta (lejos de su cara) y después sube por la izquierda
+      // del cuadro (lejos del tablero PLAN, que queda a la derecha) y sale por arriba.
+      mini.position.copy(held).add(new THREE.Vector3(0.5 * E.inOut(clamp(k / 0.4)), 7.5 * Math.pow(k, 2.5) + 0.3 * k, -1.5 * Math.pow(k, 1.5)));
       mini.rotation.set(0, Math.PI / 2 + 0.6 * k * k, 0.15 * Math.sin(k * Math.PI));
       burstAt(miniSp, t, MINI.rel, A0.clone().add(new THREE.Vector3(0, 0.15, 0)), 0.35);
     }

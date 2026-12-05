@@ -724,7 +724,6 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
-  if (typeof window !== "undefined") (window.__dbgB = window.__dbgB || {}).dojo = { scene, camera, alumnos, banPiv, ban, arrow, small, big, S, B, THREE };
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
@@ -1243,6 +1242,5 @@ export async function gigantes(ctx) {
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.7;
   }
-  if (typeof window !== "undefined") (window.__dbgB = window.__dbgB || {}).gig = { scene, camera, gears, tower, lift, cafe, shop, mast, THREE };
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

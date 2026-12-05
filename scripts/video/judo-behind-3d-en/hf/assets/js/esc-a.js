@@ -887,14 +887,14 @@ export async function cuarto(ctx) {
   goldK.getWorldPosition(v); scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
   const upV = new THREE.Vector3();
   const RETRO = { p1: [1.9, 2.2, 0.5], t1: [0.0, 1.28, -0.9], kb: v.clone() };
-  // Ronda 7 (auditor v7: la cámara pasaba rozando la mano derecha, que
-  // llenaba el cuadro, y el teclado salía de lado en 0.3 s): primero SUBE
-  // casi derecho sobre la J (hacia el monitor, lejos de su cara: el teclado
-  // se achica y entran las manos desde arriba, pequeñas), y ya alta se va a
-  // la derecha y atrás, por encima de su hombro, mientras se inclina hacia
-  // la pantalla.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(v.x + 0.05, v.y + 0.78, v.z - 0.14), new THREE.Vector3(0.6, 2.45, -0.75), new THREE.Vector3(1.35, 2.35, -0.05), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.02, v.y, v.z - 0.02), new THREE.Vector3(0.2, 1.22, -0.85), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
+  // como un corte, y la cámara pasaba rozando la mano, que llenaba el
+  // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
+  // derecha y SUBE a la vez (por encima de su mano izquierda, a 0.6 de ella y
+  // a 0.75 de su cabeza), sigue subiendo y ya alta se va atrás, por encima
+  // de su hombro, mientras se inclina hacia la pantalla.
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.55, 1.97, -0.85), new THREE.Vector3(1.05, 2.42, -0.62), new THREE.Vector3(1.45, 2.35, -0.02), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.06, v.y, v.z - 0.06), new THREE.Vector3(0.2, 1.22, -0.88), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
@@ -941,7 +941,6 @@ export async function cuarto(ctx) {
     };
   }
   RETRO.ta = 5.68; RETRO.tb = 8.0;
-  window.__dbg = { kb: RETRO.kb.toArray(), head: junior.userData.head.getWorldPosition(new THREE.Vector3()).toArray() }; // KDBG
 
   function update(t) {
     // ---- cámara primero ----
@@ -1146,5 +1145,6 @@ export async function cuarto(ctx) {
     ls.needsUpdate = true;
     logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.5) / 1.2)) : 0;
   }
+  const _upd = update; update = (t) => { _upd(t); const J = junior.userData; scene.updateMatrixWorld(true); const w = (o) => o.getWorldPosition(new THREE.Vector3()).toArray().map((x) => +x.toFixed(2)); window.__dbg = { cam: camera.position.toArray().map((x) => +x.toFixed(2)), head: w(J.head), handL: w(J.arms[-1].hand), handR: w(J.arms[1].hand) }; }; // KDBG
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }
