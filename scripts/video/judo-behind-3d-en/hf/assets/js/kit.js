@@ -194,6 +194,10 @@ export function capaPelo(r, frente, lado, nuca, material, semilla = 3, fade = nu
   return new THREE.Mesh(g, material);
 }
 
+// Mano de los muñecos: escala de la palma y [falange 1, falange 2, radio] de
+// cada dedo, del meñique al índice.
+export const PALMA = [0.72, 0.85, 0.9];
+const DEDO = [[0.05, 0.037, 0.019], [0.063, 0.047, 0.021], [0.07, 0.052, 0.022], [0.064, 0.047, 0.021]];
 export function toy(o = {}) {
   // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
   const skinKey = "skin" + (o.skin ?? C.skin);
@@ -229,19 +233,36 @@ export function toy(o = {}) {
     const el = at(new THREE.Group(), 0, -0.34, 0); sh.add(el);
     const fore = at(mesh(G.cap(0.1, 0.16), skin), 0, -0.13, 0); el.add(fore);
     const hand = at(new THREE.Group(), 0, -0.3, 0); el.add(hand);
-    hand.add(mesh(G.sph(0.115, 20), skin));
-    const thumb = at(mesh(G.cap(0.045, 0.06), skin), -0.07 * s, 0.02, 0.06); thumb.rotation.z = 0.6 * s; hand.add(thumb);
-    // Cuatro dedos en todas las manos (auditor, 4 dic, 4.ª pasada: la mano sin
-    // dedos del saludo se leía como otra cosa). Nacen del lado de afuera de la
-    // palma y se cierran hacia ella con dedos[s](k), k 0 abierta, 1 cerrada.
+    // Palma algo plana (la palma mira a -s·x): de canto ya no es una pelota.
+    const palma = mesh(G.sph(0.115, 24), skin); palma.scale.set(...PALMA); hand.add(palma);
+    // Pulgar: nace junto a la muñeca, del lado del índice, y apunta hacia
+    // abajo, adelante y un poco a la palma (antes apuntaba a la muñeca y se
+    // leía como un bulto). Su pose de reposo queda en thumb.userData.p0/r0.
+    const thumb = at(mesh(G.cap(0.036, 0.075, 10), skin), -0.05 * s, -0.005, 0.098);
+    thumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.42 * s, -0.62, 0.66).normalize());
+    thumb.userData.p0 = thumb.position.clone(); thumb.userData.r0 = thumb.rotation.clone(); hand.add(thumb);
+    // Cuatro dedos de mano (auditor, 5 dic, 5.ª pasada: eran cortos y gordos,
+    // se leían como dedos de pie). Ahora son finos, casi tan largos como la
+    // palma, el del medio el más largo, con dos falanges que se doblan juntas:
+    // la mano se cierra en puño de verdad. Orden: [0] meñique ... [3] índice
+    // (el índice queda del lado del pulgar). Cada dedo es un grupo (hijo de
+    // `hand` desde children[2]) cuyo children[0] es la falange de la base
+    // (cápsula) y children[1] el nudillo con la punta.
     const fs = [];
     for (let i = 0; i < 4; i++) {
-      const piv = at(new THREE.Group(), 0.03 * s, -0.075, -0.052 + i * 0.035);
-      piv.add(at(mesh(G.cap(0.03, 0.055 - Math.abs(i - 1.5) * 0.012, 8), skin), 0, -0.05, 0));
+      const [P, D, r] = DEDO[i];
+      const piv = at(new THREE.Group(), 0.004 * s, -0.064, -0.057 + i * 0.038);
+      piv.add(at(mesh(G.cap(r, P, 10), skin), 0, -P / 2, 0));
+      const nud = at(new THREE.Group(), 0, -P, 0); piv.add(nud);
+      nud.add(at(mesh(G.cap(r * 0.94, D, 10), skin), 0, -D / 2, 0));
       hand.add(piv); fs.push(piv);
     }
-    // Abiertos en abanico: las puntas se separan (agente A4: con + se juntaban).
-    dedos[s] = (k) => fs.forEach((f, i) => { f.rotation.set(-0.08 * (i - 1.5) * (1 + (1 - k) * 1.5), 0, -s * (0.2 + k * 1.45)); });
+    // Abiertos en abanico (las puntas se separan); al cerrar, las dos falanges
+    // se doblan hacia la palma.
+    dedos[s] = (k) => fs.forEach((f, i) => {
+      f.rotation.set(-0.075 * (i - 1.5) * (1 + (1 - k) * 1.2), 0, -s * (0.1 + k * 1.4));
+      f.children[1].rotation.set(0, 0, -s * (0.12 + k * 1.25));
+    });
     dedos[s](0.35);
     arms[s] = { sh, el, hand };
   }
@@ -250,15 +271,42 @@ export function toy(o = {}) {
   neck.add(at(mesh(G.cyl(0.11, 0.12, 0.14), skin), 0, 0.04, 0));
   const head = at(new THREE.Group(), 0, 0.42, 0); neck.add(head);
   const skull = mesh(G.sph(0.46, 40), skin); skull.scale.set(1, 1.02, 0.96); head.add(skull);
-  for (const s of [-1, 1]) { const ear = at(mesh(G.sph(0.09, 16), skin), 0.44 * s, -0.02, 0); ear.scale.set(0.5, 1, 0.8); head.add(ear); }
+  // Oreja redonda del color de la piel (auditor, 5 dic: de perfil se leía una
+  // ranura oscura): una concha ovalada que sale del cráneo, girada un poco
+  // hacia adelante, con el borde enrollado en C (abierta hacia la cara).
+  for (const s of [-1, 1]) {
+    const ear = at(new THREE.Group(), 0.43 * s, -0.03, -0.01); ear.rotation.set(0, 0.35 * s, 0); head.add(ear);
+    const concha = mesh(G.sph(0.085, 20), skin); concha.scale.set(0.42, 1, 0.78); concha.position.x = 0.012 * s; ear.add(concha);
+    const borde = mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 24, Math.PI * 1.55).rotateZ(Math.PI * 1.225), skin); borde.scale.set(1, 1.3, 1); borde.rotation.y = Math.PI / 2; borde.position.x = 0.03 * s; ear.add(borde);
+  }
   const eyeMat = mat("#0d0b10", { r: 0.15 });
   const shine = mat("#ffffff", { emissive: "#ffffff", ei: 0.6 });
   const eyes = [];
+  // Ojos pegados a la superficie de la cabeza (auditor, 5 dic: de perfil el ojo
+  // y su brillo salían de la silueta). Cada ojo se apoya en el cráneo
+  // (elipsoide 0.46 · [1, 1.02, 0.96]) y mira según la normal de ese punto.
+  const SK = [0.46, 0.46 * 1.02, 0.46 * 0.96];
   for (const s of [-1, 1]) {
-    const eye = at(new THREE.Group(), 0.16 * s, 0.05, 0.4); head.add(eye);
-    const e = mesh(G.sph(0.062, 20), eyeMat, false); e.scale.set(0.85, 1.15, 0.6); eye.add(e);
-    eye.add(at(mesh(G.sph(0.018, 10), shine, false), 0.02, 0.03, 0.035));
-    const brow = at(mesh(G.cap(0.022, 0.12, 8), mat(o.hairColor ?? C.hair, { r: 0.8 }), false), 0, 0.13, 0.02); brow.rotation.z = Math.PI / 2 + 0.12 * s; eye.add(brow);
+    const ex = 0.16, ey = 0.05;
+    const ez = SK[2] * Math.sqrt(1 - (ex / SK[0]) ** 2 - (ey / SK[1]) ** 2);
+    const nrm = new THREE.Vector3((ex * s) / SK[0] ** 2, ey / SK[1] ** 2, ez / SK[2] ** 2).normalize();
+    const eye = at(new THREE.Group(), ex * s - nrm.x * 0.012, ey - nrm.y * 0.012, ez - nrm.z * 0.012); head.add(eye);
+    eye.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
+    // Casi al ras: sale 3 mm de la piel (de perfil ya no asoma de la silueta).
+    const e = mesh(G.sph(0.062, 24), eyeMat, false); e.scale.set(0.85, 1.15, 0.25); eye.add(e);
+    const br = at(mesh(G.sph(0.017, 10), shine, false), 0.02, 0.03, 0.011); br.scale.z = 0.3; eye.add(br);
+    // Ceja apoyada en la frente: busca la profundidad (z del ojo) en la que
+    // queda 6 mm sobre la piel.
+    const browG = G.cap(0.022, 0.11, 8), bp = browG.attributes.position;
+    // Curvada como la frente (de perfil la punta de adentro asomaba de la silueta).
+    for (let i = 0; i < bp.count; i++) bp.setZ(i, bp.getZ(i) - bp.getY(i) ** 2 / 0.8);
+    browG.computeVertexNormals();
+    const brow = at(mesh(browG, mat(o.hairColor ?? C.hair, { r: 0.8 }), false), 0, 0.13, 0); brow.scale.z = 0.6; brow.rotation.z = Math.PI / 2 + 0.12 * s; eye.add(brow);
+    eye.updateMatrix();
+    for (let zl = 0.06, v = new THREE.Vector3(); zl > -0.12; zl -= 0.001) {
+      v.set(0, 0.13, zl).applyMatrix4(eye.matrix);
+      if (Math.hypot(v.x / SK[0], v.y / SK[1], v.z / SK[2]) < 1 + 0.006 / 0.45) { brow.position.z = zl; break; }
+    }
     eyes.push({ eye, brow, s });
   }
   const nose = at(mesh(G.sph(0.07, 16), mat(o.skin2 ?? C.skin2, { r: 0.6 })), 0, -0.05, 0.45); nose.scale.set(1, 0.85, 0.8); head.add(nose);
@@ -357,13 +405,19 @@ export function toy(o = {}) {
       const aro = at(new THREE.Group(), CX * s, 0, 0); aro.rotation.y = GIRO * s; gl.add(aro);
       aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.025, bevelEnabled: false }), frameM, false));
       aro.add(at(mesh(G.box(W - 0.035, H - 0.035, 0.01, 0.02, 2), lensM, false), 0, 0, 0.014));
-      // Patilla: del borde de afuera del aro, pegada al cráneo, hasta la oreja.
-      const pts = [[CX + (W / 2) * Math.cos(GIRO), -(W / 2) * Math.sin(GIRO) + 0.012], [0.425, -0.2], [0.45, -0.41]];
-      for (let j = 0; j < 2; j++) {
-        const [ax, az] = pts[j], [bx, bz] = pts[j + 1], dx = bx - ax, dz = bz - az;
-        const temple = at(mesh(G.box(0.02, 0.028, Math.hypot(dx, dz) + 0.02, 0.01, 1), frameM, false), ((ax + bx) / 2) * s, 0.025, (az + bz) / 2);
-        temple.rotation.y = Math.atan2(dx * s, dz); gl.add(temple);
+      // Patilla (auditor, 5 dic, 5.ª pasada: recta, se veía como una barra que
+      // cruzaba la mejilla al girar y de frente asomaba por los lados de la
+      // cabeza). Ahora nace en la esquina de arriba del aro y sigue la curva
+      // del cráneo, pegada a la piel, bajando un poco hasta apoyarse en la
+      // parte de arriba de la oreja (de frente queda dentro de la silueta de
+      // la oreja y del pelo).
+      const hz = 0.43 - (W / 2) * Math.sin(GIRO) + 0.012, curva = [new THREE.Vector3(CX + (W / 2) * Math.cos(GIRO) - 0.008, 0.045, hz - 0.43)];
+      for (const [azg, y, e] of [[33, 0.042, 0.007], [45, 0.037, 0.006], [57, 0.03, 0.006], [68, 0.02, 0.006], [77, 0.008, 0.004], [84, -0.002, -0.004]]) {
+        const yh = 0.05 + y, rx = SK[0] * Math.sqrt(1 - (yh / SK[1]) ** 2), a = (azg * Math.PI) / 180;
+        curva.push(new THREE.Vector3((rx + e) * Math.sin(a), y, (rx * 0.96 + e) * Math.cos(a) - 0.43));
       }
+      if (s < 0) curva.forEach((v) => (v.x = -v.x));
+      gl.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva), 24, 0.0085, 6, false), frameM, false));
     }
     gl.add(at(mesh(G.box(0.07, 0.026, 0.026, 0.01, 1), frameM, false), 0, 0.03, (CX - W / 2) * Math.sin(GIRO) + 0.012));
   }

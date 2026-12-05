@@ -111,10 +111,21 @@ export async function caminata(ctx) {
   const doc = new THREE.Group(); scene.add(doc);
   const DW = 0.4, DH = 0.53, HT = 0.0075;
   doc.add(mesh(G.box(DW, DH, HT * 2, 0.01), [mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), mat("#ffffff"), new THREE.MeshStandardMaterial({ map: docTex(), roughness: 0.7 }), mat("#f1eef8")]));
-  // La USB va abajo al centro, lejos de los dos bordes que se agarran.
-  const usb = at(new THREE.Group(), 0, -0.17, 0.03); doc.add(usb);
-  usb.add(mesh(G.box(0.09, 0.17, 0.035, 0.015), mat(C.purple, { r: 0.45, m: 0.2 })));
-  usb.add(at(mesh(G.box(0.055, 0.055, 0.02, 0.005), mat("#d9dde6", { m: 0.8, r: 0.35 })), 0, 0.11, 0));
+  // La USB (auditor, 5.ª pasada: pegada al papel se leía como un rectángulo
+  // morado). Ahora es una memoria de verdad, con cuerpo oscuro, franja lila,
+  // conector de metal con sus dos ventanas y argolla, sujeta al borde de arriba
+  // con un clip: sobresale de la hoja y se recorta contra el fondo.
+  const usb = at(new THREE.Group(), 0.085, 0.262, HT + 0.019); usb.rotation.z = -0.22; doc.add(usb);
+  const metal = mat("#d4d8e2", { m: 0.85, r: 0.32 });
+  usb.add(mesh(G.box(0.078, 0.14, 0.032, 0.014), mat("#2a2140", { r: 0.5 })));
+  usb.add(at(mesh(G.box(0.06, 0.02, 0.006, 0.003), mat("#b48cff", { r: 0.5 }), false), 0, 0.035, 0.016));
+  usb.add(at(mesh(G.box(0.054, 0.062, 0.022, 0.004), metal), 0, 0.1, 0));
+  for (const x of [-0.012, 0.012]) usb.add(at(mesh(G.box(0.01, 0.01, 0.004, 0.001), mat("#2a2a33", { r: 0.6 }), false), x, 0.108, 0.011));
+  const ring = at(mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 16), metal, false), 0, -0.078, 0); usb.add(ring);
+  // Clip de metal: abraza la hoja y la memoria justo debajo del borde.
+  usb.add(at(mesh(G.box(0.092, 0.05, 0.008, 0.003), metal), 0, -0.004, 0.019));
+  usb.add(at(mesh(G.box(0.092, 0.05, 0.006, 0.003), metal), 0, -0.004, -(HT + 0.019) - HT - 0.004));
+  usb.add(at(mesh(G.box(0.092, 0.006, HT * 2 + 0.056, 0.002), metal), 0, 0.024, -0.008));
   // Agarre en pinza (auditor, 5.ª pasada: con la palma encima del borde se leía
   // como un puño que toca la hoja). Kit: los dedos nacen en y = -0.075, en fila
   // a lo largo de z, y se cierran hacia -s·x, donde está el pulgar. Aquí la
@@ -123,22 +134,25 @@ export async function caminata(ctx) {
   // y se acuesta sobre la cara de delante, donde la cámara lo ve.
   // En el marco de la hoja: x de la mano = -s·(frente de la hoja), y de la mano
   // = hacia el codo (afuera del borde, dentro del plano de la hoja).
-  const PO = 0.112, PZ = -0.03, KG = 0.06;
+  const PO = 0.105, PZ = -0.03, KG = -0.08;
   const gJ = new THREE.Vector3(-(DW / 2 + PO), 0.03, PZ), gC = new THREE.Vector3(DW / 2 + PO, 0.06, PZ);
   // Pulgar sobre la cara de delante (en el marco de la mano): a lo largo de -y,
   // separado de la palma hacia el frente de la hoja, un poco inclinado hacia arriba.
-  const TH_X = HT + 0.034 - PZ, TH_Y = -0.135, TH_A = 0.32;
+  const TH_X = HT + 0.03 - PZ, TH_Y = -0.15, TH_A = 0.3;
   // Anillo de la suscripción (12 meses): va colgado de la cámara, abajo del
-  // subtítulo (y ≈ 1225 a 1495), donde antes solo había camino vacío; en el
+  // subtítulo (y ≈ 1235 a 1490), donde antes solo había camino vacío; en el
   // piso su arco de adelante tocaba la franja del subtítulo.
   const ringG = new THREE.Group(), ringTilt = new THREE.Group(); ringG.add(ringTilt);
+  // (auditor, 5.ª pasada: las bolitas de abajo llegaban a y ≈ 1520 a 1560: más chico,
+  // más acostado y un poco más arriba, todo entre 1230 y 1490.)
+  const RING_Y = 1337, RING_R = 230;
   const RR = 1.3, ringMat = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c), transparent: true, depthTest: false, depthWrite: false, fog: false });
   const torus = mesh(new THREE.TorusGeometry(RR, 0.05, 10, 120), ringMat("#b48cff"), false); torus.renderOrder = 10; ringTilt.add(torus);
   const months = [];
   for (let i = 0; i < 12; i++) { const a = Math.PI / 2 - (i / 12) * Math.PI * 2; const d = at(mesh(G.sph(0.12, 14), ringMat("#5a3fa0"), false), Math.cos(a) * RR, Math.sin(a) * RR, 0); d.renderOrder = 11; ringTilt.add(d); months.push(d); }
   const arrowHead = mesh(new THREE.ConeGeometry(0.17, 0.4, 16), ringMat("#f3eaff"), false); arrowHead.renderOrder = 12; ringTilt.add(arrowHead);
   // De canto se ve como una elipse (como si estuviera en el piso, visto desde arriba).
-  ringTilt.rotation.x = -(Math.PI / 2 - 0.4);
+  ringTilt.rotation.x = -(Math.PI / 2 - 0.32);
   const calTex = canvasTex(256, 256, (g) => {
     const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, "#7b2dff"); gr.addColorStop(1, "#b26bff");
     g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
@@ -166,8 +180,11 @@ export async function caminata(ctx) {
   // y Junior abre los dedos y saca la mano por fuera del borde.
   // Giros con pasos: turnA de frente a la cámara después del choque (deliver
   // 74.20), turn de espaldas cuando termina «on us» (78.98).
-  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.2, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.5, walk: 75.25, turn: 79.2, away: 80.05 };
-  const DUR_A = 0.85, DUR_B = 0.9;
+  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.2, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.5, walk: 75.25, turn: 79.05, away: 80.05 };
+  // El giro de espaldas (auditor, 5.ª pasada: parecía una base giratoria) va
+  // en 4 pasos de verdad (1.25 s) y el último paso ya es el primero de la caminata.
+  const DUR_A = 0.85, DUR_B = 1.25, N_B = 4;
+  T.away = T.turn + DUR_B - 0.25;
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
   const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qW = new THREE.Quaternion(), qEl = new THREE.Quaternion(), eTmp = new THREE.Euler();
@@ -222,7 +239,7 @@ export async function caminata(ctx) {
     A.x += sd * 0.1 * E.inOutSine(clamp((t - T.turnA) / DUR_A));
     if (t < T.turnA + DUR_A) return { ...A, z: A.z + d1 };
     const xA = x0 + sd * 0.1;
-    const B = pasos(t, T.turn, DUR_B, 0, -sd * Math.PI, xA, 1.0 + D1, 3, -sd);
+    const B = pasos(t, T.turn, DUR_B, 0, -sd * Math.PI, xA, 1.0 + D1, N_B, -sd);
     if (t < T.turn + DUR_B) return { ...B, z: t < T.turn ? 1.0 + d1 : B.z };
     return { ...B, z: B.z - d2 };
   }
@@ -232,7 +249,8 @@ export async function caminata(ctx) {
   function manoLibre(ch) {
     for (const s of [-1, 1]) {
       const h = ch.userData.arms[s].hand; h.quaternion.identity();
-      const th = h.children[1]; th.position.set(-0.07 * s, 0.02, 0.06); th.rotation.set(0, 0, 0.6 * s); th.scale.set(1, 1, 1);
+      // Pulgar a su reposo de kit (thumb.userData.p0/r0).
+      const th = h.children[1]; th.position.copy(th.userData.p0); th.rotation.copy(th.userData.r0); th.scale.set(1, 1, 1);
       ch.userData.dedos[s](0.35);
     }
   }
@@ -244,10 +262,10 @@ export async function caminata(ctx) {
     const A = ch.userData.arms[s];
     A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(qEl);
     // La muñeca apunta al codo, pero dentro del plano de la hoja y hacia afuera
-    // del borde (±55° de la horizontal): así los dedos quedan paralelos a la hoja.
+    // del borde (±20° de la horizontal): así los dedos quedan paralelos a la hoja.
     A.el.getWorldPosition(vE); A.hand.getWorldPosition(vH);
     gy.subVectors(vE, vH).applyQuaternion(qInv.copy(qDoc).invert()); gy.z = 0;
-    const ang = clamp(Math.atan2(gy.y, Math.abs(gy.x) + 1e-4), -0.95, 0.95);
+    const ang = clamp(Math.atan2(gy.y, Math.abs(gy.x) + 1e-4), -0.35, 0.35);
     gy.set(s * Math.cos(ang), Math.sin(ang), 0);
     gx.set(0, 0, -s); gz.crossVectors(gx, gy);
     qGripS.setFromRotationMatrix(mB.makeBasis(gx, gy, gz));
@@ -255,8 +273,9 @@ export async function caminata(ctx) {
     qA.copy(qEl).invert().multiply(qW);
     A.hand.quaternion.identity().slerp(qA, w);
     const th = A.hand.children[1];
-    th.position.set(lerp(-0.07 * s, -s * (TH_X + lift), tw), lerp(0.02, TH_Y, tw), lerp(0.06, 0.0, tw));
-    th.rotation.set(lerp(0, TH_A, tw), 0, lerp(0.6 * s, 0, tw)); th.scale.set(lerp(1, 0.74, tw), 1, 1);
+    const p0 = th.userData.p0, r0 = th.userData.r0;
+    th.position.set(lerp(p0.x, -s * (TH_X + lift), tw), lerp(p0.y, TH_Y, tw), lerp(p0.z, 0.0, tw));
+    th.rotation.set(lerp(r0.x, TH_A, tw), lerp(r0.y, 0, tw), lerp(r0.z, 0, tw)); th.scale.set(lerp(1, 0.78, tw), 1, 1);
     ch.userData.dedos[s](k);
     ch.updateMatrixWorld(true);
   }
@@ -268,16 +287,21 @@ export async function caminata(ctx) {
     jr.position.set(PJ.x, 0, PJ.z); cl.position.set(PC.x, 0, PC.z);
     jr.rotation.y = PJ.psi; cl.rotation.y = PC.psi;
     // La cabeza y los hombros se adelantan al giro de los pies.
-    const leadJ = rumbo(t + 0.2, -1) - PJ.psi, leadC = rumbo(t + 0.2, 1) - PC.psi;
+    // En el giro de espaldas la cabeza va más adelantada (mira hacia donde va).
+    const LD = t > T.turn - 0.4 ? 0.32 : 0.2;
+    const leadJ = rumbo(t + LD, -1) - PJ.psi, leadC = rumbo(t + LD, 1) - PC.psi;
     // «No desaparecemos»: Junior niega con la cabeza y se queda (sin vueltas).
     const nope = seg(t, 72.85, 73.05) * (1 - seg(t, 73.75, 74.0));
     // Piernas: caminata con peso (fase según la distancia, sin patinar) y pasos en los giros.
     const amp = clamp(vel(t)), wph = d1 + d2;
     const wj = walkPeso(wph, amp), wc = walkPeso(wph + 0.5, amp);
     for (const [w, P] of [[wj, PJ], [wc, PC]]) {
-      w.hipL -= 0.5 * P.lift[-1]; w.knL += 0.95 * P.lift[-1]; w.hipR -= 0.5 * P.lift[1]; w.knR += 0.95 * P.lift[1];
-      w.lean += -0.05 * P.stance * P.w; w.y += -0.012 * P.w; w.bend = 0.04 * P.w;
-      w.shLx = (w.shLx ?? 0) + 0.12 * P.lift[1]; w.shRx = (w.shRx ?? 0) + 0.12 * P.lift[-1];
+      // Paso con peso: rodilla arriba, el cuerpo baja y se carga sobre el pie de
+      // apoyo, el pecho se inclina hacia el giro y los brazos van contra las piernas.
+      w.hipL -= 0.62 * P.lift[-1]; w.knL += 1.15 * P.lift[-1]; w.hipR -= 0.62 * P.lift[1]; w.knR += 1.15 * P.lift[1];
+      w.lean += -0.07 * P.stance * P.w; w.y += -0.028 * P.w; w.bend = 0.06 * P.w;
+      w.shLx = (w.shLx ?? 0) + 0.32 * P.lift[1] - 0.18 * P.lift[-1]; w.shRx = (w.shRx ?? 0) + 0.32 * P.lift[-1] - 0.18 * P.lift[1];
+      w.elL = (w.elL ?? -0.15) - 0.3 * P.w; w.elR = (w.elR ?? -0.15) - 0.3 * P.w;
     }
     // ---- Cámara (calculada antes de usarla para las insignias)
     // LOW: la cámara mira más abajo para que los dos (manos, hoja, choque y
@@ -300,7 +324,6 @@ export async function caminata(ctx) {
       tg = [0, lerp(1.45 - LOW, -6.0, ck), lerp(zTurn, -20, ck)];
     }
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50;
-    if (globalThis.__camE) { const ce = globalThis.__camE; camera.position.set(...ce.p); camera.lookAt(...ce.t); if (ce.fov) camera.fov = ce.fov; } // DEBUG-E
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
     // ---- Atardecer
@@ -322,8 +345,8 @@ export async function caminata(ctx) {
     const nodPre = Math.sin(clamp((t - 78.75) / 0.4) * Math.PI) * 0.12;
     const shake = nope * Math.sin((t - 72.85) * 15) * 0.32;
     const facing = t > T.turnA + 0.3;
-    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.45, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: (facing ? lookEach * 0.5 : 0.05) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: wc.twist + leadC * 0.45, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (facing ? -lookEach * 0.5 : read * 0.35) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: (facing ? lookEach * 0.5 : 0.05) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (facing ? -lookEach * 0.5 : read * 0.35) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
     // Pie de apoyo que pivota en los giros.
     for (const [ch, P] of [[jr, PJ], [cl, PC]]) for (const s of [-1, 1]) ch.userData.legs[s].hip.rotation.y = P.plant[s];
     manoLibre(jr); manoLibre(cl);
@@ -410,11 +433,11 @@ export async function caminata(ctx) {
     const rk = seg(t, T.ring, T.ring + 0.4, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
     ringG.visible = rk > 0.001;
     {
-      // Centro en (540, 1360) px a BADGE_D de la cámara; radio en pantalla ≈ 280 px
-      // (de 1225 a 1495 de alto con las bolitas: fuera del subtítulo y de los 420 px de abajo).
-      const hy = BADGE_D * Math.tan((camera.fov / 2) * Math.PI / 180), hx = hy * camera.aspect, rise = (1 - Math.min(1, rk)) * 40;
-      ringG.position.set(0, (1 - (1360 + rise) / 960) * hy, -BADGE_D);
-      ringG.scale.setScalar(Math.max(0.001, rk) * (280 / 960) * hy / RR);
+      // Centro en (540, RING_Y) px a BADGE_D de la cámara; radio en pantalla ≈ RING_R px
+      // (de ≈ 1235 a 1490 de alto con las bolitas: fuera del subtítulo y de los 420 px de abajo).
+      const hy = BADGE_D * Math.tan((camera.fov / 2) * Math.PI / 180), hx = hy * camera.aspect, rise = 0;
+      ringG.position.set(0, (1 - (RING_Y + rise) / 960) * hy, -BADGE_D);
+      ringG.scale.setScalar(Math.max(0.001, rk) * (RING_R / 960) * hy / RR);
       cal.scale.setScalar(0.9 + 0.06 * Math.sin(clamp((t - T.ring - 1.9) / 0.35) * Math.PI));
     }
     const mk = clamp((t - T.ring - 0.2) / 1.7) * 12;
@@ -432,15 +455,18 @@ export async function caminata(ctx) {
     for (const ch of [jr, cl]) { const tg2 = ch.userData.tag; tg2.visible = tagK > 0.01; tg2.material.opacity = tagK; tg2.position.y = 2.5; }
     // ---- Insignias en arco sobre los dos, sin tocarse
     badges.forEach((b, i) => {
-      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack) * (1 - seg(t, T.turn - 0.25, T.turn + 0.15));
-      b.visible = k > 0.001;
+      // Se van fundiéndose en 0.45 s, en orden, y suben un poco (auditor, 5.ª
+      // pasada: se apagaban de golpe en 0.2 s).
+      const k = seg(t, badgeT[i], badgeT[i] + 0.35, E.outBack), fo = seg(t, T.turn - 0.32 + i * 0.05, T.turn + 0.13 + i * 0.05, E.inOutSine);
+      b.material.opacity = 1 - fo;
+      b.visible = k > 0.001 && fo < 0.999;
       // Punto de la pantalla (px de 1080x1920) a BADGE_D de la cámara: suben
       // un poco al entrar y flotan apenas.
-      const [px, py] = BADGE_PX[i], rise = (1 - Math.min(1, k)) * 60 - Math.sin(t * 2 + i) * 6;
+      const [px, py] = BADGE_PX[i], rise = (1 - Math.min(1, k)) * 60 - Math.sin(t * 2 + i) * 6 - fo * 26;
       const hy = BADGE_D * Math.tan((camera.fov / 2) * Math.PI / 180), hx = hy * camera.aspect;
       b.position.set((px / 540 - 1) * hx, (1 - (py + rise) / 960) * hy, -BADGE_D);
       // Radio en pantalla ≈ 100 px.
-      b.scale.setScalar(Math.max(0.001, k) * (100 / 960) * hy / 0.34);
+      b.scale.setScalar(Math.max(0.001, k) * (1 - 0.12 * fo) * (100 / 960) * hy / 0.34);
     });
     // ---- Flores que crecen al pasar
     grow.forEach((g, i) => { const k = seg(t, T.away + 0.6 + i * 0.13, T.away + 1.0 + i * 0.13, E.outBack); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; g.position.z = zTurn - 0.6 - i * 0.2; });

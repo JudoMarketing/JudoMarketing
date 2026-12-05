@@ -1,7 +1,7 @@
 // Escenas 1 a 3: la cantera (0 a 5.2 s) y el cuarto de noche (5.2 a 14.8 s).
 import * as THREE from "three";
 import { decoCantera, decoCuarto } from "./ambientes.js";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect, PALMA } from "./kit.js";
 
 // ---------- polvo suave ----------
 // Reemplaza a dustPuff (auditoría 4 dic: «el polvo parece burbujas grises»):
@@ -366,9 +366,20 @@ export async function cantera(ctx) {
   const W0 = worker.position.clone();
   const back = new THREE.Vector3(-Math.sin(WROT), 0, -Math.cos(WROT));
 
-  const exc = excavator(); at(exc, -5.2, 0, -4.2); exc.rotation.y = 0.55; exc.scale.setScalar(1.05); scene.add(exc);
+  // Ronda 5 (auditor, 5 dic: la excavadora del guion nunca entraba en cuadro y
+  // la vagoneta con sus rieles quedaba cortada en el borde derecho): la
+  // excavadora pasa al fondo a la derecha, entera en todo el plano, y la
+  // vagoneta y los rieles se quitan. Las cajas de la izquierda (cortadas en el
+  // borde) salen del cuadro.
+  const exc = excavator(); at(exc, 2.2, 0, -6.0); exc.rotation.y = -0.45; exc.scale.setScalar(0.64); scene.add(exc);
   const antes = scene.children.length;
   decoCantera(scene);
+  scene.children.slice(antes).forEach((o, i) => {
+    if (i < 3) o.position.x -= 1.0; // cajas
+    const x = o.position.x, z = o.position.z;
+    if ((o.isMesh && Math.abs(x - 3.4) < 0.4) || (o.isGroup && x === 3.4 && z === -2.6)) o.visible = false; // rieles, durmientes, vagoneta
+    if (o.isGroup && i > 6 && z <= -5 && z > -8.1 && x > 1.1 && x < 3.4) o.position.z = -7.9; // arbustos: detrás de la excavadora
+  });
   // Arbustos y oro de la vagoneta más apagados (el 2 dic se quemaban).
   scene.children.slice(antes).forEach((o) => o.traverse((m) => {
     if (!m.isMesh || !m.material || !m.material.color) return;
@@ -418,7 +429,9 @@ export async function cantera(ctx) {
     ponPico(k);
     // Excavadora
     const ex = exc.userData;
-    ex.turret.rotation.y = Math.sin(t * 0.9) * 0.25;
+    // La torreta mira a la pared de la cantera y cava ahí: el brazo nunca
+    // queda detrás del obrero ni del oro.
+    ex.turret.rotation.y = -2.5 + Math.sin(t * 0.9) * 0.22;
     ex.boom.rotation.x = -0.35 + Math.sin(t * 1.3) * 0.18;
     ex.stick.rotation.x = 0.9 + Math.sin(t * 1.3 + 0.8) * 0.25;
     ex.bucket.rotation.x = 0.6 + Math.sin(t * 1.3 + 1.6) * 0.4;
@@ -742,21 +755,18 @@ export async function cuarto(ctx) {
   }
   function manoAbierta(s, w, k0 = 0.35) {
     const M = manos[s], palmaW = M.palma, pulgarW = M.pul, dedosW = M.dedos;
-    palmaW.scale.set(lerp(1, 0.6, w), lerp(1, 1.0, w), lerp(1, 1.12, w));
+    // Ronda 5: los dedos de kit ya son largos y finos; aquí solo se aplana la
+    // palma, sale el pulgar de lado y los dedos se abren en abanico, rectos.
+    palmaW.scale.set(lerp(PALMA[0], 0.55, w), lerp(PALMA[1], 0.78, w), lerp(PALMA[2], 0.95, w));
     pulgarW.position.lerpVectors(M.p0, M.p1, w);
     pulgarW.quaternion.slerpQuaternions(M.q0, M.q1, w);
-    pulgarW.scale.set(lerp(1, 0.85, w), lerp(1, 1.4, w), lerp(1, 0.85, w));
+    pulgarW.scale.set(1, 1, 1);
     J.dedos[s](lerp(k0, 0, w));
-    // Dedos más separados en la base, más finos y más largos (se lee cada uno).
     dedosW.forEach((f, i) => {
-      f.position.z = lerp(-0.052 + i * 0.035, -0.072 + i * 0.048, w);
-      f.position.y = lerp(-0.075, -0.07, w);
-      // Abanico abierto (el de kit junta las puntas) y casi sin curvatura.
-      f.rotation.x = lerp(f.rotation.x, -0.2 * (i - 1.5), w);
-      f.rotation.z = lerp(f.rotation.z, -0.04 * s, w);
-      const m = f.children[0];
-      m.scale.set(lerp(1, 0.72, w), lerp(1, 1.75, w), lerp(1, 0.72, w));
-      m.position.y = lerp(-0.05, -0.088, w);
+      f.position.z = lerp(-0.057 + i * 0.038, -0.066 + i * 0.044, w);
+      f.rotation.x = lerp(f.rotation.x, -0.16 * (i - 1.5), w);
+      f.rotation.z = lerp(f.rotation.z, -0.05 * s, w);
+      f.children[1].rotation.z = lerp(f.children[1].rotation.z, -0.06 * s, w);
     });
   }
   // Orienta una mano en el mundo: hacia dónde apuntan los dedos y hacia dónde

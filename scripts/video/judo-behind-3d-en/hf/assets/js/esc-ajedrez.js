@@ -101,12 +101,30 @@ function iconTex(kind) {
   });
 }
 
+function maderaTex() {
+  return canvasTex(512, 512, (g, w, h) => {
+    const rr = prng(77);
+    for (let i = 0; i < 4; i++) {
+      const y0 = (i * h) / 4, tono = ["#4e3222", "#4a2f20", "#533526", "#472d1f"][i];
+      g.fillStyle = tono; g.fillRect(0, y0, w, h / 4);
+      for (let k = 0; k < 14; k++) {
+        g.strokeStyle = `rgba(30,16,8,${0.12 + rr() * 0.16})`; g.lineWidth = 1 + rr() * 2.5;
+        const yy = y0 + 6 + rr() * (h / 4 - 12);
+        g.beginPath(); g.moveTo(0, yy); for (let x = 0; x <= w; x += 32) g.lineTo(x, yy + Math.sin(x * 0.02 + k) * 2.5); g.stroke();
+      }
+      g.fillStyle = "rgba(20,10,5,0.55)"; g.fillRect(0, y0, w, 3);
+    }
+  }, { repeat: [8, 8] });
+}
+
 export async function ajedrez(ctx) {
   const { scene, camera } = stage({ top: "#2a1f5e", bottom: "#c98aa8", fog: "#8e6a9e", fogNear: 20, fogFar: 55, keyColor: "#ffe2bc", key: 2.8, keyPos: [-6, 9, 5], rimColor: "#b9a0ff", rim: 1.2, rimPos: [6, 5, -6], hemiTop: "#d6ccff", hemiBottom: "#3a2a22", hemi: 0.45, shadowSize: 7 });
   const r = prng(404);
   // Mesa de nogal oscuro y tablero de tonos medios (nada claro detrás de los
   // subtítulos): casillas lila apagado y morado profundo, marco casi negro.
-  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), mat("#4e3222", { r: 0.75 })), 0, -0.6, 0));
+  // Ronda 5: la mesa lleva vetas de madera (antes era un café liso que se
+  // leía como un hueco vacío en la mitad de abajo).
+  scene.add(at(mesh(G.box(40, 0.6, 40, 0.05), new THREE.MeshStandardMaterial({ map: maderaTex(), roughness: 0.72 })), 0, -0.6, 0));
   scene.add(at(mesh(G.box(8.8, 0.3, 8.8, 0.08), mat("#1c1533", { r: 0.65 })), 0, -0.15, 0));
   const light = mat("#9585c4", { r: 0.7 }), dark = mat("#3a2382", { r: 0.7 });
   const sq = (f, rk) => [f - 3.5, 3.5 - rk];

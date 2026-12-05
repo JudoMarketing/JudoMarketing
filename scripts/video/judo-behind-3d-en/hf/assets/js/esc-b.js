@@ -1,6 +1,6 @@
 // Escenas 4 y 5: el dojo (14.8 a 22.4 s) y las tiendas contra el gigante (22.4 a 34.6 s).
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect, capaPelo } from "./kit.js";
 import { logo3d, polvo } from "./esc-a.js";
 import { decoDojo, decoGigantes } from "./ambientes.js";
 
@@ -8,6 +8,77 @@ function judoka(belt, gi, scale, o = {}) {
   const t = toy({ shirt: gi, pants: gi, shoes: o.feet ?? "#c98f62", belt, gi: belt, hair: o.hair ?? "short", skin: o.skin ?? "#c98f62", skin2: o.skin2 ?? "#b57a4c", hairColor: o.hairColor });
   t.scale.setScalar(scale);
   return t;
+}
+
+// Pelo en capas para el judoka de blanco (auditor, 5.ª pasada: el «wavy» de
+// kit era una tapa lisa, un casco). Base fina con degradado a la piel en los
+// lados y la nuca (como «tufts») y encima mechones afilados, curvados sobre el
+// cráneo, que nacen de un remolino atrás y caen en capas: los de adelante bajan
+// a la frente con largos distintos y puntas sueltas, así el borde de la frente
+// no es una línea. Cada mechón lleva userData.mechon (para medir choques con
+// pocos puntos).
+const _mechonGeo = new Map();
+function mechonGeo(len) {
+  const k = Math.round(len * 100);
+  if (_mechonGeo.has(k)) return _mechonGeo.get(k);
+  const pts = [];
+  for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector2(Math.max(0.001, Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.35 + 0.08)), 0.55) * (1 - 0.75 * u)), u)); }
+  const g = new THREE.LatheGeometry(pts, 9);
+  g.rotateX(Math.PI / 2); // el eje va en +z (raíz en 0, punta en 1)
+  // Curvado sobre el cráneo (radio ~0.5): la punta baja hacia la cabeza.
+  const p = g.attributes.position;
+  // Ancho 0.11 y grosor 0.05 ya puestos (la escala del mesh no aplasta la curva).
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i) * len; p.setZ(i, z); p.setX(i, p.getX(i) * 0.064); p.setY(i, p.getY(i) * 0.03 + 0.012 - (z * z) / (2 * 0.52)); }
+  g.computeVertexNormals();
+  _mechonGeo.set(k, g);
+  return g;
+}
+function peloCapas(U, o) {
+  const head = U.head;
+  const fade = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.95 });
+  const base = capaPelo(0.478, Math.PI * 0.3, Math.PI * 0.45, Math.PI * 0.78, fade, 4, { piel: o.skin, pelo: o.color2, banda: 0.24 });
+  base.castShadow = true; base.position.set(0, 0, -0.01); head.add(base);
+  const mA = mat(o.color, { r: 0.72 }), mB = mat(o.color2, { r: 0.78 });
+  let k = 11;
+  const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
+  const V = THREE.Vector3;
+  // Remolino arriba y un poco atrás; la raya del flequillo cae hacia la derecha.
+  const whorl = new V(0.04, 0.44, -0.16).normalize();
+  for (const [lat, n, len, cap] of [[0.2, 4, 0.3, 0], [0.45, 8, 0.34, 0], [0.72, 12, 0.34, 1], [0.98, 15, 0.28, 2], [1.22, 17, 0.2, 3], [1.44, 15, 0.15, 5], [1.62, 12, 0.12, 6]]) {
+    for (let i = 0; i < n; i++) {
+      const az = (i / n) * Math.PI * 2 + rnd() * 0.35 + cap * 0.21;
+      const front = Math.cos(az);
+      // Al frente el pelo nace más atrás (frente libre) y en las filas bajas
+      // solo hay pelo atrás y a los lados (la cara queda limpia).
+      if (cap >= 3 && front > -0.05) continue;
+      if (cap >= 5 && front > -0.45) continue;
+      if (cap >= 6 && rnd() < 0.3) continue;
+      const la = lat + (front > 0.3 ? (front - 0.3) * 0.32 : 0);
+      const r = 0.47;
+      const pos = new V(Math.sin(az) * Math.sin(la), Math.cos(la), Math.cos(az) * Math.sin(la)).multiplyScalar(r);
+      const nrm = pos.clone().normalize();
+      // Dirección: lejos del remolino, por la superficie; al frente se va de lado (flequillo).
+      const flow = nrm.clone().sub(whorl).addScaledVector(nrm, -nrm.clone().sub(whorl).dot(nrm));
+      if (flow.lengthSq() < 1e-4) flow.set(0, 0, 1);
+      flow.normalize();
+      if (front > 0.4) flow.add(new V(0.45 + (rnd() - 0.5) * 0.3, -0.15, 0)).addScaledVector(nrm, -flow.dot(nrm)).normalize();
+      else flow.add(new V((rnd() - 0.5) * 0.35, (rnd() - 0.5) * 0.2, 0)).addScaledVector(nrm, -flow.dot(nrm)).normalize();
+      const side = new V().crossVectors(nrm, flow).normalize();
+      // Largos distintos: al frente unos más largos que otros (puntas sueltas).
+      let L = len * (0.75 + rnd() * 0.55);
+      if (front > 0.5 && cap <= 2) L *= 0.9 + rnd() * 0.25;
+      if (front > 0.5 && cap === 2) L *= 0.75; // la fila más baja del frente no llega a las cejas
+      const m = new THREE.Mesh(mechonGeo(Math.round(L * 50) / 50), rnd() < 0.3 ? mB : mA);
+      m.castShadow = true;
+      m.position.copy(pos).addScaledVector(nrm, 0.005);
+      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+      // Ancho y grosor del mechón (planos, como una lámina gruesa de plastilina).
+      m.scale.set((cap <= 2 ? 1.1 : 0.9) * (0.85 + rnd() * 0.35), 0.85 + rnd() * 0.3, 1);
+      m.rotateZ((rnd() - 0.5) * 0.5);
+      m.userData.mechon = true;
+      head.add(m);
+    }
+  }
 }
 
 // Curva suave por puntos (Hermite con tangentes de Catmull-Rom): sin los
@@ -72,7 +143,8 @@ export async function dojo(ctx) {
   // Judokas: el pequeño (cinturón morado) y el grande (judogi azul). El grande
   // mide 1.4 veces al pequeño de cuerpo entero (piernas y torso más largos),
   // no solo de cabeza (auditor, 4 dic).
-  const small = toy({ shirt: "#f4f4f6", pants: "#f4f4f6", shoes: "#c98f62", belt: C.purple, gi: C.purple, hair: "wavy", hairColor: "#231710", skin: "#c98f62", skin2: "#b57a4c" });
+  const small = toy({ shirt: "#f4f4f6", pants: "#f4f4f6", shoes: "#c98f62", belt: C.purple, gi: C.purple, hairColor: "#231710", skin: "#c98f62", skin2: "#b57a4c" });
+  peloCapas(small.userData, { color: "#2a1a11", color2: "#3a2516", skin: "#c98f62" });
   scene.add(small);
   const S = small.userData;
   const BIG = 1.32, HIPB = 0.745, PIER = 1.2; // escala, alto de la cadera y largo de las piernas del grande
@@ -161,8 +233,9 @@ export async function dojo(ctx) {
   // Esferas que envuelven cada parte del muñeco (para que nadie atraviese a
   // nadie). «sin» deja afuera partes: "manos" (antebrazos y manos), "brazoD"
   // (el brazo derecho entero, el de la manga), "brazos".
+  const HEADR = 0.5; // la cabeza (sin el pelo: el pelo lo mide penB punto a punto)
   function esferas(U, legY, sin = "") {
-    const L = [[U.head, [0, 0.03, 0.02], 0.57], [U.spine, [0, 0.12, 0], 0.36], [U.spine, [0, 0.5, 0], 0.36], [U.hips, [0, -0.02, 0], 0.32]];
+    const L = [[U.head, [0, 0.03, 0.02], HEADR], [U.spine, [0, 0.12, 0], 0.36], [U.spine, [0, 0.5, 0], 0.36], [U.hips, [0, -0.02, 0], 0.32]];
     for (const s of [-1, 1]) {
       const fuera = sin === "brazos" || (sin === "brazoD" && s === 1);
       if (!fuera) L.push([U.arms[s].sh, [0, 0, 0], 0.12], [U.arms[s].sh, [0, -0.15, 0], 0.12], [U.arms[s].sh, [0, -0.3, 0], 0.12]);
@@ -207,7 +280,7 @@ export async function dojo(ctx) {
   // La cabeza del grande con sus mechones, como una sola esfera.
   // (centrada un poco arriba: los mechones; abajo manda el cráneo).
   const centroPelo = at(new THREE.Object3D(), 0, 0.08, -0.02); B.head.add(centroPelo);
-  const cabezaB = { m: centroPelo, k: 1, r: 0.5, inv: new THREE.Matrix4(), sc: 1 };
+  const cabezaB = { m: centroPelo, k: 1, r: 0.56, inv: new THREE.Matrix4(), sc: 1 };
   const preparar = (L) => L.forEach((c) => { c.inv.copy(c.m.matrixWorld).invert(); c.sc = c.m.matrixWorld.getMaxScaleOnAxis(); });
   const _q3 = new V3();
   function distancia(c, p) {
@@ -283,7 +356,7 @@ export async function dojo(ctx) {
     S.head.traverse((m) => {
       if (!m.isMesh || m.geometry.type === "CircleGeometry") return;
       const pos = m.geometry.attributes.position, mm = inv.clone().multiply(m.matrixWorld);
-      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 160))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
+      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / (m.userData.mechon ? 9 : 160)))) { const q = new V3().fromBufferAttribute(pos, i).applyMatrix4(mm); if (q.length() > 0.44) puntosCabeza.push(q); }
     });
   }
   // Partes duras del grande (cuerpo y cabeza con pelo; los brazos los
@@ -320,6 +393,9 @@ export async function dojo(ctx) {
   const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 19.8, up: 21.05, bow2: 21.75 };
   const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 2.9;
+  // Dónde toma cada uno la manga del otro (alto en el antebrazo: 0 = codo) y
+  // cuánto más lejos quedan para que los brazos se estiren y las manos se separen.
+  const YG_B = 0.0, YG_S = -0.13, SEP = -0.25, YS_DIR = 0.8, LAPY = 0.46, BAJO_Y = 0.02, BAJO_Z = 0.5; // YS_DIR > 0: el pequeño toma la manga por arriba
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
@@ -335,6 +411,9 @@ export async function dojo(ctx) {
     camera.lookAt(tgt);
     camera.fov = 50;
     camera.updateProjectionMatrix();
+    const DBG = new URLSearchParams(location.search).get("camB"); // DEBUG-B (quitar)
+    if (DBG === "top") { camera.position.set(1.9, 6, 0.61); camera.lookAt(1.9, 0, 0.6); camera.fov = 30; camera.updateProjectionMatrix(); }
+    if (DBG === "front") { camera.position.set(1.9, 1.3, 7); camera.lookAt(1.9, 1.0, 0.6); camera.fov = 22; camera.updateProjectionMatrix(); }
   }
 
   function update(t, medir = false) {
@@ -364,7 +443,7 @@ export async function dojo(ctx) {
     const paso = 1 - seg(t, 15.95, 16.4, E.inOut), pasoK = Math.sin(clamp((t - 15.95) / 0.45) * Math.PI);
     const sx0 = SX0 - 0.3 * paso + 0.14 * ajK + 0.12 * seg(t, T.grip - 0.35, T.grip, E.inOut);
     // Grande: dónde está su cadera en x antes de volar.
-    const GRIPX = SX0 + 0.26 + 0.95; // cerca: con estos brazos cortos, las manos llegan a la tela
+    const GRIPX = SX0 + 0.26 + 0.95 + SEP; // cerca: con estos brazos cortos, las manos llegan a la tela
     const runK = seg(t, T.run, T.grip, (k) => k * k * (2.2 - 1.2 * k)); // arranca, acelera, llega con impulso
     let bx = lerp(BX0, GRIPX, runK);
     bx -= 0.14 * seg(t, T.grip, T.load, E.out); // su impulso lo sigue llevando
@@ -401,7 +480,7 @@ export async function dojo(ctx) {
     const rp = running ? walk(runPh, 1.3) : {};
     const runIn = seg(t, T.run, T.run + 0.3) * (1 - seg(t, T.grip - 0.1, T.grip + 0.1));
     // Al cargar estira los dos brazos hacia el pequeño, con los codos doblados.
-    const garra = seg(t, T.run + 0.2, T.grip - 0.15, E.inOut) * (1 - seg(t, T.load, T.load + 0.2));
+    const garra = seg(t, T.run + 0.2, T.grip - 0.15, E.inOut) * (1 - 0.5 * seg(t, T.grip - 0.05, T.grip + 0.35, E.inOut)) * (1 - seg(t, T.load, T.load + 0.2));
     const bp = {
       bend: bowB * 0.55 + runIn * 0.2 - flex * 0.12 + brB * 0.02 + kamae * 0.06,
       nod: flex * -0.15 + bowB * 0.2 - runIn * 0.1,
@@ -422,8 +501,10 @@ export async function dojo(ctx) {
     // Trayectoria de la cadera del grande, ya libre de choques (medida con las
     // formas reales): sube por la espalda del pequeño, pasa alto por encima,
     // gira de cabeza lejos de su cara y cae de espaldas delante de él.
-    const hx = curva(t, [[T.load, bx], [19.75, xt + 0.85], [20.0, xt], [T.off, xt - 1.35], [20.32, xt - 2.4], [20.42, xt - 2.75], [20.62, xt - 3.0], [T.land, xt - 2.95]]);
-    const hy = curva(t, [[T.load, HIPB * BIG], [19.75, 2.0], [20.0, 2.72], [T.off, 3.0], [20.32, 3.02], [20.42, 2.95], [20.62, 1.75], [T.land, HY_LAND]], true);
+    // (auditor, 5.ª pasada: en 20.4 a 20.6 el pelo del grande, cabeza abajo,
+    // tocaba la cara del pequeño: el arco va ~13 cm más alto y un poco más lejos).
+    const hx = curva(t, [[T.load, bx], [19.75, xt + 0.85], [20.0, xt], [T.off, xt - 1.38], [20.32, xt - 2.53], [20.42, xt - 2.93], [20.62, xt - 3.2], [T.land, xt - 3.08]]);
+    const hy = curva(t, [[T.load, HIPB * BIG], [19.75, 2.0], [20.0, 2.78], [T.off, 3.1], [20.32, 3.15], [20.42, 3.08], [20.62, 1.88], [T.land, HY_LAND]], true);
     const th = t < T.load ? key(t, [[T.grip, 0], [T.load, 0.25, E.inOut]]) : curva(t, [[T.load, 0.25], [19.75, 0.9], [20.0, 1.6], [T.off, 2.3], [20.32, 3.2], [20.42, 3.8], [20.62, 4.42], [T.land, 4.71]]);
     const bounce = t > T.land ? Math.sin(clamp((t - T.land) / 0.25) * Math.PI) * 0.06 : 0;
     if (flying) {
@@ -455,7 +536,9 @@ export async function dojo(ctx) {
     const kManga = reach * (1 - seg(t, T.suelta, T.suelta + 0.15));
     const kSolapa = reach * (1 - seg(t, T.off, T.off + 0.15));
     const pegado = t >= T.load && t < T.off;
-    const kGB = seg(t, T.grip - 0.85, T.grip, E.inOut) * (1 - seg(t, T.turn - 0.05, T.turn + 0.12, E.inOut));
+    // El grande suelta antes de que el pequeño gire y baja los brazos: en el
+    // giro solo quedan las manos del pequeño en sus mangas (auditor, 5.ª pasada).
+    const kGB = seg(t, T.grip - 0.85, T.grip - 0.1, E.inOut) * (1 - seg(t, T.grip - 0.1, T.grip + 0.18, E.inOut));
     const agarrados = (reach > 0 || kGB > 0) && t < T.off + 0.15;
     // Nadie atraviesa a nadie. De pie: el grande se queda atrás. En la
     // proyección: el grande queda apoyado (ni se mete ni se separa). Después:
@@ -514,6 +597,16 @@ export async function dojo(ctx) {
       const wSL = reach * (1 - seg(t, T.turn, T.turn + 0.2));
       const wSR = reach * (u < 0.5 ? 1 - seg(u, 0, 0.4) : seg(u, 0.5, 0.9)) * suelta;
       const kb = seg(t, T.turn + 0.2, T.load + 0.1, E.inOut) * suelta;
+      // Después de soltar la solapa, el grande deja los brazos adelante y
+      // bajos (las manos abiertas a la altura del cinturón del pequeño) y el
+      // pequeño le agarra las mangas desde arriba: sus puños quedan arriba y
+      // las manos del grande abajo, separadas (auditor, 5.ª pasada).
+      const wBajo = seg(t, T.grip - 0.15, T.grip + 0.2, E.inOut) * (1 - seg(t, T.turn + 0.05, T.turn + 0.3, E.inOut));
+      if (wBajo > 0) for (const [sB, sS] of [[1, -1], [-1, 1]]) {
+        const w = sB === 1 ? wBajo : wBajo * (1 - seg(t, T.turn - 0.05, T.turn + 0.1));
+        alcanzar(B.arms[sB], wp(B.arms[sB].hand).lerp(S.spine.localToWorld(new V3(0.42 * sS, BAJO_Y, BAJO_Z)), w), new V3(0.3, -0.3, 1.2 * sB));
+      }
+      big.updateWorldMatrix(true, true);
       const delante = S.spine.localToWorld(new V3(0.62, 0.42, 0.48));
       if (kb > 0) alcanzar(B.arms[1], wp(B.arms[1].hand).lerp(delante, kb), new V3(0.5, 0.5, 1));
       small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
@@ -527,10 +620,18 @@ export async function dojo(ctx) {
           small.updateWorldMatrix(true, true);
           // Por debajo y por fuera de la manga (así su brazo va bajo, lejos
           // de la cara del pequeño).
-          const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, -0.06, 0)); return a.clone().add(e.localToWorld(new V3(sS, -0.06, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
-          const gR = sobreBrazo(S.arms[-1].el, -0.06, 0.124, desde(-1, 1));
-          agarrar(B, 1, gR.P, gR.n, new V3(0.3, -1, 0.3), colS, kGB, rBR);
-          const gL = sobreBrazo(S.arms[1].el, -0.06, 0.124, desde(1, -1));
+          // (auditor, 5.ª pasada: en 19.2 las cuatro manos se juntaban en un
+          // bulto). Cada uno toma la manga del otro junto al codo: con los
+          // brazos más estirados (ver GRIPX), las manos del grande quedan en
+          // los codos del pequeño y las del pequeño en los codos del grande.
+          const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, YG_B, 0)); return a.clone().add(e.localToWorld(new V3(sS, YG_B, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
+          // La mano derecha del grande (la del lado de la cámara) toma la
+          // solapa izquierda del pequeño, en el pecho (agarre clásico: solapa
+          // y manga), lejos de las manos del pequeño.
+          const nS = new V3(0, 0, 1).applyQuaternion(S.spine.getWorldQuaternion(new Q()));
+          const solapa = S.spine.localToWorld(new V3(-0.16, LAPY, 0.29));
+          agarrar(B, 1, solapa, nS.clone().add(new V3(0, 0, 0.35)).normalize(), new V3(0.2, -1, 0.6), colS, kGB, rBR);
+          const gL = sobreBrazo(S.arms[1].el, YG_B, 0.124, desde(1, -1));
           agarrar(B, -1, gL.P, gL.n, new V3(0.3, -1, -0.3), colS, kGB, rBL);
         }
         big.updateWorldMatrix(true, true);
@@ -539,12 +640,12 @@ export async function dojo(ctx) {
         // del grande, que le cuelga por el hombro (lo carga como una mochila).
         const hombroL = wp(S.arms[-1].sh), hombroR = wp(S.arms[1].sh);
         // Por debajo de la manga: la mano queda baja, lejos de su propia cara.
-        const bajo = (o, y, h) => { const a = o.localToWorld(new V3(0, y, 0)); return a.clone().add(new V3(0, -0.8, 0)).add(h.clone().sub(a).normalize().multiplyScalar(0.45)); };
-        const mL = sobreBrazo(B.arms[1].el, -0.1, 0.124, bajo(B.arms[1].el, -0.1, hombroL));
+        const bajo = (o, y, h) => { const a = o.localToWorld(new V3(0, y, 0)); return a.clone().add(new V3(0, YS_DIR, 0)).add(h.clone().sub(a).normalize().multiplyScalar(0.45)); };
+        const mL = sobreBrazo(B.arms[1].el, YG_S, 0.124, bajo(B.arms[1].el, YG_S, hombroL));
         if (wSL <= 0) dS[-1](0.15);
         agarrar(S, -1, mL.P, mL.n, polo(0, -1, 0.35), colB, wSL, rSL);
         let mR;
-        if (u < 0.5) mR = sobreBrazo(B.arms[-1].el, -0.1, 0.124, bajo(B.arms[-1].el, -0.1, hombroR));
+        if (u < 0.5) mR = sobreBrazo(B.arms[-1].el, YG_S, 0.124, bajo(B.arms[-1].el, YG_S, hombroR));
         else {
           // Donde el brazo del grande pasa más cerca de su hombro derecho.
           const e0 = wp(B.arms[1].el), e1 = wp(B.arms[1].hand), d = e1.clone().sub(e0), kk = clamp(hombroR.clone().sub(e0).dot(d) / d.lengthSq(), 0, 0.75);
@@ -753,6 +854,7 @@ export async function gigantes(ctx) {
   sol.target.position.set(-0.5, 2, -0.5);
   sol.shadow.camera.far = 50;
   const r = prng(55);
+  const JARD = { x: -3.05, z: 5.72, w: 1.5 };
   // Suelo de ciudad continuo: llega al horizonte y la niebla lo funde.
   const suelo = mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: sueloTex(), roughness: 0.9 }), false);
   suelo.rotation.x = -Math.PI / 2; suelo.position.set(4, 0, 4); scene.add(suelo);
@@ -770,12 +872,13 @@ export async function gigantes(ctx) {
   // tapas de alcantarilla y flechas pintadas.
   const blancoM = mat("#e9e6df", { r: 0.8 });
   for (let k = 0; k < 8; k++) scene.add(at(mesh(G.box(0.85, 0.022, 0.22, 0.005), blancoM, false), 2.1, 0.013, 2.62 + k * 0.4));
-  for (const [x, z] of [[-3.3, 3.1], [-1.1, 4.7]]) {
+  for (const [x, z] of [[-5.6, 3.3], [0.9, 4.75]]) { // fuera del primer plano (auditor: «asfalto con una alcantarilla»)
     const tapa = at(mesh(G.cyl(0.22, 0.22, 0.02, 24), mat("#24232c", { r: 0.6, m: 0.4 }), false), x, 0.022, z); scene.add(tapa);
     scene.add(at(mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 24), mat("#55535e", { r: 0.5, m: 0.5 }), false), x, 0.03, z)).children.at(-1).rotation.x = Math.PI / 2;
   }
   const flecha = new THREE.Shape(); flecha.moveTo(-0.35, -0.05); flecha.lineTo(0.12, -0.05); flecha.lineTo(0.12, -0.14); flecha.lineTo(0.35, 0); flecha.lineTo(0.12, 0.14); flecha.lineTo(0.12, 0.05); flecha.lineTo(-0.35, 0.05); flecha.closePath();
-  for (const x of [-0.9, 1.6]) { const f = at(mesh(new THREE.ShapeGeometry(flecha), blancoM, false), x, 0.024, 3.0); f.rotation.x = -Math.PI / 2; scene.add(f); }
+  for (const x of [-7.4, 5.2]) { const f = at( // lejos de la línea del subtítulo (auditor, 27.0: «medium businesses →»)
+    mesh(new THREE.ShapeGeometry(flecha), blancoM, false), x, 0.024, 3.0); f.rotation.x = -Math.PI / 2; scene.add(f); }
   // Mobiliario de la acera: hidrante, papelera, banca y dos faroles.
   const hid = at(new THREE.Group(), -4.45, 0.08, 2.05); scene.add(hid);
   const rojo = mat("#d23a2c", { r: 0.5 });
@@ -825,6 +928,27 @@ export async function gigantes(ctx) {
     const tr = at(new THREE.Group(), x, 0.08, 5.92); scene.add(tr);
     tr.add(at(mesh(G.cyl(0.05, 0.07, 0.45, 8), troncoM), 0, 0.22, 0));
     tr.add(at(mesh(G.sph(0.3, 14), x > 1 ? copaM : copa2), 0, 0.62, 0));
+  }
+  // Jardinera de la acera de enfrente: primer plano de 22.4 a 27.5 (llena la
+  // parte de abajo del cuadro; auditor, 5.ª pasada). Madera oscura, arbustos y
+  // flores; baja, para que no suba a la línea del subtítulo. Queda a la
+  // izquierda de todo lo que se ve desde 28.8 (no aparece en el plano de la torre).
+  const jard = at(new THREE.Group(), JARD.x, 0.08, JARD.z); scene.add(jard);
+  const maderaJ = mat("#4a2f1c", { r: 0.75 }), tierraJ = mat("#2e1f15", { r: 0.95 });
+  jard.add(at(mesh(G.box(JARD.w, 0.2, 0.44, 0.03), maderaJ), 0, 0.1, 0));
+  for (const x of [-JARD.w / 2 + 0.04, JARD.w / 2 - 0.04]) jard.add(at(mesh(G.box(0.08, 0.24, 0.5, 0.02), maderaJ), x, 0.12, 0));
+  jard.add(at(mesh(G.box(JARD.w - 0.08, 0.02, 0.38, 0.005), tierraJ, false), 0, 0.2, 0));
+  {
+    const rj = prng(404), verdes = [mat("#2f6f33", { r: 0.85 }), mat("#3f8a3c", { r: 0.85 }), mat("#285c2c", { r: 0.85 })];
+    const flores = ["#ff5a1f", "#ffd23f", "#c06bff", "#f4f1ea", "#ff7aa8"].map((c) => mat(c, { r: 0.7 }));
+    for (let i = 0; i < 14; i++) {
+      const x = -JARD.w / 2 + 0.12 + (i / 13) * (JARD.w - 0.24) + (rj() - 0.5) * 0.06, z = (rj() - 0.5) * 0.2, r = 0.09 + rj() * 0.05;
+      const b = at(mesh(G.sph(1, 14), verdes[i % 3]), x, 0.2 + r * 0.55, z); b.scale.set(r * 1.2, r, r); jard.add(b);
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = -JARD.w / 2 + 0.1 + rj() * (JARD.w - 0.2), z = (rj() - 0.5) * 0.3;
+      jard.add(at(mesh(G.sph(0.028 + rj() * 0.014, 8), flores[i % 5], false), x, 0.3 + rj() * 0.05, z));
+    }
   }
   // Sin autos que pasen (auditor, 4 dic: un taxi y un camión pasaban pegados a
   // la cámara entre 25.4 y 27 s).
@@ -931,6 +1055,11 @@ export async function gigantes(ctx) {
   const V = new THREE.Vector3();
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.6, rise: 27.6, giants: 28.8, spin: 32.55 };
+  const CAM = {
+    p0: [-2.9, 1.6, 8.6], p1: [-2.8, 1.55, 9.0], p2: [-2.62, 1.5, 9.3], p3: [-2.3, 1.4, 10.2],
+    t0: [-2.85, 0.16, 1.0], t1: [-2.75, 0.18, 1.0], t2: [-2.4, 0.2, 0.8], t3: [-1.9, 0.2, 0.6],
+    f0: 30, f2: 32, f3: 36,
+  };
   function update(t) {
     // Cámara primero (todo lo demás la puede usar). Valores antes del dolly de
     // escenas.js (1.12). Desde 28.8 s, plano medio cerca de las tiendas (el
@@ -939,17 +1068,22 @@ export async function gigantes(ctx) {
     // que se vea que los pisos salen de la calle.
     const sp = Math.max(0, t - T.spin);
     const rise = Math.min(sp * sp * 0.75 + sp * 0.35, 4.4);
-    const p = key(t, [[22.4, [-2.95, 1.35, 5.0]], [24.0, [-2.8, 1.4, 5.5], E.inOut], [26.3, [-2.3, 1.6, 6.6], E.inOutSine],
-      [27.5, [-1.7, 1.3, 8.5], E.inOut], [28.8, [-0.75, 0.93, 13.0], E.inOut], [32.5, [-0.8, 0.93, 12.7], E.inOutSine],
+    // (auditor, 5.ª pasada: de 23 a 27.5 la mitad de abajo era asfalto vacío.)
+    // Hasta 27.5 la cámara está baja, del otro lado de la calle, con lente más
+    // cerrado: la tienda y la dueña llenan la parte de arriba, la calle oscura
+    // queda detrás del subtítulo y abajo entra la jardinera de la acera de
+    // enfrente (primer plano). Después se abre al plano de la torre.
+    const p = key(t, [[22.4, CAM.p0], [24.0, CAM.p1, E.inOut], [26.3, CAM.p2, E.inOutSine],
+      [27.5, CAM.p3, E.inOut], [28.8, [-0.75, 0.93, 13.0], E.inOut], [32.5, [-0.8, 0.93, 12.7], E.inOutSine],
       [34.6, [-0.85, 0.95, 13.7], E.inOutSine]]);
-    const tg = key(t, [[22.4, [-2.85, 0.0, 1.0]], [24.0, [-2.7, 0.0, 1.0], E.inOut], [26.3, [-2.2, 0.1, 0.8], E.inOutSine],
-      [27.5, [-1.6, 0.05, 0.5], E.inOut], [28.8, [-0.75, 0.3, 0.5], E.inOut], [32.5, [-0.8, 0.3, 0.5], E.inOutSine],
+    const tg = key(t, [[22.4, CAM.t0], [24.0, CAM.t1, E.inOut], [26.3, CAM.t2, E.inOutSine],
+      [27.5, CAM.t3, E.inOut], [28.8, [-0.75, 0.3, 0.5], E.inOut], [32.5, [-0.8, 0.3, 0.5], E.inOutSine],
       [34.6, [-0.85, 0.3, 0.5], E.inOutSine]]);
     const [sx, sy] = shake(t, T.rise + 0.1, 0.06, 1.4);
     const sube = rise * 0.88;
     camera.position.set(p[0] + sx, p[1] + sy + sube, p[2]);
     camera.lookAt(tg[0], tg[1] + sube, tg[2]);
-    camera.fov = key(t, [[22.4, 44], [26.3, 46]]);
+    camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.5, CAM.f3, E.inOut], [28.8, 46, E.inOut]]);
     camera.updateProjectionMatrix();
 
     // Luces de la tienda y café que aparece
