@@ -64,7 +64,7 @@ CUES = [
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
     (56.0, "pasos", 1, -25, 3.2), (56.2, "brillo", 1, -19, None), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
-    (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
+    (59.72, "pop", 2, -19, None), (60.02, "pop", 3, -19, None), (60.32, "pop", 2, -19, None),  # ronda 10: las tres pilas crecen en 67.65, 67.95 y 68.25 del video (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
     (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), # Ronda 7 (agente D): los oxidados saltan uno tras otro, los nuevos encajan y la máquina arranca.

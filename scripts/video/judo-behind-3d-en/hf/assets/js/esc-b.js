@@ -395,7 +395,6 @@ export async function dojo(ctx) {
     // y, si aun así toca (la mano viene de donde estaba), se aparta de la tela.
     let kf = lerp(0.3, k, w), extra = 0;
     for (let it = 0; it < 24; it++) { const pen = poner(off, extra, kf); if (pen <= -HOLGURA) break; if (kf > 0) kf = Math.max(0, kf - 0.1); else extra += pen + HOLGURA + 0.002; }
-    if (globalThis.__dojoDbg) { let wc = null, wv = -9; SEGURO = true; for (const [p, r] of puntosMano(A, true)) for (const c of cols) { const d = r - distancia(c, p) + (c.mano ? MANO_AIRE : 0); if (d > wv) { wv = d; wc = c; } } SEGURO = false; globalThis.__dojoDbg.push({ peor: wc && (wc.m.geometry.type + " k" + wc.k + " mano" + !!wc.mano + " " + (wc.m.parent && wc.m.parent.type)), wv: +wv.toFixed(3) }); const tgt = rest.clone().lerp(P.clone().addScaledVector(n, off), w).addScaledVector(n, extra); globalThis.__dojoDbg.push({ U: U === S ? "S" : "B", s, w: +w.toFixed(2), off: +off.toFixed(3), extra: +extra.toFixed(3), kf: +kf.toFixed(2), err: +wp(A.hand).distanceTo(tgt).toFixed(3), reach: +(wp(A.sh).distanceTo(tgt)).toFixed(3), pen: +penetra(puntosMano(A, true), cols).toFixed(3) }); }
   }
   // Brazo (manga y antebrazo con su tela), como esferas sobre el eje.
   function puntosBrazo(A) {
@@ -413,7 +412,6 @@ export async function dojo(ctx) {
     const pts = () => { A.hand.updateWorldMatrix(true, true); return penetra(puntosMano(A, true).concat(puntosBrazo(A)), cols); };
     for (let it = 0; it < 14; it++) {
       const pen = pts(); if (pen <= -HOLGURA) return;
-      if (globalThis.__dojoDbg) globalThis.__dojoDbg.push({ despega: (U === S ? "S" : "B") + s, pen: +pen.toFixed(3), mano: +penetra(puntosMano(A, true), cols).toFixed(3), brazo: +penetra(puntosBrazo(A), cols).toFixed(3) });
       const H0 = wp(A.hand), pole = wp(A.el).sub(wp(A.sh)), g = new V3();
       for (const [i, e] of [[0, new V3(0.01, 0, 0)], [1, new V3(0, 0.01, 0)], [2, new V3(0, 0, 0.01)]]) { alcanzar(A, H0.clone().add(e), pole); g.setComponent(i, (pts() - pen) / 0.01); }
       if (g.lengthSq() < 1e-8) g.set(0, 1, 0);
