@@ -750,8 +750,7 @@ export async function dojo(ctx) {
           // (7.ª pasada: tomada por debajo, los dedos quedaban del otro lado de
           // la manga y la mano parecía hundida.) Ahora por encima y del lado de
           // la cámara: el dorso de la mano y los nudillos quedan sobre la tela.
-          // (10.ª pasada) Del lado que mira al hombro del pequeño y un poco por arriba: queda a su alcance.
-          const m = sobreBrazo(o, YG_S, 0.124, a.clone().add(hombroL.clone().sub(a).normalize()).add(new V3(0, 0.35, 0.25)));
+          const m = sobreBrazo(o, YG_S, 0.124, a.clone().add(new V3(0, YS_DIR, SL_Z)).add(hombroL.clone().sub(a).normalize().multiplyScalar(0.3)));
           agarrar(S, -1, m.P, m.n, polo(0, -1, 0.35), colB, wSL1, rS[-1]);
         }
         small.updateWorldMatrix(true, true);
