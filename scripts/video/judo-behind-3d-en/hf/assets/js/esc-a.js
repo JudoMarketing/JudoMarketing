@@ -1180,7 +1180,7 @@ export async function cuarto(ctx) {
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.0, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.68, 48], [8.4, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
