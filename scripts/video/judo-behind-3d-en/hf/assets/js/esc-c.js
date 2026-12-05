@@ -345,7 +345,7 @@ export async function diagnostico(ctx) {
   // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
   const ESTR = [0, -1.07, 520 / 396]; // ronda 8: abajo, centrada, 520 px de ancho
   // Etiqueta GOAL (ronda 6): [dx, y, dz, ancho] respecto a la meta.
-  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL_LADO = [-1.75, 0.3];
+  const GOALP = [0.0, 1.62, 0.75, 2.08], GOAL_LADO = [-2.3, 0.3];
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
   const lupa = new THREE.Group(); scene.add(lupa);
