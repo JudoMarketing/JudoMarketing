@@ -188,13 +188,18 @@ export async function caminata(ctx) {
   // y Junior abre los dedos y saca la mano por fuera del borde.
   // Giros con pasos: turnA de frente a la cámara después del choque (deliver
   // 74.20), turn de espaldas cuando termina «on us» (78.98).
-  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.2, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.45, walk: 75.5, turn: 79.05, away: 80.05 };
+  const T = { give: 70.0, take: 70.35, slide: 70.7, held: 70.95, release: 71.4, read: 71.62, ring: 71.2, side: 72.95, leave: 73.3, five: 74.3, turnA: 74.4, walk: 75.9, turn: 79.05, away: 80.05 };
   // El giro de espaldas (auditor, 5.ª pasada: parecía una base giratoria) va
   // en 4 pasos de verdad (1.25 s) y el último paso ya es el primero de la caminata.
   // Giro hacia la cámara (auditor, 6.ª pasada: se leía como un latigazo de 90°
   // en 0.2 s): 1.2 s en 3 pasos, con el cuerpo girando de corrido (arranca y
   // frena suave) mientras los pies pivotan uno por uno.
-  const DUR_A = 1.2, N_A = 3, DUR_B = 1.25, N_B = 4;
+  // (auditor, 7.ª pasada: todavía se leía de golpe en 82.80 a 82.93 del video.
+  // Tres causas: el giro de 66° en 1.2 s, la cabeza que saltaba 3° cuando
+  // cambiaba a «de frente» y, al terminar el giro, el cuerpo que saltaba 9 cm
+  // a su sitio. Ahora gira en 1.7 s, la cabeza cambia de corrido y la caminata
+  // sigue desde donde quedaron los pies.)
+  const DUR_A = 1.7, N_A = 3, DUR_B = 1.25, N_B = 4;
   T.away = T.turn + DUR_B - 0.25;
   const V = 0.85, RF = 1.15;
   const cTmp = new THREE.Color(), cTop = new THREE.Color("#5b86ff"), cBot = new THREE.Color("#ffd3a6"), sTop = new THREE.Color("#3a2c86"), sBot = new THREE.Color("#ff8a4a");
@@ -248,6 +253,11 @@ export async function caminata(ctx) {
     return { ...o, psi, x, z };
   }
   const D1 = V * rampa(1e9, T.walk, T.turn, 0.4, 0.45);
+  const AFIN = {};
+  for (const sd of [-1, 1]) {
+    const A = pasos(T.turnA + DUR_A, T.turnA, DUR_A, -sd * RF, sd * RF, 0.6 * sd, 1.0, N_A, sd, true);
+    AFIN[sd] = { x: A.x + sd * 0.1, z: A.z };
+  }
   function trayecto(t, sd) {
     // sd = -1 Junior (a la izquierda), +1 el cliente.
     const x0 = 0.6 * sd, d1 = V * rampa(t, T.walk, T.turn, 0.4, 0.45), d2 = V * rampa(t, T.away, 1e9, 0.45, 0);
@@ -255,9 +265,10 @@ export async function caminata(ctx) {
     const A = pasos(t, T.turnA, DUR_A, -sd * RF, sd * RF, x0, 1.0, N_A, sd, true);
     A.x += sd * 0.1 * E.inOutSine(clamp((t - T.turnA) / DUR_A));
     if (t < T.turnA + DUR_A) return { ...A, z: A.z + d1 };
-    const xA = x0 + sd * 0.1;
-    const B = pasos(t, T.turn, DUR_B, 0, -sd * Math.PI, xA, 1.0 + D1, N_B, -sd);
-    if (t < T.turn + DUR_B) return { ...B, z: t < T.turn ? 1.0 + d1 : B.z };
+    // Donde terminaron los pasos del giro (antes saltaba a x0 ± 0.1, z = 1.0).
+    const xA = AFIN[sd].x, zA = AFIN[sd].z;
+    const B = pasos(t, T.turn, DUR_B, 0, -sd * Math.PI, xA, zA + D1, N_B, -sd);
+    if (t < T.turn + DUR_B) return { ...B, z: t < T.turn ? zA + d1 : B.z };
     return { ...B, z: B.z - d2 };
   }
   function rumbo(t, sd) { return trayecto(t, sd).psi; }
@@ -364,9 +375,10 @@ export async function caminata(ctx) {
     const lookEach = seg(t, 82.2, 82.6) * (1 - seg(t, 83.6, 84.2)) + seg(t, 78.55, 78.8, E.inOut) * (1 - seg(t, 79.2, 79.5, E.inOut));
     const nodPre = Math.sin(clamp((t - 78.75) / 0.4) * Math.PI) * 0.12;
     const shake = nope * Math.sin((t - 72.85) * 15) * 0.32;
-    const facing = t > T.turnA + 0.3;
-    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: (facing ? lookEach * 0.5 : 0.05) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
-    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: (facing ? -lookEach * 0.5 : read * 0.35) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
+    // De «mirarse» a «de frente» de corrido (antes cambiaba en un cuadro).
+    const fw = seg(t, T.turnA + 0.1, T.turnA + 0.8, E.inOutSine);
+    jr.pose({ ...wj, twist: wj.twist + leadJ * 0.55, nod: wj.nod - 0.03 - fiveUp * 0.12 + nodPre, look: lerp(0.05, lookEach * 0.5, fw) + shake + leadJ * 0.5, cock: nope * 0.06, blink: blinkAt(t, 11), smile: 1.2 + fiveUp * 0.4, smileW: 1.1, brow: fiveUp * 0.03 });
+    cl.pose({ ...wc, twist: wc.twist + leadC * 0.55, nod: wc.nod - 0.03 + read * 0.22 - fiveUp * 0.12 + nodPre, look: lerp(read * 0.35, -lookEach * 0.5, fw) + leadC * 0.5, blink: blinkAt(t, 13) * 0.85, smile: 1.0 + seg(t, T.held, T.held + 0.3) * 0.45, smileW: 1.1, brow: 0.015 + fiveUp * 0.03, bend: wc.bend + seg(t, T.take - 0.1, T.take + 0.3) * (1 - seg(t, T.release, T.release + 0.3)) * 0.06 });
     // Pie de apoyo que pivota en los giros.
     for (const [ch, P] of [[jr, PJ], [cl, PC]]) for (const s of [-1, 1]) ch.userData.legs[s].hip.rotation.y = P.plant[s];
     manoLibre(jr); manoLibre(cl);
@@ -459,7 +471,7 @@ export async function caminata(ctx) {
       }
     }
     // ---- Anillo de suscripción con los 12 meses
-    const rk = seg(t, T.ring, T.ring + 0.5, E.outBack) * (1 - seg(t, T.leave + 0.6, T.leave + 1.0));
+    const rk = seg(t, T.ring, T.ring + 0.5, E.outBack) * (1 - seg(t, T.leave + 0.5, T.leave + 1.1, E.inOutSine)); // se va en 0.6 s (ronda 7)
     ringG.visible = rk > 0.001;
     {
       // Centro en (540, RING_Y) px a BADGE_D de la cámara; radio en pantalla ≈ RING_R px
@@ -476,9 +488,9 @@ export async function caminata(ctx) {
     // ---- Destellos del choque de manos
     const cp = clap.geometry.attributes.position;
     clap.userData.seeds.forEach((s, i) => { const k = clamp((t - T.five - s[3] * 0.1) / 0.6); const a = s[0] * Math.PI * 2, b = (s[1] - 0.5) * Math.PI; cp.setXYZ(i, P5.x + Math.cos(a) * Math.cos(b) * k * 0.7, P5.y + Math.sin(b) * k * 0.7, P5.z + 0.15 + Math.sin(a) * Math.cos(b) * k * 0.4); });
-    cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - clamp((t - T.five - 0.25) / 0.4)) : 0;
+    cp.needsUpdate = true; clap.material.opacity = t > T.five ? 0.85 * (1 - E.inOutSine(clamp((t - T.five - 0.2) / 0.55))) : 0;
     // ---- ME/YOU se van antes de que suban las insignias
-    const tagK = 1 - seg(t, 74.95, 75.4, E.inOut);
+    const tagK = 1 - seg(t, 74.9, 75.5, E.inOut);
     // (más bajas que en las otras escenas: con la cámara que mira más abajo
     // quedarían en los 220 px de arriba)
     for (const ch of [jr, cl]) { const tg2 = ch.userData.tag; tg2.visible = tagK > 0.01; tg2.material.opacity = tagK; tg2.position.y = 2.5; }

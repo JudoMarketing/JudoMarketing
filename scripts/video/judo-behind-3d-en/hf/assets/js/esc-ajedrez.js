@@ -1,10 +1,10 @@
-// Escenas 6 y 7 (34.6 a 45.4 s): el ajedrez. Un peón no puede mover de frente
+// Escenas 6 y 7 (34.6 a 45.0 s; ronda 7: el corte al $99 pasó a 45.0): el ajedrez. Un peón no puede mover de frente
 // al rey gigante; con un plan se desliza, salta como caballo, se corona reina
 // y gana presencia. «We don't try to stop the big players head-on. We build
 // strategies so your business has less friction, more agility, and can scale
 // its online presence.»
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, stage, sparkles, dustPuff, shake, blinkAt, tuboLuz, cloud } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, stage, sparkles, dustPuff, shake, blinkAt, cloud } from "./kit.js";
 
 const V2 = (pts) => pts.map(([r, y]) => new THREE.Vector2(r, y));
 function lathe(pts, m, s = 48) { return mesh(new THREE.LatheGeometry(V2(pts), s), m); }
@@ -101,6 +101,46 @@ function iconTex(kind) {
   });
 }
 
+// Cinta plana del plan (ronda 7): borde oscuro abajo, cinta dorada encima y
+// una flecha al final. reveal(k) la dibuja de 0 a 1; opacidad(k) la funde.
+function cintaPlan(curva) {
+  const N = 140;
+  const banda = (ancho, y) => {
+    const pos = [], idx = [], lado = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, p = curva.getPointAt(u), tg = curva.getTangentAt(u);
+      lado.crossVectors(tg, up).normalize().multiplyScalar(ancho / 2);
+      pos.push(p.x - lado.x, y, p.z - lado.z, p.x + lado.x, y, p.z + lado.z);
+      if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+    return geo;
+  };
+  const mBorde = new THREE.MeshBasicMaterial({ color: "#160c33", transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const mOro = new THREE.MeshBasicMaterial({ color: "#ffd36a", transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const borde = new THREE.Mesh(banda(0.3, 0.094), mBorde), oro = new THREE.Mesh(banda(0.17, 0.1), mOro);
+  borde.renderOrder = 5; oro.renderOrder = 6;
+  const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(0, h); s.lineTo(-w, 0); s.lineTo(w, 0); s.closePath(); return new THREE.ShapeGeometry(s); };
+  const pB = new THREE.Mesh(tri(0.3, 0.42), mBorde), pO = new THREE.Mesh(tri(0.21, 0.3), mOro);
+  pB.renderOrder = 5; pO.renderOrder = 6;
+  const g = new THREE.Group(); g.add(borde, oro, pB, pO);
+  g.reveal = (k) => {
+    k = clamp(k);
+    const n = Math.floor(N * k) * 6;
+    borde.geometry.setDrawRange(0, n); oro.geometry.setDrawRange(0, n);
+    const u = Math.max(0.001, k), p = curva.getPointAt(u), tg = curva.getTangentAt(u);
+    for (const [m, y, dz] of [[pB, 0.095, -0.06], [pO, 0.101, 0]]) {
+      m.position.set(p.x + tg.x * dz, y, p.z + tg.z * dz);
+      m.rotation.set(-Math.PI / 2, 0, Math.atan2(-tg.x, -tg.z) + Math.PI);
+    }
+    g.visible = k > 0.001;
+  };
+  g.opacidad = (k) => { mBorde.opacity = 0.85 * k; mOro.opacity = k; };
+  g.reveal(0);
+  return g;
+}
+
 function maderaTex() {
   return canvasTex(512, 512, (g, w, h) => {
     const rr = prng(77);
@@ -176,7 +216,10 @@ export async function ajedrez(ctx) {
   path.forEach(([x, z], i) => { const p = at(mesh(G.box(0.92, 0.02, 0.92, 0.01), glowM[i], false), x, 0.075, z); scene.add(p); });
   // El camino va pegado al tablero (debajo de la base del peón, que lo tapa
   // al pasar): antes subía 0.4 en los saltos y atravesaba al peón.
-  const route = tuboLuz(path.map(([x, z]) => new THREE.Vector3(x, 0.09, z)), C.lilac, 0.032);
+  // Ronda 7: la línea lila fina casi no se veía sobre el tablero lila. Ahora
+  // es una cinta plana dorada de 0.17 de ancho sobre un borde oscuro (0.3),
+  // con una flecha al final: se lee como camino desde lejos.
+  const route = cintaPlan(new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z))));
   scene.add(route);
   // Efectos
   const sweat = [0, 1, 2].map(() => { const d = mesh(G.sph(0.045, 10), new THREE.MeshStandardMaterial({ color: "#9fd8ff", roughness: 0.5, transparent: true, opacity: 0.85 }), false); d.scale.y = 1.4; scene.add(d); return d; });
@@ -190,7 +233,7 @@ export async function ajedrez(ctx) {
   const promo = sparkles(60, "#ffe08a", 0.12, 45); scene.add(promo);
   const rings = [0, 1, 2].map(() => { const rg = mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9a5ff").multiplyScalar(1.3), transparent: true }), false); rg.rotation.x = Math.PI / 2; scene.add(rg); return rg; });
   const icons = ["web", "pin", "star"].map((k) => { const b = new THREE.Mesh(new THREE.CircleGeometry(0.44, 40), new THREE.MeshBasicMaterial({ map: iconTex(k), transparent: true })); scene.add(b); return b; });
-  const iconT = [43.25, 43.6, 43.95];
+  const iconT = [43.2, 43.38, 43.56]; // ronda 7: los tres listos antes de 44.1
   // Ronda 5: los íconos van en arco ARRIBA de la reina (web a la izquierda,
   // mapa arriba, reseñas a la derecha): llenan la pared de arriba (las fichas
   // bajaron) y quedan a más de 60 px del borde derecho.
@@ -276,8 +319,9 @@ export async function ajedrez(ctx) {
     } else {
       // Plano final de lado: la reina (derecha) frente al rey (izquierda),
       // los dos por encima de la línea del subtítulo y debajo de las fichas.
-      p = key(t, [[T.promo, pc("D2")], [43.35, [CX + 0.4, CY - 0.1, -1.4], E.inOut], [45.4, [CX, CY, -1.6], E.inOutSine]]);
-      tg = key(t, [[T.promo, tc("D2")], [43.35, [-0.5, TY - 0.05, -1.85], E.inOut], [45.4, [-0.5, TY, -1.9], E.inOutSine]]);
+      // Ronda 7: la escena termina en 45.0 (corte con zoom de 44.75 a 45.25).
+      p = key(t, [[T.promo, pc("D2")], [43.35, [CX + 0.4, CY - 0.1, -1.4], E.inOut], [45.25, [CX, CY, -1.6], E.inOutSine]]);
+      tg = key(t, [[T.promo, tc("D2")], [43.35, [-0.5, TY - 0.05, -1.85], E.inOut], [45.25, [-0.5, TY, -1.9], E.inOutSine]]);
     }
     const [sx, sy] = shake(t, T.contact, 0.05, 0.4);
     camera.position.set(p[0] + sx, p[1] + sy, p[2]); camera.lookAt(...tg);
@@ -347,7 +391,7 @@ export async function ajedrez(ctx) {
     // Plan: casillas que se encienden en orden y la flecha que las une
     glowM.forEach((m, i) => { m.opacity = seg(t, T.plan + i * 0.17, T.plan + i * 0.17 + 0.45) * (0.6 + Math.sin(t * 4 + i) * 0.12) * (1 - seg(t, T.promo + 0.6, T.promo + 1.2)); });
     route.reveal(seg(t, T.plan + 0.2, T.plan + 1.3, E.inOut));
-    route.children.forEach((c) => { c.material.transparent = true; c.material.opacity = 1 - seg(t, T.promo + 0.3, T.promo + 0.9); });
+    route.opacidad(1 - seg(t, T.promo + 0.3, T.promo + 0.9));
     // Estela al deslizarse
     const tp = trail.geometry.attributes.position;
     trail.userData.seeds.forEach((s, i) => { const back = s[0] * 0.5; const tt = Math.max(T.glide, Math.min(t - back, T.promo)); const p = pawnState(tt); tp.setXYZ(i, p.pos.x + (s[1] - 0.5) * 0.3, 0.15 + p.hop + s[2] * 0.6, p.pos.z + (s[3] - 0.5) * 0.3); });
@@ -374,10 +418,11 @@ export async function ajedrez(ctx) {
     camR.set(1, 0, 0).applyQuaternion(camera.quaternion); camU.set(0, 1, 0).applyQuaternion(camera.quaternion);
     camF.copy(camera.position).sub(qHead).normalize();
     icons.forEach((b, i) => {
-      // Ronda 6: nacen en 0.5 s y se van con un fundido de 0.5 s que termina
-      // en el corte (antes se encogían en 0.15 s, de 44.8 a 45.1).
-      const k = seg(t, iconT[i], iconT[i] + 0.5, E.outBack), fo = 1 - seg(t, 44.75 + i * 0.06, 45.25 + i * 0.06, E.inOut);
-      b.visible = k > 0.001 && fo > 0.001; b.scale.setScalar(Math.max(0.001, k)); b.material.opacity = fo;
+      // Ronda 6: nacen en 0.5 s. Ronda 7: se van con un fundido de 0.5 s (y
+      // se encogen un poco) que termina antes de 44.75, cuando empieza el zoom
+      // del corte (45.0): de 44.15 a 44.71.
+      const k = seg(t, iconT[i], iconT[i] + 0.5, E.outBack), fo = 1 - seg(t, 44.15 + i * 0.03, 44.65 + i * 0.03, E.inOutSine);
+      b.visible = k > 0.001 && fo > 0.001; b.scale.setScalar(Math.max(0.001, k * (0.75 + 0.25 * fo))); b.material.opacity = fo;
       const [dx, dy] = ARCO[i];
       b.position.copy(qHead).addScaledVector(camR, dx + Math.sin(t * 1.3 + i) * 0.04).addScaledVector(camU, dy + Math.sin(t * 2 + i) * 0.06).addScaledVector(camF, 0.9);
       b.quaternion.copy(camera.quaternion);

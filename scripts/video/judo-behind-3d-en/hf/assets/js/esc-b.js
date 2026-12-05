@@ -124,11 +124,13 @@ export async function dojo(ctx) {
     for (let k = -1; k <= 1; k++) p.add(at(mesh(G.box(0.05, 2.6, 0.08, 0.01), woodM), k * 0.53, 0, 0.03));
     for (let k = -2; k <= 2; k++) p.add(at(mesh(G.box(1.6, 0.05, 0.08, 0.01), woodM), 0, k * 0.52, 0.03));
   }
-  // Estandarte con el logo: se desenrolla con el golpe de 15.05 s.
-  const banPiv = at(new THREE.Group(), 0.6, 4.55, -3.55); scene.add(banPiv);
-  const ban = at(new THREE.Group(), 0, -1.35, 0); banPiv.add(ban);
-  ban.add(mesh(G.box(1.5, 2.6, 0.05, 0.02), mat("#2a1d4a", { r: 0.75 })));
-  const lg = logo3d(ctx.logo, 1.2); lg.position.z = 0.06; lg.scale.setScalar(0.9); ban.add(lg);
+  // Estandarte con el logo (7.ª pasada: ya colgado al empezar la escena, no
+  // se desenrolla de golpe; y más bajo y más corto: la vara queda por debajo
+  // de los 220 px de arriba en todo el dojo). Se mece con el golpe de 15.05 s.
+  const banPiv = at(new THREE.Group(), 0.6, 3.72, -3.55); scene.add(banPiv);
+  const ban = at(new THREE.Group(), 0, -1.12, 0); banPiv.add(ban);
+  ban.add(mesh(G.box(1.42, 2.16, 0.05, 0.02), mat("#2a1d4a", { r: 0.75 })));
+  const lg = logo3d(ctx.logo, 1.2); lg.position.z = 0.06; lg.scale.setScalar(0.84); ban.add(lg);
   lg.children.forEach((m) => m.material.color.multiplyScalar(0.8));
   const rod = at(mesh(G.cyl(0.05, 0.05, 1.8, 10), woodM), 0, 0, 0.05); rod.rotation.z = Math.PI / 2; banPiv.add(rod);
   scene.add(at(mesh(new THREE.PlaneGeometry(30, 14), mat("#5a3920", { r: 0.7 })), 0, -0.21, 13.5)).children.at(-1).rotation.x = -Math.PI / 2;
@@ -176,10 +178,13 @@ export async function dojo(ctx) {
   // Alumnos sentados en seiza al borde del tatami, de espaldas: llenan la
   // parte de abajo del cuadro, siguen la pelea con la cabeza y reaccionan a la
   // caída.
-  const ALZ = 6.4;
-  const alumnos = [[-3.3, "#e2b33c", "short", "#2a1a12"], [-1.95, "#ff7a2a", "wavy", "#3a2414"], [-0.55, "#2fa36b", "tufts", "#1d140e"], [0.85, "#3b82f6", "short", "#4a2c18"], [2.25, "#e2b33c", "wavy", "#1d140e"], [3.65, "#ff7a2a", "tufts", "#2a1a12"], [5.05, "#2fa36b", "short", "#3a2414"]].map(([x, belt, hair, hc], i) => {
+  // (7.ª pasada: con siete en fila, alguno quedaba partido por el borde en
+  // los planos quietos.) Tres alumnos puestos donde la cámara los ve enteros:
+  // dos en el plano del saludo y el agarre (14.8 a 19.4) y uno en el de la
+  // caída (20.9 a 22.7); entre los dos planos entran y salen con el paneo.
+  const alumnos = [[1.62, 6.3, "#e2b33c", "short", "#2a1a12"], [2.4, 6.32, "#ff7a2a", "wavy", "#3a2414"], [-0.05, 6.42, "#2fa36b", "tufts", "#1d140e"]].map(([x, z, belt, hair, hc], i) => {
     const k = toy({ shirt: "#e4e4ea", pants: "#e4e4ea", shoes: "#c98f62", belt, gi: belt, hair, hairColor: hc, skin: i % 2 ? "#c98f62" : "#e0b088", skin2: "#b57a4c" });
-    k.scale.setScalar(0.5); k.position.set(x, 0, ALZ + (i % 2) * 0.25); k.rotation.y = Math.PI;
+    k.scale.setScalar(0.5); k.position.set(x, 0, z); k.rotation.y = Math.PI;
     scene.add(k);
     return { k, U: k.userData, x, ph: i * 0.9 };
   });
@@ -189,7 +194,9 @@ export async function dojo(ctx) {
   ring.rotation.x = Math.PI / 2; scene.add(ring);
   const dustL = polvo(40, "#e8dcc0", 91, 0.14), dustR = polvo(40, "#e8dcc0", 92, 0.14); scene.add(dustL, dustR);
   const sp = sparkles(14, "#e6d4ff", 0.07, 5); scene.add(sp);
-  const arrow = tuboLuz([new THREE.Vector3(2.5, 2.7, -0.6), new THREE.Vector3(1.5, 3.85, -0.7), new THREE.Vector3(-0.1, 3.95, -0.7), new THREE.Vector3(-1.5, 3.0, -0.6), new THREE.Vector3(-2.2, 1.7, -0.5)], C.lilac, 0.035);
+  // Flecha del impulso (7.ª pasada): arco más bajo y más estrecho, siempre
+  // dentro del cuadro y por debajo de los 220 px de arriba.
+  const arrow = tuboLuz([new THREE.Vector3(1.75, 2.35, -0.6), new THREE.Vector3(1.05, 3.12, -0.7), new THREE.Vector3(-0.1, 3.3, -0.7), new THREE.Vector3(-1.2, 2.72, -0.6), new THREE.Vector3(-1.85, 1.65, -0.5)], C.lilac, 0.035);
   scene.add(arrow);
 
   // Brazo de dos huesos: lleva la mano al punto T con el codo hacia «pole».
@@ -399,7 +406,8 @@ export async function dojo(ctx) {
   // -0.3 = muñeca; 6.ª pasada: cerca del puño, lejos de la cara del pequeño);
   // SEP = corrección de la distancia de llegada; YS_DIR < 0 = el pequeño toma
   // la manga por debajo (su mano queda baja, lejos de su boca).
-  const YG_B = -0.17, YG_S = -0.2, SEP = -0.25, YS_DIR = -0.5;
+  const YG_B = -0.17, YG_S = -0.1, SEP = -0.25, YS_DIR = 0.3, SL_Z = 0.9;
+  const LAP = [-0.05, 0.3, 0.27, -0.2, 0.1]; // punto de la solapa (espacio del torso del grande) y su normal (x, y)
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
@@ -422,8 +430,7 @@ export async function dojo(ctx) {
     ponCamara(t);
 
     // ---- estandarte ----
-    banPiv.scale.y = Math.max(0.02, E.outBounce(clamp((t - T.ban) / 0.6))); // (6.ª pasada: 0.6 s, nada nace en menos de 0.5 s)
-    banPiv.rotation.x = Math.sin(clamp((t - T.ban - 0.3) / 1.2) * Math.PI * 3) * 0.04 * (1 - clamp((t - T.ban - 0.3) / 1.2));
+    banPiv.rotation.x = Math.sin(clamp((t - T.ban - 0.1) / 1.6) * Math.PI * 3) * 0.035 * (1 - clamp((t - T.ban - 0.1) / 1.6));
 
     // ---- el pequeño ----
     const br = Math.sin(t * 2.3); // respiración
@@ -622,12 +629,18 @@ export async function dojo(ctx) {
         small.updateWorldMatrix(true, true); big.updateWorldMatrix(true, true);
         const qB = B.spine.getWorldQuaternion(new Q());
         // a) El pequeño, derecha: la solapa izquierda del grande, en el pecho.
-        if (wSR1 > 0) agarrar(S, 1, B.spine.localToWorld(new V3(-0.2, 0.26, 0.25)), new V3(-0.45, 0.1, 1).normalize().applyQuaternion(qB), polo(0.2, -1, -0.5), colB, wSR1, rS[1]);
+        // (7.ª pasada: la mano quedaba tapada por el brazo del grande y se leía
+        // hundida en la chaqueta.) Más arriba y al centro del pecho, sobre la
+        // solapa oscura: se ve la mano encima de la tela, por fuera.
+        if (wSR1 > 0) agarrar(S, 1, B.spine.localToWorld(new V3(LAP[0], LAP[1], LAP[2])), new V3(LAP[3], LAP[4], 1).normalize().applyQuaternion(qB), polo(0.2, -1, -0.5), colB, wSR1, rS[1]);
         // b) El pequeño, izquierda: la manga derecha del grande, cerca del
         // puño, tomada por debajo (la mano queda baja, lejos de su boca).
         if (wSL1 > 0) {
           const hombroL = wp(S.arms[-1].sh), o = B.arms[1].el, a = o.localToWorld(new V3(0, YG_S, 0));
-          const m = sobreBrazo(o, YG_S, 0.124, a.clone().add(new V3(0, YS_DIR, 0)).add(hombroL.clone().sub(a).normalize().multiplyScalar(0.45)));
+          // (7.ª pasada: tomada por debajo, los dedos quedaban del otro lado de
+          // la manga y la mano parecía hundida.) Ahora por encima y del lado de
+          // la cámara: el dorso de la mano y los nudillos quedan sobre la tela.
+          const m = sobreBrazo(o, YG_S, 0.124, a.clone().add(new V3(0, YS_DIR, SL_Z)).add(hombroL.clone().sub(a).normalize().multiplyScalar(0.3)));
           agarrar(S, -1, m.P, m.n, polo(0, -1, 0.35), colB, wSL1, rS[-1]);
         }
         small.updateWorldMatrix(true, true);
@@ -711,6 +724,7 @@ export async function dojo(ctx) {
     // Al caer, llega a 0 (en el piso ya no hay nada debajo).
     tablaAlto = sx.map((x, i) => { const k = 1 - seg(T0A + i * ALTO_PASO, T.land - 0.12, T.land); return [x * k, (sy[i] + (sy[i] > 0 ? 0.006 : 0)) * k]; });
   }
+  if (typeof window !== "undefined") (window.__dbgB = window.__dbgB || {}).dojo = { scene, camera, alumnos, banPiv, ban, arrow, small, big, S, B, THREE };
   return { scene, camera, update, bloom: 0.4, envI: 0.45 };
 }
 
@@ -1203,5 +1217,6 @@ export async function gigantes(ctx) {
     gp.needsUpdate = true;
     glow.material.opacity = seg(t, T.spin, T.spin + 0.3) * 0.7;
   }
+  if (typeof window !== "undefined") (window.__dbgB = window.__dbgB || {}).gig = { scene, camera, gears, tower, lift, cafe, shop, mast, THREE };
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }

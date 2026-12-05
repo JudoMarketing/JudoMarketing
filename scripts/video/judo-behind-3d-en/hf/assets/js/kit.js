@@ -405,6 +405,31 @@ export function toy(o = {}) {
         head.add(tuft);
       }
     }
+    // Ronda 7 (auditor v7: de lejos el pelo seguía leyéndose como un bloque
+    // de borde liso): mechones rebeldes, más largos y finos, que se levantan
+    // del cuero cabelludo y salen del contorno (arriba, a los lados y en la
+    // coronilla), cada uno con su largo y su inclinación. Ninguno cae sobre
+    // la frente ni la cara.
+    for (const [azg, lat, len0, tilt0] of [
+      [-150, 0.35, 0.2, 0.55], [-118, 0.62, 0.22, 0.5], [-96, 0.88, 0.2, 0.45], [-80, 0.66, 0.24, 0.6], [-62, 0.48, 0.21, 0.55], [-40, 0.3, 0.22, 0.65],
+      [-12, 0.2, 0.19, 0.5], [18, 0.26, 0.21, 0.5], [44, 0.36, 0.2, 0.6], [66, 0.55, 0.23, 0.55], [84, 0.74, 0.21, 0.5], [102, 0.9, 0.2, 0.45],
+      [124, 0.6, 0.22, 0.55], [152, 0.42, 0.2, 0.6], [180, 0.3, 0.21, 0.6], [-176, 0.7, 0.18, 0.4], [168, 0.86, 0.17, 0.4], [-132, 0.95, 0.17, 0.4],
+    ]) {
+      const len = len0 * 0.82, tilt = tilt0 * 0.72;
+      const az = (azg * Math.PI) / 180, r = 0.47;
+      const base = new THREE.Vector3(Math.sin(az) * Math.sin(lat) * r, Math.cos(lat) * r + 0.02, Math.cos(az) * Math.sin(lat) * r - 0.02);
+      const nrm = base.clone().setY(base.y - 0.02).setZ(base.z + 0.02).normalize();
+      // Peinado hacia atrás y hacia afuera (lejos de la cara), levantado «tilt».
+      const tan = new THREE.Vector3(Math.sin(az) * 0.8, 0.2, -1).addScaledVector(nrm, 0);
+      tan.addScaledVector(nrm, -tan.dot(nrm)).normalize();
+      const dir = tan.multiplyScalar(Math.cos(tilt)).addScaledVector(nrm, Math.sin(tilt)).normalize();
+      const side = new THREE.Vector3().crossVectors(nrm, dir).normalize(), up = new THREE.Vector3().crossVectors(dir, side).normalize();
+      const tuft = mesh(mechonGeo(), tonos[(azg + 200) % 3 === 0 ? 1 : 0]);
+      tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, dir));
+      tuft.scale.set(0.058, 0.04, len);
+      tuft.position.copy(base).addScaledVector(nrm, 0.03).addScaledVector(dir, len * 0.6);
+      head.add(tuft);
+    }
   } else if (o.hair === "short") {
     const cap = at(mesh(new THREE.SphereGeometry(0.48, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat), 0, 0.03, -0.02);
     head.add(cap);
@@ -460,36 +485,52 @@ export function toy(o = {}) {
     const st = at(mesh(G.cap(0.045, 0.2, 8), hairMat), 0, -0.11, 0.44); st.rotation.z = Math.PI / 2; head.add(st);
   }
   if (o.glasses) {
-    const frameM = new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", roughness: 0.25, clearcoat: 1 });
-    const lensM = new THREE.MeshStandardMaterial({ color: "#ff8a1a", emissive: "#ff6a00", emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42 });
-    // Lentes de juguete pegados a la cara (auditor, 4 dic, 4.ª pasada: de perfil
-    // el aro cercano quedaba de canto como una barra blanca sobre el ojo y la
-    // patilla salía de la cabeza por detrás). Aros más chicos y casi planos
-    // (GIRO 0.25), apoyados en la cara, y patillas que van pegadas al cráneo y
-    // se meten en él a la altura de la oreja.
-    const GIRO = 0.38, W = 0.24, H = 0.14, CX = 0.158; // ronda 5: aros centrados en los ojos y más envolventes
-    const gl = at(new THREE.Group(), 0, 0.05, 0.43); head.add(gl);
+    const frameM = new THREE.MeshPhysicalMaterial({ color: "#eef0f5", roughness: 0.3, clearcoat: 1 });
+    // Ronda 7 (auditor v7: cristales naranjas que dejaban los ojos como
+    // cuadros naranjas): cristal casi transparente, con un reflejo leve.
+    const lensM = new THREE.MeshStandardMaterial({ color: "#e8f1ff", roughness: 0.12, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false });
+    // Ronda 7 (auditor v7: de 3/4 de espaldas el aro del lado lejano y la
+    // patilla asomaban de la cabeza como un bloque gris suelto): los lentes ya
+    // no son planos. Cada vértice del aro, del cristal y de la patilla se
+    // apoya sobre la superficie del cráneo (elipsoide SK) a una distancia fija,
+    // así que siguen la curva de la cara y desde ningún ángulo salen de la
+    // silueta de la cabeza más que unos milímetros.
+    const W = 0.24, H = 0.14, CX = 0.158, Y0 = 0.05;
+    const nrmS = new THREE.Vector3();
+    // x, y en la cara (x como arco horizontal desde el centro) → punto sobre la piel + off por la normal.
+    const sobrePiel = (x, y, off, out = new THREE.Vector3()) => {
+      const yy = clamp(y, -0.44, 0.44), k = Math.sqrt(1 - (yy / SK[1]) ** 2), rx = SK[0] * k, rz = SK[2] * k;
+      const a = x / ((rx + rz) / 2);
+      out.set(rx * Math.sin(a), yy, rz * Math.cos(a));
+      nrmS.set(out.x / SK[0] ** 2, out.y / SK[1] ** 2, out.z / SK[2] ** 2).normalize();
+      return out.addScaledVector(nrmS, off);
+    };
+    const doblar = (g, cx, cy, off0) => {
+      const p = g.attributes.position, v = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) { sobrePiel(cx + p.getX(i), cy + p.getY(i), off0 + p.getZ(i), v); p.setXYZ(i, v.x, v.y, v.z); }
+      g.computeVertexNormals();
+      return g;
+    };
+    const gl = new THREE.Group(); head.add(gl);
+    const fino = (sh) => new THREE.Shape(sh.getSpacedPoints(120));
     for (const s of [-1, 1]) {
       const outer = new THREE.Shape(); rr(outer, -W / 2, -H / 2, W, H, 0.045);
-      const hole = new THREE.Path(); rr(hole, -W / 2 + 0.02, -H / 2 + 0.02, W - 0.04, H - 0.04, 0.03); outer.holes.push(hole);
-      const aro = at(new THREE.Group(), CX * s, 0, 0); aro.rotation.y = GIRO * s; gl.add(aro);
-      aro.add(mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.025, bevelEnabled: false }), frameM, false));
-      aro.add(at(mesh(G.box(W - 0.035, H - 0.035, 0.01, 0.02, 2), lensM, false), 0, 0, 0.014));
-      // Patilla (auditor, 5 dic, 5.ª pasada: recta, se veía como una barra que
-      // cruzaba la mejilla al girar y de frente asomaba por los lados de la
-      // cabeza). Ahora nace en la esquina de arriba del aro y sigue la curva
-      // del cráneo, pegada a la piel, bajando un poco hasta apoyarse en la
-      // parte de arriba de la oreja (de frente queda dentro de la silueta de
-      // la oreja y del pelo).
-      const hz = 0.43 - (W / 2) * Math.sin(GIRO) + 0.012, curva = [new THREE.Vector3(CX + (W / 2) * Math.cos(GIRO) - 0.008, 0.045, hz - 0.43)];
-      for (const [azg, y, e] of [[39, 0.042, 0.007], [49, 0.037, 0.006], [59, 0.03, 0.006], [68, 0.02, 0.006], [77, 0.008, 0.004], [84, -0.002, -0.004]]) {
-        const yh = 0.05 + y, rx = SK[0] * Math.sqrt(1 - (yh / SK[1]) ** 2), a = (azg * Math.PI) / 180;
-        curva.push(new THREE.Vector3((rx + e) * Math.sin(a), y, (rx * 0.96 + e) * Math.cos(a) - 0.43));
+      const hole = new THREE.Path(); rr(hole, -W / 2 + 0.018, -H / 2 + 0.018, W - 0.036, H - 0.036, 0.03);
+      const aroS = fino(outer); aroS.holes.push(new THREE.Path(hole.getSpacedPoints(120)));
+      // Aro: de 1.1 a 2.6 cm sobre la piel (el ojo sale 3 mm).
+      gl.add(mesh(doblar(new THREE.ExtrudeGeometry(aroS, { depth: 0.015, bevelEnabled: false, curveSegments: 4 }), CX * s, Y0, 0.011), frameM, false));
+      gl.add(mesh(doblar(new THREE.PlaneGeometry(W - 0.03, H - 0.03, 16, 6), CX * s, Y0, 0.017), lensM, false));
+      // Patilla pegada al cráneo desde la esquina de arriba del aro hasta
+      // perderse bajo el pelo encima de la oreja.
+      const curva = [];
+      const x0 = CX + W / 2 - 0.006;
+      for (const [x, y, off] of [[x0, 0.04, 0.019], [x0 + 0.03, 0.042, 0.013], [x0 + 0.07, 0.04, 0.009], [x0 + 0.12, 0.034, 0.007], [x0 + 0.17, 0.025, 0.006], [x0 + 0.22, 0.014, 0.005], [x0 + 0.27, 0.004, 0.002], [x0 + 0.31, -0.004, -0.004]]) {
+        const v = sobrePiel(x, Y0 + y, off); v.x *= s; curva.push(v);
       }
-      if (s < 0) curva.forEach((v) => (v.x = -v.x));
-      gl.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva), 24, 0.0085, 6, false), frameM, false));
+      gl.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva), 32, 0.0085, 6, false), frameM, false));
     }
-    gl.add(at(mesh(G.box(2 * (CX - (W / 2) * Math.cos(GIRO)) + 0.02, 0.026, 0.026, 0.01, 1), frameM, false), 0, 0.03, (W / 2) * Math.sin(GIRO) + 0.006));
+    // Puente sobre la nariz, también curvo.
+    gl.add(mesh(doblar(new THREE.BoxGeometry(2 * (CX - W / 2) + 0.03, 0.024, 0.014, 6, 1, 1), 0, Y0 + 0.03, 0.019), frameM, false));
   }
   if (o.hardhat) {
     const hm = mat(o.hardhat, { r: 0.42, env: 0.9 });

@@ -99,10 +99,11 @@
       const cierre = document.getElementById("cierre");
       // El fondo se funde en 0.6 s a un fondo limpio; el logo entra cuando ya casi lo tapa todo.
       tl.to("#velo", { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 93.7);
-      tl.to(cierre, { opacity: 1, duration: 0.4, ease: "power2.out" }, 94.05);
-      tl.fromTo("#cierre img", { scale: 0.7, y: 40 }, { scale: 1, y: 0, duration: 0.7, ease: "back.out(1.6)" }, 94.05);
-      tl.fromTo("#cierre .cta", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 94.4);
-      tl.fromTo("#cierre .web", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 94.7);
+      // (Ronda 7: nada aparece en menos de 0.5 s; todo quieto desde 95.05; el velo cubre de 93.7 a 94.3.)
+      tl.to(cierre, { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 94.05);
+      tl.fromTo("#cierre img", { scale: 0.7, y: 40 }, { scale: 1, y: 0, duration: 0.75, ease: "back.out(1.4)" }, 94.05);
+      tl.fromTo("#cierre .cta", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 94.35);
+      tl.fromTo("#cierre .web", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: "sine.out" }, 94.5);
       tl.set({}, {}, 98.0);
     </script>
     <script type="module" src="assets/js/main.js"></script>

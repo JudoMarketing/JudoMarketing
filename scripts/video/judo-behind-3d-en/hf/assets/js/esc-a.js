@@ -895,6 +895,48 @@ export async function cuarto(ctx) {
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).
   RETRO.yaw1 = Math.atan2(-(RETRO.t1[0] - RETRO.p1[0]), -(RETRO.t1[2] - RETRO.p1[2]));
+  // Pose del retroceso para u en [0, 1] (posición, mirada y «arriba»).
+  RETRO.pose = (u) => {
+    const p = RETRO.cam.getPoint(u).toArray(), tg = RETRO.mira.getPoint(u).toArray();
+    // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
+    // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
+    // la mirada (así las líneas verticales no se inclinan).
+    const yaw = RETRO.yaw1 * u;
+    const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
+    const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
+    const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
+    return { p, tg, up: [hx / hl, 1, hz / hl] };
+  };
+  // Ronda 7 (auditor v7: de 6.00 a 6.35 la cámara giraba y se desplazaba de
+  // la J al teclado inclinado en unos 0.3 s, como un corte): pegada a las
+  // teclas, el mismo recorrido se ve muchísimo más rápido que lejos. Se mide
+  // cuánto cambia la imagen en cada tramo de la curva (giro de la cámara +
+  // desplazamiento dividido por la distancia a lo que mira) y el tiempo se
+  // reparte por ese cambio visual: la imagen avanza pareja, con aceleración
+  // al principio y frenado al final, de 5.8 a 7.6 (1.8 s).
+  {
+    const N = 400, o = new THREE.PerspectiveCamera(), q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
+    RETRO.S = [0];
+    for (let i = 0; i <= N; i++) {
+      const { p, tg, up } = RETRO.pose(i / N);
+      o.position.set(...p); o.up.set(...up).normalize(); o.lookAt(...tg);
+      if (i > 0) {
+        // Distancia a lo que se ve: lo que mira o el teclado, lo más cercano.
+        const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]));
+        RETRO.S.push(RETRO.S[i - 1] + q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.max(0.2, d));
+      }
+      q0.copy(o.quaternion); p0.copy(o.position);
+    }
+    const tot = RETRO.S[N];
+    RETRO.S = RETRO.S.map((x) => x / tot);
+    RETRO.u = (sv) => {
+      let lo = 0, hi = N;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (RETRO.S[m] < sv) lo = m; else hi = m; }
+      const a = RETRO.S[lo], b = RETRO.S[hi];
+      return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
+    };
+  }
+  RETRO.ta = 5.75; RETRO.tb = 7.75;
 
   function update(t) {
     // ---- cámara primero ----
@@ -907,54 +949,45 @@ export async function cuarto(ctx) {
     // inclina poco a poco del teclado a la pantalla. Sin paradas en el medio.
     let p, tg;
     upV.set(0, 1, -1);
-    if (t < 5.95) {
-      const u = E.inOutSine(clamp((t - 5.2) / 0.75));
+    if (t < RETRO.ta) {
+      const u = E.inOutSine(clamp((t - 5.2) / (RETRO.ta - 5.2)));
       const kbW = RETRO.kb; // la J sin presionar (nada del cuadro anterior)
       p = [kbW.x + 0.01 * u, kbW.y + 0.37 - 0.03 * u, kbW.z + 0.1 - 0.01 * u];
       tg = [kbW.x, kbW.y, kbW.z + 0.03];
-    } else if (t < 7.35) {
-      const u = E.inOutSine(clamp((t - 5.95) / 1.4));
-      p = RETRO.cam.getPoint(u).toArray();
-      tg = RETRO.mira.getPoint(u).toArray();
-      // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
-      // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
-      // la mirada (así las líneas verticales no se inclinan).
-      const yaw = RETRO.yaw1 * u;
-      const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
-      const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
-      const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
-      upV.set(hx / hl, 1, hz / hl);
+    } else if (t < RETRO.tb) {
+      const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))));
+      p = r.p; tg = r.tg; upV.set(...r.up);
     } else {
       p = key(t, [
-        [7.35, RETRO.p1],
+        [RETRO.tb, RETRO.p1],
         [8.8, [1.6, 2.1, 1.6], E.inOutSine],
         [9.3, [1.2, 2.0, 2.2], E.inOutSine],
         // Junior centrado (el saludo ya no se corta por la izquierda) y al
         // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
-        [10.1, [0.28, 2.05, 3.75], E.inOut],
-        [12.4, [0.3, 2.0, 3.6], E.inOutSine],
-        [13.5, [0.25, 2.25, 3.9], E.inOutSine],
-        [14.8, [0.25, 2.4, 3.6], E.inOut],
+        [10.1, [0.28, 2.2, 4.55], E.inOut],
+        [12.4, [0.3, 2.15, 4.4], E.inOutSine],
+        [13.5, [0.25, 2.35, 4.6], E.inOutSine],
+        [14.8, [0.25, 2.5, 4.3], E.inOut],
       ]);
       tg = key(t, [
-        [7.35, RETRO.t1],
+        [RETRO.tb, RETRO.t1],
         // Ronda 4: mira más abajo de 7 a 8.9 para que las manos que teclean
         // queden arriba de la franja del subtítulo.
         [8.8, [0.1, 1.2, -0.45], E.inOutSine],
         [9.3, [0.25, 1.48, -0.25], E.inOutSine],
         // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
         // sobre la franja del subtítulo.
-        [10.1, [0.14, 1.3, -0.2], E.inOut],
-        [12.4, [0.18, 1.32, -0.2], E.inOutSine],
-        [13.5, [0.2, 1.72, -0.3], E.inOutSine],
-        [14.8, [0.2, 1.8, -0.4], E.inOut],
+        [10.1, [0.14, 1.12, -0.2], E.inOut],
+        [12.4, [0.18, 1.14, -0.2], E.inOutSine],
+        [13.5, [0.2, 1.55, -0.3], E.inOutSine],
+        [14.8, [0.2, 1.62, -0.4], E.inOut],
       ]);
       upV.set(0, 1, 0);
     }
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.95, 48], [7.35, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = key(t, [[5.2, 50], [5.75, 48], [7.75, 50, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----

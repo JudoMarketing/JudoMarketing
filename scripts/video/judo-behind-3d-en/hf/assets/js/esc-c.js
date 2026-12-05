@@ -1,4 +1,4 @@
-// Escena 8: el diagnóstico de $99 (45.4 a 58.6 s). Rehecha el 4 dic 2026 con
+// Escena 8: el diagnóstico de $99 (45.0 a 58.6 s; ronda 7: el corte pasó a 45.0). Rehecha el 4 dic 2026 con
 // la voz nueva (pedido de Junior: «que quede claro que pagan una evaluación de
 // dónde está su negocio y dónde debería estar, = la estrategia, y que dentro
 // de esa estrategia va el costo mensual con o sin presupuesto de paid ads»).
@@ -101,38 +101,33 @@ function tarjetaTex() {
     g.fillText("Quoted for your business", w / 2, 228);
     // Ronda 5: las dos columnas son opciones válidas: cada una con su marca
     // morada (✓), nada de interruptor apagado en gris.
-    const opcion = (cx, txt) => {
-      g.font = "700 44px Poppins";
-      const tw = g.measureText(txt).width, bw = tw + 104, x0 = cx - bw / 2;
-      g.fillStyle = "#ffffff"; roundRect(g, x0, 400, bw, 74, 37); g.fill();
-      g.lineWidth = 5; g.strokeStyle = "#7b2dff"; g.stroke();
-      g.fillStyle = "#7b2dff"; g.beginPath(); g.arc(x0 + 40, 437, 25, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#ffffff"; g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round";
-      g.beginPath(); g.moveTo(x0 + 29, 438); g.lineTo(x0 + 37, 447); g.lineTo(x0 + 52, 428); g.stroke();
-      g.fillStyle = "#3b1d8f"; g.textAlign = "left"; g.fillText(txt, x0 + 76, 440); g.textAlign = "center";
-    };
+    // Ronda 7: sin las pastillas «No ads» / «+ Ads» (su letra quedaba de unos
+    // 20 px en el teléfono y repetían el título de la columna). El título de
+    // cada columna es más grande y lleva debajo una raya morada.
     for (const i of [0, 1]) { g.fillStyle = i ? "#f3ecff" : "#f0ebfb"; roundRect(g, COL.x[i], COL.y, COL.w, COL.h, 40); g.fill(); }
     // Sin anuncios: solo el plan.
+    const titulo = (cx, txt) => {
+      g.fillStyle = "#3b1d8f"; g.font = "700 62px Poppins"; g.fillText(txt, cx, 372);
+      g.fillStyle = "#7b2dff"; roundRect(g, cx - 70, 418, 140, 10, 5); g.fill();
+    };
     let cx = COL.x[0] + COL.w / 2;
-    g.fillStyle = "#12111d"; g.font = "700 56px Poppins"; g.fillText("Without ads", cx, 356);
-    opcion(cx, "No ads");
-    g.fillStyle = "#12111d"; g.font = "700 68px Poppins"; g.fillText("Plan only", cx, 560);
+    titulo(cx, "Without ads");
+    g.fillStyle = "#12111d"; g.font = "700 70px Poppins"; g.fillText("Plan only", cx, 520);
     // portapapeles del plan con tres líneas marcadas
-    g.fillStyle = "#ffffff"; roundRect(g, cx - 78, 640, 156, 190, 18); g.fill();
+    g.fillStyle = "#ffffff"; roundRect(g, cx - 84, 606, 168, 210, 18); g.fill();
     g.lineWidth = 8; g.strokeStyle = "#7b2dff"; g.stroke();
-    g.fillStyle = "#7b2dff"; roundRect(g, cx - 36, 624, 72, 34, 10); g.fill();
+    g.fillStyle = "#7b2dff"; roundRect(g, cx - 38, 590, 76, 36, 10); g.fill();
     for (let k = 0; k < 3; k++) {
-      const y = 700 + k * 42;
+      const y = 672 + k * 46;
       g.strokeStyle = "#16a34a"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
       g.beginPath(); g.moveTo(cx - 52, y); g.lineTo(cx - 40, y + 11); g.lineTo(cx - 20, y - 10); g.stroke();
       g.strokeStyle = "#c9c3d6"; g.beginPath(); g.moveTo(cx - 4, y); g.lineTo(cx + 54, y); g.stroke();
     }
     // Con anuncios: el plan más el presupuesto que elige el cliente.
     cx = COL.x[1] + COL.w / 2;
-    g.fillStyle = "#12111d"; g.font = "700 56px Poppins"; g.fillText("With ads", cx, 356);
-    opcion(cx, "+ Ads");
-    g.fillStyle = "#12111d"; g.font = "700 58px Poppins"; g.fillText("Plan + your", cx, 538); g.fillText("ad budget", cx, 604);
-    g.fillStyle = "#c2410c"; g.font = "700 62px Poppins"; g.fillText("from $5/day", cx, 700);
+    titulo(cx, "With ads");
+    g.fillStyle = "#12111d"; g.font = "700 60px Poppins"; g.fillText("Plan + your", cx, 500); g.fillText("ad budget", cx, 568);
+    g.fillStyle = "#c2410c"; g.font = "700 64px Poppins"; g.fillText("from $5/day", cx, 668);
   });
 }
 function marcoTex() {
@@ -281,6 +276,10 @@ export async function diagnostico(ctx) {
   const goldM = new THREE.MeshStandardMaterial({ color: "#ffd040", metalness: 0.1, roughness: 0.5, emissive: "#ffb810", emissiveIntensity: 0.5 });
   const price = text3d(ctx.font, "$99", { size: 2.0, depth: 0.6, mat: goldM, side: mat("#5a1fd0", { r: 0.55 }), bevel: 0.07, bevelSize: 0.045 });
   scene.add(price);
+  // Ronda 7: el $99 chico de la etiqueta de abajo es otra copia. El grande ya
+  // no baja cruzando la franja del subtítulo (47.13): se encoge y sube en su
+  // lugar mientras el chico crece junto a DIAGNOSTIC.
+  const price2 = price.clone(); scene.add(price2);
   const evalP = pastilla("DIAGNOSTIC", { bg: "rgba(123,45,255,0.95)", borde: "rgba(255,255,255,0.9)", size: 62 }); scene.add(evalP);
   const shock = mesh(new THREE.TorusGeometry(1, 0.04, 8, 64), new THREE.MeshBasicMaterial({ color: "#ffd27a", transparent: true }), false);
   shock.rotation.x = Math.PI / 2; scene.add(shock);
@@ -355,14 +354,18 @@ export async function diagnostico(ctx) {
   // Adentro: la tarjeta del plan mensual con su costo y las dos columnas.
   const plan = new THREE.Group(); scene.add(plan);
   const CW = 2.8, CH = (2.8 * TH) / TW;
-  plan.add(at(mesh(G.box(CW + 0.06, CH + 0.06, 0.1, 0.1), mat("#d9cff2", { r: 0.7 }), false), 0, 0, -0.06));
-  plan.add(mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshBasicMaterial({ map: tarjetaTex(), transparent: true, toneMapped: false }), false));
+  // Ronda 7: la tarjeta se dibuja al final (renderOrder 30+) para poder
+  // fundirse sobre lo de detrás sin taparlo con su profundidad.
+  const planFondo = at(mesh(G.box(CW + 0.06, CH + 0.06, 0.1, 0.1), mat("#d9cff2", { r: 0.7, unique: true }), false), 0, 0, -0.06);
+  planFondo.material.transparent = true; planFondo.renderOrder = 30; plan.add(planFondo);
+  const planCara = mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshBasicMaterial({ map: tarjetaTex(), transparent: true, toneMapped: false }), false);
+  planCara.renderOrder = 31; plan.add(planCara);
   const px = (x, y) => [((x / TW) - 0.5) * CW, (0.5 - y / TH) * CH];
   // Marcos naranjas que se encienden con «with» y «without».
   const mTex = marcoTex();
   const marcos = [0, 1].map((i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(((COL.w + 24) / TW) * CW, ((COL.h + 24) / TH) * CH), new THREE.MeshBasicMaterial({ map: mTex, color: "#ff8a1a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    const [mx, my] = px(COL.x[i] + COL.w / 2, COL.y + COL.h / 2); m.position.set(mx, my, 0.02); plan.add(m); return m;
+    const [mx, my] = px(COL.x[i] + COL.w / 2, COL.y + COL.h / 2); m.position.set(mx, my, 0.02); m.renderOrder = 32; plan.add(m); return m;
   });
   // Presupuesto de anuncios: cuatro monedas en la columna «With ads».
   // Ronda 3: se leían café, como galletas. Ahora: cara dorada con aro y «$»
@@ -385,11 +388,12 @@ export async function diagnostico(ctx) {
   // La tarjeta está en sombra respecto a la luz principal: con metal puro la
   // cara salía café. Un poco de luz propia (emissiveMap) mantiene el dorado y
   // el metal bajo deja un brillo satinado.
-  const caraM = new THREE.MeshStandardMaterial({ map: caraTex, metalness: 0.3, roughness: 0.4, emissive: "#ffffff", emissiveMap: caraTex, emissiveIntensity: 0.42 });
-  const cantoM = new THREE.MeshStandardMaterial({ map: cantoTex, metalness: 0.35, roughness: 0.45, emissive: "#ffffff", emissiveMap: cantoTex, emissiveIntensity: 0.3 });
+  const caraM = new THREE.MeshStandardMaterial({ map: caraTex, metalness: 0.3, roughness: 0.4, emissive: "#ffffff", emissiveMap: caraTex, emissiveIntensity: 0.42, transparent: true });
+  const cantoM = new THREE.MeshStandardMaterial({ map: cantoTex, metalness: 0.35, roughness: 0.45, emissive: "#ffffff", emissiveMap: cantoTex, emissiveIntensity: 0.3, transparent: true });
+  const planMats = [planFondo.material, planCara.material, caraM, cantoM];
   const monedas = [0, 1, 2, 3].map(() => {
     const c = new THREE.Group();
-    const cuerpo = mesh(new THREE.CylinderGeometry(0.104, 0.104, 0.045, 40), [cantoM, caraM, caraM], false); cuerpo.rotation.x = Math.PI / 2; c.add(cuerpo);
+    const cuerpo = mesh(new THREE.CylinderGeometry(0.104, 0.104, 0.045, 40), [cantoM, caraM, caraM], false); cuerpo.rotation.x = Math.PI / 2; cuerpo.renderOrder = 33; c.add(cuerpo);
     plan.add(c); return c;
   });
   const finSp = sparkles(40, "#e3cbff", 0.12, 77); scene.add(finSp);
@@ -399,7 +403,9 @@ export async function diagnostico(ctx) {
   // Ronda 4: el corte (zoom) va de 45.15 a 45.65 y en 45.4 se veía un cuadro
   // morado vacío. Ahora el $99 ya está desde 45.1: entra girando arriba
   // (pop), se eleva un poco (anticipación) y cae con peso en 45.55.
-  const T = { pop: 45.1, drop: 45.38, slam: 45.55, up: 46.8 };
+  // Ronda 7: el corte pasó a 45.0 (zoom de 44.75 a 45.25): el $99 nace de
+  // 44.8 a 45.3, así el zoom ya cae sobre él; cae con «$99» (45.55).
+  const T = { pop: 44.95, drop: 45.25, slam: 45.55, up: 46.8 };
   const gris = new THREE.Color("#a7a1b3"), crema = new THREE.Color("#f3e6d6");
   // Ronda 5: al crecer, el techo toma el dorado de la meta (se vuelve la meta).
   const techoHoy = new THREE.Color("#56468a"), techoMeta = new THREE.Color("#ffc93a");
@@ -408,13 +414,18 @@ export async function diagnostico(ctx) {
   const enPantalla = (d, x, y, v = new THREE.Vector3()) => v.set(x, y, -d).applyQuaternion(Q).add(W);
   function update(t) {
     // Cámara primero (lo que va fijo en la pantalla la usa).
-    const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.2, 11.0], E.in], [46.95, [0, 3.6, 11.0], E.inOutSine],
+    // Ronda 7: caída de 0.3 s (antes 0.17) y la cámara baja menos: el golpe no
+    // salta entre dos cuadros.
+    const caida = (k) => k * k;
+    const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.4, 11.5], caida], [46.95, [0, 3.6, 11.0], E.inOutSine],
       [47.9, [0.1, 6.4, 9.4], E.inOut], [52.0, [0.2, 6.45, 9.35], E.inOutSine], [56.4, [0.1, 6.4, 9.4], E.inOutSine],
       [57.6, [0.3, 6.1, 9.0], E.inOut], [58.6, [0.35, 6.0, 8.9], E.inOutSine]]);
-    const tg = key(t, [[T.drop, [0, 0.6, 0]], [T.slam, [0, 0.2, 0], E.in], [46.95, [0, 0.5, -0.2], E.inOutSine],
+    // Ronda 7: la mira 0.5 más abajo al principio: el $99 y la onda del golpe
+    // quedan ~100 px más arriba, fuera de la franja del subtítulo (y 1050–1200).
+    const tg = key(t, [[T.drop, [0, 0.1, 0]], [T.slam, [0, -0.3, 0], caida], [46.95, [0, 0.0, -0.2], E.inOutSine],
       [47.9, [0, -0.45, -1.7], E.inOut], [52.0, [0.05, -0.45, -1.72], E.inOutSine], [56.4, [0, -0.45, -1.7], E.inOutSine],
       [57.6, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
-    const [sx, sy] = shake(t, T.slam, 0.12, 0.45);
+    const [sx, sy] = shake(t, T.slam, 0.07, 0.45);
     const [sx2, sy2] = shake(t, V.crecer, 0.06, 0.4);
     // Ronda 5: mientras la tienda recorre la curva del camino (que se abre a
     // la derecha), la cámara la acompaña hacia la derecha y vuelve: antes la
@@ -430,34 +441,35 @@ export async function diagnostico(ctx) {
     Q.copy(camera.quaternion);
     // Ronda 5: mientras la tarjeta del plan está arriba, el camino y la meta se
     // apagan (asomaban por la derecha y por debajo de la tarjeta).
-    const oculta = seg(t, V.adentro + 0.1, V.adentro + 0.5) * (1 - seg(t, 56.4, 56.8));
+    // Ronda 7: vuelven mientras la tarjeta se funde (56.0 a 56.75).
+    const oculta = seg(t, V.adentro + 0.05, V.adentro + 0.6) * (1 - seg(t, 56.05, 56.75, E.inOutSine));
 
     // $99 cae, golpea (sobre la línea del subtítulo) y sube a ser el encabezado.
-    const dk = seg(t, T.drop, T.slam, E.in);
+    const dk = seg(t, T.drop, T.slam, caida);
     const squash = t > T.slam ? 1 - Math.sin(clamp((t - T.slam) / 0.3) * Math.PI) * 0.16 : 1;
     // Ronda 5: el $99 grande ya no se apaga: en 0.55 s se encoge y vuela a su
     // lugar en la etiqueta fija de abajo (y≈1340 px, debajo de los subtítulos)
     // y «DIAGNOSTIC» entra con él. La lupa sale después.
-    const vuelo = seg(t, T.up, T.up + 0.55, E.inOut);
+    const vuelo = seg(t, T.up, T.up + 0.6, E.inOutSine);
     // Ronda 3: la etiqueta «$99 DIAGNOSTIC» se va justo antes de que salga la
     // tarjeta del plan mensual (52.2). Así tampoco queda encima de la cortina de 58.6.
-    const fuera = seg(t, V.adentro - 0.4, V.adentro + 0.1, E.in);
-    // Ronda 6: se encoge un poco antes de llegar (no pisa a DIAGNOSTIC, 47.2).
-    const esc = lerp(1, 0.2, seg(t, T.up, T.up + 0.42, E.inOut)) * (1 - fuera);
+    // Ronda 7: se encoge y sale en 0.65 s (antes 0.5 con E.in: el cambio se
+    // veía en menos de 0.4 s), antes de que entre la fila de insignias (52.14).
+    const fuera = seg(t, V.adentro - 0.65, V.adentro, E.inOutSine);
+    const esc = 1 - vuelo;
     // Ronda 6: el $99 nace en 0.5 s (antes 0.28).
     const pop = seg(t, T.pop - 0.15, T.pop + 0.35, E.outBack), sube = seg(t, T.pop + 0.1, T.drop, E.out);
     const pSlam = new THREE.Vector3(0, lerp(3.0 + sube * 0.3, 1.2, dk), 0.4);
     price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk) - sube * 0.1 * (1 - dk), Math.sin(t * 1.3) * 0.1 * (t > T.slam ? 1 : 0) - (1 - pop) * 1.4, 0);
-    if (vuelo > 0) {
-      const destino = enPantalla(6, -0.69, -1.07, new THREE.Vector3());
-      price.position.lerp(destino, vuelo);
-      price.position.y += Math.sin(vuelo * Math.PI) * 0.35; // pequeño arco
-      price.quaternion.slerp(Q, vuelo);
-    }
+    price.position.y += vuelo * 0.6; // sube un poco mientras se encoge
     const escPop = Math.max(0.001, pop);
     price.scale.set((Math.max(0.001, esc) * escPop) / Math.sqrt(squash), Math.max(0.001, esc) * escPop * squash, Math.max(0.001, esc) * escPop);
     price.visible = esc > 0.005;
-    price.traverse((o) => { o.castShadow = vuelo <= 0; });
+    // El chico: crece en 0.6 s en su lugar de la etiqueta (y≈1380 px, debajo del subtítulo).
+    const chico = seg(t, T.up + 0.05, T.up + 0.65, E.out) * (1 - fuera);
+    enPantalla(6, -0.69, -1.07, price2.position); price2.quaternion.copy(Q);
+    price2.scale.setScalar(Math.max(0.001, 0.2 * chico)); price2.visible = chico > 0.005;
+    price2.traverse((o) => { o.castShadow = false; });
     // Ronda 6: «DIAGNOSTIC» entra con el golpe del $99 (45.55), centrado debajo
     // del subtítulo (antes la mitad de abajo quedaba vacía hasta 46.9); cuando
     // el $99 baja a la etiqueta, se corre a la derecha para hacerle lugar.
@@ -465,13 +477,15 @@ export async function diagnostico(ctx) {
     evalP.visible = ek0 > 0.001;
     enPantalla(6, lerp(0, 0.42, seg(t, T.up - 0.3, T.up + 0.2, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
     const sk = clamp((t - T.slam) / 0.6);
-    shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.4); shock.material.opacity = (1 - sk) * 0.45;
+    shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.15); shock.material.opacity = (1 - sk) * 0.45;
     const ps = sp.geometry.attributes.position;
     sp.userData.seeds.forEach((s, i) => { const k = clamp((t - T.slam - s[3] * 0.2) / 1.0); const a = s[0] * Math.PI * 2; ps.setXYZ(i, Math.cos(a) * (1 + k * 2.4), 0.3 + s[1] * 2.2 * Math.sin(k * Math.PI), 0.4 + Math.sin(a) * (1 + k * 1.4)); });
     ps.needsUpdate = true; sp.material.opacity = t > T.slam ? 0.8 * (1 - clamp((t - T.slam - 0.6) / 0.6)) : 0;
 
     // La tienda de hoy aparece apagada y gris; al final recorre el camino y se vuelve la meta.
-    const ak = seg(t, 47.2, 47.7, E.outBack);
+    // Ronda 7: crece en 0.7 s, suave, con un asentamiento chico al final
+    // (antes 0.5 s con rebote: se veía aparecer en menos de 0.4 s).
+    const ak = seg(t, 47.0, 47.7, E.inOutSine) * (1 + Math.sin(clamp((t - 47.7) / 0.35) * Math.PI) * 0.04);
     const viaje = seg(t, V.ayudar, V.crecer - 0.05, E.inOut);
     const crece = seg(t, V.crecer - 0.35, V.crecer + 0.2, E.outBack);
     if (viaje > 0 && viaje < 1) tienda.position.copy(viajeCurva.getPointAt(clamp(viaje * 0.999))); else tienda.position.copy(viaje >= 1 ? P1 : P0);
@@ -556,7 +570,8 @@ export async function diagnostico(ctx) {
     // entraba en la silueta, 57.1). Quedan el haz de luz que marca su lugar y
     // la etiqueta GOAL: la tienda recorre el camino, entra en la luz y crece
     // hasta ser la meta.
-    const metaFuera = seg(t, V.adentro + 0.1, V.adentro + 0.5);
+    // Ronda 7: los que se van con «inside» tardan 0.55 s (antes 0.4).
+    const metaFuera = seg(t, V.adentro + 0.05, V.adentro + 0.6);
     meta.visible = mk > 0.001 && metaFuera < 0.999;
     meta.scale.setScalar(Math.max(0.001, 0.95 * mk));
     meta.position.y = Math.sin(t * 1.6) * 0.04;
@@ -564,7 +579,7 @@ export async function diagnostico(ctx) {
     haz.visible = mk > 0.001; haz.material.opacity = 0.08 * mk * (1 - crece * 0.6) * (1 - oculta); haz.scale.set(1, Math.max(0.001, mk), 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
     // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.
-    const gk = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack) * (1 - seg(t, V.adentro + 0.1, V.adentro + 0.5));
+    const gk = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack) * (1 - seg(t, V.adentro + 0.05, V.adentro + 0.6));
     // Ronda 3: el GOAL final se va antes de la cortina (58.35): no se mezcla
     // con los textos del taller. Ronda 6: vuelve cuando se va la tarjeta y
     // marca el lugar de la meta mientras la tienda viaja; entra y sale en 0.45 s o más.
@@ -579,7 +594,7 @@ export async function diagnostico(ctx) {
     const sinParadas = 1 - seg(t, V.adentro + 0.3, V.adentro + 0.8, E.in);
     paradas.forEach((d, i) => { const k = seg(t, V.eso + 0.05 + i * 0.18, V.eso + 0.55 + i * 0.18, E.outBack) * sinParadas; d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
     camino.flujo(t);
-    const ek = seg(t, V.estrategia - 0.2, V.estrategia + 0.3, E.outBack) * (1 - seg(t, V.adentro + 0.1, V.adentro + 0.5));
+    const ek = seg(t, V.estrategia - 0.2, V.estrategia + 0.3, E.outBack) * (1 - seg(t, V.adentro + 0.05, V.adentro + 0.6));
     estrategia.visible = ek > 0.001;
     enPantalla(6, ESTR[0], ESTR[1] + Math.sin(t * 2.1) * 0.01, estrategia.position);
     estrategia.scale.set(ESTR[2] * ek, ESTR[2] * 0.293 * ek, 1);
@@ -595,16 +610,21 @@ export async function diagnostico(ctx) {
     // asienta al llegar.
     // Ronda 6: al irse se encoge en su lugar de la pantalla (antes volvía a la
     // parada del camino y pasaba por encima de la tienda de hoy, 56.7).
-    const pkIn = seg(t, V.adentro + 0.4, V.estrategia2 + 0.45, E.out), pk = pkIn * (1 - seg(t, 56.35, 56.85, E.inOut));
-    plan.visible = pk > 0.001;
-    plan.position.copy(paradas[1].position).lerp(enPantalla(dP, 0, yP), pkIn);
+    // Ronda 7: al irse se funde en 0.75 s y se encoge solo un poco (antes se
+    // encogía en 0.5 s y la tienda y el camino de debajo aparecían de un
+    // cuadro al siguiente, 56.5): lo de detrás se ve a través, poco a poco.
+    const pkIn = seg(t, V.adentro + 0.4, V.estrategia2 + 0.45, E.out), sale = seg(t, 56.0, 56.75, E.inOutSine);
+    const pk = pkIn * (1 - 0.2 * sale), planOp = 1 - sale;
+    plan.visible = pkIn > 0.001 && planOp > 0.005;
+    plan.position.copy(paradas[1].position).lerp(enPantalla(dP, 0, yP + 0.1 * sale), pkIn);
     plan.scale.setScalar(Math.max(0.001, pk * sP));
+    for (const m of planMats) m.opacity = planOp;
     plan.quaternion.copy(Q);
     // «with»: se enciende With ads (derecha); «without»: Without ads
     // (izquierda); «paid ads budget»: otra vez With ads, hasta que se va.
     // Ronda 6: los marcos cambian de columna con fundidos de 0.4 s.
-    marcos[1].material.opacity = Math.max(seg(t, V.con - 0.15, V.con + 0.25) * (1 - seg(t, V.sin - 0.15, V.sin + 0.25)), seg(t, V.paid - 0.15, V.paid + 0.25));
-    marcos[0].material.opacity = seg(t, V.sin - 0.15, V.sin + 0.25) * (1 - seg(t, V.paid - 0.15, V.paid + 0.25));
+    marcos[1].material.opacity = planOp * Math.max(seg(t, V.con - 0.15, V.con + 0.25) * (1 - seg(t, V.sin - 0.15, V.sin + 0.25)), seg(t, V.paid - 0.15, V.paid + 0.25));
+    marcos[0].material.opacity = planOp * seg(t, V.sin - 0.15, V.sin + 0.25) * (1 - seg(t, V.paid - 0.15, V.paid + 0.25));
     const pulso = (tt) => 1 + Math.sin(clamp((t - tt) / 0.35) * Math.PI) * 0.025;
     plan.scale.multiplyScalar(pulso(V.estrategia2 + 0.3) * pulso(V.con) * pulso(V.sin) * pulso(V.paid));
     // Monedas: caen una tras otra en With ads con «with» (54.25 a 54.8) y
@@ -614,7 +634,7 @@ export async function diagnostico(ctx) {
       // Ronda 6: cada moneda cae en 0.5 s y da media vuelta que acelera y frena.
       const k = seg(t, t0, t0 + 0.5, E.outBack), caeK = seg(t, t0, t0 + 0.5, E.inOut);
       // Ronda 4: más chicas y más arriba (pisaban el borde naranja de abajo).
-      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 790);
+      const [mx, my] = px(COL.x[1] + COL.w / 2 + (i - 1.5) * 86, 768);
       const brinco = Math.sin(clamp((t - V.paid - i * 0.09) / 0.32) * Math.PI) * 0.05;
       c.visible = k > 0.001;
       c.position.set(mx, my + (1 - caeK) * 0.08 + brinco, 0.11);
