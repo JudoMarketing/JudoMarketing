@@ -324,6 +324,7 @@ export async function deCero(ctx) {
   // delante de la cara y del pecho del cliente).
   const RELEASE_LOCAL = [0.5, 1.02, 0.56];
   const _inv = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  // (ronda 10: solo para medir choques con números; no hace nada en el video)
   if (globalThis.__dbgD) globalThis.__dbgD.deCero = { cl, jr, shop, slab, parts: parts.map((o) => o.p), wallsM, roofM, awnM, doorM, winM, signM };
   function update(t) {
     // ---- Cámara primero (todo lo demás no depende de ella)
@@ -795,6 +796,7 @@ export async function escalones(ctx) {
     const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
     return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
   }
+  // (ronda 10: solo para medir choques con números; no hace nada en el video)
   if (globalThis.__dbgD) globalThis.__dbgD.escalones = { client, shop, stacks, fallC, board, pin, camera, scene };
   function update(t) {
     // ---- Cámara: sigue al cliente en la subida y abre en la plataforma
@@ -966,6 +968,25 @@ export async function escalones(ctx) {
     const toCam = camera.position.clone().sub(mid).setY(0).normalize();
     const camR = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize();
     let lastLand = -10;
+    // Ronda 10 (medido: las monedas se quedaban 0.04 dentro de la barriga y
+    // 0.01 dentro de las manos). Caen un poco más adelante de las manos, lejos
+    // de la barriga, y la pila se apoya encima de lo más alto de las manos que
+    // queda debajo de ella (toca la piel sin meterse).
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(client.quaternion).setY(0).normalize();
+    const landC = mid.clone().addScaledVector(fwd, 0.1);
+    let handTop = -1e9;
+    {
+      const RC = 0.13 + 0.004;
+      const need = (p, r) => { const d = Math.max(0, Math.hypot(p.x - landC.x, p.z - landC.z) - RC); if (d < r) handTop = Math.max(handTop, p.y + Math.sqrt(r * r - d * d)); };
+      const pv = new THREE.Vector3(), sv = new THREE.Vector3();
+      for (const s of [-1, 1]) client.userData.arms[s].el.traverse((o) => {
+        if (!o.isMesh) return;
+        const P = o.geometry.parameters, sc = o.getWorldScale(sv), rs = Math.max(sc.x, sc.y, sc.z);
+        if (o.geometry.type === "CapsuleGeometry") { for (let k = 0; k <= 10; k++) need(pv.set(0, (k / 10 - 0.5) * P.length, 0).applyMatrix4(o.matrixWorld), P.radius * rs); }
+        else if (o.geometry.type === "SphereGeometry") need(pv.set(0, 0, 0).applyMatrix4(o.matrixWorld), P.radius * rs);
+      });
+    }
+    const landY0 = Math.max(handTop, mid.y) + 0.0143 + 0.003;
     fallC.forEach((c, i) => {
       // (auditor v8: caían desde arriba y en pantalla pasaban por el techo, el
       // toldo y la cabeza: parecía que caían en el toldo.) Ahora llegan por la
@@ -973,11 +994,13 @@ export async function escalones(ctx) {
       // manos (por delante del poste del PLAN y debajo del cartel), y caen en
       // el cuenco de sus manos: nunca pasan por encima de su cabeza.
       const FL = 0.55, tl = coinLand(i), t0 = tl - FL, k = clamp((t - t0) / FL);
-      const land = new THREE.Vector3(mid.x + Math.sin(i * 2.3) * 0.012, mid.y + 0.1 + i * 0.04, mid.z + Math.cos(i * 1.7) * 0.01);
+      const land = new THREE.Vector3(landC.x + Math.sin(i * 2.3) * 0.012, landY0 + i * 0.04, landC.z + Math.cos(i * 1.7) * 0.01);
       const start = land.clone().addScaledVector(camR, -3.6).addScaledVector(toCam, 0.6).add(new THREE.Vector3(0, 0.4, 0));
       c.visible = t > t0;
-      c.position.lerpVectors(start, land, k);
-      c.position.y += 4 * 0.3 * k * (1 - k);
+      // (ronda 10: llega de lado un poco antes y el último tramo baja en
+      // vertical: así no roza el costado de la mano al posarse)
+      c.position.lerpVectors(start, land, Math.min(1, k / 0.92));
+      c.position.y = lerp(start.y, land.y, k) + 4 * 0.3 * k * (1 - k);
       c.rotation.set(-Math.PI / 2 + (1 - k) * 0.9 * Math.sin(i * 1.9 + 1), 0, i * 0.7 + (1 - k) * 6);
       if (t > tl) lastLand = tl;
     });

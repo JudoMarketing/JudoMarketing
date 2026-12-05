@@ -969,8 +969,8 @@ export async function cuarto(ctx) {
   // sale por encima de la esquina derecha del monitor hasta su tres cuartos.
   const DOLLY_FIN = 1.3;
   RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
-  const RC = [[0.08, 2.15, -1.0], [0.1, 3.1, -1.38], [1.2, 3.4, -1.45], [2.7, 3.4, -2.0]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.07, 1.2, -0.8], [0.05, 1.22, -0.82], [0.04, 1.3, -0.62], [0.02, 1.3, -0.45]].map((a) => new THREE.Vector3(...a));
+  const RC = [[0.08, 2.2, -1.0], [0.1, 3.55, -1.38], [1.3, 3.75, -1.5], [2.8, 3.55, -2.0]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.07, 1.2, -0.8], [0.06, 1.2, -1.0], [0.04, 1.3, -0.62], [0.02, 1.3, -0.45]].map((a) => new THREE.Vector3(...a));
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
