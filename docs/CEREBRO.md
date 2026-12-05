@@ -1606,6 +1606,27 @@ las trampas técnicas.
     al empezar y al terminar cada frase. Se comprueba con
     `caps-check.cjs`, que recorre el video cuadro por cuadro y cuenta los
     cuadros vacíos y los dobles: los dos tienen que dar 0.
+- **Engranajes que «se montan» aunque la medida diga 0 px** (2026-12-05,
+  Behind the Screen 3D, rondas 8 a 12).
+  - Qué pasó: cinco rondas seguidas el auditor dijo que los engranajes
+    se pisaban, y cinco veces los agentes midieron 0 px de choque. Los
+    dos tenían razón: la geometría casi no se tocaba, pero las ruedas de
+    8 a 13 dientes en punta parecían estrellas. Además, el diente de una
+    entraba hondo en el hueco de la otra y una sombra la ponía «arriba».
+    Al ojo, eso es un choque.
+  - Costó: cinco rondas con engranajes, cada una con un render de 90
+    minutos y su auditoría.
+  - Regla: todo engranaje sale de un solo módulo probado
+    (`scripts/video/judo-behind-3d-en/hf/assets/js/engrane.js`):
+    - 16 dientes o más, cortos, anchos y de cabeza plana;
+    - ejes a la suma de los radios de paso;
+    - mismo plano, de frente a la cámara;
+    - sin bisel;
+    - sin sombra de una rueda sobre otra.
+
+    Si una falla vuelve en la auditoría siguiente, la miro yo en el
+    video antes de mandar otra ronda: la medida puede estar midiendo
+    otra cosa que lo que ve el ojo.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
