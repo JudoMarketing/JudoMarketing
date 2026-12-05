@@ -115,17 +115,19 @@ export async function caminata(ctx) {
   const usb = at(new THREE.Group(), 0, -0.17, 0.03); doc.add(usb);
   usb.add(mesh(G.box(0.09, 0.17, 0.035, 0.015), mat(C.purple, { r: 0.45, m: 0.2 })));
   usb.add(at(mesh(G.box(0.055, 0.055, 0.02, 0.005), mat("#d9dde6", { m: 0.8, r: 0.35 })), 0, 0.11, 0));
-  // Agarre, en el marco de la mano (kit: la palma mira a -s·x, los dedos nacen
-  // abajo en y = -0.075 y se cierran hacia la palma, en fila a lo largo de z).
-  // La hoja queda en el plano y = YP de la mano, metida OUT dentro del borde de
-  // la palma: los dedos cerrados (k = 0.9) pasan por debajo (= detrás de la
-  // hoja, a ≥ 1 cm) y el pulgar se acuesta encima (= delante).
-  const YP = -0.03, OUT = 0.04, KG = 0.9;
-  // Mano en el marco de la hoja: x de la mano = x de la hoja, y de la mano = el
-  // frente de la hoja, z de la mano = hacia abajo de la hoja (sirve igual para la
-  // mano izquierda de Junior en el borde izquierdo y la derecha del cliente en el derecho).
-  const qGrip = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
-  const gJ = new THREE.Vector3(-(DW / 2 + OUT), 0.04, -YP), gC = new THREE.Vector3(DW / 2 + OUT, 0.07, -YP);
+  // Agarre en pinza (auditor, 5.ª pasada: con la palma encima del borde se leía
+  // como un puño que toca la hoja). Kit: los dedos nacen en y = -0.075, en fila
+  // a lo largo de z, y se cierran hacia -s·x, donde está el pulgar. Aquí la
+  // palma queda FUERA del borde y un poco detrás de la hoja; los dedos van
+  // estirados por detrás de la hoja, hacia adentro, y el pulgar cruza el borde
+  // y se acuesta sobre la cara de delante, donde la cámara lo ve.
+  // En el marco de la hoja: x de la mano = -s·(frente de la hoja), y de la mano
+  // = hacia el codo (afuera del borde, dentro del plano de la hoja).
+  const PO = 0.112, PZ = -0.03, KG = 0.06;
+  const gJ = new THREE.Vector3(-(DW / 2 + PO), 0.03, PZ), gC = new THREE.Vector3(DW / 2 + PO, 0.06, PZ);
+  // Pulgar sobre la cara de delante (en el marco de la mano): a lo largo de -y,
+  // separado de la palma hacia el frente de la hoja, un poco inclinado hacia arriba.
+  const TH_X = HT + 0.034 - PZ, TH_Y = -0.135, TH_A = 0.32;
   // Anillo de la suscripción (12 meses): va colgado de la cámara, abajo del
   // subtítulo (y ≈ 1225 a 1495), donde antes solo había camino vacío; en el
   // piso su arco de adelante tocaba la franja del subtítulo.
@@ -234,16 +236,27 @@ export async function caminata(ctx) {
       ch.userData.dedos[s](0.35);
     }
   }
-  // w: cuánto gira la muñeca hacia el agarre; tw: pulgar a la cara de la hoja; k: dedos.
-  function mano(ch, s, qDoc, w, tw, k) {
+  // w: cuánto gira la muñeca hacia el agarre; tw: pulgar a la cara de la hoja;
+  // lift: cuánto se despega el pulgar de la cara (m); k: dedos.
+  const vE = new THREE.Vector3(), vH = new THREE.Vector3(), qInv = new THREE.Quaternion(), mB = new THREE.Matrix4();
+  const gx = new THREE.Vector3(), gy = new THREE.Vector3(), gz = new THREE.Vector3(), qGripS = new THREE.Quaternion();
+  function mano(ch, s, qDoc, w, tw, k, lift = 0) {
     const A = ch.userData.arms[s];
     A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(qEl);
-    qW.copy(qDoc).multiply(qGrip);
+    // La muñeca apunta al codo, pero dentro del plano de la hoja y hacia afuera
+    // del borde (±55° de la horizontal): así los dedos quedan paralelos a la hoja.
+    A.el.getWorldPosition(vE); A.hand.getWorldPosition(vH);
+    gy.subVectors(vE, vH).applyQuaternion(qInv.copy(qDoc).invert()); gy.z = 0;
+    const ang = clamp(Math.atan2(gy.y, Math.abs(gy.x) + 1e-4), -0.95, 0.95);
+    gy.set(s * Math.cos(ang), Math.sin(ang), 0);
+    gx.set(0, 0, -s); gz.crossVectors(gx, gy);
+    qGripS.setFromRotationMatrix(mB.makeBasis(gx, gy, gz));
+    qW.copy(qDoc).multiply(qGripS);
     qA.copy(qEl).invert().multiply(qW);
     A.hand.quaternion.identity().slerp(qA, w);
     const th = A.hand.children[1];
-    th.position.set(lerp(-0.07 * s, -0.075 * s, tw), lerp(0.02, YP + HT + 0.036, tw), lerp(0.06, 0.0, tw));
-    th.rotation.set(0, 0, lerp(0.6 * s, (s * Math.PI) / 2, tw)); th.scale.set(lerp(1, 0.62, tw), 1, 1);
+    th.position.set(lerp(-0.07 * s, -s * (TH_X + lift), tw), lerp(0.02, TH_Y, tw), lerp(0.06, 0.0, tw));
+    th.rotation.set(lerp(0, TH_A, tw), 0, lerp(0.6 * s, 0, tw)); th.scale.set(lerp(1, 0.74, tw), 1, 1);
     ch.userData.dedos[s](k);
     ch.updateMatrixWorld(true);
   }
@@ -287,6 +300,7 @@ export async function caminata(ctx) {
       tg = [0, lerp(1.45 - LOW, -6.0, ck), lerp(zTurn, -20, ck)];
     }
     camera.position.set(...p); camera.lookAt(...tg); camera.fov = 50;
+    if (globalThis.__camE) { const ce = globalThis.__camE; camera.position.set(...ce.p); camera.lookAt(...ce.t); if (ce.fov) camera.fov = ce.fov; } // DEBUG-E
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
     // ---- Atardecer
@@ -348,7 +362,7 @@ export async function caminata(ctx) {
       tgt.add(v3(-0.17 * out, -0.03 * out, -0.02 * out).applyQuaternion(qFace));
       tgt.lerp(poseJ[0], back);
       armIK(jr, -1, tgt, [-0.7, -1, -0.2]);
-      mano(jr, -1, qFace, 1 - back, 1 - back, lerp(lerp(KG, 0.05, open), 0.35, back));
+      mano(jr, -1, qFace, 1 - back, 1 - back, lerp(lerp(KG, -0.08, open), 0.35, back), 0.045 * open);
     }
     if (own === "jr") {
       doc.quaternion.copy(qDoc);
@@ -372,7 +386,7 @@ export async function caminata(ctx) {
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
-      mano(cl, 1, qDoc, app, app, lerp(lerp(0.35, 0.05, app), KG, close));
+      mano(cl, 1, qDoc, app, app, lerp(lerp(0.35, -0.08, app), KG, close), 0.05 * (1 - close));
     }
     if (own === "cl") {
       doc.quaternion.copy(qDoc);

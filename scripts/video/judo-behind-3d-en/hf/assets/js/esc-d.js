@@ -11,81 +11,131 @@ import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex
 export function junior() {
   return toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
 }
-// Pelo del cliente: corto, con raya a la izquierda (auditor, 4.ª pasada: de
-// frente parecía un casco, una cúpula lisa con dos grumos donde van las
-// orejas). Ahora: base pegada al cráneo que se degrada a la piel, volumen solo
-// arriba (los lados van cortos y planos, sin ala), un flequillo de mechones en
-// punta que bajan a la frente con largos distintos (la línea del pelo queda
-// irregular) y patillas finas pegadas delante de la oreja.
-let _mechonG;
-function mechonGeo() {
-  // Mechón en punta: cono acostado, base en el origen y punta en +z.
-  if (!_mechonG) { _mechonG = new THREE.ConeGeometry(1, 1, 10, 1); _mechonG.rotateX(Math.PI / 2); _mechonG.translate(0, 0, 0.5); }
-  return _mechonG;
-}
-function peloCliente(head, color) {
-  const hm = mat(color, { r: 0.82 }), hm2 = mat("#6a4630", { r: 0.8 });
-  const fadeM = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.85 });
-  const cap = capaPelo(0.47, Math.PI * 0.27, Math.PI * 0.47, Math.PI * 0.78, fadeM, 4, { piel: "#e0b088", pelo: color, banda: 0.16 }); cap.position.set(0, 0.03, -0.03); head.add(cap);
-  let k = 23;
+// Pelo del cliente (auditor, 5.ª pasada: con óvalos encimados se leía como una
+// tapa con escamas, un casco, sobre todo de espaldas). Ahora son mechones de
+// verdad: tiras que se afinan hasta una punta, acostadas sobre el cráneo y
+// peinadas desde un remolino en la coronilla (hacia adelante en el flequillo,
+// hacia los lados sobre las orejas y hacia abajo en la nuca). Van en capas: la
+// punta de cada fila tapa la raíz de la siguiente y la última sobresale de la
+// base, así la línea del pelo queda rota en la frente, en los lados y en la nuca.
+// Debajo hay una capa fina y oscura (para que no se vea piel entre mechones)
+// que se degrada a la piel. Exportada: la usa también esc-e.js (por cliente()).
+let _peloG = null;
+function peloGeo() {
+  if (_peloG) return _peloG;
+  let k = 29;
   const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
-  const R = 0.472, PART = -0.13;
-  // Punto, normal y base local (lado, normal, dirección) sobre el cráneo.
-  const onSkull = (az, la, lift, flowFn) => {
-    const x = Math.sin(az) * Math.sin(la) * R, z = Math.cos(az) * Math.sin(la) * R - 0.03, y = Math.cos(la) * R + 0.035;
-    const nrm = new THREE.Vector3(x, y - 0.035, z + 0.03).normalize();
-    const flow = flowFn(x, y, z, nrm);
-    flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
-    const side = new THREE.Vector3().crossVectors(nrm, flow).normalize();
-    const o = new THREE.Object3D(); o.position.set(x + nrm.x * lift, y + nrm.y * lift, z + nrm.z * lift);
-    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
-    return o;
-  };
-  // Peinado: del lado derecho de la raya hacia la derecha y atrás; del
-  // izquierdo, hacia la izquierda. Los lados y la nuca, hacia abajo y atrás.
-  const peinado = (x, y, z) => x > PART ? new THREE.Vector3(0.8, -0.05, -0.55) : new THREE.Vector3(-0.85, -0.05, -0.35);
-  // Arriba: mechones con volumen (más gruesos en la coronilla).
-  for (const [lat, n, len, th] of [[0.15, 5, 0.2, 0.07], [0.35, 10, 0.21, 0.07], [0.55, 14, 0.2, 0.065], [0.75, 18, 0.17, 0.05]]) {
-    for (let i = 0; i < n; i++) {
-      const az = (i / n) * Math.PI * 2 + rnd() * 0.35, front = Math.cos(az);
-      if (lat > 0.45 && front > 0.5 - (lat - 0.45)) continue; // la frente es del flequillo
-      const o = onSkull(az, lat, th * 0.45, (x, y, z) => peinado(x, y, z).add(new THREE.Vector3((rnd() - 0.5) * 0.3, 0, 0)));
-      const m = mesh(G.sph(1, 14), i % 5 === 0 ? hm2 : hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
-      m.scale.set(0.085 + rnd() * 0.03, th + rnd() * 0.015, len); head.add(m);
+  const R0 = 0.462, SY = 1.02, SZ = 0.96, YC = 0.0, ZC = 0.0;
+  const sph = (az, la) => new THREE.Vector3(Math.sin(az) * Math.sin(la), Math.cos(la), Math.cos(az) * Math.sin(la));
+  const angs = (u) => [Math.atan2(u.x, u.z), Math.acos(clamp(u.y, -1, 1))];
+  // Hasta dónde puede llegar una punta (latitud desde arriba) según el lado:
+  // frente arriba de las cejas, lados arriba de la oreja, nuca hasta el cuello.
+  const tipLim = (az) => { const c = Math.cos(az); return c > 0 ? 1.36 + (0.98 - 1.36) * Math.pow(c, 2.2) : 1.36 + (2.3 - 1.36) * Math.pow(-c, 1.1); };
+  const whorl = sph(Math.PI + 0.25, 0.42);
+  const pos = [], col = [], idx = [];
+  const pal = [new THREE.Color("#6a4429"), new THREE.Color("#5a3920"), new THREE.Color("#7a5232"), new THREE.Color("#623f25")];
+  const dark = new THREE.Color("#3a2414"), tmp = new THREE.Color();
+  const NS = 12, NR = 8;
+  function lock(u0, len, w0, h0, puff, swirl, ci) {
+    // Dirección: lejos del remolino, girada (peinado hacia el lado derecho).
+    let d = u0.clone().sub(whorl); d.addScaledVector(u0, -d.dot(u0));
+    if (d.lengthSq() < 1e-6) d.set(1, 0, 0).addScaledVector(u0, -u0.x);
+    d.normalize();
+    // En los lados y la nuca el pelo cae hacia abajo (y un poco atrás), no en
+    // diagonal hacia la cara.
+    {
+      const [az0, la0] = angs(u0), c0 = Math.cos(az0);
+      const wd = clamp((la0 - 0.65) / 0.45) * clamp((0.75 - c0) / 0.6);
+      const dn = new THREE.Vector3(0, -1, 0).addScaledVector(u0, u0.y); dn.z -= 0.25; dn.addScaledVector(u0, -dn.dot(u0));
+      if (dn.lengthSq() > 1e-6) d.lerp(dn.normalize(), wd).normalize();
+      swirl *= 1 - 0.7 * wd;
     }
-  }
-  // Lados y nuca: cortos y planos, pegados (sin el ala que hacía de casco).
-  for (const [lat, n] of [[0.98, 22], [1.18, 20], [1.38, 16]]) {
-    for (let i = 0; i < n; i++) {
-      const az = (i / n) * Math.PI * 2 + rnd() * 0.3, front = Math.cos(az);
-      if (front > 0.15 - (lat - 0.98) * 1.2) continue;
-      if (lat > 1.3 && rnd() < 0.3) continue;
-      const o = onSkull(az, lat, 0.008, () => new THREE.Vector3((rnd() - 0.5) * 0.2, -1, -0.35));
-      const m = mesh(G.sph(1, 12), hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
-      m.scale.set(0.055 + rnd() * 0.02, 0.022, 0.07 + rnd() * 0.02); head.add(m);
+    // Recorre el cráneo por un círculo máximo que se curva (swirl) y corta la
+    // punta si se pasa de la línea del pelo.
+    const pts = [];
+    let u = u0.clone(), dd = d.clone();
+    const step = len / R0 / NS;
+    for (let i = 0; i <= NS; i++) {
+      pts.push(u.clone());
+      const nu = u.clone().multiplyScalar(Math.cos(step)).addScaledVector(dd, Math.sin(step)).normalize();
+      dd = dd.clone().multiplyScalar(Math.cos(step)).addScaledVector(u, -Math.sin(step));
+      dd.applyAxisAngle(nu, swirl * step); dd.addScaledVector(nu, -dd.dot(nu)).normalize();
+      u = nu;
     }
+    let n = pts.length;
+    for (let i = 1; i < pts.length; i++) { const [az, la] = angs(pts[i]); if (la > tipLim(az)) { n = i; break; } }
+    if (n < 5) return;
+    const base = pos.length / 3;
+    const cc = pal[ci % pal.length];
+    for (let i = 0; i < n; i++) {
+      const s = i / (n - 1);
+      const uc = pts[i];
+      const t = (i < n - 1 ? pts[i + 1].clone().sub(uc) : uc.clone().sub(pts[i - 1])).normalize();
+      const b = new THREE.Vector3().crossVectors(uc, t).normalize();
+      const w = w0 * Math.pow(1 - s, 0.5) * (0.6 + 0.4 * Math.sin(Math.min(1, s * 4) * Math.PI / 2)) + 0.003;
+      const h = h0 * (1 - 0.6 * s);
+      const rad = R0 + h * 0.75 + puff * Math.pow(1 - s, 1.6);
+      for (let j = 0; j < NR; j++) {
+        const f = (j / NR) * Math.PI * 2;
+        const v = uc.clone().multiplyScalar(rad).addScaledVector(b, Math.cos(f) * w).addScaledVector(uc, Math.sin(f) * h);
+        pos.push(v.x, v.y * SY + YC, v.z * SZ + ZC);
+        // Raíz y canto de abajo más oscuros; la cresta, del color del mechón.
+        tmp.copy(dark).lerp(cc, clamp(0.62 + 0.4 * s + 0.3 * Math.sin(f), 0, 1));
+        col.push(tmp.r, tmp.g, tmp.b);
+      }
+    }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < NR; j++) {
+      const a = base + i * NR + j, b2 = base + i * NR + ((j + 1) % NR), c = a + NR, d2 = b2 + NR;
+      idx.push(a, c, b2, b2, c, d2);
+    }
+    // Punta cerrada
+    const tipI = pos.length / 3, last = pts[n - 1];
+    const tv = last.clone().multiplyScalar(R0 + 0.012);
+    pos.push(tv.x, tv.y * SY + YC, tv.z * SZ + ZC); col.push(cc.r, cc.g, cc.b);
+    for (let j = 0; j < NR; j++) idx.push(base + (n - 1) * NR + j, tipI, base + (n - 1) * NR + ((j + 1) % NR));
   }
-  // Flequillo: mechones en punta que nacen arriba y bajan a la frente hacia la
-  // derecha, con largos distintos (las puntas quedan arriba de las cejas).
-  const fr = [[-0.78, 0.98], [-0.58, 0.9], [-0.39, 0.99], [-0.2, 0.92], [0.0, 1.0], [0.19, 0.9], [0.38, 0.97], [0.57, 0.88], [0.76, 0.95]];
-  fr.forEach(([az, tipLa], j) => {
-    const la0 = 0.3 + (j % 3) * 0.05;
-    const o = onSkull(az, la0, 0.014, (x, y, z, nrm) => {
-      // hacia abajo por la frente y un poco a la derecha
-      const down = new THREE.Vector3(Math.sin(az) * Math.cos(la0), -Math.sin(la0), Math.cos(az) * Math.cos(la0));
-      return down.add(new THREE.Vector3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(0.35));
-    });
-    const len = (tipLa - la0) * R * 1.08;
-    // Se inclina hacia la piel lo que se curva el cráneo (la punta no flota).
-    o.rotateX(len / (2 * R));
-    const m = mesh(mechonGeo(), j % 3 === 1 ? hm2 : hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
-    m.scale.set(0.1 + (j % 3) * 0.012, 0.03, len); head.add(m);
+  // Raíces repartidas en la zona del pelo (espiral de Fibonacci), de la
+  // coronilla hacia afuera: las de afuera se dibujan primero (quedan debajo).
+  const roots = [];
+  const NF = 120, GA = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < NF; i++) {
+    const y = 1 - (i + 0.5) / NF * 1.5, la = Math.acos(clamp(y, -1, 1)), az = i * GA;
+    const lim = tipLim(az);
+    if (la > lim - 0.2) continue;
+    // Al frente las raíces quedan detrás de la frente (el flequillo baja hasta ahí).
+    if (Math.cos(az) > 0.3 && la > 0.62) continue;
+    roots.push([az, la]);
+  }
+  roots.sort((p, q) => q[1] - p[1]);
+  roots.forEach(([az, la], i) => {
+    const u0 = sph(az + (rnd() - 0.5) * 0.08, la);
+    const top = la < 0.75;
+    const len = (top ? 0.34 : 0.28) + rnd() * 0.12;
+    lock(u0, len, 0.095 + rnd() * 0.025, 0.032 + rnd() * 0.008, top ? 0.035 + rnd() * 0.025 : 0.008, 0.8 + rnd() * 0.4, Math.floor(rnd() * 4));
   });
+  // Flequillo: mechones largos de largos distintos que bajan a la frente,
+  // barridos a un lado (la punta de cada uno a distinta altura).
+  for (let j = 0; j < 8; j++) {
+    const az = -0.95 + j * 0.27 + (rnd() - 0.5) * 0.06;
+    lock(sph(az - 0.25, 0.32 + (j % 3) * 0.06), 0.36 + rnd() * 0.1, 0.075 + rnd() * 0.015, 0.036, 0.04, 0.9, j);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  _peloG = g;
+  return g;
+}
+export function peloCliente(head, color = "#5a3a22") {
+  // Capa de abajo: oscura y fina, se degrada a la piel en el borde.
+  const fadeM = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.9 });
+  const cap = capaPelo(0.468, Math.PI * 0.29, Math.PI * 0.41, Math.PI * 0.66, fadeM, 4, { piel: "#e0b088", pelo: "#4a2f1b", banda: 0.12 }); cap.scale.set(1, 1.02, 0.96); head.add(cap);
+  const hm = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.78, envMapIntensity: 0.6 });
+  head.add(mesh(peloGeo(), hm));
   // Patillas finas y planas delante de la oreja.
+  const pm = mat("#3e2817", { r: 0.85 });
   for (const sd of [-1, 1]) {
-    const o = onSkull(sd * 1.33, 1.48, 0.006, () => new THREE.Vector3(0, -1, 0.15));
-    const m = mesh(mechonGeo(), hm); m.position.copy(o.position); m.quaternion.copy(o.quaternion);
-    m.scale.set(0.026, 0.012, 0.075); head.add(m);
+    const m = at(mesh(G.sph(1, 10), pm, false), 0.425 * sd, 0.0, 0.1); m.scale.set(0.02, 0.075, 0.035); m.rotation.y = 0.35 * sd; head.add(m);
   }
 }
 export function cliente() {

@@ -91,18 +91,30 @@ function tarjetaTex() {
     g.fillStyle = "#ffffff"; g.fillRect(66, 74, 68, 54);
     g.fillStyle = "#7b2dff"; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(72 + i * 21, 82 + j * 22, 14, 13);
     g.fillStyle = "#12111d"; g.font = "700 86px Poppins"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("Monthly plan", 180, 96);
-    // el costo del plan
+    // Ronda 5: sin cifra del plan (no está confirmada): la pastilla dice que
+    // se cotiza según el negocio. La letra se ajusta para que quepa con margen.
     g.fillStyle = "#7b2dff"; roundRect(g, 48, 172, w - 96, 104, 52); g.fill();
-    g.fillStyle = "#ffffff"; g.font = "700 74px Poppins"; g.textAlign = "center"; g.fillText("from $250/month", w / 2, 228);
-    const toggle = (cx, on) => {
-      g.fillStyle = on ? "#7b2dff" : "#b9b4c6"; roundRect(g, cx - 72, 402, 144, 70, 35); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(on ? cx + 37 : cx - 37, 437, 27, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffffff"; g.textAlign = "center";
+    let fs = 66; g.font = `700 ${fs}px Poppins`;
+    while (fs > 40 && g.measureText("Quoted for your business").width > w - 96 - 120) { fs -= 2; g.font = `700 ${fs}px Poppins`; }
+    g.fillText("Quoted for your business", w / 2, 228);
+    // Ronda 5: las dos columnas son opciones válidas: cada una con su marca
+    // morada (✓), nada de interruptor apagado en gris.
+    const opcion = (cx, txt) => {
+      g.font = "700 44px Poppins";
+      const tw = g.measureText(txt).width, bw = tw + 104, x0 = cx - bw / 2;
+      g.fillStyle = "#ffffff"; roundRect(g, x0, 400, bw, 74, 37); g.fill();
+      g.lineWidth = 5; g.strokeStyle = "#7b2dff"; g.stroke();
+      g.fillStyle = "#7b2dff"; g.beginPath(); g.arc(x0 + 40, 437, 25, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#ffffff"; g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(x0 + 29, 438); g.lineTo(x0 + 37, 447); g.lineTo(x0 + 52, 428); g.stroke();
+      g.fillStyle = "#3b1d8f"; g.textAlign = "left"; g.fillText(txt, x0 + 76, 440); g.textAlign = "center";
     };
-    for (const i of [0, 1]) { g.fillStyle = i ? "#f3ecff" : "#efedf3"; roundRect(g, COL.x[i], COL.y, COL.w, COL.h, 40); g.fill(); }
+    for (const i of [0, 1]) { g.fillStyle = i ? "#f3ecff" : "#f0ebfb"; roundRect(g, COL.x[i], COL.y, COL.w, COL.h, 40); g.fill(); }
     // Sin anuncios: solo el plan.
     let cx = COL.x[0] + COL.w / 2;
     g.fillStyle = "#12111d"; g.font = "700 56px Poppins"; g.fillText("Without ads", cx, 356);
-    toggle(cx, false);
+    opcion(cx, "No ads");
     g.fillStyle = "#12111d"; g.font = "700 68px Poppins"; g.fillText("Plan only", cx, 560);
     // portapapeles del plan con tres líneas marcadas
     g.fillStyle = "#ffffff"; roundRect(g, cx - 78, 640, 156, 190, 18); g.fill();
@@ -117,7 +129,7 @@ function tarjetaTex() {
     // Con anuncios: el plan más el presupuesto que elige el cliente.
     cx = COL.x[1] + COL.w / 2;
     g.fillStyle = "#12111d"; g.font = "700 56px Poppins"; g.fillText("With ads", cx, 356);
-    toggle(cx, true);
+    opcion(cx, "+ Ads");
     g.fillStyle = "#12111d"; g.font = "700 58px Poppins"; g.fillText("Plan + your", cx, 538); g.fillText("ad budget", cx, 604);
     g.fillStyle = "#c2410c"; g.font = "700 62px Poppins"; g.fillText("from $5/day", cx, 700);
   });
@@ -211,21 +223,42 @@ function tiendaViva() {
   g.userData = { M, piso2, toldo };
   return g;
 }
-// Meta en holograma: la misma tienda con segundo piso, de luz morada.
+// La meta (ronda 5): la misma tienda con segundo piso, ahora sólida y con
+// luz propia (paredes crema, techo y bordes dorados) y un halo claro detrás.
+// Antes era un holograma lila translúcido que casi no se veía sobre el morado.
 function holograma() {
   const g = tiendaViva();
-  const holo = new THREE.MeshBasicMaterial({ color: new THREE.Color("#b48cff"), transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false });
-  const linea = new THREE.LineBasicMaterial({ color: new THREE.Color("#f0e6ff"), transparent: true, opacity: 0.95, toneMapped: false });
+  const { M } = g.userData;
+  const pared = new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffe2a8", emissiveIntensity: 0.45, roughness: 0.7, transparent: true });
+  const techo = new THREE.MeshStandardMaterial({ color: "#ffc93a", emissive: "#ffb21a", emissiveIntensity: 0.35, roughness: 0.55, transparent: true });
+  const vidrio = new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffcf6a", emissiveIntensity: 0.9, roughness: 0.5, transparent: true });
+  const toldo = M.toldo.clone(); toldo.transparent = true; toldo.emissive = new THREE.Color("#ffffff"); toldo.emissiveMap = M.toldo.map; toldo.emissiveIntensity = 0.25;
+  const puerta = M.puerta.clone(); puerta.transparent = true;
+  const letrero = M.letrero.clone(); letrero.transparent = true; letrero.emissiveIntensity = 0.35;
+  const cambio = new Map([[M.pared, pared], [M.techo, techo], [M.vitrina, vidrio], [M.toldo, toldo], [M.puerta, puerta], [M.letrero, letrero]]);
+  const linea = new THREE.LineBasicMaterial({ color: new THREE.Color("#fff6dc"), transparent: true, opacity: 0.8, toneMapped: false });
   const lineas = [];
   g.traverse((o) => {
     if (!o.isMesh) return;
-    o.material = holo; o.castShadow = false; o.receiveShadow = false;
+    o.material = cambio.get(o.material) ?? o.material;
+    o.castShadow = true; o.receiveShadow = true;
     const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), linea);
     l.position.copy(o.position); l.rotation.copy(o.rotation); l.scale.copy(o.scale);
     lineas.push([o.parent, l]);
   });
   for (const [p, l] of lineas) p.add(l);
-  g.userData.holo = holo; g.userData.linea = linea;
+  const mats = [...cambio.values()];
+  // Halo claro detrás (sprite): despega la meta del fondo morado.
+  const haloTex = canvasTex(256, 256, (c) => {
+    const gr = c.createRadialGradient(128, 128, 10, 128, 128, 128);
+    gr.addColorStop(0, "rgba(255,240,210,0.95)"); gr.addColorStop(0.35, "rgba(255,214,150,0.55)"); gr.addColorStop(0.7, "rgba(190,140,255,0.18)"); gr.addColorStop(1, "rgba(150,100,255,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+  });
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, toneMapped: false }));
+  halo.scale.set(5.2, 5.2, 1); halo.position.set(0, 1.5, -1.2); halo.renderOrder = -1; g.add(halo);
+  // fundido de toda la meta (k = 0 invisible, 1 sólida)
+  g.userData.fade = (k) => { for (const m of mats) { m.opacity = k; m.depthWrite = k > 0.98; } linea.opacity = 0.8 * k; halo.material.opacity = 0.85 * k; };
+  g.userData.fade(1);
   return g;
 }
 
@@ -469,7 +502,7 @@ export async function diagnostico(ctx) {
     meta.visible = mk > 0.001 && crece < 1;
     meta.scale.setScalar(Math.max(0.001, 0.95 * mk));
     meta.position.y = Math.sin(t * 1.6) * 0.04;
-    meta.userData.holo.opacity = 0.4 * (1 - crece); meta.userData.linea.opacity = 0.95 * (1 - crece);
+    meta.userData.fade(1 - crece);
     haz.visible = mk > 0.001; haz.material.opacity = 0.08 * mk * (1 - crece * 0.6); haz.scale.set(1, Math.max(0.001, mk), 1);
     // (ronda 3: GOAL más grande; se va cuando entra STRATEGY, que sale en su lugar)
     // Ronda 4: GOAL se queda junto a STRATEGY (hoy → camino → meta) y se van juntos.

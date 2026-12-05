@@ -75,7 +75,8 @@
         for (const c of CORTES_S) {
           if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
           else if (t0 < c && c - t0 <= 0.6) continue;
-          if (t0 < c && end > c + 0.05) end = c;
+          // ...pero nunca antes de que termine la voz (s.t1 = última palabra + 0.2 s).
+          if (t0 < c && end > c + 0.05) end = Math.max(c, s.t1);
         }
         tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
         tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.1));
