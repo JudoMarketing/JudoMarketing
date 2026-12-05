@@ -68,13 +68,31 @@ function peloCapas(U, o) {
       let L = len * (0.75 + rnd() * 0.55);
       if (front > 0.5 && cap <= 2) L *= 0.9 + rnd() * 0.25;
       if (front > 0.5 && cap === 2) L *= 0.75; // la fila más baja del frente no llega a las cejas
-      const m = new THREE.Mesh(mechonGeo(Math.round(L * 50) / 50), rnd() < 0.3 ? mB : mA);
+      const mat2 = rnd() < 0.3 ? mB : mA;
+      const sx = (cap <= 2 ? 1.1 : 0.9) * (0.85 + rnd() * 0.35), sy = 0.85 + rnd() * 0.3, rz = (rnd() - 0.5) * 0.5;
+      // (9.ª pasada, auditor v9: al girar a cámara, dos mechones le cruzaban
+      // los ojos como una X.) Flequillo siempre por encima de las cejas: en la
+      // zona de la cara (|x| < 0.34, z > 0.12 de la cabeza) ningún punto del
+      // mechón baja de y 0.25 (cejas en ~0.18). Si baja, se acorta; si ni
+      // así, ese mechón no va.
+      let m = null;
+      for (let tries = 0; tries < 8 && L >= 0.08; tries++, L *= 0.82) {
+        const c = new THREE.Mesh(mechonGeo(Math.round(L * 50) / 50), mat2);
+        c.position.copy(pos).addScaledVector(nrm, 0.005);
+        c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+        c.scale.set(sx, sy, 1);
+        c.rotateZ(rz);
+        c.updateMatrix();
+        const P = c.geometry.attributes.position, v = new V();
+        let ok = true;
+        for (let j = 0; j < P.count && ok; j++) {
+          v.fromBufferAttribute(P, j).applyMatrix4(c.matrix);
+          if (v.z > 0.12 && Math.abs(v.x) < 0.34 && v.y < 0.25) ok = false;
+        }
+        if (ok) { m = c; break; }
+      }
+      if (!m) continue;
       m.castShadow = true;
-      m.position.copy(pos).addScaledVector(nrm, 0.005);
-      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
-      // Ancho y grosor del mechón (planos, como una lámina gruesa de plastilina).
-      m.scale.set((cap <= 2 ? 1.1 : 0.9) * (0.85 + rnd() * 0.35), 0.85 + rnd() * 0.3, 1);
-      m.rotateZ((rnd() - 0.5) * 0.5);
       m.userData.mechon = true;
       head.add(m);
     }

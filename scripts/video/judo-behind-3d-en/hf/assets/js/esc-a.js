@@ -545,6 +545,22 @@ export async function cantera(ctx) {
     });
     gp.needsUpdate = true;
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
+    if (window.__dbgK) {
+      // DBGK: vertices de las mitades dentro de las cajas de las piernas.
+      scene.updateMatrixWorld(true);
+      const res = {};
+      for (const [nm, half] of [["A", hA], ["B", hB]]) {
+        const pos = half.children[0].geometry.attributes.position, vv = new THREE.Vector3();
+        let inside = 0, minD = 9;
+        const boxes = [-1, 1].flatMap((s) => [worker.userData.legs[s].hip.children[0], worker.userData.legs[s].knee.children[0], worker.userData.legs[s].knee.children[1]]).map((o) => new THREE.Box3().setFromObject(o));
+        for (let i = 0; i < pos.count; i += 2) {
+          vv.fromBufferAttribute(pos, i); half.children[0].localToWorld(vv);
+          for (const b of boxes) { const d = b.distanceToPoint(vv); minD = Math.min(minD, d); if (d === 0) inside++; }
+        }
+        res[nm] = [inside, +minD.toFixed(3)];
+      }
+      window.__dbg = res;
+    }
   }
   return { scene, camera, update, bloom: 0.3 };
 }
