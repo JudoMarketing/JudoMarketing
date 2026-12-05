@@ -890,11 +890,11 @@ export async function cuarto(ctx) {
   // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
   // como un corte, y la cámara pasaba rozando la mano, que llenaba el
   // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
-  // derecha y SUBE a la vez (por encima de su mano izquierda, a 0.6 de ella y
+  // derecha y SUBE a la vez (por encima de su mano izquierda, a 0.5 de ella y
   // a 0.75 de su cabeza), sigue subiendo y ya alta se va atrás, por encima
   // de su hombro, mientras se inclina hacia la pantalla.
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.55, 1.97, -0.85), new THREE.Vector3(1.05, 2.42, -0.62), new THREE.Vector3(1.45, 2.35, -0.02), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.06, v.y, v.z - 0.06), new THREE.Vector3(0.2, 1.22, -0.88), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
+  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), new THREE.Vector3(0.62, 1.9, -0.74), new THREE.Vector3(1.1, 2.4, -0.52), new THREE.Vector3(1.5, 2.33, 0.02), new THREE.Vector3(...RETRO.p1)], false, "centripetal");
+  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), new THREE.Vector3(v.x + 0.04, v.y, v.z - 0.04), new THREE.Vector3(0.2, 1.22, -0.88), new THREE.Vector3(0.2, 1.27, -0.95), new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
   // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
   // de la posición es inestable y la imagen rodaba).

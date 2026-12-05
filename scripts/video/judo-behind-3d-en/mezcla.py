@@ -60,12 +60,14 @@ CUES = [
     (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
-    (56.0, "pasos", 1, -25, 3.2), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
+    (56.0, "pasos", 1, -25, 3.2), (56.2, "brillo", 1, -19, None), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
     (60.3, "pop", 2, -15, None), (60.7, "pop", 3, -15, None), (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
-    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), (66.95, "engranaje", 4, -15, None),
-    (67.95, "mecanismo", 2, -9, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
+    (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), # Ronda 7 (agente D): los oxidados saltan uno tras otro, los nuevos encajan y la máquina arranca.
+    (64.95, "engranaje", 1, -18, None), (65.10, "engranaje", 2, -20, None), (65.25, "engranaje", 3, -18, None),
+    (66.40, "engranaje", 4, -17, None), (66.70, "engranaje", 4, -17, None), (67.05, "engranaje", 4, -16, None),
+    (67.10, "mecanismo", 2, -11, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
     (70.9, "whoosh", 4, -15, None), (72.62, "ding", 4, -18, None), (72.6, "subida", 1, -20, None),
     (73.35, "whoosh", 1, -17, None), (74.3, "palmada", 1, -5, None), (74.3, "brillo", 2, -16, None),
