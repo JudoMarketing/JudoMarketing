@@ -393,9 +393,12 @@ export async function dojo(ctx) {
   const T = { ban: 14.95, bow: 15.15, guard: 16.05, adj: 16.75, flex: 16.95, run: 17.75, grip: 18.95, turn: 19.2, load: 19.5, off: 20.2, land: 20.83, suelta: 19.8, up: 21.05, bow2: 21.75 };
   const T0A = T.grip - 0.45; // desde aquí la distancia entre los dos sale de una tabla suave (ver abajo)
   const SX0 = 0.75, BX0 = 2.9;
-  // Dónde toma cada uno la manga del otro (alto en el antebrazo: 0 = codo) y
-  // cuánto más lejos quedan para que los brazos se estiren y las manos se separen.
-  const YG_B = 0.0, YG_S = -0.13, SEP = -0.25, YS_DIR = 0.8, LAPY = 0.46, BAJO_Y = 0.02, BAJO_Z = 0.5; // YS_DIR > 0: el pequeño toma la manga por arriba
+  // Agarre (auditor, 5.ª pasada: en 19.2 las cuatro manos se juntaban):
+  // YG_B/YG_S = alto del agarre en el antebrazo del otro (0 = codo); SEP =
+  // corrección de la distancia de llegada; YS_DIR > 0 = el pequeño toma la
+  // manga por arriba; LAPY = alto de la solapa que toma el grande; BAJO_Y/Z =
+  // dónde deja el grande las manos (abajo, al frente del pequeño) al soltar.
+  const YG_B = 0.0, YG_S = -0.13, SEP = -0.25, YS_DIR = 0.8, LAPY = 0.46, BAJO_Y = 0.02, BAJO_Z = 0.5;
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
   function ponCamara(t) {
@@ -411,9 +414,6 @@ export async function dojo(ctx) {
     camera.lookAt(tgt);
     camera.fov = 50;
     camera.updateProjectionMatrix();
-    const DBG = new URLSearchParams(location.search).get("camB"); // DEBUG-B (quitar)
-    if (DBG === "top") { camera.position.set(1.9, 6, 0.61); camera.lookAt(1.9, 0, 0.6); camera.fov = 30; camera.updateProjectionMatrix(); }
-    if (DBG === "front") { camera.position.set(1.9, 1.3, 7); camera.lookAt(1.9, 1.0, 0.6); camera.fov = 22; camera.updateProjectionMatrix(); }
   }
 
   function update(t, medir = false) {
@@ -620,10 +620,8 @@ export async function dojo(ctx) {
           small.updateWorldMatrix(true, true);
           // Por debajo y por fuera de la manga (así su brazo va bajo, lejos
           // de la cara del pequeño).
-          // (auditor, 5.ª pasada: en 19.2 las cuatro manos se juntaban en un
-          // bulto). Cada uno toma la manga del otro junto al codo: con los
-          // brazos más estirados (ver GRIPX), las manos del grande quedan en
-          // los codos del pequeño y las del pequeño en los codos del grande.
+          // La izquierda del grande (del otro lado) toma la manga derecha del
+          // pequeño junto al codo, por debajo.
           const desde = (sS, sB) => { const e = S.arms[sS].el, a = e.localToWorld(new V3(0, YG_B, 0)); return a.clone().add(e.localToWorld(new V3(sS, YG_B, 0)).sub(a).normalize().multiplyScalar(0.45)).add(new V3(0, -0.8, 0)).add(wp(B.arms[sB].sh).sub(a).normalize().multiplyScalar(0.35)); };
           // La mano derecha del grande (la del lado de la cámara) toma la
           // solapa izquierda del pequeño, en el pecho (agarre clásico: solapa
@@ -854,7 +852,7 @@ export async function gigantes(ctx) {
   sol.target.position.set(-0.5, 2, -0.5);
   sol.shadow.camera.far = 50;
   const r = prng(55);
-  const JARD = { x: -3.05, z: 5.72, w: 1.5 };
+  const JARD = { x: -2.78, z: 5.72, w: 2.1 };
   // Suelo de ciudad continuo: llega al horizonte y la niebla lo funde.
   const suelo = mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: sueloTex(), roughness: 0.9 }), false);
   suelo.rotation.x = -Math.PI / 2; suelo.position.set(4, 0, 4); scene.add(suelo);
@@ -934,6 +932,8 @@ export async function gigantes(ctx) {
   // flores; baja, para que no suba a la línea del subtítulo. Queda a la
   // izquierda de todo lo que se ve desde 28.8 (no aparece en el plano de la torre).
   const jard = at(new THREE.Group(), JARD.x, 0.08, JARD.z); scene.add(jard);
+  // Mientras la cámara se abre (27.6 a 28.6) la jardinera sale por la izquierda
+  // junto con el resto del primer plano: así no queda cortada en el borde después.
   const maderaJ = mat("#4a2f1c", { r: 0.75 }), tierraJ = mat("#2e1f15", { r: 0.95 });
   jard.add(at(mesh(G.box(JARD.w, 0.2, 0.44, 0.03), maderaJ), 0, 0.1, 0));
   for (const x of [-JARD.w / 2 + 0.04, JARD.w / 2 - 0.04]) jard.add(at(mesh(G.box(0.08, 0.24, 0.5, 0.02), maderaJ), x, 0.12, 0));
@@ -941,11 +941,11 @@ export async function gigantes(ctx) {
   {
     const rj = prng(404), verdes = [mat("#2f6f33", { r: 0.85 }), mat("#3f8a3c", { r: 0.85 }), mat("#285c2c", { r: 0.85 })];
     const flores = ["#ff5a1f", "#ffd23f", "#c06bff", "#f4f1ea", "#ff7aa8"].map((c) => mat(c, { r: 0.7 }));
-    for (let i = 0; i < 14; i++) {
-      const x = -JARD.w / 2 + 0.12 + (i / 13) * (JARD.w - 0.24) + (rj() - 0.5) * 0.06, z = (rj() - 0.5) * 0.2, r = 0.09 + rj() * 0.05;
+    for (let i = 0; i < 19; i++) {
+      const x = -JARD.w / 2 + 0.12 + (i / 18) * (JARD.w - 0.24) + (rj() - 0.5) * 0.06, z = (rj() - 0.5) * 0.2, r = 0.09 + rj() * 0.05;
       const b = at(mesh(G.sph(1, 14), verdes[i % 3]), x, 0.2 + r * 0.55, z); b.scale.set(r * 1.2, r, r); jard.add(b);
     }
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 36; i++) {
       const x = -JARD.w / 2 + 0.1 + rj() * (JARD.w - 0.2), z = (rj() - 0.5) * 0.3;
       jard.add(at(mesh(G.sph(0.028 + rj() * 0.014, 8), flores[i % 5], false), x, 0.3 + rj() * 0.05, z));
     }
@@ -1056,9 +1056,9 @@ export async function gigantes(ctx) {
 
   const T = { lights: 24.1, wave: 26.1, cafe: 26.6, rise: 27.6, giants: 28.8, spin: 32.55 };
   const CAM = {
-    p0: [-2.9, 1.6, 8.6], p1: [-2.8, 1.55, 9.0], p2: [-2.62, 1.5, 9.3], p3: [-2.3, 1.4, 10.2],
-    t0: [-2.85, 0.16, 1.0], t1: [-2.75, 0.18, 1.0], t2: [-2.4, 0.2, 0.8], t3: [-1.9, 0.2, 0.6],
-    f0: 30, f2: 32, f3: 36,
+    p0: [-3.05, 1.6, 8.6], p1: [-3.0, 1.55, 9.0], p2: [-2.6, 1.5, 9.3], p3: [-2.5, 1.48, 9.6],
+    t0: [-3.0, 0.16, 1.0], t1: [-2.95, 0.18, 1.0], t2: [-2.5, 0.2, 0.8], t3: [-2.25, 0.2, 0.7],
+    f0: 30, f2: 35, f3: 37,
   };
   function update(t) {
     // Cámara primero (todo lo demás la puede usar). Valores antes del dolly de
@@ -1085,6 +1085,8 @@ export async function gigantes(ctx) {
     camera.lookAt(tg[0], tg[1] + sube, tg[2]);
     camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.5, CAM.f3, E.inOut], [28.8, 46, E.inOut]]);
     camera.updateProjectionMatrix();
+
+    jard.position.x = JARD.x - 1.8 * seg(t, 27.55, 28.6, E.inOut);
 
     // Luces de la tienda y café que aparece
     const lk = seg(t, T.lights, T.lights + 0.4);

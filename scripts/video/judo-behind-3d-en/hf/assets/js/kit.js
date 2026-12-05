@@ -397,7 +397,7 @@ export function toy(o = {}) {
     // patilla salía de la cabeza por detrás). Aros más chicos y casi planos
     // (GIRO 0.25), apoyados en la cara, y patillas que van pegadas al cráneo y
     // se meten en él a la altura de la oreja.
-    const GIRO = 0.25, W = 0.2, H = 0.14, CX = 0.13;
+    const GIRO = 0.38, W = 0.24, H = 0.14, CX = 0.158; // ronda 5: aros centrados en los ojos y más envolventes
     const gl = at(new THREE.Group(), 0, 0.05, 0.43); head.add(gl);
     for (const s of [-1, 1]) {
       const outer = new THREE.Shape(); rr(outer, -W / 2, -H / 2, W, H, 0.045);
@@ -412,14 +412,14 @@ export function toy(o = {}) {
       // parte de arriba de la oreja (de frente queda dentro de la silueta de
       // la oreja y del pelo).
       const hz = 0.43 - (W / 2) * Math.sin(GIRO) + 0.012, curva = [new THREE.Vector3(CX + (W / 2) * Math.cos(GIRO) - 0.008, 0.045, hz - 0.43)];
-      for (const [azg, y, e] of [[33, 0.042, 0.007], [45, 0.037, 0.006], [57, 0.03, 0.006], [68, 0.02, 0.006], [77, 0.008, 0.004], [84, -0.002, -0.004]]) {
+      for (const [azg, y, e] of [[39, 0.042, 0.007], [49, 0.037, 0.006], [59, 0.03, 0.006], [68, 0.02, 0.006], [77, 0.008, 0.004], [84, -0.002, -0.004]]) {
         const yh = 0.05 + y, rx = SK[0] * Math.sqrt(1 - (yh / SK[1]) ** 2), a = (azg * Math.PI) / 180;
         curva.push(new THREE.Vector3((rx + e) * Math.sin(a), y, (rx * 0.96 + e) * Math.cos(a) - 0.43));
       }
       if (s < 0) curva.forEach((v) => (v.x = -v.x));
       gl.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva), 24, 0.0085, 6, false), frameM, false));
     }
-    gl.add(at(mesh(G.box(0.07, 0.026, 0.026, 0.01, 1), frameM, false), 0, 0.03, (CX - W / 2) * Math.sin(GIRO) + 0.012));
+    gl.add(at(mesh(G.box(2 * (CX - (W / 2) * Math.cos(GIRO)) + 0.02, 0.026, 0.026, 0.01, 1), frameM, false), 0, 0.03, (W / 2) * Math.sin(GIRO) + 0.006));
   }
   if (o.hardhat) {
     const hm = mat(o.hardhat, { r: 0.42, env: 0.9 });

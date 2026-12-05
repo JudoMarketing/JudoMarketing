@@ -892,10 +892,10 @@ export async function engranajesChat(ctx) {
   scene.add(at(mesh(G.box(7.5, 5.1, 1.4, 0.06), baseM), 0.2, -0.7, -0.2));
   scene.add(at(mesh(G.box(7.5, 0.08, 0.06, 0.02), mat("#3a3058", { r: 0.6, m: 0.4 }), false), 0.2, 1.86, 0.52));
   const bay = machineBay(scene);
+  // Ranura oscura a lo largo de la base, por donde caen los engranajes viejos.
+  scene.add(at(mesh(G.box(6.4, 0.03, 0.36, 0.012), mat("#08060f", { r: 0.95 }), false), 0.2, 1.86, 0.3));
   // Cajón de chatarra abajo (llena la parte de abajo del cuadro, que quedaba
   // vacía): los engranajes viejos caen adentro y su pared de adelante los tapa.
-  // BIN_HIDE: con la punta más alta debajo de esto, el viejo ya no se ve.
-  const BIN_HIDE = -1.35;
   {
     const binM = mat("#5a536c", { r: 0.55, m: 0.35 }), rivM2 = mat("#8a82a6", { r: 0.45, m: 0.6 });
     const X0 = -2.8, X1 = 3.2, Z0 = 0.7, Z1 = 2.45, YT = -1.0, YB = -3.8, w = X1 - X0, cx = (X0 + X1) / 2;
@@ -927,7 +927,7 @@ export async function engranajesChat(ctx) {
     // Viejos de verdad rotos: al A le arrancaron un pedazo (3 dientes), al B le
     // faltan 4 dientes y al C 2; grietas gruesas.
     { c: cA, T: TA, missOld: [5, 6, 10], bite: [15, 1], cracks: [[2.2, 11], [3.4, 12], [4.6, 17]], newM: mat(C.purple, { r: 0.5, m: 0.25 }) },
-    { c: cB, T: TB, missOld: [2, 3, 6, 8], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#1d1a2c", { r: 0.5, m: 0.45 }), rimLight: true },
+    { c: cB, T: TB, missOld: [2, 3, 6, 8], cracks: [[1.9, 13], [4.6, 14]], newM: mat("#c3c6d6", { r: 0.42, m: 0.6, env: 1.0 }) }, // plateado (auditor, 5.ª pasada: el negro no se distinguía del fondo)
     { c: cC, T: TC, missOld: [4, 9], cracks: [[2.6, 15], [5.5, 16], [0.9, 18]], newM: mat("#9a5dff", { r: 0.5, m: 0.25 }) },
   ];
   const gears = specs.map((s, i) => {
@@ -986,15 +986,23 @@ export async function engranajesChat(ctx) {
   // chatarra de abajo. Solo después entra el nuevo por un hueco libre (FLY,
   // desde fuera del cuadro), queda delante de su eje y se desliza por él (SLIDE).
   // Orden: A (16), C (12) y al final B (10), el del medio.
-  const tPop = [64.9, 65.7, 65.3], POP = 0.24, WAIT = 0.3, FLY = 0.45, SLIDE = 0.25, GRAV = 18;
-  const ZOFF = 1.4; // al zafarse queda delante de todo lo de atrás (sala del motor ≤ 0.85)
+  // (auditor, 5.ª pasada: los oxidados caían por delante de los nuevos y del
+  // panel del manómetro). Ahora el primero que sale es B, el del medio, y cada
+  // viejo se zafa apenas del eje (queda detrás del frente de la base, z ≤ 0.5)
+  // y cae derecho dentro de la máquina por la ranura de arriba de la base: el
+  // frente de la base lo tapa. Así cae solo por delante de engranajes viejos.
+  const tPop = [65.3, 64.9, 65.7], POP = 0.24, WAIT = 0.3, FLY = 0.45, SLIDE = 0.25, GRAV = 18;
+  const ZOFF = 0.36; // la cara de atrás pasa la punta del eje (0.15) y la de adelante no sale de la base (0.5)
+  const HIDE_Y = 1.8; // con la punta más alta debajo de esto, ya está dentro de la base
   // De dónde llega cada nuevo (desde fuera del cuadro): A por la izquierda,
   // B desde arriba y C por la derecha. Llega a z = 1.0, delante de su eje.
-  const fromN = [[-2.7, 0.45], [0.0, 3.85], [2.5, 0.35]];
+  // B llega de frente (desde la cámara), no desde arriba: bajando tapaba las
+  // luces del letrero GROWTH.
+  const fromN = [[-2.7, 0.45, 0], [0.0, 0.2, 2.2], [2.5, 0.35, 0]];
   const ZN = 1.0;
   // Hacia dónde se va al caer (deriva lateral y giro): hacia adentro, lejos
   // del lado por donde entra el nuevo.
-  const fallDir = [[0.25, 2.2], [0.1, -2.6], [-0.3, -2.0]];
+  const fallDir = [[0, 0.7], [0, -0.8], [0, -0.6]];
   const phAt = (i, tt) => { const a = drive(tt), b = phB(a); return [a, b, phC(b)][i]; };
   const oldY = (i, t) => { const tf = tPop[i] + POP; return t < tf ? 0 : -0.5 * GRAV * (t - tf) * (t - tf); };
   // Ángulo del motor (A): a tirones hasta trabarse; quieto en el cambio; arranca suave.
@@ -1032,17 +1040,17 @@ export async function engranajesChat(ctx) {
       const [dx, spin] = fallDir[i];
       const yO = g.c.y + Math.sin(kp * Math.PI) * 0.06 + oldY(i, t);
       const topO = yO + g.R + ADD * MOD;
-      g.old.visible = topO > BIN_HIDE;
-      g.old.position.set(g.c.x + dx * v + Math.sin(kp * Math.PI * 2) * 0.03, yO, kp * ZOFF + 0.2 * v);
-      g.old.rotation.set(Math.sin(kp * Math.PI) * 0.1 + 0.5 * v, Math.sin(kp * Math.PI * 2) * 0.05, (t < t0 ? phs[i] : phAt(i, t0)) + spin * v * v);
+      g.old.visible = topO > HIDE_Y;
+      g.old.position.set(g.c.x + dx * v + Math.sin(kp * Math.PI * 2) * 0.03, yO, kp * ZOFF);
+      g.old.rotation.set(Math.sin(kp * Math.PI) * 0.04, Math.sin(kp * Math.PI * 2) * 0.03, (t < t0 ? phs[i] : phAt(i, t0)) + spin * v * v);
       g.pop.position.set(g.c.x, g.c.y, 0.35); g.pop.update(clamp((t - t0 - 0.05) / 0.8), 0.9);
       g.pop.visible = t > t0 + 0.05 && t < t0 + 0.9;
       // Nuevo: entra desde fuera del cuadro por el hueco que dejó el viejo,
       // gira hasta la fase del tren y se desliza por su eje.
       const kf = E.inOut(clamp((t - tFly) / FLY)), ks = E.inOut(clamp((t - tDock) / SLIDE));
       g.nw.visible = t > tFly;
-      const [ox, oy] = fromN[i];
-      g.nw.position.set(g.c.x + ox * (1 - E.out(clamp((t - tFly) / FLY))), g.c.y + oy * (1 - kf), lerp(ZN, 0, ks));
+      const [ox, oy, oz] = fromN[i];
+      g.nw.position.set(g.c.x + ox * (1 - E.out(clamp((t - tFly) / FLY))), g.c.y + oy * (1 - kf), lerp(ZN + oz * (1 - E.out(clamp((t - tFly) / FLY))), 0, ks));
       g.nw.rotation.z = phs[i] + (1 - kf) * 2.4;
       burstAt(g.spark, t, tEnd - 0.04, new THREE.Vector3(g.c.x, g.c.y, 0.25), 0.9 * g.R);
     });
@@ -1050,9 +1058,9 @@ export async function engranajesChat(ctx) {
     const ck = Math.max(0, t - T.clank);
     chip.visible = t > T.clank && t < T.clank + 1.4;
     const chipA = phs[1] + 2.5 * (Math.PI * 2 / TB);
-    chip.position.set(cB.x + Math.cos(chipA) * (RB + 0.05) + ck * 0.5, cB.y + Math.sin(chipA) * (RB + 0.05) + ck * 1.2 - 4.9 * ck * ck, 0.2 + ck * 0.6);
+    chip.position.set(cB.x + Math.cos(chipA) * (RB + 0.05) + ck * 0.25, cB.y + Math.sin(chipA) * (RB + 0.05) + ck * 1.2 - 4.9 * ck * ck, 0.3);
     chip.rotation.set(ck * 6, ck * 4, chipA);
-    if (chip.position.y < BIN_HIDE - 0.1) chip.visible = false;
+    if (chip.position.y < 1.75) chip.visible = false; // cae dentro de la base
     dust.position.set(cB.x + 0.4, cB.y + 0.2, 0.3); dust.update(clamp((t - T.clank) / 0.9), 0.9);
     dust2.position.set(cA.x + 0.6, cA.y - 0.3, 0.3); dust2.update(clamp((t - T.stall) / 0.9), 0.8);
     // Cremallera: sube lo que gira C (y baja un poco a tirones al principio)
@@ -1069,5 +1077,6 @@ export async function engranajesChat(ctx) {
     burstAt(spark, t, T.growth, new THREE.Vector3(0.05, 5.55, 0.1), 1.0);
     bay.update(t, fA, T);
   }
+  if (location.search.includes("dbg")) window.__g = { scene, camera, gears, THREE }; // DEBUG
   return { scene, camera, update, bloom: 0.3, envI: 0.5 };
 }
