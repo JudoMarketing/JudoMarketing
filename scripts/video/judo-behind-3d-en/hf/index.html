@@ -106,7 +106,9 @@
       // veían desordenadas), de 44.1 a 44.6, antes del zoom de 44.75.
       [["#chip1", 40.15, 44.1], ["#chip2", 41.2, 44.1], ["#chip3", 42.45, 44.1]].forEach(([id, at, out]) => {
         tl.fromTo(id, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, at);
-        tl.to(id, { opacity: 0, y: -16, duration: 0.5, ease: "sine.inOut" }, out);
+        // (Auditor v12: medio transparentes se leían lila sobre lila; ahora se
+        // encogen y se van en 0.22 s.)
+        tl.to(id, { opacity: 0, scale: 0.85, duration: 0.22, ease: "power1.in" }, out + 0.2);
       });
       // Cierre: logo, llamado y web
       const cierre = document.getElementById("cierre");

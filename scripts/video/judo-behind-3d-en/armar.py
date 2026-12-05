@@ -54,13 +54,15 @@ def main():
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", f"{a}:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-tune", "grain",
         "-c:a", "aac", "-b:a", "256k", "-t", str(DUR), "-movflags", "+faststart", str(final)])
     # Versión para la Biblioteca: dos pasadas a la tasa que deja el archivo bajo 20 MB.
+    # (Auditor v12: bloques en los fondos morados lisos. «animation» y aq-mode 3
+    # le dan más bits a los degradados planos; la tasa no puede subir por el tope de 20 MB.)
     bib = salida / "behind-the-screen-3d-biblioteca.mp4"
     # El audio se copia tal cual del final (auditor, 4.ª pasada: al recodificarlo
     # quedaba en -17.2 LUFS, distinto del original); 256k de audio, el resto video.
     kbps = int((18.2 * 8 * 1024) / DUR) - 256
     log = salida / "x264pass"
-    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "1", "-passlogfile", str(log), "-an", "-f", "mp4", "/dev/null"])
-    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "2", "-passlogfile", str(log), "-c:a", "copy", "-movflags", "+faststart", str(bib)])
+    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-tune", "animation", "-x264-params", "aq-mode=3", "-pass", "1", "-passlogfile", str(log), "-an", "-f", "mp4", "/dev/null"])
+    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-tune", "animation", "-x264-params", "aq-mode=3", "-pass", "2", "-passlogfile", str(log), "-c:a", "copy", "-movflags", "+faststart", str(bib)])
     for p in salida.glob("x264pass*"):
         p.unlink()
     # Portada propia (auditor, 5.ª pasada: un cuadro del video traía el subtítulo

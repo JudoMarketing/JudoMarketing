@@ -23,7 +23,7 @@ FRASES = [
     ["But few people talk", "about the *Latinos*", "who work in *tech.*"],
     ["My name is *Junior.*", "I'm from *Venezuela,*", "and I'm the director", "of *Judo Marketing.*"],
     ["*Why Judo?*", "In judo, the *biggest*", "fighter doesn't win.", "The one who turns", "the opponent's *momentum*", "to their advantage does."],
-    ["Judo Marketing was born", "from that philosophy:", "we help *small*", "and *medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
+    ["Judo Marketing was born", "from that philosophy: we help", "*small* and *medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
     ["We don't try to stop", "the big players *head-on.*"],
     ["We build *strategies*", "so your business has", "*less friction,*", "*more agility,* and can *scale*", "its online presence."],
     ["For just *$99,*", "I'll evaluate where", "your business is *today,*", "and where it *should be.*", "That's your *strategy.*", "And inside that strategy", "is our *monthly plan,*", "with or without", "a *paid ads* budget,", "to help your business *scale.*"],
@@ -91,7 +91,7 @@ def main():
         if ws and sum(cuenta) == len(ws):
             # Cada corte: justo antes de la primera palabra de la frase siguiente.
             cortes, k = [], 0
-            fin_palabra = []
+            fin_palabra, ini_palabra = [], []
             for n in cuenta[:-1]:
                 k += n
                 c = ws[k][1] - 0.04
@@ -103,8 +103,9 @@ def main():
                 c = min(max(c, ws[k - 1][2]), ws[k][1] - 0.02)
                 cortes.append(c)
                 fin_palabra.append(ws[k - 1][2])
+                ini_palabra.append(ws[k][1])
         else:
-            fin_palabra = None
+            fin_palabra = ini_palabra = None
             if ws:
                 print(f"aviso: el clip {i + 1} tiene {len(ws)} palabras y el texto {sum(cuenta)}; se reparte por sílabas")
             pesos = [silabas(f) for f in frases]
@@ -139,7 +140,11 @@ def main():
                 bordes[j] -= d
                 falta -= d
             if falta > 0 and j + 2 < len(bordes) and bordes[j + 2] - bordes[j + 1] > 1.0:
-                bordes[j + 1] += min(0.15, falta, bordes[j + 2] - bordes[j + 1] - 1.0)
+                # Nunca después de que empiece la primera palabra del siguiente
+                # (auditor v12: «the opponent's momentum» y «and medium
+                # businesses» entraban 0.13 s tarde).
+                tope = ini_palabra[j] + 0.07 - bordes[j + 1] if ini_palabra else 0.0  # 2 cuadros como mucho
+                bordes[j + 1] += max(0, min(0.15, falta, bordes[j + 2] - bordes[j + 1] - 1.0, tope))
         for j, f in enumerate(frases):
             subs.append({"t0": round(OFFSETS[i] + bordes[j], 2), "t1": round(OFFSETS[i] + bordes[j + 1], 2), "txt": f, "clip": i + 1})
     # Un subtítulo nunca se queda encima del siguiente.

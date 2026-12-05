@@ -48,8 +48,10 @@ def main():
 @font-face {{ font-family: P; src: url("{FUENTE.as_uri()}"); }}
 html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0a14; }}
 img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
-.t {{ position: absolute; left: 50%; top: 1290px; transform: translateX(-50%); white-space: nowrap;
-  font: 700 64px P; color: #fff; padding: 26px 56px; border-radius: 999px;
+/* Auditor v12: la píldora llegaba a x=1018 y tocaba la franja de botones de
+   la derecha. Letra de 56 px y centrada en x=490: queda entre 80 y 900. */
+.t {{ position: absolute; left: 490px; top: 1296px; transform: translateX(-50%); white-space: nowrap;
+  font: 700 56px P; color: #fff; padding: 24px 42px; border-radius: 999px;
   background: linear-gradient(135deg, #7b2dff, #a855f7);
   box-shadow: 0 18px 50px rgba(123, 45, 255, .55), inset 0 2px 0 rgba(255, 255, 255, .35); }}
 </style><img src="{base.as_uri()}"><div class="t">{TITULO}</div>

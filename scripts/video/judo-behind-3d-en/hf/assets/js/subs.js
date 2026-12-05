@@ -86,12 +86,12 @@ window.SUBS = [
 },
 {
 "t0": 18.98,
-"t1": 19.82,
+"t1": 19.76,
 "txt": "The one who turns",
 "clip": 4
 },
 {
-"t0": 19.82,
+"t0": 19.76,
 "t1": 21.04,
 "txt": "the opponent's *momentum*",
 "clip": 4
@@ -110,20 +110,14 @@ window.SUBS = [
 },
 {
 "t0": 24.43,
-"t1": 25.82,
-"txt": "from that philosophy:",
+"t1": 26.17,
+"txt": "from that philosophy: we help",
 "clip": 5
 },
 {
-"t0": 25.82,
-"t1": 26.61,
-"txt": "we help *small*",
-"clip": 5
-},
-{
-"t0": 26.61,
+"t0": 26.17,
 "t1": 27.64,
-"txt": "and *medium businesses*",
+"txt": "*small* and *medium businesses*",
 "clip": 5
 },
 {
