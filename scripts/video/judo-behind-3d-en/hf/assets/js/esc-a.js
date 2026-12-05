@@ -959,18 +959,19 @@ export async function cuarto(ctx) {
   // notas.
   // Ronda 10 (auditor v10, GRAVE 6.4–7.0: al retroceder, la cámara pasaba
   // por dentro de la cara y la cabeza de Junior). Dos causas: la curva pasaba
-  // a 15 cm de su nariz y, encima, el dolly de escenas.js (la cámara se aleja
+  // a 3 cm de su nariz y, encima, el dolly de escenas.js (la cámara se aleja
   // de su punto de mira ×1.3 entre 6.0 y 7.6) la empujaba hacia su cabeza.
   // Ahora la curva está escrita en coordenadas finales (con el dolly ya
-  // descontado, ver dollyCuarto) y va siempre por delante de su cara (a más de
-  // 25 cm): de la J sube por encima del teclado mirando sus manos desde
-  // arriba mientras la imagen gira despacio media vuelta (así, cuando entra su
-  // cara, entra derecha y no de cabeza), levanta la vista hacia su cara y
-  // sale por encima de la esquina derecha del monitor hasta su tres cuartos.
+  // descontado, ver dollyCuarto) y nunca pasa cerca de él: de la J la cámara
+  // levanta la vista hacia la pantalla (el código: «tech») sin rodar, se
+  // corre a la derecha por delante del monitor, lo rodea por su costado y
+  // pasa detrás de él (Junior queda tapado por el monitor, nunca cortado por
+  // un borde del cuadro) y, al seguir a la derecha, lo descubre entero, de
+  // tres cuartos. La imagen no rueda: solo se inclina y gira de lado.
   const DOLLY_FIN = 1.3;
   RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
-  const RC = [[0.08, 2.2, -1.0], [0.1, 3.55, -1.38], [1.3, 3.75, -1.5], [2.8, 3.55, -2.0]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.07, 1.2, -0.8], [0.06, 1.2, -1.0], [0.04, 1.3, -0.62], [0.02, 1.3, -0.45]].map((a) => new THREE.Vector3(...a));
+  const RC = [[0.08, 1.72, -0.95], [1.05, 2.05, -1.15], [1.75, 2.35, -1.85], [1.0, 2.5, -2.65], [2.6, 3.0, -2.6]].map((a) => new THREE.Vector3(...a));
+  const RM = [[0.06, 1.75, -1.55], [0.35, 2.0, -1.6], [0.6, 2.0, -1.9], [0.2, 1.9, -1.2], [0.1, 1.5, -0.6]].map((a) => new THREE.Vector3(...a));
   RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
   RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
   // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
@@ -983,10 +984,10 @@ export async function cuarto(ctx) {
     // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
     // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
     // la mirada (así las líneas verticales no se inclinan).
-    // Ronda 10: a plomo, el «arriba» de la imagen gira de -z (el teclado
-    // como lo ve Junior) a +z (hacia él) siempre hacia el mismo lado, y sigue
-    // girando igual hasta el rumbo final (−248° = 112°).
-    const yaw = -Math.PI * smooth(clamp(u / 0.6));
+    // Ronda 10: el único tramo a plomo es el de la J, con el «arriba» hacia
+    // el monitor (el teclado como lo ve Junior); al levantar la vista manda
+    // el rumbo real y la imagen nunca rueda.
+    const yaw = 0;
     const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
     const w = smooth(clamp((Math.atan2(-dy, dh) * 180 / Math.PI - 75) / -18));
     const hx = lerp(-Math.sin(yaw), dx / dh, w), hz = lerp(-Math.cos(yaw), dz / dh, w), hl = Math.hypot(hx, hz);
@@ -1021,7 +1022,7 @@ export async function cuarto(ctx) {
       return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
     };
   }
-  RETRO.ta = 5.68; RETRO.tb = 8.0;
+  RETRO.ta = 5.68; RETRO.tb = 8.4;
   // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
   // allí cambia, hay que cambiarlo aquí también.
   const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
