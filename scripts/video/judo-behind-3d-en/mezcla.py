@@ -67,7 +67,7 @@ CUES = [
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
     (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), # Ronda 7 (agente D): los oxidados saltan uno tras otro, los nuevos encajan y la máquina arranca.
-    (64.95, "engranaje", 1, -18, None), (65.10, "engranaje", 2, -20, None), (65.25, "engranaje", 3, -18, None),
+    (65.31, "engranaje", 1, -18, None), (65.50, "engranaje", 2, -20, None), (65.72, "engranaje", 3, -18, None),  # ronda 9: cada oxidado se desmorona (73.31, 73.50, 73.72 del video)
     (66.40, "engranaje", 4, -17, None), (66.70, "engranaje", 4, -17, None), (67.05, "engranaje", 4, -16, None),
     (67.10, "mecanismo", 2, -11, 1.8), (68.1, "subida", 4, -11, None), (69.55, "brillo", 1, -15, None),
     # Entrega, choque de manos y caminata
