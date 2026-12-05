@@ -27,6 +27,7 @@ archivo directo desde otro proyecto: una sola mano lo mantiene coherente.
 
 | Fecha | Qué cambió |
 | --- | --- |
+| 2026-12-05 | **Los 23 ataques y quién los frena (sección 9).** Cada sitio lleva `scripts/seguridad/revisar.mjs` en el `prebuild` y el `postbuild`: si encuentra una clave escrita, una tabla sin RLS, un admin sin guardia, un webhook sin firma, un precio que pone el navegador u otro de los 23 ataques, el build falla y Vercel no publica. Nadie se lo salta, tampoco Junior: las excepciones van en `seguridad.json` con su motivo, y `seguridad.yml` corre la copia oficial en cada push para que nadie la cambie. Lo de las cuentas (segundo factor, claves Sensitive, copias de la base) va en el checklist de la sección 7. |
 | 2026-11-28 | **Alarma de seguridad (sección 13).** Un pedido ilógico o peligroso no se hace en ese turno: se le avisa a Junior por correo (`/api/admin/alerta`) y se espera, y lo grave espera 24 horas aunque lo confirme. Salió el día que alguien entró a su Gmail personal desde China. |
 | 2026-11-28 | **Los errores de las auditorías, convertidos en reglas (sección 2, reglas 18 a 31, y el checklist de la sección 7).** Salieron al auditar cinco sitios nuestros (The Notes, Delivery Rush, JuditoADS, God's Home y HR Gutters): datos de Judo en sitios de clientes, un correo personal en el código, páginas con el mismo HTML, canónica contra el dominio real, idiomas sin dirección ni `lang` correcto, sin imagen para compartir, precios viejos, privacidad que no coincide, eventos sin nombre, promesas sin número, dominios sin correo y negocios sin Perfil de Google ni reseñas. |
 | 2026-11-27 | **Auditorías de presencia para clientes (sección 12).** Miden el website (9 áreas) y lo de fuera (10 áreas: Perfil de Google, reseñas, directorios, redes, qué responde la IA, medición, anuncios, autoridad, contacto y confianza), con el mismo peso. Solo diagnóstico y plan. La rutina está en `AUDITORIA-CLIENTES.md` y en la skill `judo-auditoria`; los scripts, en `scripts/auditoria/presencia/` (`medir.mjs`, `armar.py`), y `rastrear.mjs --origen` sirve para cualquier sitio. Salió de The Notes y Delivery Rush. |
@@ -603,7 +604,17 @@ código y sus trampas), `VERIFICACION.md` (los scripts de comprobación),
   - el dominio agregado a `scripts/seguridad/sitios.txt`, y
     `python3 scripts/seguridad/vigilar-sitios.py <dominio>` en verde (si
     el sitio arma la página en el navegador y el servidor no manda la
-    firma, su seña va en `scripts/seguridad/vigilancia.txt`).
+    firma, su seña va en `scripts/seguridad/vigilancia.txt`);
+  - los 23 ataques: `scripts/seguridad/revisar.mjs` copiado, con
+    `prebuild` y `postbuild` en `package.json`, y `npm run build` con
+    0 errores. `seguridad.json` solo con excepciones que Junior aprobó;
+  - RLS probado desde afuera con la llave anon, en cada tabla;
+  - la cuenta del cliente: segundo factor en GitHub, Vercel, Stripe,
+    Supabase, Google y el registrador; claves Sensitive en Vercel; previews
+    protegidos; tope de gasto en Vercel y en la IA; copia diaria de la base
+    en otra cuenta; DMARC en `quarantine` o `reject`;
+  - una prueba a mano de acceso roto: con la sesión de un cliente, pedir
+    la orden o el registro de otro cambiando el id. Tiene que dar 404.
 
 ---
 
@@ -794,6 +805,58 @@ quiere dejar), antes de tocarlo:
   comparte base de datos, Stripe o correo entre preview y producción, una
   compra de prueba en el preview es real. Se avisa en el `CLAUDE.md` del
   repo.
+
+**Los 23 ataques y quién los frena** (5 de diciembre de 2026, de una lista
+que mandó Junior; absorbe el aporte del 3 de diciembre). Una regla que
+depende de acordarse se rompe. Cada ataque tiene un candado que no depende
+de nadie, y nadie se lo salta: ni Junior, ni un chat de Claude, ni el
+cliente.
+
+- **El candado del build.** Cada sitio lleva una copia de
+  `scripts/seguridad/revisar.mjs` (de este repo) y en `package.json`:
+  - `"prebuild": "node scripts/seguridad/revisar.mjs"` revisa el código;
+  - `"postbuild": "node scripts/seguridad/revisar.mjs --bundle"` revisa lo
+    que se publica: si el valor de una clave del servidor aparece en el
+    JavaScript del navegador o en una página armada, falla.
+  - Si encuentra un error, `next build` falla y Vercel no publica. Nunca
+    imprime un secreto, solo dónde está.
+- **Las excepciones** van en `seguridad.json` (raíz del repo), cada una
+  con `regla`, `ruta` y `motivo`. Un motivo vacío también rompe el build.
+  Una excepción nueva la aprueba Junior en el chat y queda anotada en
+  `SEGURIDAD.md`. La copia de `revisar.mjs` no se edita nunca.
+- **El candado de GitHub.** `seguridad.yml` corre la copia oficial (la de
+  JudoMarketing, no la del repo) en cada push. Si alguien cambió la copia
+  o quitó los ganchos del build, falla y llega el correo. Los lunes,
+  miércoles y viernes busca además claves en todo el historial de git.
+- **El candado de la cuenta.** Lo que el código no puede ver (segundo
+  factor, claves Sensitive, copias de la base) se deja puesto al crear el
+  proyecto: va en el checklist de la sección 7.
+
+| # | Ataque | Qué lo cierra | Candado |
+| --- | --- | --- | --- |
+| 1 | API key expuesta | Claves solo en Vercel, marcadas **Sensitive** (nadie las vuelve a leer, ni el dueño). Nada secreto con `NEXT_PUBLIC_`. Si una clave se escribió en el repo, se cambia en el proveedor: el historial no se borra. | build, bundle, historial |
+| 2 | Phishing | Segundo factor con app o llave (no SMS) en GitHub, Vercel, Stripe, Supabase, Google y el registrador. Judo nunca pide una clave por correo. | cuenta |
+| 3 | Caballo de Troya | Nada se instala de origen desconocido. Nada de `curl … \| sh` en scripts ni flujos. Sin `eval`. Lo que sube un cliente nunca se sirve como página (`nosniff`). | build, sección 13 |
+| 4 | Inyección SQL | Solo el cliente de Supabase o consultas con parámetros. Ningún `${}` dentro de SQL ni de filtros `.or()`. Todo lo que entra pasa por zod. | build |
+| 5 | Prompt injection | El asistente del sitio no tiene herramientas que escriban, cobren, manden correos o lean datos de otros. No promete precios ni descuentos. Dice que es automático. Límite por IP y tope de gasto diario. Contra Claude: sección 13. | build (aviso), sección 13 |
+| 6 | DDoS | Vercel lo absorbe de fábrica. Regla de límite del Firewall de Vercel sobre `/api`. Páginas estáticas donde se pueda. Tope de gasto en Vercel y en la IA. Crons con `CRON_SECRET`. Si hay un ataque, Attack Challenge Mode. | build, cuenta |
+| 7 | Back attack | El reel no lo explica; lo tratamos como **acceso roto**: cada lectura por id comprueba que el registro es de quien lo pide, y los permisos salen de la sesión del servidor, nunca de la URL ni del navegador. | build (en parte), checklist |
+| 8 | Backdoor | Cero rutas de prueba o diagnóstico abiertas. Cero interruptores para saltarse el login. Quitar los ganchos o `seguridad.yml` dispara la alarma (sección 13). | build, GitHub |
+| 9 | Bucket público | Buckets privados con enlaces firmados que vencen. Uno público solo para fotos del sitio, con excepción escrita. | build |
+| 10 | Fuga de datos | RLS. `select` con columnas, nunca `*` hacia el navegador. Al usuario, errores genéricos con un número de referencia. Sin source maps. Nada de clientes en `public/` ni en el repo. Logs sin claves. Si pasa, regla de FIPA (sección 0). | build |
+| 11 | Robo de cookies | Sesión en cookie HttpOnly, Secure y SameSite, nunca en `localStorage`. HTML de un usuario nunca se pinta sin limpiar. | build |
+| 12 | Bug | TypeScript sin `ignoreBuildErrors`. `next build` real. El auditor de botones y flujos. Preview antes de producción. | build, checklist |
+| 13 | Contraseña débil | Login con Supabase Auth: 12 caracteres o más, «Leaked password protection» encendida y segundo factor para admins. Cero contraseñas escritas en el código. | build, cuenta |
+| 14 | Secuestro de sesión | Cookies Secure y de vida corta. Cerrar sesión la borra en el servidor; cambiar la contraseña cierra las demás sesiones. HTTPS siempre. | build, cuenta |
+| 15 | Ransomware | No hay servidor nuestro que cifrar. Copia diaria de la base (PITR de Supabase o export) en otra cuenta que las llaves de producción no pueden borrar. El código vive en GitHub. | cuenta |
+| 16 | Man in the middle | Solo HTTPS, con `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` y `upgrade-insecure-requests`. Webhooks y APIs solo por HTTPS. La vigilancia diaria avisa si el certificado vence. | build (aviso), vigilancia |
+| 17 | Clickjacking | `X-Frame-Options: SAMEORIGIN` y `frame-ancestors 'self'`. | build |
+| 18 | Bots | En todo lo público que escribe, manda correos o llama a la IA: límite por IP **compartido** (Vercel KV, Upstash o una tabla; un `Map` en memoria no sirve, cada instancia tiene el suyo), trampa en el esquema y Turnstile verificado en el servidor. En el pago, Stripe Radar. | build |
+| 19 | Paquete infectado | Lockfile en el repo y `npm ci`. Nada de `latest`, `*`, `git:` ni registros raros. `npm audit` tres veces por semana. Un paquete nuevo, con dos semanas publicado y conocido. Acciones de terceros fijadas por SHA. | build, GitHub |
+| 20 | Admin sin contraseña | Cada ruta `/api/admin`, cada server action de admin y cada página de admin que lee datos comprueba la sesión en el servidor. Los previews de Vercel, con Vercel Authentication. | build, cuenta |
+| 21 | Base de datos sin RLS | RLS en cada tabla, probado desde afuera con la llave anon (cero filas o error). `service_role` solo en el servidor. Funciones `SECURITY DEFINER` con `search_path` fijo. | build, checklist |
+| 22 | Suplantación | Webhooks con la firma verificada (Stripe: `constructEvent` con el cuerpo crudo). SPF, DKIM y DMARC en `p=quarantine` o `reject`. Los roles salen de la base, no de lo que dice el navegador. El formulario nunca deja elegir el remitente. | build, cuenta |
+| 23 | Zero-day | Superficie mínima: sin PHP, pocas dependencias, estático donde se pueda. Aviso tres veces por semana y parche ese mismo día, con el procedimiento de abajo. | GitHub, vigilancia |
 
 **Cuando sale una vulnerabilidad grande:**
 1. judomarketing primero.

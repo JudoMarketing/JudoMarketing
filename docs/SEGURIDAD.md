@@ -43,6 +43,75 @@ inventario, el procedimiento de emergencia y las excepciones conocidas.
   alta, PHP o un optimizador abierto, GitHub manda un correo. La plantilla
   JudiWEB ya lo trae, así que cada cliente nuevo nace vigilado.
 
+## 5 de diciembre de 2026: los 23 ataques y la revisión que frena el build
+
+Junior mandó una lista de 23 formas de hackear una app hecha con IA y pidió
+que cada website las tenga cerradas de fábrica, y que la estructura no deje
+violarlas ni a él ni a nadie. Las reglas y quién frena cada ataque están en
+la tabla de la sección 9 del CEREBRO.
+
+- **`scripts/seguridad/revisar.mjs`**, sin dependencias. Va en el
+  `prebuild` y el `postbuild` de cada sitio: si encuentra un error, el
+  build falla y Vercel no publica. Revisa:
+  - claves escritas (Stripe, Resend, Anthropic, OpenAI, GitHub, AWS,
+    Slack, SendGrid, Supabase, llaves privadas, URLs de base con
+    contraseña y el JWT de `service_role`), `.env` en el repo y variables
+    `NEXT_PUBLIC_` con nombre de secreto;
+  - con `--bundle`, que el valor de ninguna variable secreta del build
+    aparezca en el JavaScript publicado ni en las páginas armadas;
+  - archivos de datos en `public/`, cabeceras, `ignoreBuildErrors`, source
+    maps y el optimizador abierto;
+  - admin sin guardia en el servidor (rutas, server actions y páginas que
+    leen datos), rutas de diagnóstico abiertas, crons sin `CRON_SECRET` y
+    webhooks sin firma;
+  - en lo público que escribe, manda correos o llama a la IA: límite por
+    IP, trampa y captcha; y si el asistente tiene herramientas, un aviso;
+  - el monto del cobro tomado del navegador, errores internos en la
+    respuesta y claves en los logs;
+  - puertas traseras, contraseñas fijas, `eval`, SQL y filtros de Supabase
+    con `${}`, tokens en `localStorage`, cookies de sesión sin HttpOnly y
+    HTML de usuarios sin limpiar;
+  - tablas sin RLS, `SECURITY DEFINER` sin `search_path`, buckets públicos
+    y `service_role` en un componente del navegador;
+  - versiones sueltas (`latest`, `*`, `git:`), falta de lockfile, registros
+    que no son npm, `curl … | sh` y acciones de terceros sin fijar.
+  - Con `--ci` exige además los ganchos y que la copia del repo sea igual a
+    la oficial; con `--historia` busca claves en todo el historial.
+  - Nunca imprime un secreto: solo el archivo, la línea y el tipo de clave.
+- **Probado** con un repo armado con todos los errores a propósito (34
+  reglas de error y 4 de aviso): los encontró todos y el valor de la clave
+  no apareció en la salida. La
+  plantilla de clientes (copia `judito-starter`), con `next build` real y
+  `--bundle`: 0 errores y un aviso (`poweredByHeader`).
+- **`seguridad.yml.plantilla`** ahora corre en cada push y baja la copia
+  oficial de este repo, no la del cliente: si alguien cambia la copia local
+  o quita los ganchos, falla y llega el correo. Los lunes, miércoles y
+  viernes busca también en el historial. Se acepta un riesgo: si `master`
+  de JudoMarketing se comprometiera, ese código correría en el flujo de
+  cada repo, pero solo con permiso de lectura y sin secretos.
+- **Cómo se adopta en un repo que ya existe:**
+  1. Copiar `scripts/seguridad/revisar.mjs` y correrlo.
+  2. Arreglar los errores. Una excepción solo si Junior la aprueba, en
+     `seguridad.json` con `regla`, `ruta` y `motivo`, y anotada aquí.
+  3. Agregar los ganchos `prebuild` y `postbuild` a `package.json`.
+  4. Actualizar `.github/workflows/seguridad.yml` desde la plantilla.
+  5. Preview: build verde en Vercel, rutas comparadas con `comparar.sh`, y
+     después producción.
+- **judomarketing.net, primera corrida:** 2 errores y 8 avisos, sin
+  arreglar todavía, así que todavía no lleva los ganchos:
+  - `/api/leads/baja` escribe sin límite por IP;
+  - el bucket `avatars` es público (`0002_portal.sql`): son fotos de
+    perfil; si se queda así, va como excepción con su motivo;
+  - avisos: HSTS propio, `poweredByHeader`, `/admin` es solo la pantalla de
+    entrada (los datos van por `/api/admin` con guardia), mensajes de error
+    internos en `/api/admin/diagnostico`, `/api/admin/documentos` y el
+    webhook de Stripe, el asistente del chat con herramientas (confirmar
+    que ninguna escribe ni cobra) y un `dangerouslySetInnerHTML` en
+    `kit/components/JudoFooter.tsx`.
+- **Pendiente: JudiWEB.** La plantilla tiene que traer la copia, los
+  ganchos y el `seguridad.yml` nuevo para que cada cliente nazca con el
+  candado puesto. Desde la sesión de este día no hubo acceso a ese repo.
+
 ## 20 de noviembre de 2026: effect (GHSA-7589-6fvf-x4pw) y la revisión diaria
 
 Junior recibió seis correos «Run failed: Seguridad» de golpe. Su decisión
