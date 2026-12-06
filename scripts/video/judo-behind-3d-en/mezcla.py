@@ -26,6 +26,7 @@ OFFSETS = [0.3, 5.40, 9.52, 14.86, 22.765, 34.81, 38.015, 44.985, 58.85, 64.04, 
 
 # (segundo, efecto, variante, dB, duración máxima o None)
 CUES = [
+    # Auditor v13 (6 dic): el brillo, las tuercas de 60.25 y el brillo de los escalones subían la primera sílaba de «Judo», «we build» y «We can»: antes y 4 dB más bajos.
     # Auditor v10 (5 dic): el brillo de 22.66 subía 8.7 dB el arranque de «Judo Marketing»: pasa a 22.48 y 4 dB más bajo.
     # Auditor v8 (5 dic): el brillo del final del dojo tapaba «does.»: pasa a 22.66 y más bajo;
     # la música se queda baja 0.7 s en las pausas cortas entre palabras («scale», «belongs»).
@@ -46,7 +47,7 @@ CUES = [
     (13.0, "subida", 1, -17, None), (14.55, "whoosh", 2, -19, None),
     # Dojo
     (14.72, "impacto", 2, -24, None), (15.95, "whoosh", 3, -15, None), (19.25, "whoosh", 4, -18, None),
-    (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.48, "brillo", 3, -22, None),
+    (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.40, "brillo", 3, -26, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),
     (30.05, "engranaje", 1, -12, None), (30.9, "engranaje", 2, -20, None), (32.3, "engranaje", 3, -20, None),  # ronda 12: cada rueda termina de crecer en su eje (TECH 29.45, AI 30.3, STRATEGY 31.7, +0.6 s)
@@ -60,11 +61,11 @@ CUES = [
     (43.45, "pop", 1, -15, None), (43.8, "pop", 2, -15, None), (44.15, "pop", 3, -17, None), (44.65, "whoosh", 3, -27, None),
     # $99 (se rehace con la escena; ver CUES_99)
     # De cero
-    (52.25, "tuercas", 1, -7, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
+    (52.25, "tuercas", 1, -11, None), (52.95, "tuercas", 2, -10, None), (52.95, "whoosh", 1, -15, None),
     (53.15, "pop", 2, -15, None), (53.39, "pop", 3, -15, None), (53.63, "pop", 4, -15, None), (53.87, "pop", 1, -15, None),
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
-    (56.0, "pasos", 1, -25, 3.2), (56.2, "brillo", 1, -19, None), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
+    (56.0, "pasos", 1, -27, 3.2), (55.8, "brillo", 1, -23, None), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
     # Ronda 12: el cliente pisa los escalones 2 a 6 en 65.0, 65.5, 66.0, 66.5 y 67.0 del video y cada pila brilla y suma dos monedas.
     (57.0, "pop", 2, -21, None), (57.5, "pop", 3, -21, None), (58.0, "pop", 2, -20, None), (58.5, "pop", 3, -20, None), (59.0, "pop", 2, -19, None),
     # Las cuatro monedas le caen en las manos en 69.72, 69.94, 70.16 y 70.38 del video.

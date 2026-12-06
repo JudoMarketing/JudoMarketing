@@ -117,7 +117,7 @@ window.SUBS = [
 {
 "t0": 25.82,
 "t1": 26.65,
-"txt": "we help *small* and",
+"txt": "we help *small and*",
 "clip": 5
 },
 {
@@ -182,14 +182,14 @@ window.SUBS = [
 },
 {
 "t0": 41.36,
-"t1": 42.99,
-"txt": "*more agility,* and can *scale*",
+"t1": 42.63,
+"txt": "*more agility,* and can",
 "clip": 7
 },
 {
-"t0": 42.99,
+"t0": 42.63,
 "t1": 44.37,
-"txt": "its online presence.",
+"txt": "*scale its online presence.*",
 "clip": 7
 },
 {

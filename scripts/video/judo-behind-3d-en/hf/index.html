@@ -86,6 +86,14 @@
         }
         return { s, t0, end };
       });
+      // Huecos cortos (menos de 0.15 s) entre dos subtítulos, sin corte de
+      // escena en medio: el primero se queda hasta que entra el segundo
+      // (auditor v13: 3 cuadros sin texto entre «best result.» y «But few
+      // people talk»).
+      T.forEach((a, i) => {
+        const b = T[i + 1];
+        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c > a.end && c < b.t0)) a.end = b.t0;
+      });
       // «Pegado»: el siguiente entra justo cuando este se va (misma frase
       // seguida). Ahí el cambio es un corte limpio: en el mismo instante se
       // apaga uno y se enciende el otro, sin cuadro vacío y sin mezcla.
