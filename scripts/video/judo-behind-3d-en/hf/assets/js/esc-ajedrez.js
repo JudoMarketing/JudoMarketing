@@ -261,12 +261,14 @@ export async function ajedrez(ctx) {
   // del peón en todo su recorrido, con 4 px de aire) da UN solo grupo de 7
   // casillas compatibles: (0,5), (0,6), (3,5), (6,0), (7,0), (7,4) y (7,7). Ese
   // es el ejército: las piezas atrás en la columna 0 (alfil y caballo), una
-  // línea de peones en la orilla de la columna 7 y dos peones de avanzada en
-  // (3,5) y (6,0). El peón de (6,5) pasa a (7,4). Todas miran al bando del
-  // peón morado (+z), como en una partida (antes cada una tenía un giro al azar).
+  // línea de tres peones en la orilla de la columna 7. El peón de (6,5) pasa
+  // a (7,4); el de (6,0) se va (en los planos del principio quedaba detrás
+  // del de (7,0) y se fundían) y el de (3,5) también (en 37.0 quedaba a 1 px
+  // del rey en la pantalla). Todas miran al bando del peón morado (+z), como
+  // en una partida (antes cada una tenía un giro al azar).
   const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 6)],
-    [peonBlanco(army), sq(3, 5), PB], [peonBlanco(army), sq(6, 0), PB], [peonBlanco(army), sq(7, 4), PB],
-    [peonBlanco(army), sq(7, 0), PB], [peonBlanco(army), sq(7, 7), PB], null, null];
+    [peonBlanco(army), sq(7, 0), PB], [peonBlanco(army), sq(7, 4), PB], [peonBlanco(army), sq(7, 7), PB],
+    null, null, null, null];
   obst.forEach((o) => { if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = 0; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   // Ronda 11: sombra redonda en el tablero, justo debajo del peón: en los
@@ -277,7 +279,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", "peon", null, null];
+  const NOM = ["alfil", "caballo", "peon", "peon", "peon", null, null, null, null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
