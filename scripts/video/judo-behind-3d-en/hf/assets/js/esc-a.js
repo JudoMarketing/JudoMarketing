@@ -1005,7 +1005,9 @@ export async function cuarto(ctx) {
   // Ronda 3: la bandera ya está completa a 11.25 (antes de «Venezuela», 11.45);
   // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
   // al pecho es la del lado de la bandera y la que sube al logo es la otra.
-  const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 11.4, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
+  const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 11.4, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, logoSale: 12.92, rush: 14.5 };
+  // Ronda 13: lugar y tamaño final del logo (quieto de 13.5 al corte).
+  const LOGO_DEST = new THREE.Vector3(-0.1, 3.12, -1.15), LOGO_S = 0.88;
   // Ronda 12: en el plano medio (6.51–8.7) habla mirando a la cámara:
   // «about the La-ti-nos who work in tech» (voz-palabras.json, clip 02 + 5.40).
   const SILABAS = [6.53, 6.66, 6.9, 7.07, 7.25, 7.42, 7.61, 7.85, 8.16, 8.32, 8.48, 9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
@@ -1025,10 +1027,10 @@ export async function cuarto(ctx) {
   //    nunca (el «arriba» de la imagen es siempre el monitor: las letras se leen
   //    derechas, como las ve él). Arriba se ve la J y su mano derecha tecleando,
   //    con el antebrazo que entra por el borde de abajo.
-  // 2) 6.51–8.85, plano medio de tres cuartos: cámara a su derecha y delante
+  // 2) 6.51–8.5, plano medio de tres cuartos: cámara a su derecha y delante
   //    (50° de su frente), a más de dos cabezas de distancia; él gira la cabeza
   //    hacia la cámara (la cara queda a menos de 30° del frente) y habla
-  //    mientras teclea. De 8.85 a 10.1 la cámara lo rodea por la derecha y la
+  //    mientras teclea. De 8.5 a 10.1 (ronda 13) la cámara lo rodea por la derecha y la
   //    silla gira con ella hasta quedar de frente (como antes).
   // Todo en coordenadas finales: el dolly de escenas.js se descuenta al final
   // (ver dollyCuarto), así la cámara está donde dice este código.
@@ -1042,15 +1044,36 @@ export async function cuarto(ctx) {
   const KB1 = { p: V3([0.005, 2.06, -0.685]), tg: V3([0.005, 1.19, -0.695]) };
   const MED0 = { p: V3([2.5, 2.65, -2.6]), tg: V3([0.1, 1.72, -0.25]) };
   const MED1 = { p: V3([2.35, 2.6, -2.45]), tg: V3([0.1, 1.72, -0.25]) };
-  // A las 10.1 la cámara llega al plano de frente de siempre (escrito con el
+  // Al final del rodeo (ORB1) la cámara llega al plano de frente de siempre (escrito con el
   // dolly de 1.3 ya aplicado: se pasa a coordenadas finales).
   const DOLLY_FIN = 1.3;
   const TG10 = V3([0.08, 0.97, -0.2]);
-  const P10 = V3([0.2, 1.88, 4.1]).sub(TG10).multiplyScalar(DOLLY_FIN).add(TG10);
   const ORBC = [0.1, -0.1];
   const polar = (p) => [Math.atan2(p.x - ORBC[0], p.z - ORBC[1]), Math.hypot(p.x - ORBC[0], p.z - ORBC[1]), p.y];
   const ORB = (a, r, y) => V3([ORBC[0] + Math.sin(a) * r, y, ORBC[1] + Math.cos(a) * r]);
-  const OM = polar(MED1.p), O10 = polar(P10);
+  // Ronda 13 (auditor v13, 9.2–9.5: la cámara giraba ~90° en 0.3 s, se leía
+  // como un salto). El rodeo dura ahora 1.6 s (8.5, mientras dice «tech.», a
+  // 10.1, como antes) con velocidad casi constante (arranca y frena en
+  // 0.35 s): ~110°/s como máximo, unos 0.85 s por cada 90°.
+  const ORB0 = 8.5, ORB1 = 10.1;
+  // Arranque y frenado suaves (aceleración en coseno) y velocidad constante
+  // en el medio; a = fracción del tiempo que dura cada rampa.
+  const rampa = (k, a = 0.22) => {
+    k = clamp(k);
+    const vm = 1 / (1 - a), ac = (x) => vm * (x / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * x) / a));
+    if (k < a) return ac(k);
+    if (k > 1 - a) return 1 - ac(1 - k);
+    return (vm * a) / 2 + vm * (k - a);
+  };
+  // Posición del plano de frente (antes del dolly) desde 10.1.
+  const pFrente = (t) => V3(key(t, [
+    [10.1, [0.2, 1.88, 4.1]],
+    [12.4, [0.22, 1.88, 4.0], E.inOutSine],
+    [13.5, [0.2, 2.15, 4.35], E.inOutSine],
+    [14.8, [0.2, 2.25, 4.05], E.inOut],
+  ]));
+  const P_END = pFrente(ORB1).sub(TG10).multiplyScalar(DOLLY_FIN).add(TG10);
+  const OM = polar(MED1.p), O10 = polar(P_END);
   // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
   // allí cambia, hay que cambiarlo aquí también.
   const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
@@ -1070,43 +1093,43 @@ export async function cuarto(ctx) {
       p.y = lerp(KB0.p.y, KB1.p.y, u);
       return { p, tg, up: V3([0, 0.25, -1]), fov: lerp(48, 29, u) };
     }
-    if (t < 8.85) {
-      const u = E.inOutSine(clamp((t - CUT) / (8.85 - CUT)));
+    if (t < ORB0) {
+      const u = E.inOutSine(clamp((t - CUT) / (ORB0 - CUT)));
       return { p: MED0.p.clone().lerp(MED1.p, u), tg: MED0.tg.clone().lerp(MED1.tg, u), up: V3([0, 1, 0]), fov: 50 };
     }
     let p;
-    if (t < 10.1) {
-      const o = key(t, [[8.85, OM], [10.1, O10, E.inOut]]);
-      p = ORB(...o);
+    if (t < ORB1) {
+      const u = rampa((t - ORB0) / (ORB1 - ORB0));
+      // El ángulo va a velocidad casi constante; la altura y la distancia,
+      // con ease (cambian poco).
+      const w = E.inOutSine(clamp((t - ORB0) / (ORB1 - ORB0)));
+      p = ORB(lerp(OM[0], O10[0], u), lerp(OM[1], O10[1], w), lerp(OM[2], O10[2], w));
     } else {
       // Ronda 7: Junior centrado y al final un plano más abierto (escrito
       // antes del dolly: se pasa a coordenadas finales).
-      p = V3(key(t, [
-        [10.1, [0.2, 1.88, 4.1]],
-        [12.4, [0.22, 1.88, 4.0], E.inOutSine],
-        [13.5, [0.2, 2.15, 4.35], E.inOutSine],
-        [14.8, [0.2, 2.25, 4.05], E.inOut],
-      ]));
+      p = pFrente(t);
     }
     const tg = V3(key(t, [
-      [8.85, MED1.tg.toArray()],
+      [ORB0, MED1.tg.toArray()],
       // Ronda 12: al empezar a rodearlo la mira sigue su cabeza (que se echa
       // atrás con la silla): no se acerca al borde izquierdo.
-      [9.1, [0.0, 1.6, 0.03], E.inOutSine],
-      [9.45, [0.08, 1.2, 0.0], E.inOutSine],
+      [9.05, [0.0, 1.6, 0.03], E.inOutSine],
+      [9.5, [0.08, 1.2, 0.0], E.inOutSine],
       // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
       // sobre la franja del subtítulo.
-      [10.1, [0.08, 0.97, -0.2], E.inOut],
+      [ORB1, [0.08, 0.97, -0.2], E.inOutSine],
       [12.4, [0.12, 0.99, -0.2], E.inOutSine],
       [13.5, [0.15, 1.26, -0.3], E.inOutSine],
       [14.8, [0.15, 1.33, -0.4], E.inOut],
     ]));
-    if (t >= 10.1) p.sub(tg).multiplyScalar(DOLLY_FIN).add(tg);
-    const fov = key(t, [[8.85, 50], [10.1, 54, E.inOutSine], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    if (t >= ORB1) p.sub(tg).multiplyScalar(DOLLY_FIN).add(tg);
+    const fov = key(t, [[ORB0, 50], [ORB1, 54, E.inOutSine], [12.4, 54], [13.5, 56], [14.8, 55]]);
     return { p, tg, up: V3([0, 1, 0]), fov };
   }
-  // Ángulo con que se ve el frente de su cara al empezar el giro (8.95).
-  const CAM895 = camAt(8.95).p;
+  // La silla gira de G0 a G1 (ronda 13: empieza y termina con el rodeo).
+  const G0 = 8.7, G1 = 9.98;
+  // Ángulo con que se ve el frente de su cara al empezar el giro (G0).
+  const CAM_G0 = camAt(G0).p;
 
   // ---- tecleo (ronda 10) ----
   // Golpes de tecla: uno cada ~0.125 s, alternando manos; cada dedo se
@@ -1231,7 +1254,7 @@ export async function cuarto(ctx) {
     // brinco», porque la silla giraba en sentido contrario a la cámara que lo
     // rodeaba). Ahora el giro se mide como lo ve la cámara: la silla sigue a
     // la cámara y el ángulo con que se le ve pasa de tres cuartos a de frente
-    // en 1 s (8.95 a 9.95) con aceleración y frenado, sin pasarse. Antes se
+    // en 1.25 s (G0 a G1, ronda 13) con aceleración y frenado, sin pasarse. Antes se
     // echa un poco al lado contrario (anticipación).
     const chairZ = (tt) => -0.05 + 0.38 * seg(tt, T.ant, T.settle + 0.1, E.out);
     chair.position.z = chairZ(t);
@@ -1244,18 +1267,20 @@ export async function cuarto(ctx) {
       while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
       return a;
     };
-    const giroK = (tt) => seg(tt, 8.95, 9.95, E.inOutSine);
-    const ant = Math.sin(Math.PI * clamp((t - 8.7) / 0.5)) * 0.12;
+    const giroK = (tt) => seg(tt, G0, G1, E.inOutSine);
+    const antAt = (tt) => Math.sin(Math.PI * clamp((tt - 8.7) / 0.5)) * 0.12;
+    const ant = antAt(t);
     const kG = giroK(t);
     const A_END = 0.035;
     let sy = ant;
     if (t >= 8.7 && kG > 0) {
-      // Desde el ángulo con que se le ve al empezar (8.95). Ronda 12: la
+      // Desde el ángulo con que se le ve al empezar (G0). Ronda 12: la
       // cabeza ya mira a la cámara (lookCam) y vuelve al frente con el giro.
-      const want = lerp(aparente(0.12, [CAM895.x, CAM895.z], chairZ(8.95)), A_END, kG);
+      // Ronda 13: la anticipación (ant) se suma mientras empieza el giro.
+      const want = lerp(aparente(antAt(G0), [CAM_G0.x, CAM_G0.z], chairZ(G0)), A_END, kG) + (ant - antAt(G0)) * (1 - kG);
       for (let it = 0; it < 4; it++) sy += want - aparente(sy);
     }
-    seatG.rotation.y = t < 8.7 ? 0 : t >= 10.1 ? SEAT_END : lerp(sy, SEAT_END, seg(t, 9.95, 10.1, E.inOutSine));
+    seatG.rotation.y = t < 8.7 ? 0 : t >= ORB1 ? SEAT_END : lerp(sy, SEAT_END, seg(t, G1, ORB1, E.inOutSine));
     // Velocidad del giro (para que los brazos se queden atrás por la inercia).
     const wG = (giroK(t + 0.05) - giroK(t - 0.05)) / 0.1;
     const turned = seg(t, T.swivel + 0.2, T.settle);
@@ -1301,7 +1326,7 @@ export async function cuarto(ctx) {
     const respira = Math.sin(t * 1.7) * 0.014;
     // Ronda 10: al girar recoge los antebrazos (antes la mano del lado del
     // escritorio rozaba el canto de la mesa y el teclado a 9.23–9.33).
-    const recoge = Math.sin(Math.PI * clamp((t - 8.95) / 0.8));
+    const recoge = Math.sin(Math.PI * clamp((t - (G0 + 0.05)) / 0.9));
     const palmadas = Math.max(0, Math.sin(((t - 9.9) / 0.34) * Math.PI * 2)) * seg(t, 9.85, 9.95) * (1 - seg(t, 10.45, 10.6));
     // Cada brazo mezcla poses: teclear, en las piernas, saludo, pecho, bandera, logo.
     const restK = desk2lap;
@@ -1377,7 +1402,8 @@ export async function cuarto(ctx) {
     // Ronda 6: la etiqueta «ME» entra y sale con un fundido de 0.45 s (antes
     // aparecía y se apagaba de golpe).
     if (J.tag) {
-      const tk = seg(t, 10.1, 10.55, E.inOutSine) * (1 - seg(t, T.logo - 0.55, T.logo - 0.1, E.inOutSine));
+      // Ronda 13: se va antes de que salga el logo (12.95), sin cruzarse con él.
+      const tk = seg(t, 10.1, 10.55, E.inOutSine) * (1 - seg(t, T.logoSale - 0.5, T.logoSale - 0.05, E.inOutSine));
       J.tag.visible = tk > 0.001; J.tag.material.opacity = tk; J.tag.position.y = 2.6;
     }
 
@@ -1401,32 +1427,36 @@ export async function cuarto(ctx) {
     }
     fp.needsUpdate = true;
 
-    // ---- logo: sale del monitor en «Judo» y queda dentro del cuadro ----
+    // ---- logo: sale del monitor con «of Judo Marketing» y queda en cuadro ----
     // Ronda 11 (auditor v11, 14.55–14.75: el logo bajaba detrás del pelo de
-    // Junior y, con el zoom del corte de 14.8, entraba en los 220 px de
-    // arriba). Ahora nace del borde de arriba del monitor (sobre su cabeza,
-    // sin cruzarla en el cuadro), sube a su lugar y se queda quieto encima de
-    // él; cuando termina «Judo Marketing» se recoge hacia su centro (0.5 s,
-    // con destellos) y ya no está cuando empieza el zoom del corte (14.55):
-    // nunca baja a la cabeza ni lo empuja el zoom hacia arriba.
-    const lk = seg(t, T.logo, T.logo + 0.6, E.outBack);
-    const lout = seg(t, 14.05, 14.55, E.inOutSine);
-    logo.visible = t > T.logo && lout < 0.999;
+    // Junior): nace del borde de arriba del monitor (sobre su cabeza, sin
+    // cruzarla en el cuadro), sube a su lugar y se queda encima de él; nunca
+    // baja a la cabeza. El corte de 14.8 ya es un fundido (no un zoom).
+    // Ronda 13 (auditor v13, 13.6–14.6: el logo salía tarde, en 13.6, cuando
+    // el subtítulo «of Judo Marketing» ya estaba desde 13.09, y se recogía
+    // en 14.05, así que duraba menos de 1 s). Ahora sale del monitor en
+    // 12.92 (T.logoSale), llega a su lugar en 13.34 y se queda quieto (sin
+    // vaivén ni giro) y entero hasta el fundido de 14.8 (14.675–14.925).
+    const lk = seg(t, T.logoSale, T.logoSale + 0.42, E.outBack);
+    const quieto = seg(t, T.logoSale + 0.26, T.logoSale + 0.42, E.inOutSine);
+    logo.visible = t > T.logoSale;
     mon.getWorldPosition(v); v.y += 1.62;
-    const dest = new THREE.Vector3(-0.1, 3.2, -1.15);
-    logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lk) + Math.sin(lk * Math.PI) * 0.12 + Math.sin(t * 2.2) * 0.03 * lk, lerp(v.z + 0.1, dest.z, lk));
-    logo.scale.setScalar(Math.max(0.001, lerp(0.12, 0.88, lk) * (1 - lout)));
-    logo.rotation.y = lerp(-0.5, 0, lk) + Math.sin(t * 1.6) * 0.12 * lk;
-    logo.rotation.x = Math.sin(t * 1.3) * 0.05;
+    const dest = LOGO_DEST;
+    // El rebote (outBack) se limita: sin pasarse hacia arriba de la y 220.
+    const lkY = Math.min(lk, 1.01);
+    logo.position.set(lerp(v.x, dest.x, lk), lerp(v.y, dest.y, lkY) + Math.sin(lkY * Math.PI) * 0.03 * (1 - quieto), lerp(v.z + 0.1, dest.z, lk));
+    logo.scale.setScalar(Math.max(0.001, lerp(0.12, LOGO_S, Math.min(lk, 1.02))));
+    logo.rotation.y = lerp(-0.5, 0, lk) * (1 - quieto);
+    logo.rotation.x = 0;
     const ls = logoSpark.geometry.attributes.position;
     logoSpark.userData.seeds.forEach((s, i) => {
-      const life = clamp((t - T.logo - s[3] * 0.3) / 1.1);
+      const life = clamp((t - T.logoSale - s[3] * 0.3) / 1.1);
       const a = s[0] * Math.PI * 2;
       ls.setXYZ(i, logo.position.x + Math.cos(a) * (0.3 + life * 0.8), logo.position.y + Math.sin(a) * (0.25 + life * 0.6) + (s[1] - 0.5) * 0.2, logo.position.z + (s[2] - 0.5) * 0.3);
     });
     ls.needsUpdate = true;
-    // Ronda 11: los destellos se apagan antes del zoom del corte (14.55).
-    logoSpark.material.opacity = t > T.logo ? 0.7 * (1 - clamp((t - T.logo - 0.4) / 0.6)) : 0;
+    // Los destellos se apagan 1 s después de salir.
+    logoSpark.material.opacity = t > T.logoSale ? 0.7 * (1 - clamp((t - T.logoSale - 0.4) / 0.6)) : 0;
   }
   if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, planta, logo, mon, kb, keys, J, chair, seatG, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };

@@ -166,22 +166,64 @@ export function look(cam, p, target) { cam.position.set(...p); cam.lookAt(...tar
 // Capa de pelo que sigue la línea del pelo de verdad: alta en la frente, sobre
 // las orejas a los lados y baja por la nuca, con el borde de atrás irregular
 // (auditor, 4 dic: de espaldas el pelo terminaba en una raya recta, como gorro).
-export function capaPelo(r, frente, lado, nuca, material, semilla = 3, fade = null) {
+export function capaPelo(r, frente, lado, nuca, material, semilla = 3, fade = null, puntas = null) {
   // fade = { piel, pelo, banda }: el borde se degrada a la piel (como un corte
   // «fade» de barbería) en vez de terminar en una raya dura (auditor, 4 dic:
   // de espaldas todavía se leía como casco).
-  const g = new THREE.SphereGeometry(r, 64, 40, 0, Math.PI * 2, 0, Math.PI * 0.88);
+  // Ronda 13 (auditor v13, 87.6–93.7: por detrás el pelo de Junior todavía se
+  // veía como un gorro compacto, con el borde de abajo redondo y liso).
+  // puntas = { claro, n, alto, semilla } (opcional, con fade): atrás (nunca al
+  // frente ni en los lados de la cara) el borde de la nuca se corta en
+  // mechones separados, cada uno de su ancho y su largo, que terminan en
+  // punta con la piel entre ellos; cada mechón tiene su tono y una raya de
+  // sombra en la unión con el vecino que sube por la nuca.
+  const res = puntas ? [192, 72] : [64, 40];
+  const g = new THREE.SphereGeometry(r, res[0], res[1], 0, Math.PI * 2, 0, Math.PI * 0.88);
   const pos = g.attributes.position, v = new THREE.Vector3();
   const col = fade ? new Float32Array(pos.count * 3) : null;
   const cp = fade ? new THREE.Color(fade.piel) : null, ch = fade ? new THREE.Color(fade.pelo) : null, cc = new THREE.Color();
+  // Mechones de la nuca: cortes en azimut (anchos al azar) con su largo y tono.
+  let mech = null;
+  const cl = puntas && fade ? new THREE.Color(puntas.claro) : null, cm = new THREE.Color();
+  if (cl) {
+    let k = (puntas.semilla ?? 17) * 7919 + 1;
+    const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
+    mech = [];
+    for (let a = -Math.PI; a < Math.PI; ) { const w = ((Math.PI * 2) / (puntas.n ?? 26)) * (0.65 + rnd() * 0.7); mech.push({ a0: a, w, largo: 0.45 + rnd() * 0.55, tono: rnd() }); a += w; }
+    // Que cierren justo la vuelta (sin costura en la nuca, az = ±π).
+    const tot = mech.reduce((a, q) => a + q.w, 0);
+    let a = -Math.PI;
+    for (const q of mech) { q.w *= (Math.PI * 2) / tot; q.a0 = a; a += q.w; }
+  }
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     const th = Math.acos(THREE.MathUtils.clamp(v.y / r, -1, 1)), az = Math.atan2(v.x, v.z), c = Math.cos(az);
     let lim = c > 0 ? lado + (frente - lado) * c : lado + (nuca - lado) * -c;
     if (c < 0.2) lim += (Math.sin(az * 9 + semilla) * 0.035 + Math.sin(az * 23 + semilla * 2) * 0.018) * Math.min(1, (0.2 - c) * 2);
+    let surco = 1, tonoM = 0, wb = 0, lim0 = lim;
+    if (mech) {
+      // Solo atrás: wb va de 0 (lados) a 1 (nuca).
+      wb = THREE.MathUtils.smoothstep(-c, 0.15, 0.55);
+      let m = mech[mech.length - 1];
+      for (const q of mech) if (az >= q.a0) m = q;
+      const f = (az - m.a0) / m.w, d = 1 - Math.abs(2 * f - 1);
+      // Punta: lados cóncavos (se afina rápido) y largo propio de cada mechón.
+      const punta = Math.pow(d, 1.7) * m.largo;
+      const A = puntas.alto ?? 0.34;
+      lim = lim0 + wb * A * (punta - 0.72);
+      // Sombra entre mechones: oscuro donde se juntan dos, en la parte baja.
+      surco = 1 - wb * 0.62 * (1 - THREE.MathUtils.smoothstep(d, 0.0, 0.32)) * THREE.MathUtils.smoothstep(th, lim0 - 0.75, lim0 - 0.3);
+      tonoM = wb * (0.2 + 0.55 * m.tono) * THREE.MathUtils.smoothstep(th, lim0 - 0.8, lim0 - 0.35);
+    }
     if (fade) {
-      const k = THREE.MathUtils.smoothstep((lim - th) / (fade.banda ?? 0.22), 0, 1);
-      cc.copy(cp).lerp(ch, 0.12 + 0.88 * k); col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+      // Con puntas, atrás el borde es nítido (las puntas no se borran en la piel).
+      const banda = lerp(fade.banda ?? 0.22, 0.05, wb);
+      const k = THREE.MathUtils.smoothstep((lim - th) / banda, 0, 1);
+      cm.copy(ch);
+      if (cl) cm.lerp(cl, tonoM).multiplyScalar(surco);
+      cc.copy(cp).lerp(cm, lerp(0.12, 1, wb) + (1 - lerp(0.12, 1, wb)) * k);
+      if (wb > 0 && th > lim) cc.copy(cp);
+      col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
     }
     if (th > lim) {
       const sn = Math.sin(lim);
@@ -399,7 +441,8 @@ export function toy(o = {}) {
     // frente, mechones sueltos junto a las orejas y menos volumen arriba.
     const flq = o.flequillo ?? !!o.glasses;
     const fade = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.95 });
-    const base = capaPelo(0.468, Math.PI * 0.3, Math.PI * 0.5, Math.PI * 0.8, fade, 5, { piel: o.skin ?? C.skin, pelo: o.fadeColor ?? "#241912", banda: 0.26 });
+    // Ronda 13: Junior (flq) lleva la nuca en mechones con punta (ver capaPelo).
+    const base = capaPelo(0.468, Math.PI * 0.3, Math.PI * 0.5, Math.PI * 0.8, fade, 5, { piel: o.skin ?? C.skin, pelo: o.fadeColor ?? "#241912", banda: 0.26 }, flq ? { claro: "#6a4529", n: 24, alto: 0.34, semilla: 13 } : null);
     base.castShadow = true; base.position.set(0, 0, -0.01); head.add(base);
     let k = 7;
     const rnd = () => { k = (k * 16807) % 2147483647; return (k - 1) / 2147483646; };
@@ -534,6 +577,29 @@ export function toy(o = {}) {
       ]) cae(azg, lat - 0.06, latFin + 0.02, ladeo, ancho * 0.8, tono);
       // Junto a las orejas: mechones que bajan delante y encima de la oreja.
       for (const sd of [-1, 1]) for (const [azg, lat, latFin, ladeo, ancho, tono] of [[68, 0.95, 1.3, 0.05, 0.05, 0], [82, 1.0, 1.36, -0.04, 0.045, 1], [96, 1.02, 1.3, 0.06, 0.05, 2], [110, 1.0, 1.25, -0.05, 0.045, 0]]) cae(azg * sd, lat, latFin, ladeo * sd, ancho, tono);
+      // Ronda 13 (auditor v13, 87.6–93.7: de espaldas, gorro compacto):
+      // puntas sueltas en la nuca, sobre el borde en mechones de la capa.
+      // Cuelgan hacia abajo y un poco hacia afuera, así rompen también el
+      // contorno de la cabeza. Solo atrás (a más de 125° del frente): de
+      // frente no se ven.
+      let k3 = 23;
+      const rnd3 = () => { k3 = (k3 * 16807) % 2147483647; return (k3 - 1) / 2147483646; };
+      for (let i = 0; i < 14; i++) {
+        const az = Math.PI + ((i + 0.5) / 14 - 0.5) * 1.9 + (rnd3() - 0.5) * 0.1, R = 0.478;
+        const lat = 2.0 + rnd3() * 0.26 + (1 - Math.abs(Math.cos((az - Math.PI) * 0.8))) * -0.12;
+        const base = new THREE.Vector3(Math.sin(az) * Math.sin(lat) * R, Math.cos(lat) * R + 0.02, Math.cos(az) * Math.sin(lat) * R - 0.02);
+        const nrm = base.clone().setY(base.y - 0.02).setZ(base.z + 0.02).normalize();
+        const tan = new THREE.Vector3((rnd3() - 0.5) * 0.5, -1, 0);
+        tan.addScaledVector(nrm, -tan.dot(nrm)).normalize();
+        const tilt = 0.18 + rnd3() * 0.22, len = 0.055 + rnd3() * 0.04;
+        const dir = tan.multiplyScalar(Math.cos(tilt)).addScaledVector(nrm, Math.sin(tilt)).normalize();
+        const side = new THREE.Vector3().crossVectors(nrm, dir).normalize(), up = new THREE.Vector3().crossVectors(dir, side).normalize();
+        const tuft = mesh(mechonGeo(), tonos[i % 3]);
+        tuft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, dir));
+        tuft.scale.set(0.03 + rnd3() * 0.012, 0.02, len);
+        tuft.position.copy(base).addScaledVector(dir, len * 0.5);
+        head.add(tuft);
+      }
     }
   } else if (o.hair === "short") {
     const cap = at(mesh(new THREE.SphereGeometry(0.48, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat), 0, 0.03, -0.02);
