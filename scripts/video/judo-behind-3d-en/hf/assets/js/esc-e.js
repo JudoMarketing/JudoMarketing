@@ -18,11 +18,25 @@ function icono(kind) {
       g.beginPath(); g.arc(162, 96, 34, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#8a3dff"; g.beginPath(); g.arc(178, 80, 16, 0, Math.PI * 2); g.fill();
     } else if (kind === "refresh") {
-      g.lineWidth = 18;
-      g.beginPath(); g.arc(128, 128, 54, -2.6, 0.4); g.stroke();
-      g.beginPath(); g.arc(128, 128, 54, 0.55, 3.55); g.stroke();
-      const tri = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -18); g.lineTo(18, 10); g.lineTo(-18, 10); g.closePath(); g.fill(); g.restore(); };
-      tri(128 + Math.cos(0.4) * 54, 128 + Math.sin(0.4) * 54, 0.4 + Math.PI); tri(128 + Math.cos(3.55) * 54, 128 + Math.sin(3.55) * 54, 3.55 + Math.PI);
+      // (auditor, 13.ª pasada, 85.1 a 88.0 del video: con puntas chicas se leía
+      // como un anillo.) El «refresh» clásico: dos flechas en arco, cada una
+      // con una punta grande y ancha (casi el doble del grueso del trazo).
+      const R = 60, LW = 22, HL = 40, HW = 30; // radio, trazo, largo y medio ancho de la punta
+      g.lineWidth = LW; g.lineCap = "butt";
+      for (const [a0, a1] of [[-2.95, -0.55], [0.19, 2.59]]) {
+        // Arco en sentido horario hasta la base de la punta.
+        const aB = a1 - HL * 0.15 / R;
+        g.beginPath(); g.arc(128, 128, R, a0, aB); g.stroke();
+        // Punta: base radial en aB, vértice hacia adelante sobre la tangente.
+        const bx = 128 + Math.cos(aB) * R, by = 128 + Math.sin(aB) * R;
+        const tx = -Math.sin(aB), ty = Math.cos(aB), nx = Math.cos(aB), ny = Math.sin(aB);
+        g.beginPath();
+        g.moveTo(bx + nx * HW, by + ny * HW);
+        g.lineTo(bx + tx * HL, by + ty * HL);
+        g.lineTo(bx - nx * HW, by - ny * HW);
+        g.closePath(); g.fill();
+      }
+      g.lineCap = "round";
     } else {
       g.lineWidth = 26; g.beginPath(); g.moveTo(80, 132); g.lineTo(114, 166); g.lineTo(180, 96); g.stroke();
     }
@@ -513,7 +527,16 @@ export async function caminata(ctx) {
         const dChest = cSpine.localToWorld(v3(0.04, 0.31, 0.51));
         // Con el «check», YOU adelanta el plan hacia su lado (afuera, lejos de ME).
         const dPres = cL(PRES[0], PRES[1], PRES[2]);
-        const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dChest, chestK).lerp(dPres, pC2);
+        // (auditor, 13.ª pasada, 82.6 del video: la mano izquierda de YOU subía
+        // al choque y bajaba por detrás del pendrive, porque la hoja quedaba
+        // justo delante de esa mano.) Al bajar la hoja, YOU la lleva a su
+        // costado derecho (a la altura de la cadera, 80.95 a 81.55 del video):
+        // el camino de la mano del choque queda libre y la hoja ya está del
+        // lado donde después sube al pecho. Medido en pantalla: 0 píxeles
+        // pisados entre esa mano y la hoja (o la USB) de 81.5 a 84.6.
+        const asideK = seg(t, T.five - 1.3, T.five - 0.7, E.inOutSine);
+        const dAside = cL(0.58, 0.8, 0.27);
+        const c = d0.lerp(dRead, afterRel).lerp(dLow, sideK).lerp(dAside, asideK).lerp(dChest, chestK).lerp(dPres, pC2);
         tgt = c.add(gC.clone().applyQuaternion(qDoc));
       }
       armIK(cl, 1, tgt, [0.8, -1, -0.15]);
@@ -666,5 +689,7 @@ export async function caminata(ctx) {
       }
     }
   }
+  // (ronda 13: solo para medir choques en pantalla; no hace nada en el video)
+  if (globalThis.__dbgD) globalThis.__dbgD.caminata = { THREE, scene, camera, jr, cl, doc, usb, badges };
   return { scene, camera, update, bloom: 0.3, envI: 0.6 };
 }

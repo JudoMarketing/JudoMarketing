@@ -168,6 +168,10 @@ export async function dojo(ctx) {
   peloCapas(small.userData, { color: "#2a1a11", color2: "#3a2516", skin: "#c98f62" });
   scene.add(small);
   const S = small.userData;
+  // (13.ª pasada, auditor v13: «del costado del pequeño sale una barra blanca
+  // recta», la solapa de fábrica, una tabla rígida que al doblarse en la
+  // carga se despegaba del torso.) El pequeño va sin esa solapa.
+  for (const m of [...S.spine.children]) { const P = m.geometry && m.geometry.parameters; if (P && P.width === 0.06 && P.height === 0.5 && P.depth === 0.05) S.spine.remove(m); }
   const BIG = 1.32, HIPB = 0.745, PIER = 1.2; // escala, alto de la cadera y largo de las piernas del grande
   const bigRoot = new THREE.Group(); scene.add(bigRoot); // en la cadera; gira sobre z al volar
   // Pelo de mechones con degradado a la nuca (auditor, 4.ª pasada: el «short»
@@ -439,7 +443,7 @@ export async function dojo(ctx) {
   // Aire en pantalla entre manos (11.ª pasada). Siluetas aproximadas por los
   // puntos de muestra de cada mano con su radio, proyectados con la cámara
   // final (escenas.js la aleja DOLLY_DOJO de su punto de mira).
-  const AIRE_PX = 6;
+  const AIRE_PX = 6, AIRE_CARGA = 9; // px (9 px ≈ 3 cm a esta distancia)
   const camF = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.1, 100);
   const _pp = new V3();
   function aPantalla(L) {
@@ -453,17 +457,17 @@ export async function dojo(ctx) {
     for (const B2 of otras) for (const q of aPantalla(puntosMano(B2, true))) for (const p of P) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]) - p[2] - q[2]);
     return m;
   }
-  function apartarEnPantalla(A, otras) {
+  function apartarEnPantalla(A, otras, aire = AIRE_PX) {
     A.hand.updateWorldMatrix(true, true);
     for (let it = 0; it < 16; it++) {
-      const m = aireEnPantalla(A, otras); if (m >= AIRE_PX) return;
+      const m = aireEnPantalla(A, otras); if (m >= aire) return;
       // Hacia afuera: del centro de las otras manos a esta, en el plano de la pantalla (y un poco hacia abajo).
       const c = new V3(); otras.forEach((B2) => c.add(wp(B2.hand))); c.multiplyScalar(1 / otras.length);
       const H0 = wp(A.hand), dir = H0.clone().sub(c);
       const vista = H0.clone().sub(camF.position).normalize();
       dir.addScaledVector(vista, -dir.dot(vista)); dir.y -= 0.3 * dir.length(); dir.normalize();
       const pole = wp(A.el).sub(wp(A.sh));
-      alcanzar(A, H0.addScaledVector(dir, 0.012 + Math.max(0, AIRE_PX - m) * 0.002), pole);
+      alcanzar(A, H0.addScaledVector(dir, 0.012 + Math.max(0, aire - m) * 0.002), pole);
       A.hand.updateWorldMatrix(true, true);
     }
   }
@@ -533,6 +537,7 @@ export async function dojo(ctx) {
   // se juntaban y no se veía quién agarraba qué.) En la carga el pequeño toma
   // la manga del grande a media manga (YG_C), lejos de la mano del grande.
   const YG_C = 0.0;
+  const YG_SH = -0.2; // la mano de adelante: en la manga, arriba del codo (13.ª)
   const LAP = [-0.05, 0.3, 0.27, -0.2, 0.1]; // punto de la solapa (espacio del torso del grande) y su normal (x, y)
 
   // Cámara: dónde mirar y desde dónde (como se verá, ya con el dolly descontado).
@@ -828,8 +833,14 @@ export async function dojo(ctx) {
         if (kSh > 0) for (const s of [1, -1]) alcanzar(B.arms[s], rB[s].clone().lerp(enlace(s), kSh), new V3(s, 0.6, -0.4).applyQuaternion(S.spine.getWorldQuaternion(new Q())));
         big.updateWorldMatrix(true, true);
         if (wS2 > 0) for (const s of [1, -1]) {
-          const m = sobreBrazo(B.arms[s].el, YG_C, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
-          agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, rS[s]);
+          // (13.ª pasada, auditor v13: en 19.5 la mano izquierda del pequeño,
+          // la de adelante, quedaba en el cinturón y la cadera del grande.) La
+          // de adelante toma la manga del grande arriba del codo, por el lado
+          // de la cámara: la mano queda entera a la vista, sobre la tela.
+          const m = s === 1 ? sobreBrazo(B.arms[s].sh, YG_SH, 0.112, camera.position.clone())
+            : sobreBrazo(B.arms[s].el, YG_C, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
+          // La de adelante llega por arriba (en arco), no por el cinturón del grande.
+          agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, s === 1 ? rS[s].clone().add(new V3(0, 1.0 * wS2, 0.3 * wS2)) : rS[s]);
         }
         small.updateWorldMatrix(true, true);
       }
@@ -845,6 +856,10 @@ export async function dojo(ctx) {
     }
     // (10.ª pasada) Ninguna mano dentro del otro, ni un cuadro: se mide con la
     // punta de los dedos y, si hace falta, la mano se aparta.
+    // (13.ª pasada, auditor v13: en 19.9 la mano del grande se fundía con la
+    // mano levantada del pequeño.) Durante la carga y la suelta, la mano de
+    // del grande quedan a 2–3 cm de la del pequeño de adelante, en pantalla.
+    if (t > 19.3 && t < 20.1) { for (const sb of [1, -1]) apartarEnPantalla(B.arms[sb], [S.arms[1]], AIRE_CARGA); big.updateWorldMatrix(true, true); }
     if (t > T.grip - 0.7 && t < 20.35) for (let pasada = 0; pasada < 2; pasada++) {
       for (const s of [1, -1]) despegar(S, s, colB);
       big.updateWorldMatrix(true, true);

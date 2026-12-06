@@ -254,9 +254,11 @@ function cajon() {
   for (const [x, z, w, d] of [[0, 0.13, 0.46, 0.03], [0, -0.13, 0.46, 0.03], [0.215, 0, 0.03, 0.28], [-0.215, 0, 0.03, 0.28]]) g.add(at(mesh(G.box(w, 0.16, d, 0.01), wood), x, 0.08, z));
   // Piezas adentro (asoman por arriba)
   const r = prng(17);
+  g.userData.piezas = [];
   for (let i = 0; i < 7; i++) {
     const p = pieza(i, 0.6);
     p.position.set(-0.15 + r() * 0.3, 0.13 + r() * 0.03, -0.08 + r() * 0.16); p.rotation.set(r() * 3, r() * 3, r() * 3); g.add(p);
+    g.userData.piezas.push(p);
   }
   return g;
 }
@@ -286,6 +288,15 @@ export async function deCero(ctx) {
   // Etiquetas ME/YOU más bajas: con la cámara más cerca quedaban en los 220 px de arriba.
   for (const ch of [jr, cl]) ch.userData.tag.position.y = 2.5;
   const crate = cajon(); at(crate, 0.02, 0.0, 0.47); jr.userData.spine.add(crate);
+  // Ronda 13 (auditor v13, 59.0 a 63.8: la caja nunca se vaciaba). Con cada
+  // lanzamiento sale de la caja un tornillo y una tuerca (los más cercanos a
+  // donde mete la mano), en el mismo cuadro en que aparecen en su mano.
+  const sacar = (() => {
+    const g = new THREE.Vector3(0.1, 0.13, 0.02), ps = crate.userData.piezas;
+    const by = (par) => ps.filter((_, i) => i % 2 === par).sort((a, b) => a.position.distanceTo(g) - b.position.distanceTo(g));
+    const bolts = by(0), nuts = by(1);
+    return [0, 1, 2].map((k) => [bolts[k], nuts[k]]);
+  })();
   // Seis piezas grandes y claras (auditor v3: las de antes eran chicas y
   // oscuras). Cada una llega a las manos del cliente y después se va a una
   // parte de la tienda, que se arma pieza por pieza.
@@ -352,11 +363,19 @@ export async function deCero(ctx) {
   const _qG = new THREE.Quaternion(), _qE = new THREE.Quaternion(), _mG = new THREE.Matrix4(), _iS = new THREE.Matrix4(), _p = new THREE.Vector3();
   // Distancia (mundo) de la palma y los dedos (sin el pulgar) a la tabla;
   // negativa si se meten. Con los vértices de cada pieza.
-  const slabGrow = (k) => { slab.scale.set(1, 1, k); slab.position.z = lerp(GRIP_Z, (TRAY_Z0 + TRAY_Z1) / 2, k); };
-  function handToSlab(hand, sk) {
+  // Ronda 13 (auditor v13, 59.93 a 60.00 del video: la tabla aparecía de
+  // golpe en sus manos, a lo ancho completo). Ahora nace entre sus palmas,
+  // chica y fina, y crece en 0.45 s: a lo ancho (las manos la toman por los
+  // cantos desde que llega a ellas y se abren con ella), a lo hondo y a lo
+  // grueso (la cara de arriba queda siempre en el mismo lugar).
+  const SLAB_T = 0.45, KX0 = 0.35;
+  const slabK = (t) => { const u = clamp((t - B.slab) / SLAB_T), g = u * u * (3 - 2 * u); // (parejo: se ve crecer los 0.45 s)
+    return { x: lerp(0.03, 1, g), y: lerp(0.25, 1, g), z: Math.max(0.001, g) }; };
+  const slabGrow = (k) => { slab.scale.set(k.x, k.y, k.z); slab.position.y = -0.06 * k.y; slab.position.z = lerp(GRIP_Z, (TRAY_Z0 + TRAY_Z1) / 2, k.z); };
+  function handToSlab(hand, k) {
     // (en el espacio de la tienda, sin la escala de la tabla que crece)
-    slabGrow(sk); shop.updateWorldMatrix(true, false); _iS.copy(shop.matrixWorld).invert();
-    const hx = SLAB_HX, hy = 0.06, hz = ((TRAY_Z1 - TRAY_Z0) / 2) * sk, cz = slab.position.z, cy = slab.position.y;
+    slabGrow(k); shop.updateWorldMatrix(true, false); _iS.copy(shop.matrixWorld).invert();
+    const hx = SLAB_HX * k.x, hy = 0.06 * k.y, hz = ((TRAY_Z1 - TRAY_Z0) / 2) * k.z, cz = slab.position.z, cy = slab.position.y;
     let m = 1e9;
     hand.traverse((o) => {
       if (!o.isMesh || o === hand.children[1]) return;
@@ -428,10 +447,10 @@ export async function deCero(ctx) {
       const X = n.clone().multiplyScalar(-s), Y = f.clone().negate(), Z = new THREE.Vector3().crossVectors(X, Y);
       _qG.setFromRotationMatrix(_mG.makeBasis(X, Y, Z));
       const out = axW.clone().multiplyScalar(s);
-      const root = shop.localToWorld(new THREE.Vector3(s * SLAB_HX, 0, GRIP_Z)).addScaledVector(out, TH_R + 0.002).add(new THREE.Vector3(0, TH_R + 0.003, 0));
+      const root = shop.localToWorld(new THREE.Vector3(s * SLAB_HX * Math.max(slabK(t).x, KX0), 0, GRIP_Z)).addScaledVector(out, TH_R + 0.002).add(new THREE.Vector3(0, TH_R + 0.003, 0));
       const grip = root.clone().sub(A.hand.children[1].userData.p0.clone().applyQuaternion(_qG));
       const tgt = cLocal(...qc).lerp(grip, gw);
-      for (let it = 0; it < 4; it++) {
+      for (let it = 0; it < 10; it++) { // (ronda 13: 10 vueltas; con la tabla creciendo, 4 no alcanzaban)
         armIK(cl, s, tgt, [0.9 * s, -1, -0.2]);
         A.el.updateWorldMatrix(true, false); A.el.getWorldQuaternion(_qE);
         A.hand.quaternion.identity().slerp(_qE.invert().multiply(_qG), gw);
@@ -439,8 +458,8 @@ export async function deCero(ctx) {
         // (el índice casi estirado, a lo largo del canto)
         { const fi = A.hand.children[5]; fi.rotation.z = lerp(fi.rotation.z, -s * 0.2, gw); fi.children[1].rotation.z = lerp(fi.children[1].rotation.z, -s * 0.15, gw); }
         cl.updateMatrixWorld(true);
-        if (t <= B.slab - 0.4) break;
-        const d = handToSlab(A.hand, Math.max(0.001, E.out(clamp((t - B.slab) / 0.5))));
+        if (t <= B.slab) break; // (antes de que nazca la tabla no hay con qué chocar)
+        const d = handToSlab(A.hand, slabK(t));
         if (d < 0.004) tgt.addScaledVector(out, 0.005 - d); else break;
       }
       // Pulgar: desde su raíz, acostado encima de la tabla (a 0.003), hacia
@@ -496,6 +515,7 @@ export async function deCero(ctx) {
     }
     const relW = jLocal(...RELEASE_LOCAL);
     const handJ = handPos(jr, 1);
+    sacar.forEach((par, k) => { const tGrab = T.toss0 + k * T.gap + 0.3 * T.gap; for (const q of par) q.visible = t <= tGrab; });
 
     // ---- Piezas: salen de la mano en la suelta, vuelan en arco y caen en las
     // palmas; al empezar el armado flotan sobre las manos y cada una entra en
@@ -623,7 +643,7 @@ export async function deCero(ctx) {
     // Bandeja: crece en 0.5 s en sus manos (ronda 9).
     // (ronda 11: la tabla sale de entre sus manos, a lo ancho completo, y
     // crece hacia adelante; las manos ya la toman por los cantos)
-    const sk = E.out(pop(B.slab, 0.5)); slab.visible = t > B.slab; slabGrow(Math.max(0.001, sk));
+    slab.visible = t > B.slab; slabGrow(slabK(t));
     {
       // Paredes: suben desde la base (no aparece un cubo entero de golpe).
       const k = E.out(pop(B.walls, 0.45)), b = bases[0].pos;
@@ -863,7 +883,12 @@ export async function escalones(ctx) {
   const xs = [-0.3]; for (let k = 1; k <= N; k++) xs.push((k - 0.5) * SX); xs.push(PX0 + 0.4);
   const hs = [0]; for (let k = 1; k <= N; k++) hs.push(H(k)); hs.push(PY);
   const P = 0.5, T0 = 56.2; // pasos más lentos: sube con peso hasta 60.2 (68.2 del video)
-  const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
+  // (ronda 13: los pies pisan la parte de atrás de cada huella, con el talón a
+  // 2 cm del borde, no el centro: desde el centro la pierna no alcanzaba la
+  // huella de arriba y la espinilla rozaba la arista del escalón siguiente)
+  const TRAIL_K = 1.15;
+  const xsF = xs.map((x, k) => (k >= 1 && k <= N ? x - SX / 2 + 0.12 : x));
+  const steps = []; for (let k = 1; k < xs.length; k++) steps.push({ t0: T0 + (k - 1) * P, x0: xs[k - 1], x1: xs[k], f0: xsF[k - 1], f1: xsF[k], h0: hs[k - 1], h1: hs[k], lead: k % 2 ? -1 : 1 });
   const TEND = T0 + steps.length * P;
   // El plano se abre justo después del corte (auditor v6: el tablero tenía que
   // verse desde 64.5 del video y YOU quedaba detrás del subtítulo mientras la
@@ -888,13 +913,55 @@ export async function escalones(ctx) {
     const k = Math.floor((t - T0) / P);
     if (k >= steps.length) return { x: xs.at(-1), y: hs.at(-1), fL: [xs.at(-1), hs.at(-1)], fR: [xs.at(-1), hs.at(-1)], tilt: 0, arm: 0, idle: true };
     const s = steps[k], u = (t - s.t0) / P;
-    const pl = E.inOut(clamp(u / 0.42)), pb = E.inOut(clamp((u - 0.18) / 0.6)), py = E.inOut(clamp((u - 0.28) / 0.55)), pt = E.inOut(clamp((u - 0.55) / 0.42));
+    const pl = E.inOut(clamp(u / 0.42)), pb = E.inOut(clamp((u - 0.18) / 0.6)), py = E.inOut(clamp((u - 0.28) / 0.55)), pt = E.inOut(clamp((u - 0.42) / 0.5)); // (ronda 13: el de atrás despega al apoyar el de adelante; antes en 0.55 ya no alcanzaba la huella)
     const lift = s.h1 > s.h0 ? 0.26 : 0.08;
-    const lead = [lerp(s.x0, s.x1, pl), lerp(s.h0, s.h1, pl) + Math.sin(pl * Math.PI) * lift];
-    const trail = [lerp(s.x0, s.x1, pt), lerp(s.h0, s.h1, pt) + Math.sin(pt * Math.PI) * lift * 0.8];
+    const lead = [lerp(s.f0, s.f1, pl), lerp(s.h0, s.h1, pl) + Math.sin(pl * Math.PI) * lift];
+    const trail = [lerp(s.f0, s.f1, pt), lerp(s.h0, s.h1, pt) + Math.pow(Math.sin(pt * Math.PI), 0.6) * lift * TRAIL_K]; // (ronda 13: más alto y antes, 1.15 y no 0.8: la espinilla pasa por encima de la arista)
     // Peso: baja al cargar el pie de adelante y se empuja hacia arriba.
     const dip = -0.05 * Math.sin(clamp(u / 0.35) * Math.PI) + 0.02 * Math.sin(clamp((u - 0.45) / 0.4) * Math.PI);
-    return { x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
+    return { s, pt, lift, x: lerp(s.x0, s.x1, pb) - 0.04, y: lerp(s.h0, s.h1, py) + dip, fL: s.lead < 0 ? lead : trail, fR: s.lead < 0 ? trail : lead, tilt: (s.h1 > s.h0 ? 0.22 : 0.06) * Math.sin(clamp((u - 0.05) / 0.8) * Math.PI), arm: Math.sin(u * Math.PI) * s.lead, idle: false };
+  }
+  // Ronda 13: pie plano sobre la huella (ver «Ronda 13» en update). El zapato
+  // (hijo de la rodilla) gira al revés que la pierna sobre el tobillo, el punto
+  // que legIK lleva al destino (0.315 debajo de la rodilla).
+  const _qK = new THREE.Quaternion(), _qC = new THREE.Quaternion(), ANK = new THREE.Vector3(0, -0.315, 0), PIE_C = new THREE.Vector3(0, 0.065, 0.06);
+  const topAt = (x) => (x < 0 ? 0.024 : levelAt(x) + 0.03); // cara de arriba de la huella (o del descanso)
+  function piePlano(s) {
+    const knee = client.userData.legs[s].knee, foot = knee.children[1];
+    client.updateMatrixWorld(true);
+    knee.getWorldQuaternion(_qK); client.getWorldQuaternion(_qC);
+    foot.quaternion.copy(_qK.invert().multiply(_qC));
+    foot.position.copy(ANK).add(PIE_C.clone().applyQuaternion(foot.quaternion));
+    foot.updateMatrixWorld(true);
+  }
+  // Huella más alta debajo del zapato (de talón a punta, hacia donde mira).
+  const sueloPie = (x) => { const fx = Math.sin(client.rotation.y); let f = -1; for (let k = 0; k <= 12; k++) f = Math.max(f, topAt(x + fx * lerp(-0.125, 0.245, k / 12) * CS)); return f + 0.004; };
+  const RL = 0.3 + 0.315 - 0.006; // alcance de la pierna (espacio de la cadera, como legIK)
+  function pie(s, x, y, z) {
+    // Si la pierna no llega al destino (el pie de atrás cuando el cuerpo ya
+    // avanzó), el pie se levanta hacia la cadera (como al despegar el talón)
+    // y nunca baja de la huella que le queda debajo: antes legIK lo dejaba
+    // donde alcanzaba, metido en la contrahuella del escalón de arriba.
+    const hips = client.userData.hips;
+    client.updateMatrixWorld(true);
+    const w = new THREE.Vector3(x, Math.max(y, sueloPie(x)), z);
+    const hip = client.userData.legs[s].hip.position;
+    for (let it = 0; it < 6; it++) {
+      const p = hips.worldToLocal(w.clone()), dz = p.z - hip.z, dy = p.y - hip.y, d = Math.hypot(dz, dy);
+      if (d > RL) { const k = RL / d; p.z = hip.z + dz * k; p.y = hip.y + dy * k; w.copy(hips.localToWorld(p)); }
+      const fl = sueloPie(w.x);
+      if (w.y >= fl - 1e-4) break;
+      w.y = fl;
+    }
+    legIK(client, s, w);
+    piePlano(s);
+    // Si la pierna estirada no llega por 1 a 3 cm (de pie, al respirar), el
+    // zapato baja eso sobre la espinilla (lo tapa la pierna) y apoya.
+    {
+      const knee = client.userData.legs[s].knee, foot = knee.children[1], a = knee.localToWorld(ANK.clone()), dy = a.y - w.y;
+      if (dy > 0.002 && dy < 0.03) { const fw = foot.getWorldPosition(new THREE.Vector3()); fw.y -= dy; foot.position.copy(knee.worldToLocal(fw)); foot.updateMatrixWorld(true); }
+    }
+    if (globalThis.__dbgD) (globalThis.__dbgD.pies ??= {})[s] = [x, y, z, w.x, w.y];
   }
   // (ronda 10: solo para medir choques con números; no hace nada en el video)
   if (globalThis.__dbgD) globalThis.__dbgD.escalones = { client, shop, stacks, fallC, board, pin, camera, scene, THREE };
@@ -1009,11 +1076,30 @@ export async function escalones(ctx) {
     for (const e of client.userData.eyes) e.brow.rotation.z = Math.PI / 2 - 0.1 * e.s;
     client.pose({ tilt: st.tilt, twist: st.arm * 0.14, side: st.arm * 0.04, nod: climbing * 0.12 - lookUp * 0.3 + catchK * 0.22 - cheer * 0.1 - lookPlan * 0.05, look: -lookPlan * 0.75, blink: blinkAt(t, 2), smile: 1 + catchK * 0.4 + cheer * 0.2, smileW: 1 + catchK * 0.2, brow: 0.012 + catchK * 0.015 + cheer * 0.02, y: cheer * 0.05 + breathe });
     // Piernas: IK a cada pie mientras sube; de pie, rectas.
+    // Ronda 13 (auditor v13, 65.0 a 66.9 del video: los pies quedaban bajo el
+    // borde del escalón). El zapato va hijo de la rodilla y se inclinaba con la
+    // espinilla: la punta se hundía hasta 0.07 en la huella y en el aire rozaba
+    // la arista. Ahora el zapato queda siempre plano (gira al revés que la
+    // pierna, sobre el tobillo), la suela apoyada a 0.004 de la huella, y en el
+    // aire nunca baja de la huella más alta que tiene debajo (punta y talón).
     if (!st.idle && turnK === 0) {
-      legIK(client, -1, new THREE.Vector3(st.fL[0], st.fL[1] + 0.03, CZ + 0.17 * CS));
-      legIK(client, 1, new THREE.Vector3(st.fR[0], st.fR[1] + 0.03, CZ - 0.17 * CS));
+      // El pie de atrás: si la pierna ya no alcanza su huella (el cuerpo
+      // avanzó), despega antes y sigue su mismo arco (que pasa por encima de
+      // la arista), lo justo para que la pierna llegue.
+      {
+        const s = st.s, tr = -s.lead, zt = CZ - 0.17 * CS * tr, hips = client.userData.hips;
+        const at2 = (p) => [lerp(s.f0, s.f1, p), lerp(s.h0, s.h1, p) + Math.pow(Math.sin(p * Math.PI), 0.6) * st.lift * TRAIL_K];
+        client.updateMatrixWorld(true);
+        const llega = ([x, y]) => { const q = hips.worldToLocal(new THREE.Vector3(x, Math.max(y + 0.03, sueloPie(x)), zt)); return Math.hypot(q.y, q.z) <= RL; };
+        let p = st.pt; while (p < 1 && !llega(at2(p))) p = Math.min(1, p + 0.01);
+        if (p > st.pt) { if (tr < 0) st.fL = at2(p); else st.fR = at2(p); }
+      }
+      pie(-1, st.fL[0], st.fL[1] + 0.03, CZ + 0.17 * CS);
+      pie(1, st.fR[0], st.fR[1] + 0.03, CZ - 0.17 * CS);
     } else {
-      for (const s of [-1, 1]) { client.userData.legs[s].hip.rotation.set(-0.06, 0, 0); client.userData.legs[s].knee.rotation.x = 0.1; }
+      // De pie: cada pie apoyado en la huella debajo de su cadera (al respirar
+      // o al girar no se hunde ni queda colgando).
+      for (const s of [-1, 1]) { const h = client.userData.hips.localToWorld(new THREE.Vector3(0.17 * s, -0.6, 0.03)); pie(s, h.x, -1, h.z); }
     }
     // Brazos: bombean al subir; arriba se juntan en cuenco para las monedas.
     const cLocal = (x, y, z) => client.localToWorld(new THREE.Vector3(x, y, z));
@@ -1033,7 +1119,7 @@ export async function escalones(ctx) {
     // Sombras de contacto de los pies
     client.updateMatrixWorld(true);
     for (const [b, s] of [[shL, -1], [shR, 1]]) {
-      const f = new THREE.Vector3(0, -0.25, 0.06); client.userData.legs[s].knee.localToWorld(f);
+      const f = new THREE.Vector3(); client.userData.legs[s].knee.children[1].getWorldPosition(f); // (centro del zapato)
       const lv = levelAt(f.x);
       b.position.set(f.x, lv + 0.035, f.z);
       b.material.opacity = 0.9 * (1 - clamp((f.y - 0.065 - lv) / 0.25));
