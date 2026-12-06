@@ -547,10 +547,13 @@ export async function dojo(ctx) {
     // (8.ª pasada: el proyectado caía cortado por el borde izquierdo.) La
     // cámara acompaña la caída más a la izquierda y un poco más abierta.
     const d = key(t, [[14.8, 9.4], [16.4, 9.2], [18.9, 9.0], [19.45, 9.4, E.inOut], [20.45, 11.5, E.inOutSine], [21.05, 11.5, E.inOutSine], [22.7, 11.3, E.inOut]]);
+    // (13.ª pasada, auditor v13: en 20.0 a 20.2 un alumno quedaba cortado por
+    // el borde derecho.) En el tramo de la proyección el encuadre se abre un 5 %.
+    const abre5 = 1 + 0.05 * seg(t, 19.55, 19.95, E.inOutSine) * (1 - seg(t, 20.5, 20.95, E.inOutSine));
     const hgt = key(t, [[14.8, 2.45], [19.45, 2.5], [20.45, 3.0, E.inOutSine], [21.05, 2.6, E.inOutSine], [22.7, 2.45, E.inOut]]);
     const [sx, sy] = shake(t, T.land, 0.08, 0.5);
     const tgt = new V3(tg[0] + sx * 0.3, tg[1], tg[2]);
-    const pos = new V3(tg[0] + sx, hgt + sy, tg[2] + d);
+    const pos = new V3(tg[0] + sx, hgt + sy, tg[2] + d * abre5);
     pos.sub(tgt).multiplyScalar(1 / DOLLY_DOJO).add(tgt);
     camera.position.copy(pos);
     camera.lookAt(tgt);
@@ -840,7 +843,7 @@ export async function dojo(ctx) {
           const m = s === 1 ? sobreBrazo(B.arms[s].sh, YG_SH, 0.112, camera.position.clone())
             : sobreBrazo(B.arms[s].el, YG_C, 0.124, S.spine.localToWorld(new V3(0.9 * s, 0.2, 0.1)));
           // La de adelante llega por arriba (en arco), no por el cinturón del grande.
-          agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, s === 1 ? rS[s].clone().add(new V3(0, 1.0 * wS2, 0.3 * wS2)) : rS[s]);
+          agarrar(S, s, m.P, m.n, polo(0, -1, -0.35 * s), colB, wS2, s === 1 ? rS[s].clone().add(new V3(0, 1.0 * wS2, 0.8 * wS2)) : rS[s]);
         }
         small.updateWorldMatrix(true, true);
       }

@@ -720,10 +720,14 @@ export async function diagnostico(ctx) {
     const lay = seg(t, L0, L1, E.inOut), layB = seg(t, V.adentro, V.adentro + 0.9, E.inOut), layD = seg(t, 55.95, 56.85, E.inOut);
     const fueraIns = seg(t, 55.5, 55.95, E.inOutSine); // se van antes de que la cámara se acerque (la tienda de hoy crece hacia ellas)
     const p3 = (A, B, C) => [0, 1, 2].map((j) => lerp(lerp(A[j], B[j], lay), C[j], layB));
+    // Las fallas van primero a la izquierda y después bajan: así no cruzan la
+    // tienda de hoy, que en el mismo tiempo se corre a la derecha y baja.
+    const layBx = seg(t, V.adentro, V.adentro + 0.6, E.inOut), layBy = seg(t, V.adentro + 0.3, V.adentro + 0.9, E.inOut);
+    const p3i = (A, B, C) => [lerp(lerp(A[0], B[0], lay), C[0], layBx), lerp(lerp(A[1], B[1], lay), C[1], layBy), lerp(lerp(A[2], B[2], lay), C[2], layBx)];
     insignias.forEach((s, i) => {
       const k = seg(t, tIns[i], tIns[i] + 0.5, E.outBack) * (1 - fueraIns);
       s.visible = k > 0.001;
-      const [x0, y0, w0] = p3(LAY.insC[i], LAY.insA[i], LAY.insB[i]);
+      const [x0, y0, w0] = p3i(LAY.insC[i], LAY.insA[i], LAY.insB[i]);
       enPantalla(6, uX(x0), uY(y0) + Math.sin(t * 2 + i) * 0.012, s.position);
       s.scale.setScalar(Math.max(0.001, k) * uW(w0));
     });
@@ -753,10 +757,10 @@ export async function diagnostico(ctx) {
     // llegara la tienda): la meta ya no se achica. Con «inside» avanza un poco
     // (P1 → P1B, 0.9 s, a su tamaño) para quedar a la derecha de la tarjeta,
     // y vuelve a P1 cuando la tarjeta ya bajó (55.95 a 56.6). Se queda sólida
-    // mientras la tienda de hoy empieza a viajar y se funde en su halo (56.55 a
-    // 57.0) antes de que la tienda le llegue a la silueta; la tienda crece ahí.
+    // mientras la tienda de hoy empieza a viajar y se funde en su halo (56.45 a
+    // 56.9) antes de que la tienda le llegue a la silueta; la tienda crece ahí.
     const mueve = seg(t, V.adentro, V.adentro + 0.9, E.inOut) * (1 - seg(t, 55.95, 56.6, E.inOut));
-    const vuelve = seg(t, 56.55, 57.0, E.inOutSine);
+    const vuelve = seg(t, 56.45, 56.9, E.inOutSine);
     meta.visible = mk > 0.001 && vuelve < 0.999;
     meta.position.set(lerp(P1.x, P1B.x, mueve), Math.sin(t * 1.6) * 0.04, lerp(P1.z, P1B.z, mueve));
     const sMeta = 0.95 * mk * (1 - 0.12 * vuelve);
