@@ -256,7 +256,7 @@ export async function ajedrez(ctx) {
   // (6,5) y una fila de dos peones adelantados en (6,0) y (7,0).
   const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 6)],
     [peonBlanco(army), sq(3, 5), PB], [peonBlanco(army), sq(6, 0), PB], [peonBlanco(army), sq(6, 5), PB],
-    [peonBlanco(army), sq(7, 0), PB], null, null, null];
+    [peonBlanco(army), sq(7, 0), PB], [torre(army), sq(0, 7)], null, null];
   r(); r(); // (la secuencia de giros de antes: cada casilla conserva el suyo)
   obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
@@ -268,7 +268,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", null, null, null];
+  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", "torre", null, null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
