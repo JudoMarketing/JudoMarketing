@@ -1,7 +1,7 @@
 // Escenas 1 a 3: la cantera (0 a 5.2 s) y el cuarto de noche (5.2 a 14.8 s).
 import * as THREE from "three";
 import { decoCantera, decoCuarto } from "./ambientes.js";
-import { prng, clamp, lerp, smooth, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect, PALMA } from "./kit.js";
+import { prng, clamp, lerp, smooth, E, seg, key, mat, C, G, mesh, at, canvasTex, camoTex, stage, toy, sparkles, shake, blinkAt, roundRect, PALMA, pielZ } from "./kit.js";
 
 // ---------- polvo suave ----------
 // Reemplaza a dustPuff (auditoría 4 dic: «el polvo parece burbujas grises»):
@@ -775,23 +775,50 @@ function teclado() {
 }
 // Boca nueva para Junior: sonrisa cerrada (un arco) y boca abierta con
 // dientes y lengua cuando habla. Ya no es un hueco negro.
+// Ronda 12 (auditor v12, 7.0–9.2: de perfil la boca y el bigote salían de la
+// silueta y quedaban flotando bajo la nariz): cada pieza se dibuja plana y en
+// cada cuadro sus vértices se apoyan sobre la piel (pielZ de kit), con la
+// escala de ese cuadro. La boca queda a 4–9 mm de la piel desde cualquier
+// ángulo.
 function bocaJunior(head) {
-  const g = at(new THREE.Group(), 0, -0.198, 0.423); g.rotation.x = -0.28; head.add(g);
+  const CX = 0, CY = -0.198;
+  const g = new THREE.Group(); head.add(g);
   const lipM = mat("#6e2a22", { r: 0.7 });
+  const partes = [];
+  // geo plana (x, y en la cara; z hacia afuera), «sobre»: mm sobre la piel,
+  // flat: cuánto de su grosor sale hacia afuera.
+  const pieza = (geo, m, sobre, flat, bake) => {
+    const me = mesh(geo, m, false); g.add(me);
+    const p = geo.attributes.position;
+    if (bake) for (let i = 0; i < p.count; i++) { const [x, y, z] = bake(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, x, y, z); }
+    partes.push({ me, p, base: p.array.slice(), sobre, flat });
+    return me;
+  };
   // Ronda 6 (auditor v6: en la portada la boca era una rayita): sonrisa más
   // ancha y gruesa, y la boca abierta nunca queda como una ranura.
-  const smile = mesh(new THREE.TorusGeometry(0.06, 0.016, 8, 24, Math.PI), lipM, false);
-  smile.rotation.z = Math.PI; g.add(smile);
-  const open = new THREE.Group(); g.add(open);
-  const inside = mesh(new THREE.CircleGeometry(0.055, 24), mat("#4a161b", { r: 0.8 }), false); open.add(inside);
-  const teeth = at(mesh(new THREE.PlaneGeometry(0.07, 0.016), mat("#f4efe8", { r: 0.6 }), false), 0, 0.03, 0.002); open.add(teeth);
-  const tongue = at(mesh(new THREE.CircleGeometry(0.03, 16), mat("#c9545a", { r: 0.7 }), false), 0, -0.03, 0.003); tongue.scale.y = 0.55; open.add(tongue);
+  const smile = pieza(new THREE.TorusGeometry(0.06, 0.016, 8, 24, Math.PI), lipM, 0.006, 0.45, (x, y, z) => [-x, -y, z]);
+  const inside = pieza(new THREE.CircleGeometry(0.055, 24), mat("#4a161b", { r: 0.8 }), 0.004, 0);
+  const teeth = pieza(new THREE.PlaneGeometry(0.07, 0.016, 6, 1), mat("#f4efe8", { r: 0.6 }), 0.006, 0, (x, y, z) => [x, y + 0.03, z]);
+  const tongue = pieza(new THREE.CircleGeometry(0.03, 16), mat("#c9545a", { r: 0.7 }), 0.007, 0, (x, y, z) => [x, y * 0.55 - 0.03, z]);
+  const abierta = [inside, teeth, tongue];
+  const pegar = (P, sx, sy, dy) => {
+    const { p, base, sobre, flat } = P;
+    for (let i = 0; i < p.count; i++) {
+      const x = CX + base[i * 3] * sx, y = CY + base[i * 3 + 1] * sy + dy;
+      p.setXYZ(i, x, y, pielZ(x, y) + sobre + base[i * 3 + 2] * flat);
+    }
+    p.needsUpdate = true; P.me.geometry.computeVertexNormals(); P.me.geometry.computeBoundingSphere();
+  };
   return (abre, sonrisa = 1) => {
-    open.visible = abre > 0.22;
-    open.scale.set(0.85 + sonrisa * 0.15, lerp(0.34, 0.68, clamp((abre - 0.22) / 0.78)), 1);
-    open.position.y = -0.006 * abre;
-    smile.visible = abre <= 0.22;
-    smile.scale.set(0.9 + sonrisa * 0.15, 0.55 + sonrisa * 0.3, 1);
+    const open = abre > 0.22;
+    abierta.forEach((m) => { m.visible = open; });
+    smile.visible = !open;
+    if (open) {
+      const sx = 0.85 + sonrisa * 0.15, sy = lerp(0.34, 0.68, clamp((abre - 0.22) / 0.78));
+      partes.filter((P) => P.me !== smile).forEach((P) => pegar(P, sx, sy, -0.006 * abre));
+    } else {
+      pegar(partes[0], 0.9 + sonrisa * 0.15, 0.55 + sonrisa * 0.3, 0);
+    }
   };
 }
 
@@ -979,128 +1006,107 @@ export async function cuarto(ctx) {
   // la mano que la presenta queda al lado del cuerpo (lejos del mástil), la mano
   // al pecho es la del lado de la bandera y la que sube al logo es la otra.
   const T = { ant: 8.8, swivel: 9.0, settle: 9.98, wave: 10.05, waveEnd: 10.9, look: 11.1, flag: 11.4, present: 11.35, lookBack: 12.15, chest: 12.5, logo: 13.48, rush: 14.5 };
-  const SILABAS = [9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
+  // Ronda 12: en el plano medio (6.51–8.7) habla mirando a la cámara:
+  // «about the La-ti-nos who work in tech» (voz-palabras.json, clip 02 + 5.40).
+  const SILABAS = [6.53, 6.66, 6.9, 7.07, 7.25, 7.42, 7.61, 7.85, 8.16, 8.32, 8.48, 9.56, 9.78, 9.98, 10.27, 10.42, 10.95, 11.18, 11.45, 11.58, 11.72, 11.88, 12.32, 12.45, 12.6, 12.72, 12.86, 13.0, 13.3, 13.52, 13.64, 13.75, 13.9, 14.05];
   const habla = (t) => {
     let a = 0;
     for (const s of SILABAS) { const d = (t - s) / 0.11; if (d > -1 && d < 1.6) a = Math.max(a, Math.sin(((d + 1) / 2.6) * Math.PI)); }
     return a;
   };
+  // ---- cámara (ronda 12) ----
+  // Auditor v12: de 5.8 a 6.9 el retroceso continuo desde la J giraba el
+  // teclado 90° (letras de lado), una mano enorme tapaba el cuarto de abajo y
+  // la cámara pasaba rozando su cabeza (media cara y lentes gigantes cortados);
+  // de 7.0 a 9.2 se le veía de perfil, lejos. Ahora son dos tomas con un corte
+  // limpio entre «talk» y «about» (6.51, el mismo cuadro en que cambia el
+  // subtítulo):
+  // 1) 5.2–6.51, el teclado: de la J la cámara sube casi a plomo, sin rodar
+  //    nunca (el «arriba» de la imagen es siempre el monitor: las letras se leen
+  //    derechas, como las ve él). Arriba se ve la J y su mano derecha tecleando,
+  //    con el antebrazo que entra por el borde de abajo.
+  // 2) 6.51–8.85, plano medio de tres cuartos: cámara a su derecha y delante
+  //    (50° de su frente), a más de dos cabezas de distancia; él gira la cabeza
+  //    hacia la cámara (la cara queda a menos de 30° del frente) y habla
+  //    mientras teclea. De 8.85 a 10.1 la cámara lo rodea por la derecha y la
+  //    silla gira con ella hasta quedar de frente (como antes).
+  // Todo en coordenadas finales: el dolly de escenas.js se descuenta al final
+  // (ver dollyCuarto), así la cámara está donde dice este código.
   const SEAT_END = -(Math.PI - 0.1);
   const v = new THREE.Vector3();
-  // Recorrido del retroceso del teclado al cuarto (mundo). La cámara pasa a
-  // más de 0.8 de la cabeza de Junior (≈ 0, 2.0, -0.15) en todo el camino.
-  goldK.getWorldPosition(v); scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
+  scene.updateMatrixWorld(true); goldK.getWorldPosition(v);
   const upV = new THREE.Vector3();
-  // Ronda 8 (auditor v8: de 7.6 a 9.3 solo se veía su nuca, cortada por el
-  // borde): el retroceso termina a su derecha y un poco por delante de él, de
-  // tres cuartos: se le ve la cara de perfil (lentes, barba, boca) con las
-  // manos en el teclado, y desde ahí la cámara lo rodea mientras gira la silla.
-  const RETRO = { p1: [3.3, 2.95, -1.75], t1: [0.0, 1.22, -0.4], kb: v.clone() };
-  // Ronda 7 (auditor v7: de 6.00 a 6.35 el teclado salía de lado en 0.3 s,
-  // como un corte, y la cámara pasaba rozando la mano, que llenaba el
-  // cuadro): la J está bajo su barbilla, así que la cámara se aparta a la
-  // derecha y SUBE a la vez (a 0.75 de su cabeza) mientras levanta la vista
-  // hacia la pantalla (sus manos y su cara quedan detrás de la cámara); ya
-  // alta se va atrás, por encima de su hombro. El rumbo de la mirada gira
-  // siempre hacia el mismo lado (0° → 35° → 54°): la imagen no rueda de ida
-  // y vuelta.
-  // Ronda 9 (auditor v9: de 6.2 a 7.0 la cámara pasaba rasante por el
-  // escritorio y por casi 1 s solo se veían notas y un rincón del teclado):
-  // la cámara sube casi en vertical sobre el teclado (de la J a 1 sobre la
-  // mesa) y se ve el teclado entero con sus manos; desde ahí se abre hacia
-  // su derecha y entra su cara. La mirada nunca baja a la esquina de las
-  // notas.
-  // Ronda 10 (auditor v10, GRAVE 6.4–7.0: al retroceder, la cámara pasaba
-  // por dentro de la cara y la cabeza de Junior). Dos causas: la curva pasaba
-  // a 3 cm de su nariz y, encima, el dolly de escenas.js (la cámara se aleja
-  // de su punto de mira ×1.3 entre 6.0 y 7.6) la empujaba hacia su cabeza.
-  // Ahora la curva está escrita en coordenadas finales (con el dolly ya
-  // descontado, ver dollyCuarto) y nunca pasa cerca de él: de la J la cámara
-  // sube mirando el teclado, levanta la vista hacia el monitor sin rodar, rodea
-  // el monitor por su costado derecho y pasa detrás de él (Junior queda
-  // tapado por el monitor, nunca cortado por un borde del cuadro) y, al
-  // seguir a la derecha, lo descubre entero, de tres cuartos. La imagen no
-  // rueda: solo se inclina y gira de lado.
+  const CUT = 6.51;
+  const V3 = (a) => new THREE.Vector3(...a);
+  const KB0 = { p: V3([v.x + 0.01, v.y + 0.34, v.z + 0.09]), tg: V3([v.x, v.y, v.z + 0.03]) };
+  const KB1 = { p: V3([0.005, 2.06, -0.685]), tg: V3([0.005, 1.19, -0.695]) };
+  const MED0 = { p: V3([2.5, 2.65, -2.6]), tg: V3([0.1, 1.72, -0.25]) };
+  const MED1 = { p: V3([2.35, 2.6, -2.45]), tg: V3([0.1, 1.72, -0.25]) };
+  // A las 10.1 la cámara llega al plano de frente de siempre (escrito con el
+  // dolly de 1.3 ya aplicado: se pasa a coordenadas finales).
   const DOLLY_FIN = 1.3;
-  RETRO.fin = new THREE.Vector3(...RETRO.t1).lerp(new THREE.Vector3(...RETRO.p1), DOLLY_FIN);
-  // Ronda 11 (auditor v11, GRAVE 6.6–7.7: casi 1 s la pantalla era solo la
-  // espalda del monitor y no se veía a nadie mientras la voz dice «about the
-  // Latinos»). El recorrido ya no pasa por detrás del monitor: de la J sube y
-  // se adelanta (lejos de su cabeza) mirando la pantalla de frente, se abre
-  // a la derecha por delante del monitor y gira la vista hacia Junior, que
-  // queda entero y de tres cuartos desde ~6.8; después se aleja despacio al
-  // plano de siempre.
-  const RC = [[0.6, 2.7, -0.9], [2.5, 3.3, -0.65], [3.2, 3.4, -1.4]].map((a) => new THREE.Vector3(...a));
-  const RM = [[0.15, 1.3, -0.9], [0.05, 1.45, 0.0], [0.02, 1.4, -0.35]].map((a) => new THREE.Vector3(...a));
-  RETRO.cam = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x + 0.01, v.y + 0.34, v.z + 0.09), ...RC, RETRO.fin.clone()], false, "centripetal");
-  RETRO.mira = new THREE.CatmullRomCurve3([new THREE.Vector3(v.x, v.y, v.z + 0.03), ...RM, new THREE.Vector3(...RETRO.t1)], false, "centripetal");
-  // Rumbo del «arriba» de la pantalla: de mirar al fondo del escritorio (-z)
-  // al rumbo final, repartido parejo (mirando casi a plomo, el rumbo que sale
-  // de la posición es inestable y la imagen rodaba).
-  RETRO.yaw1 = Math.atan2(-(RETRO.t1[0] - RETRO.p1[0]), -(RETRO.t1[2] - RETRO.p1[2]));
-  // Pose del retroceso para u en [0, 1] (posición, mirada y «arriba»).
-  RETRO.pose = (u, wt = null) => {
-    const p = RETRO.cam.getPoint(u).toArray(), tg = RETRO.mira.getPoint(u).toArray();
-    // Mirando casi a plomo manda el rumbo repartido; cuando la cámara ya
-    // mira más de frente (menos de 60° hacia abajo) manda el rumbo real de
-    // la mirada (así las líneas verticales no se inclinan).
-    // Ronda 10: el único tramo a plomo es el de la J, con el «arriba» hacia
-    // el monitor (el teclado como lo ve Junior); al levantar la vista manda
-    // el rumbo real y la imagen nunca rueda.
-    // Ronda 11: el rumbo del «arriba» gira de a poco, repartido a lo largo
-    // de todo el tramo a plomo (u de 0 a RETRO.uGiro), y no de golpe cuando la
-    // cámara levanta la vista: el teclado gira despacio bajo la cámara que
-    // sube y, cuando ya mira de frente, la imagen no está inclinada.
-    const dx = tg[0] - p[0], dy = tg[1] - p[1], dz = tg[2] - p[2], dh = Math.hypot(dx, dz);
-    const pitch = Math.atan2(-dy, dh) * 180 / Math.PI;
-    const w = Math.max(smooth(clamp((pitch - 75) / -18)), wt ?? (RETRO.uGiro ? E.inOutSine(clamp(u / RETRO.uGiro)) : 0));
-    const a0 = Math.PI, aR = Math.atan2(dx, dz);
-    let da = aR - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    const a = a0 + da * w;
-    return { p, tg, up: [Math.sin(a), 1, Math.cos(a)], pitch };
-  };
-  // Hasta dónde llega el tramo a plomo: donde la mirada sube de 62° bajo el
-  // horizonte (ahí el rumbo ya es el real).
-  for (let i = 1; i <= 400; i++) { if (RETRO.pose(i / 400).pitch < 62) { RETRO.uGiro = i / 400; break; } }
-  // Ronda 7 (auditor v7: de 6.00 a 6.35 la cámara giraba y se desplazaba de
-  // la J al teclado inclinado en unos 0.3 s, como un corte): pegada a las
-  // teclas, el mismo recorrido se ve muchísimo más rápido que lejos. Se mide
-  // cuánto cambia la imagen en cada tramo de la curva (giro de la cámara +
-  // desplazamiento dividido por la distancia a lo que mira) y el tiempo se
-  // reparte por ese cambio visual: la imagen avanza pareja, con aceleración
-  // al principio y frenado al final, de 5.8 a 7.6 (1.8 s).
-  {
-    const N = 400, o = new THREE.PerspectiveCamera(), q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
-    RETRO.S = [0];
-    for (let i = 0; i <= N; i++) {
-      const { p, tg, up } = RETRO.pose(i / N);
-      o.position.set(...p); o.up.set(...up).normalize(); o.lookAt(...tg);
-      if (i > 0) {
-        // Distancia a lo que se ve: lo que mira o el teclado, lo más cercano.
-        // Ronda 10: también la espalda y el canto del monitor (la cámara lo
-        // rodea; cerca de él la imagen cambia mucho más rápido).
-        const dMon = Math.hypot(Math.max(0, Math.abs(p[0]) - 0.95), Math.max(0, Math.abs(p[1] - 2.06) - 0.58), Math.max(0, Math.abs(p[2] + 1.55) - 0.05));
-        const d = Math.min(Math.hypot(tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]), Math.hypot(RETRO.kb.x - p[0], RETRO.kb.y - p[1], RETRO.kb.z - p[2]), dMon + 0.25);
-        // Detrás del monitor (cuando su canto barre el cuadro y descubre a
-        // Junior) la cámara va más despacio.
-        const tras = 1;
-        RETRO.S.push(RETRO.S[i - 1] + (q0.angleTo(o.quaternion) + p0.distanceTo(o.position) / Math.pow(Math.max(0.2, d), 1.4)) * tras);
-      }
-      q0.copy(o.quaternion); p0.copy(o.position);
-    }
-    const tot = RETRO.S[N];
-    RETRO.S = RETRO.S.map((x) => x / tot);
-    RETRO.u = (sv) => {
-      let lo = 0, hi = N;
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (RETRO.S[m] < sv) lo = m; else hi = m; }
-      const a = RETRO.S[lo], b = RETRO.S[hi];
-      return (lo + (b > a ? (sv - a) / (b - a) : 0)) / N;
-    };
-  }
-  RETRO.ta = 5.5; RETRO.tb = 7.3;
+  const TG10 = V3([0.08, 0.97, -0.2]);
+  const P10 = V3([0.2, 1.88, 4.1]).sub(TG10).multiplyScalar(DOLLY_FIN).add(TG10);
+  const ORBC = [0.1, -0.1];
+  const polar = (p) => [Math.atan2(p.x - ORBC[0], p.z - ORBC[1]), Math.hypot(p.x - ORBC[0], p.z - ORBC[1]), p.y];
+  const ORB = (a, r, y) => V3([ORBC[0] + Math.sin(a) * r, y, ORBC[1] + Math.cos(a) * r]);
+  const OM = polar(MED1.p), O10 = polar(P10);
   // Copia del dolly del cuarto en escenas.js (1 → 1.3 entre 6.0 y 7.6). Si
   // allí cambia, hay que cambiarlo aquí también.
   const dollyCuarto = (t) => 1 + 0.3 * clamp((t - 6.0) / 1.6);
+  // Cámara en coordenadas finales: posición, mira, «arriba» y fov.
+  function camAt(t) {
+    if (t < 5.5) {
+      const u = E.inOutSine(clamp((t - 5.2) / 0.3));
+      return { p: KB0.p.clone().add(V3([0.01 * u - 0.01, 0.03 - 0.03 * u, 0.01 - 0.01 * u])), tg: KB0.tg.clone(), up: V3([0, 1, -1]), fov: lerp(50, 48, u) };
+    }
+    if (t < CUT) {
+      // Sube con ease (aceleración y frenado), sin rodar: el «arriba» es -z.
+      // De lado (x, z) llega antes que la altura: la cámara se aparta de su
+      // mano derecha mientras sube, y ninguna mano ni su pecho entran nunca al
+      // cuadro (el teclado solo, con las letras derechas).
+      const k = clamp((t - 5.5) / 1.25), u = E.inOutSine(k), ul = E.inOutSine(clamp(k / 0.5));
+      const p = KB0.p.clone().lerp(KB1.p, ul), tg = KB0.tg.clone().lerp(KB1.tg, ul);
+      p.y = lerp(KB0.p.y, KB1.p.y, u);
+      return { p, tg, up: V3([0, 0.25, -1]), fov: lerp(48, 29, u) };
+    }
+    if (t < 8.85) {
+      const u = E.inOutSine(clamp((t - CUT) / (8.85 - CUT)));
+      return { p: MED0.p.clone().lerp(MED1.p, u), tg: MED0.tg.clone().lerp(MED1.tg, u), up: V3([0, 1, 0]), fov: 50 };
+    }
+    let p;
+    if (t < 10.1) {
+      const o = key(t, [[8.85, OM], [10.1, O10, E.inOut]]);
+      p = ORB(...o);
+    } else {
+      // Ronda 7: Junior centrado y al final un plano más abierto (escrito
+      // antes del dolly: se pasa a coordenadas finales).
+      p = V3(key(t, [
+        [10.1, [0.2, 1.88, 4.1]],
+        [12.4, [0.22, 1.88, 4.0], E.inOutSine],
+        [13.5, [0.2, 2.15, 4.35], E.inOutSine],
+        [14.8, [0.2, 2.25, 4.05], E.inOut],
+      ]));
+    }
+    const tg = V3(key(t, [
+      [8.85, MED1.tg.toArray()],
+      // Ronda 12: al empezar a rodearlo la mira sigue su cabeza (que se echa
+      // atrás con la silla): no se acerca al borde izquierdo.
+      [9.1, [0.0, 1.6, 0.03], E.inOutSine],
+      [9.45, [0.08, 1.2, 0.0], E.inOutSine],
+      // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
+      // sobre la franja del subtítulo.
+      [10.1, [0.08, 0.97, -0.2], E.inOut],
+      [12.4, [0.12, 0.99, -0.2], E.inOutSine],
+      [13.5, [0.15, 1.26, -0.3], E.inOutSine],
+      [14.8, [0.15, 1.33, -0.4], E.inOut],
+    ]));
+    if (t >= 10.1) p.sub(tg).multiplyScalar(DOLLY_FIN).add(tg);
+    const fov = key(t, [[8.85, 50], [10.1, 54, E.inOutSine], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    return { p, tg, up: V3([0, 1, 0]), fov };
+  }
+  // Ángulo con que se ve el frente de su cara al empezar el giro (8.95).
+  const CAM895 = camAt(8.95).p;
 
   // ---- tecleo (ronda 10) ----
   // Golpes de tecla: uno cada ~0.125 s, alternando manos; cada dedo se
@@ -1198,70 +1204,17 @@ export async function cuarto(ctx) {
   }
 
   function update(t) {
-    // ---- cámara primero ----
-    // Del primer plano de la J se abre hacia la derecha mirando la pantalla
-    // (por encima de sus manos) y queda detrás de su hombro derecho.
-    // Ronda 6/7: del primer plano de la J la cámara retrocede en UN solo
-    // movimiento continuo de 2.3 s (RETRO.ta a RETRO.tb) por una curva suave,
-    // con la imagen avanzando pareja (ver RETRO.S). Sin paradas en el medio.
-    let p, tg;
-    upV.set(0, 1, -1);
-    if (t < RETRO.ta) {
-      const u = E.inOutSine(clamp((t - 5.2) / (RETRO.ta - 5.2)));
-      const kbW = RETRO.kb; // la J sin presionar (nada del cuadro anterior)
-      p = [kbW.x + 0.01 * u, kbW.y + 0.37 - 0.03 * u, kbW.z + 0.1 - 0.01 * u];
-      tg = [kbW.x, kbW.y, kbW.z + 0.03];
-    } else if (t < RETRO.tb) {
-      // El «arriba» gira parejo en el tiempo (5.5 a 6.55, con ease).
-      const r = RETRO.pose(RETRO.u(E.inOutSine(clamp((t - RETRO.ta) / (RETRO.tb - RETRO.ta)))), E.inOutSine(clamp((t - RETRO.ta) / (6.55 - RETRO.ta))));
-      p = r.p; tg = r.tg; upV.set(...r.up);
-      // La curva está en coordenadas finales: se descuenta el dolly que
-      // main.js aplica después (cámara = mira + (cámara - mira)·K).
-      const K = dollyCuarto(t);
-      p = p.map((x, i) => tg[i] + (x - tg[i]) / K);
-    } else {
-      // Ronda 8: de RETRO.tb a 8.85 se queda a su derecha, de tres cuartos
-      // (se acerca apenas); de 8.85 a 10.1 lo rodea por la derecha hasta
-      // quedar de frente, en un solo arco (ángulo, radio y altura alrededor
-      // de la silla): la silla gira hacia la cámara y su cara no se pierde.
-      const ORB = (a, r, y) => [0.1 + Math.sin(a) * r, y, -0.1 + Math.cos(a) * r];
-      const a0 = Math.atan2(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1), r0 = Math.hypot(RETRO.p1[0] - 0.1, RETRO.p1[2] + 0.1);
-      const a1 = a0 + 0.06, r1 = r0 - 0.05, a2 = Math.atan2(0.1, 4.2), r2 = Math.hypot(0.1, 4.2);
-      const oa = key(t, [[RETRO.tb, [a0, r0, RETRO.p1[1]]], [8.85, [a1, r1, RETRO.p1[1] - 0.05], E.inOutSine], [10.1, [a2, r2, 1.88], E.inOut]]);
-      p = t < 10.1 ? ORB(...oa) : key(t, [
-        // Ronda 7 (auditor v7: el subtítulo le caía en el pecho y la mano
-        // que gesticula llegaba a y≈1055): cámara más baja y algo más lejos;
-        // la etiqueta queda bajo y 220 y el torso y las manos arriba de y 1050
-        // (el subtítulo pasa por las rodillas y la silla).
-        // Junior centrado (el saludo ya no se corta por la izquierda) y al
-        // final un plano más abierto: Junior entero y el logo arriba sin tocarlo.
-        [10.1, [0.2, 1.88, 4.1], E.inOut],
-        [12.4, [0.22, 1.88, 4.0], E.inOutSine],
-        [13.5, [0.2, 2.15, 4.35], E.inOutSine],
-        [14.8, [0.2, 2.25, 4.05], E.inOut],
-      ]);
-      tg = key(t, [
-        [RETRO.tb, RETRO.t1],
-        [8.85, [0.0, 1.22, -0.38], E.inOutSine],
-        [9.45, [0.08, 1.2, 0.0], E.inOutSine],
-        // Ronda 4: Junior un poco más arriba en el cuadro: sus gestos quedan
-        // sobre la franja del subtítulo.
-        [10.1, [0.08, 0.97, -0.2], E.inOut],
-        [12.4, [0.12, 0.99, -0.2], E.inOutSine],
-        [13.5, [0.15, 1.26, -0.3], E.inOutSine],
-        [14.8, [0.15, 1.33, -0.4], E.inOut],
-      ]);
-      upV.set(0, 1, 0);
-      // Ronda 11: el retroceso termina en 7.3, antes que el dolly de
-      // escenas.js (6.0 a 7.6): hasta 7.6 se descuenta lo que falta de dolly
-      // para que la cámara no salte ni se mueva sola.
-      const Kd = dollyCuarto(t);
-      if (Kd < DOLLY_FIN) p = p.map((x, i) => tg[i] + ((x - tg[i]) * DOLLY_FIN) / Kd);
-    }
+    // ---- cámara primero (ronda 12: ver camAt) ----
+    const C = camAt(t);
+    // Se descuenta el dolly que main.js aplica después (cámara = mira +
+    // (cámara - mira)·K): la imagen es la de camAt.
+    const Kd = dollyCuarto(t);
+    const p = C.p.clone().sub(C.tg).divideScalar(Kd).add(C.tg).toArray(), tg = C.tg.toArray();
+    upV.copy(C.up);
     camera.position.set(...p);
     camera.up.copy(upV).normalize();
     camera.lookAt(...tg);
-    camera.fov = key(t, [[5.2, 50], [5.5, 48], [8.8, 53, E.inOutSine], [10.1, 54], [12.4, 54], [13.5, 56], [14.8, 55]]);
+    camera.fov = C.fov;
     camera.updateProjectionMatrix();
 
     // ---- teclado y pantalla ----
@@ -1284,9 +1237,9 @@ export async function cuarto(ctx) {
     chair.position.z = chairZ(t);
     // Ángulo con que la cámara (ya con el dolly) ve el frente de la silla
     // girada «sy»: 0 = de frente.
-    const Kd = dollyCuarto(t), camF = [tg[0] + (p[0] - tg[0]) * Kd, tg[2] + (p[2] - tg[2]) * Kd];
-    const aparente = (sy) => {
-      const hx = Math.sin(sy + Math.PI) * 0.25, hz = chair.position.z + Math.cos(sy + Math.PI) * 0.25; // cabeza, 25 cm delante del eje
+    // Ronda 12: camAt ya da la cámara final (con el dolly).
+    const aparente = (sy, camF = [C.p.x, C.p.z], cz = chair.position.z) => {
+      const hx = Math.sin(sy + Math.PI) * 0.25, hz = cz + Math.cos(sy + Math.PI) * 0.25; // cabeza, 25 cm delante del eje
       let a = sy + Math.PI - Math.atan2(camF[0] - hx, camF[1] - hz);
       while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
       return a;
@@ -1297,14 +1250,23 @@ export async function cuarto(ctx) {
     const A_END = 0.035;
     let sy = ant;
     if (t >= 8.7 && kG > 0) {
-      // Desde el ángulo con que se le ve al empezar (8.95: 1.205 rad).
-      const want = lerp(1.205, A_END, kG);
+      // Desde el ángulo con que se le ve al empezar (8.95). Ronda 12: la
+      // cabeza ya mira a la cámara (lookCam) y vuelve al frente con el giro.
+      const want = lerp(aparente(0.12, [CAM895.x, CAM895.z], chairZ(8.95)), A_END, kG);
       for (let it = 0; it < 4; it++) sy += want - aparente(sy);
     }
     seatG.rotation.y = t < 8.7 ? 0 : t >= 10.1 ? SEAT_END : lerp(sy, SEAT_END, seg(t, 9.95, 10.1, E.inOutSine));
     // Velocidad del giro (para que los brazos se queden atrás por la inercia).
     const wG = (giroK(t + 0.05) - giroK(t - 0.05)) / 0.1;
     const turned = seg(t, T.swivel + 0.2, T.settle);
+    // Ronda 12 (auditor v12, 7.0–9.2: de perfil): en el plano medio gira la
+    // cabeza hacia la cámara (la cara a menos de 30° del frente) y la vuelve
+    // al frente mientras la silla gira hacia la cámara.
+    // En la toma del teclado se echa un poco atrás (la barbilla y el pecho
+    // quedan fuera del cuadro: solo entran sus antebrazos); en el plano medio
+    // vuelve a inclinarse de a poco sobre el teclado.
+    const erguido = seg(t, 5.3, 5.7, E.inOutSine) * (1 - seg(t, 6.6, 7.6, E.inOutSine));
+    const lookCam = -0.42 * seg(t, 6.2, 6.45, E.inOutSine) * (1 - kG);
 
     // ---- brazos ----
     // Teclea: manos sobre las teclas (antebrazos casi horizontales).
@@ -1359,12 +1321,12 @@ export async function cuarto(ctx) {
       // adelantan; al llegar da dos palmaditas en la rodilla.
       shLy: -wG * 0.22, shRy: -wG * 0.22,
       ...LEGS,
-      bend: lerp(0.03 + Math.sin(t * 2) * 0.012, -0.04, turned) - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
+      bend: lerp(0.03 + Math.sin(t * 2) * 0.012, -0.04, turned) - erguido * 0.26 - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
       y: -rebote * 0.035,
       twist: present * 0.1 - chest * 0.06 + up * 0.06,
       nod: lerp(0.06, -0.04, turned) + Math.sin(t * 3.1) * 0.02 * turned - up * 0.28 + asiente * 0.13 + acento * 0.06 + upAnt * 0.08 + rebote * 0.06,
-      look: lerp(Math.sin(t * 0.8) * 0.1, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.7 - up * 0.12,
+      look: lookCam + lerp(Math.sin(t * 0.8) * 0.04, 0, turned) + seg(t, T.look, T.look + 0.3) * (1 - seg(t, T.lookBack, T.lookBack + 0.3)) * 0.7 - up * 0.12,
       cock: waveUp * 0.1 + present * 0.06,
       blink: blinkAt(t, 5), brow: waveUp * 0.025 + up * 0.03,
     });
@@ -1403,7 +1365,7 @@ export async function cuarto(ctx) {
       const P = new THREE.Vector3(0, 0.85, 0.5).multiplyScalar(present).add(new THREE.Vector3(-0.1, 0.85, 0.45).multiplyScalar(chest));
       orientaMano(HR, 1, F, P, palmaR);
     }
-    boca(t > 9.5 && t < 14.3 ? habla(t) : 0, 1 + turned * 0.4);
+    boca((t > 6.5 && t < 8.75) || (t > 9.5 && t < 14.3) ? habla(t) : 0, 1 + turned * 0.4);
     // La luz del pelo sigue a la cabeza (siempre detrás y arriba de ella,
     // del lado contrario a la cámara).
     J.head.getWorldPosition(luzPelo.target.position);

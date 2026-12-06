@@ -217,6 +217,43 @@ export function mechonGeo() {
 // cada dedo, del meñique al índice.
 export const PALMA = [0.72, 0.85, 0.9];
 const DEDO = [[0.05, 0.037, 0.019], [0.063, 0.047, 0.021], [0.07, 0.052, 0.022], [0.064, 0.047, 0.021]];
+// Ronda 12 (auditor v12, 8.0 s: de perfil la boca y el bigote salían de la
+// silueta de la cara y quedaban flotando, «como un gancho oscuro bajo la
+// nariz»). La cara del muñeco es el elipsoide CRANEO (cráneo 0.46 ·
+// [1, 1.02, 0.96]); estas funciones apoyan sobre él lo que se dibuja plano.
+export const CRANEO = [0.46, 0.46 * 1.02, 0.46 * 0.96];
+// z de la piel (frente de la cara) en el punto (x, y) de la cabeza.
+export const pielZ = (x, y) => CRANEO[2] * Math.sqrt(Math.max(0, 1 - (x / CRANEO[0]) ** 2 - (y / CRANEO[1]) ** 2));
+// Pega a la piel una pieza alargada (bigote): cada vértice conserva su
+// distancia al eje de la pieza, pero el eje se apoya sobre la cara a «sobre»
+// de la piel y lo que sobresale hacia adelante se aplana (flat).
+export function pegarEje(m, sobre, flat = 0.6) {
+  m.updateMatrix();
+  const g = m.geometry.clone(); g.applyMatrix4(m.matrix);
+  const p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const L = m.geometry.parameters?.length ?? 0;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    // Punto del eje más cercano (cápsula: eje y local de largo L).
+    const ly = clamp(m.geometry.attributes.position.getY(i), -L / 2, L / 2);
+    c.set(0, ly, 0).applyMatrix4(m.matrix);
+    const o = v.clone().sub(c);
+    p.setXYZ(i, c.x + o.x, c.y + o.y, pielZ(c.x, c.y) + sobre + o.z * flat);
+  }
+  g.computeVertexNormals();
+  m.geometry = g; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+  return m;
+}
+// Pega a la piel una pieza plana (boca) centrada en (cx, cy): queda a «sobre»
+// de la piel en todo su contorno, también con la escala típica (sx, sy).
+export function pegarPlano(m, cx, cy, sobre, sx = 1, sy = 1) {
+  const g = m.geometry.clone(), p = g.attributes.position, z0 = pielZ(cx, cy);
+  for (let i = 0; i < p.count; i++) p.setZ(i, pielZ(cx + p.getX(i) * sx, cy + p.getY(i) * sy) - z0 + p.getZ(i));
+  g.computeVertexNormals();
+  m.geometry = g; m.position.set(cx, cy, z0 + sobre); m.rotation.set(0, 0, 0);
+  return m;
+}
+
 export function toy(o = {}) {
   // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
   const skinKey = "skin" + (o.skin ?? C.skin);
@@ -553,12 +590,15 @@ export function toy(o = {}) {
     }
     // Bigote fino en dos mitades que bajan un poco hacia las comisuras.
     for (const s of [-1, 1]) {
-      const st = at(mesh(G.cap(0.019, 0.072, 8), bm, false), 0.043 * s, -0.13, 0.43); st.rotation.set(-0.1, 0.32 * s, Math.PI / 2 + 0.28 * s); head.add(st);
+      const st = at(mesh(G.cap(0.019, 0.072, 8), bm, false), 0.043 * s, -0.13, 0.43); st.rotation.set(-0.1, 0.32 * s, Math.PI / 2 + 0.28 * s);
+      // Ronda 12: el eje del bigote se apoya en la piel (sobresale 2 cm como
+      // máximo, sin hueco detrás) desde cualquier ángulo.
+      pegarEje(st, 0.006, 0.55); head.add(st);
     }
     mouth.position.set(0, -0.19, 0.418); mouth.scale.set(0.95, 0.7, 1);
   }
   if (o.mustache) {
-    const st = at(mesh(G.cap(0.045, 0.2, 8), hairMat), 0, -0.11, 0.44); st.rotation.z = Math.PI / 2; head.add(st);
+    const st = at(mesh(G.cap(0.045, 0.2, 8), hairMat), 0, -0.11, 0.44); st.rotation.z = Math.PI / 2; pegarEje(st, 0.012, 0.6); head.add(st);
   }
   if (o.glasses) {
     const frameM = new THREE.MeshPhysicalMaterial({ color: "#eef0f5", roughness: 0.3, clearcoat: 1 });
@@ -637,6 +677,9 @@ export function toy(o = {}) {
     const lap = at(mesh(G.box(0.06, 0.5, 0.05, 0.02), mat(o.lapel ?? "#e6e6ea", { r: 0.8 })), 0.05, 0.38, 0.3); lap.rotation.z = 0.35; spine.add(lap);
   }
 
+  // Ronda 12: la boca (media luna) se curva con la cara y queda a 4 mm de
+  // la piel (antes era un disco plano inclinado, 1.5–2.5 cm por delante).
+  pegarPlano(mouth, mouth.position.x, mouth.position.y, 0.004);
   root.userData = { body, hips, spine, head, neck, legs, arms, eyes, mouth, dedos };
   if (o.tag) { const tg = etiqueta(o.tag); tg.position.y = 2.82; root.add(tg); root.userData.tag = tg; }
   // Postura: valores en radianes; los que faltan quedan en cero.
