@@ -254,11 +254,20 @@ export async function ajedrez(ctx) {
   // el peón morado no pisa ninguna en todo su recorrido; ninguna queda cortada
   // por los bordes. Seis fichas: alfil (0,5), caballo (0,6), peones en (3,5),
   // (6,5) y una fila de dos peones adelantados en (6,0) y (7,0).
+  // Ronda 13 (auditor v13, 41.6: al bajar del salto el peón morado rozaba al
+  // peón negro de (6,5); 34.6–45: «acomoda las fichas», las negras se veían
+  // sueltas y cada una mirando a otro lado). La búsqueda de r11 rehecha con
+  // el camino de hoy (r13/C/h/lay2.mjs: máscaras en pantalla del plano final y
+  // del peón en todo su recorrido, con 4 px de aire) da UN solo grupo de 7
+  // casillas compatibles: (0,5), (0,6), (3,5), (6,0), (7,0), (7,4) y (7,7). Ese
+  // es el ejército: las piezas atrás en la columna 0 (alfil y caballo), una
+  // línea de peones en la orilla de la columna 7 y dos peones de avanzada en
+  // (3,5) y (6,0). El peón de (6,5) pasa a (7,4). Todas miran al bando del
+  // peón morado (+z), como en una partida (antes cada una tenía un giro al azar).
   const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 6)],
-    [peonBlanco(army), sq(3, 5), PB], [peonBlanco(army), sq(6, 0), PB], [peonBlanco(army), sq(6, 5), PB],
-    [peonBlanco(army), sq(7, 0), PB], [torre(army), sq(0, 7)], null, null];
-  r(); r(); // (la secuencia de giros de antes: cada casilla conserva el suyo)
-  obst.forEach((o) => { const giro = r() * 0.6 - 0.3; if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = giro; if (s) p.scale.setScalar(s); scene.add(p); });
+    [peonBlanco(army), sq(3, 5), PB], [peonBlanco(army), sq(6, 0), PB], [peonBlanco(army), sq(7, 4), PB],
+    [peonBlanco(army), sq(7, 0), PB], [peonBlanco(army), sq(7, 7), PB], null, null];
+  obst.forEach((o) => { if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = 0; if (s) p.scale.setScalar(s); scene.add(p); });
   const pawn = peon(purpleM); scene.add(pawn);
   // Ronda 11: sombra redonda en el tablero, justo debajo del peón: en los
   // saltos se queda en el piso, se achica y se aclara (se lee la altura).
@@ -268,7 +277,7 @@ export async function ajedrez(ctx) {
   sombraP.rotation.x = -Math.PI / 2; sombraP.renderOrder = 7; scene.add(sombraP);
   const queen = reina(purpleM, gold); scene.add(queen);
   // Ronda 10: referencias para la prueba de choque con números (r10/C/h).
-  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", "torre", null, null];
+  const NOM = ["alfil", "caballo", "peon", "peon", "peon", "peon", "peon", null, null];
   scene.userData.chk = { pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p),
     nombres: obst.map((o, i) => o && `${NOM[i]}(${o[1][0] + 3.5},${3.5 - o[1][1]})`).filter(Boolean) };
   // Bombillo de la idea: sobre la cabeza del peón, con rayitos.
@@ -533,5 +542,7 @@ export async function ajedrez(ctx) {
       b.quaternion.copy(camera.quaternion);
     });
   }
+  // Para medir siluetas en pantalla (herramienta de prueba; sin efecto en el video).
+  if (globalThis.__dbgD) globalThis.__dbgD.aj = { THREE, scene, camera, pawn, queen, king, obst: obst.filter(Boolean).map(([p]) => p), icons };
   return { scene, camera, update, bloom: 0.3, envI: 0.45 };
 }
