@@ -110,14 +110,20 @@ window.SUBS = [
 },
 {
 "t0": 24.43,
-"t1": 26.17,
-"txt": "from that philosophy: we help",
+"t1": 25.82,
+"txt": "from that philosophy:",
 "clip": 5
 },
 {
-"t0": 26.17,
+"t0": 25.82,
+"t1": 26.65,
+"txt": "we help *small* and",
+"clip": 5
+},
+{
+"t0": 26.65,
 "t1": 27.64,
-"txt": "*small* and *medium businesses*",
+"txt": "*medium businesses*",
 "clip": 5
 },
 {

@@ -10,7 +10,28 @@ import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex
 
 // ---------- personajes ----------
 export function junior() {
-  return toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
+  const t = toy({ hair: "tufts", beard: true, glasses: true, shirtMap: camoTex(7), pants: "#2a2d36", shoes: "#dcdce2", skin: "#c98f62", skin2: "#b87a4e", tag: "ME" });
+  relieveNuca(t.userData.head);
+  return t;
+}
+// Ronda 12 (auditor v12, 87.9 a 88.7, caminata: de espaldas el pelo de
+// Junior era una masa marrón pareja, como un gorro). Solo los mechones de
+// atrás (los que no se ven de frente): más contraste entre vecinos, uno claro
+// con brillo cálido, uno en sombra casi negra y el resto del tono de siempre,
+// así de lejos se leen las tejas de mechones y no una bola lisa.
+function relieveNuca(head) {
+  const claro = mat("#6e4a2e", { r: 0.62 }), sombra = mat("#0d0805", { r: 0.9 });
+  let i = 0;
+  for (const m of head.children) {
+    if (!m.isMesh || Array.isArray(m.material) || m.material.vertexColors || !m.material.color) continue;
+    const c = m.material.color;
+    if (!(c.r < 0.08 && c.g < 0.06 && c.b < 0.05)) continue; // solo el pelo (marrón muy oscuro, en lineal)
+    if (m.position.z > -0.12 || m.position.y > 0.4) continue; // solo atrás, de la coronilla para abajo
+    const h = Math.abs(Math.sin(m.position.x * 91.7 + m.position.y * 47.3) * 1000) % 1;
+    if (h < 0.34) m.material = claro; else if (h < 0.6) m.material = sombra;
+    i++;
+  }
+  return i;
 }
 // Pelo del cliente (auditor, 5.ª pasada: con óvalos encimados se leía como una
 // tapa con escamas, un casco, sobre todo de espaldas). Ahora son mechones de
@@ -36,6 +57,10 @@ function peloGeo() {
   const pos = [], col = [], idx = [];
   const pal = [new THREE.Color("#6a4429"), new THREE.Color("#5a3920"), new THREE.Color("#7a5232"), new THREE.Color("#623f25")];
   const dark = new THREE.Color("#3a2414"), tmp = new THREE.Color();
+  // Ronda 12 (auditor v12, 87.9 a 88.7: de espaldas, una masa marrón pareja):
+  // los mechones de atrás alternan un tono claro y uno oscuro, y el canto de
+  // abajo de cada uno se hunde más en sombra (de frente no cambia nada).
+  const palB = [new THREE.Color("#8c6038"), new THREE.Color("#4a2c16"), new THREE.Color("#7a5232"), new THREE.Color("#3c2412")], darkB = new THREE.Color("#1e120a");
   const NS = 12, NR = 8;
   function lock(u0, len, w0, h0, puff, swirl, ci) {
     // Dirección: lejos del remolino, girada (peinado hacia el lado derecho).
@@ -67,7 +92,8 @@ function peloGeo() {
     for (let i = 1; i < pts.length; i++) { const [az, la] = angs(pts[i]); if (la > tipLim(az)) { n = i; break; } }
     if (n < 5) return;
     const base = pos.length / 3;
-    const cc = pal[ci % pal.length];
+    const atras = Math.cos(angs(u0)[0]) < -0.2;
+    const cc = atras ? palB[ci % palB.length] : pal[ci % pal.length], dk = atras ? darkB : dark;
     for (let i = 0; i < n; i++) {
       const s = i / (n - 1);
       const uc = pts[i];
@@ -81,7 +107,7 @@ function peloGeo() {
         const v = uc.clone().multiplyScalar(rad).addScaledVector(b, Math.cos(f) * w).addScaledVector(uc, Math.sin(f) * h);
         pos.push(v.x, v.y * SY + YC, v.z * SZ + ZC);
         // Raíz y canto de abajo más oscuros; la cresta, del color del mechón.
-        tmp.copy(dark).lerp(cc, clamp(0.62 + 0.4 * s + 0.3 * Math.sin(f), 0, 1));
+        tmp.copy(dk).lerp(cc, clamp((atras ? 0.45 : 0.62) + 0.4 * s + (atras ? 0.45 : 0.3) * Math.sin(f), 0, 1));
         col.push(tmp.r, tmp.g, tmp.b);
       }
     }
@@ -1085,7 +1111,7 @@ export async function escalones(ctx) {
       // una tras otra con gravedad, la de abajo primero (así nunca se
       // enciman en el aire), y ya a la altura de las manos entran al cuenco
       // y se acuestan encima de las anteriores. Nunca le pasan por la cara.
-      const GRAV = 12, h0 = 1.7 + i * 0.38, F = Math.sqrt(h0 / GRAV), tl = coinLand(i), tf = tl - F, tg = T.coins - 0.75;
+      const GRAV = 12, h0 = 1.7 + i * 0.38, F = Math.sqrt(h0 / GRAV), tl = coinLand(i), tf = tl - F, tg = T.coins - 0.45;
       const land = new THREE.Vector3(landC.x + Math.sin(i * 2.3) * 0.012, landY0 + i * FALL_R * 0.23, landC.z + Math.cos(i * 1.7) * 0.01);
       const kg = clamp((t - tg) / 0.5), df = Math.max(0, t - tf);
       c.visible = t > tg;

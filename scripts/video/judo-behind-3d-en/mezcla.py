@@ -49,7 +49,7 @@ CUES = [
     (20.83, "impacto", 3, -22, None), (20.85, "judo", 1, -25, None), (22.48, "brillo", 3, -22, None),
     # Las tiendas y el gigante
     (24.1, "ding", 1, -13, None), (26.5, "pop", 1, -9, None), (27.7, "rumor", 1, -14, 3.2),
-    (30.1, "engranaje", 1, -12, None), (30.85, "engranaje", 2, -20, None), (31.85, "engranaje", 3, -20, None),
+    (30.05, "engranaje", 1, -12, None), (30.9, "engranaje", 2, -20, None), (32.3, "engranaje", 3, -20, None),  # ronda 12: cada rueda termina de crecer en su eje (TECH 29.45, AI 30.3, STRATEGY 31.7, +0.6 s)
     (32.4, "mecanismo", 1, -9, 2.4), (34.35, "whoosh", 1, -13, None),
     # Ajedrez
     (35.22, "ficha", 1, -9, None), (36.33, "boing", 1, -15, None), (37.18, "ding", 2, -7, None),
@@ -65,7 +65,10 @@ CUES = [
     (53.95, "whoosh", 2, -15, None), (54.75, "brillo", 2, -10, None), (55.55, "whoosh", 3, -13, None),
     # Escalones
     (56.0, "pasos", 1, -25, 3.2), (56.2, "brillo", 1, -19, None), (58.5, "impacto", 1, -28, None), (58.55, "ding", 3, -26, None),
-    (59.75, "pop", 2, -19, None), (60.30, "pop", 3, -19, None), (60.85, "pop", 2, -19, None),  # ronda 11: las tres pilas suben en 67.7, 68.25 y 68.8 del video (61.1, "monedas", 2, -9, None), (61.75, "monedas", 3, -10, None), (62.1, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
+    # Ronda 12: el cliente pisa los escalones 2 a 6 en 65.0, 65.5, 66.0, 66.5 y 67.0 del video y cada pila brilla y suma dos monedas.
+    (57.0, "pop", 2, -21, None), (57.5, "pop", 3, -21, None), (58.0, "pop", 2, -20, None), (58.5, "pop", 3, -20, None), (59.0, "pop", 2, -19, None),
+    # Las cuatro monedas le caen en las manos en 69.72, 69.94, 70.16 y 70.38 del video.
+    (61.72, "monedas", 2, -11, None), (61.94, "monedas", 3, -12, None), (62.16, "monedas", 2, -12, None), (62.38, "pop", 4, -14, None), (62.75, "whoosh", 4, -15, None),
     # Engranajes y chat
     (63.4, "pop", 1, -9, None), (64.2, "pop", 2, -9, None), (64.9, "pop", 3, -9, None), (65.9, "pop", 4, -9, None),
     (65.35, "brillo", 3, -13, None), (66.0, "brillo", 4, -13, None), # Ronda 7 (agente D): los oxidados saltan uno tras otro, los nuevos encajan y la máquina arranca.

@@ -23,7 +23,7 @@ FRASES = [
     ["But few people talk", "about the *Latinos*", "who work in *tech.*"],
     ["My name is *Junior.*", "I'm from *Venezuela,*", "and I'm the director", "of *Judo Marketing.*"],
     ["*Why Judo?*", "In judo, the *biggest*", "fighter doesn't win.", "The one who turns", "the opponent's *momentum*", "to their advantage does."],
-    ["Judo Marketing was born", "from that philosophy: we help", "*small* and *medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
+    ["Judo Marketing was born", "from that philosophy:", "we help *small* and", "*medium businesses*", "compete against *giants,*", "using *technology,*", "*artificial intelligence*", "and *strategy* as leverage."],
     ["We don't try to stop", "the big players *head-on.*"],
     ["We build *strategies*", "so your business has", "*less friction,*", "*more agility,* and can *scale*", "its online presence."],
     ["For just *$99,*", "I'll evaluate where", "your business is *today,*", "and where it *should be.*", "That's your *strategy.*", "And inside that strategy", "is our *monthly plan,*", "with or without", "a *paid ads* budget,", "to help your business *scale.*"],

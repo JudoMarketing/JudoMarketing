@@ -93,6 +93,10 @@
       T.forEach(({ s, t0, end }, i) => {
         const el = document.createElement("div");
         el.className = "cap";
+        // Escalones (63.8–71.0): las pilas de monedas quedan en y 1020–1240 en
+        // el plano final; el subtítulo baja a 1330 durante toda la escena para
+        // no taparlas (ronda 12). Sigue fuera de los 380 px de abajo.
+        if (t0 >= 63.8 && t0 < 71.0) el.style.top = "1330px";
         el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b class="${ORO.test(w) ? "oro" : ""}">${w}</b>`)}</span>`;
         caps.appendChild(el);
         if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1, y: 0, scale: 1 }, t0);
