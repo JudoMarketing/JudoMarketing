@@ -145,9 +145,10 @@ export function brazoIK(arm, target, pole) {
 function excavator() {
   const g = new THREE.Group();
   const yel = mat("#ffbf1f", { r: 0.4 }), dark = mat("#26242e", { r: 0.7 }), glass = mat("#9fd3ff", { r: 0.1, m: 0.2, opacity: 0.55 });
+  const ruedas = [];
   for (const s of [-1, 1]) {
     const tr = at(mesh(G.box(0.45, 0.42, 2.0, 0.2), dark), 0.62 * s, 0.21, 0); g.add(tr);
-    for (let i = 0; i < 4; i++) { const w = at(mesh(G.cyl(0.14, 0.14, 0.47, 16), mat("#5a5866", { r: 0.5, m: 0.4 })), 0.62 * s, 0.21, -0.7 + i * 0.47); w.rotation.z = Math.PI / 2; g.add(w); }
+    for (let i = 0; i < 4; i++) { const w = at(mesh(G.cyl(0.14, 0.14, 0.47, 16), mat("#5a5866", { r: 0.5, m: 0.4 })), 0.62 * s, 0.21, -0.7 + i * 0.47); w.rotation.z = Math.PI / 2; g.add(w); ruedas.push(w); }
   }
   const turret = at(new THREE.Group(), 0, 0.5, 0); g.add(turret);
   turret.add(at(mesh(G.box(1.5, 0.5, 1.7, 0.12), yel), 0, 0.25, -0.1));
@@ -160,7 +161,7 @@ function excavator() {
   stick.add(at(mesh(G.box(0.22, 0.22, 1.3, 0.08), yel), 0, 0, 0.65));
   const bucket = at(new THREE.Group(), 0, 0, 1.3); stick.add(bucket);
   bucket.add(at(mesh(G.box(0.6, 0.45, 0.4, 0.08), dark), 0, -0.15, 0.15));
-  g.userData = { turret, boom, stick, bucket };
+  g.userData = { turret, boom, stick, bucket, ruedas };
   return g;
 }
 
@@ -423,14 +424,16 @@ export async function cantera(ctx) {
   // excavadora pasa al fondo a la derecha, entera en todo el plano, y la
   // vagoneta y los rieles se quitan. Las cajas de la izquierda (cortadas en el
   // borde) salen del cuadro.
-  const exc = excavator(); at(exc, 2.2, 0, -6.0); exc.rotation.y = -0.45; exc.scale.setScalar(0.64); scene.add(exc);
+  const EXC = (typeof window !== "undefined" && window.__EXC) || [3.2, -7.2, -0.8, 0.56, 0.9, 4.15, 5.0];
+  const exc = excavator(); at(exc, EXC[0], 0, EXC[1]); exc.rotation.y = EXC[2]; exc.scale.setScalar(EXC[3]); scene.add(exc);
+  const EXC0 = exc.position.clone(), excAdelante = new THREE.Vector3(Math.sin(EXC[2]), 0, Math.cos(EXC[2]));
   const antes = scene.children.length;
   decoCantera(scene);
   scene.children.slice(antes).forEach((o, i) => {
     if (i < 3) o.position.x -= 1.0; // cajas
     const x = o.position.x, z = o.position.z;
     if ((o.isMesh && Math.abs(x - 3.4) < 0.4) || (o.isGroup && x === 3.4 && z === -2.6)) o.visible = false; // rieles, durmientes, vagoneta
-    if (o.isGroup && i > 6 && z <= -5 && z > -8.1 && x > 1.1 && x < 3.4) o.position.z = -7.9; // arbustos: detrás de la excavadora
+    if (o.isGroup && i > 6 && z <= -5 && z > -8.1 && x > 1.1 && x < 3.4) o.position.z = -8.9; // arbustos: detrás de la excavadora (ronda 14: más atrás, ella ahora está en z -7.2)
   });
   // Arbustos y oro de la vagoneta más apagados (el 2 dic se quemaban).
   scene.children.slice(antes).forEach((o) => o.traverse((m) => {
@@ -523,6 +526,9 @@ export async function cantera(ctx) {
     ponPico(k);
     // Excavadora
     const ex = exc.userData;
+    const anda = EXC[4] * seg(t, EXC[5], EXC[6], E.inOutSine);
+    exc.position.copy(EXC0).addScaledVector(excAdelante, anda);
+    ex.ruedas.forEach((w) => { w.rotation.x = anda / (0.14 * EXC[3]); });
     // La torreta mira a la pared de la cantera y cava ahí: el brazo nunca
     // queda detrás del obrero ni del oro.
     ex.turret.rotation.y = -2.5 + Math.sin(t * 0.9) * 0.22;
@@ -893,7 +899,7 @@ export async function cuarto(ctx) {
   // mástil sube (0.25 s) y la tela se despliega desde el mástil (0.35 s).
   const flag = at(new THREE.Group(), 1.05, 1.56, -0.1); desk.add(flag);
   const flagIn = new THREE.Group(); flagIn.scale.setScalar(1.3); flag.add(flagIn);
-  flagIn.add(at(mesh(G.cyl(0.07, 0.08, 0.05, 16), dark), 0, 0.025, 0));
+  const flagPie = at(mesh(G.cyl(0.07, 0.08, 0.05, 16), dark), 0, 0.025, 0); flagIn.add(flagPie);
   const poste = at(new THREE.Group(), 0, 0.05, 0); flagIn.add(poste);
   poste.add(at(mesh(G.cyl(0.011, 0.011, 0.78, 8), mat("#d8d8e0", { r: 0.45, m: 0.6 })), 0, 0.34, 0));
   poste.add(at(mesh(G.sph(0.022, 10), mat(C.gold, { r: 0.45, m: 0.6 })), 0, 0.74, 0));
@@ -941,6 +947,11 @@ export async function cuarto(ctx) {
   // mechones contra el fondo (solo alumbra de atrás: no quema la cara).
   const luzPelo = new THREE.SpotLight("#c9b2ff", 2.2, 4.5, 0.42, 0.6, 1.2);
   luzPelo.position.set(0.2, 3.9, 1.6); scene.add(luzPelo); scene.add(luzPelo.target);
+  // Ronda 14 (auditor v14, 7.0–8.9: con la luz morada la piel del plano
+  // medio se veía rojiza y lodosa): relleno cálido y suave sobre la cara, del
+  // lado de la cámara. Solo en el plano medio; se apaga durante el rodeo.
+  const luzCara = new THREE.PointLight("#ffd2a6", 0, 4, 1.2); scene.add(luzCara);
+  const _cara = new THREE.Vector3();
   // Ronda 4: mano del saludo legible (auditor: «cilindro sin dedos»). Mientras
   // saluda, la palma se aplana y mira a la cámara, los 4 dedos se alargan y se
   // abren en abanico y el pulgar sale de lado.
@@ -1227,7 +1238,6 @@ export async function cuarto(ctx) {
   }
 
   function update(t) {
-    const KX = (typeof window !== "undefined" && window.__KX) || {};
     // ---- cámara primero (ronda 12: ver camAt) ----
     const C = camAt(t);
     // Se descuenta el dolly que main.js aplica después (cámara = mira +
@@ -1315,8 +1325,13 @@ export async function cuarto(ctx) {
     // extendido a bajado y a palma arriba): va directo de presentar a
     // explicar en 0.5 s con ease, sin bajar en el medio (presentar se suelta
     // cuando explicar ya llegó).
+    // Ronda 14 (auditor v14, 11.9: la mano rozaba el asta de la bandera).
+    // El gesto se abre hacia la cámara (hombro girado 1.0 hacia adelante): la
+    // palma queda delante del escritorio, debajo y a la derecha de la base de
+    // la bandera, con 18 px de aire o más. Al explicar («director») la mano se
+    // queda en ese mismo lugar marcando las sílabas: pasar a la pose de antes
+    // (mano frente al pecho) la hacía cruzar la base y el asta en 12.5–12.65.
     const chest = seg(t, 12.15, 12.65, E.inOutSine) * (1 - seg(t, 13.25, 13.6, E.inOutSine));
-    const cambio = Math.sin(Math.PI * clamp((t - (KX.b0 ?? 12.15)) / (KX.bd ?? 0.6)));
     const asiente = Math.sin(clamp((t - 12.6) / 0.4) * Math.PI) + 0.6 * Math.sin(clamp((t - 13.0) / 0.3) * Math.PI);
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
     // Más vida: antes de subir el brazo lo baja y se encoge (anticipación); al
@@ -1338,15 +1353,15 @@ export async function cuarto(ctx) {
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, KX.px ?? -0.8], [chest, KX.cx ?? -1.2]),
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.8], [chest, -0.8]),
       shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [up, 0.45]),
-      shRz: mix(lerp(0.0, 0.12, restK), [present, KX.pz ?? 1.2], [chest, KX.cz ?? 0.3]) + (KX.bz ?? 0) * cambio,
+      shRz: mix(lerp(0.0, 0.12, restK), [present, 1.2], [chest, 1.2]),
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]) - recoge * 0.75,
-      elR: mix(lerp(tyRe, -0.85, restK), [present, KX.pe ?? -1.0], [chest, (KX.ce ?? -1.7) + habla(t) * 0.16]) - palmadas * 0.22 - recoge * 0.75 + (KX.be ?? 0) * cambio,
+      elR: mix(lerp(tyRe, -0.85, restK), [present, -1.0], [chest, -1.0 + habla(t) * 0.16]) - palmadas * 0.22 - recoge * 0.75,
       // Ronda 10 (auditor v10: de 9.4 a 10.0 quedaba rígido): durante el giro
       // los brazos se quedan un poco atrás por la inercia y al frenar se
       // adelantan; al llegar da dos palmaditas en la rodilla.
-      shLy: -wG * 0.22, shRy: -wG * 0.22 + present * (KX.py ?? 0.8) + chest * (KX.cy ?? 0) + (KX.by ?? 0) * cambio,
+      shLy: -wG * 0.22, shRy: -wG * 0.22 + Math.max(present, chest) * 1.0,
       ...LEGS,
       bend: lerp(0.03 + Math.sin(t * 2) * 0.012, -0.04, turned) - erguido * 0.26 - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
@@ -1401,6 +1416,19 @@ export async function cuarto(ctx) {
       luzPelo.position.set(luzPelo.target.position.x + (dx / dl) * 1.4, luzPelo.target.position.y + 1.7, luzPelo.target.position.z + (dz / dl) * 1.4);
       luzPelo.intensity = 7 * seg(t, 8.6, 9.6, E.inOutSine);
     }
+    // Relleno de la cara (ronda 14): 1.3 m delante de la cara hacia la cámara
+    // y 35 cm más arriba (de cerca dejaba un brillo en la frente); entra con el corte (6.51) y se va en el rodeo.
+    luzCara.intensity = (t >= CUT ? 1 : 0) * (1 - seg(t, 8.6, 9.4, E.inOutSine)) * 2.5;
+    if (luzCara.intensity > 0) {
+      J.head.getWorldPosition(_cara);
+      luzCara.position.copy(camera.position).sub(_cara).setY(0).normalize().multiplyScalar(1.3).add(_cara);
+      luzCara.position.y += 0.35;
+    }
+    // Ronda 14 (auditor v14, 7.0–8.9: abajo al centro del plano medio se veía
+    // un disco negro que no se entendía): la base de la bandera aparece recién
+    // en 9.2, cuando está fuera de cuadro (8.9–9.5); el mástil sigue subiendo
+    // en «Venezuela» como antes.
+    flagPie.visible = t >= 9.2;
     // Ronda 6: la etiqueta «ME» entra y sale con un fundido de 0.45 s (antes
     // aparecía y se apagaba de golpe).
     if (J.tag) {

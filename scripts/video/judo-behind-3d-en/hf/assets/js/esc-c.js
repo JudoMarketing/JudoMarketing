@@ -91,10 +91,19 @@ function insignia(icono, marca) {
 // derecha, grande. Para que la letra siga en 42 px o más en la pantalla, la
 // letra de la textura sube a 66 (= 42.5 px) y las monedas van en una fila
 // debajo del presupuesto (antes 2x2 a su izquierda, quitaban ancho).
-const TW = 1024, TH = 670;
+// Ronda 14 (auditor v14, 53.0–55.6: la letra medía ~30 px de alto y las
+// monedas tocaban «Meta/Google»): letra de 77 en la textura y la tarjeta de
+// 680 px de ancho en la pantalla (antes 66 y 646): mayúsculas de 36.3 px en la
+// pantalla (antes 30). Para que quepa, «plan + ad budget» pasa a «plan +
+// budget» (la línea de abajo dice cuál: «Ad budget from $5/day»). Las monedas
+// van 62 px más abajo en la textura: medido en la pantalla, el hueco entre la
+// letra y el borde de arriba de las monedas es de 33 px quietas (antes 14) y
+// de 20 px o más mientras caen y brincan (antes 1 a 2: se tocaban).
+const TW = 1024, TH = 724;
 // Cajas [x, y, ancho, alto] en px de la textura: [0] sin anuncios, [1] con anuncios.
-const CAJA = [[32, 150, 960, 100], [32, 266, 960, 380]];
-const MON = { x: [392, 472, 552, 632], y: 598, s: 0.8 }; // monedas: una fila debajo del presupuesto
+const CAJA = [[20, 152, 984, 108], [20, 276, 984, 428]];
+const MON = { x: [392, 472, 552, 632], y: 660, s: 0.8 }; // monedas: una fila debajo del presupuesto
+const FT = 77; // letra de las líneas (px de la textura)
 function tarjetaTex() {
   return canvasTex(TW, TH, (g, w, h) => {
     g.fillStyle = "#ffffff"; roundRect(g, 0, 0, w, h, 56); g.fill();
@@ -102,25 +111,25 @@ function tarjetaTex() {
     g.fillStyle = "#7b2dff"; roundRect(g, 40, 34, 100, 100, 24); g.fill();
     g.fillStyle = "#ffffff"; g.fillRect(57, 66, 66, 52);
     g.fillStyle = "#7b2dff"; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(63 + i * 20, 73 + j * 21, 14, 13);
-    g.fillStyle = "#12111d"; g.font = "700 88px Poppins"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("Monthly plan", 168, 88);
+    g.fillStyle = "#12111d"; g.font = "700 92px Poppins"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("Monthly plan", 168, 86);
     CAJA.forEach(([x, y, cw, ch], i) => { g.fillStyle = i ? "#f3ecff" : "#f0ebfb"; roundRect(g, x, y, cw, ch, 36); g.fill(); });
     // Una línea en varios colores, centrada en cx (se achica solo si no cabe).
-    const linea = (partes, cx, cy, fs = 66, max = 930) => {
+    const linea = (partes, cx, cy, fs = FT, max = 960) => {
       g.font = `700 ${fs}px Poppins`;
       let ancho = partes.reduce((a, [t]) => a + g.measureText(t).width, 0);
-      while (ancho > max && fs > 62) { fs -= 1; g.font = `700 ${fs}px Poppins`; ancho = partes.reduce((a, [t]) => a + g.measureText(t).width, 0); }
+      while (ancho > max && fs > 76) { fs -= 1; g.font = `700 ${fs}px Poppins`; ancho = partes.reduce((a, [t]) => a + g.measureText(t).width, 0); }
       let x = cx - ancho / 2; g.textAlign = "left"; g.textBaseline = "middle";
       for (const [t, c] of partes) { g.fillStyle = c; g.fillText(t, x, cy); x += g.measureText(t).width; }
     };
     const mor = "#3b1d8f", neg = "#12111d", nar = "#c2410c";
-    linea([["Without ads: ", mor], ["plan only", neg]], 512, 202);
-    linea([["With ads: ", mor], ["plan + ad budget", neg]], 512, 318);
+    linea([["Without ads: ", mor], ["plan only", neg]], 512, 207);
+    linea([["With ads: ", mor], ["plan + budget", neg]], 512, 334);
     // raya fina entre el plan y su presupuesto
-    g.fillStyle = "#d9ccf7"; roundRect(g, 72, 368, 880, 6, 3); g.fill();
-    // Presupuesto de anuncios: dos líneas centradas, 90 px entre líneas (la
-    // «/» queda a ~25 px de la línea de arriba); las monedas, debajo.
-    linea([["Ad budget ", neg], ["from $5/day,", nar]], 512, 432);
-    linea([["paid to ", neg], ["Meta/Google", mor]], 512, 522);
+    g.fillStyle = "#d9ccf7"; roundRect(g, 72, 386, 880, 6, 3); g.fill();
+    // Presupuesto de anuncios: dos líneas centradas, 104 px entre líneas (la
+    // «/» de arriba queda a 10 px de la línea de abajo); las monedas, debajo.
+    linea([["Ad budget ", neg], ["from $5/day,", nar]], 512, 444);
+    linea([["paid to ", neg], ["Meta/Google", mor]], 512, 548);
   });
 }
 function marcoTex(w, h) {
@@ -344,7 +353,9 @@ export async function diagnostico(ctx) {
   const filaMal = [insignia("web", "x"), insignia("mapa", "!"), insignia("resenas", "x")];
   const filaBien = [insignia("web", "ok"), insignia("mapa", "ok"), insignia("resenas", "ok")];
   [...filaMal, ...filaBien].forEach((s) => scene.add(s));
-  const FILA = { x: [-0.85, 0, 0.85], y: -1.0, d: 6, tam: 0.56 };
+  // Ronda 14: la fila 28 px a la izquierda (la marca de cada insignia va abajo
+  // a la derecha del círculo y la tercera llegaba a x 975–983, en la franja de la app).
+  const FILA = { x: [-0.92, -0.07, 0.78], y: -1.0, d: 6, tam: 0.56 };
   // Pastilla «STRATEGY» (ronda 4): fija en la pantalla, dentro de la curva
   // del camino, entre la dueña y la meta: [x, y, ancho] a 6 unidades de la
   // cámara (1 unidad ≈ 396 px). Centro ≈ (748, 895) px y 300 px de ancho.
@@ -353,7 +364,7 @@ export async function diagnostico(ctx) {
   // Ronda 10 (auditor v10, 52.0: GOAL tapaba el letrero OPEN de la meta):
   // la etiqueta va encima del techo del segundo piso (techo en y≈2.61 con la
   // escala 0.95; la etiqueta mide 0.61 de alto), sin tocarlo.
-  const GOALP = [0.0, 3.26, -0.1, 2.08], GOAL2 = [232, 400, 310];
+  const GOALP = [0.0, 3.26, -0.1, 2.08];
   const pMeta = new THREE.Vector3();
 
   // Lupa con vidrio transparente: se ve la tienda a través (antes era un disco blanco).
@@ -384,7 +395,7 @@ export async function diagnostico(ctx) {
   const RUTA_F = [[0.4, -0.35], [1.55, -0.55], [2.05, -1.2], [1.72, -1.95], [1.6, -2.5]];
   // Ronda 13: RUTA_M lleva el camino a la meta en su lugar de la tarjeta (P1B,
   // más adelante y a la derecha; ver PLANO) y termina apuntando a su fachada.
-  const RUTA_M = [[0.4, -0.35], [1.55, -0.55], [2.1, -0.95], [2.05, -1.3], [1.95, -1.55]];
+  const RUTA_M = [[0.4, -0.35], [1.55, -0.55], [1.95, -0.95], [1.87, -1.3], [1.77, -1.55]]; // ronda 14: sigue a P1B
   const ruta = RUTA_F.map(([x, z]) => new THREE.Vector3(x, 0.02, z));
   let curva = new THREE.CatmullRomCurve3(ruta.map((v) => v.clone()));
   const camino = cinta(curva, 0.46); scene.add(camino);
@@ -498,18 +509,22 @@ export async function diagnostico(ctx) {
   // de hoy debajo de la tarjeta, con TODAY y sus fallas a su izquierda.
   // Medido en la pantalla: tienda de hoy ~300 px de alto, meta ~410.
   const PLANO = [[-1.756, 9.008, 13.38], [-0.75, 0.0, -1.0]];
-  const P1B = new THREE.Vector3(1.9, 0, -3.0);
+  // Ronda 14 (auditor v14, 52.5–56: GOAL y la meta llegaban a x≈1002, en la
+  // franja de la app): P1B 0.18 más a la izquierda y la meta un poco más chica
+  // con la tarjeta (0.82, ver sMeta); sigue mucho más alta que la tienda de hoy.
+  const P1B = new THREE.Vector3(1.72, 0, -3.0);
   // Tarjeta en la pantalla: centro x, centro y, ancho (px de 1080x1920).
   // Ronda 10: 860 px de ancho (letra de 52 px), centrada, de y≈248 a y≈782
   // (≥ 15 px de aire sobre el techo de la tienda de hoy, y≈805).
   // Ronda 13: 660 px de ancho, arriba a la izquierda: x 60–720, y 228–660.
-  const TARJ = [392, 444, 646];
+  // Ronda 14: 680 px de ancho (letra más grande), x 32–712, y 236–716.
+  const TARJ = [372, 476, 680];
   // Ronda 13: la tarjeta ya no viaja desde la parada (cruzaba la meta y la
   // tienda de hoy): un rayo de luz (el poste) sube de la parada 0, la que está
   // junto a la dueña, por el hueco entre la tienda de hoy y la meta, hasta
   // ANCLA (px), en el borde de abajo de la tarjeta, y la tarjeta se abre desde
   // ahí. Al irse se cierra hacia ANCLA y el rayo baja.
-  const ANCLA = [650, 652];
+  const ANCLA = [640, 715]; // ronda 14: borde de abajo de la tarjeta nueva
   // La parada de la que sale (la de más arriba del camino, la más cercana a la
   // tarjeta): desde la del medio, el poste pasaba por delante de esta.
   const PARADA = 0;
@@ -528,7 +543,7 @@ export async function diagnostico(ctx) {
   // cerca pisaban el techo de la tienda de hoy, hasta 1488 px): en el plano
   // cerca TODAY mide 430 (antes 470) y las fallas 185 (antes 215), 20 px más arriba.
   const LAY = { hoyC: [540, 294, 430], hoyA: [290, 345, 400], insC: [[335, 462, 185], [540, 450, 185], [745, 462, 185]], insA: [[150, 520, 170], [315, 520, 170], [480, 520, 170]],
-    hoyB: [195, 735, 270], insB: [[105, 850, 96], [197, 850, 96], [289, 850, 96]], hoyD: [270, 560, 300] };
+    hoyB: [195, 776, 270], insB: [[105, 884, 96], [197, 884, 96], [289, 884, 96]], hoyD: [270, 560, 300] };
   // Ronda 12 (auditor v12, 51.0: la estrella quedaba pegada a la meta, y la web
   // a 50 px del borde): las tres fallas del plano ancho un poco más chicas y
   // juntas (≥ 60 px del borde izquierdo, ~40 px de aire con la meta).
@@ -794,7 +809,7 @@ export async function diagnostico(ctx) {
     const vuelve = seg(t, 56.45, 56.9, E.inOutSine);
     meta.visible = mk > 0.001 && vuelve < 0.999;
     meta.position.set(lerp(P1.x, P1B.x, mueve), Math.sin(t * 1.6) * 0.04, lerp(P1.z, P1B.z, mueve));
-    const sMeta = 0.95 * mk * (1 - 0.12 * vuelve);
+    const sMeta0 = 0.95 * mk * lerp(1, 0.82 / 0.95, mueve), sMeta = sMeta0 * (1 - 0.12 * vuelve);
     meta.scale.setScalar(Math.max(0.001, sMeta));
     meta.traverse((o) => { if (o.isMesh) o.castShadow = vuelve < 0.5; });
     meta.userData.fade(1 - vuelve);
@@ -809,15 +824,20 @@ export async function diagnostico(ctx) {
     // arriba a la izquierda (ronda 9: GOAL2, al lado del halo, así la tienda
     // crece a su derecha sin que la etiqueta le quede encima) y se funde
     // antes de la cortina (57.8 a 58.35).
-    const gIn = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack), gOut = seg(t, 57.8, 58.35, E.inOutSine);
+    // Ronda 14 (auditor v14, 56.3–58.0: GOAL quedaba arriba a la izquierda,
+    // lejos de la tienda que llegaba a la meta, y parecía nombrar a la tienda
+    // de hoy): GOAL ya no viaja a GOAL2. Va siempre encima del techo de la
+    // meta y se apaga con ella (56.1 a 56.48, la meta se funde de 56.45 a
+    // 56.9): con la cámara cerca del final, encima del techo ya no hay lugar
+    // fuera de los 220 px de arriba. Con la tarjeta mide ≤ 220 px (x ≤ 960).
+    const gIn = seg(t, V.ser - 0.25, V.ser + 0.25, E.outBack), gOut = seg(t, 56.1, 56.48, E.inOutSine);
     eMeta.visible = gIn > 0.001 && gOut < 0.999;
     eMeta.material.opacity = 1 - gOut;
     {
-      pMeta.set(meta.position.x + GOALP[0], GOALP[1] * (sMeta / 0.95) + (1 - mk) * 0.6, meta.position.z + GOALP[2]);
-      const [ax, ay, ppu] = aPantalla(pMeta), aw = Math.min(GOALP[3] * ppu, lerp(1000, 255, layB)); // con la tarjeta ≤ 255 px: no pasa de x 1020
-      const kG = seg(t, 55.95, 56.75, E.inOut);
-      const w = uW(lerp(aw, GOAL2[2], kG));
-      enPantalla(6, uX(lerp(ax, GOAL2[0], kG)), uY(lerp(ay, GOAL2[1], kG)), eMeta.position);
+      pMeta.set(meta.position.x + GOALP[0], GOALP[1] * (sMeta0 / 0.95) + (1 - mk) * 0.6, meta.position.z + GOALP[2]);
+      const [ax, ay, ppu] = aPantalla(pMeta), aw = Math.min(GOALP[3] * ppu, lerp(lerp(1000, 220, layB), 320, layD));
+      const w = uW(aw);
+      enPantalla(6, uX(Math.min(ax, 952 - aw / 2)), uY(Math.max(ay, 232 + aw * 0.146)), eMeta.position); // nunca en los 220 px de arriba ni en x > 960
       eMeta.scale.set(w * gIn, w * 0.292 * gIn, 1);
     }
 
@@ -897,7 +917,7 @@ export async function diagnostico(ctx) {
     // Ronda 6: los marcos cambian de columna con fundidos de 0.4 s.
     marcos[1].material.opacity = planOp * Math.max(seg(t, V.con - 0.15, V.con + 0.25) * (1 - seg(t, V.sin - 0.15, V.sin + 0.25)), seg(t, V.paid - 0.15, V.paid + 0.25));
     marcos[0].material.opacity = planOp * seg(t, V.sin - 0.15, V.sin + 0.25) * (1 - seg(t, V.paid - 0.15, V.paid + 0.25));
-    const pulso = (tt) => 1 + Math.sin(clamp((t - tt) / 0.35) * Math.PI) * 0.025;
+    const pulso = (tt) => 1 + Math.sin(clamp((t - tt) / 0.35) * Math.PI) * 0.015; // ronda 14: 0.015 (antes 0.025), no llega a la meta
     plan.scale.multiplyScalar(pulso(V.estrategia2 + 0.3) * pulso(V.con) * pulso(V.sin) * pulso(V.paid));
     // Monedas: caen una tras otra en With ads con «with» (54.25 a 54.8) y
     // brincan otra vez con «paid ads budget».
