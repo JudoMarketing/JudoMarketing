@@ -617,7 +617,8 @@ export async function dojo(ctx) {
       y: 0,
     });
     plantar(S, (dy) => { S.body.position.y = dy + Math.max(0, bote) * 0.035; });
-    for (const s of [-1, 1]) dS[s](Math.max(lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)), 0.9 * tiron));
+    // (12.ª) Durante la carga y el tirón los puños quedan cerrados (antes la mano se abría al soltar y parecía saludar).
+    for (const s of [-1, 1]) dS[s](Math.max(lerp(0.35 * g2 + 0.15, 1, reach) * (1 - seg(t, T.suelta, T.suelta + 0.15)), 0.9 * tiron, 0.95 * seoi));
 
     // ---- el grande ----
     const brB = Math.sin(t * 1.9 + 1);
@@ -1073,7 +1074,7 @@ export async function gigantes(ctx) {
   scene.add(at(mesh(G.box(40, 0.02, 3.2, 0.005), new THREE.MeshStandardMaterial({ map: asfaltoTex(), roughness: 0.92 }), false), 0, 0.01, 3.97));
   // (12.ª pasada, auditor v12: en el plano abierto la raya amarilla caía en
   // la franja del subtítulo y se leía «— compete against giants, —».) La
-  // raya se apaga mientras la cámara retrocede (27.5 a 28.2), antes del plano abierto.
+  // raya se apaga (26.6 a 27.15) justo antes de que la cámara, al retroceder, la lleve a la franja.
   const rayaM = new THREE.MeshStandardMaterial({ color: "#e9d27a", roughness: 0.8, transparent: true });
   const raya = new THREE.Group(); scene.add(raya);
   for (let x = -18; x < 18; x += 1.6) if (Math.abs(x - 2.1) > 1.0) raya.add(at(mesh(G.box(0.8, 0.025, 0.09, 0.005), rayaM, false), x, 0.012, 3.9));
@@ -1420,7 +1421,7 @@ export async function gigantes(ctx) {
     camera.fov = key(t, [[22.4, CAM.f0], [26.3, CAM.f2], [27.1, CAM.f3, E.inOutSine], [28.5, WIDE.fov, E.inOutSine]]);
     camera.updateProjectionMatrix();
 
-    rayaM.opacity = 1 - seg(t, 27.5, 28.2, E.inOutSine); raya.visible = rayaM.opacity > 0.002;
+    rayaM.opacity = 1 - seg(t, 26.6, 27.15, E.inOutSine); raya.visible = rayaM.opacity > 0.002; // se apaga antes de entrar en la franja (27.15)
     jard.position.x = JARD.x + 0.55 * seg(t, 27.1, 28.4, E.inOutSine); // (11.ª) queda entera en el plano abierto (llena la parte de abajo)
 
     // Luces de la tienda y café que aparece

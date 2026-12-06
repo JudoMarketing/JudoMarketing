@@ -377,7 +377,7 @@ export async function diagnostico(ctx) {
   // meta en su lugar (P1), con la punta antes de su fachada; RUTA_M (mientras
   // la meta está chica abajo a la derecha, con la tarjeta) se abre a la
   // derecha y apunta a la meta chica. Se pasa de una a otra mientras la meta
-  // viaja (52.09–52.69 y 56.0–56.6). Los dos primeros puntos no cambian.
+  // viaja (52.09–52.99 y 56.0–56.6). Los dos primeros puntos no cambian.
   const RUTA_F = [[0.4, -0.35], [1.55, -0.55], [2.05, -1.2], [1.72, -1.95], [1.6, -2.5]];
   const RUTA_M = [[0.4, -0.35], [1.55, -0.55], [2.3, -0.95], [2.7, -0.86], [3.05, -0.8]];
   const ruta = RUTA_F.map(([x, z]) => new THREE.Vector3(x, 0.02, z));
@@ -722,7 +722,7 @@ export async function diagnostico(ctx) {
     // tarjeta (sin tocarla: ver MINI). Cuando la tarjeta ya se fue vuelve a su
     // lugar encogiéndose hasta desaparecer en su halo (56.5 a 57.0), y la
     // tienda de hoy recorre el camino y crece hasta ser la meta.
-    const mini = seg(t, V.adentro, V.adentro + 0.6, E.inOut), vuelve = seg(t, 56.0, 56.6, E.inOut);
+    const mini = seg(t, V.adentro, V.adentro + 0.9, E.inOut), vuelve = seg(t, 56.0, 56.6, E.inOut);
     const enMini = mini * (1 - vuelve);
     meta.visible = mk > 0.001 && vuelve < 0.999;
     enPantalla(6, uX(MINI[0]), uY(MINI[1]), pMini);
@@ -733,7 +733,7 @@ export async function diagnostico(ctx) {
     if (mini > 0 && mini < 1 && vuelve <= 0) {
       vista.copy(pMini).sub(pMeta); camRL.set(1, 0, 0).applyQuaternion(Q);
       const dR = vista.dot(camRL);
-      meta.position.copy(pMeta).addScaledVector(camRL, dR * (1 - Math.pow(1 - mini, 3))).addScaledVector(vista.addScaledVector(camRL, -dR), mini * mini * mini);
+      meta.position.copy(pMeta).addScaledVector(camRL, dR * E.inOutSine(clamp(mini / 0.55))).addScaledVector(vista.addScaledVector(camRL, -dR), E.inOutSine(clamp((mini - 0.55) / 0.45)));
     }
     meta.position.y += Math.sin(t * 1.6) * 0.012 * enMini;
     meta.scale.setScalar(Math.max(0.001, lerp(0.95 * mk, MINI[2], enMini) * (1 - E.in(vuelve))));
@@ -797,7 +797,7 @@ export async function diagnostico(ctx) {
     camino.reveal(ck); camino.opacidad(1);
     const sinParadas = 1 - seg(t, 56.4, 56.9, E.inOut);
     // La parada se agranda un poco mientras la tarjeta sale de ella.
-    const pkBase = seg(t, 52.55, 53.25, E.out) * (1 - seg(t, 55.7, 56.25, E.inOutSine));
+    const pkBase = seg(t, 52.8, 53.45, E.out) * (1 - seg(t, 55.7, 56.25, E.inOutSine)); // ronda 12: sale en 52.8 (antes 52.55), cuando la meta ya llegó a su esquina
     paradas.forEach((d, i) => { d.position.copy(curva.getPointAt(U_PARADAS[i])); d.position.y = 0.035; const k = seg(t, tLlega[i], tLlega[i] + 0.5, E.outBack) * sinParadas * (i === PARADA ? 1 + 0.35 * pkBase : 1); d.scale.setScalar(Math.max(0.001, k)); d.visible = k > 0.001; });
     camino.flujo(t);
     // Ronda 8: STRATEGY ya no va chica dentro de la curva del camino: entra
@@ -842,7 +842,7 @@ export async function diagnostico(ctx) {
     // encogía de golpe al empezar a irse (55.93).
     vista.copy(paradas[PARADA].position).sub(W).applyQuaternion(Qi.copy(Q).invert());
     const xs = (vista.x * dP) / -vista.z, ys = (vista.y * dP) / -vista.z;
-    // Ronda 12: al salir de la parada (52.55) sube primero y crece después, y
+    // Ronda 12: al salir de la parada (52.8) sube primero y crece después, y
     // al bajar (55.7 a 56.25) se queda arriba mientras se achica y recién baja
     // a la parada cuando ya es chica: así nunca pasa por encima de la tienda de
     // hoy ni de la etiqueta GOAL.
