@@ -1,410 +1,404 @@
 // Generado por subtitulos.py: no se edita a mano.
 window.SUBS = [
 {
-"t0": 0.44,
-"t1": 1.44,
+"t0": 0.32,
+"t1": 1.42,
 "txt": "Everyone knows",
 "clip": 1
 },
 {
-"t0": 1.44,
-"t1": 2.79,
+"t0": 1.42,
+"t1": 2.68,
 "txt": "*Latinos* work hard,",
 "clip": 1
 },
 {
-"t0": 2.79,
-"t1": 3.94,
+"t0": 2.68,
+"t1": 3.97,
 "txt": "and we always go",
 "clip": 1
 },
 {
-"t0": 3.94,
-"t1": 5.26,
+"t0": 3.97,
+"t1": 5.32,
 "txt": "for the *best result.*",
 "clip": 1
 },
 {
-"t0": 5.47,
-"t1": 6.8,
+"t0": 5.42,
+"t1": 6.51,
 "txt": "But few people talk",
 "clip": 2
 },
 {
-"t0": 6.8,
-"t1": 8.05,
+"t0": 6.51,
+"t1": 7.59,
 "txt": "about the *Latinos*",
 "clip": 2
 },
 {
-"t0": 8.05,
-"t1": 9.57,
+"t0": 7.59,
+"t1": 8.9,
 "txt": "who work in *tech.*",
 "clip": 2
 },
 {
-"t0": 9.57,
-"t1": 11.04,
+"t0": 9.54,
+"t1": 10.97,
 "txt": "My name is *Junior.*",
 "clip": 3
 },
 {
-"t0": 11.04,
-"t1": 12.46,
+"t0": 10.97,
+"t1": 12.08,
 "txt": "I'm from *Venezuela,*",
 "clip": 3
 },
 {
-"t0": 12.46,
-"t1": 13.75,
+"t0": 12.08,
+"t1": 13.09,
 "txt": "and I'm the director",
 "clip": 3
 },
 {
-"t0": 13.75,
-"t1": 14.86,
+"t0": 13.09,
+"t1": 14.59,
 "txt": "of *Judo Marketing.*",
 "clip": 3
 },
 {
-"t0": 14.92,
-"t1": 16.03,
+"t0": 14.88,
+"t1": 16.02,
 "txt": "*Why Judo?*",
 "clip": 4
 },
 {
-"t0": 16.03,
-"t1": 17.31,
+"t0": 16.02,
+"t1": 17.61,
 "txt": "In judo, the *biggest*",
 "clip": 4
 },
 {
-"t0": 17.31,
-"t1": 19.0,
+"t0": 17.61,
+"t1": 18.98,
 "txt": "fighter doesn't win.",
 "clip": 4
 },
 {
-"t0": 19.0,
-"t1": 20.08,
+"t0": 18.98,
+"t1": 19.76,
 "txt": "The one who turns",
 "clip": 4
 },
 {
-"t0": 20.08,
-"t1": 21.44,
+"t0": 19.76,
+"t1": 21.04,
 "txt": "the opponent's *momentum*",
 "clip": 4
 },
 {
-"t0": 21.44,
-"t1": 22.74,
+"t0": 21.04,
+"t1": 22.57,
 "txt": "to their advantage does.",
 "clip": 4
 },
 {
-"t0": 22.97,
-"t1": 24.09,
+"t0": 22.79,
+"t1": 24.43,
 "txt": "Judo Marketing was born",
 "clip": 5
 },
 {
-"t0": 24.09,
-"t1": 26.31,
+"t0": 24.43,
+"t1": 25.82,
 "txt": "from that philosophy:",
 "clip": 5
 },
 {
-"t0": 26.31,
-"t1": 27.23,
-"txt": "we help *small* and",
+"t0": 25.82,
+"t1": 26.65,
+"txt": "we help *small and*",
 "clip": 5
 },
 {
-"t0": 27.23,
-"t1": 28.32,
+"t0": 26.65,
+"t1": 27.64,
 "txt": "*medium businesses*",
 "clip": 5
 },
 {
-"t0": 28.32,
-"t1": 29.7,
+"t0": 27.64,
+"t1": 29.21,
 "txt": "compete against *giants,*",
 "clip": 5
 },
 {
-"t0": 29.7,
-"t1": 30.86,
+"t0": 29.21,
+"t1": 30.35,
 "txt": "using *technology,*",
 "clip": 5
 },
 {
-"t0": 30.86,
-"t1": 32.19,
+"t0": 30.35,
+"t1": 31.61,
 "txt": "*artificial intelligence*",
 "clip": 5
 },
 {
-"t0": 32.19,
-"t1": 33.69,
+"t0": 31.61,
+"t1": 33.31,
 "txt": "and *strategy* as leverage.",
 "clip": 5
 },
 {
-"t0": 34.96,
-"t1": 35.97,
+"t0": 34.83,
+"t1": 35.89,
 "txt": "We don't try to stop",
 "clip": 6
 },
 {
-"t0": 35.97,
-"t1": 37.65,
+"t0": 35.89,
+"t1": 37.58,
 "txt": "the big players *head-on.*",
 "clip": 6
 },
 {
-"t0": 38.07,
-"t1": 39.03,
+"t0": 38.04,
+"t1": 39.09,
 "txt": "We build *strategies*",
 "clip": 7
 },
 {
-"t0": 39.03,
-"t1": 40.14,
+"t0": 39.09,
+"t1": 40.25,
 "txt": "so your business has",
 "clip": 7
 },
 {
-"t0": 40.14,
-"t1": 41.14,
+"t0": 40.25,
+"t1": 41.36,
 "txt": "*less friction,*",
 "clip": 7
 },
 {
-"t0": 41.14,
-"t1": 42.1,
-"txt": "*more agility,*",
+"t0": 41.36,
+"t1": 42.63,
+"txt": "*more agility,* and can",
 "clip": 7
 },
 {
-"t0": 42.1,
-"t1": 42.77,
-"txt": "and can *scale*",
+"t0": 42.63,
+"t1": 44.37,
+"txt": "*scale its online presence.*",
 "clip": 7
 },
 {
-"t0": 42.77,
-"t1": 44.0,
-"txt": "its online presence.",
-"clip": 7
-},
-{
-"t0": 45.02,
-"t1": 46.73,
+"t0": 45.01,
+"t1": 46.76,
 "txt": "For just *$99,*",
 "clip": 8
 },
 {
-"t0": 46.73,
-"t1": 48.0,
+"t0": 46.76,
+"t1": 47.62,
 "txt": "I'll evaluate where",
 "clip": 8
 },
 {
-"t0": 48.0,
-"t1": 49.99,
+"t0": 47.62,
+"t1": 49.06,
 "txt": "your business is *today,*",
 "clip": 8
 },
 {
-"t0": 49.99,
-"t1": 50.93,
+"t0": 49.06,
+"t1": 50.47,
 "txt": "and where it *should be.*",
 "clip": 8
 },
 {
-"t0": 50.93,
-"t1": 52.43,
+"t0": 50.47,
+"t1": 51.9,
 "txt": "That's your *strategy.*",
 "clip": 8
 },
 {
-"t0": 52.43,
-"t1": 53.69,
+"t0": 51.9,
+"t1": 53.24,
 "txt": "And inside that strategy",
 "clip": 8
 },
 {
-"t0": 53.69,
-"t1": 55.23,
+"t0": 53.24,
+"t1": 54.34,
 "txt": "is our *monthly plan,*",
 "clip": 8
 },
 {
-"t0": 55.23,
-"t1": 55.81,
+"t0": 54.34,
+"t1": 55.3,
 "txt": "with or without",
 "clip": 8
 },
 {
-"t0": 55.81,
-"t1": 57.06,
+"t0": 55.3,
+"t1": 56.42,
 "txt": "a *paid ads* budget,",
 "clip": 8
 },
 {
-"t0": 57.06,
-"t1": 57.62,
-"txt": "to help your",
+"t0": 56.42,
+"t1": 58.09,
+"txt": "to help your business *scale.*",
 "clip": 8
 },
 {
-"t0": 57.62,
-"t1": 58.95,
-"txt": "business *scale.*",
-"clip": 8
-},
-{
-"t0": 59.97,
-"t1": 60.91,
+"t0": 58.87,
+"t1": 59.73,
 "txt": "If you don't have",
 "clip": 9
 },
 {
-"t0": 60.91,
-"t1": 62.02,
+"t0": 59.73,
+"t1": 60.65,
 "txt": "anything yet,",
 "clip": 9
 },
 {
-"t0": 62.02,
-"t1": 63.26,
+"t0": 60.65,
+"t1": 62.06,
 "txt": "we build it *from scratch,*",
 "clip": 9
 },
 {
-"t0": 63.26,
-"t1": 64.32,
+"t0": 62.06,
+"t1": 63.4,
 "txt": "based on what *you need.*",
 "clip": 9
 },
 {
-"t0": 65.07,
-"t1": 66.38,
+"t0": 64.06,
+"t1": 65.42,
 "txt": "We can create a *strategy*",
 "clip": 10
 },
 {
-"t0": 66.38,
-"t1": 67.57,
+"t0": 65.42,
+"t1": 66.64,
 "txt": "to position your business",
 "clip": 10
 },
 {
-"t0": 67.57,
-"t1": 69.13,
+"t0": 66.64,
+"t1": 68.16,
 "txt": "where it *really belongs,*",
 "clip": 10
 },
 {
-"t0": 69.13,
-"t1": 70.29,
+"t0": 68.16,
+"t1": 69.05,
 "txt": "with a *clear plan*",
 "clip": 10
 },
 {
-"t0": 70.29,
-"t1": 71.64,
+"t0": 69.05,
+"t1": 70.7,
 "txt": "and an *honest budget.*",
 "clip": 10
 },
 {
-"t0": 72.27,
-"t1": 72.78,
-"txt": "Just tell me",
+"t0": 71.21,
+"t1": 72.06,
+"txt": "Just tell me what",
 "clip": 11
 },
 {
-"t0": 72.78,
-"t1": 74.13,
-"txt": "what your business *needs,*",
+"t0": 72.06,
+"t1": 73.19,
+"txt": "your business *needs,*",
 "clip": 11
 },
 {
-"t0": 74.13,
-"t1": 75.51,
+"t0": 73.19,
+"t1": 74.42,
 "txt": "and I'll propose *simple,*",
 "clip": 11
 },
 {
-"t0": 75.51,
-"t1": 76.82,
+"t0": 74.42,
+"t1": 75.55,
 "txt": "*practical* solutions",
 "clip": 11
 },
 {
-"t0": 76.82,
-"t1": 77.84,
+"t0": 75.55,
+"t1": 76.86,
 "txt": "focused on *growth.*",
 "clip": 11
 },
 {
-"t0": 79.07,
-"t1": 80.13,
+"t0": 78.07,
+"t1": 79.11,
 "txt": "Our services run on",
 "clip": 12
 },
 {
-"t0": 80.13,
-"t1": 81.57,
+"t0": 79.11,
+"t1": 80.53,
 "txt": "a *monthly subscription,*",
 "clip": 12
 },
 {
-"t0": 81.57,
-"t1": 83.01,
+"t0": 80.53,
+"t1": 81.71,
 "txt": "so we *don't disappear*",
 "clip": 12
 },
 {
-"t0": 83.01,
-"t1": 84.68,
-"txt": "after we deliver the project.",
+"t0": 81.71,
+"t1": 82.65,
+"txt": "after we deliver",
 "clip": 12
 },
 {
-"t0": 84.68,
-"t1": 86.75,
+"t0": 82.65,
+"t1": 83.61,
+"txt": "the project.",
+"clip": 12
+},
+{
+"t0": 83.61,
+"t1": 85.09,
 "txt": "*Security, maintenance,*",
 "clip": 12
 },
 {
-"t0": 86.75,
-"t1": 88.12,
+"t0": 85.09,
+"t1": 86.53,
 "txt": "*updates* and *fixes*",
 "clip": 12
 },
 {
-"t0": 88.12,
-"t1": 88.67,
+"t0": 86.53,
+"t1": 87.4,
 "txt": "are *on us.*",
 "clip": 12
 },
 {
-"t0": 90.76,
-"t1": 92.33,
+"t0": 89.63,
+"t1": 91.3,
 "txt": "We want to *grow with you,*",
 "clip": 13
 },
 {
-"t0": 92.33,
-"t1": 94.02,
+"t0": 91.3,
+"t1": 92.73,
 "txt": "because your *prosperity*",
 "clip": 13
 },
 {
-"t0": 94.02,
-"t1": 94.99,
+"t0": 92.73,
+"t1": 93.89,
 "txt": "is *ours too.*",
 "clip": 13
 }

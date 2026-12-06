@@ -1568,6 +1568,128 @@ las trampas técnicas.
     solo van cosas oscuras o nada; lo claro se va o se mueve. Una etiqueta
     flotante se va antes de que entre otra cosa flotante en su zona. Las
     hojas de revisión se sacan del MP4 (con subtítulos), no de `?t=`.
+- **Todos los efectos sonaban 0.93 s antes** (2026-12-04, Behind the Screen
+  3D, cuatro rondas de mezcla).
+  - Qué pasó: `mezcla.py` junta los efectos con `adelay` + `amix`. Sin nada
+    que empiece en 0, `amix` cuenta el tiempo desde el primer sonido (el
+    pico de 0.93 s) y corrió toda la pista de efectos. El golpe del dojo
+    caía sobre «Judo Marketing» y los picos no calzaban con el obrero. Las
+    pistas sueltas que armó el auditor tenían el mismo corrimiento, así
+    que medían «efectos fuertes» en el lugar equivocado.
+  - Costó: tres rondas bajando efectos que no eran, y una tarde buscando la
+    causa.
+  - Regla: todo `amix` de pistas con `adelay` lleva un silencio que empieza
+    en 0 (`anullsrc` de la duración del video) como una entrada más. Para
+    comprobarlo, el primer sonido de un efecto se mide en la mezcla final,
+    no en una pista suelta.
+- **Pusimos el precio del website como precio del plan mensual**
+  (2026-12-05, Behind the Screen 3D).
+  - Qué pasó: la tarjeta del plan mensual decía «from $250/month». Los $250
+    son el Website Esencial (`pricing.json`, con $500 de inicio y contrato
+    de 12 meses), no la estrategia ni los anuncios, que se cotizan según el
+    negocio. En la ronda 3 lo dimos por bueno porque «es un precio
+    público», sin mirar a qué servicio pertenece. Lo encontró el auditor.
+  - Costó: una ronda más de render (unas 2 horas).
+  - Regla: una cifra en pantalla se comprueba contra su fuente y contra el
+    servicio exacto del que se habla. Que un precio sea público no lo hace
+    válido para otro servicio. Si no hay cifra confirmada, la pieza dice
+    «se cotiza» o no dice nada.
+- **Los efectos tapaban palabras y el recorte de la voz se comía la
+  primera consonante** (2026-12-05, Behind the Screen 3D, auditoría v7).
+  - Qué pasó: tres golpes sonaban de 10 a 24 dB por encima de la voz
+    («Why Judo?», «momentum», «it really»), y otros tres de 6 a 13 dB
+    («just $99», «monthly»). Bajábamos efectos a ojo, uno por uno, y al
+    correr la escena 8 s los golpes cayeron sobre otras palabras. Además,
+    cada clip de voz se recortaba 0.12 s al principio, y en ocho clips la
+    voz ya había empezado.
+  - Costó: una ronda más de render (unas 2 horas).
+  - Regla: la pista de efectos baja sola bajo la voz (`sidechaincompress`
+    con la voz, ataque de 5 ms), y antes de renderizar se mide efectos
+    contra voz cada 50 ms: ningún efecto suena más fuerte que una palabra
+    (en v7 llegaban a +24 dB; después del arreglo, como mucho +4 dB en el
+    final suave de una palabra). El recorte del principio de un clip se mide: termina
+    0.02 s antes del primer sonido (−55 dB) y lleva un fundido de 5 ms.
+- **Una línea de subtítulo más ancha que la banda dejaba una palabra
+  sola** (2026-12-05, Behind the Screen 3D, ronda 8).
+  - Qué pasó: al juntar dos líneas («more agility, and can scale») la
+    línea medía 868 px y la banda deja unos 860 a 60 px. El navegador la
+    partió y «scale» quedó sola abajo. Lo vimos midiendo antes del render.
+  - Costó: casi una ronda de render.
+  - Regla: cada vez que se cambia una frase de `subtitulos.py`, se mide
+    el ancho de cada línea con la letra real (Poppins Bold 58 px desde la
+    ronda 9, más el relleno de la placa) en una página de Playwright,
+    con la fuente cargada de verdad (`document.fonts.check`): con la
+    letra de reemplazo una línea de 1028 px medía 870. Ninguna pasa de
+    860 px.
+- **Un PDF entregado tras mirarlo en miniatura** (2026-12-05, propuesta
+  de redes sociales).
+  - Qué pasó: revisé las 4 páginas juntas en una imagen chica y el
+    revisor de desbordes de `pdf.mjs` dijo «sin desbordes» (solo mira lo
+    que se sale de la hoja). Junior encontró:
+    - un hexágono decorativo montado sobre una tarjeta y cortado en el
+      borde;
+    - viñetas que parecían casillas vacías;
+    - palabras solas al final de línea;
+    - bloques pegados al pie.
+  - Costó: una entrega rechazada.
+  - Regla: antes de entregar un PDF, mira cada página a tamaño real
+    (110 dpi o más) y corre `node scripts/propuestas/auditar.cjs <html>`:
+    choques, aire, bordes, texto fuera de su tarjeta y palabras solas
+    tienen que dar 0. El pie va dentro del flujo (no `absolute`), así
+    nada puede quedar debajo de él. Sin adornos que crucen el contenido.
+  - Y en el iPhone (el mismo día): las sombras difusas (`box-shadow`) y las
+    máscaras (`mask-image`) se guardan en el PDF como imágenes con
+    transparencia, y el visor del iPhone las pinta como bloques sólidos
+    (cuadrados morados en las etiquetas, una franja sobre las tarjetas).
+    En un PDF no van sombras difusas ni máscaras. Los adornos van en
+    vectores (SVG), y se comprueba con `pdfimages -list` que solo queden
+    las imágenes de verdad, como el logo.
+- **Choques que nadie vio mirando cuadros** (2026-12-05, Behind the
+  Screen 3D, ronda 9).
+  - Qué pasó: los agentes miraron cuadros y dijeron «ya no se tocan»,
+    pero en el MP4 el auditor encontró:
+    - un peón metido en otro;
+    - palmas que se atraviesan;
+    - la cámara pasando por dentro de la cabeza de Junior.
+
+    A ojo, un contacto de 1–2 cuadros o un objeto tapado se escapa.
+  - Costó: una ronda completa (render de 90 minutos y auditoría).
+  - Regla: en cada contacto (manos, fichas, engranajes, cámara y
+    personaje) se mide en Three.js la distancia mínima entre las piezas
+    cada 1/30 s y se imprime la tabla. «Se tocan» es una distancia de 0 a
+    0.01, nunca negativa. Después se confirma con cuadros ampliados.
+- **Un cuadro vacío entre subtítulos parpadeaba** (2026-12-05, Behind
+  the Screen 3D, v10).
+  - Qué pasó: cada subtítulo se apagaba 0.04 s antes de que entrara el
+    siguiente, para que nunca hubiera dos mezclados. El resultado fue un
+    cuadro sin texto en cada cambio: un parpadeo por segundo.
+  - Costó: una falla más en la auditoría.
+  - Regla: dentro de una misma frase, un subtítulo se cambia por el
+    siguiente en el mismo instante, sin fundido. El fundido se usa solo
+    al empezar y al terminar cada frase. Se comprueba con
+    `caps-check.cjs`, que recorre el video cuadro por cuadro y cuenta los
+    cuadros vacíos y los dobles: los dos tienen que dar 0.
+- **Engranajes que «se montan» aunque la medida diga 0 px** (2026-12-05,
+  Behind the Screen 3D, rondas 8 a 12).
+  - Qué pasó: cinco rondas seguidas el auditor dijo que los engranajes
+    se pisaban, y cinco veces los agentes midieron 0 px de choque. Los
+    dos tenían razón: la geometría casi no se tocaba, pero las ruedas de
+    8 a 13 dientes en punta parecían estrellas. Además, el diente de una
+    entraba hondo en el hueco de la otra y una sombra la ponía «arriba».
+    Al ojo, eso es un choque.
+  - Costó: cinco rondas con engranajes, cada una con un render de 90
+    minutos y su auditoría.
+  - Regla: todo engranaje sale de un solo módulo probado
+    (`scripts/video/judo-behind-3d-en/hf/assets/js/engrane.js`):
+    - 16 dientes o más, cortos, anchos y de cabeza plana;
+    - ejes a la suma de los radios de paso;
+    - mismo plano, de frente a la cámara;
+    - sin bisel;
+    - sin sombra de una rueda sobre otra.
+
+    Si una falla vuelve en la auditoría siguiente, la miro yo en el
+    video antes de mandar otra ronda: la medida puede estar midiendo
+    otra cosa que lo que ve el ojo.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

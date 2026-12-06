@@ -11,7 +11,6 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
 import { ESCENAS, CORTES } from "./escenas.js";
-import { cargarPersonajes } from "./personajes.js";
 
 const W = 1080, H = 1920;
 // Aspecto (pedido de Junior, 3 dic; eligió «luz arreglada» el 4 dic): luz
@@ -61,8 +60,11 @@ const mixMat = new THREE.ShaderMaterial({
     float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<4;i++){ v += a*n(p); p *= 2.03; a *= .5; } return v; }
     vec4 zb(sampler2D t, vec2 uv, float s, float blur){
       vec2 c = vec2(.5); vec2 p = c + (uv - c) / s; vec4 acc = vec4(0.);
-      for(int i=0;i<10;i++){ float f = 1. - blur * float(i) / 10.; acc += texture2D(t, c + (p - c) * f); }
-      return acc / 10.;
+      // 32 muestras con un desfase por píxel: sin las copias en escalera que
+      // el auditor vio en los latigazos (5 dic, v6).
+      float j = h(uv * 1920.);
+      for(int i=0;i<32;i++){ float f = 1. - blur * (float(i) + j) / 32.; acc += texture2D(t, c + (p - c) * f); }
+      return acc / 32.;
     }
     void main(){
       vec4 a = tx(tA, vUv);
@@ -75,7 +77,7 @@ const mixMat = new THREE.ShaderMaterial({
         float th = e * 1.25 - .12;
         float m = smoothstep(th - .06, th + .06, nz);
         float edge = 1. - smoothstep(0., .07, abs(nz - th));
-        gl_FragColor = mix(b, a, m) + vec4(.62, .24, 1.6, 0.) * edge * 1.1 * (1. - abs(2.*e - 1.) * .4);
+        gl_FragColor = mix(b, a, m) + vec4(.62, .24, 1.6, 0.) * edge * 0.55 * (1. - abs(2.*e - 1.) * .4);
         return;
       }
       if (mode == 3) {
@@ -95,7 +97,7 @@ const mixMat = new THREE.ShaderMaterial({
       if (mode == 5) {
         float fl = 1. - abs(2. * k - 1.); fl = pow(fl, 2.6);
         vec4 base = k < .5 ? a : b;
-        gl_FragColor = base + vec4(1.25, 1.1, 0.85, 0.) * fl;
+        gl_FragColor = base + vec4(.62, .55, .45, 0.) * fl; // destello suave (auditor: se veía lechoso)
         return;
       }
       gl_FragColor = a;
@@ -107,7 +109,7 @@ class MixPass extends Pass {
   render(r, writeBuffer) { r.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.q.render(r); }
 }
 
-// Viñeta, grano sembrado y una aberración de color muy leve en los bordes.
+// Viñeta y grano sembrado (la aberración de color solo en el «rebobinado», rew).
 const finish = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, seed: { value: 0 }, vig: { value: 0.32 }, rew: { value: 0 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
@@ -117,7 +119,7 @@ const finish = new ShaderPass({
     void main(){
       vec2 d = vUv - .5;
       float r2 = dot(d * vec2(1., 1.15), d * vec2(1., 1.15));
-      vec2 off = d * .0035 * r2 * 4. + vec2(rew * .006, 0.);
+      vec2 off = vec2(rew * .006, 0.); // sin aberración en los bordes (auditor, 3.ª pasada: bordes rojo/azul)
       vec2 uv0 = vUv; uv0.x += rew * .01 * sin(vUv.y * 90. + seed * 7.);
       vec3 c = vec3(texture2D(tDiffuse, uv0 + off).r, texture2D(tDiffuse, uv0).g, texture2D(tDiffuse, uv0 - off).b);
       float lum = dot(c, vec3(.3, .59, .11));
@@ -214,7 +216,6 @@ function afinar(scene) {
 async function build() {
   await document.fonts.load("700 80px Poppins");
   await document.fonts.load("600 80px Poppins");
-  await cargarPersonajes();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const loader = new FontLoader();
