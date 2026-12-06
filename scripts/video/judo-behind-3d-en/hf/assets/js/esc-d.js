@@ -5,7 +5,7 @@
 // y engranajes viejos y cuarteados que se cambian por nuevos, sin persona.
 import * as THREE from "three";
 import { decoTaller, decoEscalones } from "./ambientes.js";
-import { rueda, fase, cremalleraShape, perfil, ENG } from "./engrane.js";
+import { rueda, fase, perfil, ENG } from "./engrane.js";
 import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, tienda, nut, bolt, coin, roundRect, camoTex, cloud, dustPuff, capaPelo } from "./kit.js";
 
 // ---------- personajes ----------
@@ -865,7 +865,7 @@ export async function escalones(ctx) {
   }
   const shL = blob(0.5, 0.9), shR = blob(0.5, 0.9); scene.add(shL, shR);
   const bodyBlob = blob(0.85, 0.5); scene.add(bodyBlob);
-  const FALL_R = 0.17, COIN_SIDE = -0.78; // (ronda 12: ~62 px en el video, antes 0.13, ~30 px; COIN_SIDE: cuánto a la izquierda de sus manos caen)
+  const FALL_R = 0.17, COIN_SIDE = -0.72, COIN_CURVA = 0.36, CUP_DX = -0.2; // (ronda 12: ~62 px en el video, antes 0.13, ~30 px; COIN_SIDE: cuánto a la izquierda de sus manos caen; ronda 14: con el cuenco corrido CUP_DX hacia ese lado, la columna queda donde estaba y la curva hacia las manos empieza 0.36 arriba de ellas, no 0.12)
   const fallC = Array.from({ length: 4 }, () => { const c = coin(FALL_R); const { side, face } = monedaMats(); c.children[0].material = [side, face, face]; c.children[1].material = mat("#ffe07a", { r: 0.38, m: 0.45, env: 1.0, emissive: "#6a4a00", ei: 0.2 }); scene.add(c); return c; });
   const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
   const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
@@ -1105,13 +1105,28 @@ export async function escalones(ctx) {
     const cLocal = (x, y, z) => client.localToWorld(new THREE.Vector3(x, y, z));
     // Las manos ceden un poco con cada moneda que reciben.
     const coinDip = [0, 1, 2, 3].reduce((a, i) => a + Math.max(0, Math.sin(clamp((t - coinLand(i)) / 0.22) * Math.PI)) * 0.03, 0);
+    // Ronda 14 (auditor v14, 64.8 a 68.2 del video: subía con las manos
+    // juntas atrás, sin mover los brazos). Antes cada brazo salía y volvía al
+    // costado dentro de cada paso (y del mismo lado que la pierna de
+    // adelante), poco y casi siempre detrás de la cadera. Ahora los brazos
+    // van en péndulo continuo y cruzado con las piernas: el brazo contrario a
+    // la pierna que sube va adelante, con el codo doblado y la mano a la
+    // altura de la barriga; el otro, un poco atrás. Entra y se apaga suave al empezar
+    // y al llegar arriba.
+    const ampBr = seg(t, T0 - 0.2, T0 + 0.25) * (1 - seg(t, TEND - 0.35, TEND + 0.05));
+    const faseBr = st.s ? st.s.lead * Math.sin(((t - st.s.t0) / P - 0.5) * Math.PI) : 0;
     for (const s of [-1, 1]) {
-      // Brazos que bombean contra las piernas al subir (codo doblado).
-      const swing = st.idle ? 0 : st.arm * s * 0.38;
-      const walkArm = [0.48 * s, 0.74 + Math.max(0, swing) * 0.45, 0.08 + swing];
+      // a > 0: este brazo va adelante (la pierna de adelante es la del otro lado).
+      const a = -s * faseBr * ampBr;
+      // (hacia atrás poco y separado de la cadera: muy atrás se leía como
+      // «manos a la espalda» con la cámara detrás de él)
+      const walkArm = [lerp(0.48, 0.4, Math.max(0, a)) * s + Math.max(0, -a) * 0.04 * s, 0.77 + Math.max(0, a) * 0.26 + Math.max(0, -a) * 0.05, 0.08 + (a > 0 ? 0.4 : 0.15) * a];
       // Cuenco a la altura de la barriga, lejos de la cara (auditor v6: las
       // monedas y su destello quedaban delante de la boca).
-      const cupA = [0.13 * s, 0.75 + cheer * 0.04 - coinDip, 0.5 + coinDip * 0.5]; // (ronda 12: 0.05 más abajo, lejos del mentón)
+      // (ronda 14: el cuenco más bajo, más adelante y corrido hacia el lado
+      // de donde caen las monedas: queda debajo de la barbilla con espacio
+      // para que la moneda entre en diagonal y se vea caer EN sus manos)
+      const cupA = [0.13 * s + CUP_DX, 0.63 + cheer * 0.04 - coinDip, 0.56 + coinDip * 0.5]; // (ronda 12: 0.05 más abajo, lejos del mentón)
       const plan = [0.42 * s, 0.75, 0.1];
       const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
       armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
@@ -1203,7 +1218,11 @@ export async function escalones(ctx) {
       c.visible = t > tg;
       c.scale.setScalar(Math.max(0.001, E.out(kg)));
       const h = Math.max(0, h0 - GRAV * df * df); // altura sobre el punto de llegada
-      const side = COIN_SIDE * E.inOut(clamp(h / 0.12));
+      // Ronda 14 (Junior, 69.8 del video: caían al lado del tablero PLAN,
+      // lejos de sus manos, y entraban de lado en el último instante). La
+      // columna cae más cerca de él (COIN_SIDE) y, apenas pasa la barbilla,
+      // se curva hacia sus manos en un arco que se ve entero.
+      const side = COIN_SIDE * E.inOut(clamp(h / COIN_CURVA));
       c.position.copy(land).addScaledVector(camR, side).addScaledVector(camUp, h); // (cae por la vertical de la PANTALLA: la columna no se corre hacia la cabeza)
       const kf = clamp(df / F);
       qFlat.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, i * 0.7));
@@ -1238,6 +1257,52 @@ const PASO = 0.26, DEP = 0.16;
 // Solo se ACHICAN radios del contorno de la rueda entera: la rota queda
 // siempre dentro de la sana, así nunca pisa a una vecina que la sana no pisa.
 const PTS_DIENTE = 14; // puntos de perfil() por diente
+// Ronda 14 (auditor v14: los oxidados y los nuevos «se montan»; medido, 0 px
+// pisados pero 3 a 4 px de aire entre flancos, que el video comprimido
+// cierra). Dientes un 15 % más angostos (cada punto del diente se acerca a su
+// centro en ángulo; la forma, la altura y el paso son los de engrane.js) y la
+// cremallera igual: el hueco entre flancos pasa de 0.12·p a ~0.2·p por lado.
+const FINO = 0.85;
+function perfilFino(n, p) {
+  const pr = perfil(n, p), lim = (ENG.HR * p) / pr.rr + 1e-6;
+  const pts = pr.pts.map(([x, y], i) => {
+    const c = Math.floor(i / PTS_DIENTE) * pr.P, r = Math.hypot(x, y), a = Math.atan2(y, x);
+    const da = Math.atan2(Math.sin(a - c), Math.cos(a - c));
+    if (Math.abs(da) > lim) return [x, y];
+    return [Math.cos(c + da * FINO) * r, Math.sin(c + da * FINO) * r];
+  });
+  return { ...pr, pts };
+}
+// rueda() de engrane.js con perfilFino(): mismo agujero del eje y ventanas.
+function ruedaFina(n, p, { depth = DEP } = {}) {
+  const pr = perfilFino(n, p), s = new THREE.Shape();
+  pr.pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  s.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, Math.min(0.16, pr.rp * 0.22), 0, Math.PI * 2, true); s.holes.push(h);
+  const nv = n >= 20 ? 5 : 0, rc = (pr.rr + pr.rp * 0.3) / 2, rv = (pr.rr - pr.rp * 0.3) * 0.36;
+  for (let i = 0; i < nv; i++) {
+    const a = (i / nv) * Math.PI * 2 + Math.PI / nv;
+    const w = new THREE.Path(); w.absarc(Math.cos(a) * rc, Math.sin(a) * rc, rv, 0, Math.PI * 2, true); s.holes.push(w);
+  }
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 10 });
+  geo.translate(0, 0, -depth / 2);
+  return { geo, rp: pr.rp, rt: pr.rt, rr: pr.rr, P: pr.P, n, p };
+}
+// cremalleraShape() de engrane.js con los dientes igual de angostos (FINO).
+function cremalleraFina(nDientes, p, { espalda, y0 = 0 }) {
+  const { ADD, DED } = ENG, HT = ENG.HT * FINO, HP = ENG.HP * FINO, HR = ENG.HR * FINO;
+  const xt = -ADD * p, xr = DED * p, s = new THREE.Shape();
+  const yA = y0 - p / 2, yB = y0 + (nDientes - 0.5) * p;
+  s.moveTo(xr + espalda, yA); s.lineTo(xr, yA);
+  for (let k = 0; k < nDientes; k++) {
+    const yc = y0 + k * p;
+    s.lineTo(xr, yc - HR * p); s.lineTo(0, yc - HP * p); s.lineTo(xt + 0.03 * p, yc - HT * p);
+    s.lineTo(xt, yc - HT * 0.8 * p); s.lineTo(xt, yc + HT * 0.8 * p);
+    s.lineTo(xt + 0.03 * p, yc + HT * p); s.lineTo(0, yc + HP * p); s.lineTo(xr, yc + HR * p);
+  }
+  s.lineTo(xr, yB); s.lineTo(xr + espalda, yB); s.closePath();
+  return s;
+}
 // Cara de atrás un poco más chica (3 %): las ruedas están a la izquierda y a
 // la derecha del eje de la cámara y, en perspectiva, la cara de atrás y los
 // cantos asomaban 2 a 3 px hacia el centro y se comían el aire entre dientes
@@ -1250,15 +1315,31 @@ function caraAtras(geo, k = 0.97, dx = 0) {
   a.needsUpdate = true; geo.computeVertexNormals();
   return geo;
 }
+// Ronda 14 (auditor v14, 71.4 a 73.4 del video: el borde izquierdo y de
+// abajo del grande tenía una franja de púas finas, como pelo). La causa: el
+// pedazo arrancado y los muñones tomaban un radio distinto en CADA punto del
+// perfil (14 por diente, alternando 0.60 y 0.74 del radio de paso), y eso
+// dibujaba un peine de agujas de 2 px de ancho. Ahora el radio de la rotura
+// es una función suave del ángulo: un quiebre grande por diente (picos de
+// ~30 px en el video) en el pedazo arrancado, y en los muñones un corte
+// inclinado y limpio (alto de un lado, bajo del otro).
 function ruedaRota(n, p, { missing = [], bite = null, depth = DEP } = {}) {
-  const pr = perfil(n, p);
-  const jag = [0.7, 0.62, 0.74, 0.66, 0.6, 0.72, 0.65, 0.7];
+  const pr = perfilFino(n, p), P = pr.P;
   const inBite = (j) => bite && ((j - bite[0] + n) % n) <= ((bite[1] - bite[0] + n) % n);
+  const JAG = [0.7, 0.63, 0.73, 0.65, 0.69, 0.62];
+  const biteR = (a) => {
+    const u = ((((a - (bite[0] - 0.5) * P) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / P; // dientes desde el borde de la rotura
+    const k = Math.floor(u), f = u - k;
+    return pr.rp * lerp(JAG[k % JAG.length], JAG[(k + 1) % JAG.length], f);
+  };
   const pts = pr.pts.map(([x, y], i) => {
     const k = Math.floor(i / PTS_DIENTE), r = Math.hypot(x, y), a = Math.atan2(y, x);
     let r2 = r;
-    if (inBite(k)) r2 = Math.min(r, pr.rp * jag[i % jag.length]);
-    else if (missing.includes(k) && r > pr.rr + 0.001) r2 = Math.min(r, pr.rr + p * [0.1, 0.16, 0.06, 0.13, 0.04][i % 5]);
+    if (inBite(k)) r2 = Math.min(r, biteR(a));
+    else if (missing.includes(k) && r > pr.rr + 0.001) {
+      const f = clamp((Math.atan2(Math.sin(a - k * P), Math.cos(a - k * P)) / P) + 0.5); // 0 a 1 a lo ancho del diente
+      r2 = Math.min(r, pr.rr + p * lerp(0.17, 0.05, f));
+    }
     return [Math.cos(a) * r2, Math.sin(a) * r2];
   });
   const s = new THREE.Shape();
@@ -1266,7 +1347,7 @@ function ruedaRota(n, p, { missing = [], bite = null, depth = DEP } = {}) {
   s.closePath();
   const h = new THREE.Path(); h.absarc(0, 0, Math.min(0.16, pr.rp * 0.22), 0, Math.PI * 2, true); s.holes.push(h);
   // Ventanas como las de rueda(), menos las que caerían en el pedazo arrancado.
-  const nv = n >= 20 ? 5 : 0, P = pr.P;
+  const nv = n >= 20 ? 5 : 0;
   const biteA = bite ? (bite[0] + ((bite[1] - bite[0] + n) % n) / 2) * P : 0, biteH = bite ? (((bite[1] - bite[0] + n) % n) / 2 + 0.5) * P : 0;
   const rc = (pr.rr + pr.rp * 0.3) / 2, rv = (pr.rr - pr.rp * 0.3) * 0.36;
   for (let i = 0; i < nv; i++) {
@@ -1421,13 +1502,22 @@ export async function engranajesChat(ctx) {
   // z = 0, de frente a la cámara. Ejes a la suma de los radios de paso; B y
   // C toman su giro de fase() (hueco frente a diente, proporción inversa).
   const TA = 24, TB = 16, TC = 18;
-  const geoA = rueda(THREE, TA, PASO, { depth: DEP }), geoB = rueda(THREE, TB, PASO, { depth: DEP }), geoC = rueda(THREE, TC, PASO, { depth: DEP });
+  const geoA = ruedaFina(TA, PASO), geoB = ruedaFina(TB, PASO), geoC = ruedaFina(TC, PASO);
   for (const g of [geoA, geoB, geoC]) caraAtras(g.geo);
   const RA = geoA.rp, RB = geoB.rp, RC = geoC.rp;
-  const cA = new THREE.Vector2(-1.22, 3.25);
+  // Ronda 14 (auditor v14, 71.0 a 73.7 y 74.5 a 77.8: «se montan»; medido,
+  // 0 px pisados pero solo 3 a 4 px de aire, la holgura de pie de engrane.js,
+  // que en el video comprimido se lee como contacto). Los ejes quedan a
+  // rp1 + rp2 + HOLG: el diente sigue entrando hondo en el hueco (0.32·p) y
+  // el aire en pantalla sube a 8 px o más. La fase no cambia (el hueco sigue
+  // centrado frente al diente sobre la línea de ejes).
+  // (y el tren 0.2 más a la izquierda: la flecha de la cremallera quedaba
+  // en x≈972, en la franja derecha de la app)
+  const HOLG = 0.14 * PASO;
+  const cA = new THREE.Vector2(-1.42, 3.25);
   const angAB = 0.44, angBC = -0.7;
-  const cB = cA.clone().add(new THREE.Vector2(Math.cos(angAB), Math.sin(angAB)).multiplyScalar(RA + RB));
-  const cC = cB.clone().add(new THREE.Vector2(Math.cos(angBC), Math.sin(angBC)).multiplyScalar(RB + RC));
+  const cB = cA.clone().add(new THREE.Vector2(Math.cos(angAB), Math.sin(angAB)).multiplyScalar(RA + RB + HOLG));
+  const cC = cB.clone().add(new THREE.Vector2(Math.cos(angBC), Math.sin(angBC)).multiplyScalar(RB + RC + HOLG));
   const phB = (fA) => fase(TB, TA, fA, angAB);
   const phC = (fB) => fase(TC, TB, fB, angBC);
   const rust = mat("#ffffff", { map: rustTex(), r: 0.9, m: 0.25, unique: true });
@@ -1465,21 +1555,23 @@ export async function engranajesChat(ctx) {
   const dust2 = dustPuff(8, "#6e5a6a", 6); scene.add(dust2);
   // Cremallera verde (engrane.js): dientes hacia -x, línea de paso tangente
   // al círculo de paso de C (x = cC.x + RC), mismo paso. Sube lo que gira C.
-  const rackX = cC.x + RC;
-  const RACK_N = 14, RACK_Y0 = -((RACK_N - 1) * PASO) / 2, RACK_ESP = 0.3, RACK_XR = ENG.DED * PASO;
+  const rackX = cC.x + RC + HOLG;
+  // (ronda 14: espalda 0.22 y no 0.3, y la flecha sobresale 0.05 y no 0.08:
+  // su borde derecho queda en x ≤ 960, fuera de la franja de la app)
+  const RACK_N = 14, RACK_Y0 = -((RACK_N - 1) * PASO) / 2, RACK_ESP = 0.22, RACK_XR = ENG.DED * PASO, ARR_OV = 0.05;
   const rack = new THREE.Group(); scene.add(rack);
   {
-    const geo = new THREE.ExtrudeGeometry(cremalleraShape(THREE, RACK_N, PASO, { espalda: RACK_ESP, y0: RACK_Y0 }), { depth: DEP, bevelEnabled: false }); geo.translate(0, 0, -DEP / 2);
+    const geo = new THREE.ExtrudeGeometry(cremalleraFina(RACK_N, PASO, { espalda: RACK_ESP, y0: RACK_Y0 }), { depth: DEP, bevelEnabled: false }); geo.translate(0, 0, -DEP / 2);
     caraAtras(geo, 1, 0.03); // (cara de atrás corrida hacia la espalda: los cantos de los dientes no asoman)
     rack.add(mesh(geo, mat("#3ccf7e", { r: 0.5, m: 0.3 }), false));
     // Flecha plana arriba, en el mismo plano, sobre la espalda (no sale hacia los dientes).
     const yTop = RACK_Y0 + (RACK_N - 0.5) * PASO, x0 = 0.0, x1 = RACK_XR + RACK_ESP, xm = (x0 + x1) / 2;
-    const ar = new THREE.Shape(); ar.moveTo(x0 - 0.08, yTop); ar.lineTo(x1 + 0.08, yTop); ar.lineTo(xm, yTop + 0.42); ar.closePath();
+    const ar = new THREE.Shape(); ar.moveTo(x0 - ARR_OV, yTop); ar.lineTo(x1 + ARR_OV, yTop); ar.lineTo(xm, yTop + 0.42); ar.closePath();
     const ag = new THREE.ExtrudeGeometry(ar, { depth: DEP, bevelEnabled: false }); ag.translate(0, 0, -DEP / 2);
     rack.add(mesh(ag, mat("#3ccf7e", { r: 0.5, m: 0.3 }), false));
   }
   // Ranura en la base por donde sale la cremallera
-  scene.add(at(mesh(G.box(0.62, 0.05, 0.5, 0.02), mat("#0c0916", { r: 0.9 }), false), rackX + 0.12, 1.87, 0));
+  scene.add(at(mesh(G.box(0.5, 0.05, 0.5, 0.02), mat("#0c0916", { r: 0.9 }), false), rackX + 0.09, 1.87, 0)); // (ronda 14: más angosta, con la cremallera más angosta)
   // Guía de la cremallera (fija, detrás de su espalda)
   scene.add(at(mesh(G.box(0.12, 4.2, 0.16, 0.03), mat("#463c66", { r: 0.6, m: 0.4 }), false), rackX + RACK_XR + RACK_ESP - 0.08, 4.0, -0.2));
   // Letrero GROWTH: apagado, se enciende en «growth»

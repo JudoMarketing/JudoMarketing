@@ -266,7 +266,12 @@ export async function ajedrez(ctx) {
   // del de (7,0) y se fundían) y el de (3,5) también (en 37.0 quedaba a 1 px
   // del rey en la pantalla). Todas miran al bando del peón morado (+z), como
   // en una partida (antes cada una tenía un giro al azar).
-  const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 6)],
+  // Ronda 14: la reina se corre media casilla hacia adentro (ver dQ) y en el
+  // plano final quedaba delante del caballo de (0,6) (148 px pisados). El
+  // caballo pasa a (0,4), junto al alfil: en el plano final queda entre el rey
+  // y el alfil (≥ 4 px de aire con el rey desde 43.17) y en los planos del
+  // principio queda entero detrás del rey (antes asomaba un pedazo por su lado).
+  const obst = [[alfil(army), sq(0, 5)], [caballo(army), sq(0, 4)],
     [peonBlanco(army), sq(7, 0), PB], [peonBlanco(army), sq(7, 4), PB], [peonBlanco(army), sq(7, 7), PB],
     null, null, null, null];
   obst.forEach((o) => { if (!o) return; const [p, [x, z], s] = o; at(p, x, 0.06, z); p.rotation.y = 0; if (s) p.scale.setScalar(s); scene.add(p); });
@@ -387,7 +392,11 @@ export async function ajedrez(ctx) {
     return { pos, hop, spin, sq: sq_, lean };
   }
   const d8 = P(path.length - 1);
-  const qHead = new THREE.Vector3(d8.x, 0.06 + 1.25 * 1.8, d8.z);
+  // Ronda 14 (auditor v14, 43.0–44.6: la base de la reina quedaba en la última
+  // casilla, pegada al borde derecho del tablero): al coronarse se corre media
+  // casilla hacia adentro (+z) mientras da su vuelta. dQ = dónde queda.
+  const dQ = d8.clone().add(new THREE.Vector3(0, 0, 0.5)), qPos = new THREE.Vector3();
+  const qHead = new THREE.Vector3(dQ.x, 0.06 + 1.25 * 1.8, dQ.z);
   // Ronda 4: plano final más alto y un poco más abierto, con todo corrido
   // hacia abajo y a la derecha: las pastillas HTML («Less friction», «More
   // agility», «Scale») van arriba (y 236 a 561) sobre la pared, el rey y la
@@ -514,18 +523,19 @@ export async function ajedrez(ctx) {
     tp.needsUpdate = true; trail.material.opacity = 0.7 * seg(t, T.glide, T.glide + 0.3) * (1 - seg(t, T.promo - 0.1, T.promo + 0.4));
     // Coronación: el peón crece hasta ser una reina del tamaño del rey
     queen.visible = qk > 0.001;
-    queen.position.set(d8.x, 0.06, d8.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));
     // Ronda 6: la vuelta de la coronación dura 0.9 s, acelera y frena (antes
     // seguía al rebote del tamaño y arrancaba de golpe).
     const qr = seg(t, T.promo + 0.04, T.promo + 0.94, E.inOut);
+    qPos.copy(d8).lerp(dQ, qr);
+    queen.position.set(qPos.x, 0.06, qPos.z); queen.scale.setScalar(Math.max(0.001, lerp(0.95, 1.8, qk)));
     queen.rotation.y = 1.15 + (1 - qr) * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
     queen.userData.face.set({ blink: blinkAt(t, 5), mh: 0.9, mw: 1.1, angry: -0.15 });
     const pp = promo.geometry.attributes.position;
-    promo.userData.seeds.forEach((s, i) => { const k = clamp((t - T.promo - s[3] * 0.3) / 1.0); const a = s[0] * Math.PI * 2; pp.setXYZ(i, d8.x + Math.cos(a) * (0.4 + k * 1.6), 0.3 + s[1] * 3.8 * k, d8.z + Math.sin(a) * (0.4 + k * 1.6)); });
+    promo.userData.seeds.forEach((s, i) => { const k = clamp((t - T.promo - s[3] * 0.3) / 1.0); const a = s[0] * Math.PI * 2; pp.setXYZ(i, qPos.x + Math.cos(a) * (0.4 + k * 1.6), 0.3 + s[1] * 3.8 * k, qPos.z + Math.sin(a) * (0.4 + k * 1.6)); });
     pp.needsUpdate = true; promo.material.opacity = t > T.promo ? 1 - clamp((t - T.promo - 0.8) / 0.7) : 0;
     // Presencia: ondas desde la corona y los íconos alrededor
     const topQ = 0.06 + 1.72 * 1.8;
-    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(d8.x, topQ + k * 0.1, d8.z); rg.scale.setScalar(0.6 + k * 1.1); rg.material.opacity = (1 - k) * 0.8 * seg(t, T.presence, T.presence + 0.5); });
+    rings.forEach((rg, i) => { const k = ((t - T.presence) * 0.7 + i / 3) % 1; rg.visible = t > T.presence; rg.position.set(qPos.x, topQ + k * 0.1, qPos.z); rg.scale.setScalar(0.6 + k * 1.1); rg.material.opacity = (1 - k) * 0.8 * seg(t, T.presence, T.presence + 0.5); });
     // Ronda 4: los íconos van en arco alrededor de la reina (web arriba a la
     // izquierda, mapa arriba a la derecha y reseñas abajo a la derecha), un
     // poco hacia la cámara para no meterse en la corona. Se calculan con los

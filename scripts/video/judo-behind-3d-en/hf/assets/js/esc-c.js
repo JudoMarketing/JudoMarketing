@@ -477,6 +477,9 @@ export async function diagnostico(ctx) {
   // Plano cerca de la tienda de hoy: [cámara al llegar, mira al llegar, cámara y mira al salir].
   const CERCA = [[-0.63, 5.9, 7.8], [-0.82, 0.0, -0.7], [-0.6, 5.86, 7.7], [-0.8, 0.0, -0.72]];
   const LUPA_Z = -0.05; // giro del mango (ronda 11)
+  // Ronda 14: dónde se apaga el «$99» grande (px): encima de su etiqueta y
+  // de la franja del subtítulo.
+  const PRECIO_FIN = [150, 950];
   // Ronda 9 (pedido de Junior: el plan mensual se ve DENTRO de la estrategia):
   // con «inside that strategy» la cámara se aleja 1.7 veces en 1.0 s (52.05 a
   // 53.05) y se corre a la derecha: la tienda de hoy y el camino STRATEGY
@@ -553,12 +556,12 @@ export async function diagnostico(ctx) {
     // y sus fallas grandes, 47.0 a 48.85) y en 1.0 s se abre al plano ancho
     // con la meta (48.85 a 49.85), mientras la meta sube.
     const cp = key(t, [[T.drop, [0, 3.6, 12.0]], [T.slam, [0, 3.4, 11.5], caida], [46.95, [0, 3.6, 11.0], E.inOutSine],
-      [47.9, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, ANCHO(0.1, 6.4, 9.4, 0, -0.45, -1.7), E.inOut], [52.05, ANCHO(0.2, 6.45, 9.35, 0.05, -0.45, -1.72), E.inOutSine], [53.05, PLANO[0], E.inOut], [55.95, PLANO[0], E.inOutSine],
+      [47.7, CERCA[0], E.inOut], [L0, CERCA[2], E.inOutSine], [L1, ANCHO(0.1, 6.4, 9.4, 0, -0.45, -1.7), E.inOut], [52.05, ANCHO(0.2, 6.45, 9.35, 0.05, -0.45, -1.72), E.inOutSine], [53.05, PLANO[0], E.inOut], [55.95, PLANO[0], E.inOutSine],
       [56.85, [0.3, 6.1, 9.0], E.inOut], [58.6, [0.35, 6.0, 8.9], E.inOutSine]]);
     // Ronda 7: la mira 0.5 más abajo al principio: el $99 y la onda del golpe
     // quedan ~100 px más arriba, fuera de la franja del subtítulo (y 1050–1200).
     const tg = key(t, [[T.drop, [0, 0.1, 0]], [T.slam, [0, -0.3, 0], caida], [46.95, [0, 0.0, -0.2], E.inOutSine],
-      [47.9, CERCA[1], E.inOut], [L0, CERCA[3], E.inOutSine], [L1, [0, -0.45, -1.7], E.inOut], [52.05, [0.05, -0.45, -1.72], E.inOutSine], [53.05, PLANO[1], E.inOut], [55.95, PLANO[1], E.inOutSine],
+      [47.7, CERCA[1], E.inOut], [L0, CERCA[3], E.inOutSine], [L1, [0, -0.45, -1.7], E.inOut], [52.05, [0.05, -0.45, -1.72], E.inOutSine], [53.05, PLANO[1], E.inOut], [55.95, PLANO[1], E.inOutSine],
       [56.85, [0.2, -0.4, -1.9], E.inOut], [58.6, [0.25, -0.38, -2.0], E.inOutSine]]);
     // Ronda 7: sin temblor aleatorio (cambiaba todo el cuadro de uno al
     // siguiente): un rebote vertical suave que se apaga.
@@ -610,28 +613,37 @@ export async function diagnostico(ctx) {
     // (46.8 a 47.5) hasta su lugar en la etiqueta, achicándose y girando de
     // frente a la cámara; al llegar queda igual que la copia chica, que lo
     // releva en el mismo cuadro (misma posición, giro y escala).
-    const vuelo = seg(t, T.up, T.up + 0.7, E.inOut);
+    // Ronda 14 (auditor v14, 47.1–47.3: al bajar a la etiqueta, el «$99»
+    // pasaba por debajo del subtítulo «I'll evaluate where», que le tapaba la
+    // mitad): la franja del subtítulo (y 1040–1210) tiene texto todo el tiempo
+    // desde 45.01, así que ningún «$99» la cruza. El grande baja hacia la
+    // etiqueta (abajo a la izquierda) achicándose y se apaga ANTES de la franja
+    // (46.8 a 47.2, borde de abajo en y ≤ 1020), y el chico crece en su lugar
+    // de la etiqueta, justo debajo, mientras tanto (46.95 a 47.35): se lee
+    // como el mismo «$99» que pasa a su fila. Así el centro queda libre desde
+    // 47.0 para la tienda de hoy, que entra grande (ver ak).
+    const vuelo = seg(t, T.up - 0.02, T.up + 0.33, E.inOut);
     // Ronda 3: la etiqueta «$99 DIAGNOSTIC» se va justo antes de que salga la
     // tarjeta del plan mensual (52.2). Así tampoco queda encima de la cortina de 58.6.
     // Ronda 7: se encoge y sale en 0.65 s (antes 0.5 con E.in: el cambio se
     // veía en menos de 0.4 s), antes de que entre la fila de insignias (52.14).
     // Ronda 8: se van antes (50.45 a 51.0) y en su lugar entra STRATEGY, grande.
     const fuera = seg(t, 50.45, 51.0, E.inOutSine);
-    const esc = lerp(1, 0.2, 1 - (1 - vuelo) * (1 - vuelo)); // se achica antes de llegar: no pisa DIAGNOSTIC
+    const esc = lerp(1, 0, vuelo * vuelo * (3 - 2 * vuelo) * 0.35 + 0.65 * vuelo * vuelo); // se achica hasta 0 al llegar a PRECIO_FIN
     // Ronda 6: el $99 nace en 0.5 s (antes 0.28).
     const pop = seg(t, T.pop - 0.15, T.pop + 0.35, E.outBack), sube = seg(t, T.pop + 0.1, T.drop, E.out);
     // Ronda 7: arranca más abajo (2.35 en vez de 3.0): con la mira más baja
     // el $99 entraba en los 220 px de arriba.
     const pSlam = new THREE.Vector3(0, lerp(2.35 + sube * 0.25, 1.2, dk), 0.4);
     price.position.copy(pSlam); price.rotation.set(lerp(-0.4, 0, dk) - sube * 0.1 * (1 - dk), Math.sin(t * 1.3) * 0.1 * seg(t, T.slam, T.slam + 0.6, E.inOutSine) - (1 - pop) * 1.4, 0);
-    enPantalla(6, -0.69, -1.07, pChico);
+    enPantalla(6, uX(PRECIO_FIN[0]), uY(PRECIO_FIN[1]), pChico);
     price.position.lerp(pChico, vuelo);
     if (vuelo > 0) { qP.setFromEuler(price.rotation); price.quaternion.copy(qP.slerp(Q, vuelo)); }
     const escPop = Math.max(0.001, pop);
     price.scale.set((Math.max(0.001, esc) * escPop) / Math.sqrt(squash), Math.max(0.001, esc) * escPop * squash, Math.max(0.001, esc) * escPop);
     price.visible = vuelo < 1;
     // El chico: releva al grande cuando llega (y≈1380 px, debajo del subtítulo).
-    const chico = (vuelo >= 1 ? 1 : 0) * (1 - fuera);
+    const chico = seg(t, T.up + 0.15, T.up + 0.6, E.out) * (1 - fuera);
     enPantalla(6, -0.69, -1.07, price2.position); price2.quaternion.copy(Q);
     price2.scale.setScalar(Math.max(0.001, 0.2 * chico)); price2.visible = chico > 0.005;
     price2.traverse((o) => { o.castShadow = false; });
@@ -640,7 +652,7 @@ export async function diagnostico(ctx) {
     // el $99 baja a la etiqueta, se corre a la derecha para hacerle lugar.
     const ek0 = seg(t, T.slam - 0.05, T.slam + 0.55, E.out) * (1 - fuera);
     evalP.visible = ek0 > 0.001;
-    enPantalla(6, lerp(0, 0.42, seg(t, T.up, T.up + 0.5, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
+    enPantalla(6, lerp(0, 0.42, seg(t, T.up - 0.05, T.up + 0.35, E.inOut)), -1.07, evalP.position); evalP.scale.set(1.28 * ek0, 1.28 * 0.293 * ek0, 1);
     const sk = clamp((t - T.slam) / 0.6);
     shock.visible = t > T.slam && sk < 1; shock.position.set(0, 0.06, 0.4); shock.scale.setScalar(0.5 + E.out(sk) * 1.15); shock.material.opacity = Math.sin(Math.min(1, sk * 2.5) * Math.PI / 2) * (1 - sk) * 0.5;
     const ps = sp.geometry.attributes.position;
@@ -652,7 +664,11 @@ export async function diagnostico(ctx) {
     // (antes 0.5 s con rebote: se veía aparecer en menos de 0.4 s).
     // Ronda 13: crece de 47.25 a 47.95 (antes 47.0 a 47.7), cuando el $99 que
     // viaja a la etiqueta ya pasó por el centro (no se pisan).
-    const ak = seg(t, 47.25, 47.95, E.inOutSine) * (1 + Math.sin(clamp((t - 47.95) / 0.35) * Math.PI) * 0.04);
+    // Ronda 14 (auditor v14, 47.3–47.7: el cuadro quedaba casi vacío con una
+    // tiendita de ~25 px): el «$99» ya no pasa por el centro, así que la tienda
+    // entra antes y rápido (47.0 a 47.5, E.out: a la mitad de su tamaño en
+    // 47.1) con el mismo asentamiento chico al final.
+    const ak = seg(t, 47.05, 47.55, E.out) * (1 + Math.sin(clamp((t - 47.55) / 0.35) * Math.PI) * 0.04);
     const viaje = seg(t, V.ayudar, V.crecer - 0.05, E.inOut);
     const crece = seg(t, V.crecer - 0.35, V.crecer + 0.2, E.outBack);
     if (viaje > 0 && viaje < 1) tienda.position.copy(viajeCurva.getPointAt(clamp(viaje * 0.999))); else tienda.position.copy(viaje >= 1 ? P1 : P0);

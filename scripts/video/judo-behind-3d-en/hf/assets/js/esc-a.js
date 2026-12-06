@@ -595,7 +595,7 @@ export async function cantera(ctx) {
     glint.material.opacity = split ? clamp((t - T.split - 0.4) / 0.4) * 0.55 : 0;
   }
   // Solo para medir choques desde la vista previa (?medir=1); no cambia nada.
-  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cantera = { THREE, scene, camera, worker, pick, rock, hA, hB, rockPt, gold, renderer: ctx.renderer }; }
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cantera = { THREE, scene, camera, worker, pick, rock, hA, hB, rockPt, gold, exc, renderer: ctx.renderer }; }
   return { scene, camera, update, bloom: 0.3 };
 }
 
@@ -1227,6 +1227,7 @@ export async function cuarto(ctx) {
   }
 
   function update(t) {
+    const KX = (typeof window !== "undefined" && window.__KX) || {};
     // ---- cámara primero (ronda 12: ver camAt) ----
     const C = camAt(t);
     // Se descuenta el dolly que main.js aplica después (cámara = mira +
@@ -1315,6 +1316,7 @@ export async function cuarto(ctx) {
     // explicar en 0.5 s con ease, sin bajar en el medio (presentar se suelta
     // cuando explicar ya llegó).
     const chest = seg(t, 12.15, 12.65, E.inOutSine) * (1 - seg(t, 13.25, 13.6, E.inOutSine));
+    const cambio = Math.sin(Math.PI * clamp((t - (KX.b0 ?? 12.15)) / (KX.bd ?? 0.6)));
     const asiente = Math.sin(clamp((t - 12.6) / 0.4) * Math.PI) + 0.6 * Math.sin(clamp((t - 13.0) / 0.3) * Math.PI);
     const up = seg(t, T.logo - 0.05, T.logo + 0.35, E.outBack) * (1 - seg(t, 14.3, 14.6));
     // Más vida: antes de subir el brazo lo baja y se encoge (anticipación); al
@@ -1336,15 +1338,15 @@ export async function cuarto(ctx) {
     const tyLe = -1.15 - tL * 0.1 + push * 0.75, tyRe = -1.15 - tR * 0.1 + push * 0.75;
     junior.pose({
       shLx: mix(lerp(tyLx, -0.45, restK), [waveUp, -0.25], [up, -2.6]) + upAnt * 0.35,
-      shRx: mix(lerp(tyRx, -0.45, restK), [present, -0.55], [chest, -1.2]),
+      shRx: mix(lerp(tyRx, -0.45, restK), [present, KX.px ?? -0.8], [chest, KX.cx ?? -1.2]),
       shLz: mix(lerp(0.0, 0.12, restK), [waveUp, 1.75], [up, 0.45]),
-      shRz: mix(lerp(0.0, 0.12, restK), [present, 1.5], [chest, 0.3]),
+      shRz: mix(lerp(0.0, 0.12, restK), [present, KX.pz ?? 1.2], [chest, KX.cz ?? 0.3]) + (KX.bz ?? 0) * cambio,
       elL: mix(lerp(tyLe, -0.85, restK), [waveUp, 0], [up, -0.1]) - recoge * 0.75,
-      elR: mix(lerp(tyRe, -0.85, restK), [present, -0.75], [chest, -1.7 + habla(t) * 0.16]) - palmadas * 0.22 - recoge * 0.75,
+      elR: mix(lerp(tyRe, -0.85, restK), [present, KX.pe ?? -1.0], [chest, (KX.ce ?? -1.7) + habla(t) * 0.16]) - palmadas * 0.22 - recoge * 0.75 + (KX.be ?? 0) * cambio,
       // Ronda 10 (auditor v10: de 9.4 a 10.0 quedaba rígido): durante el giro
       // los brazos se quedan un poco atrás por la inercia y al frenar se
       // adelantan; al llegar da dos palmaditas en la rodilla.
-      shLy: -wG * 0.22, shRy: -wG * 0.22,
+      shLy: -wG * 0.22, shRy: -wG * 0.22 + present * (KX.py ?? 0.8) + chest * (KX.cy ?? 0) + (KX.by ?? 0) * cambio,
       ...LEGS,
       bend: lerp(0.03 + Math.sin(t * 2) * 0.012, -0.04, turned) - erguido * 0.26 - push * 0.12 + chest * 0.07 + upAnt * 0.07 + rebote * 0.05 + respira * turned,
       side: waveUp * 0.07 - present * 0.05 + Math.sin(t * 1.3) * 0.015 * turned,
@@ -1458,6 +1460,6 @@ export async function cuarto(ctx) {
     // Los destellos se apagan 1 s después de salir.
     logoSpark.material.opacity = t > T.logoSale ? 0.7 * (1 - clamp((t - T.logoSale - 0.4) / 0.6)) : 0;
   }
-  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, planta, logo, mon, kb, keys, J, chair, seatG, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
+  if (typeof location !== "undefined" && /[?&]medir=/.test(location.search)) { window.__escA = window.__escA || {}; window.__escA.cuarto = { THREE, scene, camera, junior, planta, logo, mon, kb, keys, J, chair, seatG, flag, poste, fl, renderer: ctx.renderer, dedos: () => { kb.updateMatrixWorld(true); kbInv.copy(kb.matrixWorld).invert(); return [-1, 1].map((s) => manos[s].dedos.map((f) => { const g = yema(f).gap; return Math.abs(_tp.x) < 0.7 && Math.abs(_tp.z) < 0.26 ? g : null; })); }}; }
   return { scene, camera, update, bloom: 0.45, envI: 0.35 };
 }
