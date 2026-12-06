@@ -1120,7 +1120,7 @@ export async function escalones(ctx) {
       const a = -s * faseBr * ampBr;
       // (hacia atrás poco y separado de la cadera: muy atrás se leía como
       // «manos a la espalda» con la cámara detrás de él)
-      const walkArm = [lerp(0.48, 0.4, Math.max(0, a)) * s + Math.max(0, -a) * 0.04 * s, 0.77 + Math.max(0, a) * 0.26 + Math.max(0, -a) * 0.05, 0.08 + (a > 0 ? 0.4 : 0.15) * a];
+      const walkArm = [lerp(0.48, 0.4, Math.max(0, a)) * s + Math.max(0, -a) * 0.04 * s, 0.77 + Math.max(0, a) * 0.26 + Math.max(0, -a) * 0.05, 0.08 + (a > 0 ? 0.4 : 0.06) * a];
       // Cuenco a la altura de la barriga, lejos de la cara (auditor v6: las
       // monedas y su destello quedaban delante de la boca).
       // (ronda 14: el cuenco más bajo, más adelante y corrido hacia el lado
@@ -1209,20 +1209,29 @@ export async function escalones(ctx) {
       // una pasaba junto al poste). Ahora caen desde arriba: las cuatro
       // aparecen juntas creciendo (0.5 s), en columna, de cara a la cámara
       // (redondas, ~62 px), por el hueco entre el tablero y su cabeza. Caen
-      // una tras otra con gravedad, la de abajo primero (así nunca se
+      // una tras otra, la de abajo primero (así nunca se
       // enciman en el aire), y ya a la altura de las manos entran al cuenco
       // y se acuestan encima de las anteriores. Nunca le pasan por la cara.
-      const GRAV = 12, h0 = 1.7 + i * 0.38, F = Math.sqrt(h0 / GRAV), tl = coinLand(i), tf = tl - F, tg = T.coins - 0.45;
+      // (ronda 14: ya no caen en caída libre, que en el último tramo iba a
+      // 50 px por cuadro y la curva hacia las manos duraba 1 cuadro: arrancan
+      // suave, bajan a velocidad pareja y en los últimos CF_H frenan, así la
+      // entrada en diagonal a sus manos dura ~0.25 s. Llegan en el mismo
+      // instante que antes, coinLand(i).)
+      const CF_V = 2.6, CF_R = 0.25, CF_H = 0.4, CF_V2 = 1.6;
+      const h0 = 1.7 + i * 0.38, d1 = (h0 - CF_H) / CF_V + CF_R / 2, F = d1 + CF_H / CF_V2, tl = coinLand(i), tf = tl - F, tg = T.coins - 0.45;
+      const caida = (u) => (u < CF_R ? (CF_V * u * u) / (2 * CF_R) : u < d1 ? CF_V * (u - CF_R / 2) : h0 - CF_H + CF_V2 * (u - d1));
       const land = new THREE.Vector3(landC.x + Math.sin(i * 2.3) * 0.012, landY0 + i * FALL_R * 0.23, landC.z + Math.cos(i * 1.7) * 0.01);
       const kg = clamp((t - tg) / 0.5), df = Math.max(0, t - tf);
       c.visible = t > tg;
       c.scale.setScalar(Math.max(0.001, E.out(kg)));
-      const h = Math.max(0, h0 - GRAV * df * df); // altura sobre el punto de llegada
+      const h = Math.max(0, h0 - caida(df)); // altura sobre el punto de llegada
       // Ronda 14 (Junior, 69.8 del video: caían al lado del tablero PLAN,
       // lejos de sus manos, y entraban de lado en el último instante). La
       // columna cae más cerca de él (COIN_SIDE) y, apenas pasa la barbilla,
       // se curva hacia sus manos en un arco que se ve entero.
-      const side = COIN_SIDE * E.inOut(clamp(h / COIN_CURVA));
+      // (las de arriba de la pila llegan más alto, más cerca de la barbilla:
+      // empiezan la curva más abajo)
+      const side = COIN_SIDE * E.inOut(clamp(h / (COIN_CURVA - i * 0.06)));
       c.position.copy(land).addScaledVector(camR, side).addScaledVector(camUp, h); // (cae por la vertical de la PANTALLA: la columna no se corre hacia la cabeza)
       const kf = clamp(df / F);
       qFlat.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, i * 0.7));
@@ -1508,8 +1517,9 @@ export async function engranajesChat(ctx) {
   // Ronda 14 (auditor v14, 71.0 a 73.7 y 74.5 a 77.8: «se montan»; medido,
   // 0 px pisados pero solo 3 a 4 px de aire, la holgura de pie de engrane.js,
   // que en el video comprimido se lee como contacto). Los ejes quedan a
-  // rp1 + rp2 + HOLG: el diente sigue entrando hondo en el hueco (0.32·p) y
-  // el aire en pantalla sube a 8 px o más. La fase no cambia (el hueco sigue
+  // rp1 + rp2 + HOLG y los dientes son más angostos (ruedaFina): el diente
+  // sigue entrando hondo en el hueco (0.28·p) y el aire en pantalla sube a
+  // 7.8 px o más (medido cada 1/30 s). La fase no cambia (el hueco sigue
   // centrado frente al diente sobre la línea de ejes).
   // (y el tren 0.2 más a la izquierda: la flecha de la cremallera quedaba
   // en x≈972, en la franja derecha de la app)
