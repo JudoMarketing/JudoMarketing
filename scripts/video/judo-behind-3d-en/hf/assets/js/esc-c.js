@@ -521,7 +521,10 @@ export async function diagnostico(ctx) {
   // plano cerca (C) y en el ancho (A): [x, y, ancho en px].
   // Ronda 13: B = con la tarjeta (a la izquierda de la tienda de hoy) y D =
   // TODAY sobre la tienda de hoy en el plano cerca del final (56.85).
-  const LAY = { hoyC: [540, 300, 470], hoyA: [290, 345, 400], insC: [[335, 482, 215], [540, 470, 215], [745, 482, 215]], insA: [[150, 520, 170], [315, 520, 170], [480, 520, 170]],
+  // Ronda 13 (pedido «que nada choque»: de 47.96 a 49.13 las fallas del plano
+  // cerca pisaban el techo de la tienda de hoy, hasta 1488 px): en el plano
+  // cerca TODAY mide 430 (antes 470) y las fallas 185 (antes 215), 20 px más arriba.
+  const LAY = { hoyC: [540, 294, 430], hoyA: [290, 345, 400], insC: [[335, 462, 185], [540, 450, 185], [745, 462, 185]], insA: [[150, 520, 170], [315, 520, 170], [480, 520, 170]],
     hoyB: [195, 735, 270], insB: [[105, 850, 96], [197, 850, 96], [289, 850, 96]], hoyD: [270, 560, 300] };
   // Ronda 12 (auditor v12, 51.0: la estrella quedaba pegada a la meta, y la web
   // a 50 px del borde): las tres fallas del plano ancho un poco más chicas y
