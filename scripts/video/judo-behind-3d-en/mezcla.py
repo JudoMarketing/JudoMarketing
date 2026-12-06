@@ -90,10 +90,10 @@ CORRIDO, DESDE = 8.0, 50.6
 CUES = [(t + CORRIDO if t >= DESDE else t, *r) for t, *r in CUES]
 CUES_99 = [
     # $99 con la voz informativa (4 dic): golpes bajos, ninguno encima de la voz.
-    # Ronda 9: el $99 chico crece en 47.4 y la tarjeta se va de 55.9 a 56.5.
+    # Ronda 9: el $99 chico crece en 47.4 (ronda 14: en 46.95–47.35, pop en 47.0) y la tarjeta se va de 55.9 a 56.5.
     # Segundos de la escena retocada (ronda 2 del auditor): golpe 45.55, insignia 46.9,
     # tarjeta 52.24 a 53.09, «with» 54.40, monedas 54.55, «without» 54.79, «paid ads» 55.40.
-    (45.55, "impacto", 4, -25, None), (45.62, "monedas", 1, -27, None), (47.4, "pop", 4, -16, None),
+    (45.55, "impacto", 4, -25, None), (45.62, "monedas", 1, -27, None), (47.0, "pop", 4, -16, None),
     (48.4, "pop", 4, -16, None), (49.6, "subida", 2, -16, None), (51.2, "brillo", 1, -16, None),
     (52.24, "whoosh", 2, -17, None), (53.09, "pop", 1, -15, None), (54.4, "pop", 2, -24, None),
     (54.55, "monedas", 2, -18, None), (54.79, "pop", 3, -16, None), (55.4, "monedas", 3, -19, None),
