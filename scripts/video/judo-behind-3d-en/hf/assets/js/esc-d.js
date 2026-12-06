@@ -786,10 +786,10 @@ export async function escalones(ctx) {
   const pcone = at(mesh(new THREE.ConeGeometry(0.225, 0.52, 32), pm), 0, 0.36, 0); pcone.rotation.x = Math.PI; pin.add(pcone);
   pin.add(at(mesh(G.sph(0.1, 20), mat("#ffffff", { r: 0.5 })), 0, 0.74, 0.19));
   // (más a la derecha: el tablero quedaba a 20 px del borde; margen ≥ 80 px)
-  const BX = 2.39, BZ = -1.2, BY = 3.05; // (ronda 12: tablero más grande, un poco más a la izquierda y más bajo)
-  const board = at(new THREE.Group(), BX, 0, BZ); board.rotation.y = 0.12; scene.add(board);
+  const BX = 2.26, BZ = -1.2, BY = 3.05; // (ronda 12: tablero más grande, un poco más a la izquierda y más bajo)
+  const board = at(new THREE.Group(), BX, 0, BZ); board.rotation.y = 0.3; scene.add(board); // (ronda 12: más girado, más angosto en pantalla con la letra igual de alta: deja pasar las monedas entre el tablero y su cabeza)
   board.add(at(mesh(G.box(0.09, BY, 0.09, 0.02), mat("#6a4128", { r: 0.8 })), 0, BY / 2, -0.06));
-  const BW = 2.0, BH = BW * PLAN_H / PLAN_W;
+  const BW = 1.9, BH = BW * PLAN_H / PLAN_W;
   const face = new THREE.MeshStandardMaterial({ map: planTex(), roughness: 0.7 });
   const plate = at(new THREE.Group(), 0, BY + BH / 2, 0); board.add(plate);
   plate.add(mesh(G.box(BW + 0.08, BH + 0.08, 0.05, 0.03), [mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), mat("#3a2a20"), face, mat("#3a2a20")]));
@@ -819,7 +819,7 @@ export async function escalones(ctx) {
   }
   const shL = blob(0.5, 0.9), shR = blob(0.5, 0.9); scene.add(shL, shR);
   const bodyBlob = blob(0.85, 0.5); scene.add(bodyBlob);
-  const FALL_R = 0.22; // (ronda 12: ~62 px en el video; antes 0.13, ~30 px)
+  const FALL_R = 0.17, COIN_SIDE = -0.78; // (ronda 12: ~62 px en el video, antes 0.13, ~30 px; COIN_SIDE: cuánto a la izquierda de sus manos caen)
   const fallC = Array.from({ length: 4 }, () => { const c = coin(FALL_R); const { side, face } = monedaMats(); c.children[0].material = [side, face, face]; c.children[1].material = mat("#ffe07a", { r: 0.38, m: 0.45, env: 1.0, emissive: "#6a4a00", ei: 0.2 }); scene.add(c); return c; });
   const glint = sparkles(26, "#ffe08a", 0.1, 5); scene.add(glint);
   const pinSp = sparkles(26, "#dcc6ff", 0.12, 8); scene.add(pinSp);
@@ -855,7 +855,7 @@ export async function escalones(ctx) {
   // Tablero: entra en «create» (64.41) y se palomea con su palabra: strategy
   // 64.91, position 65.61, budget 69.93 (segundos del video).
   const T = { shop: 58.5, turn: TEND + 0.05, pin: 59.25, plan: 56.65, look: 60.2, c1: 56.97, c2: 57.61, c3: 61.93, coins: 61.4, cheer: 62.25 };
-  const coinLand = (i) => T.coins + 0.32 + i * 0.16;
+  const coinLand = (i) => T.coins + 0.32 + i * 0.22; // (ronda 12: más separadas, no se enciman al caer)
   function climbState(t) {
     // x, nivel y fase de cada pie (en mundo, plano de la marcha)
     if (t < T0) return { x: xs[0], y: 0, fL: [xs[0], 0], fR: [xs[0], 0], tilt: 0, arm: 0, idle: true };
@@ -999,10 +999,7 @@ export async function escalones(ctx) {
       const walkArm = [0.48 * s, 0.74 + Math.max(0, swing) * 0.45, 0.08 + swing];
       // Cuenco a la altura de la barriga, lejos de la cara (auditor v6: las
       // monedas y su destello quedaban delante de la boca).
-      // (ronda 12: el cuenco va a su derecha, a la izquierda del cuadro, a
-      // la altura de la barriga: las monedas caen derecho desde arriba por el
-      // lado de su cabeza, entre la cabeza y el tablero, sin pasarle por la cara.)
-      const cupA = [-0.5 + 0.13 * s, 0.84 + cheer * 0.04 - coinDip, 0.36 + coinDip * 0.5];
+      const cupA = [0.13 * s, 0.75 + cheer * 0.04 - coinDip, 0.5 + coinDip * 0.5]; // (ronda 12: 0.05 más abajo, lejos del mentón)
       const plan = [0.42 * s, 0.75, 0.1];
       const q = walkArm.map((v, i) => lerp(lerp(v, plan[i], lookPlan), cupA[i], catchK));
       armIK(client, s, cLocal(...q), [0.9 * s, -1, -0.25]);
@@ -1079,23 +1076,27 @@ export async function escalones(ctx) {
       });
     }
     const landY0 = Math.max(handTop, mid.y) + FALL_R * 0.11 + 0.003;
-    const qCam = camera.quaternion, qFlat = new THREE.Quaternion();
+    const qCam = camera.quaternion, qFlat = new THREE.Quaternion(), camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(qCam);
     fallC.forEach((c, i) => {
       // Ronda 12 (auditor v12, 69.2 a 69.6: llegaban de lado y diminutas, y
-      // una pasaba junto al poste). Ahora caen derecho desde arriba: cada una
-      // aparece creciendo (0.45 s) unos 2.4 por encima de sus manos, de cara a
-      // la cámara (se ve redonda y grande), cae con gravedad y en el último
-      // tramo se acuesta en el cuenco, encima de las anteriores.
-      const G = 0.45, F = 0.42, tl = coinLand(i), t0 = tl - G - F;
+      // una pasaba junto al poste). Ahora caen desde arriba: las cuatro
+      // aparecen juntas creciendo (0.5 s), en columna, de cara a la cámara
+      // (redondas, ~62 px), por el hueco entre el tablero y su cabeza. Caen
+      // una tras otra con gravedad, la de abajo primero (así nunca se
+      // enciman en el aire), y ya a la altura de las manos entran al cuenco
+      // y se acuestan encima de las anteriores. Nunca le pasan por la cara.
+      const GRAV = 12, h0 = 1.7 + i * 0.38, F = Math.sqrt(h0 / GRAV), tl = coinLand(i), tf = tl - F, tg = T.coins - 0.75;
       const land = new THREE.Vector3(landC.x + Math.sin(i * 2.3) * 0.012, landY0 + i * FALL_R * 0.23, landC.z + Math.cos(i * 1.7) * 0.01);
-      const kg = clamp((t - t0) / G), kf = clamp((t - t0 - G) / F);
-      c.visible = t > t0;
+      const kg = clamp((t - tg) / 0.5), df = Math.max(0, t - tf);
+      c.visible = t > tg;
       c.scale.setScalar(Math.max(0.001, E.out(kg)));
-      const H0 = 2.4, drift = 0.2;
-      c.position.copy(land); c.position.y += H0 - drift * kg - (H0 - drift) * kf * kf;
+      const h = Math.max(0, h0 - GRAV * df * df); // altura sobre el punto de llegada
+      const side = COIN_SIDE * E.inOut(clamp(h / 0.12));
+      c.position.copy(land).addScaledVector(camR, side).addScaledVector(camUp, h); // (cae por la vertical de la PANTALLA: la columna no se corre hacia la cabeza)
+      const kf = clamp(df / F);
       qFlat.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, i * 0.7));
       const spin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (1 - kf) * 2.5 + i);
-      c.quaternion.copy(qCam).multiply(spin).slerp(qFlat, E.inOut(clamp((kf - 0.7) / 0.3)));
+      c.quaternion.copy(qCam).multiply(spin).slerp(qFlat, E.inOut(clamp((0.16 - h) / 0.14)));
       if (t > tl) lastLand = tl;
     });
     // Destello chico encima de la pila, hacia abajo y a los lados (no sube a la cara).
