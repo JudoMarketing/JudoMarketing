@@ -424,7 +424,15 @@ export async function cantera(ctx) {
   // excavadora pasa al fondo a la derecha, entera en todo el plano, y la
   // vagoneta y los rieles se quitan. Las cajas de la izquierda (cortadas en el
   // borde) salen del cuadro.
-  const EXC = (typeof window !== "undefined" && window.__EXC) || [3.2, -7.2, -0.8, 0.56, 0.9, 4.15, 5.0];
+  // Ronda 14 (auditor v14, 3.3: el brazo y el cucharón salían justo del ala
+  // del casco, como si la excavadora le saliera de la cabeza): la excavadora
+  // va más atrás y a la derecha (x 2.92, z -7.2), de modo que en 0–4.1 queda
+  // siempre a la derecha del casco con 9 px de aire o más. Cuando el obrero se
+  // aparta y la cámara se abre a la derecha (4.1–5.0), avanza sobre sus
+  // orugas 1.6 hacia adelante (hacia la izquierda y la cámara): queda entera
+  // en cuadro (x ≤ 986) hasta el corte.
+  // [x, z, giro, escala, avance, desde, hasta]
+  const EXC = [2.92, -7.2, -0.8, 0.56, 1.6, 4.1, 5.0];
   const exc = excavator(); at(exc, EXC[0], 0, EXC[1]); exc.rotation.y = EXC[2]; exc.scale.setScalar(EXC[3]); scene.add(exc);
   const EXC0 = exc.position.clone(), excAdelante = new THREE.Vector3(Math.sin(EXC[2]), 0, Math.cos(EXC[2]));
   const antes = scene.children.length;
@@ -433,7 +441,9 @@ export async function cantera(ctx) {
     if (i < 3) o.position.x -= 1.0; // cajas
     const x = o.position.x, z = o.position.z;
     if ((o.isMesh && Math.abs(x - 3.4) < 0.4) || (o.isGroup && x === 3.4 && z === -2.6)) o.visible = false; // rieles, durmientes, vagoneta
-    if (o.isGroup && i > 6 && z <= -5 && z > -8.1 && x > 1.1 && x < 3.4) o.position.z = -8.9; // arbustos: detrás de la excavadora (ronda 14: más atrás, ella ahora está en z -7.2)
+    // Arbustos de detrás de la excavadora. Ronda 14: la excavadora pasó a z -7.2
+    // y su cucharón cava en z ≈ -9, justo donde estaban: se quitan.
+    if (o.isGroup && i > 6 && z <= -5 && z > -8.1 && x > 1.1 && x < 3.4) o.visible = false;
   });
   // Arbustos y oro de la vagoneta más apagados (el 2 dic se quemaban).
   scene.children.slice(antes).forEach((o) => o.traverse((m) => {
