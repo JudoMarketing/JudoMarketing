@@ -542,6 +542,7 @@ export async function diagnostico(ctx) {
   // Ronda 13 (pedido «que nada choque»: de 47.96 a 49.13 las fallas del plano
   // cerca pisaban el techo de la tienda de hoy, hasta 1488 px): en el plano
   // cerca TODAY mide 430 (antes 470) y las fallas 185 (antes 215), 20 px más arriba.
+  // Ronda 14: con la tarjeta más alta, TODAY y sus fallas (B) bajan 41 y 34 px.
   const LAY = { hoyC: [540, 294, 430], hoyA: [290, 345, 400], insC: [[335, 462, 185], [540, 450, 185], [745, 462, 185]], insA: [[150, 520, 170], [315, 520, 170], [480, 520, 170]],
     hoyB: [195, 776, 270], insB: [[105, 884, 96], [197, 884, 96], [289, 884, 96]], hoyD: [270, 560, 300] };
   // Ronda 12 (auditor v12, 51.0: la estrella quedaba pegada a la meta, y la web
