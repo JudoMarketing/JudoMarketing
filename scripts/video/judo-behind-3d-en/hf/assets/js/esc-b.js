@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, C, G, mesh, at, canvasTex, textTex, stage, toy, sparkles, shake, blinkAt, text3d, walk, gearGeo, cloud, tienda, tuboLuz, roundRect, capaPelo } from "./kit.js";
 import { logo3d, polvo } from "./esc-a.js";
-import { rueda, fase, cremalleraShape, ENG } from "./engrane.js";
+import { perfil, fase, ENG } from "./engrane.js";
 import { decoDojo, decoGigantes } from "./ambientes.js";
 
 function judoka(belt, gi, scale, o = {}) {
@@ -171,7 +171,7 @@ export async function dojo(ctx) {
   // (13.ª pasada, auditor v13: «del costado del pequeño sale una barra blanca
   // recta», la solapa de fábrica, una tabla rígida que al doblarse en la
   // carga se despegaba del torso.) El pequeño va sin esa solapa.
-  for (const m of [...S.spine.children]) { const P = m.geometry && m.geometry.parameters; if (P && P.width === 0.06 && P.height === 0.5 && P.depth === 0.05) S.spine.remove(m); }
+  for (const m of [...S.spine.children]) if (m.isMesh && Math.abs(m.rotation.z - 0.35) < 1e-6 && m.position.distanceTo(new THREE.Vector3(0.05, 0.38, 0.3)) < 1e-6) S.spine.remove(m);
   const BIG = 1.32, HIPB = 0.745, PIER = 1.2; // escala, alto de la cadera y largo de las piernas del grande
   const bigRoot = new THREE.Group(); scene.add(bigRoot); // en la cadera; gira sobre z al volar
   // Pelo de mechones con degradado a la nuca (auditor, 4.ª pasada: el «short»
@@ -443,7 +443,7 @@ export async function dojo(ctx) {
   // Aire en pantalla entre manos (11.ª pasada). Siluetas aproximadas por los
   // puntos de muestra de cada mano con su radio, proyectados con la cámara
   // final (escenas.js la aleja DOLLY_DOJO de su punto de mira).
-  const AIRE_PX = 6, AIRE_CARGA = 9; // px (9 px ≈ 3 cm a esta distancia)
+  const AIRE_PX = 6, AIRE_CARGA = 7; // px (7 px ≈ 2.5 cm a esta distancia)
   const camF = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.1, 100);
   const _pp = new V3();
   function aPantalla(L) {
@@ -959,6 +959,46 @@ export async function dojo(ctx) {
 // tiendas: cuando las ruedas giran, la cremallera sube y con ella la
 // plataforma (piñón y cremallera, como un gato). Las ruedas no se mueven de
 // su sitio; lo que sube es la plataforma.
+// (13.ª pasada) Rueda y cremallera de engrane.js con la cabeza del diente más
+// corta. Con el paso más chico (0.24) el aire entre la cabeza de un diente y
+// el fondo del hueco de enfrente (0.07·p) quedaba en 1 a 2 px en el video.
+// Mismo perfil, misma fase, mismo radio de paso y mismos ejes; solo la parte
+// del diente por fuera de la línea de paso se acorta (g = 0.7) y el diente
+// se afina un poco (f = 0.93): el aire sube a 0.13·p (unos 4 px).
+const CABEZA = 0.7, FINO = 0.93;
+function ruedaFina(n, p, { depth = 0.12, eje = 0.1 } = {}) {
+  const pr = perfil(n, p);
+  const s = new THREE.Shape();
+  pr.pts.forEach(([x, y], i) => {
+    let r = Math.hypot(x, y), a = Math.atan2(y, x);
+    if (r > pr.rr + 1e-6) { const c = Math.round(a / pr.P) * pr.P; a = c + (a - c) * FINO; }
+    if (r > pr.rp) r = pr.rp + (r - pr.rp) * CABEZA;
+    const X = Math.cos(a) * r, Y = Math.sin(a) * r;
+    if (i) s.lineTo(X, Y); else s.moveTo(X, Y);
+  });
+  s.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, Math.min(eje, pr.rp * 0.22), 0, Math.PI * 2, true); s.holes.push(h);
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 10 });
+  geo.translate(0, 0, -depth / 2);
+  return { geo, rp: pr.rp, rt: pr.rp + (pr.rt - pr.rp) * CABEZA, rr: pr.rr, P: pr.P, n, p };
+}
+// La cremallera de engrane.js con la misma cabeza corta (dientes hacia -x,
+// línea de paso en x = 0, dientes en y0 + k·p).
+function cremalleraFina(nDientes, p, { espalda = 0.25 * p + 0.12, y0 = 0 } = {}) {
+  const { ADD, DED, HT, HP, HR } = ENG;
+  const xt = -ADD * p * CABEZA, xr = DED * p, ht = HT * FINO, hp = HP * FINO;
+  const s = new THREE.Shape();
+  const yA = y0 - p / 2, yB = y0 + (nDientes - 0.5) * p;
+  s.moveTo(xr + espalda, yA); s.lineTo(xr, yA);
+  for (let k = 0; k < nDientes; k++) {
+    const yc = y0 + k * p;
+    s.lineTo(xr, yc - HR * p); s.lineTo(0, yc - hp * p); s.lineTo(xt + 0.03 * p, yc - ht * p);
+    s.lineTo(xt, yc - ht * 0.8 * p); s.lineTo(xt, yc + ht * 0.8 * p);
+    s.lineTo(xt + 0.03 * p, yc + ht * p); s.lineTo(0, yc + hp * p); s.lineTo(xr, yc + HR * p);
+  }
+  s.lineTo(xr, yB); s.lineTo(xr + espalda, yB); s.closePath();
+  return s;
+}
 // Rótulo fijo en la tapa del eje (no gira con la rueda): se lee siempre derecho.
 function gearLabel(txt, r, o) {
   const tex = canvasTex(512, 512, (g, w) => {
@@ -1192,7 +1232,7 @@ export async function gigantes(ctx) {
     }
     // Balizas de luz entre los setos.
     const postM = mat("#2b2a33", { r: 0.5, m: 0.5 }), luzM = new THREE.MeshStandardMaterial({ color: "#fff1c8", emissive: "#ffd27a", emissiveIntensity: 0.55, roughness: 0.4 });
-    for (const sx of [-1, 1]) for (let z = 7.8; z < 11; z += 1.25) { // fuera del plano cerrado (no quedan cortadas en el borde)
+    for (const sx of [-1, 1]) for (let z = 8.45; z < 11; z += 1.25) { // fuera del plano cerrado (no quedan cortadas en el borde)
       plaza.add(at(mesh(G.cyl(0.035, 0.045, 0.3, 10), postM), PX + sx * 0.62, 0.18, z));
       plaza.add(at(mesh(G.sph(0.06, 12), luzM, false), PX + sx * 0.62, 0.36, z));
     }
@@ -1282,7 +1322,7 @@ export async function gigantes(ctx) {
     { txt: "AI", n: 16, color: "#34323d", lab: { bg: "#17151e", ring: "#eceaf4", color: "#ffffff" }, at: 30.3 },
     { txt: "STRATEGY", n: 24, color: "#cfd6e3", lab: { bg: "#f6f7fa", ring: "#4d5466", color: "#1b1928" }, at: 31.7 },
   ];
-  gearDef.forEach((d) => { d.R = rueda(THREE, d.n, PASO, { depth: GD, ventanas: 0, eje: 0.1 }); d.rp = d.R.rp; d.r = d.R.rt; });
+  gearDef.forEach((d) => { d.R = ruedaFina(d.n, PASO, { depth: GD, eje: 0.1 }); d.rp = d.R.rp; d.r = d.R.rt; });
   const [gT, gA, gS] = gearDef;
   // STRATEGY abajo a la derecha (muerde la cremallera), AI a su izquierda y
   // TECH encima de AI (lejos de STRATEGY y de la cremallera). dir =
@@ -1333,7 +1373,7 @@ export async function gigantes(ctx) {
   const NR = 12, K0 = 10;
   const RY = YC - BASE - K0 * PASO;
   const rackM = new THREE.MeshStandardMaterial({ color: "#ffc02e", emissive: "#ff9a00", emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.15 });
-  const rkGeo = new THREE.ExtrudeGeometry(cremalleraShape(THREE, NR, PASO, { espalda: ESP }), { depth: GD, bevelEnabled: false });
+  const rkGeo = new THREE.ExtrudeGeometry(cremalleraFina(NR, PASO, { espalda: ESP }), { depth: GD, bevelEnabled: false });
   rkGeo.translate(0, 0, -GD / 2);
   const rk = new THREE.Group(); lift.add(rk);
   const rkMesh = mesh(rkGeo, rackM, false); rkMesh.receiveShadow = false; rk.add(rkMesh);
@@ -1608,7 +1648,7 @@ export async function gigantes(ctx) {
     // STRATEGY 31.7).
     const mk = seg(t, T.giants, T.giants + 0.9, E.inOutSine);
     maquina.scale.y = Math.max(0.001, mk); maquina.visible = mk > 0.001;
-    const rkk = seg(t, 28.9, 29.6, E.inOutSine);
+    const rkk = seg(t, 28.75, 29.3, E.inOutSine); // (13.ª) quieta antes de que STRATEGY llegue a su tamaño
     rk.position.set(XR, RY - 2.6 * (1 - rkk), GZ); rk.visible = rkk > 0.001;
     // Giros: sentidos opuestos y velocidades en proporción inversa al número
     // de dientes. Cada rueda crece ya en su fase, sin girar: achicada en su eje
