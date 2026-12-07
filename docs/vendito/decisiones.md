@@ -8,8 +8,39 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
-- **4 dic · Behind the Screen 3D, aspecto y personajes:** de la prueba de
-  aspecto eligió «luz arreglada y personajes B»: luz principal más baja,
+- **7 dic · Behind the Screen 3D aprobado, y es el método para todo video
+  3D:** «excelente video, cada vez que quiera un video nuevo 3D, quiero que
+  tengas esto en cuenta. Está increíble». Se aprueba la versión v15 (1:38),
+  auditada hasta «se puede entregar». El método queda en la skill
+  `judo-video-vertical`, `references/video-3d.md`, y se usa completo en
+  cada video 3D nuevo.
+- **7 dic · Propuesta de redes sociales aprobada:** «la propuesta del PDF ya
+  está increíble también. Ya está lista». Queda la versión v3, la que ya no
+  tiene sombras ni máscaras y se ve bien en el iPhone. Se queda también la
+  línea «Precios de lanzamiento · 3 primeros meses», y Essential va «por
+  paquete», como en el PDF.
+- **5 dic · Propuesta de redes sociales (community manager):** Junior trajo
+  una propuesta de referencia (planes Essential, Monthly Creative y Monthly
+  Management, con extras y condiciones) y pidió una igual pero con **los
+  precios al doble**, todo el branding de Judo Marketing y un diseño que no
+  sea «femenino». Queda en la marca: fondo noche morada, Poppins e Inter,
+  morado `#7B2DFF`, logo cromado. Los servicios se explican un poco más,
+  sin agregar entregables nuevos. Los montos van solo en el PDF, fuera del
+  repositorio.
+- **4 dic · Behind the Screen 3D, se queda la del 2 dic y se retoca:** «la
+  nueva no me gustó, elimínala, quédate con la del 2 de diciembre». Los
+  cambios de su pedido se hacen sobre esa versión: «sin crear uno nuevo, lo
+  que ya tenemos quiero que lo retoques para alcanzar perfección». Se quedan
+  los muñecos de juguete del 2 dic, mejorados; se deja la luz arreglada. Esto
+  reemplaza la decisión de «personajes B» de abajo.
+- **4 dic · Voces informativas:** «las voces quiero que la hagamos
+  informativas, quita tanta emoción». Tono de quien explica, parejo, sin
+  actuación.
+- **4 dic · Auditor de video:** «necesito que seas picky»: un agente
+  auditor de video revisa el video completo, de principio a fin, antes de
+  entregar (`.claude/agents/auditor-video.md`).
+- **4 dic · Behind the Screen 3D, aspecto y personajes (reemplazada, ver
+  arriba):** de la prueba de aspecto eligió «luz arreglada y personajes B»: luz principal más baja,
   plástico mate, sombras suaves y personajes con esqueleto y animaciones
   reales (Quaternius, CC0) en lugar de los muñecos de juguete.
 - **4 dic · Behind the Screen 3D, no se borra el video viejo:** «no borres

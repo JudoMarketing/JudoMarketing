@@ -34,6 +34,7 @@ Las referencias son cortas y cada una evita un error que ya se cometió.
 | `references/produccion.md` | Para producir el MP4. |
 | `references/pie-de-foto.md` | Para el texto que acompaña la publicación. |
 | `references/emojis.md` | Si lleva emojis 3D: nombres comprobados y cómo bajarlos (`emoji.py`). |
+| `references/video-3d.md` | Si el video es en 3D (Three.js): el método que Junior aprobó con «Behind the Screen 3D». Se usa completo. |
 
 ## 1. Entender el pedido
 

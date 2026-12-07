@@ -14,7 +14,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 FPS = 30
-DUR = 97.3
+DUR = 98.0
 MEZCLA = AQUI / "hf" / "assets" / "audio" / "mezcla.wav"
 
 
@@ -54,14 +54,26 @@ def main():
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", f"{a}:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-tune", "grain",
         "-c:a", "aac", "-b:a", "256k", "-t", str(DUR), "-movflags", "+faststart", str(final)])
     # Versión para la Biblioteca: dos pasadas a la tasa que deja el archivo bajo 20 MB.
+    # (Auditor v12: bloques en los fondos morados lisos. «animation» y aq-mode 3
+    # le dan más bits a los degradados planos; la tasa no puede subir por el tope de 20 MB.)
     bib = salida / "behind-the-screen-3d-biblioteca.mp4"
-    kbps = int((19.2 * 8 * 1024) / DUR) - 160
+    # El audio se copia tal cual del final (auditor, 4.ª pasada: al recodificarlo
+    # quedaba en -17.2 LUFS, distinto del original); 256k de audio, el resto video.
+    kbps = int((18.2 * 8 * 1024) / DUR) - 256
     log = salida / "x264pass"
-    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "1", "-passlogfile", str(log), "-an", "-f", "mp4", "/dev/null"])
-    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pass", "2", "-passlogfile", str(log), "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(bib)])
+    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-tune", "animation", "-x264-params", "aq-mode=3", "-pass", "1", "-passlogfile", str(log), "-an", "-f", "mp4", "/dev/null"])
+    ff(["-i", str(final), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-tune", "animation", "-x264-params", "aq-mode=3", "-pass", "2", "-passlogfile", str(log), "-c:a", "copy", "-movflags", "+faststart", str(bib)])
     for p in salida.glob("x264pass*"):
         p.unlink()
-    ff(["-ss", "10.6", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
+    # Portada propia (auditor, 5.ª pasada: un cuadro del video traía el subtítulo
+    # cortado a media frase): portada.py la arma desde la vista previa, sin
+    # subtítulo y con título. Si el servidor de vista previa no está, queda un
+    # cuadro del video como respaldo.
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("portada.py")), str(salida / "portada.jpg")], check=True, timeout=300)
+    except Exception:
+        print("aviso: sin servidor de vista previa en 8790; la portada es un cuadro del video")
+        ff(["-ss", "12.45", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
     for f in (final, bib):
         print(f, round(f.stat().st_size / 1e6, 1), "MB")
 
