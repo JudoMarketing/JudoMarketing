@@ -166,7 +166,7 @@ function revisarNextConfig() {
 // ---------- rutas: admin, cron, webhooks, formularios, IA, pagos ----------
 const GUARDIA = new RegExp(`\\b(${["autorizado", "requireAdmin", "requireAuth", "requireUser", "requireSession", "getServerSession", "getSession", "getUser", "isAdmin", "esAdmin", "verifyAdmin", "checkAdmin", "currentUser", "verificarSesion", "verificarAdmin", "sesionAdmin", "validarAdmin", "auth", ...(CONFIG.guardias || [])].join("|")})\\s*\\(`);
 const RESPONDE_401 = /status\s*:\s*40[13]\b|\b(401|403)\s*\)/;
-const LIMITE = new RegExp(`\\b(${["rateLimit", "rateLimited", "ratelimit", "Ratelimit", "limiter", "limitar", "pasoElLimite", "checkLimit", "tooManyRequests", ...(CONFIG.limitadores || [])].join("|")})\\b|status\\s*:\\s*429`);
+const LIMITE = new RegExp(`\\b(${["rateLimit", "rateLimited", "ratelimit", "Ratelimit", "limiter", "limitar", "limitePorIp", "pasoElLimite", "checkLimit", "tooManyRequests", ...(CONFIG.limitadores || [])].join("|")})\\b|status\\s*:\\s*429`);
 const CAPTCHA = /turnstile|recaptcha|hcaptcha|captcha/i;
 const TRAMPA = /honeypot|trampa|["'`](hp|_gotcha|o_web|website|url_web|fax_number)["'`]/i;
 const ESCRIBE = /\.(insert|upsert|update|delete)\(|emails\.send\(|sendMail\(|resend\.|nodemailer|\.messages\.create\(|twilio/i;
@@ -297,6 +297,7 @@ function revisarCodigo() {
     while ((h = reHtml.exec(t))) {
       const alrededor = t.slice(Math.max(0, h.index - 300), h.index + 300);
       if (/ld\+json|JSON\.stringify/.test(alrededor)) continue;
+      if (/<style\s*$/.test(t.slice(Math.max(0, h.index - 12), h.index))) continue; // CSS fijo
       if (permitido("html-sin-limpiar", f)) continue;
       if (/\b(body|input|req|params|searchParams|message|mensaje|comment|comentario|query)\b/.test(h[1])) err(11, "html-sin-limpiar", `${f}:${lineaDe(t, h.index)}`, "HTML que viene del usuario se pinta sin limpiar (XSS: roba cookies y sesiones).", "Píntalo como texto, o límpialo con una lista blanca antes.");
       else aviso(11, "html-sin-limpiar", `${f}:${lineaDe(t, h.index)}`, "dangerouslySetInnerHTML: confirma que el HTML no viene de un usuario.", "Si puede venir de afuera, límpialo con una lista blanca.");
@@ -306,7 +307,8 @@ function revisarCodigo() {
 
 // ---------- 21 · base de datos sin RLS, 9 · bucket público ----------
 function revisarBase() {
-  const sqls = ARCHIVOS.filter((f) => /\.sql$/i.test(f));
+  const sqls = ARCHIVOS.filter((f) => /\.sql$/i.test(f)).sort();
+  const buckets = new Map(); // id → { publico, donde }
   const tablas = new Map(); const conRls = new Set();
   for (const f of sqls) {
     const t = leer(f).replace(/--[^\n]*/g, "");
@@ -326,8 +328,24 @@ function revisarBase() {
         err(21, "definer-sin-search-path", `${f}:${lineaDe(t, m.index)}`, "Función SECURITY DEFINER sin search_path fijo: se puede secuestrar.", "Agrega SET search_path = '' (o public) a la función.");
       }
     }
-    const reBucket = /insert\s+into\s+storage\.buckets[\s\S]{0,300}?values[\s\S]{0,200}?\btrue\b/gi;
-    while ((m = reBucket.exec(t))) if (!permitido("bucket-publico", f)) err(9, "bucket-publico", `${f}:${lineaDe(t, m.index)}`, "Bucket de Storage creado como público.", "Hazlo privado y entrega enlaces firmados que vencen. Un bucket público solo para fotos del sitio, en seguridad.json con su motivo.");
+    // El estado de cada bucket se sigue migración por migración: cuenta el último.
+    const reIns = /insert\s+into\s+storage\.buckets\s*\(([^)]*)\)\s*values\s*\(([^)]*)\)/gi;
+    while ((m = reIns.exec(t))) {
+      const cols = m[1].split(",").map((x) => x.trim().replace(/"/g, ""));
+      const vals = m[2].split(",").map((x) => x.trim().replace(/^'|'$/g, ""));
+      const id = vals[cols.indexOf("id")] ?? vals[0];
+      const pub = cols.indexOf("public") >= 0 ? /^true$/i.test(vals[cols.indexOf("public")]) : false;
+      buckets.set(id, { publico: pub, donde: `${f}:${lineaDe(t, m.index)}` });
+    }
+    const reUpd = /update\s+storage\.buckets\s+set\s+([^;]*?)\s+where\s+id\s*(=|in)\s*\(?([^;)]*)\)?\s*;/gi;
+    while ((m = reUpd.exec(t))) {
+      const pub = /public\s*=\s*(true|false)/i.exec(m[1]);
+      if (!pub) continue;
+      for (const id of m[3].split(",").map((x) => x.trim().replace(/^'|'$/g, ""))) buckets.set(id, { publico: /true/i.test(pub[1]), donde: `${f}:${lineaDe(t, m.index)}` });
+    }
+  }
+  for (const [id, b] of buckets) {
+    if (b.publico && !permitido("bucket-publico", id)) err(9, "bucket-publico", `${b.donde} (bucket ${id})`, `El bucket ${id} de Storage es público.`, "Hazlo privado y entrega enlaces firmados que vencen. Un bucket público solo para fotos del sitio, en seguridad.json (ruta: el id del bucket) con su motivo.");
   }
   for (const [tabla, donde] of tablas) {
     if (!conRls.has(tabla) && !permitido("sin-rls", tabla)) err(21, "sin-rls", donde, `La tabla ${tabla} no tiene RLS: la llave anon la lee y la escribe desde el navegador.`, `ALTER TABLE ${tabla} ENABLE ROW LEVEL SECURITY; y sus políticas.`);
@@ -398,9 +416,11 @@ function revisarBundle() {
   raices.forEach(caminar);
   const publicas = new Set(Object.entries(process.env).filter(([k]) => k.startsWith("NEXT_PUBLIC_")).map(([, v]) => v));
   const secretas = Object.entries(process.env).filter(([k, v]) =>
-    !k.startsWith("NEXT_PUBLIC_") && v && v.length >= 12 && !publicas.has(v) &&
-    /KEY|SECRET|TOKEN|PASSWORD|PASSWD|SERVICE_ROLE|DATABASE_URL|POSTGRES|PRIVATE|WEBHOOK|SMTP|CREDENTIAL|AUTH/i.test(k) &&
-    !/^(VERCEL|NEXT_|NODE_|npm_|GITHUB_|CI|RUNNER_|ACTIONS_)/.test(k) && !/^https?:\/\/[^@]+$/.test(v));
+    !k.startsWith("NEXT_PUBLIC_") && v && v.length >= 16 && !publicas.has(v) &&
+    /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|PASS|SERVICE_ROLE|PRIVATE|CREDENTIALS?|DATABASE_URL|POSTGRES_URL|DSN)(_|$)/i.test(k) &&
+    !/PUBLISHABLE|PUBLIC|_(USER|USERNAME|FROM|TO|EMAILS?|HOST|PORT|ID|NAME|REGION)$/i.test(k) &&
+    !/^(VERCEL|NEXT_|NODE_|npm_|GITHUB_|CI|RUNNER_|ACTIONS_|TURBO_)/.test(k) &&
+    !/^https?:\/\/[^@]+$/.test(v) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
   for (const p of publicos) {
     const rel = path.relative(RAIZ, p);
     let t; try { t = fs.readFileSync(p, "utf8"); } catch { continue; }

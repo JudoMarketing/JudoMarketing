@@ -10,6 +10,7 @@
 // se puede volver a aceptar: quien tenga el enlace después ya no cambia nada.
 
 import { NextRequest, NextResponse } from "next/server";
+import { ipDe, limitePorIp } from "@/lib/limite";
 import {
   BUCKET,
   COLUMNAS_DOCUMENTO,
@@ -19,19 +20,12 @@ import {
   type FilaDocumento,
 } from "@/lib/documentos";
 
-// Un mismo origen no acepta contratos a chorro.
-const intentos = new Map<string, number[]>();
-function demasiados(ip: string): boolean {
-  const ahora = Date.now();
-  const recientes = (intentos.get(ip) ?? []).filter((t) => ahora - t < 60_000);
-  recientes.push(ahora);
-  intentos.set(ip, recientes);
-  return recientes.length > 5;
-}
+// Un mismo origen no acepta contratos a chorro: 5 intentos por minuto,
+// compartido entre instancias.
 
 export async function POST(req: NextRequest) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "desconocida";
-  if (demasiados(ip)) {
+  const ip = ipDe(req);
+  if (await limitePorIp("acepto", ip, 5, 60)) {
     return NextResponse.json({ error: "Demasiados intentos. Espera un minuto." }, { status: 429 });
   }
 

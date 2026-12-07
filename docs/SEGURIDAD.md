@@ -97,8 +97,8 @@ la tabla de la sección 9 del CEREBRO.
   4. Actualizar `.github/workflows/seguridad.yml` desde la plantilla.
   5. Preview: build verde en Vercel, rutas comparadas con `comparar.sh`, y
      después producción.
-- **judomarketing.net, primera corrida:** 2 errores y 8 avisos, sin
-  arreglar todavía, así que todavía no lleva los ganchos:
+- **judomarketing.net, primera corrida:** 2 errores y 8 avisos (el 7 de
+  diciembre quedó arreglado; ver abajo):
   - `/api/leads/baja` escribe sin límite por IP;
   - el bucket `avatars` es público (`0002_portal.sql`): son fotos de
     perfil; si se queda así, va como excepción con su motivo;
@@ -108,6 +108,35 @@ la tabla de la sección 9 del CEREBRO.
     webhook de Stripe, el asistente del chat con herramientas (confirmar
     que ninguna escribe ni cobra) y un `dangerouslySetInnerHTML` en
     `kit/components/JudoFooter.tsx`.
+- **judomarketing.net, 7 de diciembre: arreglado y con los ganchos.**
+  - **Límite compartido** (`src/lib/limite.ts`): cuenta en la tabla
+    `limites` con la función `limite_golpe` (migración `0029_seguridad.sql`)
+    y, si la base no contesta o la migración no está aplicada, cae al
+    conteo en memoria. Lo usan el chat, las citas (agenda y tope de 3 por
+    IP), el aviso de intake, la aceptación de contratos y la baja.
+  - **La baja** solo limita los enlaces con firma mala (20 cada 10 minutos
+    por IP). Una baja de verdad nunca se frena: Gmail manda las de un clic
+    desde IPs compartidas.
+  - **`avatars` privado** (misma migración): guardaba las selfies del
+    programa de vendedores, retirado en agosto; ningún código las lee. Las
+    fotos no se borraron.
+  - **Correos con HTML del visitante.** Al agendar una cita, el nombre, el
+    correo, el teléfono y la nota entraban sin escapar al HTML del correo
+    interno y de la confirmación, que sale a la dirección que escribe el
+    visitante. Cualquiera (o un prompt injection al chat, que agenda) podía
+    mandar correos con la marca de Judo y enlaces falsos. Ahora todo pasa
+    por `escaparHtml` y un nombre con enlaces se rechaza. El aviso de
+    intake tenía lo mismo.
+  - El webhook de Stripe ya no devuelve el mensaje interno del error, y
+    `poweredByHeader: false`.
+  - Quedan 5 avisos, a propósito: HSTS (Vercel ya lo manda; agregar
+    `includeSubDomains` o `preload` no se deshace fácil), `/admin` es solo
+    la pantalla de entrada, los mensajes de error de dos rutas de admin
+    (solo los ve Junior y le sirven para diagnosticar) y el chat con
+    herramientas (solo ver horarios y agendar, con el tope de 3 citas).
+  - **Falta aplicar `0029_seguridad.sql`** en el SQL Editor de Supabase.
+    Mientras tanto el sitio funciona igual, con el conteo en memoria, y el
+    bucket sigue público.
 - **Pendiente: JudiWEB.** La plantilla tiene que traer la copia, los
   ganchos y el `seguridad.yml` nuevo para que cada cliente nazca con el
   candado puesto. Desde la sesión de este día no hubo acceso a ese repo.

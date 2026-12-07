@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { ipDe, limitePorIp } from "@/lib/limite";
 import { chatbotSystem } from "@/content/chatbot";
 import { ejecutarHerramienta, HERRAMIENTAS, type Salida } from "@/lib/chat-herramientas";
 
@@ -24,16 +25,6 @@ const MAX_HISTORY = 16;
 const MAX_VUELTAS = 5;
 const PER_MINUTE_LIMIT = 8;
 
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  recent.push(now);
-  if (hits.size > 5000) hits.clear();
-  hits.set(ip, recent);
-  return recent.length > PER_MINUTE_LIMIT;
-}
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -42,8 +33,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) {
+  const ip = ipDe(req);
+  if (await limitePorIp("chat", ip, PER_MINUTE_LIMIT, 60)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 

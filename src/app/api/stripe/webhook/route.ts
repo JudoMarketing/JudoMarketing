@@ -68,10 +68,9 @@ export async function POST(req: NextRequest) {
   try {
     evento = stripe.webhooks.constructEvent(cuerpo, cabecera, firma);
   } catch (e) {
-    return NextResponse.json(
-      { error: `Firma inválida: ${e instanceof Error ? e.message : "desconocido"}` },
-      { status: 400 }
-    );
+    // El detalle va al log; afuera solo se dice que la firma no sirve.
+    console.error("stripe/webhook: firma inválida", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "Firma inválida" }, { status: 400 });
   }
 
   // ── Un cobro de suscripción falló ─────────────────────────────────

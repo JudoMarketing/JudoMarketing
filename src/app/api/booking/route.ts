@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { agendarCita, cuposTomados, pasoElLimite, type DatosCita } from "@/lib/agendar";
+import { agendarCita, cuposTomados, type DatosCita } from "@/lib/agendar";
+import { ipDe, limitePorIp } from "@/lib/limite";
 
 /**
  * Citas por videollamada (Google Meet).
@@ -11,8 +12,7 @@ import { agendarCita, cuposTomados, pasoElLimite, type DatosCita } from "@/lib/a
  * chat de la mascota: los dos agendan igual.
  */
 
-/** Límite flojo contra inundaciones: cualquier envío, aunque venga mal. */
-const inundacion = new Map<string, number[]>();
+/** Límite flojo contra inundaciones: cualquier envío, aunque venga mal (20 cada 10 minutos por IP). */
 
 export async function GET(req: NextRequest) {
   const desde = req.nextUrl.searchParams.get("desde");
@@ -37,8 +37,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "desconocido";
-  if (pasoElLimite(inundacion, ip, 20)) {
+  const ip = ipDe(req);
+  if (await limitePorIp("agenda", ip, 20, 600)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 

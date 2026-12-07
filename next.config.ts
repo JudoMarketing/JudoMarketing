@@ -20,6 +20,8 @@ const SW_PATHS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Sin la cabecera X-Powered-By: no hay por qué anunciar el framework.
+  poweredByHeader: false,
   images: {
     // Capturas del home de los websites del portafolio
     remotePatterns: [{ protocol: "https", hostname: "image.thum.io" }],

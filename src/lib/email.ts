@@ -12,6 +12,21 @@ import nodemailer from "nodemailer";
 const FROM = '"Judo Marketing" <info@judomarketing.net>';
 const SITE = "https://www.judomarketing.net";
 
+/**
+ * Lo que escribe un visitante (nombre, correo, nota) se escapa antes de ir
+ * dentro del HTML de un correo. Sin esto, cualquiera podría usar el sitio
+ * para mandar correos con la marca y enlaces falsos (CEREBRO, sección 9,
+ * ataques 2 y 22).
+ */
+export function escaparHtml(texto: string): string {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { ipDe, limitePorIp } from "@/lib/limite";
 
 /**
  * Notificaciones por email con diseño de marca.
@@ -8,16 +9,7 @@ import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
  * (Los avisos del programa de vendedores se retiraron junto con el programa.)
  */
 
-// Límite básico por IP (anti-spam)
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > 3;
-}
+// Límite por IP (anti-spam): 3 avisos por minuto, compartido entre instancias.
 
 export async function POST(req: NextRequest) {
   if (!isEmailConfigured()) {
@@ -41,18 +33,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = ipDe(req);
 
   if (type === "intake") {
-    if (rateLimited(ip)) {
+    if (await limitePorIp("aviso", ip, 3, 60)) {
       return NextResponse.json({ error: "rate_limited" }, { status: 429 });
     }
     const html = brandedEmail({
       title: "Un cliente llenó sus datos 📋",
-      greeting: name,
+      greeting: escaparHtml(name),
       paragraphs: [
-        `<b>${name}</b> completó el formulario de arranque.`,
-        `Contacto: <a href="mailto:${email}" style="color:#a855f7;">${email}</a>`,
+        `<b>${escaparHtml(name)}</b> completó el formulario de arranque.`,
+        `Contacto: <a href="mailto:${escaparHtml(email)}" style="color:#a855f7;">${escaparHtml(email)}</a>`,
         "Ábrelo en tu portal, pestaña Formularios, para ver todo lo que dejó y crear su website desde ahí.",
       ],
       ctaLabel: "Ver en mi portal",

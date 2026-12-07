@@ -5,9 +5,14 @@
 // la URL. Un clic basta (no hay formulario ni confirmación) y el lead queda
 // como 'baja' para siempre. POST atiende el "List-Unsubscribe-Post" de
 // Gmail y Yahoo, que dan de baja con un botón sin abrir el correo.
+//
+// Límite: solo cuentan los enlaces con firma mala (20 cada 10 minutos por
+// IP). Una baja de verdad nunca se frena: Gmail manda las de un clic desde
+// IPs que comparten miles de personas.
 
 import { NextRequest, NextResponse } from "next/server";
 import { clienteServicio, secretoLeads, verificarBaja } from "@/lib/leads";
+import { ipDe, limitePorIp } from "@/lib/limite";
 
 const TEXTOS = {
   es: {
@@ -26,7 +31,7 @@ const TEXTOS = {
   },
 };
 
-function pagina(idioma: "es" | "en", ok: boolean): NextResponse {
+function pagina(idioma: "es" | "en", ok: boolean, estado?: number): NextResponse {
   const t = TEXTOS[idioma];
   const html = `<!doctype html><html lang="${idioma}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Judo Marketing</title></head>
 <body style="margin:0;background:#0b0b12;color:#f5f5f7;font-family:Arial,Helvetica,sans-serif;">
@@ -37,7 +42,7 @@ function pagina(idioma: "es" | "en", ok: boolean): NextResponse {
 <a href="https://www.judomarketing.net" style="display:inline-block;padding:12px 26px;border-radius:999px;background:#7b2dff;color:#fff;text-decoration:none;font-weight:bold;">${t.volver}</a>
 </div></body></html>`;
   return new NextResponse(html, {
-    status: ok ? 200 : 400,
+    status: estado ?? (ok ? 200 : 400),
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
@@ -47,7 +52,10 @@ async function procesar(req: NextRequest): Promise<NextResponse> {
   const idioma = q.get("l") === "es" ? "es" : "en";
   if (!secretoLeads()) return pagina(idioma, false);
   const email = verificarBaja(q.get("e"), q.get("t"));
-  if (!email) return pagina(idioma, false);
+  if (!email) {
+    const demasiados = await limitePorIp("baja-mala", ipDe(req), 20, 600);
+    return pagina(idioma, false, demasiados ? 429 : 400);
+  }
 
   try {
     const supabase = clienteServicio();

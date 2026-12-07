@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { limitePorIp } from "@/lib/limite";
 import {
   DIAS_A_FUTURO,
   TZ,
@@ -56,17 +57,14 @@ function servicio() {
 /**
  * Tope de citas guardadas por IP: que nadie llene la agenda, ni desde el
  * calendario ni pidiéndoselo al chat. Un cliente que se equivoque escribiendo
- * su correo no lo quema: solo cuenta lo que llega a intentar guardarse.
+ * su correo no lo quema: solo cuenta lo que llega a intentar guardarse. El
+ * conteo es compartido entre instancias (src/lib/limite.ts).
  */
-const reservas = new Map<string, number[]>();
+const TOPE_CITAS = 3;
+const VENTANA_CITAS_SEG = 600;
 
-export function pasoElLimite(mapa: Map<string, number[]>, ip: string, tope: number): boolean {
-  const ahora = Date.now();
-  const recientes = (mapa.get(ip) ?? []).filter((t) => ahora - t < 600_000);
-  recientes.push(ahora);
-  mapa.set(ip, recientes);
-  return recientes.length > tope;
-}
+/** Un nombre de verdad no trae enlaces ni etiquetas. */
+const NOMBRE_SOSPECHOSO = /https?:|www\.|[<>]|\.(com|net|org|io|co|info|xyz|ru|cn)\b/i;
 
 export function fechaLegible(inicio: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-ES", {
@@ -146,6 +144,7 @@ export async function agendarCita(datos: DatosCita, ip: string): Promise<Resulta
   if (
     nombre.length < 2 ||
     nombre.length > 80 ||
+    NOMBRE_SOSPECHOSO.test(nombre) ||
     correo.length < 5 ||
     correo.length > 120 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
@@ -168,7 +167,7 @@ export async function agendarCita(datos: DatosCita, ip: string): Promise<Resulta
 
   // Ya sabemos que la solicitud es legítima: ahora sí cuenta contra el tope
   // de citas por IP.
-  if (pasoElLimite(reservas, ip, 3)) {
+  if (await limitePorIp("cita", ip, TOPE_CITAS, VENTANA_CITAS_SEG)) {
     return { ok: false, error: "rate_limited", status: 429 };
   }
 
@@ -286,10 +285,10 @@ async function avisarPorCorreo({
     title: "Nueva videollamada agendada 🎥",
     greeting: cuandoEs,
     paragraphs: [
-      `<b>${nombre}</b> agendó una videollamada.`,
-      `Correo: <a href="mailto:${correo}" style="color:#a855f7;">${correo}</a>`,
-      telefono ? `Teléfono: ${telefono}` : "Teléfono: no lo dejó.",
-      nota ? `Nota del cliente: “${nota}”` : "Sin nota adicional.",
+      `<b>${escaparHtml(nombre)}</b> agendó una videollamada.`,
+      `Correo: <a href="mailto:${escaparHtml(correo)}" style="color:#a855f7;">${escaparHtml(correo)}</a>`,
+      telefono ? `Teléfono: ${escaparHtml(telefono)}` : "Teléfono: no lo dejó.",
+      nota ? `Nota del cliente: “${escaparHtml(nota)}”` : "Sin nota adicional.",
       meet
         ? `Google Meet: <a href="${meet}" style="color:#a855f7;">${meet}</a>`
         : "Recuerda mandarle el enlace de la reunión.",
@@ -308,7 +307,7 @@ async function avisarPorCorreo({
   const esIngles = locale === "en";
   const cliente = brandedEmail({
     title: esIngles ? "Your meeting is booked 🎥" : "Tu reunión quedó agendada 🎥",
-    greeting: `${esIngles ? "Hi" : "Hola"}, ${nombre.split(" ")[0]} 👋`,
+    greeting: `${esIngles ? "Hi" : "Hola"}, ${escaparHtml(nombre.split(" ")[0])} 👋`,
     paragraphs: esIngles
       ? [
           `We'll meet on <b>${cuandoCliente}</b> (Miami time).`,
