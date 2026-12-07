@@ -10,10 +10,11 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | Las decisiones de Junior (precios, tono, qué no se dice) | `docs/vendito/decisiones.md` |
 | Los briefs de cada pieza, con su feedback y versión | `docs/vendito/briefs/` |
 | Las ideas semanales para promover Judo (las manda la tarea de los martes) | `docs/vendito/ideas-semanales.md` |
-| Los precios de Estados Unidos (única fuente) | `src/content/pricing.json` |
+| Los precios (única fuente) | `src/content/pricing.json` |
 | Las reglas de la casa y los errores que no se repiten | `docs/CEREBRO.md` (sección 10 antes de tocar git, Vercel, claves o videos) |
+| Lo que aportan otros proyectos al cerebro (bandeja; se cura en CEREBRO) | `docs/CEREBRO-APORTES.md` |
 | La estrategia y la meta de $10,000 al mes | `docs/ESTRATEGIA.md` |
-| La marca de Judo (colores, letra) | `docs/BRAND.md` |
+| La marca de Judo (colores, letra) | `docs/BRAND.md`; los logos originales, solo en `assets/brand/` |
 | A quién se le pide cada cambio (qué chat, qué repo) | `docs/QUIEN-HACE-QUE.md` |
 
 ## El contenido de marketing
@@ -26,20 +27,19 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | La fábrica de videos | skill `judo-video-vertical` (`.claude/skills/`) |
 | La fábrica de carruseles | skill `judo-carrusel` |
 | Lo compartido entre las dos skills (reglas, nichos, marcas) | `scripts/skills/compartido/`; se copia con `python3 scripts/skills/empacar.py` |
-| El guion de ventas (PDF interno) | `scripts/generate_guion_ventas.py` → `docs/legal/Guion_de_Ventas.pdf` |
-| Los PDF de Latinoamérica (kit del vendedor y planes) | En la Biblioteca. No van al repo: el repo es público |
 
 ## El sitio judomarketing.net (producción: rama `master`, Vercel)
 
 | Qué | Dónde |
 | --- | --- |
+| Qué es el repo, las ramas y cómo se publica | `README.md` («Ramas del repositorio» y «Deploy») |
 | Textos en español e inglés | `messages/es.json`, `messages/en.json` |
 | Páginas | `src/app/[locale]/` (servicios, diagnóstico, pago, salud mental, showcase) |
 | El cobro con Stripe | `src/app/api/checkout/route.ts` |
 | Los contratos que salen del portal | `src/content/documentos.ts` |
-| La política de servicio | `docs/legal/service-policy.md` (maestro) y `src/content/service-policy.ts` |
+| La política de servicio | `src/content/service-policy.ts` (maestro); el PDF, `public/legal/Service_Policy_and_Terms.pdf`; cómo se cambia, `docs/legal/README.md` |
 | El chatbot del sitio | `src/content/chatbot.ts` |
-| SEO, sitemap, JSON-LD | `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/components/JsonLd.tsx` |
+| SEO, sitemap, JSON-LD | `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/components/JsonLd.tsx`; las palabras clave y el estado de cada sitio, `docs/BUSCADORES.md` |
 | La prospección por correo | `docs/LEADS.md`, `src/lib/leads.ts`, `scripts/leads/` |
 | Las auditorías semanales del sitio | `docs/AUDITORIA-RUTINA.md`, `docs/auditorias/` |
 | La auditoría de presencia para un cliente (PDF: website y fuera del website) | skill `judo-auditoria`, método en `docs/AUDITORIA-CLIENTES.md`, scripts en `scripts/auditoria/presencia/` |

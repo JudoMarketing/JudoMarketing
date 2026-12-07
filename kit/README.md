@@ -55,7 +55,7 @@ seguido a www.judomarketing.net.
 
 Por qué importa: cada sitio que construimos es un enlace real hacia
 judomarketing.net desde un dominio distinto y con contenido de verdad. Esa red
-es la base del SEO de la marca (ver `docs/SEO.md` §4.4).
+es la base del SEO de la marca (ver `docs/BUSCADORES.md`, «La red de sitios»).
 
 En `app/layout.tsx` del cliente, al final del `<body>`:
 

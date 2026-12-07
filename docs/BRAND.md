@@ -42,7 +42,7 @@ párrafos, etiquetas y tablas se lee ancha y rebotada. Se quedó donde brilla.
 - Versiones: PNG fondo transparente (para fondos claros) y PNG fondo negro (miniatura /
   favicon / avatar). La versión fondo negro es la miniatura oficial.
 - Thumbnail para compartir (Open Graph / redes): imagen hero con logo + robot + laptop
-  dashboard sobre fondo negro (archivo pendiente de subir al repo).
+  dashboard sobre fondo negro (`assets/brand/og-thumbnail.png`).
 
 ## Mascota (robot)
 
@@ -78,11 +78,23 @@ Comportamiento en la web (Fase 1):
 - **Instagram:** @judo.marketing
 - **Supabase (producción):** https://ajsuskyeatgatbubctzl.supabase.co
 
-## Assets en `assets/brand/`
+## Los originales: `assets/brand/`
+
+**Es el único lugar de los originales de la marca** (Junior, 7 dic 2026). Lo
+que se necesite en otro tamaño o formato sale de aquí. Las demás copias son de
+trabajo y no se editan como originales:
+- `public/brand/` y los iconos de `public/`: lo que sirve el sitio, en
+  versiones livianas;
+- `scripts/skills/compartido/marcas/`, `scripts/auditoria/presencia/img/` y la
+  carpeta `marca/` o `img/` de cada carrusel y video: copias pequeñas que usa
+  cada fábrica.
+
+Si cambia el logo, se cambia aquí primero y después se regeneran esas copias.
 
 | Archivo | Contenido | Uso |
 |---|---|---|
 | `logo-white-transparent.png` | Logo blanco, fondo transparente, 3000×3000 | Header del sitio, fondos oscuros |
+| `logo-black-transparent.png` | Logo oscuro, fondo transparente, 3000×3000 | Fondos claros |
 | `logo-black.jpg` | Logo sobre fondo negro, 1500×1500 (baja resolución) | Miniatura oficial / favicon / avatar |
 | `og-thumbnail.png` | Hero con logo + robot + dashboard, 1536×1024 | Open Graph: preview al compartir el sitio |
 | `brand-sheet.png` | Hoja de marca completa, 1536×1024 | Referencia de diseño |

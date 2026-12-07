@@ -46,7 +46,6 @@ export default function PaymentOptions({
   const [done, setDone] = useState(false);
 
   const [payerName, setPayerName] = useState("");
-  const [refCode, setRefCode] = useState("");
   const [source, setSource] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [txHash, setTxHash] = useState("");
@@ -96,7 +95,6 @@ export default function PaymentOptions({
         plan,
         method: "zelle",
         payer_name: payerName.trim(),
-        referral_code: refCode.trim() || null,
         source: source || null,
         screenshot_path: path,
       });
@@ -119,7 +117,6 @@ export default function PaymentOptions({
         plan,
         method: "usdt",
         payer_name: payerName.trim(),
-        referral_code: refCode.trim() || null,
         source: source || null,
         tx_hash: txHash.trim(),
         screenshot_path: path,
@@ -239,7 +236,6 @@ export default function PaymentOptions({
           </p>
           <p className="text-xs text-judo-fog/55">{tz("thenUpload")}</p>
           <input required value={payerName} onChange={(e) => setPayerName(e.target.value)} placeholder={tz("payerName")} className={inputClass} />
-          <input value={refCode} onChange={(e) => setRefCode(e.target.value)} placeholder={tz("refCode")} className={inputClass} />
           <select value={source} onChange={(e) => setSource(e.target.value)} className={inputClass}>
             <option value="" className="bg-judo-surface">{tz("source")}</option>
             <option value="google" className="bg-judo-surface">{tz("sourceGoogle")}</option>
@@ -321,7 +317,6 @@ export default function PaymentOptions({
             pattern="0x[a-fA-F0-9]{10,}"
             className={inputClass}
           />
-          <input value={refCode} onChange={(e) => setRefCode(e.target.value)} placeholder={tz("refCode")} className={inputClass} />
           <select value={source} onChange={(e) => setSource(e.target.value)} className={inputClass}>
             <option value="" className="bg-judo-surface">{tz("source")}</option>
             <option value="google" className="bg-judo-surface">{tz("sourceGoogle")}</option>

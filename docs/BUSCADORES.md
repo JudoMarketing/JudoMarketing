@@ -44,7 +44,8 @@ robots.txt que los deja entrar y datos claros del negocio.
 - **Search Console verificado**, con el sitemap enviado. El portal lee clics e
   impresiones de cada sitio conectado (`docs/google-conexion.md`).
 - **Perfil de Empresa de Google**, Instagram y Facebook conectados al schema
-  (`sameAs`). La estrategia de palabras clave está en `docs/SEO.md`.
+  (`sameAs`). La estrategia de palabras clave está abajo, en «judomarketing.net:
+  la marca y las palabras clave».
 - **La auditoría de los lunes** mide Lighthouse, rastrea el SEO técnico y busca
   la marca en Google y Bing.
 
@@ -66,6 +67,113 @@ otros, y `llms.txt` en Zanoah, Delivery Rush y HR Gutters.
 - **Solicitar la indexación de las 16 páginas** en Search Console.
   https://search.google.com/search-console
 - **Área de servicio y reseñas** en el Perfil de Google.
+
+## judomarketing.net: la marca y las palabras clave
+
+Lo que antes estaba en `SEO.md` (se unió aquí el 7 de diciembre de 2026). Dos
+metas de Junior: salir primero cuando alguien busca «judo marketing», por
+encima de los artículos sobre la metáfora del judo en el marketing, y atraer
+negocios que buscan websites y apps en español y en inglés.
+
+**La búsqueda «judo marketing».** Los artículos que la dominan hablan del
+concepto; nosotros somos un negocio real, y Google prefiere a la entidad real
+cuando ve señales que un artículo no puede tener:
+- JSON-LD ProfessionalService y WebSite con el nombre «Judo Marketing»;
+- la marca en los títulos y una página Nosotros que recoge «estrategia judo
+  marketing»;
+- el dominio exacto, verificado en Search Console;
+- el Perfil de Empresa de Google (activo desde agosto de 2026), Instagram y
+  Facebook con el nombre exacto, conectados al schema (`sameAs`);
+- **falta:** reseñas de clientes en Google, a medida que lleguen.
+
+«judo» a secas es del deporte y no vale la pena; «judo marketing» sí se gana,
+y es lo que busca quien ya oyó de nosotros.
+
+### Palabras clave
+
+**Marca (lo primero):** judo marketing, judo marketing miami, judo marketing
+agencia / agency, judomarketing.
+
+**Español** (inicio y servicios):
+- diseño de páginas web miami;
+- páginas web para negocios pequeños;
+- página web económica por suscripción / página web mensual;
+- crear tienda online económica;
+- página web con sistema de citas;
+- diseño de páginas web en español estados unidos;
+- cuánto cuesta una página web (la FAQ lo contesta tal cual);
+- hacer una página web para mi negocio;
+- app para mi negocio precio;
+- agencia de marketing digital miami;
+- páginas web para barberías / restaurantes / tiendas.
+
+**Inglés** (inicio y servicios):
+- affordable website design miami;
+- small business website monthly subscription;
+- website design for small business (con el precio de
+  `src/content/pricing.json`);
+- booking website for barbershop / salon;
+- online store design miami;
+- bilingual marketing agency miami;
+- app development for small business.
+
+**Nicho de salud mental** (`/es/salud-mental` y `/mental-health`, desde
+octubre de 2026): clínicas de salud mental, terapia ABA, consejería,
+psicología, psiquiatría ambulatoria, centros de autismo, terapia del habla y
+ocupacional y centros de tratamiento de adicciones. Las referencias de la
+página son Denali CRT, RBT Corner y The Notes. La lista completa, en español
+y en inglés, vive en `src/lib/seo.ts` (`KEYWORDS_SALUD_MENTAL`).
+
+**Para un blog futuro:** cómo vender por internet en estados unidos; qué
+necesita mi negocio para aparecer en google; tienda online vs redes sociales
+para vender; the judo strategy in marketing (para ganarles su propia búsqueda
+a los artículos).
+
+### Reglas del código de judomarketing.net
+
+- **Cada página declara su canónica; el layout no pone ninguna** (sept.
+  2026). Cuando la ponía, toda página sin la suya (pagar, admin) decía «soy
+  la portada» y Search Console las marcó como duplicadas. Las públicas usan
+  `pageMetadata()` (la portada, `homeAlternates()`); las que no deben salir
+  en Google, `privateMetadata()`: `noindex` y su propia canónica.
+- **Los PDF no llevan `<link rel="canonical">`:** se dice por cabecera en
+  `next.config.ts`. El PDF de la política apunta a `/legal`, que tiene el
+  mismo texto.
+- **Material interno no va en `public/`:** Google indexa lo que encuentra
+  aunque nadie lo enlace.
+
+### La red de sitios (enlaces hacia judomarketing.net)
+
+Cada sitio que construimos es un enlace real desde otro dominio con
+contenido de verdad. Por eso todo sitio de Judo lleva la firma al fondo
+(CEREBRO, sección 2, regla 17; el pie listo para pegar es
+`kit/components/JudoFooter.tsx`). Los sitios del mismo dueño se enlazan
+además entre sí bajo «También del mismo dueño» (`kit/lib/judo-red.ts`): son
+negocios hermanos y el enlace cruzado es legítimo. Los sitios de clientes
+ajenos no entran en esa lista; solo llevan el enlace a Judo.
+
+### Lo que sigue
+
+- **Reseñas en Google:** a cada cliente contento se le manda el enlace de
+  reseñas de abajo. Es lo que más pesa en lo local.
+- **Directorios gratis:** Yelp, Bing Places, cámaras de comercio hispanas de
+  Miami.
+- **Search Console una vez al mes:** con qué búsquedas salimos, y que las
+  páginas estén indexadas.
+- **Más adelante:** un blog bilingüe (un artículo bueno al mes, incluido «La
+  estrategia judo en el marketing») y páginas por nicho («Páginas web para
+  barberías», «para restaurantes»).
+
+### Enlaces oficiales del negocio
+
+- Perfil de Empresa de Google: https://share.google/L4AqIiUXUBUE9Oav6
+- Enlace para pedir reseñas: https://g.page/r/CQ6htnynSX33EBM/review
+- Instagram: https://www.instagram.com/judo.marketing/
+- Facebook: https://www.facebook.com/Judomarketi/
+
+En el sitio están en el `sameAs` del schema (`JsonLd.tsx`), en los botones
+«Ver en Google» (inicio y contacto) y en «Reseñarnos en Google» (reseñas del
+inicio).
 
 ## Lo que viene de fábrica desde el 5 de noviembre
 

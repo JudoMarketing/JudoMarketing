@@ -68,7 +68,7 @@ informe en PDF del website y la presencia en internet en 3 días hábiles
 (página `/diagnostic`). Antes: $150 al mes, rebajado de $300 y sin cuota (13
 de octubre al 13 de noviembre); $130 de inicio del 2 al 12 de octubre. Todo sale de
 `src/content/pricing.json`: el sitio, el pago (Stripe), los contratos, la
-política, el chatbot, los correos de prospección y el guion de ventas.
+política, el chatbot y los correos de prospección.
 **Se mide:** cuántos Esenciales y Apps nuevos entran al mes, cuántos eligen
 el pago del año completo y cuántos diagnósticos de $99 se venden y se
 vuelven clientes (Stripe).
@@ -87,7 +87,7 @@ sorpresas". Detalle en `LEADS.md`.
 
 Es donde ya tenemos pruebas: Denali CRT, ABA for Happiness, RBT Corner y The Notes. Página
 `/es/salud-mental` y `/mental-health` con esas tres referencias, precios y
-preguntas de directores de clínica; 24 keywords en `SEO.md`; la rutina de
+preguntas de directores de clínica; 24 keywords en `BUSCADORES.md`; la rutina de
 Estados Unidos corre primero este nicho (hasta 5 de los 10 del día) y esos
 correos llevan "Ver nuestro trabajo" a la página del nicho.
 **Se mide:** visitas a la página (GA4, `utm_content=salud_mental`), citas
@@ -98,9 +98,9 @@ confirmado por Junior.
 ### 4. Llamadas diarias ⏸ (en pausa con la prospección)
 
 Cada informe de la rutina trae "negocios con teléfono y sin correo". Diez
-llamadas al día, de lunes a viernes, con el guion de ventas
-(`scripts/generate_guion_ventas.py`). Una llamada cierra mucho más que un
-correo frío.
+llamadas al día, de lunes a viernes. Una llamada cierra mucho más que un
+correo frío. El guion de ventas en PDF se retiró el 7 de diciembre de 2026:
+si las llamadas vuelven, Vendito arma uno nuevo con los precios de ese día.
 **Se mide:** llamadas hechas, conversaciones, citas. Junior lo anota una vez
 por semana; si quiere, se arma una pestaña "Llamar hoy" en el portal.
 

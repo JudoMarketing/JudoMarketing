@@ -14,7 +14,6 @@ import LightLines from "@/components/LightLines";
 import Mascot from "@/components/Mascot";
 import JsonLd from "@/components/JsonLd";
 import ChunkGuard from "@/components/ChunkGuard";
-import ServiceWorkerPurge from "@/components/ServiceWorkerPurge";
 import VueltaArriba from "@/components/VueltaArriba";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -146,7 +145,6 @@ export default async function LocaleLayout({
       <body className="min-h-screen antialiased">
         <JsonLd locale={locale} />
         <ChunkGuard />
-        <ServiceWorkerPurge />
         <VueltaArriba />
         <NextIntlClientProvider>
           <LightLines />

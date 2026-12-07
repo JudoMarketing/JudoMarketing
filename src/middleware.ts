@@ -5,13 +5,23 @@ import { routing } from "./i18n/routing";
 const intlMiddleware = createMiddleware(routing);
 
 /**
- * Kill switch universal de service workers.
+ * Kill switch universal de service workers: la única protección contra el
+ * service worker del sitio viejo de Wix.
  *
- * Cuando un navegador va a revisar si hay version nueva de un service worker,
- * manda la cabecera `Sec-Fetch-Dest: serviceworker` (o la vieja
- * `Service-Worker: script`). Da igual en que ruta lo haya registrado Wix:
- * respondemos siempre con este archivo, que se instala y se autodestruye.
- * Asi no dependemos de adivinar el nombre del archivo que uso el sitio viejo.
+ * Ese service worker se queda instalado en el navegador de quien visitó el
+ * sitio viejo y le sirve el HTML de antes desde su caché. Pero el navegador
+ * igual revisa, en cada visita, si hay versión nueva del archivo del service
+ * worker, y esa revisión siempre va a la red con la cabecera
+ * `Sec-Fetch-Dest: serviceworker` (o la vieja `Service-Worker: script`). Da
+ * igual en qué ruta lo haya registrado Wix: respondemos siempre con este
+ * archivo, que se instala, borra los cachés, se desregistra y recarga la
+ * pestaña. Así no dependemos de adivinar el nombre del archivo.
+ *
+ * Hasta el 7 de diciembre de 2026 había cuatro capas (esta, los archivos
+ * public/sw.js y compañía, sus cabeceras en next.config.ts, y el componente
+ * ServiceWorkerPurge más /reparar). Esta las cubre a todas: el middleware
+ * corre antes que los archivos de public, así que esos archivos nunca le
+ * llegaban al navegador en una revisión del service worker.
  */
 const KILL_SWITCH = `self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",(e)=>{e.waitUntil((async()=>{
@@ -54,5 +64,5 @@ export const config = {
   // no debe tocarlas — si las toca, /juditos acaba redirigido a /es/juditos
   // y la app no carga.
   // judimental es el landing de promoción, con su propio layout y sin idiomas.
-  matcher: "/((?!api|trpc|reparar|juditoads|juditos|judimental|_next|_vercel).*)",
+  matcher: "/((?!api|trpc|juditoads|juditos|judimental|_next|_vercel).*)",
 };

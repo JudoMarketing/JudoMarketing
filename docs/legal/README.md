@@ -1,31 +1,41 @@
-# Documentos Legales de Judo Marketing
+# Documentos legales de Judo Marketing
 
-Estamos comenzando desde cero: **no hay clientes bajo pólizas anteriores**, así que la
-base legal es UNA sola póliza unificada + el contrato de cliente. Las 8 pólizas viejas
-quedaron archivadas como referencia histórica y no se publican.
+Una sola política para todo (la Service Policy & Terms) y los contratos que
+salen del portal. Las 8 pólizas viejas quedaron archivadas como referencia y
+no se publican.
 
-## Documentos vigentes
+> Lo escribió una IA con criterio, no un abogado. Antes del primer cliente
+> grande, que un abogado de Florida lo lea.
 
-| Documento | Archivos | Uso |
-|---|---|---|
-| **Service Policy & Terms** (póliza única, EN) | `service-policy.md` (maestro) → `Service_Policy_and_Terms.pdf` (3 págs) | Se publica en www.judomarketing.net; todos la aceptan al registrarse. Versión ES para la web en Fase 2 |
-| **Acuerdo de Servicio — Cliente** (ES) | `contracts/acuerdo-de-servicio-cliente.md` → `contracts/Acuerdo_de_Servicio_Cliente.pdf` (2 págs) | El contrato que los vendedores llevan en su portal: firma del cliente + contrafirma de Administración. Versión EN en Fase 2 |
+## La política de servicio
 
-Regenerar ambos PDF: `python scripts/generate_legal_pdfs.py`
-(el PDF de la póliza se genera automáticamente desde `service-policy.md` — editar el
-markdown y regenerar).
+| Qué | Dónde |
+| --- | --- |
+| **El maestro** (inglés vigente y español informativo) | `src/content/service-policy.ts` |
+| La página que la muestra | `/legal` (`src/app/[locale]/legal/page.tsx`) |
+| El PDF que se descarga | `public/legal/Service_Policy_and_Terms.pdf` |
 
-## Contratos que salen del portal (09/2026)
+Si la política cambia:
+1. Se edita `src/content/service-policy.ts`, en inglés y en español, con la
+   fecha efectiva nueva.
+2. Se rehace el PDF con el texto en inglés de ese archivo y se reemplaza el
+   de `public/legal/`. Ya no hay script que lo arme solo: el que lo hacía
+   también armaba el contrato viejo y se retiró el 7 de diciembre de 2026.
+   Si se necesita, está en el historial de git
+   (`scripts/generate_legal_pdfs.py`).
 
-El programa de vendedores se retiró, y con él la firma en el teléfono del
-vendedor. Ahora los contratos se mandan desde el portal de admin, pestaña
-**Documentos**: se elige el tipo, se ponen los datos del cliente y el PDF sale
-ya firmado por Judo Marketing al correo del cliente, con un enlace de
-aceptación. La aceptación queda registrada (nombre, fecha, hora, IP) y el PDF
-se vuelve a emitir con ese bloque; esa es la versión definitiva.
+`docs/legal/service-policy.md` es solo un aviso que apunta al maestro.
+
+## Contratos que salen del portal
+
+Los contratos se mandan desde el portal de admin, pestaña **Documentos**: se
+elige el tipo, se ponen los datos del cliente y el PDF sale ya firmado por
+Judo Marketing al correo del cliente, con un enlace de aceptación. La
+aceptación queda registrada (nombre, fecha, hora, IP) y el PDF se vuelve a
+emitir con ese bloque; esa es la versión definitiva.
 
 | Contrato | Para | Texto maestro |
-|---|---|---|
+| --- | --- | --- |
 | Websites y apps | 12 meses; al terminar: seguir igual, solo hosting ($30/mes por consumo) o llevárselo todo | `src/content/documentos.ts` → `websites()` |
 | JuditoADS | suscripción mes a mes; el presupuesto de anuncios es del cliente y lo cobra Meta; Platform Data | `src/content/documentos.ts` → `juditoads()` |
 | Juditos (AI Assistants) | suscripción por asistente; límites de la IA; canales de mensajería; consumo base y ajuste | `src/content/documentos.ts` → `juditos()` |
@@ -33,62 +43,54 @@ se vuelve a emitir con ese bloque; esa es la versión definitiva.
 Los tres comparten: datos personales y HIPAA (nada de PHI sin BAA y
 configuración compatible, con costo), límite de responsabilidad (12 meses de
 cuotas), indemnidad, disponibilidad y terceros, ley de Florida y Miami-Dade,
-firma electrónica (E-SIGN y ley de Florida), acuerdo completo.
+firma electrónica (E-SIGN y ley de Florida) y acuerdo completo.
 
-**Aquí el maestro es el TypeScript, no un markdown:** el PDF se arma en el
-servidor al pulsar «Enviar» (`src/lib/documentos-pdf.ts`, con pdf-lib), con
-los datos del cliente ya puestos. No hay PDF estático que regenerar. El
-`acuerdo-de-servicio-cliente.md` de arriba queda como el contrato genérico
-descargable de `/legal`; el que se firma es el del portal.
+**El maestro es el TypeScript:** el PDF se arma en el servidor al pulsar
+«Enviar» (`src/lib/documentos-pdf.ts`, con pdf-lib), con los datos del
+cliente ya puestos. No hay PDF estático que regenerar. La firma de Junior que
+se estampa sale de `src/content/firma.ts` (`scripts/preparar_firma.py`).
 
-> Lo escribió una IA con criterio, no un abogado. Antes del primer cliente
-> grande, que un abogado de Florida lo lea.
+**Los contratos firmados se guardan siempre:** la tabla `signed_contracts` y
+el bucket `contracts` de Supabase tienen contratos de clientes reales. No se
+borran.
 
-## Qué resuelve la póliza única (decisiones del dueño, 08/05/2026)
+## Qué resuelve la política (decisiones de Junior, 5 ago 2026)
 
-- **Modelo de 12 meses** (§7): código, diseño, portales y dominio son de Judo durante el
-  primer año; con 12 pagos completos y cuenta al día, entrega por solicitud formal
-  escrita a admin@judomarketing.net.
-- **Garantía de Entrega de 30 días** (§6): única excepción al no-reembolso.
-- **Página de suspensión** (§8): "Temporalmente Desactivado" con marca de Judo y link a
-  www.judomarketing.net, sin publicidad, autorizada expresamente; sin recargos ni multas
-  por mora — la suspensión es la única consecuencia.
-- **Canal de comunicación** (§14): el contacto del cliente es su vendedor asignado;
-  administración solo por la página de contacto; solicitudes formales por escrito.
-- **Sin resultados garantizados** (§9): toda garantía promocional se define solo por su
-  remedio escrito (ej. "trabajamos gratis hasta lograrlo"), nunca como resultado
-  asegurado. *Regla de redacción para el sitio: el paquete "20% de tráfico" debe
-  expresarse así.*
-- **Privacidad** (§12): no se venden datos, eliminación de información sensible a 90
-  días, notificación de brechas (Florida), HIPAA/BAA para clientes de salud.
-- **Uso aceptable** (§10): prohíbe testimonios falsos y reseñas fabricadas — aplica
-  también a nosotros: las reseñas del home deben ser de clientes reales con permiso.
+- **Modelo de 12 meses** (§7): código, diseño, portales y dominio son de Judo
+  durante el primer año; con 12 pagos completos y la cuenta al día, se
+  entrega por solicitud escrita a admin@judomarketing.net.
+- **Garantía de Entrega de 30 días** (§6): la única excepción al
+  no-reembolso.
+- **Página de suspensión** (§8): «Temporalmente desactivado» con la marca de
+  Judo y enlace a www.judomarketing.net, sin publicidad, autorizada
+  expresamente. Sin recargos ni multas por mora: la suspensión es la única
+  consecuencia.
+- **Canal de comunicación** (§14): el contacto del cliente es su
+  representante de Judo Marketing; administración, por la página de
+  contacto; las solicitudes formales, por escrito.
+- **Sin resultados garantizados** (§9): toda garantía promocional se define
+  solo por su remedio escrito (por ejemplo, «trabajamos gratis hasta
+  lograrlo»), nunca como resultado asegurado.
+- **Privacidad** (§12): no se venden datos, la información sensible se
+  elimina a los 90 días, notificación de brechas por la ley de Florida y
+  HIPAA/BAA para clientes de salud.
+- **Uso aceptable** (§10): prohíbe testimonios falsos y reseñas fabricadas.
+  Vale también para nosotros: las reseñas del sitio son de clientes reales y
+  con permiso.
 
-## Publicación web (Fase 2 — hecho)
+## Solicitudes de autoridades
 
-- ✅ **Página /legal del sitio** — bilingüe: EN exacto al PDF oficial + traducción ES
-  informativa (`src/content/service-policy.ts`), con nota de que la versión en inglés es
-  la vigente y los 3 PDF descargables (copias en `public/legal/`). Enlazada en el footer.
-- ✅ **Acuerdo del Programa de Vendedores** — creado:
-  `contracts/acuerdo-programa-vendedores.md` → `Acuerdo_Programa_Vendedores.pdf`
-  (2 págs). Contratista independiente, aprobación manual + foto obligatoria, comisión
-  "según acuerdo individual" (sin cifras ni promesas de ingreso — regla del dueño),
-  comisiones solo mientras el cliente esté activo y al día, referidos de un nivel,
-  responsabilidad de datos, terminación libre, impuestos por cuenta del vendedor.
+El procedimiento está en `solicitudes-de-autoridades.md` y en la sección 20
+de la política.
 
-> Si se edita `service-policy.md`: regenerar PDF (`python scripts/generate_legal_pdfs.py`),
-> copiar a `public/legal/` y actualizar `src/content/service-policy.ts` (EN y ES).
+## Lo que falta
 
-## 📄 Documentos que FALTAN (fases posteriores)
-
-1. **Términos de los Portales** — cuentas de usuario, seguridad de claves, uso aceptable
-   de los portales de admin/vendedor/cliente. *(Crear en Fase 3 junto con el registro.)*
-2. **Política de Cookies / Consentimiento** — cuando se agregue analytics (Fase SEO).
-3. **Términos del Chatbot** — cuando se active el chat con IA (Fase chatbot).
-4. **Versión EN** del contrato de cliente y del acuerdo de vendedores (hoy solo ES).
+Pendiente desde agosto de 2026:
+1. **Política de cookies y consentimiento.**
+2. **Términos del chatbot** del sitio.
 
 ## Archivo histórico
 
-`archive/pdf-originales/` contiene las 8 pólizas separadas (07/06/2026) que nunca se
-publicaron. Se conservan solo como referencia; la Service Policy & Terms las reemplaza
-por completo.
+`archive/pdf-originales/` tiene las 8 pólizas separadas (6 jul 2026) que nunca
+se publicaron. Se conservan solo como referencia; la Service Policy & Terms
+las reemplaza por completo.

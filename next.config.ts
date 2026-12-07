@@ -8,17 +8,6 @@ const withNextIntl = createNextIntlPlugin();
 // dependencia del build). Hace falta cuando una página nueva trae clases de
 // Tailwind y producción sale con el CSS viejo: cambiar globals.css no bastó.
 
-// Rutas donde el sitio viejo de Wix pudo registrar un service worker. Servimos
-// ahi nuestro kill switch y le prohibimos al navegador cachearlo, para que en
-// su proxima revision se instale y se autodestruya.
-const SW_PATHS = [
-  "/service-worker.js",
-  "/sw.js",
-  "/serviceworker.js",
-  "/firebase-messaging-sw.js",
-  "/wix-sw.js",
-];
-
 const nextConfig: NextConfig = {
   // Sin la cabecera X-Powered-By: no hay por qué anunciar el framework.
   poweredByHeader: false,
@@ -64,10 +53,11 @@ const nextConfig: NextConfig = {
   // Las direcciones viejas del portafolio, por si Google alcanzó a verlas
   async redirects() {
     return [
-      // El QR de las tarjetas de presentación (docs/tarjetas). Corto para que
-      // el código salga grande y fácil de leer, medido en Analytics como
-      // tarjeta, y temporal a propósito: si un día el QR debe llevar a otra
-      // página, se cambia aquí sin reimprimir ninguna tarjeta.
+      // El QR de las tarjetas de presentación (pieza «Tarjetas de
+      // presentación» de la Biblioteca Judo). Corto para que el código salga
+      // grande y fácil de leer, medido en Analytics como tarjeta, y temporal
+      // a propósito: si un día el QR debe llevar a otra página, se cambia
+      // aquí sin reimprimir ninguna tarjeta.
       {
         source: "/card",
         destination: "/showcase?utm_source=business_card&utm_medium=print&utm_campaign=junior_osorio",
@@ -86,6 +76,11 @@ const nextConfig: NextConfig = {
       { source: "/es/recuperar", destination: "/juditoads/login", permanent: false },
       { source: "/reset", destination: "/juditoads/login", permanent: false },
       { source: "/es/reset", destination: "/juditoads/login", permanent: false },
+
+      // /reparar era el botón de emergencia contra el service worker del Wix
+      // viejo. Esa protección quedó solo en src/middleware.ts; un enlace
+      // viejo a /reparar lleva al inicio.
+      { source: "/reparar", destination: "/", permanent: false },
 
       { source: "/portfolio", destination: "/showcase", permanent: true },
       { source: "/es/portafolio", destination: "/es/showcase", permanent: true },
@@ -128,26 +123,13 @@ const nextConfig: NextConfig = {
       },
       // Los PDFs no pueden llevar <link rel="canonical">, y Google marcó la
       // política en PDF como "duplicado sin canonical" de /legal, que dice lo
-      // mismo en HTML. Un PDF sí puede decirlo por cabecera. El contrato no
-      // tiene versión HTML que lo represente: no se indexa y listo.
+      // mismo en HTML. Un PDF sí puede decirlo por cabecera.
       {
         source: "/legal/Service_Policy_and_Terms.pdf",
         headers: [
           { key: "Link", value: '<https://www.judomarketing.net/legal>; rel="canonical"' },
         ],
       },
-      {
-        source: "/legal/Acuerdo_de_Servicio_Cliente.pdf",
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
-      ...SW_PATHS.map((source) => ({
-        source,
-        headers: [
-          { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
-          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
-          { key: "Service-Worker-Allowed", value: "/" },
-        ],
-      })),
     ];
   },
 };

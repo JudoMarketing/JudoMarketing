@@ -128,21 +128,10 @@
     "sections": {
       "websitesTitle": "Websites",
       "websitesSub": "Tu negocio en línea, con tu propio panel de control.",
-      "socialTitle": "JuditoADS",
-      "socialSub": "Tu publicidad en Facebook e Instagram, lanzada por ti.",
-      "aiTitle": "AI Assistants",
-      "aiSub": "Un asistente que atiende a tus clientes a toda hora.",
       "diagnosticSub": "Te decimos qué arreglar primero, con fechas."
     },
-    "nav": {
-      "websites": "Websites",
-      "social": "JuditoADS",
-      "ai": "AI Assistants"
-    },
     "kicker": {
-      "websites": "Te encuentran",
-      "social": "Te ven",
-      "ai": "Te contestan"
+      "websites": "Te encuentran"
     },
     "essential": {
       "name": "Esenciales",
@@ -176,35 +165,6 @@
         "Diseño nativo",
         "Actualizaciones incluidas"
       ]
-    },
-    "juditoads": {
-      "name": "JuditoADS",
-      "body": "Conecta tu cuenta de Meta, sube tus fotos y lanza. Judito te guía en cada paso.",
-      "features": [
-        "Tú pones el presupuesto",
-        "Resultados en vivo",
-        "Reportes en PDF",
-        "Pausa cuando quieras"
-      ],
-      "priceNote": "+ lo que inviertas en Meta, que le pagas directo a ellos",
-      "cta": "Entrar a JuditoADS",
-      "free": "14 días gratis."
-    },
-    "assistant": {
-      "name": "AI Assistants",
-      "body": "Sabe qué vendes, tus precios y tus horarios. Atiende a los curiosos; tú atiendes a los que compran.",
-      "features": [
-        "Messenger, Instagram y WhatsApp",
-        "Responde de madrugada",
-        "Te pasa al cliente listo",
-        "Entrenado con tu negocio"
-      ],
-      "demo": "Pruébalo aquí mismo",
-      "demoNote": "El robot de esta página es uno de estos.",
-      "cta": "Quiero uno",
-      "from": "desde",
-      "plans": "Hasta 3 Juditos, cada uno con su propio cerebro",
-      "pro": "Juditos Pro, con memoria y razonamiento: {pro}/mes"
     },
     "diffTitle": "Por qué con nosotros",
     "diff": {
@@ -279,20 +239,6 @@
       "note": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
       "cta": "Ver el diagnóstico"
     }
-  },
-  "login": {
-    "title": "Portales",
-    "subtitle": "Un solo lugar para gestionar tu negocio con nosotros.",
-    "soon": "Muy pronto",
-    "clients": {
-      "title": "Portal de Clientes",
-      "description": "Administra tu website, contenido, usuarios y pagos desde un solo lugar."
-    },
-    "sellers": {
-      "title": "Portal de Vendedores",
-      "description": "Registra tus visitas, sigue tus ventas y observa crecer tus metas."
-    },
-    "back": "Volver al inicio"
   },
   "mascot": {
     "greeting": "¿Quieres más clientes? Empieza con un diagnóstico de $99: comparamos tu negocio con tu competencia.",
@@ -398,16 +344,11 @@
     "subtitle": "Una sola política clara: cómo te protegemos y cómo trabajamos.",
     "officialNote": "La versión oficial y legalmente vigente de esta política es la versión en inglés. Esta traducción al español es informativa.",
     "downloads": "Documentos descargables",
-    "policyPdf": "Política de Servicio y Términos (PDF)",
-    "clientPdf": "Acuerdo de Servicio, Cliente (PDF)"
+    "policyPdf": "Política de Servicio y Términos (PDF)"
   },
   "footerLegal": {
     "legal": "Política de Servicio y Términos",
     "contact": "Contacto"
-  },
-  "buy": {
-    "subscribe": "Suscribirme",
-    "secure": "Pago seguro con Stripe"
   },
   "zelle": {
     "chooseTitle": "¿Cómo prefieres pagar?",
@@ -421,7 +362,6 @@
     "amountLabel": "Monto del plan",
     "thenUpload": "Cuando hagas la transferencia, sube aquí tu captura con tu nombre:",
     "payerName": "Tu nombre completo",
-    "refCode": "Código de referido (opcional, nombre de tu vendedor)",
     "source": "¿Dónde supiste de nosotros? (opcional)",
     "sourceGoogle": "Google",
     "sourceFriend": "Un amigo",

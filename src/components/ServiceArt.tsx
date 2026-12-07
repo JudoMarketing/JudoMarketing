@@ -1,12 +1,11 @@
 import Image from "next/image";
 
 /**
- * Las tres ilustraciones de los servicios.
+ * La ilustración de los servicios.
  *
- * Cada una tiene un trabajo: explicar el servicio sin que haya que leer. Un
- * párrafo menos por cada dibujo que se entienda. Los archivos viven en
- * public/servicios y comparten estilo, así que las tres secciones se leen como
- * una sola marca.
+ * Tiene un trabajo: explicar el servicio sin que haya que leer. Un párrafo
+ * menos por cada dibujo que se entienda. Los archivos viven en
+ * public/servicios.
  *
  * Se guardan recortadas al contenido y a 1200 de ancho, que es de sobra para
  * el tamaño más grande en que se muestran; Next/Image sirve la medida que haga
@@ -20,7 +19,7 @@ import Image from "next/image";
 /**
  * Desvanecido opcional para un render que venga sobre fondo opaco: una
  * máscara radial funde sus orillas con el fondo del sitio. Hoy ninguna lo
- * usa (las tres son PNG transparentes), pero quitarle el fondo a mano a un
+ * usa (la de Websites es PNG transparente), pero quitarle el fondo a mano a un
  * render deja manchas, así que esto se queda por si llega otro sobre negro.
  */
 const DESVANECIDO = "radial-gradient(ellipse 56% 56% at 50% 50%, #000 58%, transparent 100%)";
@@ -66,17 +65,4 @@ export function ArteWebsites({ className = "" }: { className?: string }) {
   return (
     <Ilustracion src="/servicios/websites.png" alto={686} className={className} prioridad />
   );
-}
-
-/**
- * JuditoADS: la mascota levantando el nombre. Es más logo que escena, y va
- * con la marca. PNG con transparencia de origen: no necesita desvanecido.
- */
-export function ArteAds({ className = "" }: { className?: string }) {
-  return <Ilustracion src="/servicios/juditoads.png" alto={1065} className={className} />;
-}
-
-/** Juditos: la familia de asistentes, cada uno con su oficio. Transparente de origen. */
-export function ArteAi({ className = "" }: { className?: string }) {
-  return <Ilustracion src="/servicios/ai-assistants.png" alto={689} className={className} />;
 }

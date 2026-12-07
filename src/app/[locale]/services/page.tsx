@@ -4,19 +4,19 @@ import { use } from "react";
 import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
 import EleccionContacto from "@/components/EleccionContacto";
-import { ArteWebsites, ArteAds, ArteAi } from "@/components/ServiceArt";
+import { ArteWebsites } from "@/components/ServiceArt";
 import Icono, { type IconName } from "@/components/Icono";
 import { pageMetadata } from "@/lib/seo";
-import { cuotaInicio, cuotaInicioTexto, descuento, DIAS_DIAGNOSTICO, mesesGratisPagoUnico, pagoUnico, pagoUnicoTexto, precioAntes, precioTexto, usd, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRECIO_ASISTENTE, PRECIO_ASISTENTE_PRO } from "@/lib/pricing";
+import { cuotaInicio, cuotaInicioTexto, descuento, DIAS_DIAGNOSTICO, mesesGratisPagoUnico, pagoUnico, pagoUnicoTexto, precioAntes, precioTexto, usd, PRECIO_DIAGNOSTICO } from "@/lib/pricing";
 
 /**
- * Tres servicios, tres colores, poco texto.
+ * Los servicios de Judo: Websites (tres planes) y el Full Diagnostic, cada
+ * uno con su color (clases .svc-* en globals.css), su dibujo y poco texto.
  *
- * El problema que resuelve esta página: con Websites, JuditoADS y AI
- * Assistants juntos, todo se veía igual de morado y el visitante no sabía
- * dónde terminaba uno y empezaba el otro. Cada familia trae ahora su color
- * (clases .svc-* en globals.css), su dibujo y una frase de tres palabras que
- * dice para qué sirve. Lo que antes eran párrafos ahora son cuatro viñetas.
+ * JuditoADS y Juditos son negocios aparte que Judo Marketing administra
+ * (Junior, 25 de noviembre de 2026): viven solo en el menú de arriba, que
+ * enlaza a sus apps. Sus secciones se borraron de esta página el 7 de
+ * diciembre de 2026.
  */
 export const revalidate = 3600;
 
@@ -31,14 +31,6 @@ export async function generateMetadata({
 
 type DiffItem = { title: string; description: string };
 type FaqItem = { q: string; a: string };
-
-/**
- * JuditoADS y Juditos son negocios aparte que Judo Marketing administra
- * (Junior, 25 de noviembre de 2026): por ahora viven solo en el header, que
- * enlaza a sus apps. Sus secciones se quedan escritas aquí, apagadas; para
- * volver a mostrarlas, esto en true.
- */
-const NEGOCIOS_HERMANOS = false;
 
 /** La entrada: lo que hace Judo, de un vistazo y con su color. */
 const FAMILIAS: readonly { id: string; ancla: string; clase: string; icono: IconName; kicker: string; titulo: string; sub: string }[] = [
@@ -70,7 +62,7 @@ export default function ServicesPage({
 
   return (
     <div className="judo-glow">
-      {/* ── ENTRADA: los tres, de un vistazo y con su color ──────────── */}
+      {/* ── ENTRADA: los servicios, de un vistazo y con su color ─────── */}
       <section className="mx-auto max-w-6xl px-6 pt-20 pb-4 text-center">
         <h1 className="hero-in text-4xl font-bold sm:text-6xl">{t("title")}</h1>
         <p
@@ -232,127 +224,6 @@ export default function ServicesPage({
           </div>
         </Reveal>
       </section>
-
-      {NEGOCIOS_HERMANOS && (
-        <>
-      {/* ── JUDITOADS ────────────────────────────────────────────────────
-          Vive como app aparte bajo /juditoads (rewrite en next.config.ts),
-          por eso el enlace es un <a> normal y no pasa por el enrutado de
-          idiomas. */}
-      <section
-        id="juditoads"
-        className="svc svc-ads mx-auto max-w-6xl scroll-mt-24 px-6 py-12"
-      >
-        <Reveal>
-          <div className="svc-card p-7 sm:p-10">
-            <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-              <div>
-                <span className="svc-tag">📣 {t("kicker.social")}</span>
-                <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-                  {t("juditoads.name")}
-                </h2>
-                <p className="mt-3 text-judo-fog/70">{t("juditoads.body")}</p>
-                <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-                  {(t.raw("juditoads.features") as string[]).map((feature) => (
-                    <li key={feature} className="svc-check text-sm text-judo-fog/80">
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <ArteAds className="mx-auto w-full max-w-md" />
-                <div className="mt-6 rounded-2xl border border-judo-lilac/15 bg-judo-black/40 p-6 text-center">
-                  <p className="display-num text-5xl font-bold">
-                    ${PRECIO_JUDITOADS}
-                    <span className="text-2xl" style={{ color: "var(--svc-luz)" }}>
-                      {t("perMonth")}
-                    </span>
-                  </p>
-                  <p
-                    className="mt-2 text-sm font-bold"
-                    style={{ color: "var(--svc-luz)" }}
-                  >
-                    {t("juditoads.free")}
-                  </p>
-                  <p className="mt-1.5 text-xs text-judo-fog/55">
-                    {t("juditoads.priceNote")}
-                  </p>
-                  <a href="/juditoads" className="svc-btn mt-5">
-                    {t("juditoads.cta")} →
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── AI ASSISTANTS ────────────────────────────────────────────── */}
-      <section
-        id="ai-assistants"
-        className="svc svc-ai mx-auto max-w-6xl scroll-mt-24 px-6 py-12 pb-20"
-      >
-        <Reveal>
-          <div className="svc-card p-7 sm:p-10">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-              <div className="order-2 lg:order-1">
-                <ArteAi className="mx-auto w-full max-w-md" />
-                <div className="mt-6 rounded-2xl border border-judo-lilac/15 bg-judo-black/40 p-6 text-center">
-                  <p className="display-num text-5xl font-bold">
-                    <span className="mr-1 text-lg font-semibold text-judo-fog/60">
-                      {t("assistant.from")}
-                    </span>
-                    ${PRECIO_ASISTENTE}
-                    <span className="text-2xl" style={{ color: "var(--svc-luz)" }}>
-                      {t("perMonth")}
-                    </span>
-                  </p>
-                  <p className="mt-2 text-sm text-judo-fog/75">{t("assistant.plans")}</p>
-                  <p className="mt-1 text-xs text-judo-fog/50">
-                    {t("assistant.pro", { pro: `$${PRECIO_ASISTENTE_PRO}` })}
-                  </p>
-                  {/* La mejor prueba del servicio es la que ya corre en esta página */}
-                  <p
-                    className="mt-4 text-xs font-bold tracking-wide uppercase"
-                    style={{ color: "var(--svc-luz)" }}
-                  >
-                    👇 {t("assistant.demo")}
-                  </p>
-                  <p className="mt-1 text-xs text-judo-fog/55">
-                    {t("assistant.demoNote")}
-                  </p>
-                  {/* Juditos es otra app bajo /juditos: <a> normal, fuera del
-                      enrutado de idiomas. Va a su página pública (planes y
-                      botón de contratar); /juditos/mi pide login y a un
-                      visitante nuevo lo mandaba a la pantalla de acceso. */}
-                  <a href="/juditos" className="svc-btn mt-5">
-                    {t("assistant.cta")} →
-                  </a>
-                </div>
-              </div>
-
-              <div className="order-1 lg:order-2">
-                <span className="svc-tag">🤖 {t("kicker.ai")}</span>
-                <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-                  {t("assistant.name")}
-                </h2>
-                <p className="mt-3 text-judo-fog/70">{t("assistant.body")}</p>
-                <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-                  {(t.raw("assistant.features") as string[]).map((feature) => (
-                    <li key={feature} className="svc-check text-sm text-judo-fog/80">
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-        </>
-      )}
 
       {/* ── POR QUÉ CON NOSOTROS ─────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-6 pb-20">

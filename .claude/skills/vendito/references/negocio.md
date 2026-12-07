@@ -17,7 +17,7 @@ Lo que Vendito tiene que saber sin buscarlo. Si algo de aquí choca con
 - **Contacto:** WhatsApp +1 305 934 9981 · admin@judomarketing.net ·
   www.judomarketing.net · Instagram @judo.marketing.
 
-## Lo que vendemos (precios de Estados Unidos, 14 y 25 nov 2026)
+## Lo que vendemos (precios del 14 y 25 nov 2026)
 
 Las cifras salen de `src/content/pricing.json`. Si cambian ahí, cambian aquí.
 
@@ -36,9 +36,8 @@ son Judo Marketing:** no se venden en piezas de Judo y en judomarketing.net
 viven solo en el header. Sus precios, por si alguien pregunta: **JuditoADS
 $40/mes, Juditos (asistentes con IA) $60/mes y Juditos Pro $100/mes.**
 
-**Latinoamérica tiene sus propios precios** (website $150, evaluación $50):
-están en los PDF «Desde Miami» y «Desde $50 al mes» de la Biblioteca. No se
-mezclan con los de Estados Unidos.
+**El canal de vendedores en Latinoamérica se retiró el 7 de diciembre de
+2026**, y con él sus precios: hay una sola lista de precios, la de arriba.
 
 ## Lo que podemos probar (las pruebas de venta)
 

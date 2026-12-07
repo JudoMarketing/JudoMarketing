@@ -128,21 +128,10 @@
     "sections": {
       "websitesTitle": "Websites",
       "websitesSub": "Your business online, with your own admin panel.",
-      "socialTitle": "JuditoADS",
-      "socialSub": "Your Facebook and Instagram ads, launched by you.",
-      "aiTitle": "AI Assistants",
-      "aiSub": "An assistant that answers your customers around the clock.",
       "diagnosticSub": "We tell you what to fix first, with dates."
     },
-    "nav": {
-      "websites": "Websites",
-      "social": "JuditoADS",
-      "ai": "AI Assistants"
-    },
     "kicker": {
-      "websites": "They find you",
-      "social": "They see you",
-      "ai": "They get answers"
+      "websites": "They find you"
     },
     "essential": {
       "name": "Essential",
@@ -176,35 +165,6 @@
         "Native design",
         "Updates included"
       ]
-    },
-    "juditoads": {
-      "name": "JuditoADS",
-      "body": "Connect your Meta account, upload your photos and launch. Judito walks you through it.",
-      "features": [
-        "You set the budget",
-        "Live results",
-        "PDF reports",
-        "Pause anytime"
-      ],
-      "priceNote": "+ whatever you spend on Meta, paid straight to them",
-      "cta": "Open JuditoADS",
-      "free": "14 days free."
-    },
-    "assistant": {
-      "name": "AI Assistants",
-      "body": "It knows what you sell, your prices and your hours. It handles the browsers; you handle the buyers.",
-      "features": [
-        "Messenger, Instagram and WhatsApp",
-        "Answers at 3am",
-        "Hands you the ready ones",
-        "Trained on your business"
-      ],
-      "demo": "Try it right here",
-      "demoNote": "The robot on this page is one of them.",
-      "cta": "I want one",
-      "from": "from",
-      "plans": "Up to 3 Juditos, each with its own brain",
-      "pro": "Juditos Pro, with memory and reasoning: {pro}/mo"
     },
     "diffTitle": "Why us",
     "diff": {
@@ -279,20 +239,6 @@
       "note": "One payment · PDF in {days} business days · No commitment",
       "cta": "See the diagnostic"
     }
-  },
-  "login": {
-    "title": "Portals",
-    "subtitle": "One place to manage your business with us.",
-    "soon": "Coming soon",
-    "clients": {
-      "title": "Client Portal",
-      "description": "Manage your website, content, users, and payments from one place."
-    },
-    "sellers": {
-      "title": "Seller Portal",
-      "description": "Log your visits, track your sales, and watch your goals grow."
-    },
-    "back": "Back to home"
   },
   "mascot": {
     "greeting": "Want more customers? Start with a $99 diagnostic: we compare your business with your competitors.",
@@ -398,16 +344,11 @@
     "subtitle": "One clear policy: how we protect you and how we work.",
     "officialNote": "The English version of this policy is the official, legally binding version.",
     "downloads": "Downloadable documents",
-    "policyPdf": "Service Policy & Terms (PDF)",
-    "clientPdf": "Client Service Agreement (PDF)"
+    "policyPdf": "Service Policy & Terms (PDF)"
   },
   "footerLegal": {
     "legal": "Service Policy & Terms",
     "contact": "Contact"
-  },
-  "buy": {
-    "subscribe": "Subscribe",
-    "secure": "Secure checkout with Stripe"
   },
   "zelle": {
     "chooseTitle": "How would you like to pay?",
@@ -421,7 +362,6 @@
     "amountLabel": "Plan amount",
     "thenUpload": "Once you make the transfer, upload your screenshot with your name:",
     "payerName": "Your full name",
-    "refCode": "Referral code (optional, your seller's name)",
     "source": "Where did you hear about us? (optional)",
     "sourceGoogle": "Google",
     "sourceFriend": "A friend",

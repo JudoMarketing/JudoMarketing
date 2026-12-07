@@ -12,9 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         // El portal de clientes (JuditoADS) es privado: nada que indexar
         "/juditoads/app",
         "/juditoads/api/",
-        "/suspended-demo",
         "/intake",
-        "/es/demo-suspension",
         // Enlaces de aceptación de contratos: privados, uno por cliente
         "/acepto/",
         "/es/acepto/",

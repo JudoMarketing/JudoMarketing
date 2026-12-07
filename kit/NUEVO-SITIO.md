@@ -27,28 +27,27 @@ en el mismo correo del contrato.
 6. **Moneda** y **día de cobro** (1 al 28)
 7. **Método de pago** (Stripe, Zelle, transferencia, cripto)
 8. **Días de gracia** antes de apagar por falta de pago (por defecto 7)
-9. **Vendedor asignado** (o "yo" si es venta directa del dueño)
-10. **Costos** que va a tener el sitio: dominio al año, hosting al mes,
+9. **Costos** que va a tener el sitio: dominio al año, hosting al mes,
     inversión en ads, servicios de terceros. **Sin esto el panel muestra
     facturación, nunca ganancia.**
 
 ### De las personas
 
-11. **Contacto principal**: nombre, cargo, correo, WhatsApp, idioma
-12. **Contacto de respaldo** (el día que el principal no conteste)
-13. **Quién decide** y **quién paga** — con frecuencia no son la misma
+10. **Contacto principal**: nombre, cargo, correo, WhatsApp, idioma
+11. **Contacto de respaldo** (el día que el principal no conteste)
+12. **Quién decide** y **quién paga** — con frecuencia no son la misma
     persona, y el día que haya que cobrar eso importa
-14. **Zona horaria** del cliente
+13. **Zona horaria** del cliente
 
 ### Los accesos (lo más importante)
 
-15. **Search Console** — que agregue a Judo como propietario de la propiedad
-16. **Google Analytics 4** — ID de propiedad + acceso de lectura
-17. **Perfil de Empresa de Google** — rol de administrador, si tiene local
-18. **Meta Business** — acceso a la página y al pixel
-19. **Procesador de pagos** — lectura, o mejor un webhook hacia el panel: así
+14. **Search Console** — que agregue a Judo como propietario de la propiedad
+15. **Google Analytics 4** — ID de propiedad + acceso de lectura
+16. **Perfil de Empresa de Google** — rol de administrador, si tiene local
+17. **Meta Business** — acceso a la página y al pixel
+18. **Procesador de pagos** — lectura, o mejor un webhook hacia el panel: así
     el ingreso llega del banco y no del sitio auto-reportándose
-20. **Registrar del dominio** y **correo del negocio**
+19. **Registrar del dominio** y **correo del negocio**
 
 > En el portal, cada website trae la lista de accesos ya creada, con su
 > estado: pendiente → solicitado → otorgado. No se cierra un alta con

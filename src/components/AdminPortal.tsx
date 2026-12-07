@@ -205,20 +205,6 @@ type JuditoUser = {
   dadaDeBaja?: boolean;
 };
 
-type ContractRow = {
-  id: string;
-  client_name: string;
-  business_name: string | null;
-  client_email: string;
-  plan: string;
-  monthly_price: number;
-  domain: string | null;
-  pdf_path: string;
-  code: string;
-  /** Nulo = contrato pendiente: se cerró la venta y su website no existe. */
-  site_id: string | null;
-  created_at: string;
-};
 type PayRow = {
   amount: number;
   paid_at: string;
@@ -428,7 +414,6 @@ export default function AdminPortal() {
   const [proofs, setProofs] = useState<ProofRow[]>([]);
   const [sites, setSites] = useState<SiteRow[]>([]);
   const [reviews, setReviews] = useState<ReviewModRow[]>([]);
-  const [contractRows, setContractRows] = useState<ContractRow[]>([]);
   const [payRows, setPayRows] = useState<PayRow[]>([]);
   const [metrics, setMetrics] = useState<Record<string, SiteMetric>>({});
   const [finance, setFinance] = useState<FinanceRow[]>([]);
@@ -463,7 +448,7 @@ export default function AdminPortal() {
   );
 
   const loadAll = useCallback(async () => {
-    const [proofRes, siteRes, metricsRes, finRes, accRes, contractRes, payRes, revRes, intakeRes] = await Promise.all([
+    const [proofRes, siteRes, metricsRes, finRes, accRes, payRes, revRes, intakeRes] = await Promise.all([
       supabase
         .from("payment_proofs")
         .select("*")
@@ -486,13 +471,6 @@ export default function AdminPortal() {
         .from("site_accesses")
         .select("id,status")
         .in("status", ["pendiente", "solicitado"]),
-      supabase
-        .from("signed_contracts")
-        .select(
-          "id,client_name,business_name,client_email,plan,monthly_price,domain,pdf_path,code,site_id,created_at"
-        )
-        .order("created_at", { ascending: false })
-        .limit(500),
       supabase
         .from("payments")
         .select("amount,paid_at,site_id,method")
@@ -541,7 +519,6 @@ export default function AdminPortal() {
       if (siteRes.data) huellaShowcase.current = huella;
     }
     setReviews((revRes.data as ReviewModRow[]) ?? []);
-    setContractRows((contractRes.data as ContractRow[]) ?? []);
     setPayRows((payRes.data as unknown as PayRow[]) ?? []);
     setFinance((finRes.data as FinanceRow[]) ?? []);
     setAccessGaps((accRes.data ?? []).length);
@@ -819,183 +796,6 @@ export default function AdminPortal() {
     } catch {
       flash("No se pudo avisar a los buscadores");
     }
-  };
-
-  /** Abre el PDF firmado. El bucket es privado: se pide un enlace de una hora. */
-  const abrirContrato = async (c: ContractRow) => {
-    const { data, error } = await supabase.storage
-      .from("contracts")
-      .createSignedUrl(c.pdf_path, 3600);
-    if (error || !data) return flash(`No se pudo abrir el contrato: ${error?.message}`);
-    window.open(data.signedUrl, "_blank", "noopener");
-  };
-
-  /**
-   * Cuelga el contrato de un website. Mientras no tenga uno queda pendiente:
-   * es una venta cerrada cuyo sitio todavía no existe.
-   *
-   * Casi siempre el website nace antes que el contrato: primero se le hace el
-   * borrador al cliente y solo cuando lo aprueba se firma y se paga. Eso quiere
-   * decir que el website se creó con el precio de arranque, y que el contrato
-   * es el que trae los números de verdad. Al colgarlo se ofrece copiarlos: si
-   * no, el sitio se queda cobrando lo que se tecleó al abrirlo.
-   */
-  const asignarContrato = async (c: ContractRow, siteId: string) => {
-    const err = fallo(
-      await supabase
-        .from("signed_contracts")
-        .update({ site_id: siteId || null })
-        .eq("id", c.id)
-        .select("id")
-    );
-    if (err) return flash(`No se guardó: ${err}`);
-    if (!siteId) {
-      flash(`Contrato ${c.code} sin website: vuelve a quedar pendiente`);
-      return void loadAll();
-    }
-
-    const actor = (await supabase.auth.getUser()).data.user?.id ?? null;
-    await supabase.from("site_events").insert({
-      site_id: siteId,
-      kind: "contrato_firmado",
-      detail: `Contrato ${c.code} de ${c.client_name}, $${Number(c.monthly_price).toFixed(2)}/mes`,
-      actor,
-    });
-
-    // Lo que dice el contrato firmado contra lo que tiene puesto el website
-    const sitio = sites.find((s) => s.id === siteId);
-    const precioContrato = Number(c.monthly_price);
-    const cambios: Record<string, unknown> = {};
-    const lista: string[] = [];
-    if (sitio && precioContrato > 0 && Number(sitio.monthly_price) !== precioContrato) {
-      cambios.monthly_price = precioContrato;
-      lista.push(
-        `Precio: $${Number(sitio.monthly_price).toFixed(2)} → $${precioContrato.toFixed(2)}`
-      );
-    }
-
-    if (lista.length === 0) {
-      flash(`Contrato ${c.code} asignado ✓ Ya sale en el expediente del website`);
-      return void loadAll();
-    }
-
-    if (
-      !window.confirm(
-        `El contrato firmado no dice lo mismo que ${sitio!.name}:\n\n${lista.join(
-          "\n"
-        )}\n\n¿Dejo el website igual que el contrato? (Cancelar deja el website como está.)`
-      )
-    ) {
-      flash(`Contrato ${c.code} asignado ✓ El website quedó como estaba`);
-      return void loadAll();
-    }
-
-    const sErr = fallo(
-      await supabase.from("sites").update(cambios).eq("id", siteId).select("id")
-    );
-    if (sErr) {
-      flash(`Contrato asignado, pero no se pudo copiar: ${sErr}`);
-      return void loadAll();
-    }
-    await supabase.from("site_events").insert({
-      site_id: siteId,
-      // La bitácora solo acepta los tipos de la migración 0016; esto es una nota
-      kind: "nota",
-      detail: `Copiado del contrato ${c.code}: ${lista.join(" · ")}`,
-      actor,
-    });
-    flash(`Contrato ${c.code} asignado y website actualizado ✓`);
-    void loadAll();
-  };
-
-  /**
-   * Borra un contrato que nunca se volvió cliente: firmó y no pagó, o se
-   * arrepintió. Se lleva también el PDF, para no dejar archivos huérfanos.
-   *
-   * Un contrato es evidencia, así que pregunta dos veces cuando el website al
-   * que pertenece está activo: ese cliente sí está pagando y ese documento
-   * es lo que respalda el cobro.
-   */
-  const borrarContrato = async (c: ContractRow) => {
-    const sitio = sites.find((s) => s.id === c.site_id);
-    if (
-      !window.confirm(
-        `¿Borrar el contrato ${c.code} de ${c.client_name}? Se borra el PDF firmado y no se puede deshacer.`
-      )
-    )
-      return;
-    if (
-      sitio?.status === "activo" &&
-      !window.confirm(
-        `Ojo: ${sitio.name} está ACTIVO y este es el documento que respalda su cobro. Si lo borras te quedas sin con qué sustentar el pago ni una suspensión. ¿Aun así lo borras?`
-      )
-    )
-      return;
-
-    const err = fallo(
-      await supabase.from("signed_contracts").delete().eq("id", c.id).select("id")
-    );
-    if (err) return flash(`No se borró: ${err}`);
-
-    // El archivo va después: si falla, al menos la fila ya no cuenta como venta
-    const { error: archivoErr } = await supabase.storage
-      .from("contracts")
-      .remove([c.pdf_path]);
-
-    await supabase.from("audit_log").insert({
-      actor: (await supabase.auth.getUser()).data.user?.id,
-      action: "contract_deleted",
-      target: `${c.code} · ${c.client_name}${sitio ? ` · ${sitio.name}` : ""}`,
-    });
-
-    flash(
-      archivoErr
-        ? `Contrato ${c.code} borrado, pero el PDF quedó guardado (${archivoErr.message})`
-        : `Contrato ${c.code} borrado ✓`
-    );
-    void loadAll();
-  };
-
-  /**
-   * Crea el website que le falta a un contrato y lo deja ya asignado.
-   * Es el camino natural de un contrato pendiente.
-   */
-  const sitioDesdeContrato = async (c: ContractRow) => {
-    const { data: client, error: cErr } = await supabase
-      .from("clients")
-      .insert({ full_name: c.client_name, business_name: c.business_name })
-      .select("id")
-      .single();
-    if (cErr || !client) return flash(`Error: ${cErr?.message}`);
-    const { data: site, error: sErr } = await supabase
-      .from("sites")
-      .insert({
-        name: c.business_name || c.client_name,
-        domain: c.domain || null,
-        monthly_price: Number(c.monthly_price),
-        client_id: client.id,
-        status: "en_desarrollo",
-      })
-      .select("id")
-      .single();
-    if (sErr || !site) return flash(`Error: ${sErr?.message}`);
-    const motivoContrato = fallo(
-      await supabase.from("signed_contracts").update({ site_id: site.id }).eq("id", c.id).select("id")
-    );
-    if (motivoContrato) {
-      flash(`Website creado, pero el contrato no quedó asignado: ${motivoContrato}`);
-      await loadAll();
-      return irASitio(site.id);
-    }
-    await supabase.from("site_events").insert({
-      site_id: site.id,
-      kind: "contrato_firmado",
-      detail: `Website creado desde el contrato ${c.code} de ${c.client_name}`,
-      actor: (await supabase.auth.getUser()).data.user?.id ?? null,
-    });
-    flash(`Website creado y contrato ${c.code} asignado ✓`);
-    await loadAll();
-    irASitio(site.id);
   };
 
   /**
@@ -1686,9 +1486,8 @@ export default function AdminPortal() {
                   "documentos",
                   "📄",
                   "Documentos",
-                  // Lo urgente: correos que no salieron y contratos viejos sin website.
-                  (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length +
-                    contractRows.filter((c) => !c.site_id).length,
+                  // Lo urgente: correos que no salieron.
+                  (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length,
                   (documentos ?? []).length,
                 ],
                 [
@@ -1812,7 +1611,6 @@ export default function AdminPortal() {
             ["🧾", "comprobantes de pago por verificar", proofs.filter((p) => p.status === "pendiente").length, "pagos"],
             ["📄", "contratos enviados que el cliente no ha aceptado", (documentos ?? []).filter((d) => d.sent_at && !d.accepted_at).length, "documentos"],
             ["✉️", "contratos cuyo correo no salió", (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length, "documentos"],
-            ["📑", "contratos del programa anterior sin website", contractRows.filter((c) => !c.site_id).length, "documentos"],
             ["⭐", "reseñas por moderar", reviews.filter((r) => r.status === "pendiente").length, "resenas"],
           ] as [string, string, number, Tab][]
         ).filter(([, , n]) => n > 0);
@@ -3064,136 +2862,6 @@ export default function AdminPortal() {
           )}
         </section>
       )}
-
-      {/* ── CONTRATOS DEL PROGRAMA ANTERIOR ─────────────────────────────
-          Los que firmaron los vendedores en su teléfono. El programa se
-          retiró; estos quedan aquí, debajo de los Documentos nuevos, hasta que
-          cada uno tenga su website o se borre. Un contrato sin website no es
-          papeleo: es una venta cerrada cuyo sitio todavía no existe. */}
-      {tab === "documentos" && contractRows.length > 0 && (() => {
-        const pendientes = contractRows.filter((c) => !c.site_id);
-        const asignados = contractRows.filter((c) => c.site_id);
-
-        const Ficha = ({ c }: { c: ContractRow }) => {
-          const sitio = sites.find((s) => s.id === c.site_id);
-          return (
-            <div
-              className={`rounded-2xl border bg-judo-surface p-5 ${
-                c.site_id ? "border-judo-lilac/20" : "border-amber-400/45"
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {c.client_name}
-                    {c.business_name && (
-                      <span className="ml-2 text-sm font-normal text-judo-fog/50">
-                        {c.business_name}
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-judo-fog/50">
-                    <span className="text-judo-lilac">{c.code}</span> · {c.plan} ·{" "}
-                    <b className="text-judo-fog">
-                      ${Number(c.monthly_price).toFixed(2)}/mes
-                    </b>{" "}
-                    · {new Date(c.created_at).toLocaleDateString("es-US")}
-                  </p>
-                  <p className="text-xs text-judo-fog/40">
-                    {c.client_email}
-                    {c.domain && ` · ${c.domain}`}
-                  </p>
-                </div>
-                <button onClick={() => abrirContrato(c)} className={btnGhost}>
-                  📄 Descargar PDF
-                </button>
-                <button
-                  onClick={() => void borrarContrato(c)}
-                  title="Borrar este contrato y su PDF"
-                  className={btnDanger}
-                >
-                  🗑
-                </button>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-judo-lilac/10 pt-3 text-xs text-judo-fog/50">
-                <span>🌐 Website:</span>
-                <select
-                  value={c.site_id ?? ""}
-                  onChange={(e) => void asignarContrato(c, e.target.value)}
-                  className={`${fieldSm} max-w-[16rem]`}
-                >
-                  <option value="" className="bg-judo-surface">
-                    Sin asignar (pendiente)
-                  </option>
-                  {sites.map((s) => (
-                    <option key={s.id} value={s.id} className="bg-judo-surface">
-                      {s.name}
-                      {s.domain ? ` · ${s.domain}` : ""}
-                    </option>
-                  ))}
-                </select>
-                {sitio ? (
-                  <button
-                    onClick={() => irASitio(sitio.id)}
-                    className="text-judo-lilac hover:underline"
-                  >
-                    abrir {sitio.name} →
-                  </button>
-                ) : (
-                  <>
-                    <span className="font-semibold text-amber-300">
-                      pendiente: este cliente ya firmó y su website no existe
-                    </span>
-                    <button onClick={() => void sitioDesdeContrato(c)} className={btnPurple}>
-                      ➕ Crear su website
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        };
-
-        return (
-          <div className="mt-10 flex flex-col gap-5 border-t border-judo-lilac/15 pt-6">
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-judo-fog/45">
-                Contratos del programa de vendedores (anterior) · {contractRows.length}
-              </h2>
-              <p className="mt-1 text-xs text-judo-fog/50">
-                Firmados en el teléfono de un vendedor antes de retirar el programa.
-                Los nuevos salen arriba, ya firmados por ti.
-              </p>
-            </div>
-
-            {pendientes.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <h3 className="font-semibold text-amber-300">
-                  ⏳ Sin website ({pendientes.length})
-                </h3>
-                <p className="-mt-2 text-xs text-judo-fog/50">
-                  Cada uno es una venta cerrada esperando su website. Asígnalo a
-                  uno que ya exista, o créalo aquí mismo.
-                </p>
-                {pendientes.map((c) => (
-                  <Ficha key={c.id} c={c} />
-                ))}
-              </div>
-            )}
-
-            {asignados.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <h3 className="font-semibold">✓ Con website ({asignados.length})</h3>
-                {asignados.map((c) => (
-                  <Ficha key={c.id} c={c} />
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })()}
-
 
       {/* Editor de la lógica de un Judito, sobre el resto del panel */}
       {juditoAbierto && (
