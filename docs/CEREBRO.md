@@ -102,6 +102,11 @@ empresa.** Primera o segunda persona, concreta, con punto final:
 - "Te explico el mercado." (Gerald)
 - "Art without limits." (ART Foundation)
 
+«Dicha por una persona» no quiere decir coloquial: habla un profesional que
+cotiza, no un amigo que exagera. Si el titular podría decirse en broma, está
+mal escrito. AC Customs: «Te lleno el techo de estrellas» le dio risa al
+dueño; pasó «Moderniza el interior de tu auto».
+
 El nombre de la empresa vive en el logo y en el `<title>`; el H1 es para
 vender. Una sola palabra del titular lleva el color de la marca (mercado.,
 hermosa, love): dirige el ojo sin gritar.
@@ -340,6 +345,60 @@ regla es un error que ya salió en un sitio entregado:
     tiene la respuesta a todo» y godhome.app (sin la «s»). La marca va en el
     `<title>` y es la misma en el dominio, las redes y el JSON-LD.
 
+**Lo que corrigieron los dueños** (AC Customs, JudiMental, Mil Colores y NV
+Labs, agosto a noviembre de 2026). Entre la primera entrega y la aprobada
+siempre estuvieron estas correcciones:
+
+35. **Lo que el cliente describe con precisión es una especificación.** «Luces
+    que salgan del fondo y vayan subiendo poco a poco, desvaneciéndose, solo
+    a los orillos» se construye con ese origen, esa dirección y ese
+    desvanecimiento. AC Customs recibió brillos fijos en las esquinas y
+    contestó «con respecto a lo que te pedí, no lo hiciste».
+36. **Los efectos dan profundidad, no adornan.** El neón es luz detrás de
+    una letra blanca (`text-shadow` de 6 px al 50 %, 22 px al 32 % y 55 px al
+    22 % del color), nunca letra rellena de degradado. Toda luz animada va
+    difuminada en los dos extremos, sin cabeza blanca y con tope de opacidad
+    (.55). Sobre fondo oscuro, las tarjetas se iluminan con el color de su
+    familia y las secciones encienden al entrar; planas, se leen como maqueta.
+    Si algo cuesta leerse, sobra brillo.
+37. **Sin fotos que sirvan, renders, nunca marcadores grises.** NV Labs no
+    tenía fotos útiles: los productos se hicieron en 3D en el navegador
+    (three.js, materiales físicos, un solo estudio de luz, fondo
+    transparente), 18 imágenes de unos 30 KB que se ven como una sola sesión.
+    En AC Customs, escenas vectoriales en el lenguaje del sitio hasta que
+    llegaron las fotos. Y lo que se dibuja tiene que parecer lo que es: las
+    gomitas como vitamina y no como ositos, el polvo dentro de su pote (suelto
+    y oscuro, Junior dijo «parece barro»).
+38. **Una cita de servicios deja elegir varios y suma el estimado.** La gente
+    contrata dos cosas en la misma visita. Si el negocio cobra en persona, la
+    página lo dice: «aquí no se cobra nada; el pago es directo con el taller
+    el día del servicio».
+39. **El nombre se verifica antes de encariñarse.** Tiendas (iTunes y Google
+    Play), marcas registradas (USPTO, EUIPO) y dominio (RDAP). «JuniAPP»
+    chocaba con una marca registrada de software y se cambió a JudiMental el
+    mismo día. El wordmark se traza a caminos SVG, nunca texto con una fuente
+    instalada. Y antes de inventar mecánicas, mirar si el nombre ya trae una:
+    en Mil Colores, el registro del día es «¿De qué color estás hoy?».
+40. **En una app de salud o acompañamiento, el profesional ve totales, nunca
+    personas.** Su panel dice que la calma subió, no quién está mal, y solo
+    le pide las decisiones que únicamente él puede tomar. El teléfono de
+    crisis nunca se inventa: queda como hueco marcado hasta tener el real.
+41. **Un formulario largo no va dentro de la página de ventas.** Cada botón
+    de esa cabecera es una salida («Entrar», «Comprar»). Mientras alguien
+    llena, la única navegación es la del formulario, con el logo como única
+    puerta. Y el id de lo que quedó a medias se guarda en una cookie: si
+    cierra la pestaña, sigue donde lo dejó.
+42. **Un borrador interactivo se entrega después de un auditor que entra
+    como usuario.** Toca cada botón y marca los que no hacen nada, recorre
+    los flujos completos (tienda, carrito, pago, cotización, contacto) y mide
+    desborde, toques de menos de 44 px, campos de menos de 16 px, contraste,
+    imágenes rotas y textos iguales en los dos idiomas, en 4 anchos. Además,
+    un agente que no vio cómo se construyó juzga las capturas contra el
+    brief. En NV Labs encontró un header que se salía 33 px a 360 de ancho.
+43. **Un cliente revisa sin cuenta con una página-galería publicada como
+    artifact**, con las imágenes dentro. El lienzo de diseño solo se comparte
+    dentro de la organización.
+
 ---
 
 ## 3. Reglas de construcción (de Judito-Ads y JuditoWEBS)
@@ -397,7 +456,10 @@ publicitaria no puede ni conectar la app — eso se apela aparte.
 `remotePatterns`; `next.config` ya no acepta `eslint`. El más traicionero es
 `images.qualities`, que vale `[75]` por defecto: un `quality={90}` no da
 error, se degrada en silencio. Next trae sus docs en
-`node_modules/next/dist/docs/`.
+`node_modules/next/dist/docs/`. Y `proxy.ts` va al mismo nivel que la carpeta
+`app`: con `src/`, en `src/proxy.ts`. Puesto en la raíz no da error ni aviso,
+simplemente nunca corre (el síntoma fue `/` con 404 en vez de redirigir al
+idioma).
 
 **Un puente entre apps se prueba el viaje entero, no cada lado por su
 cuenta.** Y el lado que llama debe distinguir «me dijeron que no» de «no me
@@ -411,6 +473,256 @@ gasto no se puede cortar, la baja se **niega** y dice por qué: una baja a
 medias deja anuncios corriendo sin dueño y cobros a un cliente que ya no
 existe, y nadie se entera hasta ver la factura. Y baja lógica antes que
 borrado físico, que el historial de facturación no se recupera.
+
+### Lo que la pantalla le promete a la persona (de JuditoADS)
+
+- **Un botón que dice X y hace X′ es peor que no tenerlo.** «Eliminar»
+  marcaba la baja y dejaba la cuenta en la lista; «Suspender» suspendía,
+  pero la lista no lo decía y seguía ofreciendo «Suspender». Una acción de
+  administración se comprueba mirando la lista después, no el 200 de la
+  API, y la lista trae el estado nuevo.
+- **Un «✅ listo» sobre una pantalla vacía es peor que un error.** Quien
+  conectaba Facebook sin cuenta publicitaria veía «cuenta conectada» y nada
+  más. Si el proceso depende de requisitos que la persona no ve, se le
+  enseña la lista con el estado de cada uno y su arreglo, y el «listo» sale
+  solo si puede seguir. Lo que el código no puede saber se pregunta («¿está
+  aquí tu cuenta?»).
+- **Un estado que depende de un tercero se vuelve a preguntar.** «Conectado»
+  guardado el día que autorizó no vale meses después: Meta revoca el token
+  al cambiar la contraseña, al quitar la app o a los 60 días, sin avisar. Se
+  guarda la respuesta con su fecha y se vuelve a preguntar cuando envejece,
+  y el aviso sale donde la persona está trabajando.
+- **En un aviso, el falso positivo cuesta más que el falso negativo.** Un
+  aviso que salta sin motivo se deja de leer. Solo lo enciende lo que el
+  tercero dice explícitamente; un timeout, un 500 o un límite de tasa son
+  «no se sabe», y entonces se calla y deja el estado como estaba.
+- **Cuando una opción ignorada por fin cuenta, salen los choques que tapaba.**
+  Se prueba contra las reglas del tercero en sus combinaciones, sobre todo
+  con los valores de fábrica. Si dos ajustes se contradicen, gana el que la
+  persona eligió a mano (un deslizador movido) sobre el que venía encendido,
+  y se le dice al lado del ajuste, no en el resumen final.
+- **Si el sistema ya sabe que algo va a fallar, no deja seguir.** La regla
+  vive en un solo módulo (ok, falta un dato o bloqueado con alternativas) y
+  la consultan el asistente, el servidor y la publicación. Se bloquea en el
+  paso donde se elige, nunca al final. Dos trampas: un «¿es una URL válida?»
+  puede aprobar una cadena vacía, y los importes van en la unidad mínima de
+  cada moneda (COP, CLP y JPY no llevan centavos: multiplicar por 100 manda
+  100 veces el presupuesto).
+- **Las instrucciones se escriben con las palabras que la persona tiene
+  delante.** Si su panel está en inglés, cada botón va citado en inglés y la
+  explicación en su idioma. Y cada paso tiene su salida: «si esto no aparece
+  en tu pantalla, sáltalo». Sin esa frase, lo que falta se lee como «no sirvo
+  para esto».
+- **Que algo exista en la API no quiere decir que la interfaz lo enseñe.**
+  Antes de mandar a alguien a pulsar algo que solo se vio en un JSON, se
+  confirma en su pantalla, con una captura.
+- **«Hazlo tú» sobre un secreto se contesta con un botón, no con un
+  tutorial.** La sesión no tiene los secretos de producción a propósito. Lo
+  que sí se puede es llevar la tarea a donde el secreto ya vive: una tarjeta
+  en el portal de admin que hace lo mismo que el `curl`, sin que la persona
+  copie el token a ningún lado.
+
+### Errores que se pueden buscar
+
+- **Al envolver un fallo ajeno se conserva su código**, no solo el texto, y
+  se anota antes de traducirlo a la frase amable. Se separan tres cosas: lo
+  que se arregla reintentando (un 500, un límite de tasa), lo que arregla el
+  cliente (un permiso) y lo que es culpa nuestra. En JuditoADS, cualquier
+  fallo salía como «no pudimos comunicarnos con Meta» sin registro; la causa
+  real era una llamada más lenta que el tope de 8 s.
+- **Para saber qué arreglar primero:** un contador agrupado por (usuario,
+  área, tipo de fallo), ordenado por clientes afectados, no por número de
+  veces. La clave nunca lleva el texto del error, que el proveedor reescribe.
+- **Toda clase de error propia lleva
+  `Object.setPrototypeOf(this, X.prototype)`.** Con el `target` de
+  TypeScript sin fijar (ES5), `e instanceof MiError` da falso sobre el mismo
+  objeto que se acaba de lanzar. Las decisiones importantes se toman con una
+  marca propia (`X.es(e)`), no con `instanceof`.
+- **Al arreglar un patrón se barren todos los sitios donde vive** (`grep`
+  por la función, el nombre y el patrón) en el mismo cambio. Se arreglaron
+  las lecturas de Meta y las escrituras, en otro archivo, siguieron rotas con
+  la sensación de estar resueltas. Al revés también: antes de quitar un
+  permiso o una función, se buscan todas las llamadas que dependen de ella.
+- **Un flujo que falla por segunda vez primero recibe su prueba**, con el
+  proveedor simulado y sus errores reales (texto y número). Promocionar una
+  publicación se rompió tres veces sin pruebas; la primera corrida de la
+  prueba encontró un cuarto fallo ya publicado.
+- **Un código que nunca corrió en producción no está probado.** Ante un
+  proveedor, se copia el ejemplo exacto de su documentación y se prueba
+  contra un simulado que rechaza lo mismo que el real. Pero los ejemplos
+  también tienen erratas: manda el texto de la referencia.
+
+### Botones que tardan y pasos a medias
+
+- **Un botón que llama a una API externa necesita un candado en el
+  servidor**, no solo una pantalla de carga. La gente recarga, abre otra
+  pestaña y vuelve a pulsar: cada clic publicaba la campaña otra vez.
+  1. Una marca «publicando desde» que se reclama con un solo `UPDATE`
+     condicionado: de dos peticiones a la vez pasa una. Se suelta si falla
+     y caduca sola.
+  2. La página que se abre a mitad ve la marca y enseña la espera.
+  3. La espera se cierra cuando la página ya muestra el estado nuevo, no al
+     llegar la respuesta.
+
+  Todo `fetch` de un botón va con try/catch (un corte de red dejaba el botón
+  gris para siempre), y lo que se guarda después de publicar va fuera del
+  try de publicar.
+- **Si un paso falla a mitad, se deshace lo hecho, del último al primero.**
+  Así lo guardado sigue siendo lo que corre en el proveedor.
+- **Cuando un adorno puede tumbar la publicación entera, se reintenta sin
+  él** y se avisa con lo que dijo el proveedor.
+- **Todo «buscar o crear» de una petición va con upsert**, y la función que
+  responde «¿quién es?» va en `cache()` de React. El layout y la página
+  preguntan a la vez la primera vez y chocan contra el índice único (un 500
+  que quien prueba desde dentro nunca ve, porque su usuario ya existe).
+- **`localStorage` no se lee en el primer render:** rompe la hidratación
+  (React #418/#422). Se retoma después de montar y no se guarda antes de
+  haberlo retomado.
+
+### Next.js y Vercel
+
+- **Los rewrites se hornean en el build.** Cambiar la variable y reiniciar
+  no hace nada: se vuelve a desplegar. Y una app montada bajo
+  judomarketing.net se excluye en los dos sitios: el rewrite de
+  `next.config.ts` y el `matcher` del middleware, o el middleware de idiomas
+  la manda a `/es/...`.
+- **Una redirección siempre lleva la dirección completa.** Con un `Location`
+  relativo, `NextResponse` falla entero (`MIDDLEWARE_INVOCATION_FAILED`, un
+  500 a todos). El host sale de `x-forwarded-host`: dentro de una función de
+  Vercel, `new URL(ruta, request.url)` lleva el host interno del despliegue
+  (un revisor de Meta habría caído en el login de Vercel).
+- **En una app bajo un prefijo (`/juditos`), Next solo se lo pone a `<Link>`
+  y al router.** Un `<a href="/clientes/x">` se va al dominio raíz, que es
+  otra app, y en local funciona. Un `redirect` desde una zona también lleva
+  el prefijo pegado. Dentro de un `<a>`, la ruta pasa por un ayudante que
+  pone el prefijo, y un script lo revisa en el build.
+- **El selector de idioma es un `<a>`, no un `<Link>`**, cuando las dos
+  páginas comparten layout: con `<Link>` el layout no se vuelve a pintar y
+  `<html lang>` se queda en el idioma anterior. Quien entra por `/es` queda
+  con el español guardado.
+- **Traducir un producto se hace con un diccionario tipado:** el inglés
+  define la forma (`type Dict = typeof en`) y el español es `const es: Dict`,
+  así falta una clave y no compila. Con tuplas (`[T, T, T]`) el mismo truco
+  cuida la regla de tres. Los textos con números o nombres van como
+  funciones (`pending(n)`), y los correos y los datos que se crean solos
+  reciben el idioma como parámetro, nunca lo adivinan.
+- **La imagen de OpenGraph se dibuja con Satori, que no es un navegador:**
+  un `<div>` con más de un hijo necesita `display: flex`, y dos trozos de
+  texto seguidos cuentan como dos hijos. Se unen en una plantilla de cadena.
+- **Vercel no corre procesos que no paran.** Una app con cola de trabajos
+  recibe y no procesa. Lo que sirve: el webhook contesta y sigue trabajando
+  con `waitUntil()`, y un cron recoge lo que quedó (cada minuto necesita
+  plan Pro; en Hobby corre una vez al día).
+- **Construir no debería necesitar la base.** Cliente de base perezoso (se
+  crea en el primer uso) y variables leídas con `process.env`, no con
+  ayudantes que lanzan si faltan: `prisma generate` y el análisis de rutas
+  de `next build` tumbaron cinco despliegues seguidos.
+- **Una variable declarada pero vacía no es una variable con valor.** Un
+  `""` donde se espera un número tumba la app con «Invalid input» (500 en
+  todas las rutas, y el motivo solo en los logs de ejecución): la cadena
+  vacía se trata como ausente antes de validar. En el panel de Vercel se ven
+  «puestas»; un secreto cuyo `updatedAt` es igual a su `createdAt` nunca se
+  llenó. La ruta de salud dice por separado si cada secreto está puesto.
+
+### Cuentas, sesiones y OAuth (de Juditos y JuditoADS)
+
+- **Dos productos que comparten cuenta no copian la tabla de usuarios.** Uno
+  es el dueño de la identidad (el que cobra y donde la gente se registra) y
+  el otro le pregunta. En el mismo dominio, la cookie llega sola: basta un
+  endpoint que devuelve de quién es la cookie que trae quien llama.
+- **Cerrar sesión significa lo mismo en los dos:** cada portal borra las dos
+  cookies y después manda a una página pública (si se queda en la
+  protegida, el guardia lo vuelve a mandar al acceso y salir parece entrar).
+- **Dos portales que se mandan uno al otro necesitan dónde parar:** una ruta
+  que reparte según quién eres, con una marca de «ya vengo de vuelta». Si al
+  volver sigue sin reconocerte, lo dice y ofrece reintentar, en vez de
+  rebotar con la pantalla en blanco.
+- **Una excepción de cobro es solo de dinero.** La cuenta del dueño o una de
+  demostración se salta lo que pone la facturación (prueba vencida, pago
+  fallido), nunca lo que puso una persona (suspendida, dada de baja). Si
+  no, esa cuenta deja de poder suspenderse.
+- **El `state` del OAuth prueba que lo escribimos nosotros y en ese
+  navegador:** firmado y con un nonce en cookie, con el propósito (entrar o
+  conectar) dentro, firmado. El id del usuario a secas deja enganchar un
+  Facebook ajeno a la cuenta de otro.
+- **Los ids de Facebook son por app:** la misma persona tiene uno en cada
+  app de Meta, así que va una columna por app. Nunca se enlaza por correo
+  de Facebook (cualquiera se quedaría con una cuenta ajena); el correo que
+  la persona escribe solo se acepta si está libre.
+
+### Pruebas con navegador
+
+- **Playwright no intercepta el destino de una redirección:** `page.route`
+  solo ve la primera petición. Para comprobar que un clic lleva a Facebook,
+  se pide la ruta de arranque con `maxRedirects: 0` y se mira el `Location`.
+- **La captura de página completa no pinta lo que tiene `backdrop-filter`
+  fuera de la primera pantalla:** las tarjetas de vidrio salen vacías. La
+  captura fiel baja pantalla por pantalla y une los tramos, con el header
+  fijo pasado a `position: relative`.
+
+### Meta: App Review y anuncios (de JuditoADS y Juditos)
+
+**El App Review se gana probando como el revisor.** Entra por la portada,
+sin credenciales, con una cuenta sin rol en la app. Visto así, JuditoADS
+fallaba tres veces antes de llegar a nada, y desde la cuenta del dueño no se
+veía ninguna.
+- La app tiene su propia puerta con «Continuar con Facebook» en la primera
+  pantalla, pidiendo solo lo aprobado, aunque las cuentas vivan en otro
+  portal. Sin puerta, es la violación 7.a («Facebook Login is broken or app
+  is not accessible»), aunque el OAuth esté perfecto.
+- Los permisos se piden en dos tandas (lo mínimo para entrar y el resto
+  cuando hace falta) y al volver se lee `/me/permissions`: lo que falta sale
+  como una frase con nombre, no como un error.
+- No se pide un permiso que la app no puede enseñar en video. La lista del
+  envío se saca del código en las dos direcciones, nunca de memoria. Y antes
+  de quitar uno, se buscan todas las llamadas que protege.
+- Cada descripción contesta las cuatro preguntas que Meta publica, cita el
+  endpoint y los campos comprobados en el código y dice en qué parte del
+  video se ve. El video, en inglés y con subtítulos: el login, el diálogo
+  donde se concede el permiso y su uso de punta a punta. Antes de grabar se
+  quita la app en Settings, Business integrations, o el diálogo no vuelve a
+  mostrar los permisos.
+- Una violación se resuelve y después se contesta, desde Compliance Center,
+  «Resolve violation», con el arreglo verificado en producción (`curl` con
+  el user-agent `facebookexternalhit`). Después se comprueba que la acción
+  pasó a `in_progress`. El correo de contacto tiene que estar verificado
+  (`contact_email_verified`, se ve por la API): recibir correos no es lo
+  mismo.
+- Una app en modo Desarrollo solo deja entrar a quien tiene rol, y el App
+  Review se empieza semanas antes de tener clientes esperando (sección 3,
+  «Permisos de Meta»).
+
+**En los anuncios, Meta hace exactamente lo que se le pide y pone el dinero
+donde el resultado sale más barato.**
+- Manda la optimización del conjunto, no el nombre del objetivo: «Ventas»
+  con `LINK_CLICKS` trajo curiosos (CTR de 14 % sin una compra). Ventas en
+  la web es `OFFSITE_CONVERSIONS` con `pixel_id` y `custom_event_type`, y
+  antes se comprueba que el píxel mide esa web (`/{pixel}/stats`). Sin
+  medición no se publica «Ventas»: se ofrece Mensajes o Tráfico. Un
+  `last_fired_time` de 1970 quiere decir «nunca».
+- Elegir ubicaciones o países no obliga a repartir: con Facebook e
+  Instagram marcados, Instagram se quedó en 1 %; mezclando EE. UU. y
+  Colombia, todo se gastó en Colombia. Se avisa antes de publicar y se
+  enseña el reparto después.
+- El idioma va en `targeting.locales`; sin él, un anuncio en español sale a
+  cualquiera. Nunca se toma el primer resultado de un buscador de Meta (el
+  catálogo de intereses está en inglés y «Educación en línea» dio «Green
+  tea»): el cliente elige.
+- Lo que se guarda por cuenta publicitaria se guarda por página: una cuenta
+  anuncia varias.
+- Casi todo se edita en la misma campaña: relanzarla tira lo aprendido. El
+  aprendizaje termina con unos 50 resultados en 7 días; el presupuesto
+  diario para salir es 50 × costo del resultado ÷ 7, con el costo sacado de
+  las campañas del propio cliente.
+- Los resultados se cuentan sin duplicar: `purchase`, `omni_purchase` y
+  `offsite_conversion.fb_pixel_purchase` son la misma compra (se toma la
+  mayor).
+- Para un negocio sin web con píxel, «Clientes potenciales» va con un
+  formulario instantáneo: se crea antes que la campaña (no se edita ni se
+  borra), pide una política de privacidad y que un admin de la página haya
+  aceptado las condiciones (`leadgen_tos_accepted`).
+- El buscador de documentación del MCP de Meta trae el JSON literal de los
+  ejemplos; WebFetch lo resume.
 
 ### En el teléfono, cada página empieza arriba y nada hace zoom solo
 
@@ -506,6 +818,15 @@ saludos y despedidas convierte el servicio del cliente en publicidad nuestra.
 la tecnología. (3) No finge ser humano; si le preguntan si es un bot, lo
 dice: además de honesto, varios países ya lo exigen por ley. Y un interruptor
 por cliente, que siempre habrá uno que quiera marca blanca.
+
+**El precio de un producto con IA se mide antes de publicarlo.** Con 3 bots y
+2.000 mensajes al mes (precios de agosto de 2026): Opus costaba $40,70,
+Sonnet $16,28 y Haiku $8,14; sobre un plan de $20, Opus perdía el doble de lo
+que cobra. Bajar de modelo no recorta calidad si la arquitectura no le pide
+al modelo que recuerde datos (precios, stock y agenda se validan en las
+herramientas). Y el gasto que no se ve es mantener el prompt caliente en la
+caché: con vida de una hora, la escritura cuesta 2 veces la entrada (con 5
+minutos, 1,25), se paga aunque nadie escriba y se multiplica por cada bot.
 
 ---
 
