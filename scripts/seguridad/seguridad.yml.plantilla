@@ -2,10 +2,10 @@
 # Si falla, GitHub manda un correo: hay que parchar ese día, no la semana
 # que viene. Corre con cada push y además lunes, miércoles y viernes.
 #
-# Al copiarla a un repo:
-#   __PERMITIDOS__ → los avisos de npm revisados (vacío es lo normal).
-#   __REF__        → nada, o "\n          ref: <rama de producción>" si la
-#                    rama de producción no es la principal.
+# Al copiarla a un repo se reemplazan sus dos marcadores (los que van entre
+# dobles guiones bajos): PERMITIDOS con los avisos de npm revisados (vacío
+# es lo normal) y REF con nada, o con un salto de línea y
+# "          ref: <rama de producción>" si esa rama no es la principal.
 name: Seguridad
 
 on:
