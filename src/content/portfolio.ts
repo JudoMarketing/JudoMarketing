@@ -55,6 +55,7 @@ export const VIDEOS_PORTADA: string[] = [
   "godshome.app",
   "hr-gutters.vercel.app",
   "nvlabs.vercel.app",
+  "marketter.app",
 ];
 
 export function videoDePortada(dominio: string): Trabajo["video"] {
@@ -94,6 +95,17 @@ export const PROYECTOS_FIJOS: {
   /** Si todavía está en desarrollo: sale marcado como vista previa. */
   enDesarrollo?: boolean;
 }[] = [
+  // Junior, 7 de diciembre de 2026: «agrega marketter.app a la lista de websites»
+  {
+    nombre: "Marketter",
+    dominio: "marketter.app",
+    url: "https://marketter.app",
+    categoria: "servicios",
+    descripcion: {
+      es: "Trading de futuros cripto con un bot: la estrategia ya está hecha, cada operación lleva su stop loss y el historial se ve en vivo. La web explica cómo funciona, en español.",
+      en: "Crypto futures trading with a bot: the strategy is already built, every trade carries its stop loss and the track record is live. The site explains how it works, in Spanish.",
+    },
+  },
   // Junior, 25 de noviembre de 2026: «ponlo en progreso, de primero»
   {
     nombre: "SoFla Contractors",

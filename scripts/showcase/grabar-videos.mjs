@@ -73,6 +73,8 @@ const SITIOS = [
   // Junior, 11 de noviembre de 2026
   { dominio: "hr-gutters.vercel.app", url: "https://hr-gutters.vercel.app/" },
   { dominio: "nvlabs.vercel.app", url: "https://nvlabs.vercel.app/", saltar: 0.3 },
+  // Junior, 7 de diciembre de 2026 (solo existe en español)
+  { dominio: "marketter.app", url: "https://marketter.app/" },
 ];
 
 // Fuera a propósito (se quedan con su foto): vanventuremia.com y
@@ -86,7 +88,9 @@ const ENTRADA_MAX = 2.2; // segundos de la entrada animada que se quedan
 const BAJADA_MS = 2900;
 const QUIETO_MS = 800;
 const DURACION = 6.5; // tope del video final
-const CHROME = process.env.CHROME ?? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+// En la nube el Chrome de Playwright cambia de carpeta con cada versión;
+// /opt/pw-browsers/chromium es el enlace estable (7 dic 2026).
+const CHROME = process.env.CHROME ?? ["/opt/pw-browsers/chromium", "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].find((r) => existsSync(r)) ?? "";
 
 export const slugDe = (dominio) => dominio.replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase();
 
