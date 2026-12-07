@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **7 dic · Recordatorio mensual del plan de buscadores, y publicar al
+  terminar:** «recuérdame cada mes si ya hice esto». Las tareas de
+  `docs/PLAN-BUSCADORES.md` las hace Junior más adelante; una tarea programada
+  se lo recuerda el día 7 de cada mes. También pidió: «quiero que hagamos
+  merge al website cuando termines, con lo que preparaste a lo que hay, no me
+  dañes el showcase». Servicios con los 4 servicios, el video de SoFla, Next.js
+  16.5 y las páginas nuevas se publican al terminar, y se comprueba que el
+  showcase en vivo sigue con todos sus sitios.
 - **7 dic · Athena Beauty fuera de las revisiones:** «ignora Athena Beauty».
   Su sitio lleva semanas apagado y ya no se revisa ni se reporta en la
   auditoría semanal ni en la vigilancia diaria. Su proyecto de Vercel se queda.
