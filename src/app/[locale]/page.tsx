@@ -44,7 +44,7 @@ export async function generateMetadata({
 const SERVICIOS: readonly { id: string; clase: string; icono: IconName; href: "/services" | "/contact" | "/diagnostic"; hash?: string }[] = [
   { id: "websites", clase: "svc-websites", icono: "navegador", href: "/services", hash: "websites" },
   { id: "growth", clase: "svc-ads", icono: "crecer", href: "/contact" },
-  { id: "advice", clase: "svc-ai", icono: "brujula", href: "/diagnostic" },
+  { id: "advice", clase: "svc-diag", icono: "brujula", href: "/diagnostic" },
 ];
 
 type Step = { title: string; description: string };

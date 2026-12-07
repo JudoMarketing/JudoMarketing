@@ -512,11 +512,14 @@ h1,
    botón, resplandor) lo toma de la misma variable, así que se ve como un
    sistema y no como tres decisiones sueltas.
 
-   Los tres viven en la misma vecindad fría-a-cálida del morado de la marca,
-   por eso conviven sin pelearse:
+   Viven en la misma vecindad fría-a-cálida del morado de la marca, por eso
+   conviven sin pelearse:
      websites  violeta, el color de la casa
      ads       magenta, el de las redes donde corren los anuncios
-     ai        cian, el del asistente
+     ai        cian, el del asistente (apps y automatizaciones)
+     diag      ámbar, el de la brújula: el Full Diagnostic (desde el 7 de
+               diciembre de 2026, cuando /services pasó a cuatro servicios
+               y el cian quedó para apps y automatizaciones)
    -------------------------------------------------------------------- */
 .svc {
   --svc: var(--color-judo-purple);
@@ -533,6 +536,10 @@ h1,
 .svc-ai {
   --svc: #12a8c8;
   --svc-luz: #6fe3f5;
+}
+.svc-diag {
+  --svc: #d97706;
+  --svc-luz: #fbbf5a;
 }
 
 /* Tarjeta de servicio: hereda el color de la sección que la contiene */
