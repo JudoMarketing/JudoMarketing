@@ -8,6 +8,34 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **7 dic · Judo ordenado con el mapa:** Junior marcó las 94 piezas de la
+  empresa en el mapa visual (https://claude.ai/artifact/3QQThsBHVJaymQLdHwzfk3).
+  Lo que decidió:
+  - **Se retira del todo el programa de vendedores:** sus restos en el
+    código, sus textos y documentos, el contrato viejo que se descargaba en
+    /legal, el campo de código de referido en /pay, la sección de contratos
+    viejos del admin y las tablas de la base.
+  - **Lo que no se borra:** los contratos firmados por clientes
+    (`signed_contracts` y su bucket), que son legales.
+  - **Se retira el canal de vendedores en Latinoamérica.** Esto reemplaza la
+    decisión del 14 nov sobre los precios de Latinoamérica.
+  - **Se borra el guion de ventas.**
+  - **JuditoADS y Juditos salen de Servicios** y viven solo en el menú de
+    arriba, como decía la decisión del 25 nov.
+  - **La prospección por correo se mantiene como está,** en pausa y con su
+    tarea diaria.
+  - **Se unen:** CEREBRO-APORTES dentro de CEREBRO, SEO.md dentro de
+    BUSCADORES.md, la política de servicio con un solo maestro (el código),
+    los logos originales en un solo lugar y la protección contra el Wix
+    viejo.
+  - **Se mantienen todos los sitios de clientes,** también los que no se
+    tocan desde agosto u octubre.
+  - **Personales, no de Judo:** Biblia, Jesucristoeltodopoderoso (el
+    proyecto dios-tiene-la-respuesta) y DailyNotesAssistant. Se mantienen.
+  - **Se archivan en GitHub:** Clay-Warriors, MentalMarketing, Meta-ADS,
+    VideoCreator-explanatory- y Videos-Explicatorios-Videos-Redes-.
+  - **Salen del repositorio:** las tarjetas de presentación, que quedan en la
+    Biblioteca, y la página /suspended-demo.
 - **7 dic · Behind the Screen 3D aprobado, y es el método para todo video
   3D:** «excelente video, cada vez que quiera un video nuevo 3D, quiero que
   tengas esto en cuenta. Está increíble». Se aprueba la versión v15 (1:38),
