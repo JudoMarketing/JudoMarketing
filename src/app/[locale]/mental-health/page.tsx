@@ -12,7 +12,7 @@ import { cuotaInicioTexto, pagoUnicoTexto, precioTexto, PRECIO_ASISTENTE } from 
  *
  * Es a donde llevan los correos de prospección a clínicas de salud mental,
  * terapia ABA, consejería y terapias del desarrollo, y la que ataca las
- * keywords de ese nicho (docs/SEO.md). Su argumento son tres proyectos
+ * keywords de ese nicho (docs/BUSCADORES.md). Su argumento son tres proyectos
  * nuestros que están en línea: Denali CRT, ABA for Happiness, RBT Corner y
  * The Notes, con la
  * captura real de cada uno. Ninguna cifra ni promesa que no se pueda probar:

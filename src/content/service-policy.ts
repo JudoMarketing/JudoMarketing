@@ -1,9 +1,10 @@
 /**
- * Contenido de la Service Policy & Terms para la página /legal.
- * La versión maestra y legalmente vigente es la de INGLÉS
- * (docs/legal/service-policy.md → Service_Policy_and_Terms.pdf).
- * La versión en español es una traducción informativa fiel.
- * Si se edita el markdown maestro, actualizar este archivo también.
+ * Service Policy & Terms: este archivo es el maestro (lo usa la página /legal).
+ * La versión legalmente vigente es la de INGLÉS; la de español es una
+ * traducción informativa fiel. docs/legal/service-policy.md es solo un aviso
+ * que apunta aquí. El PDF que se descarga es
+ * public/legal/Service_Policy_and_Terms.pdf: si cambia el texto, el PDF se
+ * rehace para que diga lo mismo.
  */
 
 export type PolicySection = { title: string; body: string[] };

@@ -141,7 +141,7 @@ const KEYWORDS_SERVICIOS: Record<"en" | "es", string[]> = {
 
 /**
  * Keywords del nicho de salud mental (Junior, 2 de octubre de 2026). Viven
- * también en docs/SEO.md y en el texto de la página /salud-mental, que es
+ * también en docs/BUSCADORES.md y en el texto de la página /salud-mental, que es
  * donde Google las lee de verdad.
  */
 const KEYWORDS_SALUD_MENTAL: Record<"en" | "es", string[]> = {
