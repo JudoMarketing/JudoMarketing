@@ -56,6 +56,7 @@ export const VIDEOS_PORTADA: string[] = [
   "hr-gutters.vercel.app",
   "nvlabs.vercel.app",
   "marketter.app",
+  "sofla-contractors.vercel.app",
 ];
 
 export function videoDePortada(dominio: string): Trabajo["video"] {
