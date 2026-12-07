@@ -3,7 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
-// Versión del caché de build: 2026-12-07 (Next 16). Cambiar esta línea
+// Versión del caché de build: 2026-12-07b (Next 16). Cambiar esta línea
 // invalida el caché que Vercel restaura entre builds (next.config.ts es una
 // dependencia del build). Con Next 15 (webpack) hizo falta cuando una página
 // nueva traía clases de Tailwind y producción salía con el CSS viejo. Desde

@@ -75,6 +75,8 @@ const SITIOS = [
   { dominio: "nvlabs.vercel.app", url: "https://nvlabs.vercel.app/", saltar: 0.3 },
   // Junior, 7 de diciembre de 2026 (solo existe en español)
   { dominio: "marketter.app", url: "https://marketter.app/" },
+  // Junior, 7 de diciembre de 2026: «Sofla contractors no se mueve»
+  { dominio: "sofla-contractors.vercel.app", url: "https://sofla-contractors.vercel.app/" },
 ];
 
 // Fuera a propósito (se quedan con su foto): vanventuremia.com y

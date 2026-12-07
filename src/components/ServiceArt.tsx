@@ -66,3 +66,23 @@ export function ArteWebsites({ className = "" }: { className?: string }) {
     <Ilustracion src="/servicios/websites.png" alto={686} className={className} prioridad />
   );
 }
+
+/**
+ * App development & Automations: el asistente contestando y agendando, con el
+ * reloj del 24/7 y el engranaje de lo que corre solo. Es la primera versión
+ * del dibujo de los asistentes (agosto de 2026, sin el nombre de ningún
+ * producto), recortada al contenido. Transparente de origen.
+ */
+export function ArteApps({ className = "" }: { className?: string }) {
+  return <Ilustracion src="/servicios/apps-automatizaciones.png" alto={592} className={className} />;
+}
+
+/**
+ * Paid Ads: el anuncio en el teléfono, saliendo a las redes, y los números
+ * que se miden. Es la primera versión del dibujo de publicidad (agosto de
+ * 2026, sin el nombre de JuditoADS), recortada al contenido. Transparente de
+ * origen.
+ */
+export function ArteAnuncios({ className = "" }: { className?: string }) {
+  return <Ilustracion src="/servicios/anuncios.png" alto={547} className={className} />;
+}

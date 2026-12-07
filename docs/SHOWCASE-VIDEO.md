@@ -4,7 +4,7 @@ Desde el 4 de octubre de 2026 (pedido de Junior) las fichas del showcase de
 los sitios con movimiento enseñan un video corto en vez de la foto: la
 entrada animada del hero y un recorrido suave hacia abajo que dispara las
 animaciones de las secciones. Unos 5 a 6 segundos, en bucle, sin audio.
-Hoy son 17 sitios (HR Gutters y NV Labs entraron el 11 de noviembre de 2026, y Marketter el 7 de diciembre, en español porque solo existe así). God's Home (godshome.app, 12 de octubre de 2026) es la
+Hoy son 18 sitios (HR Gutters y NV Labs entraron el 11 de noviembre de 2026, y Marketter el 7 de diciembre, en español porque solo existe así; SoFla Contractors entró el mismo día). God's Home (godshome.app, 12 de octubre de 2026) es la
 excepción: enseña sus primeros 7 segundos tal cual, la intro de la creación
 que termina en el hero.
 

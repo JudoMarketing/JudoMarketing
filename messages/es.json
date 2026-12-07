@@ -119,8 +119,8 @@
   },
   "services": {
     "title": "Servicios",
-    "subtitle": "Tu website, y la asesoría para saber qué hacer primero.",
-    "note": "Website Esencial y Apps: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
+    "subtitle": "Hacemos tu website y tus apps, automatizamos lo repetitivo, te decimos qué arreglar primero y manejamos tus anuncios.",
+    "note": "Website Esencial: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
     "cta": "Hablemos de tu proyecto",
     "perMonth": "/mes",
     "from": "desde",
@@ -128,10 +128,20 @@
     "sections": {
       "websitesTitle": "Websites",
       "websitesSub": "Tu negocio en línea, con tu propio panel de control.",
-      "diagnosticSub": "Te decimos qué arreglar primero, con fechas."
+      "appsTitle": "Desarrollo de apps y automatizaciones",
+      "appsSub": "Tu app en el teléfono de tus clientes, y lo repetitivo en automático.",
+      "appsCardSub": "Tu app, y el trabajo que se hace solo.",
+      "diagnosticSub": "Te decimos qué arreglar primero, con fechas.",
+      "adsTitle": "Anuncios pagados",
+      "adsBudget": "(tú pones el presupuesto)",
+      "adsSub": "Campañas en Meta (Facebook e Instagram) y Google que armamos, medimos y ajustamos nosotros.",
+      "adsCardSub": "Tú pones el presupuesto, desde {budget} al día."
     },
     "kicker": {
-      "websites": "Te encuentran"
+      "websites": "Te encuentran",
+      "apps": "Menos trabajo a mano",
+      "diagnostic": "Por dónde empezar",
+      "ads": "Más gente te ve"
     },
     "essential": {
       "name": "Esenciales",
@@ -166,6 +176,33 @@
         "Actualizaciones incluidas"
       ]
     },
+    "appsNote": "Apps de teléfono: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
+    "automations": {
+      "name": "Automatizaciones",
+      "tagline": "Lo que haces a mano, hecho solo.",
+      "custom": "Precio a la medida",
+      "customNote": "Se cotiza aparte. Pruébalo aquí: el chat de este website contesta preguntas y agenda citas solo.",
+      "features": [
+        "Chat con IA que contesta y agenda citas",
+        "Correos, recordatorios y reportes que salen solos",
+        "Formularios que llegan a tu panel",
+        "Conectado a Google Calendar y Meet"
+      ]
+    },
+    "ads": {
+      "title": "Tú pones el presupuesto. Nosotros hacemos el trabajo.",
+      "features": [
+        "Armamos tus campañas en Meta y Google",
+        "Medimos cuánto te cuesta cada cliente",
+        "Las ajustamos contigo cada mes",
+        "Va dentro del plan mensual que sale de tu Full Diagnostic"
+      ],
+      "honest": "No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no.",
+      "perDay": "/día",
+      "budgetNote": "Tu presupuesto de anuncios, que pagas directo a Meta o Google.",
+      "cta": "Empezar por el diagnóstico",
+      "talk": "O hablemos primero"
+    },
     "diffTitle": "Por qué con nosotros",
     "diff": {
       "title": "Lo que nos hace diferentes",
@@ -197,7 +234,15 @@
       "items": [
         {
           "q": "¿Cuánto cuesta una página web con Judo Marketing?",
-          "a": "Nuestros websites funcionan por suscripción, con contrato de 12 meses: Websites Esenciales desde {essential} al mes (tiendas online, citas, servicios) y Apps para Teléfonos desde {apps} al mes, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, pagas 10 meses en vez de 12 y no hay cuota de inicio: {oneTime} el Website Esencial. Los Websites Complejos (delivery, logística, integraciones) tienen {complex}: se cotizan en una cita. ¿No sabes qué necesitas? El Full Diagnostic revisa tu website y tu presencia en internet por {diagnostic}. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
+          "a": "Nuestros websites y apps funcionan por suscripción, con contrato de 12 meses: Websites Esenciales desde {essential} al mes (tiendas online, citas, servicios) y Apps para Teléfonos desde {apps} al mes, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, pagas 10 meses en vez de 12 y no hay cuota de inicio: {oneTime} el Website Esencial. Los Websites Complejos (delivery, logística, integraciones) y las automatizaciones tienen {complex}: se cotizan en una cita. ¿No sabes qué necesitas? El Full Diagnostic revisa tu website y tu presencia en internet por {diagnostic}. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
+        },
+        {
+          "q": "¿Qué pueden automatizar en mi negocio?",
+          "a": "Lo mismo que usamos en nuestro propio negocio: un chat con IA que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, correos y recordatorios que salen solos, formularios que llegan a tu panel de control y reportes que te llegan al correo. Cada automatización se cotiza en una cita."
+        },
+        {
+          "q": "¿Cómo funcionan los anuncios pagados y cuánto necesito?",
+          "a": "Tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. Nosotros armamos las campañas, las medimos y las ajustamos como parte del plan mensual que sale de la estrategia de tu Full Diagnostic. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
         },
         {
           "q": "¿Cuánto tardan en entregar mi website?",

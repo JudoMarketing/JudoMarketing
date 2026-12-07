@@ -1991,6 +1991,16 @@ las trampas técnicas.
     al empezar y al terminar cada frase. Se comprueba con
     `caps-check.cjs`, que recorre el video cuadro por cuadro y cuenta los
     cuadros vacíos y los dobles: los dos tienen que dar 0.
+- **Once semanas diciendo «Bing no nos muestra», y era falso** (2026-12-07).
+  - Qué pasó: la auditoría semanal medía Bing con una búsqueda `site:` hecha
+    desde la herramienta, que devolvía páginas ajenas. Cada lunes reportaba
+    que no aparecíamos. El informe de Bing Webmaster que bajó Junior muestra
+    «judo marketing» en la posición 4.5.
+  - Costó: once informes con un dato falso y una prioridad mal puesta.
+  - Regla: una medida que no se puede hacer bien se reporta como «sin
+    dato», nunca como un cero. Para Google y Bing valen sus propias
+    consolas (Search Console y Bing Webmaster), no una búsqueda desde la
+    herramienta.
 - **El webhook de Stripe apuntaba a una dirección cortada** (2026-12-07).
   - Qué pasó: el aviso de cobros de judomarketing.net estaba registrado como
     `/api/stripe/webho`, que da 404. Al corregirlo a mano salió primero

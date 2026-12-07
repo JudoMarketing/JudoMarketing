@@ -512,11 +512,14 @@ h1,
    botón, resplandor) lo toma de la misma variable, así que se ve como un
    sistema y no como tres decisiones sueltas.
 
-   Los tres viven en la misma vecindad fría-a-cálida del morado de la marca,
-   por eso conviven sin pelearse:
+   Viven en la misma vecindad fría-a-cálida del morado de la marca, por eso
+   conviven sin pelearse:
      websites  violeta, el color de la casa
      ads       magenta, el de las redes donde corren los anuncios
-     ai        cian, el del asistente
+     ai        cian, el del asistente (apps y automatizaciones)
+     diag      ámbar, el de la brújula: el Full Diagnostic (desde el 7 de
+               diciembre de 2026, cuando /services pasó a cuatro servicios
+               y el cian quedó para apps y automatizaciones)
    -------------------------------------------------------------------- */
 .svc {
   --svc: var(--color-judo-purple);
@@ -533,6 +536,10 @@ h1,
 .svc-ai {
   --svc: #12a8c8;
   --svc-luz: #6fe3f5;
+}
+.svc-diag {
+  --svc: #d97706;
+  --svc-luz: #fbbf5a;
 }
 
 /* Tarjeta de servicio: hereda el color de la sección que la contiene */
@@ -598,9 +605,17 @@ h1,
   box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--svc) 95%, transparent);
 }
 
-/* Los vistos de las listas, también del color de la familia */
+/* Los vistos de las listas, también del color de la familia. Flex para que
+   un punto largo que baja de renglón siga alineado con su texto y no se
+   meta debajo del visto (en el teléfono, las automatizaciones toman dos). */
+.svc-check {
+  display: flex;
+  align-items: baseline;
+  text-wrap: pretty;
+}
 .svc-check::before {
   content: "✓";
+  flex: none;
   margin-right: 0.55rem;
   font-weight: 700;
   color: var(--svc-luz);

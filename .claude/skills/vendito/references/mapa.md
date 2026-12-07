@@ -41,6 +41,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | El chatbot del sitio | `src/content/chatbot.ts` |
 | SEO, sitemap, JSON-LD | `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/components/JsonLd.tsx`; las palabras clave y el estado de cada sitio, `docs/BUSCADORES.md` |
 | La prospección por correo | `docs/LEADS.md`, `src/lib/leads.ts`, `scripts/leads/` |
+| El plan para salir en Google y Bing (tareas de Vendito y de Junior, textos de fichas y reseñas) | `docs/PLAN-BUSCADORES.md` |
 | Las auditorías semanales del sitio | `docs/AUDITORIA-RUTINA.md`, `docs/auditorias/` |
 | La auditoría de presencia para un cliente (PDF: website y fuera del website) | skill `judo-auditoria`, método en `docs/AUDITORIA-CLIENTES.md`, scripts en `scripts/auditoria/presencia/` |
 

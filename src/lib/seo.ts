@@ -36,14 +36,14 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
   },
   services: {
     es: {
-      title: `Páginas Web desde ${precioDesde()}/mes y Asesoría de Negocio en Miami | Judo Marketing`,
+      title: "Páginas Web, Apps, Automatizaciones y Anuncios en Miami | Judo Marketing",
       description:
-        `Páginas web y apps para negocios desde ${precioDesde()} al mes, con tu propio panel de control, y un diagnóstico completo de ${usd(PRECIO_DIAGNOSTICO)} para saber qué arreglar primero. Miami, en español y en inglés.`,
+        `Websites desde ${precioDesde()} al mes con tu propio panel, apps y automatizaciones, un Full Diagnostic de ${usd(PRECIO_DIAGNOSTICO)} y anuncios en Meta y Google con el presupuesto que tú pones. Miami, en español y en inglés.`,
     },
     en: {
-      title: `Websites from ${precioDesde()}/month & Business Advice in Miami | Judo Marketing`,
+      title: "Websites, Apps, Automations & Paid Ads in Miami | Judo Marketing",
       description:
-        `Business websites and apps from ${precioDesde()} a month, with your own admin panel, and a ${usd(PRECIO_DIAGNOSTICO)} full diagnostic to know what to fix first. Miami, in English and Spanish.`,
+        `Websites from ${precioDesde()} a month with your own admin panel, apps and automations, a ${usd(PRECIO_DIAGNOSTICO)} Full Diagnostic, and paid ads on Meta and Google with the budget you set. Miami, in English and Spanish.`,
     },
   },
   diagnostic: {
@@ -107,35 +107,34 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
 };
 
 /**
- * Keywords de la página de servicios. Google ya no lee la etiqueta keywords
+ * Keywords de la página de servicios, una o dos por cada uno de los cuatro
+ * servicios (7 de diciembre de 2026). Google ya no lee la etiqueta keywords
  * para posicionar, pero Bing sí la considera y a los dos les sirve que estos
- * términos existan de verdad en el texto de la página — que es donde también
- * están. La lista completa, con hashtags e intereses de Meta, vive en
- * docs/juditoads-keywords.md.
+ * términos existan de verdad en el texto de la página, que es donde también
+ * están. Las de JuditoADS salieron de aquí: es un negocio aparte.
  */
 const KEYWORDS_SERVICIOS: Record<"en" | "es", string[]> = {
   es: [
-    "publicidad en facebook e instagram",
-    "como hacer publicidad en instagram",
-    "anuncios en redes sociales para negocios",
-    "administrador de anuncios facil",
-    "meta ads para pequeños negocios",
-    "publicidad digital para restaurantes",
     "diseño de paginas web miami",
     "paginas web por suscripcion",
-    "asistente con inteligencia artificial para negocios",
-    "chatbot para instagram y facebook",
+    "desarrollo de apps para negocios",
+    "automatizacion para pequeños negocios",
+    "chat con inteligencia artificial que agenda citas",
+    "diagnostico de presencia en internet",
+    "anuncios en facebook e instagram para negocios",
+    "publicidad en google para pequeños negocios",
+    "agencia de marketing en miami",
   ],
   en: [
-    "facebook and instagram ads for small business",
-    "easy ads manager",
-    "social media advertising tool",
-    "run your own facebook ads",
-    "meta ads for restaurants",
     "website design miami",
     "subscription website design",
-    "ai assistant for small business",
-    "chatbot for instagram and facebook",
+    "app development for small business",
+    "business automation for small business",
+    "ai chat that books appointments",
+    "online presence audit",
+    "facebook and instagram ads management",
+    "google ads for small business",
+    "marketing agency miami",
   ],
 };
 
