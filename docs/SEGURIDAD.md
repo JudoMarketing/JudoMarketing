@@ -138,6 +138,14 @@ la tabla de la sección 9 del CEREBRO.
     - el bucket `avatars` pierde sus políticas. Se vacía y se borra a mano
       en Storage («Empty bucket» y «Delete bucket»): borrar filas de
       `storage.objects` con SQL deja los archivos guardados.
+  - **Cuentas de los exvendedores** (`0031_borra_cuentas_vendedores.sql`,
+    después de la 0030; también la aplica Junior): borra de Authentication
+    las cuentas con perfil `vendedor`, y su perfil con ellas. Nunca la del
+    admin, ni una `admin` o `cliente`, ni una ligada a un cliente. Los
+    contratos firmados y los pagos se quedan enteros: quién anotó un pago o
+    el autor de un registro de auditoría queda en NULL si era una de esas
+    cuentas. Si cambia el número de contratos, pagos o cuentas admin y
+    cliente, se detiene sin cambiar nada.
   - **Correos con HTML del visitante.** Al agendar una cita, el nombre, el
     correo, el teléfono y la nota entraban sin escapar al HTML del correo
     interno y de la confirmación, que sale a la dirección que escribe el

@@ -28,6 +28,18 @@ triggers de comisiones y bonos). No toca `signed_contracts` ni el bucket
 bucket `avatars` se borran a mano desde Storage; la cabecera del archivo dice
 cómo y cómo comprobarlo.
 
+## `0031_borra_cuentas_vendedores.sql`
+
+Va después de la 0030 (si no está aplicada, se detiene). Borra de
+Authentication las cuentas con perfil `vendedor`, y su perfil con ellas.
+Nunca toca `admin@judomarketing.net`, ninguna cuenta `admin` o `cliente`, ni
+una cuenta `vendedor` ligada a un cliente (`clients.profile_id`). Los
+contratos firmados, los pagos, los documentos y todo lo que se queda siguen
+enteros: donde una fila apuntaba a una cuenta borrada (quién anotó un pago,
+el autor de un registro), esa referencia queda en NULL. Si encuentra una
+llave que no conoce con filas de esas cuentas, o si cambia el número de
+contratos, pagos o cuentas admin y cliente, se detiene sin cambiar nada.
+
 ## `manual/`
 
 Cambios de datos sueltos (no de estructura) que se corrieron una vez a mano.

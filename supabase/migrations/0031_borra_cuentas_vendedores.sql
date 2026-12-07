@@ -170,7 +170,7 @@ begin
       raise notice '%.%.%: % fila(s) se quedan, con esa referencia en NULL.', r.esquema, r.tabla, r.columna, v_filas;
     else
       raise exception
-        'Llave inesperada: %.%.% tiene % fila(s) de cuentas de vendedor y borrarlas % esas filas. No se cambió nada. Pásale este mensaje a Vendito.',
+        'Llave inesperada: %.%.% tiene % fila(s) de cuentas de vendedor, y borrar las cuentas % esas filas. No se cambió nada. Pásale este mensaje a Vendito.',
         r.esquema, r.tabla, r.columna, v_filas,
         case when r.confdeltype = 'c' then 'borraría' else 'quedaría bloqueado por' end;
     end if;
