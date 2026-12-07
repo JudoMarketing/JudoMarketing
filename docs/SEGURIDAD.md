@@ -119,7 +119,25 @@ la tabla de la sección 9 del CEREBRO.
     desde IPs compartidas.
   - **`avatars` privado** (misma migración): guardaba las selfies del
     programa de vendedores, retirado en agosto; ningún código las lee. Las
-    fotos no se borraron.
+    fotos no se borraron ese día; el retiro de las tablas de vendedores
+    (abajo) dice cómo borrarlas.
+  - **Retiro de las tablas de vendedores** (`0030_retira_vendedores.sql`,
+    escrita el 7 de diciembre; la aplica Junior en el SQL Editor):
+    - borra `sellers`, `commissions`, `visits`, `referral_bonuses` y
+      `terms_acceptances`, con sus políticas, y los triggers y funciones de
+      comisiones y bonos;
+    - `handle_new_user` ya no crea vendedores: una cuenta nueva nace
+      `cliente` y solo `admin@judomarketing.net` nace admin;
+    - se quitan las políticas con las que un vendedor leía sus sitios, sus
+      pagos y sus contratos, y la que le dejaba crear contratos (sin la
+      llave hacia `sellers`, cualquier cuenta habría podido escribir ahí);
+    - `signed_contracts` y el bucket `contracts` se quedan con todos sus
+      datos y políticas de Administración: son contratos firmados por
+      clientes reales. Las columnas `seller_id` se quedan como historia,
+      sin llave;
+    - el bucket `avatars` pierde sus políticas. Se vacía y se borra a mano
+      en Storage («Empty bucket» y «Delete bucket»): borrar filas de
+      `storage.objects` con SQL deja los archivos guardados.
   - **Correos con HTML del visitante.** Al agendar una cita, el nombre, el
     correo, el teléfono y la nota entraban sin escapar al HTML del correo
     interno y de la confirmación, que sale a la dirección que escribe el

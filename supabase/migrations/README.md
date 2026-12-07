@@ -1,0 +1,33 @@
+# Migraciones de la base de judomarketing.net
+
+Proyecto de Supabase: `ajsuskyeatgatbubctzl`. Cada archivo se aplica a mano,
+en orden, pegándolo entero en el SQL Editor de ese proyecto. Las nuevas se
+escriben para poder correrse más de una vez sin romper nada (`if exists`,
+`if not exists`) y empiezan comprobando que se está en el proyecto correcto.
+
+## Hay dos `0027`
+
+Están las dos aplicadas en producción:
+
+- `0027_consentimiento_sms.sql`: la casilla de SMS en las citas.
+- `0027_leads.sql`: las tablas de la prospección por correo.
+
+Salieron el mismo día desde dos sesiones distintas y quedaron con el mismo
+número. **No se renombran:** ya están aplicadas, no dependen una de la otra,
+y cambiarles el nombre solo confundiría al comparar el repo con lo que la base
+ya tiene. Se aplican en orden alfabético (primero la de SMS) y la siguiente
+es la `0028`. Desde aquí, cada migración nueva toma el número siguiente al
+último que exista en esta carpeta.
+
+## `0030_retira_vendedores.sql`
+
+Borra lo que quedaba del programa de vendedores (tablas `sellers`,
+`commissions`, `visits`, `referral_bonuses` y `terms_acceptances`, y sus
+triggers de comisiones y bonos). No toca `signed_contracts` ni el bucket
+`contracts`: son contratos firmados por clientes reales. Las selfies del
+bucket `avatars` se borran a mano desde Storage; la cabecera del archivo dice
+cómo y cómo comprobarlo.
+
+## `manual/`
+
+Cambios de datos sueltos (no de estructura) que se corrieron una vez a mano.
