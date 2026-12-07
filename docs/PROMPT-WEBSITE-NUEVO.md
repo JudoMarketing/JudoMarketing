@@ -18,7 +18,7 @@ ANTES DE ESCRIBIR CÓDIGO, lee completos estos cuatro archivos (repo público):
 - https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/docs/CEREBRO.md  (reglas de diseño y construcción de la casa; la sección 10 son los errores que ya cometimos, no los repitas)
 - https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/docs/NICHOS.md  (qué lleva cada tipo de proyecto)
 - https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/docs/PORTAFOLIO-VISUAL.md  (cómo se ven nuestros sitios y qué les falla)
-- https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/docs/CEREBRO-APORTES.md  (lecciones con evidencia; lee al menos las de AC-Customs y "la vara del dueño")
+- https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/docs/CEREBRO-APORTES.md  (lecciones recientes que todavía no pasan al cerebro; las de AC Customs y "la vara del dueño" ya están en CEREBRO, sección 1 y reglas 35 a 43 de la sección 2)
 Si es un sitio de negocio en Next.js, parte de la plantilla JudoMarketing/JudiWEB y lee su README.
 
 DATOS DEL CLIENTE (lo que falte, pregúntamelo en una sola lista):

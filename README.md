@@ -69,6 +69,10 @@ Todo cambio se prueba también en el teléfono (390 y 360 px):
 Reglas:
 
 - Antes de empujar, `git pull --rebase` por si otra sesión empujó primero.
+- El chat de otro proyecto (JuditoADS, Juditos) que cambia algo de este
+  repositorio trabaja en una rama propia y temporal; se une a `master` desde
+  el chat de Judo Marketing y después se borra. Los aportes al cerebro
+  (`docs/CEREBRO-APORTES.md`) van directo a `master`.
 - Antes de concluir que una rama se movió, se comprueba con
   `git ls-remote --heads origin`.
 - Las ramas de archivo que no se unieron (`archivo/kit-cerebro`,

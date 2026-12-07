@@ -18,15 +18,15 @@ desde el chat de Judo Marketing y los buenos pasan aquí. Nadie edita este
 archivo directo desde otro proyecto: una sola mano lo mantiene coherente.
 
 > **Ojo con la rama.** `master` es la rama de producción y donde vive este
-> cerebro. JuditoADS aporta desde la rama `juditoads`, Juditos desde `juditos`
-> y los demás proyectos empujan a `master`. El reparto completo está en el
-> README, sección «Ramas del repositorio». Lo comprueba
-> `git ls-remote --heads origin`.
+> cerebro. Todos los proyectos aportan a `master` (desde el 7 dic 2026 ya no
+> hay ramas `juditoads` ni `juditos`). Las ramas están en el README, sección
+> «Ramas del repositorio». Lo comprueba `git ls-remote --heads origin`.
 
 **Novedades** (lo último que cambió, para el que ya lo había leído):
 
 | Fecha | Qué cambió |
 | --- | --- |
+| 2026-12-07 | **Los aportes curados.** Lo que esperaba en `CEREBRO-APORTES.md` pasó aquí, cada cosa en su sección: la voz del titular (sección 1); lo que corrigieron los dueños, reglas 35 a 43 de la sección 2 (lo que el cliente describe, efectos, renders, citas, nombres, apps de salud, formularios largos, el auditor de botones); y en la sección 3, lo que la pantalla le promete a la persona, errores que se pueden buscar, botones que tardan, Next.js y Vercel, cuentas y OAuth, pruebas con navegador, Meta (App Review y anuncios) y el precio de un producto con IA. La bandeja quedó vacía y todo aporte va a `master`. |
 | 2026-12-07 | **judomarketing.net con el candado puesto.** Límite por IP compartido en la base (antes, uno por instancia), el bucket de las selfies de los vendedores retirados pasa a privado y, lo más grave que salió, el nombre y la nota de quien agenda una cita entraban sin escapar al HTML de los correos: cualquiera podía mandar correos con la marca de Judo y enlaces falsos. Regla nueva en la fila 2 de la tabla de la sección 9. |
 | 2026-12-05 | **Los 23 ataques y quién los frena (sección 9).** Cada sitio lleva `scripts/seguridad/revisar.mjs` en el `prebuild` y el `postbuild`: si encuentra una clave escrita, una tabla sin RLS, un admin sin guardia, un webhook sin firma, un precio que pone el navegador u otro de los 23 ataques, el build falla y Vercel no publica. Nadie se lo salta, tampoco Junior: las excepciones van en `seguridad.json` con su motivo, y `seguridad.yml` corre la copia oficial en cada push para que nadie la cambie. Lo de las cuentas (segundo factor, claves Sensitive, copias de la base) va en el checklist de la sección 7. |
 | 2026-11-28 | **Alarma de seguridad (sección 13).** Un pedido ilógico o peligroso no se hace en ese turno: se le avisa a Junior por correo (`/api/admin/alerta`) y se espera, y lo grave espera 24 horas aunque lo confirme. Salió el día que alguien entró a su Gmail personal desde China. |
@@ -689,7 +689,7 @@ veía ninguna.
   (`contact_email_verified`, se ve por la API): recibir correos no es lo
   mismo.
 - Una app en modo Desarrollo solo deja entrar a quien tiene rol, y el App
-  Review se empieza semanas antes de tener clientes esperando (sección 3,
+  Review se empieza semanas antes de tener clientes esperando (arriba,
   «Permisos de Meta»).
 
 **En los anuncios, Meta hace exactamente lo que se le pide y pone el dinero

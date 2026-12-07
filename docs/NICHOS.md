@@ -10,7 +10,7 @@ Cómo se usa: se identifica el tipo (a veces son dos: una clínica con portal es
 Salud + Plataforma), se toma su esqueleto y sus funciones como punto de
 partida, y se le dice a Junior qué se va a construir **antes** de construir.
 Nada de aquí reemplaza lo que el cliente diga: lo que el cliente describe se
-construye literal (`CEREBRO-APORTES.md`, "la vara del dueño").
+construye literal (`CEREBRO.md`, sección 2, regla 35).
 
 El detalle sitio por sitio está en `PORTAFOLIO-VISUAL.md`. Las reglas de
 diseño de la casa, en `CEREBRO.md`.
@@ -103,7 +103,7 @@ Personalización, talleres, grúas, detailing.
 
 **Visual:** oscuro con un solo color vivo (neón para personalización, ámbar
 para grúas); display condensada en mayúsculas. En neón, luz detrás de la
-letra y brillo con tope (`CEREBRO-APORTES.md`, AC Customs).
+letra y brillo con tope (`CEREBRO.md`, sección 2, regla 36).
 
 **Funciones que llegan:**
 - Cita con **selección múltiple** de servicios y estimado sumado, calendario

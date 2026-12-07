@@ -84,12 +84,13 @@ aspecto o la organización del portal, porque aquí es donde vive el criterio de
 diseño y se ve el conjunto. Si dudas, pídelo aquí: desde acá se ve el portal
 entero y se sabe si algo choca con lo demás.
 
-**En los dos casos:** cada chat empuja a su rama de este repositorio: el de
-JuditoADS a `juditoads`, el de Juditos a `juditos`, el de Judo Marketing a
-`master`. Si el push choca, `git pull --rebase`. La pestaña o el puente que
-trae el otro chat se ve en judomarketing.net cuando su rama se une a `master`
-desde el chat de Judo Marketing; hasta entonces está en el repo, no en
-producción.
+**En los dos casos:** el chat de otro proyecto trabaja en una rama propia y
+temporal de este repositorio, nunca directo en `master` (desde el 7 dic 2026
+ya no existen `juditoads` ni `juditos`). Si el push choca,
+`git pull --rebase`. La pestaña o el puente que trae el otro chat se ve en
+judomarketing.net cuando su rama se une a `master` desde el chat de Judo
+Marketing, y después esa rama se borra; hasta entonces está en el repo, no en
+producción. Los aportes al cerebro son la excepción: van directo a `master`.
 
 ## Y si no estás seguro
 
