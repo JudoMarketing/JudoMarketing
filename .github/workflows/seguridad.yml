@@ -1,17 +1,17 @@
 # Revisión de seguridad automática (Judo Marketing, CEREBRO sección 9).
 # Si falla, GitHub manda un correo: hay que parchar ese día, no la semana
-# que viene. Corre lunes, miércoles y viernes, y cada vez que cambian las
-# dependencias.
+# que viene. Corre con cada push y además lunes, miércoles y viernes.
+#
+# Al copiarla a un repo se reemplazan sus dos marcadores (los que van entre
+# dobles guiones bajos): PERMITIDOS con los avisos de npm revisados (vacío
+# es lo normal) y REF con nada, o con un salto de línea y
+# "          ref: <rama de producción>" si esa rama no es la principal.
 name: Seguridad
 
 on:
   schedule:
     - cron: "23 12 * * 1,3,5"
   push:
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/seguridad.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -61,3 +63,9 @@ jobs:
             echo "remotePatterns con hostname comodín: cualquiera puede usar el optimizador (y Vercel lo cobra)."
             exit 1
           fi
+      - name: Los 23 ataques (revisión de la casa, copia oficial)
+        # Corre la copia de JudoMarketing, no la del repo: si alguien cambia
+        # la copia local o quita los ganchos del build, este paso falla.
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/scripts/seguridad/revisar.mjs -o "$RUNNER_TEMP/revisar.mjs"
+          node "$RUNNER_TEMP/revisar.mjs" --ci ${{ github.event_name == 'schedule' && '--historia' || '' }}
