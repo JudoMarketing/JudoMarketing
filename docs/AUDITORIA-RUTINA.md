@@ -54,6 +54,13 @@ sube al repositorio y le manda a Junior un aviso con lo que depende de él.
    "Judo Marketing Miami" (¿salimos primero o salen clubes de judo?), y en
    Bing `https://www.bing.com/search?q=site%3Ajudomarketing.net`. Anotar
    cuántos resultados y si el título de la portada es el actual.
+   **Ojo con Bing (7 dic 2026):** su búsqueda `site:` desde la herramienta
+   devuelve páginas ajenas y no sirve para medir. Once semanas el informe
+   dijo «Bing no nos muestra», y era falso: el informe de Bing Webmaster que
+   bajó Junior muestra «judo marketing» en la posición 4.5. La medida que vale
+   es la de Bing Webmaster (Search Performance y Keyword Report, en CSV).
+   Si no hay un informe nuevo, se dice «sin dato de Bing esta semana», nunca
+   «no aparecemos».
 4. **Presencia y confianza:** la ficha de Google (`https://maps.google.com/?cid=17833491083157741838`,
    WebFetch; si no entrega datos, decirlo), reseñas visibles en la portada,
    y una búsqueda de "Judo Marketing" en Clutch, DesignRush, Yelp, LinkedIn

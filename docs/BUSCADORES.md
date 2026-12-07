@@ -62,8 +62,18 @@ otros, y `llms.txt` en Zanoah, Delivery Rush y HR Gutters.
 
 **Lo que falta del lado de Junior** (sale cada lunes en la auditoría desde el
 25 de septiembre):
-- **Bing Webmaster Tools para judomarketing.net.** Se da de alta en un clic con
-  «Importar desde Google Search Console». https://www.bing.com/webmasters
+- ~~**Bing Webmaster Tools para judomarketing.net.**~~ Hecho: el 7 dic 2026
+  Junior bajó sus informes (datos del 12 ago al 5 dic de 2026).
+  - **Búsquedas:** «judo marketing», 13 impresiones en la posición 4.5;
+    «judo marketing que es», 2 en la 1.5; «juditos», 1 en la 3. Además, una
+    impresión cada una para «judo pay service agreement», «judo marketing
+    ideas» y «jdo marketing».
+  - **Totales:** unas 20 impresiones en cuatro meses y 0 clics.
+  - **Lo que dice:** Bing nos conoce y nos pone arriba cuando buscan la marca.
+    Pero casi nadie la busca, y no salimos en ninguna búsqueda de lo que
+    vendemos («agencia de marketing en Miami», «website para negocio
+    pequeño»). Lo que mueve esto son las páginas y fichas con esas palabras
+    (sección siguiente) y las reseñas.
 - **Solicitar la indexación de las 16 páginas** en Search Console.
   https://search.google.com/search-console
 - **Área de servicio y reseñas** en el Perfil de Google.
