@@ -21,9 +21,9 @@ Las palabras clave están en `docs/BUSCADORES.md`, sección «Palabras clave».
 
 | Qué | Estado |
 | --- | --- |
-| Seis páginas nuevas, en inglés y en español. Cada una con ejemplos reales del showcase, precio, preguntas frecuentes y su JSON-LD: «Diseño de páginas web en Miami», «Páginas web para restaurantes» (Pachy Pinchos, SR de los Tacos) y «Páginas web con citas» (barberías, salones, clínicas, terapias: Denali CRT, Johan Tailoring). | Después de Servicios |
-| Esas páginas en el sitemap, con hreflang, enlazadas desde Servicios y el pie, y avisadas por IndexNow. | Con las páginas |
-| Revisar el título y la descripción de cada página contra sus palabras clave. | Con las páginas |
+| Seis páginas nuevas, en inglés y en español, con ejemplos reales del showcase, precio, preguntas frecuentes y su JSON-LD: /website-design-miami y /es/diseno-paginas-web-miami (Delivery Rush, VanVenture), /restaurant-websites y /es/paginas-web-restaurantes (Pachy Pinchos, Zanoah), /booking-websites y /es/paginas-web-con-citas (Denali CRT, Johan Tailoring). | Publicado el 7 dic |
+| Esas páginas en el sitemap (24 URLs), con hreflang, enlazadas desde Servicios y el pie, y avisadas por IndexNow. | Hecho el 7 dic |
+| Revisar el título y la descripción de cada página contra sus palabras clave. | Hecho en las páginas nuevas |
 | Los textos de las fichas y el mensaje para pedir reseñas (abajo). | Hecho |
 | Un artículo al mes, en los dos idiomas. Los primeros: «Cuánto cuesta una página web en Miami (2026)» y «La estrategia judo en el marketing». | Enero |
 | Tres casos de clientes («qué construimos y para qué»), solo con lo que el cliente confirme. | Cuando Junior consiga el permiso |
