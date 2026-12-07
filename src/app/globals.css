@@ -605,9 +605,17 @@ h1,
   box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--svc) 95%, transparent);
 }
 
-/* Los vistos de las listas, también del color de la familia */
+/* Los vistos de las listas, también del color de la familia. Flex para que
+   un punto largo que baja de renglón siga alineado con su texto y no se
+   meta debajo del visto (en el teléfono, las automatizaciones toman dos). */
+.svc-check {
+  display: flex;
+  align-items: baseline;
+  text-wrap: pretty;
+}
 .svc-check::before {
   content: "✓";
+  flex: none;
   margin-right: 0.55rem;
   font-weight: 700;
   color: var(--svc-luz);

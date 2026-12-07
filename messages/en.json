@@ -120,7 +120,7 @@
   "services": {
     "title": "Services",
     "subtitle": "We build your website and your apps, automate the repetitive work, tell you what to fix first, and run your ads.",
-    "note": "Essential Website: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12-month agreement.",
+    "note": "Essential Website: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12‑month agreement.",
     "cta": "Let's talk about your project",
     "perMonth": "/mo",
     "from": "from",
@@ -135,11 +135,12 @@
       "adsTitle": "Paid Ads",
       "adsBudget": "(set your budget)",
       "adsSub": "Campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust.",
-      "adsCardSub": "You set the budget, from {budget} a day."
+      "adsCardSub": "You set the budget, from {budget} a day."
     },
     "kicker": {
       "websites": "They find you",
       "apps": "Less work by hand",
+      "diagnostic": "Where to start",
       "ads": "More people see you"
     },
     "essential": {
@@ -175,10 +176,10 @@
         "Updates included"
       ]
     },
-    "appsNote": "Phone apps: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12-month agreement.",
+    "appsNote": "Phone apps: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12‑month agreement.",
     "automations": {
       "name": "Automations",
-      "tagline": "The work you do by hand, done on its own.",
+      "tagline": "The work you do by hand, done on its own.",
       "custom": "Custom pricing",
       "customNote": "Quoted per project. Try it here: the chat on this site answers questions and books calls on its own.",
       "features": [
@@ -199,7 +200,7 @@
       "honest": "We don't promise numbers: we keep what works and turn off what doesn't.",
       "perDay": "/day",
       "budgetNote": "Your ad budget, paid directly to Meta or Google.",
-      "cta": "Start with the Full Diagnostic",
+      "cta": "Start with the diagnostic",
       "talk": "Or let's talk first"
     },
     "diffTitle": "Why us",

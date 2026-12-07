@@ -71,7 +71,7 @@ const FAMILIAS: readonly {
 }[] = [
   { id: "websites", clase: "svc-websites", icono: "navegador", kicker: "kicker.websites", titulo: "sections.websitesTitle", sub: "sections.websitesSub" },
   { id: "apps", clase: "svc-ai", icono: "chispa", kicker: "kicker.apps", titulo: "sections.appsTitle", sub: "sections.appsCardSub" },
-  { id: "diagnostic", clase: "svc-diag", icono: "brujula", kicker: "diagnostic.kicker", titulo: "diagnostic.title", sub: "sections.diagnosticSub" },
+  { id: "diagnostic", clase: "svc-diag", icono: "brujula", kicker: "kicker.diagnostic", titulo: "diagnostic.title", sub: "sections.diagnosticSub" },
   { id: "ads", clase: "svc-ads", icono: "crecer", kicker: "kicker.ads", titulo: "sections.adsTitle", extra: "sections.adsBudget", sub: "sections.adsCardSub" },
 ];
 
@@ -145,14 +145,14 @@ export default function ServicesPage({
       <Reveal key={clave} paso={i} className="h-full">
         <div className="svc-card flex h-full flex-col p-7">
           <h3 className="text-lg font-bold">{t(`${clave}.name`)}</h3>
-          <p className="mt-1 text-sm text-judo-fog/60">{t(`${clave}.tagline`)}</p>
+          <p className="mt-1 text-sm text-pretty text-judo-fog/60">{t(`${clave}.tagline`)}</p>
           {conPrecio ? (
             bloquePrecio(clave)
           ) : (
             // Los complejos y las automatizaciones no llevan precio: cada uno
             // se cotiza en persona, y el costo cambia mucho de un proyecto a otro.
             <p className="mt-5">
-              <span className="display text-3xl font-bold">{t(`${clave}.custom`)}</span>
+              <span className="display block text-2xl font-bold text-balance sm:text-3xl">{t(`${clave}.custom`)}</span>
               <span className="mt-1 block text-sm text-pretty text-judo-fog/55">{t(`${clave}.customNote`)}</span>
             </p>
           )}
@@ -165,7 +165,7 @@ export default function ServicesPage({
           </ul>
           {conPrecio ? (
             <Link href={{ pathname: "/pay", query: { plan: clave } }} className="svc-btn mt-7">
-              {t("start")} →
+              {t("start")}&nbsp;→
             </Link>
           ) : (
             <EleccionContacto className="mt-7" />
@@ -202,7 +202,7 @@ export default function ServicesPage({
   const tituloAnuncios = (
     <>
       {t("sections.adsTitle")}{" "}
-      <span className="whitespace-nowrap" style={{ color: "var(--svc-luz)" }}>
+      <span className="block text-[0.72em]" style={{ color: "var(--svc-luz)" }}>
         {t("sections.adsBudget")}
       </span>
     </>
@@ -244,7 +244,7 @@ export default function ServicesPage({
                 {f.extra && (
                   <>
                     {" "}
-                    <span className="text-base font-semibold whitespace-nowrap" style={{ color: "var(--svc-luz)" }}>
+                    <span className="text-base font-semibold" style={{ color: "var(--svc-luz)" }}>
                       {t(f.extra)}
                     </span>
                   </>
@@ -317,7 +317,7 @@ export default function ServicesPage({
                 <p className="display-num text-5xl font-bold">{usd(PRECIO_DIAGNOSTICO)}</p>
                 <p className="mt-2 text-sm text-judo-fog/60">{t("diagnostic.note", { days: DIAS_DIAGNOSTICO })}</p>
                 <Link href="/diagnostic" className="svc-btn mt-5">
-                  {t("diagnostic.cta")} →
+                  {t("diagnostic.cta")}&nbsp;→
                 </Link>
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function ServicesPage({
                 </p>
                 <p className="mt-2 text-sm text-pretty text-judo-fog/60">{t("ads.budgetNote")}</p>
                 <Link href="/diagnostic" className="svc-btn mt-5">
-                  {t("ads.cta")} →
+                  {t("ads.cta")}&nbsp;→
                 </Link>
                 <Link
                   href="/contact"

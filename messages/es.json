@@ -135,11 +135,12 @@
       "adsTitle": "Anuncios pagados",
       "adsBudget": "(tú pones el presupuesto)",
       "adsSub": "Campañas en Meta (Facebook e Instagram) y Google que armamos, medimos y ajustamos nosotros.",
-      "adsCardSub": "Tú pones el presupuesto, desde {budget} al día."
+      "adsCardSub": "Tú pones el presupuesto, desde {budget} al día."
     },
     "kicker": {
       "websites": "Te encuentran",
       "apps": "Menos trabajo a mano",
+      "diagnostic": "Por dónde empezar",
       "ads": "Más gente te ve"
     },
     "essential": {
@@ -199,7 +200,7 @@
       "honest": "No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no.",
       "perDay": "/día",
       "budgetNote": "Tu presupuesto de anuncios, que pagas directo a Meta o Google.",
-      "cta": "Empezar con el Full Diagnostic",
+      "cta": "Empezar por el diagnóstico",
       "talk": "O hablemos primero"
     },
     "diffTitle": "Por qué con nosotros",

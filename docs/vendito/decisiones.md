@@ -8,6 +8,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **7 dic · Los cuatro servicios de Judo:** «Servicios son Websites, App
+  development & Automations, Full Diagnostic, Paid ADS (set your budget)».
+  /services va en ese orden; en español, Websites, Desarrollo de apps y
+  automatizaciones, Full Diagnostic y Anuncios pagados (tú pones el
+  presupuesto). Las Apps de teléfono pasan de Websites a Apps y
+  automatizaciones; las automatizaciones se cotizan y solo prometen lo que
+  Judo ya hace en su propio sitio. Paid Ads sin precio de manejo (no está
+  fijado): presupuesto del cliente desde $5 al día, pagado directo a Meta o
+  Google, y el botón lleva al Full Diagnostic.
 - **7 dic · Recordatorio mensual del plan de buscadores, y publicar al
   terminar:** «recuérdame cada mes si ya hice esto». Las tareas de
   `docs/PLAN-BUSCADORES.md` las hace Junior más adelante; una tarea programada
