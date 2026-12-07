@@ -21,6 +21,8 @@ es la `0028`. Desde aquí, cada migración nueva toma el número siguiente al
 
 ## `0030_retira_vendedores.sql`
 
+**Aplicada por Junior el 7 de diciembre de 2026** en el SQL Editor.
+
 Borra lo que quedaba del programa de vendedores (tablas `sellers`,
 `commissions`, `visits`, `referral_bonuses` y `terms_acceptances`, y sus
 triggers de comisiones y bonos). No toca `signed_contracts` ni el bucket
@@ -29,6 +31,8 @@ bucket `avatars` se borran a mano desde Storage; la cabecera del archivo dice
 cómo y cómo comprobarlo.
 
 ## `0031_borra_cuentas_vendedores.sql`
+
+**Aplicada por Junior el 7 de diciembre de 2026**, después de la 0030.
 
 Va después de la 0030 (si no está aplicada, se detiene). Borra de
 Authentication las cuentas con perfil `vendedor`, y su perfil con ellas.
