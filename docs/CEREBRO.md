@@ -584,8 +584,8 @@ borrado físico, que el historial de facturación no se recupera.
 - **Los rewrites se hornean en el build.** Cambiar la variable y reiniciar
   no hace nada: se vuelve a desplegar. Y una app montada bajo
   judomarketing.net se excluye en los dos sitios: el rewrite de
-  `next.config.ts` y el `matcher` del middleware, o el middleware de idiomas
-  la manda a `/es/...`.
+  `next.config.ts` y el `matcher` de `src/proxy.ts` (el middleware de antes
+  de Next 16), o el proxy de idiomas la manda a `/es/...`.
 - **Una redirección siempre lleva la dirección completa.** Con un `Location`
   relativo, `NextResponse` falla entero (`MIDDLEWARE_INVOCATION_FAILED`, un
   500 a todos). El host sale de `x-forwarded-host`: dentro de una función de

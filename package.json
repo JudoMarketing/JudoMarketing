@@ -7,20 +7,19 @@
     "prebuild": "node scripts/seguridad/revisar.mjs",
     "build": "next build",
     "postbuild": "node scripts/seguridad/revisar.mjs --bundle",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
     "@supabase/supabase-js": "^2.112.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "next": "^15.5.29",
-    "next-intl": "^4.3.0",
+    "next": "^16.5.1",
+    "next-intl": "^4.13.5",
     "nodemailer": "^10.2.1",
     "pdf-lib": "^1.17.1",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "stripe": "^22.4.0"
   },
   "devDependencies": {

@@ -4,6 +4,11 @@ import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
+// Next.js 16 cambió el nombre: lo que antes era src/middleware.ts ahora es
+// src/proxy.ts (al mismo nivel que la carpeta app; puesto en la raíz no da
+// error, simplemente nunca corre) y la función se exporta como `proxy`. Corre
+// en Node.js, no en Edge.
+
 /**
  * Kill switch universal de service workers: la única protección contra el
  * service worker del sitio viejo de Wix.
@@ -19,7 +24,7 @@ const intlMiddleware = createMiddleware(routing);
  *
  * Hasta el 7 de diciembre de 2026 había cuatro capas (esta, los archivos
  * public/sw.js y compañía, sus cabeceras en next.config.ts, y el componente
- * ServiceWorkerPurge más /reparar). Esta las cubre a todas: el middleware
+ * ServiceWorkerPurge más /reparar). Esta las cubre a todas: el proxy
  * corre antes que los archivos de public, así que esos archivos nunca le
  * llegaban al navegador en una revisión del service worker.
  */
@@ -38,7 +43,7 @@ function esPeticionDeServiceWorker(request: NextRequest) {
   );
 }
 
-export default function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   if (esPeticionDeServiceWorker(request)) {
     return new NextResponse(KILL_SWITCH, {
       headers: {
@@ -60,7 +65,7 @@ export default function middleware(request: NextRequest) {
 export const config = {
   // Dejamos pasar los .js/.png sueltos para poder atrapar el service worker
   // viejo; api, _next y _vercel siguen fuera. juditoads y juditos también:
-  // son otras apps (rewrites en next.config.ts) y el middleware de idiomas
+  // son otras apps (rewrites en next.config.ts) y el proxy de idiomas
   // no debe tocarlas — si las toca, /juditos acaba redirigido a /es/juditos
   // y la app no carga.
   // judimental es el landing de promoción, con su propio layout y sin idiomas.

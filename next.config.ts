@@ -3,10 +3,14 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
-// Versión del caché de build: 2026-11-25e. Cambiar esta línea invalida todo el
-// caché de webpack que Vercel restaura entre builds (next.config.ts es una
-// dependencia del build). Hace falta cuando una página nueva trae clases de
-// Tailwind y producción sale con el CSS viejo: cambiar globals.css no bastó.
+// Versión del caché de build: 2026-12-07 (Next 16). Cambiar esta línea
+// invalida el caché que Vercel restaura entre builds (next.config.ts es una
+// dependencia del build). Con Next 15 (webpack) hizo falta cuando una página
+// nueva traía clases de Tailwind y producción salía con el CSS viejo. Desde
+// Next 16 el build usa Turbopack; el 2026-12-07 se probó en local que con su
+// caché tibio una clase nueva sí sale en el CSS. Si un día vuelve a salir el
+// CSS viejo: cambiar esta línea, o poner
+// experimental.turbopackFileSystemCacheForBuild: false.
 
 const nextConfig: NextConfig = {
   // Sin la cabecera X-Powered-By: no hay por qué anunciar el framework.
@@ -78,7 +82,7 @@ const nextConfig: NextConfig = {
       { source: "/es/reset", destination: "/juditoads/login", permanent: false },
 
       // /reparar era el botón de emergencia contra el service worker del Wix
-      // viejo. Esa protección quedó solo en src/middleware.ts; un enlace
+      // viejo. Esa protección quedó solo en src/proxy.ts; un enlace
       // viejo a /reparar lleva al inicio.
       { source: "/reparar", destination: "/", permanent: false },
 

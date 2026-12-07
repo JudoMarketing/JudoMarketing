@@ -21,7 +21,7 @@ autorización del cliente se le dan los dos servicios, anuncios y chats.
 ## Lo que ya está hecho
 
 - Rewrite de `/juditos` en `next.config.ts`, condicionado a `JUDITOS_URL`.
-- `/juditos` excluido del middleware de idiomas (si no, next-intl lo manda a
+- `/juditos` excluido del proxy de idiomas, `src/proxy.ts` (si no, next-intl lo manda a
   `/es/juditos` y la app no carga).
 - `src/app/api/admin/juditos/route.ts` pide el resumen con el secreto compartido.
 - Pestaña **AI Assistants** en el portal de administración.
