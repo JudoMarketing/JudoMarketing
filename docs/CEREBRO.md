@@ -1669,6 +1669,18 @@ las trampas técnicas.
     al empezar y al terminar cada frase. Se comprueba con
     `caps-check.cjs`, que recorre el video cuadro por cuadro y cuenta los
     cuadros vacíos y los dobles: los dos tienen que dar 0.
+- **El webhook de Stripe apuntaba a una dirección cortada** (2026-12-07).
+  - Qué pasó: el aviso de cobros de judomarketing.net estaba registrado como
+    `/api/stripe/webho`, que da 404. Al corregirlo a mano salió primero
+    `webhooks`, también 404.
+  - Costó: ningún aviso de cobros llegaba al website: pago rechazado,
+    suscripción cancelada, pausada o reanudada. Por eso el apagado
+    automático por falta de pago no podía funcionar. Además faltaba el
+    evento `invoice.paid`.
+  - Regla: después de crear o editar un webhook, leerlo con la API de
+    Stripe, hacerle un POST a la dirección exacta (sin firma tiene que
+    responder 400, nunca 404) y revisar la lista de eventos contra los que
+    maneja la ruta.
 - **Engranajes que «se montan» aunque la medida diga 0 px** (2026-12-05,
   Behind the Screen 3D, rondas 8 a 12).
   - Qué pasó: cinco rondas seguidas el auditor dijo que los engranajes
