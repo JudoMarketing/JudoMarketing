@@ -36,5 +36,9 @@
     "precio": 99,
     "diasHabiles": 3
   },
-  "_diagnostico": "Full Diagnostic: el diagnóstico completo del website y de la presencia en internet de un negocio, en PDF, por $99 de un solo pago y entregado en 3 días hábiles (Junior, 14 de noviembre de 2026). Es el mismo tipo de informe que las auditorías de NV Labs y Sr. de los Tacos. Se paga con tarjeta en Stripe desde /diagnostic."
+  "_diagnostico": "Full Diagnostic: el diagnóstico completo del website y de la presencia en internet de un negocio, en PDF, por $99 de un solo pago y entregado en 3 días hábiles (Junior, 14 de noviembre de 2026). Es el mismo tipo de informe que las auditorías de NV Labs y Sr. de los Tacos. Se paga con tarjeta en Stripe desde /diagnostic.",
+  "anuncios": {
+    "presupuestoMinimoDiario": 5
+  },
+  "_anuncios": "Paid Ads: el presupuesto de anuncios lo pone el cliente, desde $5 al día, y lo paga directo a Meta o Google (Junior, 14 nov y 4 dic de 2026). No es un precio de Judo: el manejo va dentro del plan mensual que sale del Full Diagnostic y no tiene precio publicado."
 }

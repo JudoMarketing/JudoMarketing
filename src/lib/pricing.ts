@@ -37,6 +37,13 @@ export const DIAS_DIAGNOSTICO: number = tabla.diagnostico.diasHabiles;
  * consume mucho más de lo normal, el contrato permite ajustarlo con aviso.
  */
 export const PRECIO_HOSTING = tabla.extras.hosting;
+/**
+ * Paid Ads: el presupuesto mínimo de anuncios que se sugiere, por día. No es
+ * un precio de Judo: el cliente lo pone y lo paga directo a Meta o Google. El
+ * manejo de las campañas va dentro del plan mensual que sale del Full
+ * Diagnostic (Junior, 4 de diciembre de 2026) y no tiene precio publicado.
+ */
+export const PRESUPUESTO_MINIMO_ANUNCIOS: number = tabla.anuncios.presupuestoMinimoDiario;
 
 export function precio(plan: Plan): number {
   return PRECIOS[plan];

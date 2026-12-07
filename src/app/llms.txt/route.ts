@@ -5,22 +5,28 @@
  * servidor y un robots.txt que los deja entrar (CEREBRO, sección 11).
  *
  * Sin precios a propósito: cambian, y aquí se quedarían viejos. Se remite a
- * /services, que los saca de src/content/pricing.json.
+ * /services, que los saca de src/content/pricing.json. La única cifra es el
+ * presupuesto mínimo de anuncios, que no es un precio de Judo y también sale
+ * de pricing.json. Los cuatro servicios van en el orden de /services.
  */
 import { SITE_URL } from "@/lib/seo";
+import { PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
 
 export const dynamic = "force-static";
 
 const TEXTO = `# Judo Marketing
 
-> Bilingual (English and Spanish) web design and business growth agency in Miami, Florida. We build websites on a monthly plan, complex web platforms and mobile apps, and help small businesses grow online with fast strategies and business advice.
+> Bilingual (English and Spanish) web design and business growth agency in Miami, Florida. Four services: websites, app development and automations, a Full Diagnostic of your online presence, and paid ads with the budget you set.
 
 ## Services
-- **Essential Websites**: online stores, booking pages and service sales with modern design and your own panel. Monthly plan or one payment for the year.
-- **Complex Websites**: delivery, logistics, virtual classes and custom integrations. Quoted per project.
-- **Mobile Apps**: native iOS and Android apps with push notifications.
-- **Growth strategies**: a plan with priorities and deadlines to bring in more customers online, including social media and Facebook and Instagram ads. Quoted per business.
-- **Business advice (Full Diagnostic)**: we compare your business with your competitors and send a PDF plan with deadlines.
+1. **Websites**
+   - Essential Websites: online stores, booking pages and service sales with modern design and your own admin panel. Monthly plan or one payment for the year.
+   - Complex Websites: delivery, logistics, virtual classes and custom integrations. Quoted per project.
+2. **App development & Automations**
+   - Phone apps: iOS and Android apps with push notifications. Monthly plan or one payment for the year.
+   - Automations, quoted per project: an AI chat that answers customers and books appointments (like the one on judomarketing.net), automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected.
+3. **Full Diagnostic**: we review your website and online presence (Google, Maps, AI search, social media) against your competitors and send a PDF plan with priorities and deadlines. One payment. Your monthly plan comes out of this strategy.
+4. **Paid Ads (set your budget)**: campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust as part of the monthly plan from your Full Diagnostic. You set the ad budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, and pay it directly to Meta or Google. We don't promise results.
 
 Judo Marketing also manages two separate businesses: JuditoADS (${SITE_URL}/juditoads), a platform to run your own Facebook and Instagram ads, and Juditos (${SITE_URL}/juditos), AI assistants that answer customers.
 

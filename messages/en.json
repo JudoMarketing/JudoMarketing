@@ -119,8 +119,8 @@
   },
   "services": {
     "title": "Services",
-    "subtitle": "Your website, and the advice to know what to do first.",
-    "note": "Essential Website and Apps: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12-month agreement.",
+    "subtitle": "We build your website and your apps, automate the repetitive work, tell you what to fix first, and run your ads.",
+    "note": "Essential Website: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12-month agreement.",
     "cta": "Let's talk about your project",
     "perMonth": "/mo",
     "from": "from",
@@ -128,10 +128,19 @@
     "sections": {
       "websitesTitle": "Websites",
       "websitesSub": "Your business online, with your own admin panel.",
-      "diagnosticSub": "We tell you what to fix first, with dates."
+      "appsTitle": "App development & Automations",
+      "appsSub": "Your app on your customers' phones, and the repetitive work on autopilot.",
+      "appsCardSub": "Your app, and the work that runs on its own.",
+      "diagnosticSub": "We tell you what to fix first, with dates.",
+      "adsTitle": "Paid Ads",
+      "adsBudget": "(set your budget)",
+      "adsSub": "Campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust.",
+      "adsCardSub": "You set the budget, from {budget} a day."
     },
     "kicker": {
-      "websites": "They find you"
+      "websites": "They find you",
+      "apps": "Less work by hand",
+      "ads": "More people see you"
     },
     "essential": {
       "name": "Essential",
@@ -166,6 +175,33 @@
         "Updates included"
       ]
     },
+    "appsNote": "Phone apps: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12-month agreement.",
+    "automations": {
+      "name": "Automations",
+      "tagline": "The work you do by hand, done on its own.",
+      "custom": "Custom pricing",
+      "customNote": "Quoted per project. Try it here: the chat on this site answers questions and books calls on its own.",
+      "features": [
+        "AI chat that answers and books appointments",
+        "Emails, reminders and reports that go out on their own",
+        "Forms that land in your admin panel",
+        "Connected to Google Calendar and Meet"
+      ]
+    },
+    "ads": {
+      "title": "You set the budget. We do the work.",
+      "features": [
+        "We build your campaigns on Meta and Google",
+        "We measure what each customer costs you",
+        "We adjust them with you every month",
+        "Part of the monthly plan that comes out of your Full Diagnostic"
+      ],
+      "honest": "We don't promise numbers: we keep what works and turn off what doesn't.",
+      "perDay": "/day",
+      "budgetNote": "Your ad budget, paid directly to Meta or Google.",
+      "cta": "Start with the Full Diagnostic",
+      "talk": "Or let's talk first"
+    },
     "diffTitle": "Why us",
     "diff": {
       "title": "What makes us different",
@@ -197,7 +233,15 @@
       "items": [
         {
           "q": "How much does a website cost with Judo Marketing?",
-          "a": "Our websites work as a subscription with a 12-month agreement: Essential Websites from {essential} a month (online stores, bookings, services) and Mobile Apps from {apps} a month, plus a one-time {setup} setup fee. Pay the full year at once and you pay 10 months instead of 12, with no setup fee: {oneTime} for the Essential Website. Complex Websites (delivery, logistics, integrations) have {complex}: they are quoted on a call. Not sure what you need? The Full Diagnostic reviews your website and your online presence for {diagnostic}. Everything includes design, support, maintenance, and your own admin panel."
+          "a": "Our websites and apps work as a subscription with a 12-month agreement: Essential Websites from {essential} a month (online stores, bookings, services) and Phone Apps from {apps} a month, plus a one-time {setup} setup fee. Pay the full year at once and you pay 10 months instead of 12, with no setup fee: {oneTime} for the Essential Website. Complex Websites (delivery, logistics, integrations) and automations have {complex}: they are quoted on a call. Not sure what you need? The Full Diagnostic reviews your website and your online presence for {diagnostic}. Everything includes design, support, maintenance, and your own admin panel."
+        },
+        {
+          "q": "What can you automate in my business?",
+          "a": "The same things we run in our own business: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, emails and reminders that go out on their own, forms that land in your admin panel, and reports sent to your email. Each automation is quoted on a call."
+        },
+        {
+          "q": "How do paid ads work, and how much do I need?",
+          "a": "You set the budget, from {budget} a day, and pay it directly to Meta or Google. We build the campaigns, measure them and adjust them as part of the monthly plan that comes out of your Full Diagnostic strategy. We don't promise numbers: we keep what works and turn off what doesn't."
         },
         {
           "q": "How long does it take to deliver my website?",
