@@ -15,4 +15,3 @@ nvlabs.vercel.app | seña: NV Labs
 milcoloresapp.vercel.app | seña: Mil Colores
 sr-de-los-tacos-doral.vercel.app | seña: Sr de los Tacos
 accustomsmiami.com | pausa: el dominio no está conectado en Vercel (SEGURIDAD.md, inventario)
-athena-beauty.vercel.app | pausa: el proyecto está en pausa en Vercel

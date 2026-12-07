@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **7 dic · Athena Beauty fuera de las revisiones:** «ignora Athena Beauty».
+  Su sitio lleva semanas apagado y ya no se revisa ni se reporta en la
+  auditoría semanal ni en la vigilancia diaria. Su proyecto de Vercel se queda.
+- **7 dic · Next.js 16.5 antes del parche del 15 dic:** «hazlo». La subida se
+  prueba en la rama `claude/next-16-5` y pasa a master solo con el visto
+  bueno de Junior.
 - **7 dic · Judo ordenado con el mapa:** Junior marcó las 94 piezas de la
   empresa en el mapa visual (https://claude.ai/artifact/3QQThsBHVJaymQLdHwzfk3).
   Lo que decidió:

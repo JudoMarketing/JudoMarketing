@@ -1,6 +1,7 @@
 # Sitios en vivo de Judo Marketing y sus clientes. Uno por línea: el dominio
 # que contesta (con www si es el principal). Al lanzar un cliente nuevo se
 # agrega aquí; la auditoría semanal los revisa todos.
+# Athena Beauty salió de la lista el 7 dic 2026 (Junior: «ignora Athena Beauty»).
 www.judomarketing.net
 www.judomarketing.net/juditoads/login
 www.judomarketing.net/juditos
@@ -31,4 +32,3 @@ sr-de-los-tacos-doral.vercel.app
 pachy-pinchos.vercel.app
 sofla-contractors.vercel.app
 the-equipment-source.vercel.app
-athena-beauty.vercel.app
