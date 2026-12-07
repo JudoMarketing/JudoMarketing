@@ -9,6 +9,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { en: "/services", es: "/es/servicios", priority: 0.9 },
     { en: "/diagnostic", es: "/es/diagnostico", priority: 0.8 },
     { en: "/mental-health", es: "/es/salud-mental", priority: 0.8 },
+    // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md)
+    { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami", priority: 0.9 },
+    { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes", priority: 0.8 },
+    { en: "/booking-websites", es: "/es/paginas-web-con-citas", priority: 0.8 },
     { en: "/showcase", es: "/es/showcase", priority: 0.8 },
     { en: "/about", es: "/es/nosotros", priority: 0.8 },
     { en: "/contact", es: "/es/contacto", priority: 0.8 },

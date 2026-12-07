@@ -7,6 +7,7 @@ import EleccionContacto from "@/components/EleccionContacto";
 import { ArteAnuncios, ArteApps, ArteWebsites } from "@/components/ServiceArt";
 import Icono, { type IconName } from "@/components/Icono";
 import { pageMetadata } from "@/lib/seo";
+import { LANDINGS, RUTA_LANDING } from "@/content/landings";
 import {
   cuotaInicio,
   cuotaInicioTexto,
@@ -75,6 +76,15 @@ const FAMILIAS: readonly {
   { id: "ads", clase: "svc-ads", icono: "crecer", kicker: "kicker.ads", titulo: "sections.adsTitle", extra: "sections.adsBudget", sub: "sections.adsCardSub" },
 ];
 
+/**
+ * «Por tipo de negocio»: las páginas para buscadores (docs/PLAN-BUSCADORES.md)
+ * y la de salud mental, enlazadas desde Websites.
+ */
+const POR_NEGOCIO = [
+  ...LANDINGS.map((l) => ({ href: RUTA_LANDING[l], etiqueta: l })),
+  { href: "/mental-health" as const, etiqueta: "mentalHealth" as const },
+];
+
 export default function ServicesPage({
   params,
 }: {
@@ -83,6 +93,8 @@ export default function ServicesPage({
   const { locale } = use(params);
   setRequestLocale(locale);
   const t = useTranslations("services");
+  const tWebs = useTranslations("landings.nav");
+  const tNav = useTranslations("nav");
 
   const presupuesto = usd(PRESUPUESTO_MINIMO_ANUNCIOS);
   const diffs = t.raw("diff.items") as DiffItem[];
@@ -276,6 +288,22 @@ export default function ServicesPage({
         <p className="mt-6 text-center text-xs text-pretty text-judo-fog/45">
           {t("note", { setup: cuotaInicioTexto("essential") })}
         </p>
+        {/* Por tipo de negocio: las páginas para buscadores, discretas. */}
+        <nav aria-label={tWebs("byIndustry")} className="mt-8 text-center">
+          <p className="text-xs font-semibold tracking-wide text-judo-fog/55 uppercase">{tWebs("byIndustry")}</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2">
+            {POR_NEGOCIO.map(({ href, etiqueta }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="inline-flex min-h-11 items-center rounded-full border border-judo-lilac/25 px-4 text-sm text-judo-fog/75 transition hover:border-judo-lilac/60 hover:text-judo-fog"
+                >
+                  {etiqueta === "mentalHealth" ? tNav("mentalHealth") : tWebs(etiqueta)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
 
       {/* ── APP DEVELOPMENT & AUTOMATIONS ───────────────────────────── */}

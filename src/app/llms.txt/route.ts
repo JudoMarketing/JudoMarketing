@@ -11,6 +11,7 @@
  */
 import { SITE_URL } from "@/lib/seo";
 import { PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
+import { nombresDeEjemplos } from "@/content/landings";
 
 export const dynamic = "force-static";
 
@@ -42,6 +43,9 @@ Current prices: ${SITE_URL}/services (Spanish: ${SITE_URL}/es/servicios)
 - [Home](${SITE_URL}/) · [Inicio en español](${SITE_URL}/es)
 - [Services and prices](${SITE_URL}/services)
 - [Full Diagnostic of your website and online presence](${SITE_URL}/diagnostic)
+- [Website design in Miami for small businesses](${SITE_URL}/website-design-miami) · [Diseño de páginas web en Miami](${SITE_URL}/es/diseno-paginas-web-miami). Examples: ${nombresDeEjemplos("websiteDesignMiami").join(", ")}.
+- [Restaurant websites with online ordering on your own site](${SITE_URL}/restaurant-websites) · [Páginas web para restaurantes](${SITE_URL}/es/paginas-web-restaurantes). Examples: ${nombresDeEjemplos("restaurantWebsites").join(", ")}.
+- [Websites with online booking for barbershops, salons, clinics and therapists](${SITE_URL}/booking-websites) · [Páginas web con sistema de citas](${SITE_URL}/es/paginas-web-con-citas). Examples: ${nombresDeEjemplos("bookingWebsites").join(", ")}.
 - [Portfolio of client websites](${SITE_URL}/showcase)
 - [About](${SITE_URL}/about)
 - [Contact](${SITE_URL}/contact)

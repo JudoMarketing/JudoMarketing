@@ -10,7 +10,17 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://www.judomarketing.net";
 
-type PageKey = "services" | "diagnostic" | "showcase" | "about" | "contact" | "legal" | "mentalHealth";
+type PageKey =
+  | "services"
+  | "diagnostic"
+  | "showcase"
+  | "about"
+  | "contact"
+  | "legal"
+  | "mentalHealth"
+  | "websiteDesignMiami"
+  | "restaurantWebsites"
+  | "bookingWebsites";
 
 const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   home: { en: "/", es: "/es" },
@@ -21,9 +31,50 @@ const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   contact: { en: "/contact", es: "/es/contacto" },
   legal: { en: "/legal", es: "/es/legal" },
   mentalHealth: { en: "/mental-health", es: "/es/salud-mental" },
+  websiteDesignMiami: { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami" },
+  restaurantWebsites: { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes" },
+  bookingWebsites: { en: "/booking-websites", es: "/es/paginas-web-con-citas" },
 };
 
+/** La dirección completa de una página pública en un idioma. */
+export function urlDe(page: PageKey | "home", locale: string): string {
+  return `${SITE_URL}${PATHS[page][locale === "es" ? "es" : "en"]}`;
+}
+
 const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: string }>> = {
+  // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md, 7 dic 2026).
+  // Título de 60 caracteres o menos y descripción de 155 o menos, los dos con
+  // la palabra clave y «Miami». El precio sale de pricing.json.
+  websiteDesignMiami: {
+    es: {
+      title: "Diseño de Páginas Web en Miami, en Español | Judo Marketing",
+      description: `Diseño de páginas web en Miami para negocios pequeños, en español e inglés. Desde ${precioDesde()} al mes, con tu panel de control, hosting y soporte.`,
+    },
+    en: {
+      title: "Website Design in Miami for Small Business | Judo Marketing",
+      description: `Website design in Miami for small businesses, in English and Spanish. From ${precioDesde()} a month with your own admin panel, hosting and support.`,
+    },
+  },
+  restaurantWebsites: {
+    es: {
+      title: "Páginas Web para Restaurantes en Miami | Judo Marketing",
+      description: `Páginas web para restaurantes en Miami, con pedidos en tu propia web y sin apps de terceros. Desde ${precioDesde()} al mes. Mira ejemplos reales.`,
+    },
+    en: {
+      title: "Restaurant Website Design in Miami | Judo Marketing",
+      description: `Restaurant websites in Miami with online ordering on your own site, no third-party apps. From ${precioDesde()} a month. See real examples.`,
+    },
+  },
+  bookingWebsites: {
+    es: {
+      title: "Página Web con Sistema de Citas en Miami | Judo Marketing",
+      description: `Página web con sistema de citas para barberías, salones, clínicas y terapias en Miami. Tu cliente elige día y hora. Desde ${precioDesde()} al mes.`,
+    },
+    en: {
+      title: "Websites with Online Booking in Miami | Judo Marketing",
+      description: `Websites with online booking for barbershops, salons, clinics and therapists in Miami. Customers pick a day and time. From ${precioDesde()} a month.`,
+    },
+  },
   mentalHealth: {
     es: {
       title: "Páginas Web para Clínicas de Salud Mental y Terapia ABA | Judo Marketing",
@@ -174,6 +225,57 @@ const KEYWORDS_SALUD_MENTAL: Record<"en" | "es", string[]> = {
   ],
 };
 
+/**
+ * Keywords de las tres páginas para buscadores (docs/BUSCADORES.md, «Palabras
+ * clave»). También están en el texto de cada página, que es donde cuentan.
+ */
+const KEYWORDS_LANDINGS: Record<"websiteDesignMiami" | "restaurantWebsites" | "bookingWebsites", Record<"en" | "es", string[]>> = {
+  websiteDesignMiami: {
+    es: [
+      "diseño de paginas web miami",
+      "paginas web para negocios pequeños",
+      "pagina web mensual",
+      "diseño de paginas web en español estados unidos",
+      "hacer una pagina web para mi negocio",
+    ],
+    en: [
+      "website design miami",
+      "website design for small business miami",
+      "affordable website design miami",
+      "small business website monthly subscription",
+      "bilingual website design miami",
+    ],
+  },
+  restaurantWebsites: {
+    es: [
+      "pagina web para restaurante",
+      "paginas web para restaurantes miami",
+      "pedidos en linea para restaurantes",
+      "pagina web con menu y pedidos",
+    ],
+    en: [
+      "restaurant website design miami",
+      "restaurant websites",
+      "online ordering website for restaurants",
+      "restaurant website without third-party apps",
+    ],
+  },
+  bookingWebsites: {
+    es: [
+      "pagina web con sistema de citas",
+      "pagina web para barberias",
+      "pagina web para salon de belleza",
+      "citas en linea para clinicas",
+    ],
+    en: [
+      "booking website for barbershop",
+      "booking website for salon",
+      "website with online booking miami",
+      "appointment booking website for clinics",
+    ],
+  },
+};
+
 /** Canonical y hreflang de la portada; el título y la descripción los pone el layout. */
 export function homeAlternates(locale: string): Metadata["alternates"] {
   const loc = locale === "es" ? "es" : "en";
@@ -208,6 +310,7 @@ export function pageMetadata(page: PageKey, locale: string): Metadata {
     description,
     ...(page === "services" ? { keywords: KEYWORDS_SERVICIOS[loc] } : {}),
     ...(page === "mentalHealth" ? { keywords: KEYWORDS_SALUD_MENTAL[loc] } : {}),
+    ...(page in KEYWORDS_LANDINGS ? { keywords: KEYWORDS_LANDINGS[page as keyof typeof KEYWORDS_LANDINGS][loc] } : {}),
     alternates: {
       canonical: `${SITE_URL}${paths[loc]}`,
       languages: {

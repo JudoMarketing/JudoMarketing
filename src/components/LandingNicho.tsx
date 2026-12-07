@@ -1,0 +1,353 @@
+import { Fragment } from "react";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import Reveal from "@/components/Reveal";
+import PortfolioGrid from "@/components/PortfolioGrid";
+import Icono, { type IconName } from "@/components/Icono";
+import { ejemplosDe, LANDINGS, RUTA_LANDING, sinPalabraSola as j, type Landing } from "@/content/landings";
+import { SITE_URL, urlDe } from "@/lib/seo";
+import {
+  cuotaInicio,
+  cuotaInicioTexto,
+  DIAS_DIAGNOSTICO,
+  mesesGratisPagoUnico,
+  pagoUnico,
+  pagoUnicoTexto,
+  precio,
+  precioTexto,
+  PRECIO_DIAGNOSTICO,
+  usd,
+} from "@/lib/pricing";
+
+/**
+ * Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md, 7 de diciembre de
+ * 2026): «Diseño de páginas web en Miami», «Páginas web para restaurantes» y
+ * «Páginas web con citas». Una sola plantilla con el lenguaje de /services
+ * (clases .svc-*), los textos en messages/*.json («landings») y:
+ *
+ * - la prueba arriba: dos sitios reales del showcase, con su video, pintados
+ *   con el mismo PortfolioGrid (datos fijos en src/content/landings.ts);
+ * - qué incluye, solo lo que dicen los planes de /services;
+ * - el precio del Website Esencial, leído de src/lib/pricing.ts;
+ * - preguntas frecuentes con FAQPage, y un Service con la entidad de Judo
+ *   Marketing (`/#business`, la de JsonLd.tsx) como proveedor;
+ * - el cierre con el Full Diagnostic y el contacto.
+ *
+ * Solo se afirma lo que se puede probar: nada de cifras de resultados ni de
+ * reseñas, y cada ejemplo dice lo que se ve en su sitio en vivo.
+ */
+
+type Grupo = { title: string; items: string[] };
+type Pregunta = { q: string; a: string };
+
+const ICONO: Record<Landing, IconName> = {
+  websiteDesignMiami: "pin",
+  restaurantWebsites: "navegador",
+  bookingWebsites: "calendario",
+};
+
+export default async function LandingNicho({ landing, locale }: { landing: Landing; locale: string }) {
+  const es = locale === "es";
+  const t = await getTranslations({ locale, namespace: `landings.${landing}` });
+  const c = await getTranslations({ locale, namespace: "landings.common" });
+  const nav = await getTranslations({ locale, namespace: "landings.nav" });
+  const s = await getTranslations({ locale, namespace: "services" });
+  const planes = await getTranslations({ locale, namespace: "plans" });
+
+  const llenar = (texto: string) =>
+    texto
+      .replaceAll("{essential}", precioTexto("essential"))
+      .replaceAll("{setup}", cuotaInicioTexto("essential"))
+      .replaceAll("{oneTime}", pagoUnicoTexto("essential") ?? "")
+      .replaceAll("{free}", String(mesesGratisPagoUnico("essential")))
+      .replaceAll("{diagnostic}", usd(PRECIO_DIAGNOSTICO))
+      .replaceAll("{days}", String(DIAS_DIAGNOSTICO));
+
+  const confianza = t.raw("trust") as string[];
+  const grupos = t.raw("included") as Grupo[];
+  const faq = (t.raw("faq") as Pregunta[]).map((f) => ({ q: f.q, a: llenar(f.a) }));
+  const ejemplos = ejemplosDe(landing);
+  const otras = LANDINGS.filter((l) => l !== landing);
+  const url = urlDe(landing, locale);
+
+  // Service + FAQPage + migas. El proveedor es la misma entidad que pone el
+  // layout (JsonLd.tsx), por su @id: así Google no ve un negocio nuevo.
+  const datosEstructurados = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: t("title"),
+        serviceType: t("serviceType"),
+        description: t("intro"),
+        url,
+        inLanguage: es ? "es" : "en",
+        availableLanguage: ["en", "es"],
+        provider: { "@id": `${SITE_URL}/#business` },
+        areaServed: [
+          { "@type": "City", name: "Miami", containedInPlace: { "@type": "State", name: "Florida" } },
+          { "@type": "AdministrativeArea", name: "South Florida" },
+        ],
+        offers: {
+          "@type": "Offer",
+          name: planes("essential.name"),
+          price: String(precio("essential")),
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: String(precio("essential")),
+            priceCurrency: "USD",
+            unitCode: "MON",
+          },
+          url,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: c("home"), item: urlDe("home", locale) },
+          { "@type": "ListItem", position: 2, name: c("services"), item: urlDe("services", locale) },
+          { "@type": "ListItem", position: 3, name: t("title"), item: url },
+        ],
+      },
+    ],
+  };
+
+  const enlaceDiscreto =
+    "inline-flex min-h-11 items-center justify-center text-sm font-semibold text-judo-fog/75 underline decoration-[var(--svc-luz)]/40 underline-offset-4 transition hover:text-judo-fog";
+
+  return (
+    <div className="judo-glow">
+      {/* ── ENTRADA ──────────────────────────────────────────────────── */}
+      <section className="svc svc-websites mx-auto max-w-5xl px-6 pt-20 pb-10 text-center">
+        <span className="hero-in svc-tag">
+          <Icono nombre={ICONO[landing]} tamano={14} /> {t("kicker")}
+        </span>
+        <h1
+          className="hero-in mx-auto mt-5 max-w-4xl text-4xl font-bold text-balance sm:text-6xl"
+          style={{ animationDelay: "calc(var(--tiempo) * 1)" }}
+        >
+          {j(t("title"))}
+        </h1>
+        <p
+          className="hero-in mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-judo-fog/70"
+          style={{ animationDelay: "calc(var(--tiempo) * 2)" }}
+        >
+          {j(t("intro"))}
+        </p>
+        <div
+          className="hero-in mx-auto mt-8 flex max-w-md flex-col items-center gap-2 sm:max-w-none sm:flex-row sm:justify-center sm:gap-6"
+          style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
+        >
+          <div className="w-full sm:w-72">
+            <Link href={{ pathname: "/contact", hash: "agendar" }} className="svc-btn">
+              {t("cta")}&nbsp;→
+            </Link>
+          </div>
+          <a href="#ejemplos" className={enlaceDiscreto}>
+            {c("seeExamples")}
+          </a>
+        </div>
+        <ul
+          className="hero-in mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-judo-fog/65"
+          style={{ animationDelay: "calc(var(--tiempo) * 4)" }}
+        >
+          {confianza.map((item) => (
+            <li key={item} className="svc-check">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ── LA PRUEBA: sitios reales, en vivo ─────────────────────────── */}
+      <section id="ejemplos" className="svc svc-websites mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="svc-tag">
+            <Icono nombre="externo" tamano={14} /> {c("examplesKicker")}
+          </span>
+          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(t("examplesTitle"))}</h2>
+          <p className="mt-3 text-pretty text-judo-fog/65">{j(t("examplesSub"))}</p>
+        </Reveal>
+        <div className="mt-10">
+          <PortfolioGrid trabajos={ejemplos} conFiltro={false} />
+        </div>
+        <p className="mt-6 text-center">
+          <Link href="/showcase" className={enlaceDiscreto}>
+            {c("seeShowcase")}&nbsp;→
+          </Link>
+        </p>
+      </section>
+
+      {/* ── QUÉ INCLUYE ──────────────────────────────────────────────── */}
+      <section className="svc svc-websites mx-auto max-w-6xl px-6 py-14">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="svc-tag">
+            <Icono nombre="check" tamano={14} /> {c("includedKicker")}
+          </span>
+          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(t("includedTitle"))}</h2>
+        </Reveal>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {grupos.map((g, i) => (
+            <Reveal key={g.title} paso={i} className="h-full">
+              {/* Las automatizaciones son otro servicio: van con su color (cian) */}
+              <div
+                className={`svc ${landing === "bookingWebsites" && i === 2 ? "svc-ai" : "svc-websites"} svc-card h-full p-7`}
+              >
+                <h3 className="text-lg font-bold text-balance" style={{ color: "var(--svc-luz)" }}>
+                  {j(g.title)}
+                </h3>
+                <ul className="mt-4 space-y-2.5">
+                  {g.items.map((item) => (
+                    <li key={item} className="svc-check text-sm text-judo-fog/80">
+                      {j(item)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ── PRECIO: el del Website Esencial, de pricing.json ─────────── */}
+      <section className="svc svc-websites mx-auto max-w-6xl px-6 py-14">
+        <Reveal>
+          <div className="svc-card p-7 sm:p-9">
+            <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-center">
+              <div>
+                <span className="svc-tag">
+                  <Icono nombre="navegador" tamano={14} /> {c("priceKicker")}
+                </span>
+                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(t("priceTitle"))}</h2>
+                <p className="mt-3 text-pretty text-judo-fog/70">{j(t("priceSub"))}</p>
+                <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                  {(s.raw("essential.features") as string[]).map((f) => (
+                    <li key={f} className="svc-check text-sm text-judo-fog/80">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-sm text-pretty text-judo-fog/55">{j(c("complexNote"))}</p>
+              </div>
+              <div className="text-center md:text-left">
+                <p className="text-sm font-semibold text-judo-fog/70">{planes("essential.name")}</p>
+                <p className="mt-1">
+                  <span className="align-top text-sm text-judo-fog/50">{s("from")} </span>
+                  <span className="display-num text-5xl font-bold">{precioTexto("essential")}</span>
+                  <span style={{ color: "var(--svc-luz)" }}>{s("perMonth")}</span>
+                </p>
+                <p className="mt-1 text-sm text-judo-fog/55">
+                  {cuotaInicio("essential") > 0
+                    ? s("setupFee", { fee: cuotaInicioTexto("essential") })
+                    : s("noSetupFee")}
+                </p>
+                {pagoUnico("essential") && (
+                  <p className="mt-2 text-sm font-medium text-pretty" style={{ color: "var(--svc-luz)" }}>
+                    {s("oneTime", {
+                      total: pagoUnicoTexto("essential")!,
+                      free: mesesGratisPagoUnico("essential"),
+                    })}
+                  </p>
+                )}
+                <Link href={{ pathname: "/pay", query: { plan: "essential" } }} className="svc-btn mt-6">
+                  {s("start")}&nbsp;→
+                </Link>
+                <p className="mt-3 text-xs text-pretty text-judo-fog/50">{j(c("priceNote"))}</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── PREGUNTAS FRECUENTES (también en FAQPage) ────────────────── */}
+      <section className="mx-auto max-w-3xl px-6 py-14">
+        <Reveal className="text-center">
+          <h2 className="text-3xl font-bold text-balance sm:text-4xl">{c("faqTitle")}</h2>
+        </Reveal>
+        <div className="mt-8 space-y-3">
+          {faq.map((f) => (
+            <details
+              key={f.q}
+              className="group rounded-2xl border border-judo-lilac/20 bg-judo-surface/80 px-5 py-4"
+            >
+              <summary className="cursor-pointer list-none font-semibold text-pretty text-judo-fog transition group-open:text-judo-lilac">
+                {j(f.q)}
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-pretty text-judo-fog/75">{j(f.a)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ── CIERRE: el Full Diagnostic y el contacto ─────────────────── */}
+      <section className="svc svc-diag mx-auto max-w-6xl px-6 pt-6 pb-14">
+        <Reveal>
+          <div className="svc-card p-7 sm:p-9">
+            <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+              <div>
+                <span className="svc-tag">
+                  <Icono nombre="brujula" tamano={14} /> {c("diagnosticKicker")}
+                </span>
+                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(c("diagnosticTitle"))}</h2>
+                <p className="mt-3 text-pretty text-judo-fog/70">{j(c("diagnosticBody"))}</p>
+              </div>
+              <div className="text-center md:text-left">
+                <p className="display-num text-5xl font-bold">{usd(PRECIO_DIAGNOSTICO)}</p>
+                {/* Cada parte de la nota entera en su línea: «Sin compromiso» nunca se parte */}
+                <p className="mt-2 text-sm text-judo-fog/60">
+                  {c("diagnosticNote", { days: DIAS_DIAGNOSTICO })
+                    .split(" · ")
+                    .map((parte, i, todas) => (
+                      <Fragment key={parte}>
+                        <span className="whitespace-nowrap">
+                          {parte}
+                          {i < todas.length - 1 ? " ·" : ""}
+                        </span>
+                        {i < todas.length - 1 ? " " : ""}
+                      </Fragment>
+                    ))}
+                </p>
+                <Link href="/diagnostic" className="svc-btn mt-5">
+                  {c("diagnosticCta")}&nbsp;→
+                </Link>
+                <Link href={{ pathname: "/contact", hash: "agendar" }} className={`${enlaceDiscreto} mt-2 w-full`}>
+                  {c("contactCta")}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── LAS OTRAS PÁGINAS ────────────────────────────────────────── */}
+      <nav aria-label={c("moreTitle")} className="svc svc-websites mx-auto max-w-3xl px-6 pb-24 text-center">
+        <p className="text-sm font-semibold text-judo-fog/60">{c("moreTitle")}</p>
+        <ul className="mt-3 flex flex-wrap justify-center gap-3">
+          {otras.map((l) => (
+            <li key={l}>
+              <Link
+                href={RUTA_LANDING[l]}
+                className="inline-flex min-h-11 items-center rounded-full border border-judo-lilac/25 px-5 text-sm font-medium text-judo-fog/80 transition hover:border-judo-lilac/60 hover:text-judo-fog"
+              >
+                {nav(l)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados) }} />
+    </div>
+  );
+}

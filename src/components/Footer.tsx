@@ -2,9 +2,11 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { IconoRed, PERFIL_GOOGLE, REDES } from "./SocialLinks";
+import { LANDINGS, RUTA_LANDING, sinPalabraSola } from "@/content/landings";
 
 /**
- * Pie de página en cuatro bloques: marca, navegación, contacto y redes.
+ * Pie de página en cinco bloques: marca, navegación, websites por tipo de
+ * negocio (las páginas para buscadores), contacto y redes.
  * Antes era una sola columna con todo apilado y se leía amontonado; separado
  * así, cada cosa se encuentra de un vistazo.
  */
@@ -22,6 +24,7 @@ export default function Footer() {
   const t = useTranslations("footer");
   const tLegal = useTranslations("footerLegal");
   const tNav = useTranslations("nav");
+  const tWebs = useTranslations("landings.nav");
   const year = new Date().getFullYear();
 
   const titulo =
@@ -31,7 +34,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-judo-lilac/15 bg-judo-surface">
       <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className="grid gap-10 text-sm sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <div className="grid gap-10 text-sm sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           {/* Marca */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Image
@@ -54,6 +57,20 @@ export default function Footer() {
                 <li key={item.key}>
                   <Link href={item.href} className={enlace}>
                     {tNav(item.key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Websites por tipo de negocio: las páginas para buscadores */}
+          <nav>
+            <p className={titulo}>{tWebs("footerTitle")}</p>
+            <ul className="flex flex-col gap-2.5">
+              {LANDINGS.map((l) => (
+                <li key={l}>
+                  <Link href={RUTA_LANDING[l]} className={enlace}>
+                    {sinPalabraSola(tWebs(l))}
                   </Link>
                 </li>
               ))}

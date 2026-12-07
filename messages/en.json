@@ -752,5 +752,232 @@
     "cierreTitle": "Tell us what's holding your business back.",
     "cierreSub": "A real person answers, in English or Spanish. If we can't help, we'll tell you.",
     "showAlt": "{nombre} home page"
+  },
+  "landings": {
+    "nav": {
+      "websiteDesignMiami": "Website design in Miami",
+      "restaurantWebsites": "Restaurant websites",
+      "bookingWebsites": "Websites with online booking",
+      "footerTitle": "Websites",
+      "byIndustry": "By type of business"
+    },
+    "common": {
+      "seeExamples": "See real examples",
+      "seeShowcase": "See all our work in the showcase",
+      "examplesKicker": "Live today",
+      "includedKicker": "What's included",
+      "priceKicker": "Price",
+      "priceNote": "12-month agreement. Delivered in under a month, or we refund your first payment.",
+      "complexNote": "Delivery and logistics, virtual classes or custom integrations go in the Complex Website, quoted on a call.",
+      "diagnosticKicker": "Not sure where to start?",
+      "diagnosticTitle": "Start with the Full Diagnostic",
+      "diagnosticBody": "We review your website, Google, Maps, AI search, your social media and your competitors, and send you a PDF with what to fix first and by when.",
+      "diagnosticNote": "One payment · PDF in {days} business days · No commitment",
+      "diagnosticCta": "Get the Full Diagnostic",
+      "contactCta": "Or talk to us first",
+      "faqTitle": "Frequently asked questions",
+      "moreTitle": "Websites for other businesses",
+      "home": "Home",
+      "services": "Services"
+    },
+    "websiteDesignMiami": {
+      "kicker": "Miami · English and Spanish",
+      "title": "Website design in Miami for small businesses",
+      "intro": "We design your business website, put it online and stay with you after launch. In English and Spanish, with a monthly plan that includes your own admin panel, hosting and support.",
+      "cta": "Talk about your website",
+      "trust": [
+        "Delivered in under a month",
+        "Your own admin panel",
+        "English and Spanish"
+      ],
+      "examplesTitle": "Websites already taking orders and bookings in Miami",
+      "examplesSub": "Two sites we built that are online right now. Open them and judge for yourself.",
+      "includedTitle": "Everything your website needs, in one plan",
+      "included": [
+        {
+          "title": "Built to sell",
+          "items": [
+            "Online store or booking page",
+            "Designed for phones first",
+            "Set up to be found on Google and Bing"
+          ]
+        },
+        {
+          "title": "In your hands",
+          "items": [
+            "Your own admin panel",
+            "Manage your content, users and sales",
+            "Support included"
+          ]
+        },
+        {
+          "title": "No surprises",
+          "items": [
+            "Hosting, security and daily backups",
+            "Maintenance included",
+            "The code is yours after 12 months"
+          ]
+        }
+      ],
+      "priceTitle": "One clear monthly price",
+      "priceSub": "The Essential Website covers most small businesses: an online store, a booking page or a site that sells your services.",
+      "serviceType": "Website design for small businesses",
+      "faq": [
+        {
+          "q": "How much does website design in Miami cost with Judo Marketing?",
+          "a": "The Essential Website is {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee. Pay the full year at once and it's {oneTime}, with {free} months free and no setup fee. Complex Websites are quoted on a call."
+        },
+        {
+          "q": "How long does it take to build my website?",
+          "a": "Less than a month. If we don't finish your project in that time, we refund your first payment."
+        },
+        {
+          "q": "Do you build websites in Spanish?",
+          "a": "Yes. We're based in Miami and work in English and Spanish. We've built sites in English, in Spanish and in both, like Denali CRT and Pachy Pinchos. Tell us who your customers are and we'll tell you which one fits."
+        },
+        {
+          "q": "Do I have to meet you in person?",
+          "a": "No. The whole process can happen online, with a Google Meet call, and we answer on WhatsApp."
+        },
+        {
+          "q": "Who owns the website?",
+          "a": "During the first 12 months the code, the design and the domain belong to Judo Marketing. Once you complete your year under contract, the code becomes completely yours."
+        },
+        {
+          "q": "What if I don't know what my business needs?",
+          "a": "Start with the Full Diagnostic: for {diagnostic} we review your website, Google, Maps, AI search, your social media and your competitors, and in {days} business days we send you a PDF with what to fix first."
+        }
+      ]
+    },
+    "restaurantWebsites": {
+      "kicker": "Restaurants · Pickup and delivery",
+      "title": "Restaurant websites where customers order straight from you",
+      "intro": "Your menu, your orders and your customers on your own site, with no third-party apps in the middle. We build it, host it and keep it running for one monthly price.",
+      "cta": "Talk about your restaurant",
+      "trust": [
+        "Orders on your own site",
+        "Pickup or delivery",
+        "English and Spanish"
+      ],
+      "examplesTitle": "Food businesses already taking orders on their own site",
+      "examplesSub": "Pachy Pinchos and Zanoah are online today. Open them and see how a customer orders.",
+      "includedTitle": "What your restaurant website includes",
+      "included": [
+        {
+          "title": "Your menu, online",
+          "items": [
+            "Your menu with photos and prices",
+            "Orders on your own website",
+            "Pickup, delivery or both"
+          ]
+        },
+        {
+          "title": "In your hands",
+          "items": [
+            "Your sales in your own admin panel",
+            "Update the menu yourself",
+            "No commission per order from us"
+          ]
+        },
+        {
+          "title": "No surprises",
+          "items": [
+            "Hosting, security and daily backups",
+            "Maintenance and support included",
+            "The code is yours after 12 months"
+          ]
+        }
+      ],
+      "priceTitle": "A fixed monthly price, not a cut of every order",
+      "priceSub": "Ordering on your own site fits in the Essential Website. You pay the monthly plan, not a percentage of your sales.",
+      "serviceType": "Restaurant website design with online ordering",
+      "faq": [
+        {
+          "q": "How much does a restaurant website cost?",
+          "a": "The Essential Website, with your menu and online ordering, is {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee. Pay the full year at once and it's {oneTime}, with {free} months free and no setup fee. If you need delivery logistics with your own drivers, that's a Complex Website and we quote it on a call."
+        },
+        {
+          "q": "Can customers order directly on my website?",
+          "a": "Yes. That's how Pachy Pinchos works: customers pick from the menu, choose pickup or delivery, and the order goes straight to the kitchen with no third-party app. They can even track it."
+        },
+        {
+          "q": "Do you take a commission on each order?",
+          "a": "No. You pay the monthly plan, not a percentage of your sales. If you take card payments online, the payment processor charges its usual fee, as with any card payment."
+        },
+        {
+          "q": "Can I change the menu and prices myself?",
+          "a": "Yes. You manage your content from your admin panel, so you can update dishes and prices without waiting on us. Support is included if you need a hand."
+        },
+        {
+          "q": "How long until my restaurant is online?",
+          "a": "Less than a month. If we don't finish your project in that time, we refund your first payment."
+        }
+      ]
+    },
+    "bookingWebsites": {
+      "kicker": "Barbershops · Salons · Clinics",
+      "title": "Websites with online booking for barbershops, salons and clinics",
+      "intro": "Your customers choose the service, the day and the time from their phone, without calling you. We build your site with its booking page, host it and keep it running for one monthly price.",
+      "cta": "Talk about your booking site",
+      "trust": [
+        "Booking page included",
+        "Works on any phone",
+        "English and Spanish"
+      ],
+      "examplesTitle": "Businesses already taking appointments on their website",
+      "examplesSub": "Denali CRT and Johan Tailoring are online today. Open them and see how a client books.",
+      "includedTitle": "What your booking website includes",
+      "included": [
+        {
+          "title": "Booking on your site",
+          "items": [
+            "A booking page with your services",
+            "Customers choose a day and time",
+            "Made for booking from a phone"
+          ]
+        },
+        {
+          "title": "In your hands",
+          "items": [
+            "Your own admin panel",
+            "Manage your services and content",
+            "Support included"
+          ]
+        },
+        {
+          "title": "Automations, quoted separately",
+          "items": [
+            "AI chat that answers and books",
+            "Appointments in Google Calendar with a Meet link",
+            "Emails and reminders that go out on their own"
+          ]
+        }
+      ],
+      "priceTitle": "Your booking page comes with the Essential plan",
+      "priceSub": "One monthly price for your website, its booking page and your admin panel.",
+      "serviceType": "Website design with online booking",
+      "faq": [
+        {
+          "q": "How much does a website with online booking cost?",
+          "a": "The booking page is part of the Essential Website: {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee. Pay the full year at once and it's {oneTime}, with {free} months free and no setup fee."
+        },
+        {
+          "q": "What kinds of businesses is it for?",
+          "a": "Any business that works by appointment: barbershops, hair and nail salons, clinics, therapists, tailors and consultants. Denali CRT, a therapy practice, and Johan Tailoring, a tailor who makes house calls, use it today."
+        },
+        {
+          "q": "How does a customer book?",
+          "a": "They choose the service, then a day and an open hour on the calendar. At Johan Tailoring they also say how many pieces need work, and at Denali CRT the team confirms each appointment by phone or email."
+        },
+        {
+          "q": "Can it send reminders or book from a chat?",
+          "a": "Yes, as an automation quoted separately: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, plus emails and reminders that go out on their own. It's what we run on our own site."
+        },
+        {
+          "q": "How long does it take?",
+          "a": "Less than a month. If we don't finish your project in that time, we refund your first payment."
+        }
+      ]
+    }
   }
 }

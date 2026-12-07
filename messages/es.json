@@ -752,5 +752,232 @@
     "cierreTitle": "Cuéntanos qué está frenando tu negocio.",
     "cierreSub": "Te contesta una persona de verdad, en español o en inglés. Si no podemos ayudarte, te lo decimos.",
     "showAlt": "Portada de {nombre}"
+  },
+  "landings": {
+    "nav": {
+      "websiteDesignMiami": "Diseño web en Miami",
+      "restaurantWebsites": "Páginas web para restaurantes",
+      "bookingWebsites": "Páginas web con citas",
+      "footerTitle": "Websites",
+      "byIndustry": "Por tipo de negocio"
+    },
+    "common": {
+      "seeExamples": "Ver ejemplos reales",
+      "seeShowcase": "Ver todos nuestros trabajos en el showcase",
+      "examplesKicker": "En línea hoy",
+      "includedKicker": "Qué incluye",
+      "priceKicker": "Precio",
+      "priceNote": "Contrato de 12 meses. Lista en menos de un mes, o te devolvemos tu primer pago.",
+      "complexNote": "El delivery con logística, las clases virtuales o las integraciones a la medida van en el Website Complejo, que se cotiza en una llamada.",
+      "diagnosticKicker": "¿Por dónde empiezo?",
+      "diagnosticTitle": "Empieza con el Full Diagnostic",
+      "diagnosticBody": "Revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y te mandamos un PDF con lo que conviene arreglar primero y para cuándo.",
+      "diagnosticNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
+      "diagnosticCta": "Quiero el Full Diagnostic",
+      "contactCta": "O háblanos primero",
+      "faqTitle": "Preguntas frecuentes",
+      "moreTitle": "Páginas web para otros negocios",
+      "home": "Inicio",
+      "services": "Servicios"
+    },
+    "websiteDesignMiami": {
+      "kicker": "Miami · En español y en inglés",
+      "title": "Diseño de páginas web en Miami para negocios pequeños",
+      "intro": "Diseñamos la página web de tu negocio, la ponemos en línea y seguimos contigo después de entregarla. En español y en inglés, con un plan mensual que incluye tu propio panel de control, hosting y soporte.",
+      "cta": "Hablemos de tu página web",
+      "trust": [
+        "Lista en menos de un mes",
+        "Tu propio panel de control",
+        "En español y en inglés"
+      ],
+      "examplesTitle": "Páginas web que ya reciben pedidos y reservas en Miami",
+      "examplesSub": "Dos sitios que hicimos y que están en línea ahora mismo. Entra y compruébalo tú.",
+      "includedTitle": "Todo lo que tu página web necesita, en un solo plan",
+      "included": [
+        {
+          "title": "Hecha para vender",
+          "items": [
+            "Tienda online o página de citas",
+            "Pensada primero para el teléfono",
+            "Lista para que Google y Bing la encuentren"
+          ]
+        },
+        {
+          "title": "En tus manos",
+          "items": [
+            "Tu propio panel de control",
+            "Manejas tu contenido, usuarios y ventas",
+            "Soporte incluido"
+          ]
+        },
+        {
+          "title": "Sin sorpresas",
+          "items": [
+            "Hosting, seguridad y respaldos diarios",
+            "Mantenimiento incluido",
+            "El código es tuyo a los 12 meses"
+          ]
+        }
+      ],
+      "priceTitle": "Un precio al mes, claro",
+      "priceSub": "El Website Esencial le sirve a la mayoría de los negocios pequeños: una tienda online, una página de citas o un sitio que vende tus servicios.",
+      "serviceType": "Diseño de páginas web para negocios pequeños",
+      "faq": [
+        {
+          "q": "¿Cuánto cuesta el diseño de una página web en Miami con Judo Marketing?",
+          "a": "El Website Esencial cuesta {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, son {oneTime}: te regalamos {free} meses y no pagas cuota de inicio. Los Websites Complejos se cotizan en una llamada."
+        },
+        {
+          "q": "¿Cuánto tardan en hacer mi página web?",
+          "a": "Menos de un mes. Si no terminamos tu proyecto en ese plazo, te devolvemos tu primer pago."
+        },
+        {
+          "q": "¿Hacen páginas web en español?",
+          "a": "Sí. Estamos en Miami y trabajamos en español y en inglés. Hemos hecho sitios en español, en inglés y en los dos idiomas, como Denali CRT y Pachy Pinchos. Cuéntanos quiénes son tus clientes y te decimos cuál te conviene."
+        },
+        {
+          "q": "¿Tengo que reunirme con ustedes en persona?",
+          "a": "No. Todo el proceso se puede hacer en línea, con una videollamada por Google Meet, y te contestamos por WhatsApp."
+        },
+        {
+          "q": "¿De quién es la página web?",
+          "a": "Durante los primeros 12 meses, el código, el diseño y el dominio son de Judo Marketing. Al cumplir tu año de contrato, el código pasa a ser completamente tuyo."
+        },
+        {
+          "q": "¿Y si no sé qué necesita mi negocio?",
+          "a": "Empieza por el Full Diagnostic: por {diagnostic} revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y en {days} días hábiles te mandamos un PDF con lo que conviene arreglar primero."
+        }
+      ]
+    },
+    "restaurantWebsites": {
+      "kicker": "Restaurantes · Pickup y delivery",
+      "title": "Páginas web para restaurantes donde el cliente te pide directo a ti",
+      "intro": "Tu menú, tus pedidos y tus clientes en tu propia web, sin apps de terceros en el medio. Nosotros la hacemos, la alojamos y la mantenemos por un precio al mes.",
+      "cta": "Hablemos de tu restaurante",
+      "trust": [
+        "Pedidos en tu propia web",
+        "Pickup o delivery",
+        "En español y en inglés"
+      ],
+      "examplesTitle": "Negocios de comida que ya reciben pedidos en su propia web",
+      "examplesSub": "Pachy Pinchos y Zanoah están en línea hoy. Entra y mira cómo pide un cliente.",
+      "includedTitle": "Lo que incluye la página web de tu restaurante",
+      "included": [
+        {
+          "title": "Tu menú, en línea",
+          "items": [
+            "Tu menú con fotos y precios",
+            "Pedidos en tu propia web",
+            "Pickup, delivery o los dos"
+          ]
+        },
+        {
+          "title": "En tus manos",
+          "items": [
+            "Tus ventas en tu panel de control",
+            "Cambias el menú tú mismo",
+            "No te cobramos comisión por pedido"
+          ]
+        },
+        {
+          "title": "Sin sorpresas",
+          "items": [
+            "Hosting, seguridad y respaldos diarios",
+            "Mantenimiento y soporte incluidos",
+            "El código es tuyo a los 12 meses"
+          ]
+        }
+      ],
+      "priceTitle": "Un precio fijo al mes, no un pedazo de cada pedido",
+      "priceSub": "Los pedidos en tu propia web caben en el Website Esencial. Pagas el plan del mes, no un porcentaje de tus ventas.",
+      "serviceType": "Páginas web para restaurantes con pedidos en línea",
+      "faq": [
+        {
+          "q": "¿Cuánto cuesta una página web para un restaurante?",
+          "a": "El Website Esencial, con tu menú y los pedidos en línea, cuesta {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, son {oneTime}: te regalamos {free} meses y no pagas cuota de inicio. Si necesitas logística de delivery con tus propios choferes, es un Website Complejo y lo cotizamos en una llamada."
+        },
+        {
+          "q": "¿El cliente puede pedir directo en mi página web?",
+          "a": "Sí. Así funciona Pachy Pinchos: el cliente escoge del menú, elige pickup o delivery y la orden llega directo a la cocina, sin apps de terceros. Hasta puede rastrear su pedido."
+        },
+        {
+          "q": "¿Cobran comisión por cada pedido?",
+          "a": "No. Pagas el plan del mes, no un porcentaje de tus ventas. Si cobras con tarjeta en línea, el procesador de pagos cobra su tarifa de siempre, como en cualquier pago con tarjeta."
+        },
+        {
+          "q": "¿Puedo cambiar el menú y los precios yo mismo?",
+          "a": "Sí. Desde tu panel de control manejas tu contenido, así que cambias platos y precios sin esperarnos. Y si necesitas una mano, el soporte está incluido."
+        },
+        {
+          "q": "¿En cuánto tiempo está mi restaurante en línea?",
+          "a": "En menos de un mes. Si no terminamos tu proyecto en ese plazo, te devolvemos tu primer pago."
+        }
+      ]
+    },
+    "bookingWebsites": {
+      "kicker": "Barberías · Salones · Clínicas",
+      "title": "Páginas web con sistema de citas para barberías, salones y clínicas",
+      "intro": "Tu cliente elige el servicio, el día y la hora desde el teléfono, sin tener que llamarte. Hacemos tu web con su página de citas, la alojamos y la mantenemos por un precio al mes.",
+      "cta": "Hablemos de tu página de citas",
+      "trust": [
+        "Página de citas incluida",
+        "Funciona en cualquier teléfono",
+        "En español y en inglés"
+      ],
+      "examplesTitle": "Negocios que ya reciben citas en su página web",
+      "examplesSub": "Denali CRT y Johan Tailoring están en línea hoy. Entra y mira cómo reserva un cliente.",
+      "includedTitle": "Lo que incluye tu página web con citas",
+      "included": [
+        {
+          "title": "Citas en tu web",
+          "items": [
+            "Página de citas con tus servicios",
+            "Tu cliente elige día y hora",
+            "Hecha para reservar desde el teléfono"
+          ]
+        },
+        {
+          "title": "En tus manos",
+          "items": [
+            "Tu propio panel de control",
+            "Manejas tus servicios y tu contenido",
+            "Soporte incluido"
+          ]
+        },
+        {
+          "title": "Automatizaciones, se cotizan aparte",
+          "items": [
+            "Chat con IA que contesta y agenda",
+            "Citas en Google Calendar con enlace de Meet",
+            "Correos y recordatorios que salen solos"
+          ]
+        }
+      ],
+      "priceTitle": "La página de citas viene en el plan Esencial",
+      "priceSub": "Un precio al mes por tu página web, su página de citas y tu panel de control.",
+      "serviceType": "Páginas web con sistema de citas en línea",
+      "faq": [
+        {
+          "q": "¿Cuánto cuesta una página web con sistema de citas?",
+          "a": "La página de citas es parte del Website Esencial: {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, son {oneTime}: te regalamos {free} meses y no pagas cuota de inicio."
+        },
+        {
+          "q": "¿Para qué negocios sirve?",
+          "a": "Para cualquier negocio que trabaja con cita: barberías, salones de belleza y de uñas, clínicas, terapeutas, sastres y consultores. Hoy la usan Denali CRT, un centro de terapia, y Johan Tailoring, un sastre que va a domicilio."
+        },
+        {
+          "q": "¿Cómo reserva un cliente?",
+          "a": "Elige el servicio y después un día y una hora libre en el calendario. En Johan Tailoring también dice cuántas piezas hay que arreglar, y en Denali CRT el equipo confirma cada cita por teléfono o por correo."
+        },
+        {
+          "q": "¿Puede mandar recordatorios o agendar desde un chat?",
+          "a": "Sí, como automatización que se cotiza aparte: un chat con IA que contesta a tus clientes y les agenda la cita en tu Google Calendar con enlace de Meet, y correos y recordatorios que salen solos. Es lo que usamos en nuestro propio sitio."
+        },
+        {
+          "q": "¿Cuánto tardan?",
+          "a": "Menos de un mes. Si no terminamos tu proyecto en ese plazo, te devolvemos tu primer pago."
+        }
+      ]
+    }
   }
 }

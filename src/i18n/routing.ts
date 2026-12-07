@@ -11,6 +11,10 @@ export const routing = defineRouting({
     "/services": { es: "/servicios", en: "/services" },
     "/diagnostic": { es: "/diagnostico", en: "/diagnostic" },
     "/mental-health": { es: "/salud-mental", en: "/mental-health" },
+    // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md)
+    "/website-design-miami": { es: "/diseno-paginas-web-miami", en: "/website-design-miami" },
+    "/restaurant-websites": { es: "/paginas-web-restaurantes", en: "/restaurant-websites" },
+    "/booking-websites": { es: "/paginas-web-con-citas", en: "/booking-websites" },
     "/showcase": "/showcase",
     "/intake": "/intake",
     "/about": { es: "/nosotros", en: "/about" },
