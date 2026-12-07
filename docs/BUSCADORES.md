@@ -134,11 +134,11 @@ ningún cortafuegos los bloquea.
 | johanmorenotailor.com | **26** | Sastrería | 7 | **La IA ve una página vacía** (`<div id="root">`, React sin servidor) y no hay h1. |
 | juniorosorio.com | 155 | ninguno | **no** | Canónica, imagen para compartir, robots.txt y sitemap. |
 | melanieosorio.com | 1.449 | Salón, FAQ | 25 | Canónica e imagen para compartir en la portada. |
-| pachypinchos.com | 988 | Restaurante, WebSite | 2, con hreflang | Desde el 30 de nov ya es código nuestro en Vercel. **www.pachypinchos.com no redirige** a pachypinchos.com: Google ve dos sitios. |
+| pachypinchos.com | 1.008 | Restaurante, WebSite | 4, con hreflang | Desde el 30 de nov ya es código nuestro en Vercel. **www.pachypinchos.com no redirige** a pachypinchos.com: Google ve dos sitios. |
 | paradiseranch22.com | **42** | **ninguno** | 1 | Casi sin texto en el HTML, sin h1 ni JSON-LD, y **paradiseranch22.com (sin www) no redirige**: Google ve dos sitios. |
 | rbtcorner.com | 1.115 | Escuela, WebSite | 24, sin hreflang | El hreflang en el sitemap. |
 | thenotes.net | 2.145 | Organización, WebSite, servicio, FAQ | 7 | Nada. |
-| vanventuremia.com | 58 | Negocio | 7 | La portada es una puerta (Día o Noche) con muy poco texto. |
+| vanventuremia.com | 770 | Agencia de viajes, lista, FAQ | 24 | Nada (medido el 7 de dic: la portada ya trae texto y hay `llms.txt`). |
 | zanoah.shop | 608 | Panadería, WebSite, FAQ, catálogo | 7 | **www.zanoah.shop no redirige** a zanoah.shop: Google ve dos sitios. |
 
 **Sin dominio propio** (en `vercel.app` o en GitHub Pages). Un `noindex` aquí

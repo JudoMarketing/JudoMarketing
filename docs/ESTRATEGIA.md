@@ -156,6 +156,7 @@ respuestas y llamadas no se piden.
 | 2026-11-16 | | | 0 (pausada desde el 26 oct) | 1 | 0 | | | |
 | 2026-11-23 | | | 0 (pausada desde el 26 oct) | 0 | 0 | | | |
 | 2026-11-30 | | | 0 (pausada desde el 26 oct) | 0 | 0 | | | |
+| 2026-12-07 | | | 0 (pausada desde el 26 oct) | 0 | 0 | | | |
 
 La auditoría de los lunes llena lo que puede medir sola (correos, clics,
 bajas, visitas) y deja en blanco lo que solo Junior sabe (ingreso, llamadas,
