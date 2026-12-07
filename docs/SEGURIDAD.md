@@ -134,9 +134,15 @@ la tabla de la sección 9 del CEREBRO.
     la pantalla de entrada, los mensajes de error de dos rutas de admin
     (solo los ve Junior y le sirven para diagnosticar) y el chat con
     herramientas (solo ver horarios y agendar, con el tope de 3 citas).
-  - **Falta aplicar `0029_seguridad.sql`** en el SQL Editor de Supabase.
-    Mientras tanto el sitio funciona igual, con el conteo en memoria, y el
-    bucket sigue público.
+  - **`0029_seguridad.sql` aplicada** por Junior el mismo día, en el SQL
+    Editor. Comprobado desde afuera: `avatars` contesta «Bucket not found»
+    en la dirección pública, igual que `payment-proofs`; con la llave anon,
+    `limite_golpe` y la tabla `limites` dan «permission denied» (existen y
+    están cerradas). El sitio ya cuenta en la base: el único error del
+    límite en los logs es de antes de la migración, cuando cayó al conteo
+    en memoria sin fallar.
+  - `seguridad.yml` del sitio al día con la plantilla: corre la copia
+    oficial con `--ci` en cada push; la primera corrida salió en verde.
 - **Pendiente: JudiWEB.** La plantilla tiene que traer la copia, los
   ganchos y el `seguridad.yml` nuevo para que cada cliente nazca con el
   candado puesto. Desde la sesión de este día no hubo acceso a ese repo.
