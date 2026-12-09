@@ -222,7 +222,9 @@ function revisarRutas() {
       err(22, "webhook-sin-firma", f, "Webhook que no verifica la firma: cualquiera puede hacerse pasar por Stripe o el proveedor.", "Verifica la firma con el cuerpo crudo (stripe.webhooks.constructEvent) antes de hacer nada.");
     }
     // 6 · DDoS, 18 · bots: límite en lo público que escribe, manda o llama a la IA
-    const publicaPost = esRuta && /export\s+(async\s+)?function\s+(POST|PUT|PATCH|DELETE)|export\s+const\s+(POST|PUT|PATCH|DELETE)/.test(t);
+    // Una server action exportada es un endpoint público más: cualquiera la llama con un POST.
+    const publicaPost = (esRuta && /export\s+(async\s+)?function\s+(POST|PUT|PATCH|DELETE)|export\s+const\s+(POST|PUT|PATCH|DELETE)/.test(t)) ||
+      (esAccion && /export\s+(async\s+)?function\s+\w+|export\s+const\s+\w+\s*=\s*async/.test(t));
     if (publicaPost && !enAdmin && !esWebhook && !esCron && !guardada) {
       const usaIA = IA.test(t);
       if ((ESCRIBE.test(t) || usaIA) && !LIMITE.test(t) && !permitido("sin-limite", f)) {

@@ -66,6 +66,12 @@ jobs:
       - name: Los 23 ataques (revisión de la casa, copia oficial)
         # Corre la copia de JudoMarketing, no la del repo: si alguien cambia
         # la copia local o quita los ganchos del build, este paso falla.
+        # En JudoMarketing la copia local ES la oficial (y la de raw tarda
+        # unos minutos en ponerse al día después de cambiarla).
         run: |
-          curl -fsSL https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/scripts/seguridad/revisar.mjs -o "$RUNNER_TEMP/revisar.mjs"
+          if [ "${GITHUB_REPOSITORY,,}" = "judomarketing/judomarketing" ]; then
+            cp scripts/seguridad/revisar.mjs "$RUNNER_TEMP/revisar.mjs"
+          else
+            curl -fsSL https://raw.githubusercontent.com/JudoMarketing/JudoMarketing/master/scripts/seguridad/revisar.mjs -o "$RUNNER_TEMP/revisar.mjs"
+          fi
           node "$RUNNER_TEMP/revisar.mjs" --ci ${{ github.event_name == 'schedule' && '--historia' || '' }}
