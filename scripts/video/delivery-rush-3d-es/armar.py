@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma el MP4 final de «Behind the screen 3D».
+"""Arma el MP4 final de «Delivery Rush Florida 3D» (copiado de Behind the screen 3D).
 
 Empalma el render completo con los tramos que se volvieron a renderizar
 (cada tramo reemplaza sus cuadros exactos), le pone la mezcla de audio y
@@ -7,14 +7,14 @@ saca dos archivos: el final y uno de 20 MB o menos para la Biblioteca.
 
     python3 armar.py completo.mp4 salida/ [tramo.mp4:inicio ...]
 
-    ejemplo: python3 armar.py render.mp4 salida/ tramo-ajedrez.mp4:34.6
+    ejemplo: python3 armar.py render.mp4 salida/ tramo-pago.mp4:26.11
 """
 import subprocess, sys
 from pathlib import Path
 
 AQUI = Path(__file__).parent
 FPS = 30
-DUR = 98.0
+DUR = 86.74
 MEZCLA = AQUI / "hf" / "assets" / "audio" / "mezcla.wav"
 
 
@@ -50,13 +50,13 @@ def main():
     filt.append("".join(partes) + f"concat=n={len(partes)}:v=1:a=0,fps={FPS},format=yuv420p[v]")
     inputs += ["-i", str(MEZCLA)]
     a = len(tramos) + 1
-    final = salida / "behind-the-screen-3d.mp4"
+    final = salida / "delivery-rush-3d.mp4"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", f"{a}:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-tune", "grain",
         "-c:a", "aac", "-b:a", "256k", "-t", str(DUR), "-movflags", "+faststart", str(final)])
     # Versión para la Biblioteca: dos pasadas a la tasa que deja el archivo bajo 20 MB.
     # (Auditor v12: bloques en los fondos morados lisos. «animation» y aq-mode 3
     # le dan más bits a los degradados planos; la tasa no puede subir por el tope de 20 MB.)
-    bib = salida / "behind-the-screen-3d-biblioteca.mp4"
+    bib = salida / "delivery-rush-3d-biblioteca.mp4"
     # El audio se copia tal cual del final (auditor, 4.ª pasada: al recodificarlo
     # quedaba en -17.2 LUFS, distinto del original); 256k de audio, el resto video.
     kbps = int((18.2 * 8 * 1024) / DUR) - 256
@@ -73,7 +73,7 @@ def main():
         subprocess.run([sys.executable, str(Path(__file__).with_name("portada.py")), str(salida / "portada.jpg")], check=True, timeout=300)
     except Exception:
         print("aviso: sin servidor de vista previa en 8790; la portada es un cuadro del video")
-        ff(["-ss", "12.45", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
+        ff(["-ss", "8.4", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(salida / "portada.jpg")])
     for f in (final, bib):
         print(f, round(f.stat().st_size / 1e6, 1), "MB")
 

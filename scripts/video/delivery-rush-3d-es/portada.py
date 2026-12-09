@@ -1,8 +1,7 @@
 """Portada del video: un cuadro limpio (sin subtítulo) con un título propio.
 
 El auditor (5 dic) marcó que la portada era un cuadro del video con el subtítulo
-cortado a media frase. Ahora sale de la vista previa (Junior saluda en 14.2 s,
-con el logo de Judo detrás) y lleva el título en una pastilla.
+cortado a media frase. Ahora sale de la vista previa (los tres vehículos de frente en 8.4 s) y lleva el título en una pastilla.
 
 Uso (con el servidor de vista previa corriendo en hf/, puerto 8790):
     python3 portada.py <salida.jpg>
@@ -14,17 +13,17 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
-URL = "http://localhost:8790/index.html?solo=cuarto&t=14.2"
-TITULO = "Who’s behind the screen?"
+URL = "http://localhost:8790/index.html?solo=vehiculos&t=8.4"
+TITULO = "¿Necesitas enviar algo hoy?"
 # Foto con Playwright: espera a que la página ponga document.title = "listo".
 FOTO = """
 const { chromium } = require("playwright");
 (async () => {
   const [url, out] = process.argv.slice(1);
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--ignore-gpu-blocklist"] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.goto(url, { waitUntil: "load" });
-  await p.waitForFunction(() => document.title === "listo", null, { timeout: 180000 });
+  for (let i = 0; i < 180 && (await p.title()) !== "listo"; i++) await p.waitForTimeout(1000);
   await p.screenshot({ path: out });
   await b.close();
 })();
@@ -46,14 +45,14 @@ def main():
         html = Path(tmp) / "portada.html"
         html.write_text(f"""<!doctype html><meta charset="utf-8"><style>
 @font-face {{ font-family: P; src: url("{FUENTE.as_uri()}"); }}
-html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0a14; }}
+html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }}
 img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
 /* Auditor v12: la píldora llegaba a x=1018 y tocaba la franja de botones de
    la derecha. Letra de 56 px y centrada en x=490: queda entre 80 y 900. */
 .t {{ position: absolute; left: 490px; top: 1296px; transform: translateX(-50%); white-space: nowrap;
   font: 700 56px P; color: #fff; padding: 24px 42px; border-radius: 999px;
-  background: linear-gradient(135deg, #7b2dff, #a855f7);
-  box-shadow: 0 18px 50px rgba(123, 45, 255, .55), inset 0 2px 0 rgba(255, 255, 255, .35); }}
+  background: linear-gradient(135deg, #ff7a3d, #e4571f);
+  box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
 </style><img src="{base.as_uri()}"><div class="t">{TITULO}</div>
 <script>Promise.all([document.fonts.ready, document.images[0].decode()]).then(() => document.title = "listo");</script>""")
         png = Path(tmp) / "portada.png"
