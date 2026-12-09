@@ -1,0 +1,19 @@
+{
+ "nota": "Voz del 9 dic 2026: eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, [calm], dos tomas por escena (a, b en el orden de session_ids).",
+ "flow_id": "JZUDQIsa1o23cCopMreo",
+ "sesiones": {
+  "01": ["fARydS02rOSfhTqoF6hx", "G91JygTtyW1pGXOLMI3B"],
+  "02": ["iWEcLLd9vQxaaHc18jMK", "GAlejQFk6OJpCiB7i1Je"],
+  "03": ["BOZhHQqEltyv5C6dr3sU", "V0edjTqPctieYWSfqtPf"],
+  "04": ["0snuG5LANMM23rploxp6", "9urIspwFDF90EIkBkTb5"],
+  "05": ["jIBsuKWnECdGe1adlc7x", "4UiDReJPmIrAu9A5yu7u"],
+  "06": ["ajAxaSP4lu5Y6ZeIjVA9", "8odKvkll261NYqHW1F59"],
+  "07": ["bC2HSeVt7hp50QQln0Ws", "QtB5yOpsOhtB3YRle7U1"],
+  "08": ["0T7cT0FLaP5tHl9m84LA", "Qc8c8k3OqAC1gzvejww3"],
+  "09": ["98AXCZOqEHf0gDaWFSQb", "iKsXsChFc4A2FA5k7QNO"],
+  "10": ["Nse3MZNVByfVQg2iHi3t", "w96EcL6j7naTywi9YPLm"],
+  "11": ["v4FdkiWnwiG7v12GPECT", "WDJ0ozqLC8ahQOVgG6Lm"],
+  "12": ["YMWrFebAjmfq9tqu2fEk", "VMomDnRBtr2DJrPMbj7B"],
+  "13": ["PPIkeB2f8vjfbC10luZU", "5RDZ21Us8rcpFKtFA589"]
+ }
+}

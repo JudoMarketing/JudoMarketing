@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Voz de «Delivery Rush Florida 3D»: elige la toma de cada escena, la recorta y la pone en su segundo.
+
+Voz «Junior v2» de ElevenLabs (eleven_v4, español, [calm]), un clip por escena,
+dos tomas (hf/assets/audio/voz-tomas/NN-a.mp3 y NN-b.mp3; la voz no va a git).
+Las tomas elegidas y los tiempos por palabra de ElevenLabs están en
+voz-palabras-eleven.json.
+
+Por cada clip: se recorta el silencio del principio hasta 0.02 s antes de la
+primera palabra (con fundido de 5 ms), se lleva a -24 LUFS y se escribe
+hf/assets/audio/voz-NN.mp3. Nunca se acelera ni se pega silencio.
+
+Después escribe tiempos.json: el segundo del video en que entra cada clip
+(OFFSETS) y cada palabra en segundos del video. Lo leen mezcla.py,
+subtitulos.py y las escenas (para que lo que se ve caiga en su palabra).
+
+    python3 voz.py
+"""
+import json, re, subprocess
+from pathlib import Path
+
+AQUI = Path(__file__).parent
+A = AQUI / "hf" / "assets" / "audio"
+OBJ = -24.0
+INICIO = 0.35          # la primera palabra entra aquí
+HUECO = 0.75           # silencio entre clips (fin de la última palabra -> primera del siguiente)
+HUECO_ESP = {9: 1.0, 12: 0.9, 13: 1.0}  # antes de estos clips, un poco más
+COLA = 3.6             # el cierre se queda en pantalla después de la última palabra
+
+
+def lufs(f):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    return float(re.findall(r"I:\s+(-?[0-9.]+) LUFS", r)[-1])
+
+
+def arranque(f):
+    """Primer sonido de la toma (a -50 dB): ElevenLabs marca tarde algunas vocales
+    iniciales («Así» del clip 05 empezaba 0.15 s antes de su marca)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f), "-af", "silencedetect=noise=-50dB:d=0.04", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = re.search(r"silence_start: (-?[0-9.]+).*?silence_end: ([0-9.]+)", r, re.S)
+    return float(m.group(2)) if m and float(m.group(1)) <= 0.01 else 0.0
+
+
+def main():
+    d = json.load(open(AQUI / "voz-palabras-eleven.json"))
+    tomas, pal = d["tomas"], d["palabras"]
+    offsets, palabras, t = [], [], INICIO
+    for k in sorted(tomas, key=int):
+        n = int(k)
+        src = A / "voz-tomas" / f"{k}-{tomas[k]}.mp3"
+        w = pal[k]
+        ini = max(0.0, min(w[0][1], arranque(src)) - 0.02)
+        if n > 1:
+            t = fin_anterior + HUECO_ESP.get(n, HUECO)
+        # el clip recortado entra de modo que su primer sonido caiga en t
+        off = round(t - 0.02, 3)
+        offsets.append(off)
+        for txt, a, b in w:
+            palabras.append({"clip": n, "w": txt, "a": round(off + a - ini, 3), "b": round(off + b - ini, 3)})
+        fin_anterior = off + w[-1][2] - ini
+        gain = OBJ - lufs(src)
+        out = A / f"voz-{k}.mp3"
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-af",
+                        f"atrim=start={ini},asetpts=PTS-STARTPTS,afade=t=in:d=0.005,volume={gain:.2f}dB,alimiter=limit=0.94:level=false",
+                        "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "160k", str(out)], check=True)
+        print(f"voz-{k} toma {tomas[k]} entra {off:6.2f}  fin {fin_anterior:6.2f}  -> {lufs(out):.1f} LUFS")
+    dur = round(fin_anterior + COLA, 2)
+    json.dump({"duracion": dur, "offsets": offsets, "palabras": palabras}, open(AQUI / "tiempos.json", "w"), ensure_ascii=False, indent=1)
+    print("duración", dur)
+
+
+if __name__ == "__main__":
+    main()
