@@ -751,7 +751,7 @@ export async function caminos(ctx) {
       const k1 = seg(t, 65.85, 66.75, E.inOut), k2 = seg(t, 69.85, 71.05, E.inOut);
       pc.lerpVectors(CAM.izq.p, CAM.der.p, k1).lerp(CAM.ancho.p, k2);
       lc.lerpVectors(CAM.izq.l, CAM.der.l, k1).lerp(CAM.ancho.l, k2);
-      const dr = 0.12 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
+      const dr = 0.55 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
       camera.position.set(pc.x, pc.y, pc.z - dr); camera.lookAt(lc);
       // Clienta: la puerta se abre detrás; mira a la cámara, parpadea, sonríe.
       casa.userData.abrir(seg(t, 61.75, 62.5, E.inOut));
