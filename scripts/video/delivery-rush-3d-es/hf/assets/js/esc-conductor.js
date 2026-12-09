@@ -231,10 +231,10 @@ export async function ganancia(ctx) {
   const ESC_M = 0.93; // la porción se achica un poco al llegar a las manos
 
   // Pose de sostener la porción: el centro del disco frente al pecho.
-  const CH = V(-0.27, 0.88, 0.3 + 0.44);
+  const CH = V(-0.27, 0.84, 0.3 + 0.5);
   const Rc = R * ESC_M; // el canto (el bisel ya está dentro de R)
-  const ANG9 = { 1: 0.02, [-1]: 0.14 };
-  const pHold = sostener(c, P0, CH, Rc, T + 0.05, scene, { aire: 0.017, aireDedos: 0.014, ang: ANG9 });
+  const ANG9 = { 1: 0.22, [-1]: 0.3 };
+  const pHold = sostener(c, P0, CH, Rc, T + 0.05, scene, { aire: 0.021, aireDedos: 0.016, ang: ANG9 });
   const dedosHold = capDedos(c);
   const pOpen = sostener(c, P0, V(CH.x, CH.y + 0.05, CH.z), Rc, T + 0.05, scene, { extra: 0.14, ang: ANG9 });
   const dedosOpen = capDedos(c);
@@ -278,8 +278,11 @@ export async function ganancia(ctx) {
       else {
         // En coordenadas de mundo (la moneda ya no gira: kg = 1).
         pA0.copy(moneda.position);
-        const u = ks, mid = V(0.75, 2.6, 0.5);
-        pTmp.copy(pA0).multiplyScalar((1 - u) * (1 - u)).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(CH, u * u);
+        // Sale hacia adelante, cruza por delante del pecho (z 1.5, lejos del
+        // casco y del hombro; la cara queda a la vista) y al final se acerca a las manos.
+        const u = seg(t, T9.sube, T9.llega, E.lin), u1 = clamp(u / 0.85);
+        const kx = E.inOut(u1), kz1 = E.inOut(clamp(u / 0.45)), kz2 = E.inOut(seg(u, 0.85, 1, E.lin));
+        pTmp.set(lerp(pA0.x, CH.x, kx), lerp(pA0.y, CH.y, kx) + 0.15 * Math.sin(PI * u1), lerp(lerp(pA0.z, 1.5, kz1), CH.z, kz2));
         const asienta = Math.sin(PI * seg(t, T9.llega, T9.llega + 0.35, E.lin)) * -0.02;
         pzA.position.set(pTmp.x - moneda.position.x, pTmp.y - moneda.position.y + asienta, pTmp.z - moneda.position.z);
         pzA.rotation.set(0, 0, Math.sin(PI * u) * 0.3 * (1 - u));
@@ -292,7 +295,7 @@ export async function ganancia(ctx) {
       let p = mezcla(mezcla(P0, pOpen, ko), pHold, kc);
       // Antes de recibir: mira a la cámara («¿Eres conductor?»), luego a la moneda.
       const look = key(t, [[48.3, 0.05], [49.6, 0.0], [50.3, 0.32], [51.3, 0.32], [52.0, -0.05], [54.2, -0.05], [55.0, -0.38], [56.3, -0.38], [56.9, 0.0]]);
-      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.04], [52.4, 0.12], [53.2, 0.04], [56.6, 0.08], [57.2, 0.02]]);
+      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.02], [52.4, -0.04], [53.2, -0.08], [56.6, -0.03], [57.2, -0.06]]);
       p = { ...p, look, nod, blink: blinkAt(t, 3), smile: lerp(1, 1.35, seg(t, 52.2, 52.6)), smileW: lerp(1, 1.12, seg(t, 52.2, 52.6)), brow: 0.015 * seg(t, 52.2, 52.6) };
       c.pose(p);
       if (kc > 0) ponDedos(c, dedosOpen, dedosHold, kc); else ponDedos(c, dedos0, dedosOpen, ko);
@@ -507,8 +510,8 @@ export async function eliges(ctx) {
 
   // Reloj: baja desde arriba a la izquierda hasta las manos.
   const rl = reloj({ r: 0.4, fondo: 0.2 }); scene.add(rl);
-  const CH = V(0, 0.9, 0.3 + 0.45);
-  const ANG10 = { 1: -0.06, [-1]: 0.1 };
+  const CH = V(0, 0.8, 0.3 + 0.5);
+  const ANG10 = { 1: 0.26, [-1]: 0.36 };
   const pHold = sostener(c, P0, CH, rl.userData.R, rl.userData.D + 0.03, scene, { aire: 0.017, aireDedos: 0.014, ang: ANG10 });
   const dedosHold = capDedos(c);
   const pOpen = sostener(c, P0, V(CH.x, CH.y + 0.06, CH.z), rl.userData.R, rl.userData.D + 0.03, scene, { extra: 0.15, ang: ANG10 });
@@ -532,7 +535,7 @@ export async function eliges(ctx) {
       let p = kTo < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR - 0.1 }, -kTo / 0.08) : mezcla(P0, pTouch, kTo);
       p = mezcla(mezcla(p, pOpen, ko), pHold, kc);
       const look = key(t, [[56.9, 0.0], [57.4, 0.25], [58.2, 0.3], [58.8, 0.05], [59.4, -0.25], [60.1, -0.05], [60.6, 0.0]]);
-      const nod = key(t, [[56.9, 0.02], [57.5, 0.1], [58.3, 0.12], [59.0, 0.0], [59.5, -0.06], [60.3, 0.1], [61.2, 0.04], [61.9, 0.06]]);
+      const nod = key(t, [[56.9, 0.02], [57.5, 0.1], [58.3, 0.12], [59.0, 0.0], [59.5, -0.06], [60.3, -0.02], [61.2, -0.1], [61.9, -0.07]]);
       p = { ...p, look, nod, blink: blinkAt(t, 1), smile: lerp(1, 1.35, seg(t, 60.3, 60.8)), smileW: lerp(1, 1.12, seg(t, 60.3, 60.8)) };
       c.pose(p);
       if (kc > 0 || ko > 0) { if (kc > 0) ponDedos(c, dedosOpen, dedosHold, kc); else ponDedos(c, dedos0, dedosOpen, ko); }
@@ -741,7 +744,7 @@ export async function caminos(ctx) {
   const CAM = {
     izq: { p: V(-1.55, 4.9, 7.2), l: V(-1.65, 0.3, -1.3) },
     der: { p: V(1.85, 4.9, 7.2), l: V(1.75, 0.3, -1.3) },
-    ancho: { p: V(0.3, 9.4, 13.4), l: V(0.3, 0.2, -1.0) },
+    ancho: { p: V(0.3, 9.4, 13.4), l: V(0.3, -0.55, -1.0) },
   };
   const pc = V(), lc = V();
   return {
