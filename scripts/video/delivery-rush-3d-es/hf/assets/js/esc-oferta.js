@@ -597,7 +597,7 @@ export async function evaluan(ctx) {
   // Ronda 1: cada ficha entera (base, aro y dibujo) nace creciendo en su palabra;
   // antes no hay nada (los discos vacíos parecían agujeros). Un 25 % más grandes
   // (la regla solo de ancho: a lo largo topaba con la ruta).
-  const FICHAS = [[fTraf, 14.58, [1.25, 1.25, 1.25]], [fTiem, 15.7, [1.25, 1.25, 1.25]], [fDist, 16.5, [0.92, 1.2, 1.3]]];
+  const FICHAS = [[fTraf, 14.58, [1.25, 1.25, 1.25]], [fTiem, 15.7, [1.25, 1.25, 1.25]], [fDist, 16.5, [0.86, 1.2, 1.3]]];
   for (const [fc] of FICHAS) fc.scale.setScalar(0.001);
   sombras(mesa); mapa.castShadow = false; ruta.castShadow = false;
 
@@ -658,7 +658,7 @@ export async function evaluan(ctx) {
   const hL0 = manoAtA(PA0, -1), hL3 = manoAtA(PA1, -1);
   const RUTA_L = [[17.18, hL0], [17.38, hL0.clone().add(V3(0, 0.15, 0)), E.out], [17.62, V3(hL0.x - 0.04, 1.14, -1.34)], [17.85, hL3]];
   const hR0 = manoAtA(PA2out, 1), hR3 = manoAtA(PA3, 1);
-  const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.04, hR0.y - 0.1, -1.42)], [19.35, hR3]];
+  const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
   const contra = cartelOferta("Contraoferta", { ancho: 1.2, altoCartel: 0.6, palo: 1.1 }); scene.add(contra);
@@ -892,7 +892,8 @@ export async function motivado(ctx) {
   scene.updateMatrixWorld(true);
   const P_TUCK = montar(m, c, { pose: { bend: 0.72, nod: -0.5 } });
   const D_TUCK = [leerDedos(c, -1), leerDedos(c, 1)];
-  const D_FLOJO = [dedosAbiertos(c, -1, 0.45), dedosAbiertos(c, 1, 0.45)];
+  // Dedos «de paso» para el cambio de postura (medido: con dedos(1) la mano no roza el puño).
+  const D_PASO = [dedosAbiertos(c, -1, 1), dedosAbiertos(c, 1, 1)];
   // Respira: dos posturas de torso muy cercanas (los brazos ya resueltos en cada una).
   const P_RESP = montar(m, c, { pose: { bend: 0.6 } });
   const P_MOTO = montar(m, c);
@@ -945,6 +946,7 @@ export async function motivado(ctx) {
     piv.rotation.x = -cab;
     veh.rotation.x = vibA * Math.sin(t * 2 * PI * 7.3) + 0.012 * Math.max(blip(23.12), blip(23.5));
     veh.position.y = 0.13 * Math.abs(veh.rotation.x); // al mecerse, el borde de la llanta no entra en el piso
+    veh.updateMatrixWorld(true); // lo de abajo (acelerador, escape) lee matrices de este cuadro, no del anterior
     // conductor: postura (mira a la cámara, se baja el visor, se agacha para salir)
     // respira (torso) mientras espera; después se agacha para salir
     const resp = 0.5 - 0.5 * Math.cos(2 * PI * Math.max(0, t - 21.0) / 1.6);
@@ -962,11 +964,11 @@ export async function motivado(ctx) {
     c.pose(p);
     const kT = seg(t, 23.85, 24.3);
     // dedos: la izquierda suelta el puño, se aplana sobre el visor y vuelve a cerrar
-    // a mitad del cambio de postura los dedos aflojan un poco (no rozan el puño)
-    const afloja = 0.25 * Math.sin(PI * kT);
+    // a mitad del cambio de postura los dedos pasan por D_PASO (antes rozaban el puño 0.4 mm)
+    const afloja = 0.3 * Math.sin(PI * kT);
     for (const [s, i] of [[1, 1], [-1, 0]]) {
       const A = D_MOTO[i].map((d, j) => d.map((v, q) => lerp(v, D_TUCK[i][j][q], kT)));
-      ponerDedos(c, s, A, D_FLOJO[i], afloja);
+      ponerDedos(c, s, A, D_PASO[i], afloja);
     }
     // gira el acelerador (la mano rueda sobre el puño, sin soltarlo)
     manoD.position.copy(manoD0); manoD.quaternion.copy(manoDq0); manoD.scale.setScalar(1);
@@ -974,7 +976,7 @@ export async function motivado(ctx) {
     const uV = t - 23.02;
     cas.userData.abrir(t < 23.02 ? 1 - seg(t, 22.7, 23.02, E.in) : Math.max(0, 0.09 * Math.exp(-uV * 7) * Math.sin(uV * 22)));
     // humo del escape mientras acelera en el lugar
-    m.updateMatrixWorld(true);
+    veh.updateMatrixWorld(true);
     const esc = m.localToWorld(V3(-0.2 * m.userData.escala, 0.42, -0.62 * m.userData.escala));
     [23.16, 23.54, 24.0, 24.4, 24.8].forEach((t0, i) => { humo[i].position.copy(esc).add(V3(-0.15, 0, 0)); humo[i].update(seg(t, t0, t0 + 0.7, E.lin), 1.0); });
     // polvo naranja donde arranca y estelas detrás

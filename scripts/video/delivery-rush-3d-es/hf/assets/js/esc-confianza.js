@@ -211,18 +211,40 @@ function palomita(r = 0.17) {
 // Muñeca: toy() no gira el antebrazo, así que la palma siempre mira hacia
 // dentro. Aquí la mano gira sobre el eje del antebrazo (su y) con la clave
 // twL / twR de la pose (el giro no mueve la mano ni la dirección de los dedos).
+// Además, hc<L|R><x|y|z> (posición) y hr<L|R><x|y|z> (giro pequeño, eje·ángulo)
+// corrigen la mano unos milímetros para que la toma quede exacta.
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _ejeY = new THREE.Vector3(0, 1, 0);
 function posar(m, p) {
   m.pose(p);
-  m.userData.arms[-1].hand.rotation.y = p.twL ?? 0; m.userData.arms[1].hand.rotation.y = p.twR ?? 0;
+  for (const s of [-1, 1]) {
+    const n = s < 0 ? "L" : "R", h = m.userData.arms[s].hand;
+    h.position.set(p["hc" + n + "x"] ?? 0, -0.3 + (p["hc" + n + "y"] ?? 0), p["hc" + n + "z"] ?? 0);
+    h.quaternion.setFromAxisAngle(_ejeY, p["tw" + n] ?? 0);
+    _va.set(p["hr" + n + "x"] ?? 0, p["hr" + n + "y"] ?? 0, p["hr" + n + "z"] ?? 0);
+    const ang = _va.length(); if (ang > 1e-9) h.quaternion.premultiply(_qa.setFromAxisAngle(_va.divideScalar(ang), ang));
+  }
 }
+const CORR = ["hcLx", "hcLy", "hcLz", "hrLx", "hrLy", "hrLz", "hcRx", "hcRy", "hcRz", "hrRx", "hrRy", "hrRz"];
 // Mano s en «obj» con los dedos hacia «dir» y la palma mirando a «N» (mundo).
-function alcanzarM(m, s, obj, N, dir, p, inicios) {
+function alcanzarM(m, s, obj, N, dir, p, inicios, exacta) {
   const nn = s < 0 ? "L" : "R", A = m.userData.arms[s];
-  A.hand.rotation.y = 0;
+  for (const k of CORR) if (k[2] === nn) delete p[k];
+  A.hand.position.set(0, -0.3, 0); A.hand.quaternion.identity();
   const e = alcanzar(m, s, obj, null, p, { dedosDir: dir, wD: 3, ...(inicios ? { inicios } : {}) });
   m.pose(p); m.updateMatrixWorld(true);
   const Nl = N.clone().transformDirection(new THREE.Matrix4().copy(A.el.matrixWorld).invert());
   p["tw" + nn] = Math.atan2(s * Nl.z, -s * Nl.x);
+  if (exacta) {
+    // La mano exactamente en la matriz «exacta» (mundo): corrige lo que le
+    // faltó al brazo (unos milímetros, unos grados) en la muñeca.
+    const L = new THREE.Matrix4().copy(A.el.matrixWorld).invert().multiply(exacta), pos = V(), q = new THREE.Quaternion(), sc = V();
+    L.decompose(pos, q, sc);
+    p["hc" + nn + "x"] = pos.x; p["hc" + nn + "y"] = pos.y + 0.3; p["hc" + nn + "z"] = pos.z;
+    _qb.setFromAxisAngle(_ejeY, p["tw" + nn]).invert(); q.multiply(_qb); if (q.w < 0) { q.x = -q.x; q.y = -q.y; q.z = -q.z; q.w = -q.w; }
+    const ang = 2 * Math.acos(clamp(q.w, -1, 1)), sn = Math.sqrt(Math.max(1e-12, 1 - q.w * q.w));
+    p["hr" + nn + "x"] = (q.x / sn) * ang; p["hr" + nn + "y"] = (q.y / sn) * ang; p["hr" + nn + "z"] = (q.z / sn) * ang;
+    if (globalThis.__dbgD) (globalThis.__dbgD.correccion ??= []).push({ mm: +(pos.distanceTo(V(0, -0.3, 0)) * 1000).toFixed(1), grados: +(ang * 180 / PI).toFixed(1) });
+  }
   posar(m, p); m.updateMatrixWorld(true);
   return e;
 }
@@ -255,7 +277,8 @@ function pinza(m, s, w, d, grueso) {
   // Desde dónde la palma ya no sobresale de los dedos.
   let e0 = 0.07;
   for (; e0 < 0.14; e0 += 0.002) if (apoyoFajo(m, s, w, d, e0) <= apoyoFajo(m, s, w, d, e0, "dedos") + 0.0005) break;
-  const base = apoyoFajo(m, s, w, d, e0) + 0.003, techo = base + grueso;
+  e0 += 0.014; // los billetes del fajo no están perfectamente alineados (±1 cm)
+  const base = apoyoFajo(m, s, w, d, e0) + 0.0045, techo = base + grueso;
   const th = m.userData.arms[s].hand.children[1], R = 0.036, L2 = 0.075 / 2;
   // Pulgar paralelo al fajo, apenas inclinado hacia la muñeca; se sube hasta
   // que entre él y la cara de arriba del fajo queden 3 mm.
@@ -279,6 +302,17 @@ function pinza(m, s, w, d, grueso) {
   ponPulgar(nU + 0.04, -0.01); const dAlto = dedosDe(m, s);
   ponDedos(m, s, dPinza, dPinza);
   return { rel: relFajo(s, base, e0, w), e0, base, pinza: dPinza, alto: dAlto, holgura: (ponPulgar(nU, 0), holgura()) };
+}
+// Igual, pero la mano sigue exactamente la matriz H desplazada en línea recta
+// «delta» (la orientación no cambia: los dedos se deslizan sin rozar).
+function rectaExacta(m, s, H, delta, n, p0) {
+  const out = [p0], nn = s < 0 ? "L" : "R", o = V().setFromMatrixPosition(H), N = V(-s, 0, 0).transformDirection(H), dir = V(0, -1, 0).transformDirection(H);
+  for (let i = 1; i <= n; i++) {
+    const p = { ...out[i - 1] }, pos = o.clone().addScaledVector(delta, i / n), Hi = H.clone().setPosition(pos);
+    alcanzarM(m, s, pos, N, dir, p, [[p["sh" + nn + "x"], p["sh" + nn + "y"] ?? 0, p["sh" + nn + "z"] ?? 0.12, p["el" + nn]]], Hi);
+    out.push(p);
+  }
+  return out;
 }
 // Posturas a lo largo de una recta (mundo), cada una partiendo de la anterior.
 function recta(m, s, desde, hasta, n, N, dir, p0) {
@@ -304,11 +338,12 @@ export async function pago(ctx) {
     // Él da un paso atrás, gira por delante (de cara a la cámara) y baja la
     // caja al taburete que tiene a su lado; la suelta y vuelve a mirarla.
     atras: [27.35, 27.75], gira: [27.42, 27.95], baja: [27.95, 28.42], abreDedos: [28.42, 28.52], deja: [28.5, 28.74],
-    vuelve: [28.72, 29.1], adelante: [28.74, 29.12],
+    // Se aparta un paso del taburete antes de girar (las manos no rozan la caja).
+    retro: [28.68, 28.98], vuelve: [28.9, 29.28], adelante: [28.95, 29.3],
     // Ella saca el fajo («Pagas en efectivo», 28.5 a 29.5); él lo toma por la
     // otra punta, ella abre la mano y él se lo lleva y lo sostiene.
     ofrece: [28.5, 28.98], billetesCrecen: [28.66, 28.98], cierraCl: [28.98, 29.1],
-    recibe: [29.02, 29.5], cierraCo: [29.5, 29.6], cambio: 29.62, abreCl: [29.62, 29.72], saleCl: [29.72, 30.0], bajaCl: [30.0, 30.45], levanta: [29.95, 30.3], guarda: [30.3, 30.8],
+    recibe: [29.2, 29.62], cierraCo: [29.62, 29.72], cambio: 29.74, abreCl: [29.74, 29.84], saleCl: [29.84, 30.12], bajaCl: [30.12, 30.55], levanta: [30.08, 30.42], guarda: [30.42, 30.9],
     grua: [30.95, 31.95], tarjeta: [31.3, 31.85], candado: [31.75, 32.2], sacude: 32.2,
     fichas: [32.95, 33.35], vuelan: [33.4, 33.92], clic: 33.92, abre: [34.0, 34.6], ok: [34.5, 34.95],
   };
@@ -422,20 +457,20 @@ export async function pago(ctx) {
   cl.updateMatrixWorld(true);
   const S = new THREE.Matrix4().multiplyMatrices(handCl.matrixWorld, gCl.rel);
   // Su mano sale hacia atrás (los dedos se deslizan fuera, el pulgar por encima).
-  const saleCl = recta(cl, -1, P1, P1.clone().addScaledVector(DIRX, -0.2).addScaledVector(NRM, -0.01), 6, NRM, DIRX, P_CL_PAGA);
+  const saleCl = recta(cl, -1, P1, P1.clone().addScaledVector(DIRX, -0.2).addScaledVector(NRM, -0.035), 6, NRM, DIRX, P_CL_PAGA);
   // Él: la otra punta (la misma pinza, girada media vuelta).
   co.position.x = XCOB; posar(co, REST_CO); co.updateMatrixWorld(true);
   const gCo = pinza(co, 1, WB, DB, GRUESO);
   const Hco = S.clone().multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(gCo.rel.clone().invert());
   const objCo = V().setFromMatrixPosition(Hco), nrmCo = V(-1, 0, 0).transformDirection(Hco), dirCo = V(0, -1, 0).transformDirection(Hco);
   const P_CO_RECIBE = { ...REST_CO };
-  const errCo = alcanzarM(co, 1, objCo, nrmCo, dirCo, P_CO_RECIBE);
+  const errCo = alcanzarM(co, 1, objCo, nrmCo, dirCo, P_CO_RECIBE, null, Hco);
   ponDedos(co, 1, gCo.pinza, gCo.pinza); co.updateMatrixWorld(true);
   const relBilCo = new THREE.Matrix4().copy(handCo.matrixWorld).invert().multiply(S);
   // Su mano entra derecho por debajo de la punta (16 cm, 1 cm más baja al
   // empezar), la levanta, se la acerca y la sostiene frente a la cintura.
-  const entra = recta(co, 1, objCo, objCo.clone().addScaledVector(dirCo, -0.16).addScaledVector(nrmCo, -0.01), 8, nrmCo, dirCo, P_CO_RECIBE).reverse();
-  const sube = recta(co, 1, objCo, objCo.clone().addScaledVector(nrmCo, 0.08).addScaledVector(dirCo, -0.06), 6, nrmCo, dirCo, P_CO_RECIBE);
+  const entra = rectaExacta(co, 1, Hco, V().addScaledVector(dirCo, -0.16).addScaledVector(nrmCo, -0.01), 8, P_CO_RECIBE).reverse();
+  const sube = rectaExacta(co, 1, Hco, V().addScaledVector(nrmCo, 0.08).addScaledVector(dirCo, -0.06), 6, P_CO_RECIBE);
   const P_CO_GUARDA = { ...sube.at(-1) };
   alcanzarM(co, 1, V(XCOB - 0.34, 1.0, 0.34), NRM, V(-0.35, 0, 0.94).normalize(), P_CO_GUARDA);
   if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo, holguraCl: gCl.holgura, holguraCo: gCo.holgura, e0: gCl.e0, base: gCl.base };
@@ -460,7 +495,7 @@ export async function pago(ctx) {
 
   const vCam = V(), vTg = V();
   function update(t) {
-    for (const m of [cl, co]) for (const s of [-1, 1]) m.userData.arms[s].hand.rotation.y = 0;
+    for (const m of [cl, co]) for (const s of [-1, 1]) { const h = m.userData.arms[s].hand; h.position.set(0, -0.3, 0); h.quaternion.identity(); }
     // ---------- caja: paso de la clienta y entrega ----------
     const kp = seg(t, ...T.paso, E.inOut);
     cl.position.x = lerp(XCL0, XCL, kp);
@@ -490,9 +525,11 @@ export async function pago(ctx) {
     // Gira por delante (de cara a la cámara) hasta RFIN y vuelve.
     const kg = seg(t, ...T.gira), kv = seg(t, ...T.vuelve);
     co.rotation.y = RCO + (RFIN - RCO) * (kg - kv);
-    const kat = seg(t, ...T.atras), kad = seg(t, ...T.adelante);
-    co.position.x = XCO + ATRAS * kat - (XCO + ATRAS - XCOB) * kad;
-    const pasoCo = (kat > 0 && kat < 1) || (kad > 0 && kad < 1) ? walk(((kat > 0 && kat < 1) ? kat : kad) * 0.5, 0.4) : {};
+    const kat = seg(t, ...T.atras), kre = seg(t, ...T.retro), kad = seg(t, ...T.adelante);
+    const pRet = V(XCO + ATRAS - Math.sin(RFIN) * 0.3, 0, -Math.cos(RFIN) * 0.3);
+    co.position.set(lerp(lerp(lerp(XCO, XCO + ATRAS, kat), pRet.x, kre), XCOB, kad), 0, lerp(lerp(0, pRet.z, kre), 0, kad));
+    const enMarcha = [kat, kre, kad].find((k) => k > 0 && k < 1);
+    const pasoCo = enMarcha !== undefined ? walk(enMarcha * 0.5, 0.4) : {};
     let pk = REST_CO;
     const ka = clamp((t - T.alcanza[0]) / (T.alcanza[1] - T.alcanza[0]));
     // La mano llega derecho por la normal de la cara (cada tramo resuelto con
@@ -587,8 +624,8 @@ export async function pago(ctx) {
 
     // ---------- cámara: plano de la puerta y grúa a la tarjeta ----------
     const kcam = seg(t, ...T.grua, E.inOut);
-    vCam.set(lerp(0.45, 0.4, kcam), lerp(3.2, 3.5, kcam), lerp(10.6, 10.9, kcam));
-    vTg.set(lerp(0.0, 0.05, kcam), lerp(0.55, 1.62, kcam), lerp(-0.3, -0.5, kcam));
+    vCam.set(lerp(0.66, 0.4, kcam), lerp(3.2, 3.5, kcam), lerp(10.6, 10.9, kcam));
+    vTg.set(lerp(0.21, 0.05, kcam), lerp(0.55, 1.62, kcam), lerp(-0.3, -0.5, kcam));
     vCam.x += Math.sin(t * 0.4) * 0.05;
     camera.position.copy(vCam); camera.lookAt(vTg.x, vTg.y, vTg.z);
   }
@@ -674,7 +711,7 @@ export async function chat(ctx) {
   const XP = 0.845;
   const cl = clienta(); cl.position.set(-XP, 0, -0.75); cl.rotation.y = 0.28; scene.add(cl);
   const co = conductor({ casco: true, visorAbierto: 1 }); co.position.set(XP, 0, -0.75); co.rotation.y = -0.28; scene.add(co);
-  for (const m of [cl, co]) m.add(blob(0.55, 0.35));
+  for (const m of [cl, co]) m.add(blob(0.42, 0.35));
   // Teléfonos grandes (un poco más bajos de lo normal: caben sobre las cabezas).
   const ESC = 2.3, ESCY = 0.72, YTEL = 2.5;
   const telA = telefono({ ancho: 0.56 }), telB = telefono({ ancho: 0.56 });
@@ -747,7 +784,7 @@ export async function chat(ctx) {
   const slots = []; { let y = Y0; for (const m of MSG) { const f = forma(m.txt); slots.push({ y, ...f }); y += f.bh + 22; } }
   const enPantalla = (tl, cx, cy) => { tl.updateMatrixWorld(true); return tl.localToWorld(V((cx / CW - 0.5) * PW, (0.56 * 1.95) / 2 + (0.5 - cy / CH) * PH, 0.12)); };
   const anchoMundo = (bw) => (bw / CW) * PW * ESC;
-  const YALTO = MH + 0.14 + 0.62;
+  const YALTO = MH + 0.14 + 0.52;
   const linea = mesh(new THREE.BoxGeometry(1, 0.04, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color(DRC.naranja).multiplyScalar(1.6), transparent: true, opacity: 0.9 }), false);
   camino.add(linea);
   const T = { muro: [38.12, 38.85] };
@@ -779,7 +816,9 @@ export async function chat(ctx) {
       } else g.position.lerpVectors(A, B, e);
       const fin = anchoMundo(sl.bw) / g.userData.ancho;
       const crece = seg(t, m.vuela[0] - 0.05, m.vuela[0] + 0.2, E.outBack), encoge = seg(t, m.vuela[1] - 0.25, m.vuela[1], E.inOut);
-      g.scale.setScalar(Math.max(0.001, lerp(fin, 0.8, crece) * lerp(1, fin / 0.8, encoge)));
+      // El último cruza recto a la altura de su renglón: no pasa de su tamaño (no tapa los de arriba).
+      const tope = m.arco > 0 ? 0.8 : fin;
+      g.scale.setScalar(Math.max(0.001, lerp(fin, tope, crece) * lerp(1, fin / tope, encoge)));
       if (t > m.vuela[1] - 0.06) g.scale.multiplyScalar(Math.max(0.001, 1 - seg(t, m.vuela[1] - 0.06, m.vuela[1] + 0.02)));
       g.rotation.z = 0;
     });

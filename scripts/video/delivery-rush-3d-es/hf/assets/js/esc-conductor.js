@@ -1,13 +1,16 @@
 // Escenas 9, 10 y 11 de «Delivery Rush Florida 3D» (segundos del video):
-//   9  ganancia  48.46–57.13  el 85 % de la moneda pasa a sus manos; frasco de propinas lleno.
-//   10 eliges    57.13–61.72  toca una tarjeta de pedido; un reloj baja a sus manos.
+//   9  ganancia  48.46–57.13  el 85 % de la moneda pasa a sus manos (apoyado en las palmas);
+//                              la cuña gris (15 %, la app) se acuesta en el pedestal; frasco lleno.
+//   10 eliges    57.13–61.72  agarra una tarjeta de pedido por el borde y se la queda; el reloj
+//                              se posa en su otra mano.
 //   11 caminos   61.72–71.6   camino partido: la clienta (izquierda) y el conductor (derecha).
+// Ronda 1 (auditor v1): ver los comentarios «Ronda 1» en cada escena.
 // Todo es función de t (determinista). Las manos que sostienen algo se
 // resuelven una vez al armar la escena (alcanzar + cerrarSobre del kit) y en
 // update solo se mezclan las poses.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, text3d, blinkAt, cloud, coin } from "./kit.js";
-import { DRC, moto, conductor, clienta, caja, cargar, palmera, edificioDeco, piso, alcanzar, cerrarSobre, pulgar } from "./drf-kit.js";
+import { DRC, moto, conductor, clienta, caja, cargar, palmera, edificioDeco, piso, alcanzar, pulgar } from "./drf-kit.js";
 
 const PI = Math.PI;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,32 +48,6 @@ function ponDedos(m, A, B, k, solo = null) {
     th.quaternion.copy(_q.copy(a.tq).slerp(b.tq, k));
   }
 }
-// Sostener un disco (moneda, reloj) que mira a +z, por el borde cerca de las 3
-// y de las 9: palmas contra el canto, dedos siguiendo la curva.
-// C: centro (mundo), R: radio del canto, grosor; o.extra separa las manos (para
-// la pose «abierta» antes de cerrar), o.aire: aire de la palma al canto,
-// o.ang = { 1: a, -1: b }: cuánto sube (rad) cada mano por el canto (así los
-// dos brazos nunca quedan iguales).
-function sostener(m, base, C, R, grosor, scene, o = {}) {
-  const p = { ...base };
-  const caja3 = new THREE.Box3(V(C.x - R, C.y - R, C.z - grosor / 2), V(C.x + R, C.y + R, C.z + grosor / 2)).expandByScalar(0.07);
-  for (const s of [-1, 1]) {
-    const a = o.ang?.[s] ?? 0, dir = V(s * Math.cos(a), Math.sin(a), 0);
-    const obj = C.clone().addScaledVector(dir, R + 0.083 + (o.aire ?? 0.014) + (o.extra ?? 0)); obj.y += o.dy ?? 0; obj.z += o.dz ?? 0;
-    const res = alcanzar(m, s, obj, dir.clone().negate(), p, {
-      wN: 1.2, dedosDir: V(0, -1, o.dedZ ?? 0.25).normalize(), wD: 0.35, fuera: [caja3],
-      inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4]],
-    });
-    if (globalThis.__dbgD) console.log("sostener", s, res.toFixed(4));
-  }
-  m.pose(p);
-  const prox = new THREE.Mesh(new THREE.CylinderGeometry(R, R, grosor, 48), new THREE.MeshBasicMaterial());
-  prox.rotation.x = PI / 2; prox.position.copy(C); prox.visible = false; scene.add(prox); prox.updateMatrixWorld(true);
-  for (const s of [-1, 1]) { m.userData.dedos[s](o.cierre ?? 0.2); pulgar(m, s, "plano"); if (!o.extra) cerrarSobre(m, s, prox, { aire: o.aireDedos ?? 0.012 }); }
-  scene.remove(prox);
-  return p;
-}
-
 // Cierra los cuatro dedos de la mano s contra una superficie dada por su
 // distancia con signo (mundo, en metros; negativa adentro): cada dedo dobla
 // sus dos falanges lo más que puede sin pasar de «aire». Es cerrarSobre del
@@ -111,6 +88,11 @@ function sdfDisco(M, R, h, rb = 0.02) {
 function sdfCaja(M, hx, hy, hz, rb = 0.02) {
   const inv = new THREE.Matrix4().copy(M).invert(), v = new THREE.Vector3();
   return (x) => { v.copy(x).applyMatrix4(inv); const qx = Math.abs(v.x) - (hx - rb), qy = Math.abs(v.y) - (hy - rb), qz = Math.abs(v.z) - (hz - rb); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - rb; };
+}
+// Reloj: cuerpo (cilindro de eje z, radio r, fondo D) y el aro de adelante (toro).
+function sdfReloj(M, r, D) {
+  const cuerpo = sdfDisco(M, r, D / 2, 0.005), inv = new THREE.Matrix4().copy(M).invert(), v = new THREE.Vector3();
+  return (x) => { v.copy(x).applyMatrix4(inv); const aro = Math.hypot(Math.hypot(v.x, v.y) - (r - 0.012), v.z - D / 2) - 0.035; return Math.min(cuerpo(x), aro); };
 }
 const sdfUnion = (...fs) => (x) => Math.min(...fs.map((f) => f(x)));
 // Pega un objeto a la mano (lo que la mano agarra la sigue sin resbalar):
@@ -359,7 +341,7 @@ export async function ganancia(ctx) {
   const t100 = text3d(ctx.font, "100 %", { size: 0.33, depth: 0.08, bevel: 0.02, bevelSize: 0.012, mat: mat(DRC.naranja, { r: 0.5 }), side: mat(DRC.naranja2, { r: 0.6 }) });
   const tProp = text3d(ctx.font, "propinas", { size: 0.175, depth: 0.05, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#c9ccd4", { r: 0.6 }) });
   const t100g = new THREE.Group(); t100g.position.set(JX + 0.04, 2.36, JZ); t100g.add(t100); scene.add(t100g);
-  const tPropG = new THREE.Group(); tPropG.position.set(JX + 0.04, 1.97, JZ); tPropG.add(tProp); scene.add(tPropG);
+  const tPropG = new THREE.Group(); tPropG.position.set(JX - 0.04, 1.97, JZ); tPropG.add(tProp); scene.add(tPropG);
   // Placa oscura detrás de «100 %» (ronda 1: el naranja sobre el edificio
   // rosado se perdía).
   const placa100 = at(mesh(G.box(1.16, 0.42, 0.05, 0.12), mat(DRC.carbon, { r: 0.6 })), 0, 0, -0.08); t100g.add(placa100);
@@ -367,7 +349,7 @@ export async function ganancia(ctx) {
   const placa = at(mesh(G.box(0.95, 0.27, 0.05, 0.1), mat(DRC.carbon, { r: 0.6 })), 0, 0, -0.06); tPropG.add(placa);
 
   const T9 = { gira: 49.25, abre: 50.45, sube: 51.12, llega: 52.05, cierra: 52.3, jarro: 53.95, lluvia: 54.5, lleno: 55.56 };
-  const pA0 = V(), pA1 = V(), pTmp = V();
+  const pA0 = V(), pTmp = V();
   if (globalThis.__dbgD) globalThis.__dbgD.ganancia = { THREE, scene, camera, c, pzA, pzB, pzBg, placa15, moneda, ped, fr, frG, hc, caen: caen.map((q) => q.m), t100g, tPropG, cajasP };
 
   return {
@@ -407,7 +389,7 @@ export async function ganancia(ctx) {
         const u = seg(t, T9.sube, T9.llega, E.lin), u1 = clamp(u / 0.85);
         const kx = E.inOut(u1), kz1 = E.inOut(clamp(u / 0.45)), kz2 = E.inOut(seg(u, 0.85, 1, E.lin));
         pTmp.set(lerp(pA0.x, CH.x, kx), lerp(pA0.y, CH.y, kx) + 0.15 * Math.sin(PI * u1), lerp(lerp(pA0.z, 1.5, kz1), CH.z, kz2));
-        const asienta = Math.sin(PI * seg(t, T9.llega, T9.llega + 0.35, E.lin)) * -0.02;
+        const asienta = 0;
         pzA.position.set(pTmp.x - moneda.position.x, pTmp.y - moneda.position.y + asienta, pTmp.z - moneda.position.z);
         pzA.rotation.set(0, 0, Math.sin(PI * u) * 0.3 * (1 - u));
         pzA.scale.setScalar(lerp(1, ESC_M, E.inOut(u))); pzA.scale.z *= lerp(1, ESC_Z, E.inOut(u));
@@ -443,30 +425,6 @@ export async function ganancia(ctx) {
     },
   };
 }
-
-// Distancia con signo de los vértices de unas mallas a una caja (malla con
-// caja redondeada, en su marco local): la menor de todas. Para dejar el aire
-// exacto entre la yema y la tarjeta.
-const _v = new THREE.Vector3(), _m4 = new THREE.Matrix4();
-function distCaja(mallas, caja3) {
-  caja3.updateMatrixWorld(true);
-  const inv = _m4.copy(caja3.matrixWorld).invert();
-  caja3.geometry.computeBoundingBox(); const bb = caja3.geometry.boundingBox;
-  let best = 1e9;
-  for (const m of mallas) {
-    m.updateMatrixWorld(true);
-    const pos = m.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      _v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
-      const dx = Math.max(bb.min.x - _v.x, _v.x - bb.max.x), dy = Math.max(bb.min.y - _v.y, _v.y - bb.max.y), dz = Math.max(bb.min.z - _v.z, _v.z - bb.max.z);
-      const out = Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0));
-      const d = out > 0 ? out : Math.max(dx, dy, dz);
-      if (d < best) best = d;
-    }
-  }
-  return best;
-}
-const mallasDedos = (m, s) => { const h = m.userData.arms[s].hand, out = []; h.traverse((o) => { if (o.isMesh) out.push(o); }); return out; };
 
 // Tarjeta de pedido (frente +z, centro en el origen): blanca con franja
 // naranja, una caja y una ruta corta. Sin cifras.
@@ -534,8 +492,9 @@ function reloj(o = {}) {
 }
 
 // ======================================================================
-// 10. ELIGES (57.13–61.72): toca una tarjeta de pedido, esa se ilumina y las
-// demás se apartan; un reloj grande baja a sus manos.
+// 10. ELIGES (57.13–61.72): en «eliges» agarra una tarjeta de pedido por el
+// borde de arriba, se ilumina y se la queda (las demás se apartan); en «tu
+// tiempo» un reloj se posa en la palma de su otra mano.
 // Voz: eliges 57.67–58.07, entregas 58.31–59.15, tiempo 59.67, pertenece 60.47–61.35.
 // ======================================================================
 export async function eliges(ctx) {
@@ -625,44 +584,73 @@ export async function eliges(ctx) {
   const palmaAbajo = V(0, -1, 0), dedosAdelante = V(-0.1, -0.4, 1).normalize();
   const pGrab = { ...P0 };
   sel.updateMatrixWorld(true);
-  const rGrab = alcanzar(c, 1, sel.localToWorld(V(-0.16, TH / 2 + 0.083 + 0.01, 0.035)), palmaAbajo, pGrab, { wN: 1.5, dedosDir: dedosAdelante, wD: 0.8,
-    inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, -0.3, 0.05, -1.0], [-0.7, 0.2, 0.2, -1.4], [-1.3, 0.5, 0.3, -0.6]] });
-  c.pose(pGrab); c.userData.dedos[1](0.2); pulgar(c, 1, "plano");
   const sdfT = sdfCaja(sel.matrixWorld.clone(), TW / 2, TH / 2, TT / 2, 0.04);
+  // La palma sube de a 5 mm hasta que el antebrazo (cápsula gruesa, su punta
+  // pasa la palma) no toque el canto.
+  const _wT = V(), elT = c.userData.arms[1].el;
+  let rGrab = 0;
+  for (let it = 0, dy = 0.01; it < 12; it++, dy += 0.005) {
+    rGrab = alcanzar(c, 1, sel.localToWorld(V(-0.16, TH / 2 + 0.083 + dy, 0.035)), palmaAbajo, pGrab, { wN: 1.5, dedosDir: dedosAdelante, wD: 0.8,
+      inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, -0.3, 0.05, -1.0], [-0.7, 0.2, 0.2, -1.4], [-1.3, 0.5, 0.3, -0.6]] });
+    c.pose(pGrab); c.updateMatrixWorld(true);
+    let d = 1e9; for (let k = 0; k <= 8; k++) d = Math.min(d, sdfT(elT.localToWorld(_wT.set(0, -0.05 - 0.16 * k / 8, 0))) - 0.1);
+    if (d >= 0.004) break;
+  }
+  c.pose(pGrab); c.userData.dedos[1](0.2); pulgar(c, 1, "plano");
   cerrarSDF(c, 1, sdfT, { aire: 0.006 });
   const dedosGrab = capDedos(c);
   const seguirT = pegarAMano(c, 1, sel);
   // Abierta, un poco antes de cerrar (llega con los dedos estirados).
   c.userData.dedos[1](0.05); const dedosGrabA = capDedos(c);
+  // Antes de agarrarla: la misma mano 9 cm más arriba (baja derecho al canto).
+  const pAbove = { ...pGrab };
+  alcanzar(c, 1, sel.localToWorld(V(-0.16, TH / 2 + 0.083 + 0.01 + 0.09, 0.035)), palmaAbajo, pAbove, { wN: 1.5, dedosDir: dedosAdelante, wD: 0.8, inicios: [[pGrab.shRx, pGrab.shRy ?? 0, pGrab.shRz ?? 0.12, pGrab.elR]] });
+  // Y antes, por dentro del borde izquierdo de la tarjeta (la mano sube por
+  // fuera de ella, no la atraviesa).
+  const pMid = { ...pAbove };
+  alcanzar(c, 1, V(0.37, 1.36, 0.84), palmaAbajo, pMid, { wN: 1.0, dedosDir: dedosAdelante, wD: 0.6, inicios: [[pAbove.shRx, pAbove.shRy ?? 0, pAbove.shRz ?? 0.12, pAbove.elR], [-1.0, 0, 0.1, -1.0]] });
   // La muestra: la sube frente al hombro derecho, de frente a la cámara.
   const pShow = { ...pGrab };
-  const rShow = alcanzar(c, 1, V(0.5, 1.62, 0.78), palmaAbajo, pShow, { wN: 1.5, dedosDir: V(-0.1, -0.4, 1).normalize(), wD: 0.8,
+  const rShow = alcanzar(c, 1, V(0.56, 1.5, 0.82), palmaAbajo, pShow, { wN: 1.5, dedosDir: V(-0.1, -0.4, 1).normalize(), wD: 0.8,
     inicios: [[-1.2, 0, 0.1, -1.2], [-1.4, -0.3, 0.05, -1.0], [-1.0, 0.2, 0.2, -1.6]] });
   if (globalThis.__dbgD) console.log("tarjeta", rGrab.toFixed(4), rShow.toFixed(4));
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
   sel.position.copy(BASE[ELEG].p); sel.rotation.set(0, BASE[ELEG].ry, 0); sel.scale.setScalar(1);
 
+  const _w10 = V();
   // Reloj: entra por la izquierda y se posa en la palma izquierda (hacia
   // arriba), con los dedos doblados por delante del aro. Ronda 1: la derecha
   // ya tiene la tarjeta.
   const rl = reloj({ r: 0.34, fondo: 0.2 }); scene.add(rl);
   const pClock = { ...P0 };
-  const PALMA_I = V(-0.5, 1.02, 0.84);
+  const PALMA_I = V(-0.56, 0.9, 0.92);
   const rClock = alcanzar(c, -1, PALMA_I, V(0, 1, 0), pClock, { wN: 1.5, dedosDir: V(0.15, 0.1, 1).normalize(), wD: 0.8,
     inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, 0.3, 0.05, -1.0], [-0.7, -0.2, 0.2, -1.4], [-1.2, 0.8, 0.2, -0.9]] });
   c.pose(pClock); c.updateMatrixWorld(true);
-  const hI = c.userData.arms[-1].hand, hIp = hI.getWorldPosition(V()), hIn = V(1, 0, 0).transformDirection(hI.matrixWorld); // la palma izquierda mira a +x local
-  // Centro del reloj: sobre la palma (canto de abajo a 6 mm de la piel).
-  const CR = hIp.clone().addScaledVector(hIn, 0.083 + 0.006 + rl.userData.R - 0.02);
-  CR.z = hIp.z - 0.01;
-  rl.position.copy(CR); rl.rotation.set(0, 0, 0); rl.updateMatrixWorld(true);
+  const hI = c.userData.arms[-1].hand, hIp = hI.getWorldPosition(V());
+  // Centro del reloj: derecho, sobre la palma. Sube de a 5 mm hasta que ni la
+  // palma (elipsoide) ni el antebrazo (cápsula de radio 0.1) toquen el reloj.
+  const CR = hIp.clone(); CR.z = hIp.z + 0.02; CR.y = hIp.y + 0.083 + 0.004 + 0.34;
+  const palmaPts = []; for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) { const d = V(x, y, z).normalize(); palmaPts.push(V(d.x * 0.083, d.y * 0.098, d.z * 0.104)); }
+  const elI = c.userData.arms[-1].el;
+  let sdfR = null;
+  for (let it = 0; it < 30; it++) {
+    rl.position.copy(CR); rl.rotation.set(0, 0, 0); rl.updateMatrixWorld(true);
+    sdfR = sdfReloj(rl.matrixWorld.clone(), rl.userData.R - 0.023, rl.userData.D);
+    let d = 1e9;
+    for (const q of palmaPts) d = Math.min(d, sdfR(hI.localToWorld(_w10.copy(q))));
+    for (let k = 0; k <= 8; k++) d = Math.min(d, sdfR(elI.localToWorld(_w10.set(0, -0.05 - 0.16 * k / 8, 0))) - 0.1);
+    if (d >= 0.004) break;
+    CR.y += 0.005;
+  }
   c.userData.dedos[-1](0.25); pulgar(c, -1, "plano");
-  const sdfR = sdfDisco(rl.matrixWorld.clone(), rl.userData.R, rl.userData.D / 2 + 0.035, 0.03);
   cerrarSDF(c, -1, sdfR, { aire: 0.006 });
   const dedosClock = capDedos(c);
   const seguirR = pegarAMano(c, -1, rl);
   c.userData.dedos[-1](0.08); const dedosClockA = capDedos(c);
-  const pClockA = { ...pClock, shLx: pClock.shLx + 0.12, elL: pClock.elL + 0.1 };
+  // Abierta y 7 cm más abajo, esperando (el reloj llega cuando la mano ya está quieta debajo).
+  const pClockA = { ...pClock };
+  alcanzar(c, -1, hIp.clone().add(V(0, -0.07, 0)), V(0, 1, 0), pClockA, { wN: 1.5, dedosDir: V(0.15, 0.1, 1).normalize(), wD: 0.8, inicios: [[pClock.shLx, pClock.shLy ?? 0, pClock.shLz ?? 0.12, pClock.elL]] });
   const pClockB = { ...pClock, shLx: pClock.shLx - 0.04, shLz: (pClock.shLz ?? 0.12) + 0.05 };
   if (globalThis.__dbgD) console.log("reloj", rClock.toFixed(4));
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
@@ -680,13 +668,16 @@ export async function eliges(ctx) {
       camera.lookAt(0, 0.3, 0.3);
       aspa.rotation.z = -t * 7;
       // Brazo derecho: anticipa, alcanza la tarjeta, la agarra y la sube.
-      const kA = key(t, [[T10.toca0, 0], [T10.toca0 + 0.12, -0.08, E.inOut], [T10.agarra, 1, E.inOut]]);
+      const kA = key(t, [[T10.toca0, 0], [T10.toca0 + 0.12, -0.08, E.inOut], [T10.agarra - 0.3, 1, E.inOut]]), kA2 = seg(t, T10.agarra - 0.14, T10.agarra, E.inOut);
       const kS = seg(t, T10.sube, T10.arriba, E.inOut);
-      let p = kA < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR + 0.08 }, -kA / 0.08) : mezcla(P0, pGrab, kA);
+      const kM = seg(t, T10.agarra - 0.3, T10.agarra - 0.14, E.inOut);
+      let p = kA < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR + 0.08 }, -kA / 0.08) : mezcla(P0, pMid, clamp(kA / 1));
+      if (kM > 0) p = mezcla(pMid, pAbove, kM);
+      if (kA2 > 0) p = mezcla(pAbove, pGrab, kA2);
       if (kS > 0) p = mezcla(pGrab, pShow, kS);
       // Brazo izquierdo: se abre abajo, recibe el reloj y lo sube un poco.
-      const kO = seg(t, T10.reloj0 + 0.2, T10.llega - 0.05, E.inOut), kR = seg(t, T10.llega, T10.cierra, E.inOut), kB = seg(t, 60.5, 61.2, E.inOut);
-      const pI = kB > 0 ? mezcla(pClock, pClockB, kB) : kR > 0 ? mezcla(pClockA, pClock, kR) : mezcla(P0, pClockA, kO);
+      const kO = seg(t, T10.reloj0 + 0.2, 59.95, E.inOut), kU = seg(t, 59.95, T10.llega, E.inOut), kR = seg(t, T10.llega, T10.cierra, E.inOut), kB = seg(t, 60.5, 61.2, E.inOut);
+      const pI = kB > 0 ? mezcla(pClock, pClockB, kB) : kU > 0 ? mezcla(pClockA, pClock, kU) : mezcla(P0, pClockA, kO);
       for (const n of ["shLx", "shLy", "shLz", "elL"]) p[n] = pI[n] ?? DEF[n] ?? 0;
       const look = key(t, [[56.9, 0.0], [57.4, 0.28], [58.3, 0.3], [58.9, 0.05], [59.4, -0.25], [60.1, -0.08], [60.6, 0.0]]);
       const nod = key(t, [[56.9, 0.02], [57.5, 0.12], [58.0, 0.12], [58.7, 0.0], [59.5, -0.06], [60.3, 0.02], [61.2, -0.06], [61.9, -0.04]]);
@@ -831,9 +822,9 @@ export async function caminos(ctx) {
   const isla = piso({ ancho: 13, fondo: 14, color: "#93cf6c", borde: "#7a5a3a" }); isla.position.z = 1.4; scene.add(isla);
   const mar = at(mesh(new THREE.PlaneGeometry(160, 80).rotateX(-PI / 2), mat("#5cc2d6", { r: 0.5 }), false), 0, -0.6, -40); scene.add(mar);
   const arena = mat("#f0d9ad", { r: 0.9 });
-  const tronco = franja([V(0, 0, 8.3), V(0, 0, 5.4), V(0, 0, 2.6), V(0, 0, 0.9)], 1.0, 0.012, arena);
-  const izq = franja([V(0, 0, 1.0), V(-0.45, 0, 0.35), V(-1.05, 0, -0.35), V(-1.55, 0, -1.2)], 0.9, 0.014, arena);
-  const der = franja([V(0, 0, 1.0), V(0.45, 0, 0.35), V(1.05, 0, -0.35), V(1.55, 0, -1.2)], 0.9, 0.016, arena);
+  const tronco = franja([V(0, 0, 8.3), V(0, 0, 5.4), V(0, 0, 2.6), V(0, 0, 0.9)], 1.0, 0.003, arena);
+  const izq = franja([V(0, 0, 1.0), V(-0.45, 0, 0.35), V(-1.05, 0, -0.35), V(-1.55, 0, -1.2)], 0.9, 0.004, arena);
+  const der = franja([V(0, 0, 1.0), V(0.45, 0, 0.35), V(1.05, 0, -0.35), V(1.55, 0, -1.2)], 0.9, 0.005, arena);
   scene.add(tronco.m, izq.m, der.m);
   // Piedritas en las orillas.
   const piedra = [mat("#c9c2b5", { r: 0.85 }), mat("#b5ad9f", { r: 0.85 })], rp = prng(5);
@@ -930,7 +921,7 @@ export async function caminos(ctx) {
       const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [62.5, 0.06], [62.85, 0.32], [63.3, 0.3], [63.65, -0.12], [64.15, -0.12], [64.5, 0.06], [65.5, 0.03]]);
       const kp1 = seg(t, 64.45, 64.85, E.inOut), kp2 = seg(t, 64.55, 65.0, E.inOut), lev = Math.sin(PI * seg(t, 64.45, 64.85, E.lin));
       const paso = 0.075 * kp2, th = Math.asin(0.0375 / 0.62) * kp2;
-      cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 * kp2, CLP.z + Math.cos(0.18) * paso);
+      cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 + 0.008 * kp2, CLP.z + Math.cos(0.18) * paso);
       cl.pose({ ...pCl, look, nod, cock: 0.06 * Math.sin(PI * seg(t, 63.6, 64.2, E.lin)), blink: blinkAt(t, 4), smile: lerp(1.25, 1.05, seg(t, 63.5, 63.8)) + 0.2 * seg(t, 64.3, 64.6), smileW: 1.08,
         hipL: -th - 0.22 * lev * (1 - kp2) - 0.08 * lev, knL: 0.42 * lev, hipR: th });
       cl.userData.agarrarCaja();
