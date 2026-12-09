@@ -24,6 +24,35 @@ OFFSETS = _T["offsets"]
 # (segundo, efecto, variante, dB, duración máxima o None). Los segundos salen
 # de lo que pasa en cada escena (informes de los agentes de escenas).
 CUES = [
+    # 1 · calle: el reloj crece sobre la caja y suena
+    (1.43, "pop", 1, -20, None), (1.98, "reloj", 1, -22, 1.2),
+    # corte y 2 · vehículos: cartel, «FLORIDA», moto, auto y van frenan en su palabra
+    (3.15, "swoosh", 1, -16, None), (3.64, "pop", 2, -20, None), (4.55, "pop", 1, -22, None),
+    (5.0, "moto", 1, -20, None), (6.08, "auto", 1, -21, None), (6.12, "van", 1, -22, None),
+    # 3 · oferta: el cartel se clava
+    (11.42, "estaca", 1, -16, None),
+    # 4 · evalúan: ruta, fichas, cámara, palomita y contraoferta
+    (12.6, "swoosh", 2, -24, None), (14.58, "pop", 1, -21, None), (15.7, "reloj", 2, -23, 0.9), (16.5, "pop", 2, -21, None),
+    (17.05, "swoosh", 1, -22, None), (18.42, "check", 1, -18, None), (19.56, "pop", 1, -20, None),
+    # 5 · motivado: visor y arranque
+    (22.8, "pop", 2, -20, None), (24.9, "moto", 2, -14, None),
+    # 6 · pago: caja, billetes, tarjeta, candado, clic y palomita
+    (26.62, "swoosh", 2, -24, None), (29.0, "billetes", 1, -16, None), (31.3, "pop", 1, -20, None),
+    (31.75, "estaca", 2, -22, None), (33.92, "candado", 1, -16, None), (34.5, "check", 2, -18, None),
+    # 7 · chat: globos y el muro que baja
+    (36.2, "chat", 1, -18, None), (37.35, "chat", 2, -18, None), (38.12, "cortina", 2, -24, 1.0), (38.95, "chat", 1, -16, None),
+    # 8 · local: el local se enciende, monedas y la torre cierra
+    (41.75, "pop", 2, -20, None), (44.2, "monedas", 1, -18, None), (45.4, "monedas", 2, -20, None), (46.55, "cortina", 1, -20, None),
+    # 9 · ganancia: moneda gira, se parte, 85 %, frasco, propinas y 100 %
+    (49.25, "swoosh", 1, -20, None), (50.45, "pop", 1, -20, None), (51.6, "pop", 2, -21, None),
+    (53.95, "pop", 1, -21, None), (54.5, "monedas", 2, -18, None), (55.0, "monedas", 1, -20, None), (55.5, "check", 1, -18, None),
+    # 10 · eliges: toca la tarjeta, las demás se apartan, el reloj llega a sus manos
+    (57.88, "pop", 2, -20, None), (58.15, "swoosh", 2, -23, None), (59.3, "swoosh", 1, -23, None), (60.2, "reloj", 1, -24, 0.8),
+    # 11 · caminos: la cámara cruza, monedas, palomita y se abre
+    (65.85, "swoosh", 1, -18, None), (67.1, "monedas", 1, -19, None), (67.8, "monedas", 2, -21, None), (69.25, "check", 2, -18, None), (69.85, "swoosh", 2, -22, None),
+    # 12 · llamado: botones, pancarta, empuje al logo, cierre y la web
+    (72.06, "pop", 1, -18, None), (73.98, "pop", 2, -18, None), (75.75, "swoosh", 2, -20, None), (77.5, "swoosh", 1, -22, None),
+    (78.4, "moto", 1, -18, None), (81.9, "pop", 1, -16, None),
 ]
 
 
@@ -47,7 +76,7 @@ def main():
     con_voz = "--sin-voz" not in sys.argv
     musica = int(args[0]) if args else 1
     sfx = A / "sfx"
-    out = A / "mezcla.wav"
+    out = A / ("mezcla.wav" if con_voz else "mezcla-sin-voz.wav")
     inputs, filt = [], []
     # Voz
     for i, o in enumerate(OFFSETS):
