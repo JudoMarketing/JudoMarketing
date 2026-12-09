@@ -351,6 +351,23 @@ function orientarMano(m, s, P, F) {
   const hand = m.userData.arms[s].hand; hand.parent.getWorldQuaternion(_qa);
   hand.quaternion.copy(_qa.invert().multiply(Qd)); m.updateMatrixWorld(true);
 }
+// Escala un objeto (hijo de la escena) alrededor de un punto suyo (local): crece desde la mano.
+function crecerDesde(o, local, k) {
+  o.scale.setScalar(1); o.updateMatrixWorld(true);
+  const gp = o.localToWorld(local.clone());
+  o.scale.setScalar(Math.max(0.001, k));
+  o.position.sub(gp).multiplyScalar(Math.max(0.001, k)).add(gp);
+}
+// Mano s de m por una ruta en el mundo ([[t, Vector3, curva?], ...]); el brazo
+// se resuelve en cada cuadro desde la postura mezclada (sin saltos entre soluciones).
+function ikRuta(m, s, p, t, ruta) {
+  if (t <= ruta[0][0] || t >= ruta[ruta.length - 1][0]) return false;
+  let pos = null;
+  for (let i = 1; i < ruta.length; i++) if (t <= ruta[i][0]) { const [t0, a] = ruta[i - 1], [t1, b, ez] = ruta[i]; pos = a.clone().lerp(b, (ez || E.inOut)(clamp((t - t0) / (t1 - t0)))); break; }
+  const n = s < 0 ? "L" : "R";
+  alcanzar(m, s, pos, null, p, { inicios: [[p["sh" + n + "x"] ?? 0, p["sh" + n + "y"] ?? 0, p["sh" + n + "z"] ?? 0.12, p["el" + n] ?? -0.15]] });
+  return true;
+}
 const qEuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, "YXZ"));
 
 // Mapa de Miami para la mesa (3.0 × 2.0): tierra, calles, parques, la bahía,
@@ -611,18 +628,28 @@ export async function evaluan(ctx) {
   A.pose(PA2); orientarMano(A, 1, disX, disZ);
   // el distintivo queda donde está la mano de verdad (sobre el plano del cartel)
   {
-    const H = ejesMano(A, 1).p, q = H.clone().addScaledVector(disX, 0.16 + 0.006 + PALMA);
+    const H = ejesMano(A, 1).p, q = H.clone().addScaledVector(disX, 0.16 + 0.011 + PALMA);
     q.addScaledVector(disZ, -q.clone().sub(disP).dot(disZ));
     disP.copy(q); DIS_M.compose(disP, disQ, V3(1, 1, 1)); ponerMatriz(dis, DIS_M); dis.updateMatrixWorld(true);
   }
-  pulgar(A, 1, "plano"); cerrarSobrePlano(A, 1, dis.children[0], 1);
+  pulgar(A, 1, "plano"); cerrarSobrePlano(A, 1, dis.children[0], 1, { aire: 0.008 });
   const DIS_D = leerDedos(A, 1);
   const RA = rigido(A, 1, dis);
-  const PA1 = resolverRigido(RA, CUA, disP.clone().add(V3(-0.32, -0.12, 0.42)).addScaledVector(disX, -0.25), disQ);
+  // A suelta la mesa: la izquierda vuelve atrás por encima del borde; la derecha sube junto al cartel
+  const PA0b = { ...PA0up, bend: 0.12 };
+  for (const k of ["shLx", "shLy", "shLz", "elL"]) PA0b[k] = lerp(PA0up[k], BRAZO_L[k], 0.5);
+  palmaSobre(A, 1, V3(A.position.x + 0.42, 1.22, -1.12), V3(-0.1, 0, 1).normalize(), PA0b);
+  const PA1 = resolverRigido(RA, CUA, V3(1.36, 1.27, -1.0), disQ);
   const PA1b = resolverRigido(RA, CUA, disP.clone().add(V3(0, 0, 0.1)).addScaledVector(disX, -0.25), disQ);
   const H2 = ejesMano(A, 1).p;
-  const PA2out = resolverRigido(RA, CUA, H2.clone().addScaledVector(disX, -0.13).addScaledVector(disZ, 0.09), disQ);
-  const PA3 = { ...CUA, shRx: 0.05, shRy: 0, shRz: 0.14, elR: -0.3 };
+  const manoAtA = (p, s) => { A.pose(p); A.updateMatrixWorld(true); return A.userData.arms[s].hand.getWorldPosition(V3()); };
+  const PA2out = resolverRigido(RA, CUA, H2.clone().addScaledVector(disX, -0.12).addScaledVector(disZ, -0.13).add(V3(0, 0.06, 0)), disQ);
+  const PA3 = { ...CUA };
+  alcanzar(A, 1, V3(1.26, 0.9, -1.52), null, PA3, { reg: (v) => 0.02 * (v[3] + 0.3) ** 2 });
+  const hL0 = manoAtA(PA0, -1), hL3 = manoAtA(PA1, -1);
+  const RUTA_L = [[17.18, hL0], [17.38, hL0.clone().add(V3(0, 0.15, 0)), E.out], [17.62, V3(hL0.x - 0.04, 1.14, -1.34)], [17.85, hL3]];
+  const hR0 = manoAtA(PA2out, 1), hR3 = manoAtA(PA3, 1);
+  const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.04, hR0.y - 0.1, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
   const contra = cartelOferta("Contraoferta", { ancho: 0.98, altoCartel: 0.5, palo: 1.1 }); scene.add(contra);
@@ -635,12 +662,14 @@ export async function evaluan(ctx) {
   const GRIPB = 0.3;
   const qCa = qEuler(0, 0.06, 0);
   contra.position.set(ejeB.x, ejeB.y - GRIPB, ejeB.z); contra.quaternion.copy(qCa); contra.updateMatrixWorld(true);
-  B.userData.dedos[-1](1); cerrarSobre(B, -1, contra.children[1]);
+  B.userData.dedos[-1](1); pulgar(B, -1, "plano"); cerrarSobre(B, -1, contra.children[1]);
   const GRIP_B = leerDedos(B, -1), ABIERTA_B = dedosAbiertos(B, -1, 0.35);
   const RB = rigido(B, -1, contra);
   const qBaja = qEuler(0, 0.06, 0.32);
-  const PB1 = resolverRigido(RB, { ...CUB, bend: 0.08, nod: 0.04 }, V3(2.48, 1.0, -1.3), qBaja);
+  const PB1 = resolverRigido(RB, { ...CUB, bend: 0.04, nod: 0.04 }, V3(2.6, 0.98, -1.44), qBaja);
   const PB0 = { ...CUB };
+  const manoAt = (m, s, p) => { m.pose(p); m.updateMatrixWorld(true); return m.userData.arms[s].hand.getWorldPosition(V3()); };
+  const manoB1 = manoAt(B, -1, PB1), manoB2 = manoAt(B, -1, PB2);
 
   const T_CAM0 = 17.05, T_CAM1 = 17.85;
   const update = (t) => {
@@ -658,20 +687,23 @@ export async function evaluan(ctx) {
     rel.userData.mm.rotation.z = -Math.max(0, t - 15.62) * 5.5; rel.userData.hh.rotation.z = -0.8 - Math.max(0, t - 15.62) * 0.46;
     reg.scale.x = Math.max(0.001, seg(t, 16.42, 16.85, E.out));
     // A: mira cada ficha; después se endereza y pega el distintivo
-    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.8, PA1, E.inOut], [18.2, PA1b, E.inOut], [18.42, PA2, E.in], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
+    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.2, PA1b, E.inOut], [18.42, PA2, E.in], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
     const mira = t < 14.4 ? -0.15 : t < 15.5 ? -0.62 : t < 16.35 ? -0.42 : -0.3;
     const miraS = lerp(-0.15, mira, seg(t, t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35, (t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35) + 0.3));
     pA.look = lerp(miraS, -0.05, seg(t, 17.2, 17.6)) + 0.42 * seg(t, 19.55, 19.85) * (1 - seg(t, 20.6, 20.9));
     pA.nod = (pA.nod ?? 0) + 0.04 * seg(t, 17.9, 18.3) * (1 - seg(t, 18.7, 19.0));
     pA.blink = blinkAt(t, 5);
+    // la izquierda sale de la mesa hacia arriba y atrás; la derecha baja por detrás del borde
+    ikRuta(A, -1, pA, t, RUTA_L);
+    ikRuta(A, 1, pA, t, RUTA_R);
     A.pose(pA);
-    ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.04, 17.18));
-    if (t < 17.6) ponerDedos(A, 1, MESA_D[1], ABIERTA_A, seg(t, 17.04, 17.18));
-    else if (t < 18.62) ponerDedos(A, 1, ABIERTA_A, DIS_D, seg(t, 17.6, 17.8));
+    ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.38, 17.55));
+    if (t < 17.6) ponerDedos(A, 1, MESA_D[1], ABIERTA_A, seg(t, 17.38, 17.55));
+    else if (t < 18.62) ponerDedos(A, 1, ABIERTA_A, DIS_D, seg(t, 17.9, 18.05));
     else ponerDedos(A, 1, DIS_D, ABIERTA_A, seg(t, 18.62, 18.76));
     // muñeca: de suelta a agarre (17.38 a 17.6); el distintivo crece en la mano
     if (t < 17.6) { seguir(RA, null, disQ, 1 - seg(t, 17.38, 17.6)); dis.visible = false; }
-    else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); dis.scale.setScalar(Math.max(0.001, E.outBack(seg(t, 17.6, 17.95, E.lin)))); }
+    else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.6, 17.95, E.lin))); }
     else {
       seguir(RA, null, disQ, seg(t, 18.95, 19.3));
       ponerMatriz(dis, DIS_M); const u = t - 18.42, w = 0.07 * Math.exp(-u * 8) * Math.sin(u * 30);
@@ -682,13 +714,19 @@ export async function evaluan(ctx) {
     pB.look = (pB.look ?? 0) - 0.3 * seg(t, 18.1, 18.4) * (1 - seg(t, 19.3, 19.5)) + 0.08 * seg(t, 20.1, 20.4);
     pB.blink = blinkAt(t, 1);
     pB.smile = 1 + 0.25 * seg(t, 20.0, 20.3);
+    if (t > 19.56 && t < 19.98) {
+      // la mano sube en línea recta (por detrás del cartel de la clienta), el brazo se resuelve en cada cuadro
+      const k = E.out(seg(t, 19.56, 19.98, E.lin)), pos = manoB1.clone().lerp(manoB2, k);
+      pos.z -= 0.08 * Math.sin(k * PI);
+      alcanzar(B, -1, pos, null, pB, { inicios: [[pB.shLx, pB.shLy, pB.shLz, pB.elL]] });
+    }
     B.pose(pB);
     ponerDedos(B, -1, ABIERTA_B, GRIP_B, seg(t, 19.42, 19.6));
     const ov = t > 19.98 ? 0.07 * Math.exp(-(t - 19.98) * 6) * Math.sin((t - 19.98) * 20) : 0;
     const qB = qBaja.clone().slerp(qCa, seg(t, 19.56, 19.98, E.out));
     if (ov) qB.multiply(qEuler(0, 0, ov));
-    if (t < 19.6) { seguir(RB, null, qB, 1 - seg(t, 19.3, 19.6)); contra.visible = false; }
-    else { contra.visible = true; seguir(RB, contra, qB, 0); const kc2 = seg(t, 19.6, 19.95, E.lin); contra.scale.setScalar(Math.max(0.001, E.outBack(kc2))); }
+    if (t < 19.76) { seguir(RB, null, qB, 1 - seg(t, 19.4, 19.7)); contra.visible = false; }
+    else { contra.visible = true; seguir(RB, contra, qB, 0); crecerDesde(contra, V3(0, GRIPB, 0), E.out(seg(t, 19.76, 20.06, E.lin))); }
     // cámara: del mapa a los conductores, sin corte
     const kc = seg(t, T_CAM0, T_CAM1, E.inOut);
     const k1 = seg(t, 12.25, 17.05, E.lin);

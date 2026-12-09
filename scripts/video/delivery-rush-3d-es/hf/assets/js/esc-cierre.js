@@ -328,6 +328,22 @@ export async function llamado(ctx) {
   // Flexión de rodillas (radianes de la cadera) con su curva: baja y sube.
   const flexion = (t, t0, dur) => (t > t0 && t < t0 + dur ? Math.sin(((t - t0) / dur) * PI) ** 2 * 0.24 : 0);
 
+  // Pies planos y apoyados: cada pie se gira al revés de su pierna (queda
+  // paralelo al piso) y el muñeco se sube o baja para que el pie más bajo
+  // quede a 5 mm sobre la piedra del camino.
+  const _b = new THREE.Box3();
+  function pisar(m) {
+    m.position.y = PIEDRA;
+    let min = 1e9;
+    for (const s of [-1, 1]) {
+      const L = m.userData.legs[s], pie = L.knee.children[1];
+      pie.rotation.x = -(L.hip.rotation.x + L.knee.rotation.x);
+    }
+    m.updateMatrixWorld(true);
+    for (const s of [-1, 1]) { _b.setFromObject(m.userData.legs[s].knee.children[1]); min = Math.min(min, _b.min.y); }
+    m.position.y += PIEDRA + 0.005 - min;
+  }
+
   function update(t) {
     // ----- clienta -----
     const rc = rutaCl(t);
@@ -360,6 +376,7 @@ export async function llamado(ctx) {
       shRx: lerp(wd.shRx ?? 0, -0.8, sube), shRz: lerp(0.14, 2.3, sube) + ola, shRy: 0, elR: lerp(lerp(wd.elR ?? -0.35, -0.25, 1 - ampD / 0.7), -0.6, sube),
       nod: -0.22 * miraD - 0.06 * (1 - miraD), look: -0.1 * miraD, blink: blinkAt(t, 1), smile: 1 + 0.3 * sube });
     co.userData.dedos[1](lerp(0.35, 0.05, sube));
+    pisar(cl); pisar(co);
 
     // ----- botones y pancarta -----
     encender(btnC, t, W_REG + 0.01);
