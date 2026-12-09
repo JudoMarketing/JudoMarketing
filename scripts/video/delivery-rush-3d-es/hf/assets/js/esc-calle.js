@@ -45,6 +45,28 @@ function hidrante() {
   for (const s of [-1, 1]) g.add(at(mesh(G.cyl(0.055, 0.055, 0.12, 14), m2), s * 0.15, 0.42, 0)).children.at(-1).rotation.z = PI / 2;
   return g;
 }
+// Flamenco rosado de jardín (el adorno de Miami), sobre dos patas finas.
+// Base (puntas de las patas) en y = 0, pico hacia +z. Mide unos 0.9.
+function flamenco(o = {}) {
+  const g = new THREE.Group();
+  const rosa = mat(o.color ?? "#f47ea8", { r: 0.7 }), rosa2 = mat("#e8638f", { r: 0.7 }), osc = mat("#2b2c32", { r: 0.6 });
+  for (const s of [-1, 1]) {
+    g.add(at(mesh(G.cyl(0.012, 0.012, 0.5, 8), rosa2), s * 0.035, 0.25, 0));
+    g.add(at(mesh(G.box(0.05, 0.015, 0.07, 0.006), rosa2), s * 0.035, 0.008, 0.02));
+  }
+  const cuerpo = at(mesh(G.sph(1, 28), rosa), 0, 0.58, -0.02); cuerpo.scale.set(0.13, 0.1, 0.2); cuerpo.rotation.x = 0.25; g.add(cuerpo);
+  const cola = at(mesh(new THREE.ConeGeometry(0.06, 0.14, 14), rosa2), 0, 0.63, -0.21); cola.rotation.x = -2.0; g.add(cola);
+  for (const s of [-1, 1]) { const ala = at(mesh(G.sph(1, 20), rosa2), s * 0.1, 0.6, -0.04); ala.scale.set(0.035, 0.07, 0.15); ala.rotation.x = 0.3; g.add(ala); }
+  // Cuello en S que sube desde el pecho hasta la cabeza.
+  const cu = new THREE.CatmullRomCurve3([[0, 0.62, 0.14], [0, 0.72, 0.17], [0, 0.8, 0.09], [0, 0.88, 0.06], [0, 0.93, 0.11]].map((p) => new THREE.Vector3(...p)));
+  g.add(mesh(new THREE.TubeGeometry(cu, 24, 0.022, 10, false), rosa));
+  g.add(at(mesh(G.sph(0.048, 18), rosa), 0, 0.94, 0.12));
+  const pico = at(new THREE.Group(), 0, 0.93, 0.16); pico.rotation.x = -0.9; g.add(pico);
+  pico.add(at(mesh(new THREE.ConeGeometry(0.022, 0.06, 12), mat("#fbf6ee", { r: 0.6 })), 0, -0.02, 0)).children.at(-1).rotation.x = PI;
+  pico.add(at(mesh(new THREE.ConeGeometry(0.011, 0.03, 10), osc), 0, -0.064, 0)).children.at(-1).rotation.x = PI;
+  for (const s of [-1, 1]) g.add(at(mesh(G.sph(0.009, 8), osc, false), s * 0.04, 0.955, 0.14));
+  return g;
+}
 // Farol de calle con globo cálido.
 function farol(h = 3.2) {
   const g = new THREE.Group(), negro = mat("#2b2c32", { r: 0.5, m: 0.3 });
@@ -221,8 +243,9 @@ export async function calle(ctx) {
   });
   sol.target.position.set(0, 0, 1.5);
   const r = prng(1101);
-  // Calle: la acera de la tienda va de z 0 a 2.6.
-  const tramo = tramoCalle({ largo: 40, ancho: 3.4, acera: 2.6, baldosa: "#f1e3cc", cebra: 0 }); tramo.position.z = 4.44; scene.add(tramo);
+  // Calle: la acera de la tienda va de z 0 a 4.6 (ancha: en el primer plano
+  // caben los flamencos y las flores).
+  const tramo = tramoCalle({ largo: 40, ancho: 3.4, acera: 4.6, baldosa: "#f1e3cc", cebra: 0 }); tramo.position.z = 6.44; scene.add(tramo);
   scene.add(at(mesh(new THREE.PlaneGeometry(200, 200).rotateX(-PI / 2), mat("#e9d6b6", { r: 0.95 }), false), 0, -0.02, 0));
   // La tienda y sus vecinos.
   const tienda = tiendaDeco(); scene.add(tienda);
@@ -259,9 +282,16 @@ export async function calle(ctx) {
   const mesa = cafe({}); mesa.position.set(3.9, 0.1, 1.2); mesa.rotation.y = -0.3; scene.add(mesa);
   scene.add(at(hidrante(), -2.45, 0.1, 2.3));
   scene.add(at(letreroCalle("Calle 8"), 2.55, 0.1, 2.35));
-  // Acera de enfrente (cerca de la cámara): macetas y un banco.
-  for (const [x, sem] of [[-3.4, 8], [3.6, 9]]) { const m = maceta({ ancho: 1.5, semilla: sem, borde: "#3fae9f", fondo: 0.6 }); m.position.set(x, 0.1, 7.2); scene.add(m); }
-  const banco = at(new THREE.Group(), 0.2, 0.1, 7.6); scene.add(banco);
+  // Primer plano (borde de la acera, abajo del cuadro): un cantero de flores
+  // con dos flamencos de jardín a la izquierda y otro cantero a la derecha.
+  const cant1 = maceta({ ancho: 1.7, alto: 0.3, semilla: 12, borde: "#3fae9f", fondo: 0.62 }); cant1.position.set(-1.45, 0.1, 4.05); scene.add(cant1);
+  const cant2 = maceta({ ancho: 1.5, alto: 0.3, semilla: 13, borde: "#f28fb0", fondo: 0.62 }); cant2.position.set(1.75, 0.1, 4.0); scene.add(cant2);
+  const flamencos = [];
+  for (const [x, z, ry, e] of [[-0.55, 3.62, 0.45, 1.15], [0.1, 3.92, -0.55, 1.05]]) { const f = flamenco(); f.scale.setScalar(e); f.position.set(x, 0.1, z); f.rotation.y = ry; scene.add(f); flamencos.push(f); }
+  scene.add(at(hidrante(), 1.05, 0.1, 3.4));
+  // Acera de enfrente (lejos de la tienda): macetas y un banco.
+  for (const [x, sem] of [[-3.4, 8], [3.6, 9]]) { const m = maceta({ ancho: 1.5, semilla: sem, borde: "#3fae9f", fondo: 0.6 }); m.position.set(x, 0.1, 9.2); scene.add(m); }
+  const banco = at(new THREE.Group(), 0.2, 0.1, 9.6); scene.add(banco);
   banco.add(at(mesh(G.box(1.6, 0.08, 0.45, 0.03), mat("#e9876a", { r: 0.7 })), 0, 0.45, 0));
   banco.add(at(mesh(G.box(1.6, 0.35, 0.06, 0.03), mat("#e9876a", { r: 0.7 })), 0, 0.72, 0.2));
   for (const x of [-0.65, 0.65]) banco.add(at(mesh(G.box(0.07, 0.45, 0.4, 0.02), mat("#2b2c32", { r: 0.5 })), x, 0.22, 0));
@@ -269,7 +299,8 @@ export async function calle(ctx) {
   const cl = clienta(); scene.add(cl);
   const cj = caja(); const pc = cargar(cl, cj, { y: 0.84, z: 0.335 + 0.21 + 0.1 });
   const { h: cjH, d: cjD } = cj.userData.medidas;
-  const rl = reloj(); cl.userData.body.add(rl);
+  // Reloj grande (1.3×): en pantalla mide más de 140 px desde «hoy».
+  const RS = 1.3, rl = reloj(); cl.userData.body.add(rl);
   // Pies del reloj en x 0.02 (sobre la cinta, 5 mm) y 0.22 (sobre el cartón).
   const topeCaja = new THREE.Vector3(0.12, cj.position.y + cjH + 0.0058, cj.position.z + cjD * 0.3);
   const rlBase = new THREE.Vector3(0, 0, 0);
@@ -305,11 +336,11 @@ export async function calle(ctx) {
     // ---- El reloj salta sobre la caja en «hoy» y suena.
     const tR = V.hoy - 0.32;
     const kc = seg(t, tR, tR + 0.42, E.lin);
-    const esc = t < tR ? 0.001 : Math.max(0.001, E.outBack(seg(t, tR, tR + 0.38, E.lin)));
+    const esc = RS * (t < tR ? 0.001 : Math.max(0.001, E.outBack(seg(t, tR, tR + 0.38, E.lin))));
     rl.scale.setScalar(esc); rl.visible = t > tR;
     // Salto en arco: sube 6 cm (más alto taparía la barbilla) y cae sobre la tapa
     // con un rebote corto.
-    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.06 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.05;
+    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.05 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.04;
     // Squash al tocar la caja.
     const sq = Math.exp(-Math.max(0, t - tR - 0.42) * 14) * (t > tR + 0.42 ? 1 : 0);
     rl.position.copy(topeCaja).add(rlBase); rl.position.y += hop;
@@ -332,12 +363,13 @@ export async function calle(ctx) {
     }
     // ---- Palmeras que se mecen y cámara que empuja hacia ella.
     palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.012; p.rotation.x = Math.sin(t * 1.1 + i) * 0.01; });
-    const kc2 = seg(t, -0.3, 3.6, (k) => E.inOutSine(k) * 0.6 + k * 0.4);
-    camera.position.set(lerp(1.4, 0.5, kc2), lerp(7.2, 5.0, kc2), lerp(17.5, 10.4, kc2));
-    camera.lookAt(lerp(0.1, 0.0, kc2), lerp(0.95, 0.4, kc2), lerp(0.4, 1.0, kc2));
+    // Empuje casi completo para «hoy» (el reloj ya se ve grande) y deriva lenta después.
+    const kc2 = seg(t, -0.3, 2.1, (k) => E.inOutSine(k) * 0.55 + E.out(k) * 0.45) * 0.93 + seg(t, 2.1, 3.6, E.lin) * 0.07;
+    camera.position.set(lerp(1.4, 0.42, kc2), lerp(7.2, 4.35, kc2), lerp(17.5, 8.7, kc2));
+    camera.lookAt(lerp(0.1, 0.0, kc2), lerp(0.95, 0.55, kc2), lerp(0.4, 1.2, kc2));
     camera.updateProjectionMatrix();
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.calle = { THREE, scene, camera, cl, cj, rl, hoja, tienda };
+  if (globalThis.__dbgD) globalThis.__dbgD.calle = { THREE, scene, camera, cl, cj, rl, hoja, tienda, flamencos };
   return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.26 };
 }
 
@@ -401,15 +433,15 @@ function baldosasTex() {
   }, { repeat: [12, 6] });
 }
 
-// Recorrido de un vehículo: entra por Ocean Drive (carril z = zc, hacia +x)
-// desde x0, dobla a la derecha en xT (radio rT, queda hacia +z, la cámara) y
-// baja hasta su lugar fin = [x, z] con el rumbo final psi.
+// Recorrido de un vehículo: entra por Ocean Drive (carril z = zc) desde x0,
+// dobla en xT (radio rT, queda hacia +z, la cámara) y baja hasta su lugar
+// fin = [x, z] con el rumbo final psi. Si x0 > xT viene desde la derecha.
 function recorrido(x0, zc, xT, rT, fin, psi, l1, l2) {
-  const p = new THREE.CurvePath();
-  const A = new THREE.Vector3(x0, 0, zc), B = new THREE.Vector3(xT, 0, zc), C = new THREE.Vector3(xT + rT, 0, zc + rT);
+  const p = new THREE.CurvePath(), sg = Math.sign(xT - x0);
+  const A = new THREE.Vector3(x0, 0, zc), B = new THREE.Vector3(xT, 0, zc), C = new THREE.Vector3(xT + sg * rT, 0, zc + rT);
   const D = new THREE.Vector3(fin[0], 0, fin[1]), dir = new THREE.Vector3(Math.sin(psi), 0, Math.cos(psi));
   p.add(new THREE.LineCurve3(A, B));
-  p.add(new THREE.CubicBezierCurve3(B, new THREE.Vector3(xT + rT * 0.55, 0, zc), new THREE.Vector3(xT + rT, 0, zc + rT * 0.45), C));
+  p.add(new THREE.CubicBezierCurve3(B, new THREE.Vector3(xT + sg * rT * 0.55, 0, zc), new THREE.Vector3(xT + sg * rT, 0, zc + rT * 0.45), C));
   p.add(new THREE.CubicBezierCurve3(C, C.clone().add(new THREE.Vector3(0, 0, l1)), D.clone().addScaledVector(dir, -l2), D));
   p.L = p.getLength();
   return p;
@@ -446,15 +478,21 @@ export async function vehiculos(ctx) {
   // lugares pintados, rodeado de adoquines pastel.
   const tramo = tramoCalle({ largo: 80, ancho: 3.6, acera: 2.0, aceras: "atras", baldosa: "#f1e3cc" }); tramo.position.z = -5.4; scene.add(tramo);
   const plaza = at(mesh(new THREE.PlaneGeometry(80, 24).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: baldosasTex(), roughness: 0.92 }), false), 0, -0.004, 8.4); plaza.receiveShadow = true; scene.add(plaza);
-  const patio = at(mesh(new THREE.PlaneGeometry(10.4, 8.4).rotateX(-PI / 2), mat("#3d3f47", { r: 0.95 }), false), 0, 0.0, 0.6); patio.receiveShadow = true; scene.add(patio);
-  for (const s of [-1, 1]) scene.add(at(mesh(G.box(0.16, 0.1, 8.4, 0.03), mat("#d4cdc0", { r: 0.85 })), s * 5.28, 0.03, 0.6));
+  const patio = at(mesh(new THREE.PlaneGeometry(10.4, 9.8).rotateX(-PI / 2), mat("#3d3f47", { r: 0.95 }), false), 0, 0.0, 1.3); patio.receiveShadow = true; scene.add(patio);
+  for (const s of [-1, 1]) scene.add(at(mesh(G.box(0.16, 0.1, 9.8, 0.03), mat("#d4cdc0", { r: 0.85 })), s * 5.28, 0.03, 1.3));
   // Lugares: dos rayas a los lados y una al frente, girados como cada vehículo.
-  // Lugares de izquierda a derecha: moto, auto y van (los frentes miran un poco a la izquierda).
-  const LUG = [{ x: -2.3, z: 2.55, psi: -0.5, w: 1.45, l: 3.0 }, { x: -0.05, z: 2.5, psi: -0.14, w: 1.6, l: 3.0 }, { x: 2.18, z: 2.15, psi: -0.15, w: 1.95, l: 4.0 }];
+  // Lugares de izquierda a derecha: moto, auto y van (los frentes miran un
+  // poco a la izquierda). Los tres frentes quedan en la misma línea (z ≈ 4.3):
+  // misma distancia a la cámara, así se leen a escala (van > auto > moto).
+  // x, z: origen del vehículo; fr: del origen al frente; l: largo del lugar.
+  // Escalas: el muñeco de juguete es cabezón, así que el auto y la van crecen
+  // y la moto (con el conductor) baja un poco: van > conductor > auto > moto.
+  const SM = 0.88, SA = 1.4, SV = 1.6;
+  const LUG = [{ x: -3.02, z: 4.3 - 1.28 * SM, psi: -0.4, w: 1.4, fr: 1.28 * SM, l: 2.9 }, { x: -0.95, z: 4.3 - 1.22 * SA, psi: -0.12, w: 2.0, fr: 1.22 * SA, l: 3.8 }, { x: 1.78, z: 4.3 - 1.81 * SV, psi: -0.12, w: 2.8, fr: 1.81 * SV, l: 5.7 }];
   for (const q of LUG) {
     const f = [Math.sin(q.psi), Math.cos(q.psi)], d = [Math.cos(q.psi), -Math.sin(q.psi)];
-    for (const s of [-1, 1]) { const cx = q.x + d[0] * s * q.w / 2, cz = q.z + d[1] * s * q.w / 2; scene.add(raya(cx - f[0] * q.l / 2, cz - f[1] * q.l / 2, cx + f[0] * q.l * 0.42, cz + f[1] * q.l * 0.42)); }
-    const fx = q.x + f[0] * q.l * 0.42, fz = q.z + f[1] * q.l * 0.42;
+    const fx = q.x + f[0] * (q.fr + 0.18), fz = q.z + f[1] * (q.fr + 0.18);
+    for (const s of [-1, 1]) { const cx = fx + d[0] * s * q.w / 2, cz = fz + d[1] * s * q.w / 2; scene.add(raya(cx - f[0] * q.l, cz - f[1] * q.l, cx, cz)); }
     scene.add(raya(fx - d[0] * q.w / 2, fz - d[1] * q.w / 2, fx + d[0] * q.w / 2, fz + d[1] * q.w / 2));
   }
   // Muro bajo blanco con remate menta entre la acera y la arena.
@@ -490,8 +528,16 @@ export async function vehiculos(ctx) {
     const p = palmera({ alto: 4.6, semilla: sem, inclinacion: 0.3, dir: x < 0 ? 2.8 : 0.3, largoHoja: 1.9, hojas: 9 }); p.position.set(x, 0.44, z); scene.add(p); palmas2.push(p);
   }
   // Muro ondulado de Lummus Park (pastel) que cruza la plaza adelante.
-  const muro = muroOndulado(16, 0.55); muro.position.set(0, 0, 8.4); scene.add(muro);
-  for (const [x, z, sem] of [[-3.2, 6.6, 21], [3.4, 6.8, 22], [-7.8, 6.2, 23], [8.2, 6.6, 24]]) { const m = maceta({ ancho: 1.4, semilla: sem, borde: "#3fae9f", fondo: 0.7 }); m.position.set(x, 0, z); scene.add(m); }
+  const muro = muroOndulado(16, 0.55); muro.position.set(0, 0, 9.4); scene.add(muro);
+  // Primer plano (abajo del cuadro, bajo los subtítulos): flamencos de jardín
+  // a la izquierda y un palmito en su macetero a la derecha.
+  for (const [x, z, ry, e] of [[-1.45, 11.75, 0.55, 1.25], [-0.75, 12.35, -0.4, 1.15]]) { const f = flamenco(); f.scale.setScalar(e); f.position.set(x, 0, z); f.rotation.y = ry; scene.add(f); }
+  scene.add(at(mesh(G.cyl(0.5, 0.42, 0.42, 28), mat("#f4b9c4", { r: 0.8 })), 1.25, 0.21, 12.0));
+  scene.add(at(mesh(G.cyl(0.52, 0.52, 0.06, 28), mat("#8fd3bf", { r: 0.75 })), 1.25, 0.43, 12.0));
+  scene.add(at(mesh(G.cyl(0.45, 0.45, 0.03, 28), mat("#7a5a3a", { r: 0.95 })), 1.25, 0.45, 12.0));
+  const palmito = palmera({ alto: 0.5, semilla: 311, inclinacion: 0.05, dir: 0, largoHoja: 1.05, hojas: 9 }); palmito.position.set(1.25, 0.45, 12.0); scene.add(palmito);
+  const flores = maceta({ ancho: 1.2, alto: 0.32, semilla: 25, borde: "#f28fb0", fondo: 0.55 }); flores.position.set(0.2, 0, 12.95); scene.add(flores);
+  for (const [x, z, sem] of [[-4.75, 7.0, 21], [4.5, 7.1, 22], [-7.8, 6.2, 23], [8.2, 6.6, 24]]) { const m = maceta({ ancho: 1.4, semilla: sem, borde: "#3fae9f", fondo: 0.7 }); m.position.set(x, 0, z); scene.add(m); }
   for (let i = 0; i < 6; i++) scene.add(at(mesh(G.cyl(0.09, 0.11, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), (i < 3 ? -1 : 1) * 5.75, 0.3, -2.6 + (i % 3) * 2.6));
   // Gaviotas que cruzan el cielo (alas en V que aletean).
   const gaviotas = [0, 1, 2].map(() => {
@@ -501,7 +547,7 @@ export async function vehiculos(ctx) {
     g.userData.alas = alas; scene.add(g); return g;
   });
   // ---- El cartel con el logo, plantado en la arena detrás de la calle.
-  const cartel = cartelLogo(ctx.logo, 2.7); cartel.position.set(0.2, 0, -12.2); scene.add(cartel);
+  const cartel = cartelLogo(ctx.logo, 3.8); cartel.position.set(0.2, 0, -12.2); scene.add(cartel);
   const floridaTxt = text3d(ctx.font, "FLORIDA", { size: 0.6, depth: 0.14, color: "#ffffff", side: mat(DRC.naranja2, { r: 0.5 }) });
   const placa = at(new THREE.Group(), 0, cartel.userData.yPanel + cartel.userData.H / 2 + 0.7, 0.05); cartel.add(placa);
   placa.add(mesh(G.box(floridaTxt.userData.w + 0.8, 0.96, 0.16, 0.08), mat(DRC.naranja, { r: 0.55 })));
@@ -514,12 +560,13 @@ export async function vehiculos(ctx) {
   const cd = conductor({ casco: true, visorAbierto: 0 });
   montar(mt, cd);
   const vM = mk(mt), vA = mk(auto()), vV = mk(van());
-  frenteVan(vV.obj);
+  mt.scale.setScalar(SM); vA.obj.scale.setScalar(SA); vV.obj.scale.setScalar(SV);
   const ZC = -4.5;
   const rutas = {
-    M: { v: vM, ruta: recorrido(-9.5, ZC, -4.1, 1.6, [LUG[0].x, LUG[0].z], LUG[0].psi, 2.2, 1.8), ta: 5.0, tb: V.moto, zf: 0.85 },
-    A: { v: vA, ruta: recorrido(-11, ZC, -1.75, 1.6, [LUG[1].x, LUG[1].z], LUG[1].psi, 2.2, 1.8), ta: 5.45, tb: V.auto, zf: 0.74 },
-    V: { v: vV, ruta: recorrido(-13.5, ZC, 0.5, 1.6, [LUG[2].x, LUG[2].z], LUG[2].psi, 2.0, 1.8), ta: 5.85, tb: V.van, zf: 1.02 },
+    M: { v: vM, ruta: recorrido(-9.5, ZC, -4.62, 1.6, [LUG[0].x, LUG[0].z], LUG[0].psi, 2.4, 1.9), ta: 5.0, tb: V.moto, zf: 0.85 * SM },
+    A: { v: vA, ruta: recorrido(-12.5, ZC, -2.95, 2.0, [LUG[1].x, LUG[1].z], LUG[1].psi, 2.4, 1.9), ta: 5.4, tb: V.auto, zf: 0.74 * SA },
+    // La van llega por el otro carril, desde la derecha (no se cruza con el auto).
+    V: { v: vV, ruta: recorrido(13, -5.9, 4.18, 2.4, [LUG[2].x, LUG[2].z], LUG[2].psi, 1.6, 1.6), ta: 5.95, tb: V.van, zf: 1.02 * SV },
   };
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function mover(R, t, esMoto) {
@@ -533,7 +580,7 @@ export async function vehiculos(ctx) {
     v.o.position.set(tmpP.x, 0, tmpP.z);
     v.o.rotation.y = Math.atan2(tmpT.x, tmpT.z);
     v.o.visible = t > ta - 0.05;
-    v.obj.userData.rodar(s);
+    v.obj.userData.rodar(s / v.obj.scale.x);
     const vel = t < tb - TF ? v0 : t < tb ? (v0 * (tb - t)) / TF : 0;
     // Frenada: el frente baja al final y rebota suave al quedar quieto.
     const after = Math.max(0, t - tb);
@@ -554,7 +601,8 @@ export async function vehiculos(ctx) {
 
   function update(t) {
     // ---- Cartel: postes que suben y panel que crece en «Delivery»; «FLORIDA» en su palabra.
-    const kp = seg(t, V.delivery - 0.4, V.delivery + 0.05, E.out);
+    // Los postes ya suben al corte (3.31): el plano no abre vacío.
+    const kp = seg(t, 3.1, V.delivery + 0.05, E.out);
     cartel.userData.postes.scale.y = Math.max(0.001, kp); cartel.userData.postes.visible = kp > 0.001;
     const kl = seg(t, V.delivery - 0.08, V.delivery + 0.5, E.lin);
     const el = Math.max(0.001, E.outBack(kl));
@@ -573,26 +621,17 @@ export async function vehiculos(ctx) {
     espuma.forEach((e, i) => { e.position.z = -26.3 - i * 3.6 + Math.sin(t * 1.4 + i) * 0.3; });
     velero.position.x = -12 + t * 0.25;
     gaviotas.forEach((g, i) => {
-      g.position.set(-9 + ((t * (1.1 + i * 0.15) + i * 4.5) % 22), 6.6 + i * 0.7 + Math.sin(t * 1.7 + i) * 0.25, -9 - i * 2.2);
+      g.position.set(-9 + ((t * (1.1 + i * 0.15) + i * 4.5) % 22), 8.5 + i * 0.6 + Math.sin(t * 1.7 + i) * 0.25, -9 - i * 2.2);
       const a = Math.sin(t * (7 + i) + i) * 0.5; g.userData.alas[0].rotation.z = 0.25 + a; g.userData.alas[1].rotation.z = -0.25 - a;
     });
     // ---- Cámara: deriva lenta y un poco hacia adelante.
     const kc = seg(t, 3.0, 9.2, E.inOutSine);
-    camera.position.set(lerp(-0.3, 0.45, kc), lerp(4.15, 3.95, kc), lerp(17.8, 17.1, kc));
-    camera.lookAt(lerp(-0.05, 0.3, kc), lerp(0.25, 0.12, kc), lerp(0, 0, kc));
+    camera.position.set(lerp(-0.42, -0.12, kc), lerp(3.3, 3.15, kc), lerp(18.6, 18.1, kc));
+    camera.lookAt(lerp(-0.27, -0.07, kc), lerp(0.42, 0.38, kc), lerp(2.5, 2.5, kc));
     camera.updateProjectionMatrix();
   }
   if (globalThis.__dbgD) globalThis.__dbgD.vehiculos = { THREE, scene, camera, moto: mt, cd, auto: vA.obj, van: vV.obj, cartel, placa, rutas };
   return { scene, camera, update, bloom: 0.4, envI: 0.6, vig: 0.26 };
-}
-// Frente de la van: el bisel de la carrocería tapa los faros de drf-kit; aquí
-// van faros, una placa naranja con «DR» y una franja naranja en el parachoques.
-function frenteVan(v) {
-  const faro = new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe9c4", emissiveIntensity: 1.0, roughness: 0.4 });
-  for (const sg of [-1, 1]) v.add(at(mesh(G.box(0.28, 0.13, 0.05, 0.03), faro, false), sg * 0.42, 0.84, 1.755));
-  const placa = canvasTex(256, 128, (c, W, H) => { c.fillStyle = DRC.naranja; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.font = "700 84px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("DR", W / 2, H / 2 + 4); });
-  v.add(at(mesh(G.box(0.34, 0.17, 0.04, 0.02), new THREE.MeshStandardMaterial({ map: placa, roughness: 0.6 }), false), 0, 0.84, 1.755));
-  v.add(at(mesh(caja0(1.24, 0.07, 0.02), mat(DRC.naranja, { r: 0.55 }), false), 0, 0.6, 1.81));
 }
 // Caja sin redondear (rayas finas).
 function caja0(w, h, d) { return new THREE.BoxGeometry(w, h, d); }

@@ -71,6 +71,64 @@ function sostener(m, base, C, R, grosor, scene, o = {}) {
   return p;
 }
 
+// Cierra los cuatro dedos de la mano s contra una superficie dada por su
+// distancia con signo (mundo, en metros; negativa adentro): cada dedo dobla
+// sus dos falanges lo más que puede sin pasar de «aire». Es cerrarSobre del
+// kit, pero contra cualquier forma (disco, tarjeta, reloj).
+function cerrarSDF(m, s, dist, o = {}) {
+  m.updateMatrixWorld(true);
+  const hand = m.userData.arms[s].hand, gap = o.aire ?? 0.004;
+  const escH = new THREE.Vector3().setFromMatrixScale(hand.matrixWorld).x;
+  const w = new THREE.Vector3();
+  for (const f of hand.children.slice(2, 6)) {
+    const c1 = f.children[0], nud = f.children[1], c2 = nud.children[0];
+    const P = c1.geometry.parameters.length, r1 = c1.geometry.parameters.radius, D = c2.geometry.parameters.length, r2 = c2.geometry.parameters.radius;
+    const sx = f.rotation.x;
+    const costo = (a, b) => {
+      f.rotation.set(sx, 0, -s * a); nud.rotation.set(0, 0, -s * b); f.updateMatrixWorld(true);
+      let pen = 0, dPunta = 0, dMedio = 0;
+      for (let k = 0; k <= 4; k++) { const d = dist(f.localToWorld(w.set(0, (-k / 4) * P, 0))) - r1 * escH; if (d < gap) pen += (gap - d) ** 2; }
+      for (let k = 0; k <= 5; k++) {
+        const d = dist(nud.localToWorld(w.set(0, (-k / 5) * D - (k === 5 ? r2 * 0.6 : 0), 0))) - r2 * escH;
+        if (d < gap) pen += (gap - d) ** 2; if (k === 5) dPunta = d; if (k === 2) dMedio = d;
+      }
+      return pen * 1e6 + (dPunta - gap) ** 2 * 2000 + (dMedio - gap) ** 2 * 400 + 0.0001 * (a + b);
+    };
+    let best = 1e9, ba = 0, bb = 0;
+    for (let a = 0; a <= 2.2; a += 0.04) for (let b = 0; b <= 2.0; b += 0.04) { const c = costo(a, b); if (c < best) { best = c; ba = a; bb = b; } }
+    for (let st = 0.02; st > 0.002; st /= 2) for (const [da, db] of [[st, 0], [-st, 0], [0, st], [0, -st]]) { const c = costo(ba + da, bb + db); if (c < best) { best = c; ba += da; bb += db; } }
+    f.rotation.set(sx, 0, -s * ba); nud.rotation.set(0, 0, -s * bb);
+  }
+  hand.updateMatrixWorld(true);
+}
+// Distancias con signo (mundo) a formas simples puestas con una matriz de
+// mundo M (sin escala): un disco de eje z local (radio R, medio grueso h,
+// cantos redondeados rb) y una caja (medias medidas hx, hy, hz, radio rb).
+function sdfDisco(M, R, h, rb = 0.02) {
+  const inv = new THREE.Matrix4().copy(M).invert(), v = new THREE.Vector3();
+  return (x) => { v.copy(x).applyMatrix4(inv); const qx = Math.hypot(v.x, v.y) - (R - rb), qy = Math.abs(v.z) - (h - rb); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rb; };
+}
+function sdfCaja(M, hx, hy, hz, rb = 0.02) {
+  const inv = new THREE.Matrix4().copy(M).invert(), v = new THREE.Vector3();
+  return (x) => { v.copy(x).applyMatrix4(inv); const qx = Math.abs(v.x) - (hx - rb), qy = Math.abs(v.y) - (hy - rb), qz = Math.abs(v.z) - (hz - rb); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - rb; };
+}
+const sdfUnion = (...fs) => (x) => Math.min(...fs.map((f) => f(x)));
+// Pega un objeto a la mano (lo que la mano agarra la sigue sin resbalar):
+// guarda su matriz relativa a la mano en la pose actual y devuelve
+// seguir(), que lo vuelve a poner donde toca después de cada pose().
+function pegarAMano(m, s, obj) {
+  m.updateMatrixWorld(true); obj.updateMatrixWorld(true);
+  const hand = m.userData.arms[s].hand;
+  const rel = new THREE.Matrix4().copy(hand.matrixWorld).invert().multiply(obj.matrixWorld);
+  const M = new THREE.Matrix4(), pM = new THREE.Matrix4();
+  return () => {
+    m.updateMatrixWorld(true);
+    M.multiplyMatrices(hand.matrixWorld, rel);
+    if (obj.parent) M.premultiply(pM.copy(obj.parent.matrixWorld).invert());
+    M.decompose(obj.position, obj.quaternion, obj.scale);
+  };
+}
+
 // ---------- utilería propia ----------
 // Sector de disco extruido (cara hacia +z, centro del disco en el origen).
 function sectorGeo(R, a0, a1, T, bev = 0.025) {
@@ -210,33 +268,74 @@ export async function ganancia(ctx) {
   const P0 = { shLx: 0.06, shRx: -0.05, shLz: 0.1, shRz: 0.16, elL: -0.28, elR: -0.18, smile: 1 };
 
   // Moneda gigante que flota sobre su pedestal (con un aro de luz): un pastel
-  // con el 15 % gris arriba a la derecha y el 85 % naranja.
+  // con el 15 % gris arriba a la derecha y el 85 % naranja. El pedestal está
+  // dentro de x < 960 en todo el plano (ronda 1: la cuña gris quedaba en la
+  // franja de los botones).
   const R = 0.55, T = 0.15, CUT = 0.15 * PI, AB = PI / 3; // medio ángulo del 15 % y su bisectriz
-  const PX = 1.04, PZ = -0.45;
-  const ped = new THREE.Group(); ped.position.set(PX, 0, PZ); scene.add(ped);
+  const PX = 0.78, PZ = -0.75, PS = 0.82; // pedestal: centro y escala
+  const ped = new THREE.Group(); ped.position.set(PX, 0, PZ); ped.scale.setScalar(PS); scene.add(ped);
   const PH = 0.55;
   ped.add(at(mesh(G.cyl(0.5, 0.56, PH, 40), mat(DRC.carbon, { r: 0.6 })), 0, PH / 2, 0));
   ped.add(at(mesh(G.cyl(0.565, 0.565, 0.07, 40), mat(DRC.naranja, { r: 0.6 })), 0, PH - 0.16, 0));
-  const aro = mesh(new THREE.TorusGeometry(0.4, 0.03, 10, 48), new THREE.MeshStandardMaterial({ color: "#ffd2b0", emissive: "#ff8a4a", emissiveIntensity: 1.6, roughness: 0.5 }), false);
+  const aroM = new THREE.MeshStandardMaterial({ color: "#ffd2b0", emissive: "#ff8a4a", emissiveIntensity: 1.6, roughness: 0.5 });
+  const aro = mesh(new THREE.TorusGeometry(0.4, 0.03, 10, 48), aroM, false);
   aro.rotation.x = PI / 2; aro.position.y = PH + 0.01; ped.add(aro);
-  const Y_MON = PH + 0.2 + R;
+  const Y_MON = PH * PS + 0.2 + R;
   const moneda = new THREE.Group(); moneda.position.set(PX, Y_MON, PZ); scene.add(moneda);
   const naranja = mat(DRC.naranja, { r: 0.5 }), naranja2 = mat(DRC.naranja2, { r: 0.5 });
   const pzA = porcion(R, AB + CUT, AB - CUT + 2 * PI, T, naranja, naranja2); moneda.add(pzA);
-  const pzB = porcion(R, AB - CUT, AB + CUT, T, mat("#9a9da6", { r: 0.6 }), mat("#7d8089", { r: 0.6 })); moneda.add(pzB);
+  // La cuña gris (la parte de la app) va en su propio grupo: cuando el 85 %
+  // se va, baja al pedestal y se queda parada sobre su canto, más chica.
+  const pzBg = new THREE.Group(); moneda.add(pzBg);
+  const pzB = porcion(R, AB - CUT, AB + CUT, T, mat("#9a9da6", { r: 0.6 }), mat("#7d8089", { r: 0.6 })); pzBg.add(pzB);
   const GAP = 0.035, uB = V(Math.cos(AB), Math.sin(AB), 0);
+  // Placa «15 %» con un teléfono: chica y gris, en el frente del pedestal.
+  const placa15Tex = canvasTex(512, 200, (g, w, h) => {
+    g.fillStyle = "#4a4d56"; roundRect(g, 0, 0, w, h, 60); g.fill();
+    g.fillStyle = "#c9ccd4"; roundRect(g, 52, 38, 72, 124, 16); g.fill();
+    g.fillStyle = "#4a4d56"; roundRect(g, 62, 54, 52, 88, 6); g.fill();
+    g.fillStyle = "#c9ccd4"; g.beginPath(); g.arc(88, 152, 5, 0, PI * 2); g.fill();
+    g.font = "700 112px Poppins"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("15 %", 160, 106);
+  });
+  placa15Tex.colorSpace = THREE.SRGBColorSpace;
+  const placa15 = new THREE.Group(); placa15.position.set(PX, PH * PS * 0.5, PZ + 0.56 * PS + 0.035); scene.add(placa15);
+  placa15.add(mesh(G.box(0.52, 0.205, 0.03, 0.05), mat("#3c3e46", { r: 0.7 })));
+  placa15.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.195), new THREE.MeshStandardMaterial({ map: placa15Tex, roughness: 0.75, transparent: true })), 0, 0, 0.017));
   // «85 %» sobre la cara naranja (crece en su palabra).
-  const t85 = text3d(ctx.font, "85 %", { size: 0.36, depth: 0.04, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#d9d9de", { r: 0.6 }) });
-  const t85g = new THREE.Group(); t85g.position.set(-0.04, -0.1, T / 2 + 0.035); t85g.add(t85); pzA.add(t85g);
-  const ESC_M = 0.93; // la porción se achica un poco al llegar a las manos
+  const t85 = text3d(ctx.font, "85 %", { size: 0.34, depth: 0.04, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#d9d9de", { r: 0.6 }) });
+  const t85g = new THREE.Group(); t85g.position.set(-0.05, -0.14, T / 2 + 0.035); t85g.add(t85); pzA.add(t85g);
+  const ESC_M = 0.62; // la porción se achica al llegar a las manos
 
-  // Pose de sostener la porción: el centro del disco frente al pecho.
-  const CH = V(-0.27, 0.84, 0.3 + 0.5);
-  const Rc = R * ESC_M; // el canto (el bisel ya está dentro de R)
-  const ANG9 = { 1: 0.22, [-1]: 0.3 };
-  const pHold = sostener(c, P0, CH, Rc, T + 0.05, scene, { aire: 0.021, aireDedos: 0.016, ang: ANG9 });
+  // Pose de sostener la porción: el disco frente al pecho, apoyado en las dos
+  // palmas (hacia arriba, abajo a las 5 y a las 7), con los dedos doblados
+  // por delante del canto (ronda 1: antes las manos quedaban a los lados y no
+  // se leía que lo tuviera).
+  const CH = V(-0.27, 1.25, 0.77);
+  const Rc = R * ESC_M, Hc = (T + 0.05) / 2 * ESC_M;
+  const ANG9 = { 1: -PI / 2 + 0.72, [-1]: -PI / 2 - 0.88 };
+  const discoM = new THREE.Matrix4().makeTranslation(CH.x, CH.y, CH.z);
+  // El rótulo «85 %» sobresale de la cara: los dedos tampoco lo pisan.
+  const t85M = new THREE.Matrix4().makeTranslation(CH.x - 0.05 * ESC_M, CH.y - 0.14 * ESC_M, CH.z + (T / 2 + 0.035) * ESC_M);
+  const sdf9 = sdfUnion(sdfDisco(discoM, Rc, Hc, 0.02), sdfCaja(t85M, 0.36 * ESC_M, 0.15 * ESC_M, 0.035 * ESC_M, 0.01));
+  const sostenerDisco = (o) => {
+    const p = { ...P0 };
+    const caja3 = new THREE.Box3(V(CH.x - Rc, CH.y - Rc, CH.z - Hc), V(CH.x + Rc, CH.y + Rc, CH.z + Hc)).expandByScalar(0.05);
+    for (const s of [-1, 1]) {
+      const a = ANG9[s], dir = V(Math.cos(a), Math.sin(a), 0);
+      const obj = CH.clone().addScaledVector(dir, Rc + 0.083 + (o.aire ?? 0.016) + (o.extra ?? 0)); obj.z += o.dz ?? 0.03; obj.y += o.dy ?? 0;
+      const r = alcanzar(c, s, obj, dir.clone().negate(), p, {
+        wN: 1.4, dedosDir: V(-s * 0.15, 0.1, 1).normalize(), wD: 0.5,
+        inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4], [-1.2, -s * 0.8, 0.2, -0.8]],
+      });
+      if (globalThis.__dbgD) console.log("disco", s, r.toFixed(4));
+    }
+    c.pose(p);
+    for (const s of [-1, 1]) { c.userData.dedos[s](o.extra ? 0.1 : 0.3); pulgar(c, s, "plano"); if (!o.extra) cerrarSDF(c, s, sdf9, { aire: 0.008 }); }
+    return p;
+  };
+  const pHold = sostenerDisco({});
   const dedosHold = capDedos(c);
-  const pOpen = sostener(c, P0, V(CH.x, CH.y + 0.05, CH.z), Rc, T + 0.05, scene, { extra: 0.14, ang: ANG9 });
+  const pOpen = sostenerDisco({ extra: 0.13, dy: 0.05 });
   const dedosOpen = capDedos(c);
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
 
@@ -249,14 +348,17 @@ export async function ganancia(ctx) {
   for (let i = 0; i < 14; i++) { const m = monedaAcostada(0.1); m.visible = false; scene.add(m); caen.push({ m, t0: 54.5 + i * 0.075 + rc() * 0.03, dx: (rc() - 0.5) * 0.2, dz: (rc() - 0.5) * 0.14, sp: 4 + rc() * 5, ph: rc() * 6 }); }
   const t100 = text3d(ctx.font, "100 %", { size: 0.33, depth: 0.08, bevel: 0.02, bevelSize: 0.012, mat: mat(DRC.naranja, { r: 0.5 }), side: mat(DRC.naranja2, { r: 0.6 }) });
   const tProp = text3d(ctx.font, "propinas", { size: 0.175, depth: 0.05, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#c9ccd4", { r: 0.6 }) });
-  const t100g = new THREE.Group(); t100g.position.set(JX - 0.12, 2.32, JZ); t100g.add(t100); scene.add(t100g);
-  const tPropG = new THREE.Group(); tPropG.position.set(JX - 0.12, 1.97, JZ); tPropG.add(tProp); scene.add(tPropG);
+  const t100g = new THREE.Group(); t100g.position.set(JX + 0.04, 2.36, JZ); t100g.add(t100); scene.add(t100g);
+  const tPropG = new THREE.Group(); tPropG.position.set(JX + 0.04, 1.97, JZ); tPropG.add(tProp); scene.add(tPropG);
+  // Placa oscura detrás de «100 %» (ronda 1: el naranja sobre el edificio
+  // rosado se perdía).
+  const placa100 = at(mesh(G.box(1.16, 0.42, 0.05, 0.12), mat(DRC.carbon, { r: 0.6 })), 0, 0, -0.08); t100g.add(placa100);
   // Placa oscura detrás de «propinas» (letra blanca sobre el cielo claro).
   const placa = at(mesh(G.box(0.95, 0.27, 0.05, 0.1), mat(DRC.carbon, { r: 0.6 })), 0, 0, -0.06); tPropG.add(placa);
 
   const T9 = { gira: 49.25, abre: 50.45, sube: 51.12, llega: 52.05, cierra: 52.3, jarro: 53.95, lluvia: 54.5, lleno: 55.56 };
   const pA0 = V(), pA1 = V(), pTmp = V();
-  if (globalThis.__dbgD) globalThis.__dbgD.ganancia = { THREE, scene, camera, c, pzA, pzB, moneda, ped, fr, frG, hc, caen: caen.map((q) => q.m), t100g, tPropG, cajasP };
+  if (globalThis.__dbgD) globalThis.__dbgD.ganancia = { THREE, scene, camera, c, pzA, pzB, pzBg, placa15, moneda, ped, fr, frG, hc, caen: caen.map((q) => q.m), t100g, tPropG, cajasP };
 
   return {
     scene, camera, bloom: 0.4, vig: 0.26,
@@ -270,8 +372,20 @@ export async function ganancia(ctx) {
       const kg = seg(t, T9.gira, T9.gira + 1.0, E.inOut);
       moneda.rotation.y = kg * PI * 2;
       moneda.position.y = Y_MON + 0.04 * Math.sin(t * 2.1);
-      const gap = GAP * seg(t, T9.abre, T9.abre + 0.35, E.outBack);
+      // La cuña gris: se separa un poco y, cuando el 85 % ya está en las manos,
+      // baja al pedestal (en arco), se achica y queda parada sobre su canto.
+      const km = seg(t, T9.llega + 0.05, T9.llega + 0.85, E.inOut);
+      const gap = GAP * seg(t, T9.abre, T9.abre + 0.35, E.outBack) * (1 - km);
       pzB.position.copy(uB).multiplyScalar(gap);
+      // Queda acostada sobre el pedestal (cara arriba, la punta hacia atrás),
+      // dentro del aro, como una tajada en su plato.
+      const SCB = 0.6;
+      pTmp.set(PX - moneda.position.x, PH * PS + (T + 0.05) / 2 * SCB + 0.004 - moneda.position.y + 0.16 * Math.sin(PI * km), PZ - 0.17 - moneda.position.z);
+      pzBg.position.copy(pTmp).multiplyScalar(km);
+      pzBg.rotation.set(-PI / 2 * km, 0, (-PI / 2 - AB) * km);
+      pzBg.scale.setScalar(lerp(1, SCB, km));
+      aroM.emissiveIntensity = lerp(1.6, 0.35, seg(t, T9.llega, T9.llega + 0.6, E.inOut));
+      placa15.scale.setScalar(crece(t, T9.llega + 0.75, 0.42));
       // 85 %: se despega (anticipa hacia atrás), sube en arco y baja a las manos.
       const ks = seg(t, T9.sube, T9.llega, E.inOut);
       if (t < T9.sube) { pzA.position.set(0, -0.05 * Math.sin(PI * seg(t, T9.sube - 0.3, T9.sube, E.lin)), 0); pzA.rotation.set(0, 0, 0); pzA.scale.setScalar(1); }
@@ -313,7 +427,7 @@ export async function ganancia(ctx) {
         q.m.rotation.set(Math.sin(t * q.sp + q.ph) * 0.5, t * q.sp, Math.cos(t * q.sp * 0.7 + q.ph) * 0.4);
       }
       // «100 %» al llenarse; «propinas» en su palabra.
-      t100g.scale.setScalar(crece(t, 55.5, 0.45));
+      t100g.scale.setScalar(crece(t, 54.84, 0.45));
       tPropG.scale.setScalar(crece(t, 55.92, 0.42));
       t100g.rotation.y = 0.12 * Math.sin(t * 1.3); tPropG.rotation.y = 0.1 * Math.sin(t * 1.3 + 0.6);
     },
@@ -347,7 +461,7 @@ const mallasDedos = (m, s) => { const h = m.userData.arms[s].hand, out = []; h.t
 // Tarjeta de pedido (frente +z, centro en el origen): blanca con franja
 // naranja, una caja y una ruta corta. Sin cifras.
 function tarjetaPedido(seed) {
-  const W = 0.66, H = 0.45, T = 0.035, r = prng(seed);
+  const W = 0.66, H = 0.45, T = 0.05, r = prng(seed);
   const g = new THREE.Group();
   const tex = canvasTex(512, 347, (c, w, h) => {
     c.fillStyle = "#fbfaf6"; roundRect(c, 0, 0, w, h, 36); c.fill();
@@ -486,40 +600,66 @@ export async function eliges(ctx) {
   c.pose(P0); c.updateMatrixWorld(true);
 
   // Tarjetas: dos a cada lado, entre la cadera y la cabeza, un poco al frente.
+  // La elegida (abajo a la derecha) queda al alcance de su mano derecha y de
+  // frente a la cámara.
   const BASE = [
     { p: V(-0.98, 2.12, 0.85), ry: 0.3, ph: 0.3 }, { p: V(-1.0, 1.22, 1.0), ry: 0.38, ph: 2.1 },
-    { p: V(0.98, 2.12, 0.85), ry: -0.3, ph: 4.0 }, { p: V(1.0, 1.14, 1.0), ry: -0.38, ph: 1.2 },
+    { p: V(0.98, 2.12, 0.85), ry: -0.3, ph: 4.0 }, { p: V(0.84, 1.02, 0.82), ry: 0.0, ph: 1.2 },
   ];
   const cards = BASE.map((b, i) => { const g = tarjetaPedido(40 + i * 7); g.position.copy(b.p); g.rotation.y = b.ry; scene.add(g); return g; });
   const ELEG = 3, sel = cards[ELEG];
-  // Toque: la mano derecha (s = 1) llega con los dedos estirados al canto
-  // izquierdo de la tarjeta elegida.
+  const TW = sel.userData.W, TH = sel.userData.H, TT = sel.userData.T;
+  // Ronda 1: la mano derecha la agarra de verdad por el borde de arriba
+  // (palma encima del canto, dedos doblados por delante de la cara) y se la
+  // queda; la tarjeta sigue a la mano (pegarAMano) hasta el final.
+  const palmaAbajo = V(0, -1, 0), dedosAdelante = V(-0.1, -0.4, 1).normalize();
+  const pGrab = { ...P0 };
   sel.updateMatrixWorld(true);
-  const dirT = V(1, 0, 0).transformDirection(sel.matrixWorld);
-  const canto = sel.localToWorld(V(-sel.userData.W / 2, -0.03, 0));
-  const pTouch = { ...P0 };
-  for (const s of [1]) c.userData.dedos[s](0.08);
-  alcanzar(c, 1, canto.clone().addScaledVector(dirT, -0.215), V(0, -1, 0), pTouch, { wN: 0.25, dedosDir: dirT, wD: 1.2 });
-  c.pose(pTouch); c.userData.dedos[1](0.08); c.updateMatrixWorld(true);
-  const dedosTouch = capDedos(c);
-  // Aire de 1.2 cm entre la yema más cercana y la tarjeta: se corre la tarjeta.
-  const d0 = distCaja(mallasDedos(c, 1), sel.userData.cuerpo);
-  sel.position.addScaledVector(dirT, 0.012 - d0); BASE[ELEG].p.copy(sel.position);
-  if (globalThis.__dbgD) console.log("toque d0", d0.toFixed(4));
+  const rGrab = alcanzar(c, 1, sel.localToWorld(V(-0.16, TH / 2 + 0.083 + 0.01, 0.035)), palmaAbajo, pGrab, { wN: 1.5, dedosDir: dedosAdelante, wD: 0.8,
+    inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, -0.3, 0.05, -1.0], [-0.7, 0.2, 0.2, -1.4], [-1.3, 0.5, 0.3, -0.6]] });
+  c.pose(pGrab); c.userData.dedos[1](0.2); pulgar(c, 1, "plano");
+  const sdfT = sdfCaja(sel.matrixWorld.clone(), TW / 2, TH / 2, TT / 2, 0.04);
+  cerrarSDF(c, 1, sdfT, { aire: 0.006 });
+  const dedosGrab = capDedos(c);
+  const seguirT = pegarAMano(c, 1, sel);
+  // Abierta, un poco antes de cerrar (llega con los dedos estirados).
+  c.userData.dedos[1](0.05); const dedosGrabA = capDedos(c);
+  // La muestra: la sube frente al hombro derecho, de frente a la cámara.
+  const pShow = { ...pGrab };
+  const rShow = alcanzar(c, 1, V(0.5, 1.62, 0.78), palmaAbajo, pShow, { wN: 1.5, dedosDir: V(-0.1, -0.4, 1).normalize(), wD: 0.8,
+    inicios: [[-1.2, 0, 0.1, -1.2], [-1.4, -0.3, 0.05, -1.0], [-1.0, 0.2, 0.2, -1.6]] });
+  if (globalThis.__dbgD) console.log("tarjeta", rGrab.toFixed(4), rShow.toFixed(4));
+  c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
+  sel.position.copy(BASE[ELEG].p); sel.rotation.set(0, BASE[ELEG].ry, 0); sel.scale.setScalar(1);
+
+  // Reloj: entra por la izquierda y se posa en la palma izquierda (hacia
+  // arriba), con los dedos doblados por delante del aro. Ronda 1: la derecha
+  // ya tiene la tarjeta.
+  const rl = reloj({ r: 0.34, fondo: 0.2 }); scene.add(rl);
+  const pClock = { ...P0 };
+  const PALMA_I = V(-0.5, 1.02, 0.84);
+  const rClock = alcanzar(c, -1, PALMA_I, V(0, 1, 0), pClock, { wN: 1.5, dedosDir: V(0.15, 0.1, 1).normalize(), wD: 0.8,
+    inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, 0.3, 0.05, -1.0], [-0.7, -0.2, 0.2, -1.4], [-1.2, 0.8, 0.2, -0.9]] });
+  c.pose(pClock); c.updateMatrixWorld(true);
+  const hI = c.userData.arms[-1].hand, hIp = hI.getWorldPosition(V()), hIn = V(1, 0, 0).transformDirection(hI.matrixWorld); // la palma izquierda mira a +x local
+  // Centro del reloj: sobre la palma (canto de abajo a 6 mm de la piel).
+  const CR = hIp.clone().addScaledVector(hIn, 0.083 + 0.006 + rl.userData.R - 0.02);
+  CR.z = hIp.z - 0.01;
+  rl.position.copy(CR); rl.rotation.set(0, 0, 0); rl.updateMatrixWorld(true);
+  c.userData.dedos[-1](0.25); pulgar(c, -1, "plano");
+  const sdfR = sdfDisco(rl.matrixWorld.clone(), rl.userData.R, rl.userData.D / 2 + 0.035, 0.03);
+  cerrarSDF(c, -1, sdfR, { aire: 0.006 });
+  const dedosClock = capDedos(c);
+  const seguirR = pegarAMano(c, -1, rl);
+  c.userData.dedos[-1](0.08); const dedosClockA = capDedos(c);
+  const pClockA = { ...pClock, shLx: pClock.shLx + 0.12, elL: pClock.elL + 0.1 };
+  const pClockB = { ...pClock, shLx: pClock.shLx - 0.04, shLz: (pClock.shLz ?? 0.12) + 0.05 };
+  if (globalThis.__dbgD) console.log("reloj", rClock.toFixed(4));
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
 
-  // Reloj: baja desde arriba a la izquierda hasta las manos.
-  const rl = reloj({ r: 0.4, fondo: 0.2 }); scene.add(rl);
-  const CH = V(0, 0.8, 0.3 + 0.5);
-  const ANG10 = { 1: 0.26, [-1]: 0.36 };
-  const pHold = sostener(c, P0, CH, rl.userData.R, rl.userData.D + 0.03, scene, { aire: 0.017, aireDedos: 0.014, ang: ANG10 });
-  const dedosHold = capDedos(c);
-  const pOpen = sostener(c, P0, V(CH.x, CH.y + 0.06, CH.z), rl.userData.R, rl.userData.D + 0.03, scene, { extra: 0.15, ang: ANG10 });
-  const dedosOpen = capDedos(c);
-  c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
-
-  const T10 = { toca0: 57.42, toca: 57.88, suelta: 58.08, vuelve: 58.62, aparta: 58.15, sube: 58.62, reloj0: 59.3, llega: 60.2, cierra: 60.45 };
-  const RIN = V(-2.7, 1.22, 1.35);
+  const T10 = { toca0: 57.42, agarra: 57.86, sube: 58.12, arriba: 58.85, aparta: 58.15, reloj0: 59.3, llega: 60.2, cierra: 60.4 };
+  const RIN = V(-2.7, 1.5, 1.35);
+  const pTmp = V();
   if (globalThis.__dbgD) globalThis.__dbgD.eliges = { THREE, scene, camera, c, cards, sel, rl, mt };
 
   return {
@@ -529,32 +669,39 @@ export async function eliges(ctx) {
       camera.position.set(lerp(0.2, 0.05, kz), lerp(4.3, 4.15, kz), lerp(8.5, 8.1, kz));
       camera.lookAt(0, 0.3, 0.3);
       aspa.rotation.z = -t * 7;
-      // Brazo derecho: anticipa, toca, vuelve; después los dos reciben el reloj.
-      const kTo = key(t, [[T10.toca0, 0], [T10.toca0 + 0.1, -0.08, E.inOut], [T10.toca, 1, E.inOut], [T10.suelta, 1], [T10.vuelve, 0, E.inOut]]);
-      const ko = seg(t, T10.reloj0 + 0.3, T10.llega - 0.05, E.inOut), kc = seg(t, T10.llega, T10.cierra, E.inOut);
-      let p = kTo < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR - 0.1 }, -kTo / 0.08) : mezcla(P0, pTouch, kTo);
-      p = mezcla(mezcla(p, pOpen, ko), pHold, kc);
-      const look = key(t, [[56.9, 0.0], [57.4, 0.25], [58.2, 0.3], [58.8, 0.05], [59.4, -0.25], [60.1, -0.05], [60.6, 0.0]]);
-      const nod = key(t, [[56.9, 0.02], [57.5, 0.1], [58.3, 0.12], [59.0, 0.0], [59.5, -0.06], [60.3, -0.02], [61.2, -0.1], [61.9, -0.07]]);
-      p = { ...p, look, nod, blink: blinkAt(t, 1), smile: lerp(1, 1.35, seg(t, 60.3, 60.8)), smileW: lerp(1, 1.12, seg(t, 60.3, 60.8)) };
+      // Brazo derecho: anticipa, alcanza la tarjeta, la agarra y la sube.
+      const kA = key(t, [[T10.toca0, 0], [T10.toca0 + 0.12, -0.08, E.inOut], [T10.agarra, 1, E.inOut]]);
+      const kS = seg(t, T10.sube, T10.arriba, E.inOut);
+      let p = kA < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR + 0.08 }, -kA / 0.08) : mezcla(P0, pGrab, kA);
+      if (kS > 0) p = mezcla(pGrab, pShow, kS);
+      // Brazo izquierdo: se abre abajo, recibe el reloj y lo sube un poco.
+      const kO = seg(t, T10.reloj0 + 0.2, T10.llega - 0.05, E.inOut), kR = seg(t, T10.llega, T10.cierra, E.inOut), kB = seg(t, 60.5, 61.2, E.inOut);
+      const pI = kB > 0 ? mezcla(pClock, pClockB, kB) : kR > 0 ? mezcla(pClockA, pClock, kR) : mezcla(P0, pClockA, kO);
+      for (const n of ["shLx", "shLy", "shLz", "elL"]) p[n] = pI[n] ?? DEF[n] ?? 0;
+      const look = key(t, [[56.9, 0.0], [57.4, 0.28], [58.3, 0.3], [58.9, 0.05], [59.4, -0.25], [60.1, -0.08], [60.6, 0.0]]);
+      const nod = key(t, [[56.9, 0.02], [57.5, 0.12], [58.0, 0.12], [58.7, 0.0], [59.5, -0.06], [60.3, 0.02], [61.2, -0.06], [61.9, -0.04]]);
+      p = { ...p, look, nod, blink: blinkAt(t, 1), smile: lerp(1, 1.35, seg(t, 58.3, 58.8)), smileW: lerp(1, 1.12, seg(t, 58.3, 58.8)) };
       c.pose(p);
-      if (kc > 0 || ko > 0) { if (kc > 0) ponDedos(c, dedosOpen, dedosHold, kc); else ponDedos(c, dedos0, dedosOpen, ko); }
-      else { ponDedos(c, dedos0, dedosTouch, clamp(kTo), 1); ponDedos(c, dedos0, dedos0, 0, -1); }
-      // Tarjetas: flotan; la elegida se ilumina y sube; las demás se apartan.
-      const kAp = seg(t, T10.aparta, T10.aparta + 0.85, E.inOut), kSel = seg(t, T10.toca, T10.toca + 0.25, E.out);
+      // Dedos: derecha abierta mientras llega, se cierra en el borde; izquierda igual con el reloj.
+      if (kA >= 1 || kS > 0) ponDedos(c, dedosGrabA, dedosGrab, seg(t, T10.agarra - 0.04, T10.agarra + 0.1, E.inOut), 1);
+      else ponDedos(c, dedos0, dedosGrabA, clamp(kA), 1);
+      if (kR > 0) ponDedos(c, dedosClockA, dedosClock, kR, -1); else ponDedos(c, dedos0, dedosClockA, kO, -1);
+      c.updateMatrixWorld(true);
+      // Tarjetas: flotan; la elegida se queda quieta cuando la mano llega,
+      // se ilumina al agarrarla y sigue a la mano; las demás se apartan.
+      const kAp = seg(t, T10.aparta, T10.aparta + 0.85, E.inOut), kSel = seg(t, T10.agarra, T10.agarra + 0.25, E.out);
       cards.forEach((g, i) => {
         const b = BASE[i];
         if (i === ELEG) {
-          const quieto = 1 - seg(t, T10.toca0 - 0.3, T10.toca0, E.inOut) + seg(t, T10.vuelve, T10.vuelve + 0.4, E.inOut);
-          const ks = seg(t, T10.sube, T10.sube + 0.8, E.inOut);
-          // El toque la empuja un poco (se queda corrida) y después sube por fuera.
-          const empuje = 0.05 * seg(t, T10.toca, T10.toca + 0.3, E.outBack);
-          g.position.set(lerp(b.p.x, 1.0, ks) + 0.22 * Math.sin(PI * ks), lerp(b.p.y, 2.2, ks) + 0.035 * Math.sin(t * 1.7 + b.ph) * clamp(quieto), lerp(b.p.z, 0.75, ks)).addScaledVector(dirT, empuje * (1 - ks));
-          g.rotation.set(0.04 * Math.sin(t * 1.3 + b.ph) * clamp(quieto), lerp(b.ry, -0.2, ks), 0);
-          g.scale.setScalar(lerp(1, 0.86, ks));
-          g.userData.cara.emissiveIntensity = lerp(0.12, 0.55, kSel);
+          if (t >= T10.agarra) seguirT();
+          else {
+            const quieto = 1 - seg(t, T10.toca0 - 0.3, T10.toca0 + 0.1, E.inOut);
+            g.position.copy(b.p); g.position.y += 0.035 * Math.sin(t * 1.7 + b.ph) * quieto;
+            g.rotation.set(0.04 * Math.sin(t * 1.3 + b.ph) * quieto, b.ry, 0); g.scale.setScalar(1);
+          }
+          g.userData.cara.emissiveIntensity = lerp(0.12, 0.45, kSel);
           g.userData.marco.scale.setScalar(kSel <= 0 ? 0.0001 : lerp(0.9, 1, kSel));
-          g.userData.marco.material.emissiveIntensity = 1.8 + 0.4 * Math.sin(t * 4);
+          g.userData.marco.material.emissiveIntensity = 1.5 + 0.3 * Math.sin(t * 4);
         } else {
           const out = V(Math.sign(b.p.x) * 0.9, (b.p.y > 1.6 ? 0.35 : -0.15), -0.4);
           g.position.copy(b.p).addScaledVector(out, kAp); g.position.y += 0.04 * Math.sin(t * 1.6 + b.ph);
@@ -563,17 +710,17 @@ export async function eliges(ctx) {
           g.scale.setScalar(Math.max(0.0001, sc)); g.visible = sc > 0.001;
         }
       });
-      // Reloj: entra por arriba a la izquierda, baja meciéndose y queda en las manos.
-      const u = seg(t, T10.reloj0, T10.llega, E.inOut);
-      if (t < T10.reloj0) { rl.visible = false; }
+      // Reloj: entra por la izquierda (por fuera, delante de la mano abierta),
+      // baja meciéndose y se posa en la palma; después sigue a la mano.
+      if (t < T10.reloj0) rl.visible = false;
+      else if (t >= T10.llega) { rl.visible = true; seguirR(); }
       else {
         rl.visible = true;
-        // Entra por la izquierda (delante de la mano abierta) y, ya en el
-        // centro, se acerca a las manos.
-        const ux = seg(t, T10.reloj0, T10.llega - 0.25, E.out), uz = seg(t, T10.llega - 0.4, T10.llega, E.inOut);
-        const asienta = -0.02 * Math.sin(PI * seg(t, T10.llega, T10.llega + 0.35, E.lin));
-        rl.position.set(lerp(RIN.x, CH.x, ux), lerp(RIN.y, CH.y, u) + 0.05 * Math.sin(PI * ux) + asienta, lerp(RIN.z, CH.z, uz));
+        const u = seg(t, T10.reloj0, T10.llega, E.lin), ux = E.out(clamp(u / 0.8)), uy = E.inOut(u);
+        pTmp.set(lerp(RIN.x, CR.x, ux), lerp(RIN.y, CR.y, uy) + 0.12 * Math.sin(PI * ux), lerp(RIN.z, CR.z, E.inOut(seg(u, 0.5, 1, E.lin))));
+        rl.position.copy(pTmp);
         rl.rotation.set(0, 0.3 * (1 - ux), 0.4 * Math.sin(ux * PI * 1.5) * (1 - ux));
+        rl.scale.setScalar(1);
       }
       const kGlow = seg(t, 60.35, 60.8, E.out);
       rl.userData.caraM.emissiveIntensity = lerp(0.1, 0.45, kGlow);
@@ -689,7 +836,7 @@ export async function caminos(ctx) {
   }
   // Fondo: palmeras, arbustos y una cerca baja junto al mar.
   for (const [x, z, sd, h] of [[-4.6, -3.4, 3, 3.4], [-0.3, -3.8, 7, 3.6], [4.4, -3.2, 13, 3.3], [-5.3, 1.4, 21, 3.0], [5.4, 1.0, 29, 3.1]]) { const p = palmera({ alto: h, semilla: sd, inclinacion: 0.3, dir: x < 0 ? 0.3 : 2.8 }); p.position.set(x, 0, z); scene.add(p); }
-  [[-3.4, -2.6, 1], [0.0, -2.2, 2], [0.85, -2.6, 3], [-0.75, -2.7, 4], [3.6, -2.4, 5], [-3.2, 1.6, 6], [3.3, 1.8, 7], [-1.0, 2.7, 8], [1.05, 3.0, 9], [-2.4, 3.6, 10], [2.5, 3.8, 11], [-1.2, 4.9, 12], [1.3, 5.4, 13], [-3.6, 4.4, 14], [3.7, 4.7, 15], [-2.2, 6.2, 16], [2.3, 6.5, 17]].forEach(([x, z, sd]) => { const b = arbusto(sd, z > 2 ? 1.15 : 1); b.position.set(x, 0, z); scene.add(b); });
+  [[-3.4, -2.6, 1], [0.0, -2.2, 2], [0.85, -2.6, 3], [-0.75, -2.7, 4], [3.6, -2.4, 5], [-3.2, 1.6, 6], [3.3, 1.8, 7], [-2.0, 2.6, 8], [2.1, 3.1, 9], [-2.4, 3.6, 10], [2.5, 3.8, 11], [-1.2, 4.9, 12], [1.3, 5.4, 13], [-3.6, 4.4, 14], [3.7, 4.7, 15], [-2.2, 6.2, 16], [2.3, 6.5, 17]].forEach(([x, z, sd]) => { const b = arbusto(sd, z > 2 ? 1.15 : 1); b.position.set(x, 0, z); scene.add(b); });
   // Flores sueltas en el pasto del frente.
   const fcol = ["#ff6fa8", "#ffd23f", "#ffffff", "#ff8a3d", "#c9a5ff"], rf = prng(88);
   for (let i = 0; i < 70; i++) { const x = (rf() - 0.5) * 11, z = 1.5 + rf() * 6.5; if (Math.abs(x) < 0.75) continue; scene.add(at(mesh(G.sph(0.05, 8), mat(fcol[i % 5], { r: 0.6 }), false), x, 0.05, z)); }
@@ -700,7 +847,14 @@ export async function caminos(ctx) {
 
   // Lado izquierdo: la casita, la clienta con su caja.
   const casa = casita({ color: "#f4b9c4", acento: "#3fae9f" }); casa.position.set(-2.05, 0, -2.35); scene.add(casa);
-  const cl = clienta({ camisa: "coral" }); cl.position.set(-1.3, 0, -1.25); cl.rotation.y = 0.18; scene.add(cl);
+  // Reloj de pared sobre la puerta (la clienta lo mira mientras espera).
+  const relP = new THREE.Group(); relP.position.set(-2.05, 1.66, -2.35 + 0.65 + 0.03); scene.add(relP);
+  { const ar = mesh(G.cyl(0.15, 0.15, 0.05, 32), mat("#3fae9f", { r: 0.7 })); ar.rotation.x = PI / 2; relP.add(ar);
+    const caraTex = canvasTex(256, 256, (g, w) => { g.fillStyle = "#fbf6ee"; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, PI * 2); g.fill(); g.fillStyle = "#2b2c32"; for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; g.beginPath(); g.arc(w / 2 + Math.sin(a) * 100, w / 2 - Math.cos(a) * 100, i % 3 ? 5 : 9, 0, PI * 2); g.fill(); } });
+    const cf = new THREE.Mesh(new THREE.CircleGeometry(0.12, 32), new THREE.MeshStandardMaterial({ map: caraTex, roughness: 0.7 })); cf.position.z = 0.027; relP.add(cf); }
+  const agP = []; for (const [l, w] of [[0.07, 0.016], [0.1, 0.011]]) { const pv = new THREE.Group(); pv.position.z = 0.032 + agP.length * 0.006; const a = mesh(G.box(w, l, 0.008, 0.004), mat("#2b2c32", { r: 0.5 }), false); a.position.y = l / 2 - 0.01; pv.add(a); relP.add(pv); agP.push(pv); }
+  const CLP = V(-1.3, 0, -1.25);
+  const cl = clienta({ camisa: "coral" }); cl.position.copy(CLP); cl.rotation.y = 0.18; scene.add(cl);
   const cj = caja(); cargar(cl, cj, { y: 1.0 });
   const pCl = cl.userData.poseCarga;
   const mIz = maceta(14, "#e9876a"); mIz.position.set(-2.95, 0, -1.35); scene.add(mIz);
@@ -708,7 +862,7 @@ export async function caminos(ctx) {
   const mt = moto(); mt.position.set(2.75, 0, -2.0); mt.rotation.y = -0.55; scene.add(mt);
   const c = conductor({ casco: true, visorAbierto: 1 });
   c.position.set(1.35, 0, -1.05); scene.add(c);
-  const lt = letrero(ctx.font); lt.position.set(0, 0, 1.6); scene.add(lt);
+  const lt = letrero(ctx.font); lt.position.set(0.15, 0, 5.0); scene.add(lt); // en el tronco del camino, abajo del subtítulo en el plano abierto
   scene.updateMatrixWorld(true);
   const dedos0 = capDedos(c);
   const P0 = { shLx: 0.04, shRx: -0.06, shLz: 0.12, shRz: 0.15, elL: -0.25, elR: -0.2, smile: 1 };
@@ -735,16 +889,17 @@ export async function caminos(ctx) {
   }
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
   // Reloj con palomita: flota sobre la moto; se enciende en «se paga».
-  const RP = V(2.3, 2.36, -1.4);
+  const RP = V(2.1, 2.05, -1.4);
   const rp2 = reloj({ r: 0.3, fondo: 0.15 }); rp2.position.copy(RP); scene.add(rp2);
   const chk = palomita(); chk.position.set(0.25, -0.22, 0.12); rp2.add(chk);
   const halo = mesh(new THREE.TorusGeometry(0.37, 0.022, 10, 48), new THREE.MeshStandardMaterial({ color: "#c9ffd9", emissive: "#3fbf6a", emissiveIntensity: 1.4, roughness: 0.5 }), false); halo.position.z = -0.04; rp2.add(halo);
 
   if (globalThis.__dbgD) globalThis.__dbgD.caminos = { THREE, scene, camera, c, cl, cj, casa, mt, mons: mons.map((q) => q.m), rp2, lt };
   const CAM = {
-    izq: { p: V(-1.55, 4.9, 7.2), l: V(-1.65, 0.3, -1.3) },
-    der: { p: V(1.85, 4.9, 7.2), l: V(1.75, 0.3, -1.3) },
-    ancho: { p: V(0.3, 9.4, 13.4), l: V(0.3, -0.55, -1.0) },
+    // Ronda 1: más cerca y más bajo (la mitad de abajo era solo pasto).
+    izq: { p: V(-0.55, 3.0, 7.0), l: V(-0.75, 0.2, -1.2) },
+    der: { p: V(1.05, 3.0, 7.6), l: V(1.15, 0.25, -1.1) },
+    ancho: { p: V(0.25, 4.0, 10.2), l: V(0.25, 0.15, -0.9) },
   };
   const pc = V(), lc = V();
   return {
@@ -754,12 +909,22 @@ export async function caminos(ctx) {
       const k1 = seg(t, 65.85, 66.75, E.inOut), k2 = seg(t, 69.85, 71.05, E.inOut);
       pc.lerpVectors(CAM.izq.p, CAM.der.p, k1).lerp(CAM.ancho.p, k2);
       lc.lerpVectors(CAM.izq.l, CAM.der.l, k1).lerp(CAM.ancho.l, k2);
-      const dr = 0.55 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
-      camera.position.set(pc.x, pc.y, pc.z - dr); camera.lookAt(lc);
+      // Deriva lateral lenta en el primer plano (sin acercar: el encuadre no cambia de tamaño).
+      const dr = 0.3 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
+      camera.position.set(pc.x + dr, pc.y, pc.z); camera.lookAt(lc);
       // Clienta: la puerta se abre detrás; mira a la cámara, parpadea, sonríe.
       casa.userData.abrir(seg(t, 61.75, 62.5, E.inOut));
-      cl.pose({ ...pCl, look: key(t, [[61.5, -0.25], [62.3, 0.0], [64.6, 0.08], [65.6, 0.0]]), nod: key(t, [[61.5, 0.0], [62.6, 0.08], [63.7, -0.02], [64.5, 0.08], [65.5, 0.03]]), blink: blinkAt(t, 4), smile: 1.25, smileW: 1.08 });
+      // Ronda 1: espera con vida. Mira a la cámara, baja la vista a la caja,
+      // mira el reloj de su puerta, vuelve a la cámara y da un pasito al frente.
+      const look = key(t, [[61.5, -0.25], [62.2, 0.0], [62.5, 0.0], [62.85, -0.12], [63.3, -0.12], [63.65, -0.72], [64.15, -0.72], [64.5, 0.0], [65.6, 0.05]]);
+      const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [62.5, 0.06], [62.85, 0.32], [63.3, 0.3], [63.65, -0.12], [64.15, -0.12], [64.5, 0.06], [65.5, 0.03]]);
+      const kp1 = seg(t, 64.45, 64.85, E.inOut), kp2 = seg(t, 64.55, 65.0, E.inOut), lev = Math.sin(PI * seg(t, 64.45, 64.85, E.lin));
+      const paso = 0.075 * kp2, th = Math.asin(0.0375 / 0.62) * kp2;
+      cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 * kp2, CLP.z + Math.cos(0.18) * paso);
+      cl.pose({ ...pCl, look, nod, cock: 0.06 * Math.sin(PI * seg(t, 63.6, 64.2, E.lin)), blink: blinkAt(t, 4), smile: lerp(1.25, 1.05, seg(t, 63.5, 63.8)) + 0.2 * seg(t, 64.3, 64.6), smileW: 1.08,
+        hipL: -th - 0.22 * lev * (1 - kp2) - 0.08 * lev, knL: 0.42 * lev, hipR: th });
       cl.userData.agarrarCaja();
+      agP[0].rotation.z = -1.2 - t * 0.02; agP[1].rotation.z = -t * 0.35;
       // Conductor: junta las manos y le caen las monedas; mira el reloj al encenderse.
       const kc = key(t, [[66.55, 0], [66.7, -0.06, E.inOut], [67.15, 1, E.inOut]]);
       const p = kc < 0 ? mezcla(P0, { ...P0, elL: -0.15, elR: -0.12 }, -kc / 0.06) : mezcla(P0, pCup, kc);
@@ -778,9 +943,9 @@ export async function caminos(ctx) {
       // Reloj con palomita: tenue hasta «se paga», luego se enciende.
       const kr = seg(t, 66.6, 67.1, E.outBack), ke = seg(t, 69.2, 69.6, E.out);
       rp2.scale.setScalar(Math.max(0.0001, kr));
-      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.5 * seg(t, 69.65, 70.45, E.inOut);
+      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.25 * seg(t, 69.65, 70.45, E.inOut);
       // El letrero de la bifurcación crece cuando la cámara se abre.
-      lt.scale.setScalar(crece(t, 70.3, 0.5));
+      lt.scale.setScalar(crece(t, 69.7, 0.5));
       rp2.rotation.y = -0.35 + 0.08 * Math.sin(t * 1.1);
       rp2.userData.caraM.emissiveIntensity = lerp(0.05, 0.6, ke);
       rp2.userData.minutero.rotation.z = -t * 1.6; rp2.userData.horario.rotation.z = -t * 0.14 - 1.2;

@@ -208,18 +208,111 @@ function palomita(r = 0.17) {
   return g;
 }
 
+// Muñeca: toy() no gira el antebrazo, así que la palma siempre mira hacia
+// dentro. Aquí la mano gira sobre el eje del antebrazo (su y) con la clave
+// twL / twR de la pose (el giro no mueve la mano ni la dirección de los dedos).
+function posar(m, p) {
+  m.pose(p);
+  m.userData.arms[-1].hand.rotation.y = p.twL ?? 0; m.userData.arms[1].hand.rotation.y = p.twR ?? 0;
+}
+// Mano s en «obj» con los dedos hacia «dir» y la palma mirando a «N» (mundo).
+function alcanzarM(m, s, obj, N, dir, p, inicios) {
+  const nn = s < 0 ? "L" : "R", A = m.userData.arms[s];
+  A.hand.rotation.y = 0;
+  const e = alcanzar(m, s, obj, null, p, { dedosDir: dir, wD: 3, ...(inicios ? { inicios } : {}) });
+  m.pose(p); m.updateMatrixWorld(true);
+  const Nl = N.clone().transformDirection(new THREE.Matrix4().copy(A.el.matrixWorld).invert());
+  p["tw" + nn] = Math.atan2(s * Nl.z, -s * Nl.x);
+  posar(m, p); m.updateMatrixWorld(true);
+  return e;
+}
+// Lo más alto (en n, la normal de la palma) de la palma y los dedos de la mano
+// s bajo la huella [e0, e0 + w] × [-d/2, d/2] (coordenadas de la mano: n = -s·x,
+// f = -y hacia los dedos, l = z). solo = "dedos" mira solo los dedos.
+function apoyoFajo(m, s, w, d, e0, solo) {
+  const hand = m.userData.arms[s].hand; m.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(hand.matrixWorld).invert(), v = V();
+  let top = -1;
+  for (const parte of solo === "dedos" ? hand.children.slice(2, 6) : [hand.children[0], ...hand.children.slice(2, 6)]) parte.traverse((o) => {
+    if (!o.isMesh) return; const pa = o.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); const n = -s * v.x, f = -v.y, l = v.z; if (f >= e0 && f <= e0 + w && Math.abs(l) <= d / 2) top = Math.max(top, n); }
+  });
+  return top;
+}
+// Matriz (mano → fajo): el fajo sobre los dedos, a lo largo de ellos, desde e0
+// hasta e0 + w, con su cara de abajo en n = base.
+function relFajo(s, base, e0, w) {
+  const X = V(0, -1, 0), Y = V(-s, 0, 0), Z = V().crossVectors(X, Y);
+  const M = new THREE.Matrix4().makeBasis(X, Y, Z);
+  M.setPosition(V().addScaledVector(Y, base).addScaledVector(X, e0 + w / 2));
+  return M;
+}
+// Pinza: los dedos estirados por debajo de la punta del fajo (pasada la palma)
+// y el pulgar encima. Deja los dedos y el pulgar puestos y devuelve
+// { rel (mano → fajo), e0, pinza, alto (pulgar levantado) } (estados de dedos).
+function pinza(m, s, w, d, grueso) {
+  dedosPlanos(m, s); m.updateMatrixWorld(true);
+  // Desde dónde la palma ya no sobresale de los dedos.
+  let e0 = 0.07;
+  for (; e0 < 0.14; e0 += 0.002) if (apoyoFajo(m, s, w, d, e0) <= apoyoFajo(m, s, w, d, e0, "dedos") + 0.0005) break;
+  const base = apoyoFajo(m, s, w, d, e0) + 0.003, techo = base + grueso;
+  const th = m.userData.arms[s].hand.children[1], R = 0.036, L2 = 0.075 / 2;
+  // Pulgar paralelo al fajo, apenas inclinado hacia la muñeca; se sube hasta
+  // que entre él y la cara de arriba del fajo queden 3 mm.
+  const ponPulgar = (nU, dn) => {
+    const U = V(-s * nU, -(e0 + 0.03), 0.03), Lw = V(-s * (nU - 0.012 - dn), -(e0 - 0.038), 0.055);
+    th.position.copy(U).add(Lw).multiplyScalar(0.5); th.quaternion.setFromUnitVectors(V(0, 1, 0), U.clone().sub(Lw).normalize());
+  };
+  const holgura = () => { // distancia mínima del eje del pulgar a la caja del fajo, menos el radio
+    th.updateMatrixWorld(true); let dm = 9; const q = V();
+    for (let k = -1; k <= 1.0001; k += 0.1) {
+      q.set(0, k * L2, 0).applyQuaternion(th.quaternion).add(th.position);
+      const n = -s * q.x, f = -q.y, l = q.z;
+      const dx = Math.max(e0 - f, f - (e0 + w), 0), dy = Math.max(base - n, n - techo, 0), dz = Math.max(Math.abs(l) - d / 2, 0);
+      dm = Math.min(dm, Math.hypot(dx, dy, dz) - R);
+    }
+    return dm;
+  };
+  let nU = techo + R + 0.003;
+  ponPulgar(nU, 0); for (let i = 0; i < 40 && holgura() < 0.003; i++) { nU += 0.001; ponPulgar(nU, 0); }
+  const dPinza = dedosDe(m, s);
+  ponPulgar(nU + 0.04, -0.01); const dAlto = dedosDe(m, s);
+  ponDedos(m, s, dPinza, dPinza);
+  return { rel: relFajo(s, base, e0, w), e0, base, pinza: dPinza, alto: dAlto, holgura: (ponPulgar(nU, 0), holgura()) };
+}
+// Posturas a lo largo de una recta (mundo), cada una partiendo de la anterior.
+function recta(m, s, desde, hasta, n, N, dir, p0) {
+  const out = [p0], nn = s < 0 ? "L" : "R";
+  for (let i = 1; i <= n; i++) {
+    const p = { ...out[i - 1] };
+    alcanzarM(m, s, desde.clone().lerp(hasta, i / n), N, dir, p, [[p["sh" + nn + "x"], p["sh" + nn + "y"] ?? 0, p["sh" + nn + "z"] ?? 0.12, p["el" + nn]]]);
+    out.push(p);
+  }
+  return out;
+}
+function poseEn(lista, k) {
+  const x = clamp(k) * (lista.length - 1), i = Math.min(lista.length - 2, Math.floor(x));
+  return mezcla(lista[i], lista[i + 1], x - i);
+}
+
 // =====================================================================
 // Escena 6 · pago (26.11 a 35.56)
 // =====================================================================
 export async function pago(ctx) {
   const T = {
-    paso: [26.2, 26.75], alcanza: [26.62, 27.08], cierra: [27.08, 27.2], cambioCaja: 27.24, suelta: [27.27, 27.7], atras: [27.4, 27.85], gira: [27.67, 28.2], abreDedos: [28.2, 28.32], deja: [28.32, 28.67],
-    vuelve: [28.62, 29.05], adelante: [28.7, 29.1],
-    ofrece: [28.65, 29.1], billetesCrecen: [28.75, 29.08], recibe: [29.0, 29.4], cambio: 29.47, retira: [29.55, 30.0], guarda: [29.95, 30.5],
+    paso: [26.2, 26.75], alcanza: [26.62, 27.08], cierra: [27.08, 27.2], cambioCaja: 27.24, suelta: [27.27, 27.7],
+    // Él da un paso atrás, gira por delante (de cara a la cámara) y baja la
+    // caja al taburete que tiene a su lado; la suelta y vuelve a mirarla.
+    atras: [27.35, 27.75], gira: [27.42, 27.95], baja: [27.95, 28.42], abreDedos: [28.42, 28.52], deja: [28.5, 28.74],
+    vuelve: [28.72, 29.1], adelante: [28.74, 29.12],
+    // Ella saca el fajo («Pagas en efectivo», 28.5 a 29.5); él lo toma por la
+    // otra punta, ella abre la mano y él se lo lleva y lo sostiene.
+    ofrece: [28.5, 28.98], billetesCrecen: [28.66, 28.98], cierraCl: [28.98, 29.1],
+    recibe: [29.02, 29.5], cierraCo: [29.5, 29.62], cambio: 29.63, abreCl: [29.63, 29.76], levanta: [29.74, 30.1], bajaCl: [29.9, 30.4], guarda: [30.1, 30.62],
     grua: [30.95, 31.95], tarjeta: [31.3, 31.85], candado: [31.75, 32.2], sacude: 32.2,
     fichas: [32.95, 33.35], vuelan: [33.4, 33.92], clic: 33.92, abre: [34.0, 34.6], ok: [34.5, 34.95],
   };
-  const ATRAS = 0.3;
+  const ATRAS = 0.12, RFIN = 0.9, BAJA = 0.16;
   const { scene, camera, key: sol } = stage({ top: "#7cc6d6", bottom: "#ffe1bd", fog: "#f6dcc0", fogNear: 14, fogFar: 40, keyColor: "#ffe0bb", key: 2.9, keyPos: [5, 9, 6], rimColor: "#a9d8ff", rim: 1.1, rimPos: [-5, 5, -6], hemiTop: "#d4ecff", hemiBottom: "#7a5a3c", hemi: 0.62, shadowSize: 7, fov: 40 });
   sol.target.position.set(0, 0, -0.5);
 
@@ -254,11 +347,14 @@ export async function pago(ctx) {
   for (const [x, z, s] of [[-2.7, 3.4, 1.1], [2.6, 3.6, 1.2]]) { const mc = maceta({ semilla: Math.round(x * 7) + 40, color: "#e9876a", alto: 0.55, radio: 0.3, largo: 0.8 }); mc.scale.setScalar(s); mc.position.set(x, 0, z); scene.add(mc); }
 
   // Moto estacionada detrás del conductor.
-  const mt = moto(); mt.position.set(2.05, 0, -1.75); mt.rotation.y = -2.2; scene.add(mt);
+  const mt = moto(); mt.position.set(2.15, 0, -1.85); mt.rotation.y = -2.2; scene.add(mt);
   mt.add(blob(1.0, 0.25));
 
-  // Personajes.
+  // Personajes (separados: entre las dos caras queda aire).
   const cl = clienta(); scene.add(cl);
+  // Hombro redondo de la camisa: tapa la unión de la manga con el brazo
+  // cuando ella levanta la mano (solo en esta escena).
+  for (const s of [-1, 1]) { const h = mesh(G.sph(0.128, 24), mat("#ff6f61", { r: 0.65 })); h.scale.set(1, 0.8, 1); h.position.y = -0.015; cl.userData.arms[s].sh.add(h); }
   const co = conductor({ casco: true, visorAbierto: 1 }); scene.add(co);
   const REST_CL = { shLz: 0.16, shRz: 0.14, elL: -0.25, elR: -0.2 };
   const REST_CO = { shLz: 0.14, shRz: 0.16, elL: -0.2, elR: -0.28 };
@@ -266,9 +362,9 @@ export async function pago(ctx) {
 
   // La caja: la clienta la sostiene por los costados (más cerca de ella) y el
   // conductor la toma por la mitad que queda de su lado.
-  const XCL = -0.72, XCO = 0.56, XCL0 = -1.12;
+  const XCL = -0.82, XCO = 0.66, XCL0 = -1.22, XCOB = 0.5; // XCOB: él vuelve más cerca para el pago
   const cj = caja({ ancho: 0.42, fondo: 0.64, alto: 0.46 }); // alta: los dedos quedan en la cara, sin pasar el borde de abajo
-  const CZ = 0.6, CY = 1.0;
+  const CY = 1.0;
   const RCL = PI / 2 - 0.15, RCO = -PI / 2 + 0.15; // se miran, abiertos un poco hacia la cámara
   cl.position.set(XCL, 0, 0); cl.rotation.y = RCL;
   co.position.set(XCO, 0, 0); co.rotation.y = RCO;
@@ -281,7 +377,6 @@ export async function pago(ctx) {
   // Conductor: sus manos en la otra mitad.
   const P_CO_CAJA = agarrarCaja(co, cj, { ...REST_CO }, 0.205, { dz: 0.05 });
   dCaja.co = { [-1]: dedosDe(co, -1), [1]: dedosDe(co, 1) };
-  const dCaja4 = dCaja.co;
   const P_CO_ABRE = agarrarCaja(co, cj, { ...P_CO_CAJA }, 0.205, { fuera: 0.14, arriba: 0.04, sinDedos: true, dz: 0.05 });
   const cacheCerca = new Map();
   // Dedos estirados (para acercar y alejar la mano sin rozar la caja).
@@ -292,37 +387,68 @@ export async function pago(ctx) {
   const relCl = relativa(cj, clBody);
   const relCo = relativa(cj, coBody);
   clBody.remove(cj); scene.add(libre(cj));
-  // Dónde queda la caja cuando el conductor gira (sobre el taburete).
-  co.position.x = XCO + ATRAS; co.rotation.y = -PI; co.pose(P_CO_CAJA); co.updateMatrixWorld(true); pegar(cj, coBody, relCo); cj.updateMatrixWorld(true);
+  // Dónde baja la caja: él, de cara a la cámara y a su derecha, la baja 16 cm
+  // al taburete. Cada postura de la bajada se resuelve con la caja en su sitio.
+  co.position.x = XCO + ATRAS; co.rotation.y = RFIN; co.pose(P_CO_CAJA); co.updateMatrixWorld(true); pegar(cj, coBody, relCo); cj.updateMatrixWorld(true);
+  const M0 = cj.matrix.clone(), M1 = new THREE.Matrix4().makeTranslation(Math.sin(RFIN) * 0.04, -BAJA, Math.cos(RFIN) * 0.04).multiply(M0);
+  const matCaja = (k) => { const M = M0.clone(); for (const i of [12, 13, 14]) M.elements[i] = lerp(M0.elements[i], M1.elements[i], k); return M; };
+  const NB = 14, bajaP = [P_CO_CAJA], bajaD = [dCaja.co];
+  for (let i = 1; i <= NB; i++) {
+    cj.matrix.copy(matCaja(i / NB)); cj.updateMatrixWorld(true);
+    bajaP.push(agarrarCaja(co, cj, { ...bajaP[i - 1] }, 0.205, { dz: 0.05, desde: bajaP[i - 1] }));
+    bajaD.push({ [-1]: dedosDe(co, -1), [1]: dedosDe(co, 1) });
+  }
+  cj.matrix.copy(M1); cj.updateMatrixWorld(true);
+  const P_CO_ABRE_FIN = agarrarCaja(co, cj, { ...bajaP[NB] }, 0.205, { fuera: 0.14, arriba: 0.04, sinDedos: true, dz: 0.05, desde: bajaP[NB] });
   const bbFin = new THREE.Box3().setFromObject(cj.children[0]);
-  const tab = taburete(bbFin.min.y - 0.003, { ancho: 0.62, fondo: 0.56 });
-  tab.position.set((bbFin.min.x + bbFin.max.x) / 2, 0, (bbFin.min.z + bbFin.max.z) / 2); scene.add(tab);
-  const matCajaFin = cj.matrix.clone();
+  const tab = taburete(bbFin.min.y - 0.003, { ancho: 0.52, fondo: 0.74 });
+  tab.position.set((bbFin.min.x + bbFin.max.x) / 2, 0, (bbFin.min.z + bbFin.max.z) / 2); tab.rotation.y = RFIN; scene.add(tab);
+  const tabSombra = blob(0.55, 0.3); tab.add(tabSombra);
+  for (const s of [-1, 1]) ponDedos(co, s, dRest.co[s], dRest.co[s]);
   co.position.x = XCO; co.rotation.y = RCO; co.pose(REST_CO);
 
-  // Billetes: de la palma izquierda de la clienta (lado de cámara) a la
-  // palma derecha del conductor (también del lado de cámara).
-  const bil = billetes({ n: 8, ancho: 0.5 }); scene.add(libre(bil));
-  const BX = -0.08, BZ = 0.36, BY = 1.08; // centro del fajo en el traspaso (base)
+  // ---------- billetes ----------
+  // Un fajo acostado: ella lo sostiene por una punta sobre la palma, con los
+  // dedos doblados por debajo; él lo toma por la otra punta igual.
+  const WB = 0.54, DB = WB * 0.48, E0 = -0.03;
+  const bil = billetes({ n: 5, ancho: WB }); scene.add(libre(bil));
+  const BH = bil.userData.alto;
+  // Caja invisible del tamaño del fajo (para cerrar los dedos contra ella).
+  const fantasma = new THREE.Mesh(new THREE.BoxGeometry(WB + 0.01, BH, DB + 0.016).translate(0, BH / 2, 0)); fantasma.matrixAutoUpdate = false;
+  const handCl = cl.userData.arms[-1].hand, handCo = co.userData.arms[1].hand;
+  // Ella: palma arriba a la altura del pecho, dedos hacia él.
+  const ROLL = 0.3, NRM = V(0, Math.cos(ROLL), Math.sin(ROLL)), DIRX = V(1, 0, 0);
   const P_CL_PAGA = { ...REST_CL, look: 0 };
-  const dA = palmaArriba(cl, -1, V(BX - 0.22, BY - ANCHO_PALMA - 0.004, BZ), V(1, 0, 0), P_CL_PAGA);
+  alcanzar(cl, -1, V(-0.35, 1.0, 0.36), NRM, P_CL_PAGA, { wN: 2.5, dedosDir: DIRX, wD: 1.2 });
   cl.pose(P_CL_PAGA); dedosPlanos(cl, -1); cl.updateMatrixWorld(true);
   const dPlanoCl = dedosDe(cl, -1);
+  const relBilCl = relFajo(-1, apoyoFajo(cl, -1, WB, DB, E0), E0, WB);
+  const S = new THREE.Matrix4().multiplyMatrices(handCl.matrixWorld, relBilCl);
+  fantasma.matrix.copy(S); fantasma.updateMatrixWorld(true);
+  cerrarSuave(cl, -1, fantasma, 0.004);
+  const dGripCl = dedosDe(cl, -1);
+  // Él: la otra punta (la misma toma, girada media vuelta).
+  co.position.x = XCOB; co.pose(REST_CO); dedosPlanos(co, 1); co.updateMatrixWorld(true);
+  const relDisCo = relFajo(1, apoyoFajo(co, 1, WB, DB, E0), E0, WB);
+  const Hco = S.clone().multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(relDisCo.clone().invert());
+  const objCo = V().setFromMatrixPosition(Hco), nrmCo = V(-1, 0, 0).transformDirection(Hco), dirCo = V(0, -1, 0).transformDirection(Hco);
   const P_CO_RECIBE = { ...REST_CO };
-  const dB = palmaArriba(co, 1, V(BX + 0.22, BY - ANCHO_PALMA - 0.008, BZ), V(-1, 0, 0), P_CO_RECIBE);
+  const errCo = alcanzar(co, 1, objCo, nrmCo, P_CO_RECIBE, { wN: 2.5, dedosDir: dirCo, wD: 1.2 });
   co.pose(P_CO_RECIBE); dedosPlanos(co, 1); co.updateMatrixWorld(true);
   const dPlanoCo = dedosDe(co, 1);
-  // El fajo se apoya sobre lo más alto de las dos manos (4 mm de aire), bajo
-  // su huella (0.5 × 0.24 y un margen).
-  const tope = (hand) => { let y = -1; const v = V(); hand.traverse((o) => { if (!o.isMesh) return; const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (Math.abs(v.x - BX) < 0.27 && Math.abs(v.z - BZ) < 0.15) y = Math.max(y, v.y); } }); return y; };
-  const baseY = Math.max(tope(cl.userData.arms[-1].hand), tope(co.userData.arms[1].hand)) + 0.004;
-  bil.matrix.makeTranslation(BX, baseY, BZ); bil.updateMatrixWorld(true);
-  const relBilCl = relativa(bil, cl.userData.arms[-1].hand);
-  const relBilCo = relativa(bil, co.userData.arms[1].hand);
-  // Después lo lleva frente a la cintura, con la palma arriba.
-  const P_CO_GUARDA = { ...REST_CO };
-  const dC = palmaArriba(co, 1, V(XCO - 0.3, 0.98, 0.4), V(-0.6, 0, 0.8), P_CO_GUARDA);
-  ponDedos(co, 1, dRest.co[1], dRest.co[1]); co.pose(REST_CO); cl.pose(REST_CL); ponDedos(cl, -1, dRest.cl[-1], dRest.cl[-1]);
+  const relBilCo = new THREE.Matrix4().copy(handCo.matrixWorld).invert().multiply(S);
+  cerrarSuave(co, 1, fantasma, 0.004);
+  const dGripCo = dedosDe(co, 1);
+  // Su mano entra derecho, deslizando los dedos bajo el fajo (18 cm).
+  const preCo = objCo.clone().addScaledVector(dirCo, -0.18).addScaledVector(nrmCo, -0.012);
+  const entra = recta(co, 1, objCo, preCo, 8, nrmCo, dirCo, P_CO_RECIBE).reverse();
+  // Lo levanta (sube 9 cm y se lo acerca) y lo lleva frente a la cintura.
+  const sube = recta(co, 1, objCo, objCo.clone().addScaledVector(nrmCo, 0.09).addScaledVector(dirCo, -0.1), 6, nrmCo, dirCo, P_CO_RECIBE);
+  const P_CO_GUARDA = { ...sube.at(-1) };
+  alcanzar(co, 1, V(XCOB - 0.36, 0.98, 0.32), V(0, 1, 0), P_CO_GUARDA, { wN: 2.5, dedosDir: V(-0.35, 0, 0.94).normalize(), wD: 1.2 });
+  if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo };
+  for (const s of [-1, 1]) { ponDedos(cl, s, dRest.cl[s], dRest.cl[s]); ponDedos(co, s, dRest.co[s], dRest.co[s]); pulgar(cl, s); pulgar(co, s); }
+  co.position.x = XCO; co.pose(REST_CO); cl.pose(REST_CL);
 
   // Tarjeta, candado y las dos fichas del precio (arriba, entre los dos).
   const TC = V(-0.08, 2.98, -0.95);
@@ -330,6 +456,9 @@ export async function pago(ctx) {
   const brillo = new THREE.Mesh(G.box(1.72, 1.12, 0.01, 0.08), new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0, roughness: 0.6 }));
   brillo.position.z = -0.02; tj.add(brillo);
   const cand = candado({ ancho: 0.56 }); scene.add(cand);
+  // El arco sube claro (20 cm): su pata larga sigue dentro del cuerpo.
+  const ARCO = cand.userData.arco, HC = 0.56 * 0.84, TRC = 0.56 * 0.075;
+  ARCO.add(at(mesh(G.cyl(TRC, TRC, 0.26, 12), ARCO.children[0].material), 0, -0.13, 0));
   const POS_CAND = V(TC.x, TC.y - 0.62, TC.z + 0.28);
   const ok = palomita(0.17); ok.position.set(0.56, 0.24, 0.04); tj.add(ok);
   const fichaA = fichaPrecio(-1, "Tu oferta"), fichaB = fichaPrecio(1, "Acepto");
@@ -349,66 +478,76 @@ export async function pago(ctx) {
     let pc = P_CL_CAJA;
     const ks = clamp((t - T.suelta[0]) / (T.suelta[1] - T.suelta[0]));
     if (t >= T.suelta[0]) pc = ks < 0.4 ? mezcla(P_CL_CAJA, P_CL_ABRE, E.inOut(ks / 0.4)) : mezcla(P_CL_ABRE, REST_CL, E.inOut((ks - 0.4) / 0.6));
-    const ko = seg(t, ...T.ofrece), kr = seg(t, ...T.retira);
-    if (t >= T.ofrece[0]) pc = mezcla(REST_CL, P_CL_PAGA, ko);
-    if (t >= T.retira[0]) pc = mezcla(P_CL_PAGA, { ...REST_CL, shLx: -0.25, elL: -0.6 }, kr);
-    cl.pose({ ...pc, ...piernas, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.5, 30.0) });
+    if (t >= T.ofrece[0]) pc = mezcla(REST_CL, P_CL_PAGA, seg(t, ...T.ofrece));
+    if (t >= T.bajaCl[0]) pc = mezcla(P_CL_PAGA, { ...REST_CL, shLx: -0.2, elL: -0.5 }, seg(t, ...T.bajaCl));
+    cl.pose({ ...pc, ...piernas, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
     for (const s of [-1, 1]) ponDedos(cl, s, dCaja.cl[s], dRest.cl[s], clamp((ks - 0.4) / 0.6));
-    if (t >= T.ofrece[0]) ponDedos(cl, -1, dRest.cl[-1], dPlanoCl, seg(t, T.ofrece[0], T.ofrece[0] + 0.3));
-    if (t >= T.retira[0] + 0.15) ponDedos(cl, -1, dPlanoCl, dRest.cl[-1], seg(t, T.retira[0] + 0.15, T.retira[1]));
+    if (t >= T.ofrece[0]) {
+      // Mano plana al subir; los dedos se doblan bajo el fajo cuando ya creció;
+      // se abren antes de que él lo levante y vuelven al reposo al bajar.
+      ponDedos(cl, -1, dRest.cl[-1], dPlanoCl, seg(t, T.ofrece[0], T.ofrece[0] + 0.3));
+      if (t >= T.cierraCl[0]) ponDedos(cl, -1, dPlanoCl, dGripCl, seg(t, ...T.cierraCl));
+      if (t >= T.abreCl[0]) ponDedos(cl, -1, dGripCl, dPlanoCl, seg(t, ...T.abreCl));
+      if (t >= T.bajaCl[0] + 0.15) ponDedos(cl, -1, dPlanoCl, dRest.cl[-1], seg(t, T.bajaCl[0] + 0.15, T.bajaCl[1]));
+    }
     cl.updateMatrixWorld(true);
 
     // ---------- conductor ----------
+    // Gira por delante (de cara a la cámara) hasta RFIN y vuelve.
     const kg = seg(t, ...T.gira), kv = seg(t, ...T.vuelve);
-    co.rotation.y = RCO + (-PI - RCO) * (kg - kv);
+    co.rotation.y = RCO + (RFIN - RCO) * (kg - kv);
     const kat = seg(t, ...T.atras), kad = seg(t, ...T.adelante);
-    co.position.x = XCO + ATRAS * (kat - kad);
+    co.position.x = XCO + ATRAS * kat - (XCO + ATRAS - XCOB) * kad;
     const pasoCo = (kat > 0 && kat < 1) || (kad > 0 && kad < 1) ? walk(((kat > 0 && kat < 1) ? kat : kad) * 0.5, 0.4) : {};
     let pk = REST_CO;
     const ka = clamp((t - T.alcanza[0]) / (T.alcanza[1] - T.alcanza[0]));
-    // Por tramos (cada pose resuelta a menos distancia de la caja): la mano llega derecho, sin cortar la esquina.
-    // El último tramo se resuelve en cada cuadro: la mano entra derecho por la
-    // normal de la cara, con la misma orientación (los dedos no rozan).
-    const acerca = (k, clave) => {
-      if (k < 0.55) return mezcla(REST_CO, P_CO_ABRE, E.inOut(k / 0.55));
-      if (k > 0.995) return P_CO_CAJA;
+    // La mano llega derecho por la normal de la cara (cada tramo resuelto con
+    // la caja en su sitio; el último, en cada cuadro).
+    const acerca = (k, clave, abre, cerca, desde) => {
+      if (k < 0.55) return mezcla(REST_CO, abre, E.inOut(k / 0.55));
+      if (k > 0.995) return cerca;
       const d = 1 - E.inOut((k - 0.55) / 0.45), q = clave + Math.round(d * 400);
-      if (!cacheCerca.has(q)) { co.pose(P_CO_CAJA); co.updateMatrixWorld(true); cacheCerca.set(q, agarrarCaja(co, cj, { ...P_CO_CAJA }, 0.205, { desde: P_CO_CAJA, dz: 0.05, fuera: (Math.round(d * 400) / 400) * 0.14, arriba: (Math.round(d * 400) / 400) * 0.04, sinDedos: true })); }
+      if (!cacheCerca.has(q)) { co.pose(cerca); co.updateMatrixWorld(true); cacheCerca.set(q, agarrarCaja(co, cj, { ...cerca }, 0.205, { desde, dz: 0.05, fuera: (Math.round(d * 400) / 400) * 0.14, arriba: (Math.round(d * 400) / 400) * 0.04, sinDedos: true })); }
       return cacheCerca.get(q);
     };
-    if (t < T.cambioCaja) pegar(cj, clBody, relCl); else if (t >= T.abreDedos[0]) { cj.matrix.copy(matCajaFin); cj.matrixWorldNeedsUpdate = true; }
-    cj.updateMatrixWorld(true);
-    if (t >= T.alcanza[0]) pk = acerca(ka, 0);
+    // Caja: en manos de ella, de él, bajando, o sobre el taburete.
+    const kb = clamp((t - T.baja[0]) / (T.baja[1] - T.baja[0])), qb = Math.round(E.inOut(kb) * NB);
+    const ponCaja = () => {
+      if (t < T.cambioCaja) pegar(cj, clBody, relCl);
+      else if (t < T.baja[0]) pegar(cj, coBody, relCo);
+      else { cj.matrix.copy(matCaja(qb / NB)); cj.matrixWorldNeedsUpdate = true; }
+      cj.updateMatrixWorld(true);
+    };
+    ponCaja();
+    if (t >= T.alcanza[0]) pk = acerca(ka, 0, P_CO_ABRE, P_CO_CAJA, P_CO_CAJA);
+    if (t >= T.baja[0]) pk = bajaP[qb];
     const kd = clamp((t - T.deja[0]) / (T.deja[1] - T.deja[0]));
-    if (t >= T.abreDedos[0]) pk = acerca(1 - kd, 1000);
-    const kre = seg(t, ...T.recibe), kgu = seg(t, ...T.guarda);
-    if (t >= T.recibe[0]) pk = mezcla(REST_CO, P_CO_RECIBE, kre);
-    if (t >= T.guarda[0]) pk = mezcla(P_CO_RECIBE, P_CO_GUARDA, kgu);
-    co.pose({ ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
-    // Dedos de él: se cierran mientras la mano se acerca y se abren cuando ya se alejó.
+    if (t >= T.deja[0]) pk = acerca(1 - kd, 1000, P_CO_ABRE_FIN, bajaP[NB], bajaP[NB]);
+    // Billetes: entra la mano bajo la punta, la levanta y la lleva a la cintura.
+    if (t >= T.recibe[0]) { const kr = clamp((t - T.recibe[0]) / (T.recibe[1] - T.recibe[0])); pk = kr < 0.45 ? mezcla(REST_CO, entra[0], E.inOut(kr / 0.45)) : poseEn(entra, E.out((kr - 0.45) / 0.55)); }
+    if (t >= T.levanta[0]) pk = poseEn(sube, seg(t, ...T.levanta));
+    if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), P_CO_GUARDA, seg(t, ...T.guarda));
+    co.pose({ ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    // Dedos de él: llega con los dedos estirados y los cierra quieto; al soltar
+    // los abre primero (quieto) y después aleja la mano.
     for (const s of [-1, 1]) {
-      // Dedos estirados mientras la mano se acerca; se cierran en el último tramo.
-      // Llega con los dedos estirados y los cierra quieto; al soltar los abre
-      // primero (quieto) y después aleja la mano.
-      if (t < T.cierra[0]) ponDedos(co, s, dRest.co[s], dCaja4[s], clamp(ka / 0.5));
-      else if (t < T.abreDedos[0]) ponDedos(co, s, dCaja4[s], dCaja.co[s], seg(t, ...T.cierra));
-      else if (t < T.deja[0]) ponDedos(co, s, dCaja.co[s], dCaja4[s], seg(t, ...T.abreDedos));
-      else ponDedos(co, s, dCaja4[s], dRest.co[s], clamp((kd - 0.5) / 0.5));
+      if (t < T.cierra[0]) ponDedos(co, s, dRest.co[s], dCaja.co[s], clamp(ka / 0.5));
+      else if (t < T.baja[0]) ponDedos(co, s, dCaja.co[s], dCaja.co[s], 1);
+      else if (t < T.abreDedos[0]) ponDedos(co, s, bajaD[qb][s], bajaD[qb][s], 1);
+      else if (t < T.deja[0]) ponDedos(co, s, bajaD[NB][s], dPlano[s], seg(t, ...T.abreDedos));
+      else ponDedos(co, s, dPlano[s], dRest.co[s], clamp((kd - 0.5) / 0.5));
     }
-    if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], dPlanoCo, seg(t, T.recibe[0], T.recibe[0] + 0.3));
+    if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], dPlanoCo, seg(t, T.recibe[0], T.recibe[0] + 0.25));
+    if (t >= T.cierraCo[0]) ponDedos(co, 1, dPlanoCo, dGripCo, seg(t, ...T.cierraCo));
     co.updateMatrixWorld(true);
+    ponCaja();
 
-    // Caja: en manos de ella, de él, o sobre el taburete.
-    if (t < T.cambioCaja) pegar(cj, clBody, relCl);
-    else if (t < T.abreDedos[0]) pegar(cj, coBody, relCo);
-    else { cj.matrix.copy(matCajaFin); cj.matrixWorldNeedsUpdate = true; }
-
-    // Billetes: crecen en la mano de ella, pasan a la de él.
-    const kb = seg(t, ...T.billetesCrecen, E.out);
-    bil.visible = kb > 0.001;
-    if (t < T.cambio) pegar(bil, cl.userData.arms[-1].hand, relBilCl);
-    else pegar(bil, co.userData.arms[1].hand, relBilCo);
-    if (kb < 1) { const s = Math.max(0.001, kb); bil.matrix.multiply(new THREE.Matrix4().makeScale(s, s, s)); }
+    // Billetes: crecen en la mano de ella y pasan a la de él.
+    const kbi = seg(t, ...T.billetesCrecen, E.out);
+    bil.visible = kbi > 0.001;
+    if (t < T.cambio) pegar(bil, handCl, relBilCl); else pegar(bil, handCo, relBilCo);
+    if (kbi < 1) { const s = Math.max(0.001, kbi); bil.matrix.multiply(new THREE.Matrix4().makeScale(s, s, s)); }
+    bil.updateMatrixWorld(true);
 
     // ---------- tarjeta y candado ----------
     const kt = seg(t, ...T.tarjeta, E.outBack);
@@ -421,7 +560,10 @@ export async function pago(ctx) {
     cand.position.set(POS_CAND.x, POS_CAND.y + 1.2 * (1 - kc), POS_CAND.z);
     cand.rotation.z = sac;
     cand.scale.setScalar(Math.max(0.001, seg(t, T.candado[0], T.candado[0] + 0.15)));
-    cand.userData.abrir(seg(t, ...T.abre));
+    // Abrir: el arco sube 20 cm con rebote y luego gira hacia atrás.
+    const ka2 = clamp((t - T.abre[0]) / (T.abre[1] - T.abre[0]));
+    ARCO.position.y = HC - 0.02 + 0.2 * E.outBack(clamp(ka2 / 0.5));
+    ARCO.rotation.y = -PI * 0.62 * E.inOut(clamp((ka2 - 0.45) / 0.55));
     const kok = seg(t, ...T.ok, E.outBack);
     ok.visible = kok > 0.001; ok.scale.setScalar(Math.max(0.001, kok));
     brillo.material.emissiveIntensity = 0.9 * seg(t, T.ok[0], T.ok[1] + 0.2);

@@ -8,9 +8,10 @@
 // izquierda con su caja y el conductor, con casco, por la derecha. Sobre cada
 // uno se enciende su botón 3D («Regístrate como cliente» en 72.06, «Aplica
 // como conductor» en 73.98) y en «delivery rush florida» se desenrolla bajo el
-// letrero la pancarta «deliveryrushflorida.com» (75.8). Desde 77.5 la cámara
-// empuja hacia el logo del letrero: en 78.35 la tarjeta de cierre (con el
-// mismo logo al centro) entra encima.
+// letrero la pancarta «deliveryrushflorida.com» (75.8). Desde 78.2 la cámara
+// empuja hacia el logo del letrero (los botones se quedan grandes y la cámara
+// los saca del cuadro) mientras el velo de la tarjeta de cierre (78.3) entra
+// encima. La moto del conductor está estacionada de perfil todo el tramo.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, roundedRectShape, cloud } from "./kit.js";
 import { DRC, clienta, conductor, caja, cargar, palmera, edificioDeco, piso, moto, auto, van, calle } from "./drf-kit.js";
@@ -20,6 +21,9 @@ const PI = Math.PI;
 const W_REG = 72.055, W_APL = 73.975, W_DEL = 75.935, W_COM = 77.415;
 const FZ = -2.4; // frente de la fachada
 const PIEDRA = 0.05; // cara de arriba de las piedras del camino
+// Plano general (72.3) y su deriva lenta hasta 78.3.
+const CAM_POS = [0, 11.85, 22.65], CAM_TG = [0, -0.62, -1];
+const CAM_POS2 = [-0.12, 11.8, 22.3], CAM_TG2 = [0, -0.58, -1.03];
 
 // Material con textura (mate; con brillo propio si o.ei).
 function matTex(tex, o = {}) {
@@ -38,8 +42,11 @@ function boton(lineas, o = {}) {
   const w = o.w ?? 3.2, h = o.h ?? 1.32, prof = 0.16, cola = o.cola ?? 0.26, cx = o.colaX ?? 0;
   const g = new THREE.Group();
   const cuerpo = at(new THREE.Group(), 0, cola + h / 2, 0); g.add(cuerpo);
-  const naranja = new THREE.MeshStandardMaterial({ color: DRC.naranja, roughness: 0.5, emissive: new THREE.Color(DRC.naranja), emissiveIntensity: 0 });
-  const oscuro = mat(DRC.naranja2, { r: 0.55 });
+  // Auditor v1: blanco sobre salmón se leía poco. Cuerpo en el naranja
+  // oscuro de la marca (#C94A16, bajo la luz cálida se ve como #E4571F) y la
+  // base y la colita más oscuras todavía.
+  const naranja = new THREE.MeshStandardMaterial({ color: o.color ?? "#c94a16", roughness: 0.62, envMapIntensity: 0.55, emissive: new THREE.Color("#e4571f"), emissiveIntensity: 0 });
+  const oscuro = mat("#8f3210", { r: 0.62 });
   const sh = roundedRectShape(w, h, h * 0.42);
   const geo = new THREE.ExtrudeGeometry(sh, { depth: prof, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4, curveSegments: 24 });
   geo.translate(0, 0, -prof / 2);
@@ -59,16 +66,20 @@ function boton(lineas, o = {}) {
   const tex = canvasTex(TW, TH, (c) => {
     c.fillStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 7; c.strokeStyle = "rgba(255,255,255,0.55)";
     roundRect(c, 22, 22, TW - 44, TH - 44, (TH - 44) * 0.4); c.stroke();
-    c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
     let size = o.size ?? 150; c.font = `700 ${size}px Poppins`;
-    while ((Math.max(...lineas.map((l) => c.measureText(l).width)) > TW - 96 || lineas.length * size * 1.04 > TH - 70) && size > 40) { size -= 2; c.font = `700 ${size}px Poppins`; }
-    c.shadowColor = "rgba(120,40,8,0.45)"; c.shadowOffsetY = 6; c.shadowBlur = 4;
-    lineas.forEach((l, i) => c.fillText(l, TW / 2, TH / 2 + 8 + (i - (lineas.length - 1) / 2) * size * 1.04));
+    while ((Math.max(...lineas.map((l) => c.measureText(l).width)) > TW - 110 || lineas.length * size * 1.04 > TH - 70) && size > 40) { size -= 2; c.font = `700 ${size}px Poppins`; }
+    // Letra blanca gruesa: un trazo blanco la engorda y un borde oscuro fino
+    // la separa del naranja (se lee en el teléfono).
+    const yy = (i) => TH / 2 + 8 + (i - (lineas.length - 1) / 2) * size * 1.04;
+    c.strokeStyle = "rgba(92,28,6,0.7)"; c.lineWidth = size * 0.16; lineas.forEach((l, i) => c.strokeText(l, TW / 2, yy(i) + 3));
+    c.strokeStyle = "#ffffff"; c.lineWidth = size * 0.055; lineas.forEach((l, i) => c.strokeText(l, TW / 2, yy(i)));
+    c.fillStyle = "#ffffff"; lineas.forEach((l, i) => c.fillText(l, TW / 2, yy(i)));
   });
-  const cara = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matTex(tex, { transparent: true, r: 0.6, ei: 0.25 }));
+  const cara = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matTex(tex, { transparent: true, r: 0.6, ei: 0.3 }));
   cara.position.z = prof / 2 + 0.052; cara.castShadow = false; cuerpo.add(cara);
   sombras(g); cara.castShadow = false;
-  g.userData = { cuerpo, naranja, w, h, alto: cola + h };
+  g.userData = { cuerpo, naranja, cara, w, h, alto: cola + h };
   return g;
 }
 
@@ -233,7 +244,8 @@ export async function llamado(ctx) {
   luz.shadow.camera.far = 50; luz.target.position.set(0, 0, -0.5);
 
   // ---------- suelo: plaza, pasto y los dos caminos que se juntan ----------
-  scene.add(at(piso({ ancho: 20, fondo: 16, color: "#efe2cc", borde: "#3a3b40" }), 0, 0, 1.2));
+  // (el plano general nuevo ve más cerca de la cámara: el piso sigue hasta z 15)
+  scene.add(at(piso({ ancho: 20, fondo: 22, color: "#efe2cc", borde: "#3a3b40" }), 0, 0, 4.2));
   const pasto = mat("#8cc46a", { r: 0.95 }), pasto2 = mat("#7db55c", { r: 0.95 });
   for (const [x, z, w, d, m] of [[-5.2, 3.15, 4.6, 2.7, pasto], [5.2, 3.15, 4.6, 2.7, pasto2], [0, 4.05, 4.6, 1.3, pasto2]]) scene.add(at(mesh(G.box(w, 0.08, d, 0.2), m), x, -0.005, z));
   // Baldosas de la plaza (juntas finas).
@@ -270,10 +282,47 @@ export async function llamado(ctx) {
   const bn = banca(); bn.position.set(-2.95, 0, -0.55); bn.rotation.y = 0.12; scene.add(bn);
   const fl = farol(); fl.position.set(-5.0, 0, -0.7); scene.add(fl);
   const fr = farol(); fr.position.set(5.0, 0, -0.7); scene.add(fr);
-  // La moto del conductor, estacionada de lado junto al local.
-  const mt = moto(); mt.position.set(2.85, 0, -0.75); mt.rotation.y = -PI / 2 - 0.35; scene.add(mt);
+  // La moto del conductor, estacionada de perfil junto al local (auditor v1: de
+  // tres cuartos y sin sombra de contacto parecía volar de lado). Está quieta
+  // todo el tramo, de perfil (las dos ruedas a la misma altura en pantalla),
+  // apoyada en su pata lateral, un poco inclinada hacia ella, con las dos
+  // ruedas sobre el piso y una sombra de contacto debajo de cada rueda.
+  const mtG = new THREE.Group(); mtG.position.set(3.05, 0, -0.8); mtG.rotation.y = -PI / 2; scene.add(mtG);
+  const mt = moto(); mt.rotation.z = -0.075; mtG.add(mt); // se recuesta hacia su izquierda (+x local)
+  {
+    // Bajar o subir la moto para que la rueda más baja quede a 1 mm del piso.
+    const vv = new THREE.Vector3(); let minY = 1e9;
+    mtG.updateMatrixWorld(true);
+    for (const r of mt.userData.ruedas) r.traverse((m) => { if (!m.isMesh) return; const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { vv.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); minY = Math.min(minY, vv.y); } });
+    mt.position.y = 0.001 - minY;
+    mtG.updateMatrixWorld(true);
+    // Pata lateral: de debajo del estribo izquierdo hasta el piso.
+    const gris = mat(DRC.gris, { r: 0.5, m: 0.3 });
+    const arriba = mt.localToWorld(new THREE.Vector3(0.15, 0.4, -0.1)), abajo = new THREE.Vector3(0.3, 0.016, -0.24).applyMatrix4(mtG.matrixWorld);
+    mtG.worldToLocal(arriba); mtG.worldToLocal(abajo);
+    const largoP = arriba.distanceTo(abajo);
+    const pata = mesh(G.cyl(0.016, 0.02, largoP, 12), gris);
+    pata.position.copy(arriba).add(abajo).multiplyScalar(0.5);
+    pata.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), arriba.clone().sub(abajo).normalize());
+    mtG.add(pata);
+    mtG.add(at(mesh(G.box(0.06, 0.02, 0.08, 0.008), gris), abajo.x, 0.01, abajo.z));
+    // Sombras de contacto (manchas suaves en el piso): una por rueda y una
+    // larga bajo el cuerpo. No escriben profundidad.
+    const manchaTex = canvasTex(128, 128, (c) => { const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.45, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); });
+    const mancha = (x, z, w, d, op) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: "#2a1a10", map: manchaTex, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+      m.rotation.x = -PI / 2; m.position.set(x, 0.007, z); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 1; mtG.add(m); return m;
+    };
+    const zR = mt.userData.ruedas.map((r) => mtG.worldToLocal(r.getWorldPosition(new THREE.Vector3())).z);
+    for (const z of zR) mancha(0.03, z, 0.34, 0.62, 0.62);
+    mancha(0.06, (zR[0] + zR[1]) / 2, 0.95, 2.5, 0.34);
+    mancha(abajo.x, abajo.z, 0.14, 0.14, 0.45);
+  }
   // Calle de adelante con un auto y una van de Delivery Rush estacionados.
-  const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "atras" }); cal.position.set(0, 0.012, 7.5); scene.add(cal);
+  const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "ambas" }); cal.position.set(0, 0.012, 7.5); scene.add(cal);
+  // Del otro lado de la calle: franja de pasto con arbustos (llena el borde de abajo).
+  scene.add(at(mesh(G.box(20, 0.08, 2.4, 0.2), pasto), 0, -0.005, 11.35));
+  for (const [x, sd, s] of [[-7.2, 51, 1.3], [-4.6, 52, 1.1], [-2.1, 53, 1.25], [0.6, 54, 1.05], [3.1, 55, 1.3], [5.7, 56, 1.15], [8.0, 57, 1.2]]) { const b = arbusto(sd, s); b.position.set(x, 0, 11.1); scene.add(b); }
   const au = auto(); au.position.set(2.45, 0.012, 7.15); au.rotation.y = PI / 2; scene.add(au);
   const vn = van(); vn.position.set(-1.35, 0.012, 7.3); vn.rotation.y = -PI / 2; scene.add(vn);
   // Nubes y sol bajo.
@@ -311,7 +360,7 @@ export async function llamado(ctx) {
   const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.2, colaX: 0.2, cola: 0.2 });
   btnD.position.set(1.5, 2.8, 1.55); btnD.rotation.x = -0.36; scene.add(btnD);
 
-  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt };
+  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm };
 
   // Aparición de un botón: crece de 0 a 1.1 y vuelve a 1; brilla al encenderse.
   function encender(b, t, t0) {
@@ -319,7 +368,8 @@ export async function llamado(ctx) {
     const s = k <= 0 ? 0.001 : E.outBack(k);
     b.scale.setScalar(Math.max(0.001, s));
     b.visible = k > 0;
-    const brillo = k <= 0 ? 0 : 0.16 + 0.5 * Math.exp(-Math.max(0, t - t0 - 0.25) * 2.2) * clamp(k * 3);
+    // (un destello al encenderse y luego nada: el brillo fijo lo aclaraba a salmón)
+    const brillo = k <= 0 ? 0 : 0.45 * Math.exp(-Math.max(0, t - t0 - 0.25) * 2.6) * clamp(k * 3);
     b.userData.naranja.emissiveIntensity = brillo;
     // Respira apenas (flota) una vez encendido.
     b.userData.cuerpo.position.y = b.userData.alto - b.userData.h / 2 + Math.sin((t - t0) * 2.4) * 0.025 * clamp(k * 2);
@@ -381,22 +431,25 @@ export async function llamado(ctx) {
     // ----- botones y pancarta -----
     encender(btnC, t, W_REG + 0.01);
     encender(btnD, t, W_APL + 0.01);
-    // En el empuje final los botones se apagan y se encogen (no los corta el borde).
-    const apaga = 1 - seg(t, 77.7, 78.2, E.inOut);
-    // (se encogen hacia su centro y suben un poco: la colita no baja a las cabezas)
-    for (const [b, y0] of [[btnC, 2.74], [btnD, 2.8]]) {
-      b.position.y = y0 + (1 - apaga) * (b.userData.alto * 0.5 + 0.35);
-      if (apaga < 1) { b.scale.multiplyScalar(Math.max(0.001, apaga)); b.visible = apaga > 0.002; }
-    }
+    // Auditor v1: al encogerse en el empuje final no se leían. Ahora se quedan
+    // grandes y legibles hasta el final: el empuje de la cámara los saca por
+    // los lados mientras el velo de la tarjeta de cierre los tapa (78.3 a 78.8).
     banner.userData.abrir(key(t, [[75.75, 0], [76.4, 1.04, E.out], [76.62, 1, E.inOut]]));
 
     // ----- cámara -----
     // 71.4: más cerca y más baja (los dos llegan); 72.5: plano general con
-    // todo; 77.5: empuje lento hacia el logo del letrero.
+    // todo, con una deriva lenta; 78.2: empuje hacia el logo del letrero.
+    // Auditor v1: el subtítulo (y 1096 a 1250) tapaba los pies y el emblema
+    // «DR». El plano general queda un poco más abierto y más alto: pies y
+    // emblema por encima de y 1040, el letrero por debajo de y 240 y los
+    // botones entre x 60 y 960. El empuje arranca despacio (curva de entrada)
+    // y no baja los pies a la franja del subtítulo antes de que este se vaya
+    // (78.18); lo fuerte del empuje pasa con el velo de la tarjeta encima.
     const LY = loc.userData.LY;
-    let pos = key(t, [[71.3, [0.3, 8.6, 17.2]], [72.6, [0, 11, 21], E.inOut], [77.5, [-0.15, 11.05, 20.6], E.inOut]]);
-    let tg = key(t, [[71.3, [0.15, 0.6, -0.6]], [72.6, [0, -0.3, -1], E.inOut], [77.5, [0, -0.26, -1.05], E.inOut]]);
-    const kE = seg(t, 77.5, 79.0, E.inOut);
+    let pos = key(t, [[71.3, [0.3, 8.6, 17.2]], [72.3, CAM_POS, E.inOut], [78.3, CAM_POS2, E.inOut]]);
+    let tg = key(t, [[71.3, [0.15, 0.6, -0.6]], [72.3, CAM_TG, E.inOut], [78.3, CAM_TG2, E.inOut]]);
+    // (el subtítulo «en deliveryrushflorida.com» se apaga hacia 78.7)
+    const kE = seg(t, 78.2, 79.1, E.in);
     if (kE > 0) {
       pos = pos.map((v, i) => lerp(v, [0, LY + 2.4, FZ + 13.0][i], kE));
       tg = tg.map((v, i) => lerp(v, [0, LY - 1.15, FZ][i], kE));

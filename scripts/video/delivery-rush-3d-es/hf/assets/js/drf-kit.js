@@ -501,13 +501,17 @@ export function van(o = {}) {
   }
   // Puertas de atrás (raya), faros, luces y espejos.
   g.add(at(mesh(G.box(0.02, 1.08, 0.02, 0.008), mat(DRC.carbon, { r: 0.7 })), 0, yB + 0.68, -1.745));
-  const faroM = new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe9c4", emissiveIntensity: 1.1, roughness: 0.4 });
+  // Frente: el bisel de la carrocería llega a z 1.76, así que los faros, la
+  // placa naranja «DR» y la franja del parachoques van por delante de él.
+  const faroM = new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe9c4", emissiveIntensity: 1.0, roughness: 0.4 });
   for (const s of [-1, 1]) {
-    g.add(at(mesh(G.box(0.24, 0.1, 0.04, 0.03), faroM, false), s * 0.44, yB + 0.26, 1.68));
+    g.add(at(mesh(G.box(0.28, 0.13, 0.05, 0.03), faroM, false), s * 0.42, yB + 0.2, 1.755));
     g.add(at(mesh(G.box(0.1, 0.24, 0.03, 0.02), new THREE.MeshStandardMaterial({ color: "#ff5a3a", emissive: "#ff3d1f", emissiveIntensity: 0.8, roughness: 0.5 }), false), s * 0.56, yB + 0.4, -1.75));
     g.add(at(mesh(G.box(0.1, 0.16, 0.06, 0.02), negro), s * 0.72, yB + 0.86, 0.86));
   }
-  g.add(at(mesh(G.box(0.62, 0.12, 0.03, 0.03), mat(DRC.carbon, { r: 0.6 })), 0, yB + 0.24, 1.69));
+  const placaDR = canvasTex(256, 128, (c, W, H) => { c.fillStyle = DRC.naranja; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.font = "700 84px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("DR", W / 2, H / 2 + 4); });
+  g.add(at(mesh(G.box(0.34, 0.17, 0.04, 0.02), new THREE.MeshStandardMaterial({ map: placaDR, roughness: 0.6 }), false), 0, yB + 0.2, 1.755));
+  g.add(at(mesh(caja0(1.24, 0.07, 0.02), naranja, false), 0, 0.6, 1.81));
   const dr = calco(textoTex("DR", { w: 256, h: 160, size: 130 }), 0.4, 0.25); dr.rotation.y = PI; dr.position.set(0, yB + 0.98, -1.75); g.add(dr);
   g.userData = { ruedas, rodar: rodador(ruedas), alto: 1.98 };
   return sombras(g);
@@ -1003,8 +1007,15 @@ export function clienta(o = {}) {
   }
   // Aros dorados.
   for (const s of [-1, 1]) { const a = mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 20), mat("#e3b341", { r: 0.35, m: 0.8 })); a.position.set(s * 0.47, -0.17, 0.0); a.rotation.y = PI / 2; head.add(a); }
-  // Cejas más finas y rectas (las de toy() se inclinan y en ella se leían enojadas).
-  for (const e of m.userData.eyes) { e.brow.rotation.z = PI / 2 - 0.05 * e.s; e.brow.scale.x = 0.75; }
+  // Cejas amables: finas, sin inclinación hacia la nariz y arqueadas hacia
+  // arriba (el centro 13 mm más alto que las puntas). Rectas se leían en V
+  // (enojo) con la cabeza girada o mirando abajo (auditoría v1: 11.6, 39.3, 70.8 s).
+  for (const e of m.userData.eyes) {
+    const bp = e.brow.geometry.attributes.position;
+    for (let i = 0; i < bp.count; i++) { const y = bp.getY(i); bp.setX(i, bp.getX(i) + 0.006 - y * y * 2.0); }
+    bp.needsUpdate = true; e.brow.geometry.computeVertexNormals();
+    e.brow.rotation.z = PI / 2 - 0.04 * e.s; e.brow.scale.x = 0.75;
+  }
   // Mangas cortas de la camisa.
   for (const s of [-1, 1]) m.userData.arms[s].sh.add(at(mesh(G.cyl(0.13, 0.125, 0.14, 18), mat(camisa, { r: 0.65 })), 0, -0.07, 0));
   return m;
@@ -1041,7 +1052,8 @@ export function calle(o = {}) {
   const g = new THREE.Group();
   g.add(at(mesh(G.box(L, 0.1, A, 0.02), mat(o.asfalto ?? "#3d3f47", { r: 0.95 })), 0, -0.05, 0));
   const blanco = mat("#eeeae2", { r: 0.8 }), amarillo = mat("#f2c14e", { r: 0.75 });
-  for (let x = -L / 2 + 0.4; x < L / 2 - 0.4; x += 1.2) g.add(at(mesh(caja0(0.62, 0.01, 0.09), amarillo), x + 0.31, 0.004, 0));
+  // Raya amarilla del centro: se corta en el paso de cebra.
+  for (let x = -L / 2 + 0.4; x < L / 2 - 0.4; x += 1.2) if (o.cebra == null || Math.abs(x + 0.31 - o.cebra) > 0.62) g.add(at(mesh(caja0(0.62, 0.01, 0.09), amarillo), x + 0.31, 0.004, 0));
   for (const s of [-1, 1]) g.add(at(mesh(caja0(L - 0.1, 0.01, 0.06), blanco), 0, 0.004, s * (A / 2 - 0.18)));
   if (o.cebra != null) for (let i = 0; i < 6; i++) g.add(at(mesh(caja0(0.5, 0.012, 0.22), blanco), o.cebra, 0.005, -A / 2 + 0.45 + i * ((A - 0.9) / 5)));
   const lados = o.aceras === "atras" ? [-1] : o.aceras === "frente" ? [1] : [-1, 1];
