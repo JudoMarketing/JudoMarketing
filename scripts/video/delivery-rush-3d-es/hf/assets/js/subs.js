@@ -62,14 +62,20 @@ window.SUBS = [
 },
 {
 "t0": 17.48,
-"t1": 18.8,
+"t1": 18.72,
 "txt": "y *aceptan tu precio*",
 "clip": 4
 },
 {
-"t0": 18.8,
+"t0": 18.72,
+"t1": 19.52,
+"txt": "o te hacen",
+"clip": 4
+},
+{
+"t0": 19.52,
 "t1": 20.78,
-"txt": "o te hacen una *contraoferta.*",
+"txt": "una *contraoferta.*",
 "clip": 4
 },
 {
@@ -134,12 +140,12 @@ window.SUBS = [
 },
 {
 "t0": 35.93,
-"t1": 36.78,
+"t1": 36.73,
 "txt": "Hablas *directo*",
 "clip": 7
 },
 {
-"t0": 36.78,
+"t0": 36.73,
 "t1": 38.09,
 "txt": "con tu conductor,",
 "clip": 7
@@ -194,20 +200,26 @@ window.SUBS = [
 },
 {
 "t0": 50.336,
-"t1": 52.576,
+"t1": 52.516,
 "txt": "Te quedas con el *85 %*",
 "clip": 9
 },
 {
-"t0": 52.576,
-"t1": 53.816,
-"txt": "de la tarifa de cada",
+"t0": 52.516,
+"t1": 53.316,
+"txt": "de la tarifa",
 "clip": 9
 },
 {
-"t0": 53.816,
+"t0": 53.316,
+"t1": 54.416,
+"txt": "de cada viaje,",
+"clip": 9
+},
+{
+"t0": 54.416,
 "t1": 55.616,
-"txt": "viaje, y el *100 %*",
+"txt": "y el *100 %*",
 "clip": 9
 },
 {

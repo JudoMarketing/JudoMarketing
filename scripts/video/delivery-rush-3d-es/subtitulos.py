@@ -4,7 +4,7 @@
 Lee tiempos.json (lo escribe voz.py con los tiempos por palabra de
 ElevenLabs, ya en segundos del video). Cada frase entra cuando se dice su
 primera palabra y se queda hasta que entra la siguiente; ninguna dura menos de
-0.85 s. Escribe hf/assets/js/subs.js.
+0.8 s. Escribe hf/assets/js/subs.js.
 
     python3 subtitulos.py
 
@@ -21,17 +21,17 @@ FRASES = {
     1: ["¿Necesitas enviar algo", "*hoy* en *Miami?*"],
     2: ["*Delivery Rush Florida.*", "Mensajería *urgente*", "en *moto, auto y van.*"],
     3: ["Así funciona.", "Tú pones *tu oferta.*"],
-    4: ["Nuestros conductores", "evalúan el *tráfico,*", "el *tiempo* y la *distancia,*", "y *aceptan tu precio*", "o te hacen una *contraoferta.*"],
+    4: ["Nuestros conductores", "evalúan el *tráfico,*", "el *tiempo* y la *distancia,*", "y *aceptan tu precio*", "o te hacen", "una *contraoferta.*"],
     5: ["Así tienes un conductor", "*motivado,* listo", "para cumplir *la misión.*"],
     6: ["Trabajamos con *confianza.*", "Pagas en *efectivo*", "al momento de la *recogida,*", "o con *tarjeta*", "solo cuando ya", "*acordaste el precio*", "con tu conductor."],
     7: ["Hablas *directo*", "con tu conductor,", "*sin intermediarios.*"],
     8: ["Y lo mejor,", "somos un *negocio local.*", "Tu dinero se queda", "en *nuestra comunidad,*", "no en los bolsillos", "de *grandes corporaciones.*"],
-    9: ["¿Eres *conductor?*", ("Te quedas con el *85 %*", 9), "de la tarifa de cada", ("viaje, y el *100 %*", 6), "de tus *propinas.*"],
+    9: ["¿Eres *conductor?*", ("Te quedas con el *85 %*", 9), "de la tarifa", "de cada viaje,", ("y el *100 %*", 5), "de tus *propinas.*"],
     10: ["Tú eliges *tus entregas,*", "y *tu tiempo*", "*te pertenece.*"],
     11: ["¿Buscas una nueva forma", "de *entregar tus paquetes?*", "¿O una nueva forma", "de *ganar dinero,*", "donde *tu tiempo se paga,*", "y *no se explota?*"],
     12: ["*Regístrate* como cliente,", "o *aplica* como conductor,", ("en *deliveryrushflorida.com*", 6)],
 }
-MIN = 0.85
+MIN = 0.8  # regla de video-3d.md: ningún subtítulo dura menos de 0.8 s
 
 
 def main():

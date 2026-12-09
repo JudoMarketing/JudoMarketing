@@ -25,7 +25,10 @@ OBJ = -24.0
 INICIO = 0.35          # la primera palabra entra aquí
 HUECO = 0.75           # silencio entre clips (fin de la última palabra -> primera del siguiente)
 HUECO_ESP = {9: 1.0, 12: 0.9, 13: 1.0}  # antes de estos clips, un poco más
-COLA = 3.6             # el cierre se queda en pantalla después de la última palabra
+COLA = 3.6
+# Auditor v1: el «Tú eliges» del clip 10 sonaba 5 dB más fuerte que el resto.
+# clip: (ganancia lineal al principio, hasta qué segundo, segundos de rampa)
+INICIO_SUAVE = {10: (0.6, 0.5, 0.25)}             # el cierre se queda en pantalla después de la última palabra
 
 
 def lufs(f):
@@ -59,9 +62,13 @@ def main():
             palabras.append({"clip": n, "w": txt, "a": round(off + a - ini, 3), "b": round(off + b - ini, 3)})
         fin_anterior = off + w[-1][2] - ini
         gain = OBJ - lufs(src)
+        env = ""
+        if n in INICIO_SUAVE:
+            g0, hasta, rampa = INICIO_SUAVE[n]
+            env = f"volume='if(lt(t,{hasta}),{g0},if(lt(t,{hasta + rampa}),{g0}+(t-{hasta})/{rampa}*{1 - g0},1))':eval=frame,"
         out = A / f"voz-{k}.mp3"
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-af",
-                        f"atrim=start={ini},asetpts=PTS-STARTPTS,afade=t=in:d=0.005,volume={gain:.2f}dB,alimiter=limit=0.94:level=false",
+                        f"atrim=start={ini},asetpts=PTS-STARTPTS,afade=t=in:d=0.005,{env}volume={gain:.2f}dB,alimiter=limit=0.94:level=false",
                         "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "160k", str(out)], check=True)
         print(f"voz-{k} toma {tomas[k]} entra {off:6.2f}  fin {fin_anterior:6.2f}  -> {lufs(out):.1f} LUFS")
     dur = round(fin_anterior + COLA, 2)

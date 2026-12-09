@@ -14,7 +14,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
 URL = "http://localhost:8790/index.html?solo=vehiculos&t=8.4"
-TITULO = "¿Necesitas enviar algo hoy?"
+TITULO = "¿Necesitas enviar algo<br>hoy en Miami?"  # auditor v1: decía «hoy» sin «en Miami»
 # Foto con Playwright: espera a que la página ponga document.title = "listo".
 FOTO = """
 const { chromium } = require("playwright");
@@ -49,7 +49,7 @@ html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgr
 img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
 /* Auditor v12: la píldora llegaba a x=1018 y tocaba la franja de botones de
    la derecha. Letra de 56 px y centrada en x=490: queda entre 80 y 900. */
-.t {{ position: absolute; left: 490px; top: 1296px; transform: translateX(-50%); white-space: nowrap;
+.t {{ position: absolute; left: 490px; top: 1150px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
   font: 700 56px P; color: #fff; padding: 24px 42px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
