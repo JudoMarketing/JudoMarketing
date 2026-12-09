@@ -169,9 +169,23 @@ la tabla de la sección 9 del CEREBRO.
     en memoria sin fallar.
   - `seguridad.yml` del sitio al día con la plantilla: corre la copia
     oficial con `--ci` en cada push; la primera corrida salió en verde.
-- **Pendiente: JudiWEB.** La plantilla tiene que traer la copia, los
-  ganchos y el `seguridad.yml` nuevo para que cada cliente nazca con el
-  candado puesto. Desde la sesión de este día no hubo acceso a ese repo.
+- **JudiWEB, 9 de diciembre: la plantilla trae el candado.** Cada cliente
+  nuevo nace con la copia de `revisar.mjs`, los ganchos `prebuild` y
+  `postbuild`, el `seguridad.yml` nuevo y un límite compartido por Upstash
+  (`src/lib/limite.ts`, con caída al conteo en memoria). Turnstile va con
+  sus dos llaves o con ninguna: con una sola, el servidor lo avisa en el
+  log en vez de perder leads. Probado en el preview: 9 rutas iguales a
+  producción y el formulario igual en sus tres caminos y dos idiomas.
+- **`revisar.mjs` mira también las server actions.** Una acción exportada
+  es un endpoint público: si escribe o manda correos, necesita límite y
+  trampa o captcha. Antes solo se revisaban los `route.ts`.
+- **Next.js 16 ya no construye con avisos conocidos.** `next build` de la
+  plantilla (16.4.2) se detuvo con «SecurityFatalError» por 7 avisos
+  moderados que se cierran en 16.4.5. Se subió a 16.4.6. Como el flujo solo
+  avisaba de críticos y altos, un sitio podía quedarse sin poder publicar
+  sin que nadie se enterara: la plantilla de `seguridad.yml` ahora falla si
+  `next` tiene cualquier aviso. **Todo sitio en Next 16.0 a 16.4.4 tiene
+  que subir al último parche de su línea antes de su próximo cambio.**
 
 ## 20 de noviembre de 2026: effect (GHSA-7589-6fvf-x4pw) y la revisión diaria
 

@@ -77,7 +77,7 @@ REGLAS QUE NO SE NEGOCIAN (cada una ya costó algo):
   - remotePatterns solo con los dominios que se usan, nunca "**";
   - cero rutas de prueba o diagnóstico abiertas;
   - claves y contraseñas solo en las variables de Vercel, marcadas Sensitive, nunca en el repo ni en un .md;
-  - los 23 ataques (CEREBRO, sección 9, tabla): copia scripts/seguridad/revisar.mjs de JudoMarketing al repo y pon en package.json "prebuild": "node scripts/seguridad/revisar.mjs" y "postbuild": "node scripts/seguridad/revisar.mjs --bundle". Si encuentra algo, el build falla: se arregla, no se apaga. La copia no se edita nunca; una excepción va en seguridad.json con su motivo y solo si yo la apruebo;
+  - los 23 ataques (CEREBRO, sección 9, tabla): JudiWEB ya trae scripts/seguridad/revisar.mjs con "prebuild" y "postbuild" en package.json; si el repo no sale de JudiWEB, cópialo de JudoMarketing y pon esos dos ganchos. Si encuentra algo, el build falla: se arregla, no se apaga. La copia no se edita nunca; una excepción va en seguridad.json con su motivo y solo si yo la apruebo;
   - todo lo público que escribe, manda correos o llama a la IA lleva límite por IP compartido, trampa y Turnstile verificado en el servidor; el admin comprueba la sesión en el servidor en cada ruta; cada tabla con RLS; buckets privados; el precio se recalcula en el servidor y el pago lo confirma el webhook firmado; el asistente con IA no tiene herramientas que escriban o cobren.
   - Si el cliente trae un sitio en PHP o WordPress, aplica la regla de PHP de esa sección antes de tocarlo.
 

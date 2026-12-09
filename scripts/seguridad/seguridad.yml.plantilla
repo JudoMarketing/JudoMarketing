@@ -51,6 +51,19 @@ jobs:
             if (malas.length) { console.log([...new Set(malas)].join("\n")); process.exit(1); }
             console.log("Sin vulnerabilidades críticas ni altas.");
           '
+      - name: Next.js sin avisos conocidos
+        # Desde diciembre de 2026, next build se niega a construir una versión
+        # con avisos, aunque sean moderados: sin este paso, el sitio dejaría de
+        # publicarse sin que nadie se entere. Se sube al último parche de su línea.
+        run: |
+          npm audit --omit=dev --package-lock-only --json > audit-next.json || true
+          node -e '
+            const v = (require("./audit-next.json").vulnerabilities || {}).next;
+            if (!v) { console.log("Next.js sin avisos."); process.exit(0); }
+            const t = v.via.filter((x) => typeof x === "object").map((x) => `${x.severity}: ${x.title}`);
+            console.log(`next ${v.range}\n` + [...new Set(t)].join("\n"));
+            process.exit(1);
+          '
       - name: Sin PHP en el proyecto
         run: |
           if git ls-files | grep -iE '\.(php[0-9]?|phtml|phar)$'; then
