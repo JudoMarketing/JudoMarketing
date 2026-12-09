@@ -594,7 +594,7 @@ export async function eliges(ctx) {
       inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, -0.3, 0.05, -1.0], [-0.7, 0.2, 0.2, -1.4], [-1.3, 0.5, 0.3, -0.6]] });
     c.pose(pGrab); c.updateMatrixWorld(true);
     let d = 1e9; for (let k = 0; k <= 8; k++) d = Math.min(d, sdfT(elT.localToWorld(_wT.set(0, -0.05 - 0.16 * k / 8, 0))) - 0.1);
-    if (d >= 0.004) break;
+    if (d >= 0.008) break;
   }
   c.pose(pGrab); c.userData.dedos[1](0.2); pulgar(c, 1, "plano");
   cerrarSDF(c, 1, sdfT, { aire: 0.006 });
@@ -608,7 +608,10 @@ export async function eliges(ctx) {
   // Y antes, por dentro del borde izquierdo de la tarjeta (la mano sube por
   // fuera de ella, no la atraviesa).
   const pMid = { ...pAbove };
-  alcanzar(c, 1, V(0.37, 1.36, 0.84), palmaAbajo, pMid, { wN: 1.0, dedosDir: dedosAdelante, wD: 0.6, inicios: [[pAbove.shRx, pAbove.shRy ?? 0, pAbove.shRz ?? 0.12, pAbove.elR], [-1.0, 0, 0.1, -1.0]] });
+  alcanzar(c, 1, V(0.36, 1.42, 0.8), palmaAbajo, pMid, { wN: 1.0, dedosDir: dedosAdelante, wD: 0.6, inicios: [[pAbove.shRx, pAbove.shRy ?? 0, pAbove.shRz ?? 0.12, pAbove.elR], [-1.0, 0, 0.1, -1.0]] });
+  // Y al arrancar, sube por delante del cuerpo (por dentro, lejos del canto).
+  const pUp = { ...pMid };
+  alcanzar(c, 1, V(0.26, 1.12, 0.62), palmaAbajo, pUp, { wN: 0.6, dedosDir: dedosAdelante, wD: 0.3, inicios: [[pMid.shRx, pMid.shRy ?? 0, pMid.shRz ?? 0.12, pMid.elR], [-0.8, 0, 0.1, -1.2]] });
   // La muestra: la sube frente al hombro derecho, de frente a la cámara.
   const pShow = { ...pGrab };
   const rShow = alcanzar(c, 1, V(0.56, 1.5, 0.82), palmaAbajo, pShow, { wN: 1.5, dedosDir: V(-0.1, -0.4, 1).normalize(), wD: 0.8,
@@ -621,16 +624,16 @@ export async function eliges(ctx) {
   // Reloj: entra por la izquierda y se posa en la palma izquierda (hacia
   // arriba), con los dedos doblados por delante del aro. Ronda 1: la derecha
   // ya tiene la tarjeta.
-  const rl = reloj({ r: 0.34, fondo: 0.2 }); scene.add(rl);
+  const rl = reloj({ r: 0.29, fondo: 0.2 }); scene.add(rl);
   const pClock = { ...P0 };
-  const PALMA_I = V(-0.56, 0.9, 0.92);
+  const PALMA_I = V(-0.72, 0.95, 0.74);
   const rClock = alcanzar(c, -1, PALMA_I, V(0, 1, 0), pClock, { wN: 1.5, dedosDir: V(0.15, 0.1, 1).normalize(), wD: 0.8,
     inicios: [[-0.9, 0, 0.1, -0.9], [-1.1, 0.3, 0.05, -1.0], [-0.7, -0.2, 0.2, -1.4], [-1.2, 0.8, 0.2, -0.9]] });
   c.pose(pClock); c.updateMatrixWorld(true);
   const hI = c.userData.arms[-1].hand, hIp = hI.getWorldPosition(V());
   // Centro del reloj: derecho, sobre la palma. Sube de a 5 mm hasta que ni la
   // palma (elipsoide) ni el antebrazo (cápsula de radio 0.1) toquen el reloj.
-  const CR = hIp.clone(); CR.z = hIp.z + 0.02; CR.y = hIp.y + 0.083 + 0.004 + 0.34;
+  const CR = hIp.clone(); CR.z = hIp.z + 0.09; CR.y = hIp.y + 0.083 + 0.004 + 0.29;
   const palmaPts = []; for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) { const d = V(x, y, z).normalize(); palmaPts.push(V(d.x * 0.083, d.y * 0.098, d.z * 0.104)); }
   const elI = c.userData.arms[-1].el;
   let sdfR = null;
@@ -652,10 +655,10 @@ export async function eliges(ctx) {
   const pClockA = { ...pClock };
   alcanzar(c, -1, hIp.clone().add(V(0, -0.07, 0)), V(0, 1, 0), pClockA, { wN: 1.5, dedosDir: V(0.15, 0.1, 1).normalize(), wD: 0.8, inicios: [[pClock.shLx, pClock.shLy ?? 0, pClock.shLz ?? 0.12, pClock.elL]] });
   const pClockB = { ...pClock, shLx: pClock.shLx - 0.04, shLz: (pClock.shLz ?? 0.12) + 0.05 };
-  if (globalThis.__dbgD) console.log("reloj", rClock.toFixed(4));
+  if (globalThis.__dbgD) console.log("reloj", rClock.toFixed(4), "sube", (CR.y - hIp.y - 0.397).toFixed(3), "palma", hIp.toArray().map((x) => x.toFixed(2)).join(","));
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
 
-  const T10 = { toca0: 57.42, agarra: 57.86, sube: 58.12, arriba: 58.85, aparta: 58.15, reloj0: 59.3, llega: 60.2, cierra: 60.4 };
+  const T10 = { toca0: 57.12, agarra: 57.86, sube: 58.12, arriba: 58.85, aparta: 58.15, reloj0: 59.3, llega: 60.2, cierra: 60.4 };
   const RIN = V(-2.7, 1.5, 1.35);
   const pTmp = V();
   if (globalThis.__dbgD) globalThis.__dbgD.eliges = { THREE, scene, camera, c, cards, sel, rl, mt };
@@ -668,10 +671,10 @@ export async function eliges(ctx) {
       camera.lookAt(0, 0.3, 0.3);
       aspa.rotation.z = -t * 7;
       // Brazo derecho: anticipa, alcanza la tarjeta, la agarra y la sube.
-      const kA = key(t, [[T10.toca0, 0], [T10.toca0 + 0.12, -0.08, E.inOut], [T10.agarra - 0.3, 1, E.inOut]]), kA2 = seg(t, T10.agarra - 0.14, T10.agarra, E.inOut);
+      const kA = key(t, [[T10.toca0, 0], [T10.toca0 + 0.12, -0.08, E.inOut], [T10.agarra - 0.3, 1, E.lin]]), kA2 = seg(t, T10.agarra - 0.14, T10.agarra, E.inOut);
       const kS = seg(t, T10.sube, T10.arriba, E.inOut);
       const kM = seg(t, T10.agarra - 0.3, T10.agarra - 0.14, E.inOut);
-      let p = kA < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR + 0.08 }, -kA / 0.08) : mezcla(P0, pMid, clamp(kA / 1));
+      let p = kA < 0 ? mezcla(P0, { ...P0, shRx: P0.shRx + 0.12, elR: P0.elR + 0.08 }, -kA / 0.08) : kA < 0.5 ? mezcla(P0, pUp, kA / 0.5) : mezcla(pUp, pMid, (kA - 0.5) / 0.5);
       if (kM > 0) p = mezcla(pMid, pAbove, kM);
       if (kA2 > 0) p = mezcla(pAbove, pGrab, kA2);
       if (kS > 0) p = mezcla(pGrab, pShow, kS);
@@ -696,7 +699,7 @@ export async function eliges(ctx) {
         if (i === ELEG) {
           if (t >= T10.agarra) seguirT();
           else {
-            const quieto = 1 - seg(t, T10.toca0 - 0.3, T10.toca0 + 0.1, E.inOut);
+            const quieto = 1 - seg(t, 57.2, 57.55, E.inOut);
             g.position.copy(b.p); g.position.y += 0.035 * Math.sin(t * 1.7 + b.ph) * quieto;
             g.rotation.set(0.04 * Math.sin(t * 1.3 + b.ph) * quieto, b.ry, 0); g.scale.setScalar(1);
           }
@@ -890,7 +893,7 @@ export async function caminos(ctx) {
   }
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
   // Reloj con palomita: flota sobre la moto; se enciende en «se paga».
-  const RP = V(2.1, 2.05, -1.4);
+  const RP = V(2.27, 2.32, -1.4);
   const rp2 = reloj({ r: 0.3, fondo: 0.15 }); rp2.position.copy(RP); scene.add(rp2);
   const chk = palomita(); chk.position.set(0.25, -0.22, 0.12); rp2.add(chk);
   const halo = mesh(new THREE.TorusGeometry(0.37, 0.022, 10, 48), new THREE.MeshStandardMaterial({ color: "#c9ffd9", emissive: "#3fbf6a", emissiveIntensity: 1.4, roughness: 0.5 }), false); halo.position.z = -0.04; rp2.add(halo);
@@ -943,8 +946,8 @@ export async function caminos(ctx) {
       }
       // Reloj con palomita: tenue hasta «se paga», luego se enciende.
       const kr = seg(t, 66.6, 67.1, E.outBack), ke = seg(t, 69.2, 69.6, E.out);
-      rp2.scale.setScalar(Math.max(0.0001, kr));
-      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.25 * seg(t, 69.65, 70.45, E.inOut);
+      rp2.scale.setScalar(Math.max(0.0001, kr) * 0.85);
+      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.15 * seg(t, 69.65, 70.45, E.inOut);
       // El letrero de la bifurcación crece cuando la cámara se abre.
       lt.scale.setScalar(crece(t, 70.15, 0.45));
       rp2.rotation.y = -0.35 + 0.08 * Math.sin(t * 1.1);
