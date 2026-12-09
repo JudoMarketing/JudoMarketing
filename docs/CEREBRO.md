@@ -2034,6 +2034,17 @@ las trampas técnicas.
     Si una falla vuelve en la auditoría siguiente, la miro yo en el
     video antes de mandar otra ronda: la medida puede estar midiendo
     otra cosa que lo que ve el ojo.
+- **Las propuestas de The ABA Corner y Behavior for Happiness se perdieron**
+  (2026-12-09).
+  - Qué pasó: los dos PDF se hicieron el 27 nov y quedaron solo en el
+    scratchpad, porque el repo es público. El contenedor se reinició y el
+    scratchpad de esa fecha ya no existe. Tampoco estaban en la Biblioteca.
+    Cuando Junior los pidió el 9 dic, no había de dónde sacarlos.
+  - Costó: rehacer dos propuestas de cliente, y los montos solo estaban en
+    esos PDF.
+  - Regla: todo PDF de cliente (propuesta o auditoría) se sube a la
+    Biblioteca el mismo día que Junior lo aprueba. La Biblioteca es
+    privada; el repo, no. Nunca queda solo en el scratchpad.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

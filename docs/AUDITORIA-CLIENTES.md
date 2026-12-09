@@ -25,7 +25,9 @@ Un PDF de unas 15 páginas, en el idioma del cliente:
 
 **Solo diagnóstico y plan** (Junior, 27 nov 2026). El precio, si lo hay, va en
 la propuesta, que es otro documento. El PDF y los datos del cliente viven en
-el scratchpad, nunca en el repositorio: es público.
+el scratchpad, nunca en el repositorio: es público. El mismo día que Junior
+lo aprueba, el PDF se sube a la Biblioteca (es privada): el scratchpad se
+borra cuando se reinicia el contenedor (CEREBRO §10, 9 dic 2026).
 
 ## El puntaje
 
