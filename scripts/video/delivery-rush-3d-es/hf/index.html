@@ -25,12 +25,14 @@
       .cap b { color: var(--orange); font-weight: 700; }
       /* Cierre: fondo carbón con un brillo naranja detrás del logo. */
       #velo { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 26% at 50% 38%, rgba(255, 122, 61, .30), rgba(255, 122, 61, 0) 100%), linear-gradient(180deg, #17171a 0%, #0f0f11 50%, #0b0b0c 100%); opacity: 0; }
-      #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding-bottom: 160px; opacity: 0; }
-      #cierre img { width: 760px; height: auto; mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
-      #cierre .fl { color: var(--orange); font-weight: 700; font-size: 44px; letter-spacing: 18px; margin: -46px 0 -6px 18px; }
-      #cierre .lema { color: #fff; font-weight: 700; font-size: 66px; letter-spacing: -0.5px; text-align: center; line-height: 1.12; }
+      #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; padding-bottom: 90px; opacity: 0; }
+      #cierre img { width: 880px; height: auto; mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
+      #cierre .fl { color: var(--orange); font-weight: 700; font-size: 64px; letter-spacing: 22px; margin: -52px 0 0 22px; }
+      #cierre .lema { color: #fff; font-weight: 700; font-size: 78px; letter-spacing: -0.5px; text-align: center; line-height: 1.12; }
       #cierre .lema b { color: var(--orange); }
-      #cierre .web { background: linear-gradient(135deg, #ff7a3d, #e4571f); color: #fff; font-weight: 700; font-size: 50px; padding: 22px 46px; border-radius: 999px; box-shadow: 0 18px 50px rgba(228, 87, 31, .45), inset 0 2px 0 rgba(255,255,255,.3); }
+      #cierre .llama { color: rgba(255,255,255,.92); font-weight: 600; font-size: 44px; margin-bottom: -18px; text-align: center; }
+      /* Auditor v2: blanco sobre naranja daba 3.42:1; letra casi negra sobre el naranja da más de 7:1. */
+      #cierre .web { background: linear-gradient(135deg, #ff7a3d, #e4571f); color: #0b0b0c; font-weight: 700; font-size: 54px; padding: 24px 50px; border-radius: 999px; box-shadow: 0 18px 50px rgba(228, 87, 31, .45), inset 0 2px 0 rgba(255,255,255,.3); }
     </style>
   </head>
   <body>
@@ -42,6 +44,7 @@
         <img src="assets/img/logo-drf.png" alt="Delivery Rush Florida" />
         <div class="fl">FLORIDA</div>
         <div class="lema">Tú ofreces,<br /><b>ellos deciden.</b></div>
+        <div class="llama">Regístrate · Aplica</div>
         <div class="web">deliveryrushflorida.com</div>
       </div>
     </div>
@@ -55,7 +58,7 @@
       window.CORTES_X = CORTES_S;
       // Escenas en las que la acción cae en la franja de subtítulos: ahí el
       // subtítulo baja (sin pasar de y 1540). [desde, hasta, top]
-      const BAJAR = [[26.0, 35.56, 1450]]; // escena 6 (auditor v1): las manos, la tarjeta y el candado quedaban bajo el subtítulo
+      const BAJAR = [[26.0, 35.56, 1400]]; // escena 6 (auditor v1): las manos, la tarjeta y el candado quedaban bajo el subtítulo; auditor v2: la caja no pasa de y 1490
       const T = (window.SUBS || []).map((s, i, all) => {
         const next = all[i + 1];
         let t0 = s.t0;
@@ -88,11 +91,13 @@
       // Cierre: entra con «Delivery Rush Florida» (clip 13, 78.95) y se queda hasta el final.
       // Auditor v1: con el velo a medias, el recuadro oscuro del logo se veía
       // como un halo negro sobre la escena. Ahora el logo entra con el velo ya opaco.
-      tl.to("#velo", { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 78.3);
-      tl.to("#cierre", { opacity: 1, duration: 0.45, ease: "sine.inOut" }, 78.82);
-      tl.fromTo("#cierre img", { scale: 0.75, y: 40 }, { scale: 1, y: 0, duration: 0.75, ease: "back.out(1.4)" }, 78.82);
+      // Auditor v2: 0.4 s de negro vacío; el logo entra justo cuando el velo ya tapa la escena.
+      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 78.3);
+      tl.to("#cierre", { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 78.58);
+      tl.fromTo("#cierre img", { scale: 0.75, y: 40 }, { scale: 1, y: 0, duration: 0.75, ease: "back.out(1.4)" }, 78.58);
       tl.fromTo("#cierre .fl", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "sine.out" }, 79.75);
       tl.fromTo("#cierre .lema", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "sine.out" }, 80.9);
+      tl.fromTo("#cierre .llama", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "sine.out" }, 81.75);
       tl.fromTo("#cierre .web", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 81.9);
       tl.set({}, {}, 86.74);
     </script>

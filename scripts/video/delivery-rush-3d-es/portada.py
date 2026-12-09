@@ -15,6 +15,7 @@ AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
 URL = "http://localhost:8790/index.html?solo=vehiculos&t=8.4"
 TITULO = "¿Necesitas enviar algo<br>hoy en Miami?"  # auditor v1: decía «hoy» sin «en Miami»
+BAJADA = "Mensajería en moto, auto y van"  # auditor v2: la portada no decía qué hace la marca
 # Foto con Playwright: espera a que la página ponga document.title = "listo".
 FOTO = """
 const { chromium } = require("playwright");
@@ -47,13 +48,17 @@ def main():
 @font-face {{ font-family: P; src: url("{FUENTE.as_uri()}"); }}
 html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }}
 img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
-/* Auditor v12: la píldora llegaba a x=1018 y tocaba la franja de botones de
-   la derecha. Letra de 56 px y centrada en x=490: queda entre 80 y 900. */
-.t {{ position: absolute; left: 490px; top: 1150px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
-  font: 700 56px P; color: #fff; padding: 24px 42px; border-radius: 999px;
+/* Auditor v12: la píldora no puede pasar de x=960 (botones de la derecha).
+   Auditor DRF v2: centrada en x=540 (queda entre ~170 y ~910), letra casi
+   negra sobre el naranja (el blanco no llegaba a 4.5:1) y una línea que dice
+   qué hace la marca. */
+.t {{ position: absolute; left: 540px; top: 1150px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
+  font: 700 56px P; color: #0b0b0c; padding: 24px 42px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
-</style><img src="{base.as_uri()}"><div class="t">{TITULO}</div>
+.s {{ position: absolute; left: 540px; top: 1390px; transform: translateX(-50%); white-space: nowrap;
+  font: 600 44px P; color: #fff; padding: 14px 32px; border-radius: 999px; background: rgba(11, 11, 12, .82); }}
+</style><img src="{base.as_uri()}"><div class="t">{TITULO}</div><div class="s">{BAJADA}</div>
 <script>Promise.all([document.fonts.ready, document.images[0].decode()]).then(() => document.title = "listo");</script>""")
         png = Path(tmp) / "portada.png"
         foto(html.as_uri(), png)

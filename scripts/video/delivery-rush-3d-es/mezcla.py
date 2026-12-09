@@ -125,8 +125,9 @@ def main():
         filt.append("[pre]loudnorm=I=-20:TP=-3.0:LRA=11[out]")
     tmp = A / "_mezcla_pre.wav"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp)])
-    # Segunda pasada: limitador de pico (-1.5 dB con voz, -3 dB la cama)
-    lim = 0.84 if con_voz else 0.7
+    # Segunda pasada: limitador de pico (-1.6 dB con voz, -3 dB la cama).
+    # Auditor v2: con 0.84 salía -1.4 dBTP (true peak); 0.79 deja margen.
+    lim = 0.79 if con_voz else 0.7
     ff(["-i", str(tmp), "-af", f"alimiter=limit={lim}:level=false", "-ar", "48000", str(out)])
     tmp.unlink()
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr

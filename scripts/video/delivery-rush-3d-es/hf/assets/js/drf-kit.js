@@ -988,7 +988,9 @@ export function edificioDeco(o = {}) {
 export function clienta(o = {}) {
   const camisa = o.camisa === "turquesa" ? "#22b3b0" : o.camisa && o.camisa !== "coral" ? o.camisa : "#ff6f61";
   const pelo = o.pelo ?? "#20140f", piel = o.piel ?? "#c98f62";
-  const m = toy({ shirt: camisa, pants: o.pantalon ?? "#ece6dc", shoes: o.zapatos ?? "#f3f1ec", sleeve: "skin", belt: "#c9a46a", hairColor: pelo, skin: piel, skin2: o.piel2 ?? "#b87a4e", tag: o.tag });
+  // Pantalón largo de mezclilla: el crema sobre piel clara se leía como piernas
+  // desnudas bajo una camisa corta (auditoría v2, 38.5 s).
+  const m = toy({ shirt: camisa, pants: o.pantalon ?? "#3b5b8c", shoes: o.zapatos ?? "#f3f1ec", sleeve: "skin", belt: "#c9a46a", hairColor: pelo, skin: piel, skin2: o.piel2 ?? "#b87a4e", tag: o.tag });
   const head = m.userData.head, hm = mat(pelo, { r: 0.75 }), hm2 = mat("#" + new THREE.Color(pelo).lerp(new THREE.Color("#6a4126"), 0.25).getHexString(), { r: 0.75 });
   // Capa de pelo: alta en la frente, tapa las orejas y baja por la nuca.
   const cap = capaPelo(0.5, PI * 0.27, PI * 0.6, PI * 0.74, hm, 4); cap.castShadow = true; cap.position.set(0, 0.02, -0.02); head.add(cap);
@@ -1018,6 +1020,12 @@ export function clienta(o = {}) {
   }
   // Mangas cortas de la camisa.
   for (const s of [-1, 1]) m.userData.arms[s].sh.add(at(mesh(G.cyl(0.13, 0.125, 0.14, 18), mat(camisa, { r: 0.65 })), 0, -0.07, 0));
+  // Pantalón hasta la cintura: debajo del cinturón el torso era de la camisa y
+  // se leía como calzones (auditoría v2). Media esfera achatada del color del
+  // pantalón, del cinturón para abajo.
+  // El borde de arriba queda escondido dentro del cinturón (radio 0.355-0.36).
+  const cadera = mesh(new THREE.SphereGeometry(0.348, 40, 16, 0, PI * 2, PI / 2, PI / 2), mat(o.pantalon ?? "#3b5b8c", { r: 0.7 }));
+  cadera.scale.set(1, 0.68, 0.815); cadera.position.set(0, 0.0, 0); cadera.castShadow = true; m.userData.spine.add(cadera);
   return m;
 }
 // Conductor de Delivery Rush: chaqueta negra con franja naranja; casco opcional.
