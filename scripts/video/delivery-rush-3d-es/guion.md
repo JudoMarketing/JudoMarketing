@@ -34,7 +34,7 @@ entiende sin sonido con la caja y el reloj en pantalla.
 | # | Pieza | Voz (Junior v2) | Lo que se ve |
 | --- | --- | --- | --- |
 | 1 | Gancho | ¿Necesitas enviar algo hoy en Miami? | Una calle de Miami en miniatura (palmeras, edificios bajos de colores, el mar al fondo). Una clienta de juguete sale a la puerta con una caja; encima de la caja salta un reloj que corre. |
-| 2 | Quién | Delivery Rush Florida. Mensajería urgente en moto, auto y van. | Por la calle pasan, una detrás de otra, una moto, un auto y una van negros con franja naranja; cada uno frena y queda de frente. Arriba se arma el logo «DELIVERY RUSH» en 3D. |
+| 2 | Quién | Delivery Rush Florida. Mensajería urgente en moto, auto y van. | Por la calle pasan, una detrás de otra, una moto, un auto y una van negros con franja naranja; cada uno frena y queda de frente. Detrás, en la playa, crece una valla con el logo de Delivery Rush y la placa «FLORIDA». |
 | 3 | Cómo funciona 1 | Así funciona. Tú pones tu oferta. | La clienta clava en la mesa un cartel de precio naranja «Tu oferta» (sin cifra) junto a la caja. |
 | 4 | Cómo funciona 2 | Nuestros conductores evalúan el tráfico, el tiempo y la distancia, y aceptan tu precio o te hacen una contraoferta. | Un mapa de mesa con la ruta; un conductor con casco la mira y se iluminan tres fichas: un cono con autos (tráfico), un reloj (tiempo) y la línea de la ruta con su regla (distancia). Después dos conductores: uno pone una palomita verde sobre el cartel (acepta), el otro levanta un cartel más alto (contraoferta). |
 | 5 | Prueba de motivación | Así tienes un conductor motivado, listo para cumplir la misión. | El conductor se baja el visor, la moto arranca con estelas naranjas y sale de cuadro. |
