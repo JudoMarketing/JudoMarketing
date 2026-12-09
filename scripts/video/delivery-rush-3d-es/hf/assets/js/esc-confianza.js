@@ -7,7 +7,7 @@
 //  8 local  39.86 a 48.46  Un barrio de Miami se enciende con monedas que
 //                          circulan; al fondo, la torre gris cierra y se apaga.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, coin, sparkles, dotTex } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, coin, sparkles, dotTex, toy } from "./kit.js";
 import { DRC, moto, conductor, clienta, caja, billetes, tarjeta, candado, telefono, palmera, edificioDeco, calle, alcanzar, pulgar } from "./drf-kit.js";
 
 const PI = Math.PI;
@@ -308,11 +308,11 @@ export async function pago(ctx) {
     // Ella saca el fajo («Pagas en efectivo», 28.5 a 29.5); él lo toma por la
     // otra punta, ella abre la mano y él se lo lleva y lo sostiene.
     ofrece: [28.5, 28.98], billetesCrecen: [28.66, 28.98], cierraCl: [28.98, 29.1],
-    recibe: [29.02, 29.5], cierraCo: [29.5, 29.62], cambio: 29.63, abreCl: [29.63, 29.76], levanta: [29.74, 30.1], bajaCl: [29.9, 30.4], guarda: [30.1, 30.62],
+    recibe: [29.02, 29.5], cierraCo: [29.5, 29.6], cambio: 29.62, abreCl: [29.62, 29.72], saleCl: [29.72, 30.0], bajaCl: [30.0, 30.45], levanta: [29.95, 30.3], guarda: [30.3, 30.8],
     grua: [30.95, 31.95], tarjeta: [31.3, 31.85], candado: [31.75, 32.2], sacude: 32.2,
     fichas: [32.95, 33.35], vuelan: [33.4, 33.92], clic: 33.92, abre: [34.0, 34.6], ok: [34.5, 34.95],
   };
-  const ATRAS = 0.12, RFIN = 0.9, BAJA = 0.16;
+  const ATRAS = 0.04, RFIN = 0.75, BAJA = 0.16;
   const { scene, camera, key: sol } = stage({ top: "#7cc6d6", bottom: "#ffe1bd", fog: "#f6dcc0", fogNear: 14, fogFar: 40, keyColor: "#ffe0bb", key: 2.9, keyPos: [5, 9, 6], rimColor: "#a9d8ff", rim: 1.1, rimPos: [-5, 5, -6], hemiTop: "#d4ecff", hemiBottom: "#7a5a3c", hemi: 0.62, shadowSize: 7, fov: 40 });
   sol.target.position.set(0, 0, -0.5);
 
@@ -362,7 +362,7 @@ export async function pago(ctx) {
 
   // La caja: la clienta la sostiene por los costados (más cerca de ella) y el
   // conductor la toma por la mitad que queda de su lado.
-  const XCL = -0.82, XCO = 0.66, XCL0 = -1.22, XCOB = 0.5; // XCOB: él vuelve más cerca para el pago
+  const XCL = -0.82, XCO = 0.66, XCL0 = -1.22, XCOB = 0.55; // XCOB: él vuelve más cerca para el pago
   const cj = caja({ ancho: 0.42, fondo: 0.64, alto: 0.46 }); // alta: los dedos quedan en la cara, sin pasar el borde de abajo
   const CY = 1.0;
   const RCL = PI / 2 - 0.15, RCO = -PI / 2 + 0.15; // se miran, abiertos un poco hacia la cámara
@@ -408,47 +408,39 @@ export async function pago(ctx) {
   co.position.x = XCO; co.rotation.y = RCO; co.pose(REST_CO);
 
   // ---------- billetes ----------
-  // Un fajo acostado: ella lo sostiene por una punta sobre la palma, con los
-  // dedos doblados por debajo; él lo toma por la otra punta igual.
-  const WB = 0.54, DB = WB * 0.48, E0 = -0.03;
-  const bil = billetes({ n: 5, ancho: WB }); scene.add(libre(bil));
-  const BH = bil.userData.alto;
-  // Caja invisible del tamaño del fajo (para cerrar los dedos contra ella).
-  const fantasma = new THREE.Mesh(new THREE.BoxGeometry(WB + 0.01, BH, DB + 0.016).translate(0, BH / 2, 0)); fantasma.matrixAutoUpdate = false;
+  // Un fajo de tres billetes: ella lo tiene en pinza por una punta (los dedos
+  // estirados por debajo, el pulgar encima) y él lo toma igual por la otra
+  // punta. Las palmas miran arriba y un poco a la cámara (giro de muñeca).
+  const WB = 0.5, DB = WB * 0.48, GRUESO = 3 * 0.011 + 0.0015;
+  const bil = billetes({ n: 3, ancho: WB }); scene.add(libre(bil));
   const handCl = cl.userData.arms[-1].hand, handCo = co.userData.arms[1].hand;
-  // Ella: palma arriba a la altura del pecho, dedos hacia él.
-  const ROLL = 0.3, NRM = V(0, Math.cos(ROLL), Math.sin(ROLL)), DIRX = V(1, 0, 0);
+  const NRM = V(0, 0.94, 0.34).normalize(), DIRX = V(1, 0, 0);
   const P_CL_PAGA = { ...REST_CL, look: 0 };
-  alcanzar(cl, -1, V(-0.35, 1.0, 0.36), NRM, P_CL_PAGA, { wN: 2.5, dedosDir: DIRX, wD: 1.2 });
-  cl.pose(P_CL_PAGA); dedosPlanos(cl, -1); cl.updateMatrixWorld(true);
-  const dPlanoCl = dedosDe(cl, -1);
-  const relBilCl = relFajo(-1, apoyoFajo(cl, -1, WB, DB, E0), E0, WB);
-  const S = new THREE.Matrix4().multiplyMatrices(handCl.matrixWorld, relBilCl);
-  fantasma.matrix.copy(S); fantasma.updateMatrixWorld(true);
-  cerrarSuave(cl, -1, fantasma, 0.004);
-  const dGripCl = dedosDe(cl, -1);
-  // Él: la otra punta (la misma toma, girada media vuelta).
-  co.position.x = XCOB; co.pose(REST_CO); dedosPlanos(co, 1); co.updateMatrixWorld(true);
-  const relDisCo = relFajo(1, apoyoFajo(co, 1, WB, DB, E0), E0, WB);
-  const Hco = S.clone().multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(relDisCo.clone().invert());
+  const P1 = V(-0.38, 1.02, 0.36);
+  alcanzarM(cl, -1, P1, NRM, DIRX, P_CL_PAGA);
+  const gCl = pinza(cl, -1, WB, DB, GRUESO);
+  cl.updateMatrixWorld(true);
+  const S = new THREE.Matrix4().multiplyMatrices(handCl.matrixWorld, gCl.rel);
+  // Su mano sale hacia atrás (los dedos se deslizan fuera, el pulgar por encima).
+  const saleCl = recta(cl, -1, P1, P1.clone().addScaledVector(DIRX, -0.2).addScaledVector(NRM, -0.01), 6, NRM, DIRX, P_CL_PAGA);
+  // Él: la otra punta (la misma pinza, girada media vuelta).
+  co.position.x = XCOB; posar(co, REST_CO); co.updateMatrixWorld(true);
+  const gCo = pinza(co, 1, WB, DB, GRUESO);
+  const Hco = S.clone().multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(gCo.rel.clone().invert());
   const objCo = V().setFromMatrixPosition(Hco), nrmCo = V(-1, 0, 0).transformDirection(Hco), dirCo = V(0, -1, 0).transformDirection(Hco);
   const P_CO_RECIBE = { ...REST_CO };
-  const errCo = alcanzar(co, 1, objCo, nrmCo, P_CO_RECIBE, { wN: 2.5, dedosDir: dirCo, wD: 1.2 });
-  co.pose(P_CO_RECIBE); dedosPlanos(co, 1); co.updateMatrixWorld(true);
-  const dPlanoCo = dedosDe(co, 1);
+  const errCo = alcanzarM(co, 1, objCo, nrmCo, dirCo, P_CO_RECIBE);
+  ponDedos(co, 1, gCo.pinza, gCo.pinza); co.updateMatrixWorld(true);
   const relBilCo = new THREE.Matrix4().copy(handCo.matrixWorld).invert().multiply(S);
-  cerrarSuave(co, 1, fantasma, 0.004);
-  const dGripCo = dedosDe(co, 1);
-  // Su mano entra derecho, deslizando los dedos bajo el fajo (18 cm).
-  const preCo = objCo.clone().addScaledVector(dirCo, -0.18).addScaledVector(nrmCo, -0.012);
-  const entra = recta(co, 1, objCo, preCo, 8, nrmCo, dirCo, P_CO_RECIBE).reverse();
-  // Lo levanta (sube 9 cm y se lo acerca) y lo lleva frente a la cintura.
-  const sube = recta(co, 1, objCo, objCo.clone().addScaledVector(nrmCo, 0.09).addScaledVector(dirCo, -0.1), 6, nrmCo, dirCo, P_CO_RECIBE);
+  // Su mano entra derecho por debajo de la punta (16 cm, 1 cm más baja al
+  // empezar), la levanta, se la acerca y la sostiene frente a la cintura.
+  const entra = recta(co, 1, objCo, objCo.clone().addScaledVector(dirCo, -0.16).addScaledVector(nrmCo, -0.01), 8, nrmCo, dirCo, P_CO_RECIBE).reverse();
+  const sube = recta(co, 1, objCo, objCo.clone().addScaledVector(nrmCo, 0.08).addScaledVector(dirCo, -0.06), 6, nrmCo, dirCo, P_CO_RECIBE);
   const P_CO_GUARDA = { ...sube.at(-1) };
-  alcanzar(co, 1, V(XCOB - 0.36, 0.98, 0.32), V(0, 1, 0), P_CO_GUARDA, { wN: 2.5, dedosDir: V(-0.35, 0, 0.94).normalize(), wD: 1.2 });
-  if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo };
-  for (const s of [-1, 1]) { ponDedos(cl, s, dRest.cl[s], dRest.cl[s]); ponDedos(co, s, dRest.co[s], dRest.co[s]); pulgar(cl, s); pulgar(co, s); }
-  co.position.x = XCO; co.pose(REST_CO); cl.pose(REST_CL);
+  alcanzarM(co, 1, V(XCOB - 0.34, 1.0, 0.34), NRM, V(-0.35, 0, 0.94).normalize(), P_CO_GUARDA);
+  if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo, holguraCl: gCl.holgura, holguraCo: gCo.holgura, e0: gCl.e0, base: gCl.base };
+  for (const s of [-1, 1]) { ponDedos(cl, s, dRest.cl[s], dRest.cl[s]); ponDedos(co, s, dRest.co[s], dRest.co[s]); }
+  co.position.x = XCO; posar(co, REST_CO); posar(cl, REST_CL);
 
   // Tarjeta, candado y las dos fichas del precio (arriba, entre los dos).
   const TC = V(-0.08, 2.98, -0.95);
@@ -468,6 +460,7 @@ export async function pago(ctx) {
 
   const vCam = V(), vTg = V();
   function update(t) {
+    for (const m of [cl, co]) for (const s of [-1, 1]) m.userData.arms[s].hand.rotation.y = 0;
     // ---------- caja: paso de la clienta y entrega ----------
     const kp = seg(t, ...T.paso, E.inOut);
     cl.position.x = lerp(XCL0, XCL, kp);
@@ -479,16 +472,17 @@ export async function pago(ctx) {
     const ks = clamp((t - T.suelta[0]) / (T.suelta[1] - T.suelta[0]));
     if (t >= T.suelta[0]) pc = ks < 0.4 ? mezcla(P_CL_CAJA, P_CL_ABRE, E.inOut(ks / 0.4)) : mezcla(P_CL_ABRE, REST_CL, E.inOut((ks - 0.4) / 0.6));
     if (t >= T.ofrece[0]) pc = mezcla(REST_CL, P_CL_PAGA, seg(t, ...T.ofrece));
-    if (t >= T.bajaCl[0]) pc = mezcla(P_CL_PAGA, { ...REST_CL, shLx: -0.2, elL: -0.5 }, seg(t, ...T.bajaCl));
-    cl.pose({ ...pc, ...piernas, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
+    if (t >= T.saleCl[0]) pc = poseEn(saleCl, seg(t, ...T.saleCl));
+    if (t >= T.bajaCl[0]) pc = mezcla(saleCl.at(-1), { ...REST_CL, shLx: -0.2, elL: -0.5 }, seg(t, ...T.bajaCl));
+    posar(cl, { ...pc, ...piernas, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
     for (const s of [-1, 1]) ponDedos(cl, s, dCaja.cl[s], dRest.cl[s], clamp((ks - 0.4) / 0.6));
     if (t >= T.ofrece[0]) {
       // Mano plana al subir; los dedos se doblan bajo el fajo cuando ya creció;
       // se abren antes de que él lo levante y vuelven al reposo al bajar.
-      ponDedos(cl, -1, dRest.cl[-1], dPlanoCl, seg(t, T.ofrece[0], T.ofrece[0] + 0.3));
-      if (t >= T.cierraCl[0]) ponDedos(cl, -1, dPlanoCl, dGripCl, seg(t, ...T.cierraCl));
-      if (t >= T.abreCl[0]) ponDedos(cl, -1, dGripCl, dPlanoCl, seg(t, ...T.abreCl));
-      if (t >= T.bajaCl[0] + 0.15) ponDedos(cl, -1, dPlanoCl, dRest.cl[-1], seg(t, T.bajaCl[0] + 0.15, T.bajaCl[1]));
+      ponDedos(cl, -1, dRest.cl[-1], gCl.alto, seg(t, T.ofrece[0], T.ofrece[0] + 0.3));
+      if (t >= T.cierraCl[0]) ponDedos(cl, -1, gCl.alto, gCl.pinza, seg(t, ...T.cierraCl));
+      if (t >= T.abreCl[0]) ponDedos(cl, -1, gCl.pinza, gCl.alto, seg(t, ...T.abreCl));
+      if (t >= T.bajaCl[0]) ponDedos(cl, -1, gCl.alto, dRest.cl[-1], seg(t, ...T.bajaCl));
     }
     cl.updateMatrixWorld(true);
 
@@ -527,7 +521,7 @@ export async function pago(ctx) {
     if (t >= T.recibe[0]) { const kr = clamp((t - T.recibe[0]) / (T.recibe[1] - T.recibe[0])); pk = kr < 0.45 ? mezcla(REST_CO, entra[0], E.inOut(kr / 0.45)) : poseEn(entra, E.out((kr - 0.45) / 0.55)); }
     if (t >= T.levanta[0]) pk = poseEn(sube, seg(t, ...T.levanta));
     if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), P_CO_GUARDA, seg(t, ...T.guarda));
-    co.pose({ ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
     // Dedos de él: llega con los dedos estirados y los cierra quieto; al soltar
     // los abre primero (quieto) y después aleja la mano.
     for (const s of [-1, 1]) {
@@ -537,15 +531,15 @@ export async function pago(ctx) {
       else if (t < T.deja[0]) ponDedos(co, s, bajaD[NB][s], dPlano[s], seg(t, ...T.abreDedos));
       else ponDedos(co, s, dPlano[s], dRest.co[s], clamp((kd - 0.5) / 0.5));
     }
-    if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], dPlanoCo, seg(t, T.recibe[0], T.recibe[0] + 0.25));
-    if (t >= T.cierraCo[0]) ponDedos(co, 1, dPlanoCo, dGripCo, seg(t, ...T.cierraCo));
+    if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], gCo.alto, seg(t, T.recibe[0], T.recibe[0] + 0.25));
+    if (t >= T.cierraCo[0]) ponDedos(co, 1, gCo.alto, gCo.pinza, seg(t, ...T.cierraCo));
     co.updateMatrixWorld(true);
     ponCaja();
 
     // Billetes: crecen en la mano de ella y pasan a la de él.
     const kbi = seg(t, ...T.billetesCrecen, E.out);
     bil.visible = kbi > 0.001;
-    if (t < T.cambio) pegar(bil, handCl, relBilCl); else pegar(bil, handCo, relBilCo);
+    if (t < T.cambio) pegar(bil, handCl, gCl.rel); else pegar(bil, handCo, relBilCo);
     if (kbi < 1) { const s = Math.max(0.001, kbi); bil.matrix.multiply(new THREE.Matrix4().makeScale(s, s, s)); }
     bil.updateMatrixWorld(true);
 
@@ -610,10 +604,10 @@ function partir2(c, txt, max) { const out = []; let l = ""; for (const p of Stri
 // =====================================================================
 // Globo de chat en 3D (el que viaja entre los teléfonos).
 function globo3d(texto, mio) {
-  const W = 1.36, H = 0.5;
+  const W = 1.4, H = 0.66;
   const g = new THREE.Group();
   const col = mio ? DRC.naranja : "#ffffff";
-  const sh = new THREE.Shape(); const r = 0.16;
+  const sh = new THREE.Shape(); const r = 0.18;
   sh.moveTo(-W / 2 + r, -H / 2); sh.lineTo(W / 2 - r, -H / 2); sh.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + r);
   sh.lineTo(W / 2, H / 2 - r); sh.quadraticCurveTo(W / 2, H / 2, W / 2 - r, H / 2); sh.lineTo(-W / 2 + r, H / 2);
   sh.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - r); sh.lineTo(-W / 2, -H / 2 + r); sh.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + r, -H / 2);
@@ -623,14 +617,16 @@ function globo3d(texto, mio) {
   const cola = new THREE.Shape(); cola.moveTo(0, 0); cola.lineTo(0.16, 0); cola.lineTo(mio ? 0.2 : -0.04, -0.14); cola.closePath();
   const cg = new THREE.ExtrudeGeometry(cola, { depth: 0.06, bevelEnabled: false }); cg.translate(mio ? W / 2 - 0.36 : -W / 2 + 0.2, -H / 2 + 0.01, -0.03);
   g.add(mesh(cg, mat(col, { r: 0.6 })));
+  // Texto grande en una o dos líneas.
   const tex = canvasTex(1024, Math.round((1024 * H) / W), (c, w, h) => {
     c.fillStyle = mio ? "#ffffff" : "#1b1c21"; c.textAlign = "center"; c.textBaseline = "middle";
-    let size = 120; c.font = `700 ${size}px Poppins`;
-    while (c.measureText(texto).width > w * 0.88 && size > 40) { size -= 4; c.font = `700 ${size}px Poppins`; }
-    c.fillText(texto, w / 2, h / 2 + 6);
+    let size = 170, lineas;
+    for (;;) { c.font = `700 ${size}px Poppins`; lineas = partir2(c, texto, w * 0.88); if ((lineas.length <= 2 && Math.max(...lineas.map((l) => c.measureText(l).width)) <= w * 0.88 && lineas.length * size * 1.05 <= h * 0.9) || size < 60) break; size -= 6; }
+    lineas.forEach((l, j) => c.fillText(l, w / 2, h / 2 + (j - (lineas.length - 1) / 2) * size * 1.02 + 8));
   });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.7 }));
   pl.position.z = 0.055; g.add(pl);
+  g.userData.ancho = W;
   return g;
 }
 
@@ -656,66 +652,68 @@ export async function chat(ctx) {
   for (const s of [-1, 1]) sofa.add(at(mesh(G.box(0.3, 0.6, 0.9, 0.12), tela), s * 1.1, 0.45, 0));
   sofa.add(at(mesh(G.box(0.5, 0.35, 0.18, 0.08), mat("#ffd166", { r: 0.8 })), -0.5, 0.72, -0.1));
   const lamparaLuz = new THREE.MeshStandardMaterial({ color: "#fff1d0", emissive: "#ffcf7a", emissiveIntensity: 0.9, roughness: 0.5 });
-  scene.add(at(mesh(G.cyl(0.03, 0.03, 1.5, 10), mat("#2a2b31", { r: 0.6 })), -1.4, 0.75, -2.9));
-  scene.add(at(mesh(G.cyl(0.18, 0.3, 0.36, 24), lamparaLuz, false), -1.4, 1.6, -2.9));
-  scene.add(at(mesh(G.cyl(0.2, 0.2, 0.03, 20), mat("#2a2b31", { r: 0.6 })), -1.4, 0.015, -2.9));
-  scene.add(at(mesh(G.box(2.2, 0.015, 1.4, 0.01), mat("#e9876a", { r: 0.95 })), -2.4, 0.015, 0.6));
+  scene.add(at(mesh(G.cyl(0.03, 0.03, 1.5, 10), mat("#2a2b31", { r: 0.6 })), -2.2, 0.75, -2.9));
+  scene.add(at(mesh(G.cyl(0.18, 0.3, 0.36, 24), lamparaLuz, false), -2.2, 1.6, -2.9));
+  scene.add(at(mesh(G.cyl(0.2, 0.2, 0.03, 20), mat("#2a2b31", { r: 0.6 })), -2.2, 0.015, -2.9));
+  scene.add(at(mesh(G.box(2.2, 0.015, 1.4, 0.01), mat("#e9876a", { r: 0.95 })), -2.0, 0.015, 0.9));
   { const mc = maceta({ semilla: 5, alto: 0.5, radio: 0.28, largo: 0.8 }); mc.position.set(-4.0, 0, -1.0); scene.add(mc); }
-  // Lado de él: fachada celeste, palmera, la moto y un cono.
+  // Lado de él: fachada celeste, palmera, la moto.
   { const e = edificioDeco({ color: "celeste", ancho: 4.6, alto: 5.6, fondo: 1.4, pisos: 4 }); e.position.set(3.0, 0, -4.4); scene.add(e); }
   { const e = edificioDeco({ color: "crema", ancho: 3.0, alto: 4.6, fondo: 1.4, pisos: 3 }); e.position.set(6.6, 0, -4.6); scene.add(e); }
-  // Más cerca de la cámara: una alfombra redonda, una planta grande y un buzón.
-  scene.add(at(mesh(G.cyl(1.1, 1.1, 0.02, 40), mat("#ffd166", { r: 0.95 })), -1.5, 0.012, 4.2));
-  { const mc = maceta({ semilla: 31, alto: 0.7, radio: 0.4, largo: 1.1, hojas: 8 }); mc.position.set(-2.1, 0, 6.6); scene.add(mc); }
-  { const bz = new THREE.Group(); bz.position.set(2.0, 0, 6.2); scene.add(bz); bz.add(at(mesh(G.box(0.12, 0.9, 0.12, 0.03), mat("#3a3b42", { r: 0.6 })), 0, 0.45, 0)); bz.add(at(mesh(G.box(0.6, 0.42, 0.42, 0.1), mat("#3f8fd8", { r: 0.6 })), 0, 1.05, 0)); bz.add(at(mesh(G.box(0.36, 0.04, 0.02, 0.01), mat("#1b1c21", { r: 0.6 })), 0, 1.12, 0.215)); }
-  for (const [x, z] of [[1.4, 6.5], [0.6, 7.6]]) { const c = maceta({ semilla: Math.round(x * 9), alto: 0.35, radio: 0.22, color: "#f2b8a0" }); c.position.set(x + 1.2, 0, z - 2.6); scene.add(c); }
-  // Primer plano: mesita con planta y taza (ella) y cono con cajas (él).
-  { const m = taburete(0.55, { ancho: 0.7, fondo: 0.5, color: "#e0b07a" }); m.position.set(-2.5, 0, 2.6); scene.add(m); const mc = maceta({ semilla: 8, alto: 0.3, radio: 0.17, largo: 0.45 }); mc.position.set(-2.62, 0.55, 2.6); scene.add(mc); scene.add(at(mesh(G.cyl(0.07, 0.06, 0.14, 16), mat("#fbf6ee", { r: 0.7 })), -2.3, 0.62, 2.62)); }
-  { const cono = new THREE.Group(); cono.position.set(2.7, 0, 2.5); scene.add(cono); cono.add(at(mesh(new THREE.ConeGeometry(0.2, 0.6, 20), mat(DRC.naranja, { r: 0.55 })), 0, 0.33, 0)); cono.add(at(mesh(G.cyl(0.14, 0.17, 0.08, 20), mat("#ffffff", { r: 0.5 })), 0, 0.3, 0)); cono.add(at(mesh(G.box(0.5, 0.05, 0.5, 0.02), mat(DRC.naranja, { r: 0.55 })), 0, 0.025, 0));
-    const cj1 = caja({ ancho: 0.5, alto: 0.36, fondo: 0.4 }); cj1.position.set(2.0, 0, 2.9); cj1.rotation.y = 0.3; scene.add(cj1); const cj2 = caja({ ancho: 0.4, alto: 0.3, fondo: 0.34 }); cj2.position.set(2.05, 0.362, 2.88); cj2.rotation.y = -0.1; scene.add(cj2); }
-  { const p = palmera({ alto: 3.4, semilla: 21 }); p.position.set(4.6, 0, -2.6); scene.add(p); }
-  const mt = moto(); mt.position.set(2.9, 0, -2.0); mt.rotation.y = -1.25; scene.add(mt); mt.add(blob(1.0, 0.22));
-  // Teléfonos y dueños.
-  const ESC = 2.3;
+  { const p = palmera({ alto: 3.4, semilla: 21 }); p.position.set(3.4, 0, -2.6); scene.add(p); }
+  const mt = moto(); mt.position.set(2.6, 0, -2.0); mt.rotation.y = -1.25; scene.add(mt); mt.add(blob(1.0, 0.22));
+  // Primer plano (llena la parte de abajo): mesita con planta y taza (ella),
+  // cono con cajas (él), una alfombra redonda, plantas y un buzón.
+  scene.add(at(mesh(G.cyl(1.1, 1.1, 0.02, 40), mat("#ffd166", { r: 0.95 })), -1.4, 0.012, 2.6));
+  { const m = taburete(0.55, { ancho: 0.7, fondo: 0.5, color: "#e0b07a" }); m.position.set(-1.25, 0, 2.7); scene.add(m); const mc = maceta({ semilla: 8, alto: 0.3, radio: 0.17, largo: 0.45 }); mc.position.set(-1.37, 0.55, 2.7); scene.add(mc); scene.add(at(mesh(G.cyl(0.07, 0.06, 0.14, 16), mat("#fbf6ee", { r: 0.7 })), -1.05, 0.62, 2.72)); }
+  { const mc = maceta({ semilla: 31, alto: 0.6, radio: 0.36, largo: 1.0, hojas: 8 }); mc.position.set(-2.2, 0, 3.6); scene.add(mc); }
+  { const cono = new THREE.Group(); cono.position.set(1.65, 0, 2.5); scene.add(cono); cono.add(at(mesh(new THREE.ConeGeometry(0.2, 0.6, 20), mat(DRC.naranja, { r: 0.55 })), 0, 0.33, 0)); cono.add(at(mesh(G.cyl(0.14, 0.17, 0.08, 20), mat("#ffffff", { r: 0.5 })), 0, 0.3, 0)); cono.add(at(mesh(G.box(0.5, 0.05, 0.5, 0.02), mat(DRC.naranja, { r: 0.55 })), 0, 0.025, 0));
+    const cj1 = caja({ ancho: 0.5, alto: 0.36, fondo: 0.4 }); cj1.position.set(1.0, 0, 2.8); cj1.rotation.y = 0.3; scene.add(cj1); const cj2 = caja({ ancho: 0.4, alto: 0.3, fondo: 0.34 }); cj2.position.set(1.05, 0.362, 2.78); cj2.rotation.y = -0.1; scene.add(cj2); }
+  { const bz = new THREE.Group(); bz.position.set(2.2, 0, 3.6); scene.add(bz); bz.add(at(mesh(G.box(0.12, 0.9, 0.12, 0.03), mat("#3a3b42", { r: 0.6 })), 0, 0.45, 0)); bz.add(at(mesh(G.box(0.6, 0.42, 0.42, 0.1), mat("#3f8fd8", { r: 0.6 })), 0, 1.05, 0)); bz.add(at(mesh(G.box(0.36, 0.04, 0.02, 0.01), mat("#1b1c21", { r: 0.6 })), 0, 1.12, 0.215)); }
+  // Dueños, cada uno bajo su teléfono (que flota sobre su cabeza).
+  const XP = 0.845;
+  const cl = clienta(); cl.position.set(-XP, 0, -0.75); cl.rotation.y = 0.28; scene.add(cl);
+  const co = conductor({ casco: true, visorAbierto: 1 }); co.position.set(XP, 0, -0.75); co.rotation.y = -0.28; scene.add(co);
+  for (const m of [cl, co]) m.add(blob(0.55, 0.35));
+  // Teléfonos grandes (un poco más bajos de lo normal: caben sobre las cabezas).
+  const ESC = 2.3, ESCY = 0.72, YTEL = 2.5;
   const telA = telefono({ ancho: 0.56 }), telB = telefono({ ancho: 0.56 });
-  telA.scale.setScalar(ESC); telB.scale.setScalar(ESC);
-  telA.position.set(-1.14, 0, 0.55); telA.rotation.y = 0.2;
-  telB.position.set(1.14, 0, 0.55); telB.rotation.y = -0.2;
-  scene.add(telA, telB);
-  for (const tl of [telA, telB]) { const pata = at(mesh(G.box(0.4, 0.55, 0.06, 0.025), mat("#2a2b31", { r: 0.6 })), 0, 0.26, -0.09); pata.rotation.x = -0.35; tl.add(pata); tl.add(blob(0.3, 0.4)); }
-  // Pantallas propias (letra grande, que se lea en el video), sobre la del kit.
+  for (const [tl, s] of [[telA, -1], [telB, 1]]) { tl.scale.set(ESC, ESC * ESCY, ESC); tl.position.set(s * XP, YTEL, -0.2); tl.rotation.y = -s * 0.04; scene.add(tl); }
+  // Pantallas propias (letra grande: 40 px o más en el video).
+  const PW = 0.56 - 0.075, PH = 0.56 * 1.95 - 0.09, CW = 512, CH = Math.round((512 * PH * ESCY) / PW);
+  const FT = 74, LH = 80, Y0 = 186;
+  const medir = document.createElement("canvas").getContext("2d");
+  function forma(texto) { medir.font = `700 ${FT}px Poppins`; const lineas = partir2(medir, texto, CW - 108); return { lineas, bh: 36 + lineas.length * LH, bw: Math.min(CW - 40, Math.max(...lineas.map((l) => medir.measureText(l).width)) + 56) }; }
   function pantallaChat(tl, nombre, inicial) {
-    const w = 0.56, h = w * 1.95, W = 512, H = 1000;
-    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.075, h - 0.09), new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.7 }));
-    pl.position.set(0, h / 2, 0.035 + 0.006); tl.add(pl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.7 }));
+    pl.position.set(0, (0.56 * 1.95) / 2, 0.035 + 0.006); tl.add(pl);
     let clave = "";
     pl.userData.dibujar = (globos) => {
       const k = JSON.stringify(globos); if (k === clave) return; clave = k;
       const c = cv.getContext("2d");
-      c.fillStyle = "#f4f1ec"; c.fillRect(0, 0, W, H);
-      c.fillStyle = "#17181c"; c.fillRect(0, 0, W, 170);
-      c.fillStyle = DRC.naranja; c.beginPath(); c.arc(80, 92, 48, 0, PI * 2); c.fill();
-      c.fillStyle = "#fff"; c.font = "700 42px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(inicial, 80, 95);
-      c.textAlign = "left"; c.font = "700 50px Poppins"; c.fillText(nombre, 148, 76);
-      c.fillStyle = "#7be08a"; c.beginPath(); c.arc(158, 128, 10, 0, PI * 2); c.fill();
-      c.fillStyle = "rgba(255,255,255,0.75)"; c.font = "600 32px Poppins"; c.fillText("en línea", 178, 130);
-      let y = 215;
-      c.font = "700 46px Poppins";
+      c.fillStyle = "#f4f1ec"; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "#17181c"; c.fillRect(0, 0, CW, 150);
+      c.fillStyle = DRC.naranja; c.beginPath(); c.arc(74, 78, 46, 0, PI * 2); c.fill();
+      c.fillStyle = "#fff"; c.font = "700 40px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(inicial, 74, 81);
+      c.textAlign = "left"; c.font = "700 50px Poppins"; c.fillText(nombre, 138, 66);
+      c.fillStyle = "#7be08a"; c.beginPath(); c.arc(148, 116, 10, 0, PI * 2); c.fill();
+      c.fillStyle = "rgba(255,255,255,0.75)"; c.font = "600 32px Poppins"; c.fillText("en línea", 168, 118);
+      let y = Y0;
+      c.font = `700 ${FT}px Poppins`;
       for (const gb of globos) {
         const kk = clamp(gb.k); if (kk <= 0) continue;
-        const lineas = partir2(c, gb.texto, W - 120);
-        const bh = 40 + lineas.length * 56, bw = Math.min(W - 70, Math.max(...lineas.map((l) => c.measureText(l).width)) + 56);
-        const x = gb.mio ? W - 30 - bw : 30;
+        const { lineas, bh, bw } = forma(gb.texto);
+        const x = gb.mio ? CW - 20 - bw : 20;
         c.save(); const ox = gb.mio ? x + bw : x; c.translate(ox, y); const e = E.outBack(kk); c.scale(e, e); c.translate(-ox, -y);
         c.globalAlpha = clamp(kk * 2);
-        c.fillStyle = gb.mio ? DRC.naranja : "#ffffff"; roundRect(c, x, y, bw, bh, 34); c.fill();
-        if (!gb.mio) { c.strokeStyle = "rgba(0,0,0,0.12)"; c.lineWidth = 4; c.stroke(); }
-        c.fillStyle = gb.mio ? "#ffffff" : "#1b1c21"; c.textBaseline = "middle";
-        lineas.forEach((l, j) => c.fillText(l, x + 28, y + 48 + j * 56));
+        c.fillStyle = gb.mio ? DRC.naranja : "#ffffff"; roundRect(c, x, y, bw, bh, 38); c.fill();
+        if (!gb.mio) { c.strokeStyle = "rgba(0,0,0,0.14)"; c.lineWidth = 4; c.stroke(); }
+        c.fillStyle = gb.mio ? "#ffffff" : "#1b1c21"; c.textBaseline = "middle"; c.font = `700 ${FT}px Poppins`;
+        lineas.forEach((l, j) => c.fillText(l, x + 28, y + 18 + LH / 2 + j * LH + 4));
         c.restore();
-        y += (bh + 26) * E.out(kk);
+        y += (bh + 22) * E.out(kk);
       }
       tex.needsUpdate = true;
     };
@@ -723,37 +721,39 @@ export async function chat(ctx) {
     return pl;
   }
   const scrA = pantallaChat(telA, "Tu conductor", "DR"), scrB = pantallaChat(telB, "Clienta", "C");
-  const cl = clienta(); cl.position.set(-2.12, 0, -0.55); cl.rotation.y = 0.4; scene.add(cl);
-  const co = conductor({ casco: true, visorAbierto: 1 }); co.position.set(2.12, 0, -0.55); co.rotation.y = -0.4; scene.add(co);
   // El muro gris (la ventanilla del intermediario) entre los dos.
   const muro = new THREE.Group(); scene.add(muro);
   const gris = mat("#8e9097", { r: 0.85 }), gris2 = mat("#6f727a", { r: 0.8 });
-  const MZ = -0.75, MD = 2.0, MH = 2.75;
-  muro.add(at(mesh(G.box(0.78, MH, MD, 0.05), gris), 0, MH / 2, MZ));
-  muro.add(at(mesh(G.box(0.86, 0.14, MD + 0.08, 0.04), gris2), 0, MH + 0.02, MZ));
+  const MZ = -0.75, MD = 1.4, MH = 3.3, MW = 0.3;
+  muro.add(at(mesh(G.box(MW, MH, MD, 0.05), gris), 0, MH / 2, MZ));
+  muro.add(at(mesh(G.box(MW + 0.08, 0.14, MD + 0.08, 0.04), gris2), 0, MH + 0.02, MZ));
   // Ventanilla cerrada (persiana) en la cara de adelante.
   const vz = MZ + MD / 2;
-  muro.add(at(mesh(G.box(0.6, 0.66, 0.05, 0.02), gris2), 0, 1.55, vz + 0.02));
-  for (let i = 0; i < 5; i++) muro.add(at(mesh(new THREE.BoxGeometry(0.52, 0.018, 0.02), mat("#585b63", { r: 0.8 }), false), 0, 1.32 + i * 0.115, vz + 0.05));
-  muro.add(at(mesh(G.box(0.72, 0.06, 0.16, 0.02), gris2), 0, 1.2, vz + 0.08));
-  const ranura = at(mesh(new THREE.BoxGeometry(0.82, 0.004, MD + 0.04), mat("#7a7c82", { r: 0.9 }), false), 0, 0.006, MZ); scene.add(ranura);
+  muro.add(at(mesh(G.box(0.24, 0.6, 0.05, 0.02), gris2), 0, 1.55, vz + 0.02));
+  for (let i = 0; i < 5; i++) muro.add(at(mesh(new THREE.BoxGeometry(0.19, 0.018, 0.02), mat("#585b63", { r: 0.8 }), false), 0, 1.34 + i * 0.105, vz + 0.05));
+  muro.add(at(mesh(G.box(0.3, 0.06, 0.16, 0.02), gris2), 0, 1.2, vz + 0.08));
+  const ranura = at(mesh(new THREE.BoxGeometry(MW + 0.04, 0.004, MD + 0.04), mat("#7a7c82", { r: 0.9 }), false), 0, 0.006, MZ); scene.add(ranura);
   const polvo = sparkles(36, "#d8c6aa", 0.16, 9); scene.add(polvo); polvo.material.blending = THREE.NormalBlending; polvo.material.opacity = 0.0;
   // Camino directo (se dibuja con el último globo).
   const camino = new THREE.Group(); scene.add(camino);
   // Globos que viajan.
   const MSG = [
-    { txt: "¿Puedes recogerlo hoy?", de: "A", sale: 36.0, vuela: [36.2, 36.95], llega: 36.95, arco: 2.1 },
-    { txt: "¡Sí! Voy en camino", de: "B", sale: 37.15, vuela: [37.35, 38.05], llega: 38.05, arco: 2.1 },
-    { txt: "¡Perfecto, gracias!", de: "A", sale: 38.75, vuela: [38.95, 39.45], llega: 39.45, arco: 0.0 },
+    { txt: "¿Recoges hoy?", de: "A", sale: 36.0, vuela: [36.2, 36.95], llega: 36.95, arco: 1 },
+    { txt: "¡Voy en camino!", de: "B", sale: 37.15, vuela: [37.35, 38.05], llega: 38.05, arco: 1 },
+    { txt: "¡Gracias!", de: "A", sale: 38.75, vuela: [38.95, 39.45], llega: 39.45, arco: 0 },
   ];
   const g3 = MSG.map((m) => { const g = globo3d(m.txt, true); scene.add(g); return g; });
-  const pantalla = (tl) => { tl.updateMatrixWorld(true); return tl.localToWorld(V(0, 0.66, 0.1)); };
-  const PA = pantalla(telA), PB = pantalla(telB);
-  const YSALE = 2.9, YALTO = MH + 0.14 + 0.25 + 0.2; // borde de abajo del globo 20 cm sobre el muro
+  // Dónde queda cada globo en cada pantalla (mismo orden en las dos).
+  const slots = []; { let y = Y0; for (const m of MSG) { const f = forma(m.txt); slots.push({ y, ...f }); y += f.bh + 22; } }
+  const enPantalla = (tl, cx, cy) => { tl.updateMatrixWorld(true); return tl.localToWorld(V((cx / CW - 0.5) * PW, (0.56 * 1.95) / 2 + (0.5 - cy / CH) * PH, 0.12)); };
+  const anchoMundo = (bw) => (bw / CW) * PW * ESC;
+  const YALTO = MH + 0.14 + 0.62;
   const linea = mesh(new THREE.BoxGeometry(1, 0.04, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color(DRC.naranja).multiplyScalar(1.6), transparent: true, opacity: 0.9 }), false);
   camino.add(linea);
   const T = { muro: [38.12, 38.85] };
+  const bob = (t, s) => Math.sin(t * 1.6 + s) * 0.025;
   function update(t) {
+    telA.position.y = YTEL + bob(t, 0); telB.position.y = YTEL + bob(t, 1.7);
     // Pantallas: cada una con lo enviado (naranja, derecha) y lo recibido.
     const gA = [], gB = [];
     for (const m of MSG) {
@@ -763,20 +763,24 @@ export async function chat(ctx) {
     }
     const fq = (a) => a.filter((x) => x.k > 0).map((x) => ({ ...x, k: Math.round(x.k * 30) / 30 }));
     scrA.userData.dibujar(fq(gA)); scrB.userData.dibujar(fq(gB));
-    // Globos en vuelo.
+    // Globos en vuelo: salen del globo de la pantalla que envía y entran en
+    // el lugar de ese mensaje en la otra pantalla (encogiéndose a su tamaño).
     MSG.forEach((m, i) => {
       const g = g3[i], k = clamp((t - m.vuela[0]) / (m.vuela[1] - m.vuela[0]));
       g.visible = t > m.vuela[0] - 0.05 && t < m.vuela[1] + 0.02;
-      const A = m.de === "A" ? PA : PB, B = m.de === "A" ? PB : PA;
+      if (!g.visible) return;
+      const sl = slots[i], cy = sl.y + sl.bh / 2;
+      const A = enPantalla(m.de === "A" ? telA : telB, CW - 20 - sl.bw / 2, cy), B = enPantalla(m.de === "A" ? telB : telA, 20 + sl.bw / 2, cy);
       const e = E.inOut(k);
       if (m.arco > 0) {
-        // Sale por arriba del teléfono, sube, cruza por encima del muro y baja
-        // al otro (camino suave por cuatro puntos: nunca pasa delante del muro).
-        const cam = new THREE.CatmullRomCurve3([V(A.x * 1.1, YSALE, A.z + 0.3), V(A.x * 1.1, YALTO, A.z + 0.32), V(B.x * 1.1, YALTO, B.z + 0.32), V(B.x * 1.1, YSALE, B.z + 0.3)], false, "centripetal");
+        // Sube, cruza por encima del muro y baja al otro (nunca pasa delante del muro).
+        const cam = new THREE.CatmullRomCurve3([A, V(A.x * 0.55, YALTO, 0.35), V(0, YALTO + 0.08, 0.35), V(B.x * 0.55, YALTO, 0.35), B], false, "centripetal");
         g.position.copy(cam.getPoint(e));
-      } else { g.position.lerpVectors(A, B, e); g.position.z += 0.3 * Math.sin(e * PI); }
-      const sc = Math.min(seg(t, m.vuela[0] - 0.05, m.vuela[0] + 0.2, E.outBack), 1 - seg(t, m.vuela[1] - 0.18, m.vuela[1], E.in));
-      g.scale.setScalar(Math.max(0.001, sc));
+      } else g.position.lerpVectors(A, B, e);
+      const fin = anchoMundo(sl.bw) / g.userData.ancho;
+      const crece = seg(t, m.vuela[0] - 0.05, m.vuela[0] + 0.2, E.outBack), encoge = seg(t, m.vuela[1] - 0.25, m.vuela[1], E.inOut);
+      g.scale.setScalar(Math.max(0.001, lerp(fin, 0.8, crece) * lerp(1, fin / 0.8, encoge)));
+      if (t > m.vuela[1] - 0.06) g.scale.multiplyScalar(Math.max(0.001, 1 - seg(t, m.vuela[1] - 0.06, m.vuela[1] + 0.02)));
       g.rotation.z = 0;
     });
     // Muro: baja y desaparece; queda la ranura y un poco de polvo.
@@ -785,22 +789,21 @@ export async function chat(ctx) {
     const kp = clamp((t - T.muro[0] - 0.1) / 0.9);
     polvo.visible = kp > 0 && kp < 1;
     const pa = polvo.geometry.attributes.position;
-    polvo.userData.seeds.forEach(([a, b, c, d], i) => { pa.setXYZ(i, (a - 0.5) * 1.2 * (0.4 + E.out(kp)), 0.05 + b * 0.5 * E.out(kp), MZ + (c - 0.5) * MD); });
+    polvo.userData.seeds.forEach(([a, b, c, d], i) => { pa.setXYZ(i, (a - 0.5) * 1.0 * (0.4 + E.out(kp)), 0.05 + b * 0.5 * E.out(kp), MZ + (c - 0.5) * MD); });
     pa.needsUpdate = true; polvo.material.opacity = 0.7 * (1 - kp);
-    ranura.material.opacity = 1;
-    // Camino directo naranja: se dibuja con el último globo, en línea recta.
-    const kl = seg(t, 38.95, 39.45, E.inOut), A = PA.clone().add(V(0, -0.55, 0.05)), B = PB.clone().add(V(0, -0.55, 0.05));
+    // Camino directo naranja: un puente corto entre los dos teléfonos.
+    const kl = seg(t, 38.95, 39.45, E.inOut), pA = V(-0.5, YTEL + 0.06, -0.05), pB = V(0.5, YTEL + 0.06, -0.05);
     camino.visible = kl > 0.001;
-    linea.scale.set(Math.max(0.001, A.distanceTo(B) * kl), 1, 1);
-    linea.position.lerpVectors(A, A.clone().lerp(B, kl), 0.5);
-    // Dueños: miran su teléfono, parpadean y sonríen al recibir.
+    linea.scale.set(Math.max(0.001, pA.distanceTo(pB) * kl), 1, 1);
+    linea.position.lerpVectors(pA, pA.clone().lerp(pB, kl), 0.5);
+    // Dueños: miran su teléfono (arriba), parpadean y sonríen al recibir.
     const sonrA = seg(t, 38.05, 38.4), sonrB = Math.max(seg(t, 36.95, 37.3), seg(t, 39.45, 39.8));
-    cl.pose({ shLz: 0.16, shRz: 0.14, elL: -0.3, elR: -0.25, nod: 0.12, look: 0.25 + 0.1 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.3) * 0.03, blink: blinkAt(t, 3), smile: 1 + 0.3 * sonrA });
-    co.pose({ shLz: 0.14, shRz: 0.16, elL: -0.25, elR: -0.32, nod: 0.12, look: -0.25 - 0.1 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.1 + 1) * 0.03, blink: blinkAt(t, 1), smile: 1 + 0.3 * sonrB });
-    // Cámara: frente, un poco alta; se acerca despacio.
+    cl.pose({ shLz: 0.16, shRz: 0.14, elL: -0.3, elR: -0.25, nod: -0.3, look: 0.05 + 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.3) * 0.03, blink: blinkAt(t, 3), smile: 1 + 0.3 * sonrA });
+    co.pose({ shLz: 0.14, shRz: 0.16, elL: -0.25, elR: -0.32, nod: -0.3, look: -0.05 - 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.1 + 1) * 0.03, blink: blinkAt(t, 1), smile: 1 + 0.3 * sonrB });
+    // Cámara: frente, a media altura; se acerca despacio.
     const kc = seg(t, 35.4, 40.0, E.inOut);
-    camera.position.set(0.3 + Math.sin(t * 0.5) * 0.05, lerp(2.95, 2.8, kc), lerp(16.6, 15.9, kc));
-    camera.lookAt(0.12, lerp(0.35, 0.4, kc), -0.4);
+    camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 2.1, lerp(9.1, 8.8, kc));
+    camera.lookAt(0.1, 1.87, -0.2);
   }
   if (globalThis.__dbgD) globalThis.__dbgD.chat = { THREE, scene, camera, cl, co, telA, telB, muro, g3, mt };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
@@ -828,18 +831,42 @@ function tiendaBarrio(o) {
   // Letrero chico sobre la puerta.
   const tex = canvasTex(512, 160, (c, w, h) => { c.fillStyle = "#fbf6ee"; roundRect(c, 4, 4, w - 8, h - 8, 40); c.fill(); c.fillStyle = o.tinta ?? "#e2557a"; c.font = "700 92px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(o.letrero, w / 2, h / 2 + 6); });
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.34), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
-  sg.position.set(0, 1.52, 0.7 + 0.32); e.add(sg);
+  sg.position.set(o.dxLetrero ?? 0, 1.52, 0.7 + 0.32); e.add(sg);
   const gu = guirnalda(9, (o.ancho ?? 2.2) - 0.2); gu.position.set(0, 1.3, 0.7 + 0.42); e.add(gu);
   e.userData.vit = vit; e.userData.gu = gu.userData.mats;
   return e;
 }
-function vecino(o, i) {
-  const m = clienta({ camisa: o.camisa, piel: o.piel, pelo: o.pelo, pantalon: o.pantalon });
-  return m;
+// Vecinos: cada uno con su peinado, su ropa y su tono (no son la clienta).
+function vecino(o) {
+  return toy({ shirt: o.camisa, pants: o.pantalon, shoes: o.zapatos ?? "#3a2f2a", belt: o.cinto ?? "#5a3b24", hair: o.pelo, hairColor: o.colorPelo, skin: o.piel, skin2: o.piel2, beard: o.barba, beardColor: o.colorBarba, glasses: o.lentes, sleeve: o.manga });
 }
 export async function local(ctx) {
   const { scene, camera } = stage({ top: "#ff8f7a", bottom: "#ffd9a6", fog: "#f7c7a6", fogNear: 34, fogFar: 85, keyColor: "#ffd6a8", key: 2.8, keyPos: [-4, 8, 7], rimColor: "#ffd2b0", rim: 1.0, rimPos: [5, 5, -6], hemiTop: "#ffe0d0", hemiBottom: "#6a4a3a", hemi: 0.62, shadowSize: 10, fov: 29 });
-  scene.add(at(mesh(new THREE.PlaneGeometry(80, 60).rotateX(-PI / 2), mat("#e7d2b2", { r: 0.92 })), 0, -0.002, -10));
+  scene.add(at(mesh(new THREE.PlaneGeometry(80, 50).rotateX(-PI / 2), mat("#e7d2b2", { r: 0.92 })), 0, -0.002, -1));
+  // Cielo de atardecer al fondo (telón pintado, sin niebla) con la silueta de
+  // la ciudad lejana y palmeras.
+  { const cielo = canvasTex(1024, 1024, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "#8f7fd0"); gr.addColorStop(0.3, "#d98ab4"); gr.addColorStop(0.55, "#ff9c86"); gr.addColorStop(0.78, "#ffbf86"); gr.addColorStop(1, "#ffdca0");
+      c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      const so = c.createRadialGradient(w * 0.455, h * 0.66, 0, w * 0.455, h * 0.66, w * 0.03);
+      so.addColorStop(0, "rgba(255,246,214,1)"); so.addColorStop(0.32, "rgba(255,232,170,0.95)"); so.addColorStop(0.34, "rgba(255,214,150,0.5)"); so.addColorStop(1, "rgba(255,200,140,0)");
+      c.fillStyle = so; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(255,226,214,0.55)";
+      for (const [x, y, r] of [[0.43, 0.47, 0.008], [0.445, 0.465, 0.011], [0.46, 0.472, 0.007], [0.535, 0.56, 0.007], [0.55, 0.553, 0.01], [0.565, 0.56, 0.007], [0.47, 0.4, 0.006], [0.485, 0.395, 0.009], [0.52, 0.43, 0.008]]) { c.beginPath(); c.ellipse(x * w, y * h, r * w * 1.6, r * h * 0.55, 0, 0, PI * 2); c.fill(); }
+    });
+    const telon = new THREE.Mesh(new THREE.PlaneGeometry(90, 20), new THREE.MeshBasicMaterial({ map: cielo, fog: false, toneMapped: false }));
+    telon.position.set(0, 8, -18.8); scene.add(telon);
+    // Ciudad lejana (siluetas lilas) y palmeras recortadas contra el cielo.
+    const lila = new THREE.MeshBasicMaterial({ color: "#b98aa8", fog: false, toneMapped: false }), lila2 = new THREE.MeshBasicMaterial({ color: "#a77c9e", fog: false, toneMapped: false });
+    const r = prng(41);
+    for (let x = -40; x < 40;) { const w = 1.4 + r() * 2.2, h = 0.9 + r() * 2.2; const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), r() > 0.5 ? lila : lila2); b.position.set(x + w / 2, h / 2 - 0.5, -18.6); scene.add(b); x += w + 0.2 + r() * 0.8; }
+    const palmaM = new THREE.MeshBasicMaterial({ color: "#8f6a8f", fog: false, toneMapped: false });
+    for (const x of [-5.6, -3.1, 5.2, 6.9]) {
+      const tr = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 3.6), palmaM); tr.position.set(x, 1.3, -18.5); tr.rotation.z = 0.05 * Math.sin(x); scene.add(tr);
+      for (let k = 0; k < 6; k++) { const hj = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.24), palmaM); const a = (k / 6) * PI * 2; hj.position.set(x + Math.cos(a) * 0.6, 3.1 + Math.sin(a) * 0.17 - Math.abs(Math.cos(a)) * 0.2, -18.5); hj.rotation.z = Math.atan2(Math.sin(a) * 0.17 - Math.abs(Math.cos(a)) * 0.2, Math.cos(a) * 0.6); scene.add(hj); }
+    }
+  }
   // Barrio: calle diagonal con tiendas del lado de atrás.
   const B = new THREE.Group(); B.rotation.y = 0.32; scene.add(B);
   const ca = calle({ largo: 18, ancho: 3.0, acera: 1.4 }); B.add(ca);
@@ -847,10 +874,10 @@ export async function local(ctx) {
   const zT = -2.94 - 0.7 - 0.25;
   const tiendas = [
     tiendaBarrio({ color: "rosa", letrero: "Café", tinta: "#e2557a", ancho: 2.1, alto: 2.4 }),
-    tiendaBarrio({ color: "menta", letrero: "Flores", tinta: "#e2557a", ancho: 2.1, alto: 2.6, pisos: 2 }),
+    tiendaBarrio({ color: "menta", letrero: "Flores", tinta: "#e2557a", ancho: 2.1, alto: 2.6, pisos: 2, dxLetrero: 0.42 }),
     null,
     tiendaBarrio({ color: "crema", letrero: "Panadería", tinta: "#e9876a", ancho: 2.3, alto: 2.4 }),
-    tiendaBarrio({ color: "celeste", letrero: "Farmacia", tinta: "#ef7d5a", ancho: 2.1, alto: 2.8, pisos: 2 }),
+    tiendaBarrio({ color: "celeste", letrero: "Farmacia", tinta: "#ef7d5a", ancho: 2.1, alto: 2.8, pisos: 2, dxLetrero: -0.42 }),
   ];
   const XS = [-4.6, -2.3, 0, 2.4, 4.75];
   tiendas.forEach((e, i) => { if (e) { e.position.set(XS[i], 0.1, zT); B.add(e); } });
@@ -866,7 +893,7 @@ export async function local(ctx) {
   const logoM = new THREE.MeshStandardMaterial({ map: ctx.logo, emissive: "#ffffff", emissiveMap: ctx.logo, emissiveIntensity: 0.05, roughness: 0.6, transparent: true });
   const placa = at(mesh(G.box(1.9, 0.86, 0.06, 0.04), mat("#141417", { r: 0.7 })), 0, 1.98, 0.72); dr.add(placa);
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 0.83), logoM); logo.position.set(0, 1.98, 0.755); dr.add(logo);
-  const hechoTex = canvasTex(1024, 220, (c, w, h) => { c.fillStyle = DRC.naranja; roundRect(c, 6, 6, w - 12, h - 12, 100); c.fill(); c.fillStyle = "#ffffff"; c.font = "700 120px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Hecho en Miami", w / 2, h / 2 + 8); });
+  const hechoTex = canvasTex(1024, 220, (c, w, h) => { c.fillStyle = DRC.naranja; roundRect(c, 6, 6, w - 12, h - 12, 100); c.fill(); c.fillStyle = "#ffffff"; c.font = "700 120px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Negocio local", w / 2, h / 2 + 8); });
   const hechoM = new THREE.MeshStandardMaterial({ map: hechoTex, emissive: "#ffffff", emissiveMap: hechoTex, emissiveIntensity: 0.0, roughness: 0.6, transparent: true });
   const hecho = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.45), hechoM); hecho.position.set(0, 2.95, 0.45); dr.add(hecho);
   const guDR = guirnalda(9, 2.0); guDR.position.set(0, 1.58, 1.15); dr.add(guDR);
@@ -882,17 +909,22 @@ export async function local(ctx) {
   const vecinos = [];
   // Vecinos: dos a la puerta de las tiendas (miran a la calle) y dos en la
   // acera de adelante (de perfil, mirando el barrio).
-  for (const [x, z, ry, cam, piel, pelo, pan] of [[-5.95, -2.45, 0.35, "#ffd166", "#8d5a3b", "#2a1b12", "#3a4a6a"], [6.05, -2.45, -0.4, "#22b3b0", "#e0b48a", "#5a3a22", "#ece6dc"], [-1.9, 2.35, 0.45, "#7bc96f", "#b97c50", "#1b130e", "#2d3850"], [2.3, 2.35, -0.4, "#9c7bd8", "#c98f62", "#3a2416", "#ece6dc"]]) {
-    const v = vecino({ camisa: cam, piel, pelo, pantalon: pan }); v.position.set(x, z > 3 ? 0.06 : 0.1, z); v.rotation.y = ry; B.add(v); vecinos.push(v);
+  // Dos vecinos en la plaza de adelante (debajo de la franja del subtítulo y
+  // dentro del cuadro), cada uno con su peinado, su ropa y su tono.
+  for (const [x, z, ry, o] of [
+    [-1.6, 5.3, 0.45, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#2a1b12", piel: "#c98f62", piel2: "#b07a50" }],
+    [-0.4, 6.9, 0.1, { camisa: "#9c7bd8", pantalon: "#5a4a6a", pelo: "wavy", colorPelo: "#d9d6d0", piel: "#a8714a", piel2: "#94603c", lentes: true, manga: "skin" }],
+  ]) {
+    const v = vecino(o); v.position.set(x, z > 3 ? 0.06 : 0.1, z); v.rotation.y = ry; B.add(v); vecinos.push(v); v.add(blob(0.5, 0.3));
   }
   // Plaza del lado de acá: baldosas rosadas, mesas de café con sombrilla,
   // carrito de frutas, jardineras y un banco.
   B.add(at(mesh(G.box(18, 0.06, 6.5, 0.02), mat("#f1d4c0", { r: 0.9 })), 0, 0.03, 6.3));
   for (let x = -8.5; x < 9; x += 0.9) B.add(at(mesh(new THREE.BoxGeometry(0.02, 0.004, 6.4), mat("#dcb9a2", { r: 0.9 }), false), x, 0.062, 6.3));
   for (let z = 3.4; z < 9.5; z += 0.9) B.add(at(mesh(new THREE.BoxGeometry(18, 0.004, 0.02), mat("#dcb9a2", { r: 0.9 }), false), 0, 0.062, z));
-  const lucesPlaza = [];
+  const lucesPlaza = [], plaza = [];
   for (const [x, z, c1] of [[-3.3, 4.9, "#3fae9f"], [0.2, 5.6, DRC.naranja], [-5.8, 5.8, "#e2557a"]]) {
-    const m = new THREE.Group(); m.position.set(x, 0.06, z); B.add(m);
+    const m = new THREE.Group(); m.position.set(x, 0.06, z); B.add(m); plaza.push(m);
     m.add(at(mesh(G.cyl(0.42, 0.42, 0.05, 28), mat("#fbf6ee", { r: 0.7 })), 0, 0.74, 0));
     m.add(at(mesh(G.cyl(0.05, 0.08, 0.72, 12), mat("#2a2b31", { r: 0.6 })), 0, 0.36, 0));
     m.add(at(mesh(G.cyl(0.03, 0.03, 1.6, 8), mat("#fbf6ee", { r: 0.6 })), 0, 1.4, 0));
@@ -901,7 +933,7 @@ export async function local(ctx) {
     const gu = guirnalda(8, 1.6); gu.position.set(0, 1.92, 0.62); m.add(gu); lucesPlaza.push(...gu.userData.mats);
     m.add(blob(0.9, 0.25));
   }
-  { const cart = new THREE.Group(); cart.position.set(3.4, 0.06, 5.2); cart.rotation.y = -0.3; B.add(cart);
+  { const cart = new THREE.Group(); cart.position.set(3.4, 0.06, 5.2); cart.rotation.y = -0.3; B.add(cart); plaza.push(cart);
     cart.add(at(mesh(G.box(1.4, 0.6, 0.8, 0.06), mat("#3fae9f", { r: 0.7 })), 0, 0.62, 0));
     for (const s of [-1, 1]) { const r = at(mesh(G.cyl(0.22, 0.22, 0.08, 20), mat("#2a2b31", { r: 0.6 })), s * 0.5, 0.22, 0.42); r.rotation.x = PI / 2; cart.add(r); }
     const fr = ["#ff8f3a", "#ffd166", "#e2557a", "#7bc96f"].map((c) => mat(c, { r: 0.6 }));
@@ -909,7 +941,7 @@ export async function local(ctx) {
     for (const s of [-1, 1]) cart.add(at(mesh(G.cyl(0.025, 0.025, 1.1, 8), mat("#fbf6ee", { r: 0.6 })), s * 0.62, 1.45, -0.3));
     const to = at(mesh(G.box(1.6, 0.06, 0.9, 0.03), mat("#fbf6ee", { r: 0.7 })), 0, 2.0, -0.1); to.rotation.x = 0.15; cart.add(to);
     cart.add(at(mesh(G.box(1.62, 0.16, 0.06, 0.02), mat("#e2557a", { r: 0.7 })), 0, 1.93, 0.35)); }
-  for (const x of [-6.6, -4.6, -1.9, 1.1, 5.3, 7.2]) { const j = maceta({ semilla: Math.round(x * 13) + 90, alto: 0.4, radio: 0.3, color: "#e9876a", largo: 0.6 }); j.position.set(x, 0.06, 7.1); B.add(j); }
+  for (const x of [-6.6, -4.6, -1.9, 1.1, 5.3, 7.2]) { const j = maceta({ semilla: Math.round(x * 13) + 90, alto: 0.4, radio: 0.3, color: "#e9876a", largo: 0.6 }); j.position.set(x, 0.06, 7.1); B.add(j); plaza.push(j); }
   // La torre gris de la gran corporación, al fondo (fría, sin nombre).
   const torreG = new THREE.Group(); torreG.position.set(1.6, 0, -15.5); scene.add(torreG);
   const TW = 4.4, TH = 15, TD = 3.4;
@@ -960,7 +992,7 @@ export async function local(ctx) {
     const p = a.clone().lerp(b, e); p.y = YM + Math.sin(e * PI) * (a.distanceTo(b) > 1 ? 1.0 : 0.6);
     return { p, vis: true, giro: Math.sin(e * PI) * 0.45 };
   }
-  const T = { local: [41.75, 42.5], torre: [46.55, 47.2], apaga: [46.85, 47.9] };
+  const T = { local: [41.75, 42.5], torre: [46.55, 47.2], apaga: [46.85, 47.55] };
   function update(t) {
     // Local de Delivery Rush y «Hecho en Miami» se encienden.
     const kL = seg(t, ...T.local);
@@ -986,8 +1018,9 @@ export async function local(ctx) {
     // Torre: cierra la puerta y se apaga fila por fila (de arriba abajo).
     cortina.scale.y = Math.max(0.001, seg(t, ...T.torre, E.outBounce));
     huecoM.emissiveIntensity = lerp(0.7, 0.0, seg(t, ...T.torre));
-    filas.forEach((m, r) => { const k = seg(t, T.apaga[0] + (12 - r) * 0.07, T.apaga[0] + (12 - r) * 0.07 + 0.2); m.emissiveIntensity = lerp(0.55, 0.0, k); m.color.set(k > 0.5 ? "#4a4f58" : "#cfe2f5"); });
-    cuerpoM.color.set("#7d8796").lerp(new THREE.Color("#4d535e"), seg(t, 47.0, 47.9));
+    // Todas las ventanas se apagan (de arriba abajo, en 0.7 s) y quedan oscuras.
+    filas.forEach((m, r) => { const a = T.apaga[0] + (12 - r) * 0.04, k = seg(t, a, a + 0.18); m.emissiveIntensity = lerp(0.55, 0.0, k); m.color.set("#cfe2f5").lerp(new THREE.Color("#3a3f48"), k); });
+    cuerpoM.color.set("#7d8796").lerp(new THREE.Color("#4d535e"), seg(t, 47.0, 47.7));
     // Vecinos: parpadean y miran las tiendas; sonríen cuando se encienden.
     vecinos.forEach((v, j) => v.pose({ shLz: 0.15, shRz: 0.15, elL: -0.25, elR: -0.25, nod: 0.08, look: Math.sin(t * 0.7 + j) * 0.25, blink: blinkAt(t, 5 + j), smile: 1 + 0.3 * seg(t, 44.6, 45.2), turn: Math.sin(t * 0.9 + j * 2) * 0.04 }));
     // Cámara: alta sobre el barrio; se acerca un poco y sube a la torre al final.
@@ -996,6 +1029,6 @@ export async function local(ctx) {
     camera.position.set(tg.x + 0.3, tg.y + lerp(11.6, 10.9, kc) - 0.4 * kt, tg.z + lerp(27.2, 25.6, kc) + 0.4 * kt);
     camera.lookAt(tg.x, tg.y, tg.z);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, monedas, vecinos, tiendas, dr, torreG };
+  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, monedas, vecinos, tiendas, dr, torreG, plaza };
   return { scene, camera, update, bloom: 0.45, envI: 0.6 };
 }

@@ -297,7 +297,7 @@ export async function calle(ctx) {
   for (const x of [-0.65, 0.65]) banco.add(at(mesh(G.box(0.07, 0.45, 0.4, 0.02), mat("#2b2c32", { r: 0.5 })), x, 0.22, 0));
   // La clienta con la caja y el reloj sobre la caja.
   const cl = clienta(); scene.add(cl);
-  const cj = caja(); const pc = cargar(cl, cj, { y: 0.84, z: 0.335 + 0.21 + 0.1 });
+  const cj = caja(); const pc = cargar(cl, cj, { y: 0.74, z: 0.335 + 0.21 + 0.1 });
   const { h: cjH, d: cjD } = cj.userData.medidas;
   // Reloj grande (1.3×): en pantalla mide más de 140 px desde «hoy».
   const RS = 1.3, rl = reloj(); cl.userData.body.add(rl);
@@ -319,7 +319,7 @@ export async function calle(ctx) {
     cl.position.set(0, 0.1, z);
     const asienta = Math.sin(seg(t, TB - 0.05, TB + 0.5, E.lin) * PI) * 0.06;
     // Mira a la cámara; en «hoy» baja la vista al reloj y en «Miami» vuelve.
-    const nod = key(t, [[0, 0.05], [V.hoy + 0.12, 0.05], [V.hoy + 0.4, 0.2, E.inOut], [V.miami - 0.05, 0.18], [V.miami + 0.3, -0.04, E.out], [V.miamiFin, 0.0]]);
+    const nod = key(t, [[0, 0.05], [V.hoy + 0.12, 0.05], [V.hoy + 0.4, 0.12, E.inOut], [V.miami - 0.05, 0.11], [V.miami + 0.3, -0.04, E.out], [V.miamiFin, 0.0]]);
     const look = key(t, [[0, -0.12], [0.9, 0.06], [V.hoy + 0.12, 0.0], [V.hoy + 0.4, 0.08], [V.miami + 0.3, -0.05], [3.6, 0.04]]);
     const brow = key(t, [[0, 0], [V.miami, 0], [V.miami + 0.25, 0.035, E.out], [3.4, 0.03]]);
     cl.pose({
@@ -338,9 +338,9 @@ export async function calle(ctx) {
     const kc = seg(t, tR, tR + 0.42, E.lin);
     const esc = RS * (t < tR ? 0.001 : Math.max(0.001, E.outBack(seg(t, tR, tR + 0.38, E.lin))));
     rl.scale.setScalar(esc); rl.visible = t > tR;
-    // Salto en arco: sube 6 cm (más alto taparía la barbilla) y cae sobre la tapa
+    // Salto en arco: sube 1.5 cm (el reloj es grande: más alto taparía la barbilla) y cae sobre la tapa
     // con un rebote corto.
-    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.05 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.04;
+    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.015 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.025;
     // Squash al tocar la caja.
     const sq = Math.exp(-Math.max(0, t - tR - 0.42) * 14) * (t > tR + 0.42 ? 1 : 0);
     rl.position.copy(topeCaja).add(rlBase); rl.position.y += hop;

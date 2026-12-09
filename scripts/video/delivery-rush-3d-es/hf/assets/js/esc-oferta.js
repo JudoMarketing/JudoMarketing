@@ -597,7 +597,7 @@ export async function evaluan(ctx) {
   // Ronda 1: cada ficha entera (base, aro y dibujo) nace creciendo en su palabra;
   // antes no hay nada (los discos vacíos parecían agujeros). Un 25 % más grandes
   // (la regla solo de ancho: a lo largo topaba con la ruta).
-  const FICHAS = [[fTraf, 14.58, [1.25, 1.25, 1.25]], [fTiem, 15.7, [1.25, 1.25, 1.25]], [fDist, 16.5, [1.0, 1.2, 1.3]]];
+  const FICHAS = [[fTraf, 14.58, [1.25, 1.25, 1.25]], [fTiem, 15.7, [1.25, 1.25, 1.25]], [fDist, 16.5, [0.92, 1.2, 1.3]]];
   for (const [fc] of FICHAS) fc.scale.setScalar(0.001);
   sombras(mesa); mapa.castShadow = false; ruta.castShadow = false;
 
@@ -725,9 +725,12 @@ export async function evaluan(ctx) {
     ikRuta(A, 1, pA, t, RUTA_R);
     A.pose(pA);
     ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.38, 17.55));
-    if (t < 17.6) ponerDedos(A, 1, MESA_D[1], ABIERTA_A, seg(t, 17.38, 17.55));
-    else if (t < 18.62) ponerDedos(A, 1, ABIERTA_A, DIS_D, seg(t, 17.9, 18.05));
-    else ponerDedos(A, 1, DIS_D, ABIERTA_A, seg(t, 18.62, 18.76));
+    // Ronda 1: los dedos se ponen en su lugar antes de que exista el distintivo
+    // (al cerrarse con el distintivo ya en la mano, a mitad de camino lo cruzaban
+    // 1 cm) y se abren cuando la mano ya se apartó del cartel.
+    if (t < 17.5) ponerDedos(A, 1, MESA_D[1], ABIERTA_A, seg(t, 17.38, 17.5));
+    else if (t < 18.8) ponerDedos(A, 1, ABIERTA_A, DIS_D, seg(t, 17.5, 17.6));
+    else ponerDedos(A, 1, DIS_D, ABIERTA_A, seg(t, 18.8, 18.95));
     // muñeca: de suelta a agarre (17.38 a 17.6); el distintivo crece en la mano
     if (t < 17.6) { seguir(RA, null, disQ, 1 - seg(t, 17.38, 17.6)); dis.visible = false; }
     else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.6, 17.95, E.lin))); }
@@ -871,7 +874,7 @@ export async function motivado(ctx) {
     g.rotation.y = ry; return sombras(g);
   };
   const flamencos = [];
-  for (const [x, z, ry, sc] of [[1.75, 4.95, -0.5, 0.85], [2.15, 4.85, -0.95, 0.76]]) { const f = flamenco(ry); f.scale.setScalar(sc); f.position.set(x, 0.19, z); scene.add(f); flamencos.push(f); }
+  for (const [x, z, ry, sc] of [[1.75, 4.95, -0.5, 0.85], [2.15, 4.85, -0.95, 0.76]]) { const f = flamenco(ry); f.scale.setScalar(sc); f.position.set(x, 0.192, z); scene.add(f); flamencos.push(f); }
 
   // --- moto y conductor ---
   const ZM = 0.55, X0 = -0.55;
@@ -880,12 +883,16 @@ export async function motivado(ctx) {
   // La suela del conductor montado entraba 6.5 mm en la punta de la última aleta
   // del motor: en esta moto las cuatro aletas son un 10 % más angostas.
   { const g0 = m.getObjectByName("motor"), hs = g0.parent.children, i0 = hs.indexOf(g0); for (let i = 1; i <= 4; i++) hs[i0 + i].scale.x = 0.9; }
-  const piv = at(new THREE.Group(), 0, 0, -ZR); veh.add(piv);
-  m.position.z = ZR; piv.add(m);
+  // Ronda 1: el caballito gira sobre el eje de la rueda de atrás (antes, sobre
+  // el punto de apoyo: la rueda se metía 4 mm en el asfalto).
+  const RA = 0.3 * m.userData.escala;
+  const piv = at(new THREE.Group(), 0, RA, -ZR); veh.add(piv);
+  m.position.set(0, -RA, ZR); piv.add(m);
   const c = conductor({ casco: true, visorAbierto: 1 });
   scene.updateMatrixWorld(true);
   const P_TUCK = montar(m, c, { pose: { bend: 0.72, nod: -0.5 } });
   const D_TUCK = [leerDedos(c, -1), leerDedos(c, 1)];
+  const D_FLOJO = [dedosAbiertos(c, -1, 0.45), dedosAbiertos(c, 1, 0.45)];
   // Respira: dos posturas de torso muy cercanas (los brazos ya resueltos en cada una).
   const P_RESP = montar(m, c, { pose: { bend: 0.6 } });
   const P_MOTO = montar(m, c);
@@ -932,11 +939,12 @@ export async function motivado(ctx) {
     const vibA = (0.0035 + 0.007 * rev) * (t < 25.3 ? 1 : 0);
     veh.position.set(x, 0, ZM);
     m.userData.rodar(x - X0);
-    // caballito corto al arrancar (sobre la rueda de atrás) y hundida antes
-    const sq = -0.025 * seg(t, 24.85, 25.15) * (1 - seg(t, 25.15, 25.25));
+    // caballito corto al arrancar (sobre la rueda de atrás). (Ronda 1: sin la
+    // «hundida» de antes: bajaba la nariz y la rueda de adelante entraba 4 cm en el piso.)
     const cab = 0.17 * seg(t, 25.18, 25.38, E.out) * (1 - seg(t, 25.45, 25.85, E.inOut));
-    piv.rotation.x = -cab - sq;
+    piv.rotation.x = -cab;
     veh.rotation.x = vibA * Math.sin(t * 2 * PI * 7.3) + 0.012 * Math.max(blip(23.12), blip(23.5));
+    veh.position.y = 0.13 * Math.abs(veh.rotation.x); // al mecerse, el borde de la llanta no entra en el piso
     // conductor: postura (mira a la cámara, se baja el visor, se agacha para salir)
     // respira (torso) mientras espera; después se agacha para salir
     const resp = 0.5 - 0.5 * Math.cos(2 * PI * Math.max(0, t - 21.0) / 1.6);
@@ -954,8 +962,12 @@ export async function motivado(ctx) {
     c.pose(p);
     const kT = seg(t, 23.85, 24.3);
     // dedos: la izquierda suelta el puño, se aplana sobre el visor y vuelve a cerrar
-    ponerDedos(c, 1, D_MOTO[1], D_TUCK[1], kT);
-    ponerDedos(c, -1, D_MOTO[0], D_TUCK[0], kT);
+    // a mitad del cambio de postura los dedos aflojan un poco (no rozan el puño)
+    const afloja = 0.25 * Math.sin(PI * kT);
+    for (const [s, i] of [[1, 1], [-1, 0]]) {
+      const A = D_MOTO[i].map((d, j) => d.map((v, q) => lerp(v, D_TUCK[i][j][q], kT)));
+      ponerDedos(c, s, A, D_FLOJO[i], afloja);
+    }
     // gira el acelerador (la mano rueda sobre el puño, sin soltarlo)
     manoD.position.copy(manoD0); manoD.quaternion.copy(manoDq0); manoD.scale.setScalar(1);
     girarAcelerador(-0.22 * acel);

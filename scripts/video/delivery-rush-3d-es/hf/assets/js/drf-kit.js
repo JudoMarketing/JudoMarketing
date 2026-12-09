@@ -1007,14 +1007,14 @@ export function clienta(o = {}) {
   }
   // Aros dorados.
   for (const s of [-1, 1]) { const a = mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 20), mat("#e3b341", { r: 0.35, m: 0.8 })); a.position.set(s * 0.47, -0.17, 0.0); a.rotation.y = PI / 2; head.add(a); }
-  // Cejas amables: finas, sin inclinación hacia la nariz y arqueadas hacia
-  // arriba (el centro 13 mm más alto que las puntas). Rectas se leían en V
+  // Cejas amables: finas, arqueadas hacia arriba (el centro 13 mm más alto que
+  // las puntas) y con la punta de adentro un poco más alta. Rectas se leían en V
   // (enojo) con la cabeza girada o mirando abajo (auditoría v1: 11.6, 39.3, 70.8 s).
   for (const e of m.userData.eyes) {
     const bp = e.brow.geometry.attributes.position;
     for (let i = 0; i < bp.count; i++) { const y = bp.getY(i); bp.setX(i, bp.getX(i) + 0.006 - y * y * 2.0); }
     bp.needsUpdate = true; e.brow.geometry.computeVertexNormals();
-    e.brow.rotation.z = PI / 2 - 0.04 * e.s; e.brow.scale.x = 0.75;
+    e.brow.rotation.z = PI / 2 - 0.12 * e.s; e.brow.scale.x = 0.75;
   }
   // Mangas cortas de la camisa.
   for (const s of [-1, 1]) m.userData.arms[s].sh.add(at(mesh(G.cyl(0.13, 0.125, 0.14, 18), mat(camisa, { r: 0.65 })), 0, -0.07, 0));

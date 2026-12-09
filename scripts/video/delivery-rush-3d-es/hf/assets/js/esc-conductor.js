@@ -311,23 +311,33 @@ export async function ganancia(ctx) {
   // por delante del canto (ronda 1: antes las manos quedaban a los lados y no
   // se leía que lo tuviera).
   const CH = V(-0.27, 1.25, 0.77);
-  const Rc = R * ESC_M, Hc = (T + 0.05) / 2 * ESC_M;
+  const ESC_Z = 0.55; // y más delgada (de canto) en las manos: el antebrazo pasa por detrás sin tocarla
+  const Rc = R * ESC_M, Hc = (T + 0.05) / 2 * ESC_M * ESC_Z;
   const ANG9 = { 1: -PI / 2 + 0.72, [-1]: -PI / 2 - 0.88 };
   const discoM = new THREE.Matrix4().makeTranslation(CH.x, CH.y, CH.z);
   // El rótulo «85 %» sobresale de la cara: los dedos tampoco lo pisan.
-  const t85M = new THREE.Matrix4().makeTranslation(CH.x - 0.05 * ESC_M, CH.y - 0.14 * ESC_M, CH.z + (T / 2 + 0.035) * ESC_M);
-  const sdf9 = sdfUnion(sdfDisco(discoM, Rc, Hc, 0.02), sdfCaja(t85M, 0.36 * ESC_M, 0.15 * ESC_M, 0.035 * ESC_M, 0.01));
+  const t85M = new THREE.Matrix4().makeTranslation(CH.x - 0.05 * ESC_M, CH.y - 0.14 * ESC_M, CH.z + (T / 2 + 0.035) * ESC_M * ESC_Z);
+  const sdf9 = sdfUnion(sdfDisco(discoM, Rc, Hc, 0.015), sdfCaja(t85M, 0.36 * ESC_M, 0.15 * ESC_M, 0.035 * ESC_M * ESC_Z, 0.01));
+  // Distancia del antebrazo (cápsula de radio 0.1, su punta llega más allá de
+  // la palma) a la porción: el canto no puede meterse en la muñeca.
+  const _w = V();
+  const aireAntebrazo = (s) => { c.updateMatrixWorld(true); const el = c.userData.arms[s].el; let d = 1e9; for (let k = 0; k <= 8; k++) d = Math.min(d, sdf9(el.localToWorld(_w.set(0, -0.05 - 0.16 * k / 8, 0))) - 0.1); return d; };
   const sostenerDisco = (o) => {
     const p = { ...P0 };
-    const caja3 = new THREE.Box3(V(CH.x - Rc, CH.y - Rc, CH.z - Hc), V(CH.x + Rc, CH.y + Rc, CH.z + Hc)).expandByScalar(0.05);
     for (const s of [-1, 1]) {
       const a = ANG9[s], dir = V(Math.cos(a), Math.sin(a), 0);
-      const obj = CH.clone().addScaledVector(dir, Rc + 0.083 + (o.aire ?? 0.016) + (o.extra ?? 0)); obj.z += o.dz ?? 0.03; obj.y += o.dy ?? 0;
-      const r = alcanzar(c, s, obj, dir.clone().negate(), p, {
-        wN: 1.4, dedosDir: V(-s * 0.15, 0.1, 1).normalize(), wD: 0.5,
-        inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4], [-1.2, -s * 0.8, 0.2, -0.8]],
-      });
-      if (globalThis.__dbgD) console.log("disco", s, r.toFixed(4));
+      let aire = o.aire ?? 0.01, r = 0;
+      for (let it = 0; it < 12; it++) {
+        const obj = CH.clone().addScaledVector(dir, Rc + 0.083 + aire + (o.extra ?? 0)); obj.z += o.dz ?? 0.02; obj.y += o.dy ?? 0;
+        r = alcanzar(c, s, obj, dir.clone().negate(), p, {
+          wN: 1.4, dedosDir: V(-s * 0.15, 0.1, 1).normalize(), wD: 0.5,
+          inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4], [-1.2, -s * 0.8, 0.2, -0.8]],
+        });
+        c.pose(p);
+        if (o.extra || aireAntebrazo(s) >= 0.004) break;
+        aire += 0.005;
+      }
+      if (globalThis.__dbgD) console.log("disco", s, r.toFixed(4), "aire", aire.toFixed(3), "antebrazo", aireAntebrazo(s).toFixed(4));
     }
     c.pose(p);
     for (const s of [-1, 1]) { c.userData.dedos[s](o.extra ? 0.1 : 0.3); pulgar(c, s, "plano"); if (!o.extra) cerrarSDF(c, s, sdf9, { aire: 0.008 }); }
@@ -400,7 +410,7 @@ export async function ganancia(ctx) {
         const asienta = Math.sin(PI * seg(t, T9.llega, T9.llega + 0.35, E.lin)) * -0.02;
         pzA.position.set(pTmp.x - moneda.position.x, pTmp.y - moneda.position.y + asienta, pTmp.z - moneda.position.z);
         pzA.rotation.set(0, 0, Math.sin(PI * u) * 0.3 * (1 - u));
-        pzA.scale.setScalar(lerp(1, ESC_M, E.inOut(u)));
+        pzA.scale.setScalar(lerp(1, ESC_M, E.inOut(u))); pzA.scale.z *= lerp(1, ESC_Z, E.inOut(u));
       }
       // Rótulo «85 %»: crece en «ochenta y cinco por ciento».
       t85g.scale.setScalar(crece(t, 51.6, 0.5));
@@ -897,7 +907,7 @@ export async function caminos(ctx) {
   if (globalThis.__dbgD) globalThis.__dbgD.caminos = { THREE, scene, camera, c, cl, cj, casa, mt, mons: mons.map((q) => q.m), rp2, lt };
   const CAM = {
     // Ronda 1: más cerca y más bajo (la mitad de abajo era solo pasto).
-    izq: { p: V(-0.55, 3.0, 7.0), l: V(-0.75, 0.2, -1.2) },
+    izq: { p: V(-0.72, 3.0, 7.0), l: V(-0.92, 0.2, -1.2) },
     der: { p: V(1.05, 3.0, 7.6), l: V(1.15, 0.25, -1.1) },
     ancho: { p: V(0.25, 4.0, 10.2), l: V(0.25, 0.15, -0.9) },
   };
@@ -906,11 +916,11 @@ export async function caminos(ctx) {
     scene, camera, bloom: 0.45, vig: 0.24,
     update(t) {
       // Cámara: lado izquierdo (1.ª pregunta) → derecho («¿O una nueva forma») → los dos.
-      const k1 = seg(t, 65.85, 66.75, E.inOut), k2 = seg(t, 69.85, 71.05, E.inOut);
+      const k1 = seg(t, 65.85, 66.75, E.inOut), k2 = seg(t, 69.55, 70.8, E.inOut);
       pc.lerpVectors(CAM.izq.p, CAM.der.p, k1).lerp(CAM.ancho.p, k2);
       lc.lerpVectors(CAM.izq.l, CAM.der.l, k1).lerp(CAM.ancho.l, k2);
       // Deriva lateral lenta en el primer plano (sin acercar: el encuadre no cambia de tamaño).
-      const dr = 0.3 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
+      const dr = -0.25 * seg(t, 61.5, 65.85, E.inOutSine) * (1 - k1);
       camera.position.set(pc.x + dr, pc.y, pc.z); camera.lookAt(lc);
       // Clienta: la puerta se abre detrás; mira a la cámara, parpadea, sonríe.
       casa.userData.abrir(seg(t, 61.75, 62.5, E.inOut));
@@ -945,7 +955,7 @@ export async function caminos(ctx) {
       rp2.scale.setScalar(Math.max(0.0001, kr));
       rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.25 * seg(t, 69.65, 70.45, E.inOut);
       // El letrero de la bifurcación crece cuando la cámara se abre.
-      lt.scale.setScalar(crece(t, 69.7, 0.5));
+      lt.scale.setScalar(crece(t, 70.15, 0.45));
       rp2.rotation.y = -0.35 + 0.08 * Math.sin(t * 1.1);
       rp2.userData.caraM.emissiveIntensity = lerp(0.05, 0.6, ke);
       rp2.userData.minutero.rotation.z = -t * 1.6; rp2.userData.horario.rotation.z = -t * 0.14 - 1.2;
