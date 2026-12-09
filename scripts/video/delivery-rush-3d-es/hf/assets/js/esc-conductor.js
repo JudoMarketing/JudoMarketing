@@ -516,7 +516,7 @@ export async function eliges(ctx) {
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
 
   const T10 = { toca0: 57.42, toca: 57.88, suelta: 58.08, vuelve: 58.62, aparta: 58.15, sube: 58.62, reloj0: 59.3, llega: 60.2, cierra: 60.45 };
-  const RIN = V(-2.7, 1.4, 1.35);
+  const RIN = V(-2.7, 1.22, 1.35);
   if (globalThis.__dbgD) globalThis.__dbgD.eliges = { THREE, scene, camera, c, cards, sel, rl, mt };
 
   return {
@@ -569,7 +569,7 @@ export async function eliges(ctx) {
         // centro, se acerca a las manos.
         const ux = seg(t, T10.reloj0, T10.llega - 0.25, E.out), uz = seg(t, T10.llega - 0.4, T10.llega, E.inOut);
         const asienta = -0.02 * Math.sin(PI * seg(t, T10.llega, T10.llega + 0.35, E.lin));
-        rl.position.set(lerp(RIN.x, CH.x, ux), lerp(RIN.y, CH.y, u) + 0.08 * Math.sin(PI * ux) + asienta, lerp(RIN.z, CH.z, uz));
+        rl.position.set(lerp(RIN.x, CH.x, ux), lerp(RIN.y, CH.y, u) + 0.05 * Math.sin(PI * ux) + asienta, lerp(RIN.z, CH.z, uz));
         rl.rotation.set(0, 0.3 * (1 - ux), 0.4 * Math.sin(ux * PI * 1.5) * (1 - ux));
       }
       const kGlow = seg(t, 60.35, 60.8, E.out);
@@ -623,17 +623,17 @@ function casita(o = {}) {
 // Letrero de dos flechas en la bifurcación.
 function letrero(font) {
   const g = new THREE.Group(), mad = mat("#d9b98c", { r: 0.8 });
-  g.add(at(mesh(G.cyl(0.05, 0.06, 1.9, 12), mad), 0, 0.95, 0));
+  g.add(at(mesh(G.cyl(0.05, 0.06, 1.5, 12), mad), 0, 0.75, 0));
   const flecha = (txt, s, y, bg, fg) => {
-    const L = 1.05, H = 0.36;
+    const L = 0.9, H = 0.32;
     const sh = new THREE.Shape(); sh.moveTo(0, -H / 2); sh.lineTo(L - 0.2, -H / 2); sh.lineTo(L, 0); sh.lineTo(L - 0.2, H / 2); sh.lineTo(0, H / 2); sh.closePath();
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 });
     const b = mesh(geo, mat(bg, { r: 0.6 })); b.position.set(s > 0 ? -0.08 : 0.08, y, -0.025); b.scale.x = s; g.add(b);
-    const tx = text3d(font, txt, { size: 0.17, depth: 0.02, bevel: 0.006, bevelSize: 0.004, mat: mat(fg, { r: 0.5 }) });
-    tx.position.set(s * 0.46, y, 0.06); g.add(tx);
+    const tx = text3d(font, txt, { size: 0.15, depth: 0.02, bevel: 0.006, bevelSize: 0.004, mat: mat(fg, { r: 0.5 }) });
+    tx.position.set(s * 0.4, y, 0.06); g.add(tx);
   };
-  flecha("Enviar", -1, 1.62, DRC.naranja, "#ffffff");
-  flecha("Ganar", 1, 1.2, DRC.carbon, "#ffffff");
+  flecha("Enviar", -1, 1.3, DRC.naranja, "#ffffff");
+  flecha("Ganar", 1, 0.94, DRC.carbon, "#ffffff");
   return sombrasG(g);
 }
 // Palomita verde en un círculo (para el reloj que «se paga»).
@@ -705,7 +705,7 @@ export async function caminos(ctx) {
   const mt = moto(); mt.position.set(2.75, 0, -2.0); mt.rotation.y = -0.55; scene.add(mt);
   const c = conductor({ casco: true, visorAbierto: 1 });
   c.position.set(1.35, 0, -1.05); scene.add(c);
-  const lt = letrero(ctx.font); lt.position.set(0, 0, 1.3); scene.add(lt);
+  const lt = letrero(ctx.font); lt.position.set(0, 0, 1.6); scene.add(lt);
   scene.updateMatrixWorld(true);
   const dedos0 = capDedos(c);
   const P0 = { shLx: 0.04, shRx: -0.06, shLz: 0.12, shRz: 0.15, elL: -0.25, elR: -0.2, smile: 1 };
@@ -732,10 +732,10 @@ export async function caminos(ctx) {
   }
   c.pose(P0); ponDedos(c, dedos0, dedos0, 0);
   // Reloj con palomita: flota sobre la moto; se enciende en «se paga».
-  const RP = V(2.45, 2.3, -1.45);
+  const RP = V(2.3, 2.36, -1.4);
   const rp2 = reloj({ r: 0.3, fondo: 0.15 }); rp2.position.copy(RP); scene.add(rp2);
   const chk = palomita(); chk.position.set(0.25, -0.22, 0.12); rp2.add(chk);
-  const halo = mesh(new THREE.TorusGeometry(0.42, 0.025, 10, 48), new THREE.MeshStandardMaterial({ color: "#c9ffd9", emissive: "#3fbf6a", emissiveIntensity: 1.4, roughness: 0.5 }), false); halo.position.z = -0.04; rp2.add(halo);
+  const halo = mesh(new THREE.TorusGeometry(0.37, 0.022, 10, 48), new THREE.MeshStandardMaterial({ color: "#c9ffd9", emissive: "#3fbf6a", emissiveIntensity: 1.4, roughness: 0.5 }), false); halo.position.z = -0.04; rp2.add(halo);
 
   if (globalThis.__dbgD) globalThis.__dbgD.caminos = { THREE, scene, camera, c, cl, cj, casa, mt, mons: mons.map((q) => q.m), rp2, lt };
   const CAM = {
@@ -775,7 +775,7 @@ export async function caminos(ctx) {
       // Reloj con palomita: tenue hasta «se paga», luego se enciende.
       const kr = seg(t, 66.6, 67.1, E.outBack), ke = seg(t, 69.2, 69.6, E.out);
       rp2.scale.setScalar(Math.max(0.0001, kr));
-      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8);
+      rp2.position.y = RP.y + 0.05 * Math.sin(t * 1.8) + 0.5 * seg(t, 69.65, 70.45, E.inOut);
       // El letrero de la bifurcación crece cuando la cámara se abre.
       lt.scale.setScalar(crece(t, 70.3, 0.5));
       rp2.rotation.y = -0.35 + 0.08 * Math.sin(t * 1.1);

@@ -267,6 +267,7 @@ export async function oferta(ctx) {
     p.nod = (p.nod ?? 0) + 0.1 * seg(t, 10.9, 11.2) * (1 - seg(t, 11.7, 12.1));
     p.smile = 1 + 0.3 * seg(t, 11.6, 11.95, E.outBack);
     // Clavado: el brazo vuelve a resolverse en cada cuadro para que la mano no se mueva del palo.
+    mano.quaternion.identity(); // la muñeca se pone después; el brazo no depende del cuadro anterior
     if (t > 11.7) alcanzar(cl, 1, manoPP.p, manoPP.n, p, { wN: 3, dedosDir: manoPP.f, wD: 3, inicios: [[p.shRx, p.shRy, p.shRz, p.elR]] });
     p.blink = blinkAt(t, 3);
     p.cock = 0.03 * Math.sin(t * 2.2) * (1 - seg(t, 10.8, 11.0));
@@ -597,7 +598,7 @@ export async function evaluan(ctx) {
 
   // --- conductores, cartel «Tu oferta» y el de la contraoferta ---
   const A = conductor({ casco: true, visorAbierto: 1 }); A.position.set(0.95, 0, -1.56); scene.add(A);
-  const B = conductor({ casco: true, visorAbierto: 1, piel: "#8f5c3c", piel2: "#7d4f33" }); B.position.set(2.97, 0, -1.6); B.rotation.y = -0.1; scene.add(B);
+  const B = conductor({ casco: true, visorAbierto: 1, piel: "#8f5c3c", piel2: "#7d4f33" }); B.position.set(3.12, 0, -1.62); B.rotation.y = -0.1; scene.add(B);
   const baseC = at(new THREE.Group(), 2.16, 0, -1.2); scene.add(baseC);
   baseC.add(at(mesh(G.cyl(0.26, 0.3, 0.14, 32), mat("#26272d", { r: 0.6 })), 0, 0.07, 0));
   baseC.add(at(mesh(G.cyl(0.305, 0.305, 0.03, 32), mat(DRC.naranja, { r: 0.55 })), 0, 0.03, 0));
@@ -655,8 +656,8 @@ export async function evaluan(ctx) {
   const contra = cartelOferta("Contraoferta", { ancho: 0.98, altoCartel: 0.5, palo: 1.1 }); scene.add(contra);
   const nB = V3(0.96, 0, -0.29).normalize(), fB = V3(0.29, 0, 0.96).normalize();
   const CUB = { bend: 0.0, nod: -0.02, shRx: 0.06, shRz: 0.16, elR: -0.3, shLx: 0.08, shLz: 0.14, elL: -0.28 };
-  const PB2 = { ...CUB, bend: -0.05, nod: -0.1 };
-  agarrePalo(B, -1, V3(2.28, 1.74, -1.3), nB, fB, PB2);
+  const PB2 = { ...CUB, bend: -0.05, nod: -0.1, side: -0.05, cock: -0.06 };
+  agarrePalo(B, -1, V3(2.38, 1.72, -1.32), nB, fB, PB2);
   B.pose(PB2); orientarMano(B, -1, nB.clone().negate(), fB);
   const ejeB = ejeDesdeMano(B, -1);
   const GRIPB = 0.3;
@@ -665,8 +666,19 @@ export async function evaluan(ctx) {
   B.userData.dedos[-1](1); pulgar(B, -1, "plano"); cerrarSobre(B, -1, contra.children[1]);
   const GRIP_B = leerDedos(B, -1), ABIERTA_B = dedosAbiertos(B, -1, 0.35);
   const RB = rigido(B, -1, contra);
+  // Crece en dos partes: el palito sale de la mano y el cartel crece hacia arriba desde su punta.
+  const cPunta = contra.children[0], cPalo = contra.children[1], cTabla = contra.userData.tabla;
+  const Y0 = { punta: cPunta.position.y, palo: cPalo.position.y, tabla: cTabla.position.y }, TOPE = contra.userData.palo;
+  const crecerContra = (k1, k2) => {
+    k1 = Math.max(0.001, k1); k2 = Math.max(0.001, k2);
+    cPalo.scale.y = k1; cPalo.position.y = GRIPB + (Y0.palo - GRIPB) * k1;
+    cPunta.scale.setScalar(k1); cPunta.position.y = GRIPB + (Y0.punta - GRIPB) * k1;
+    const tope = GRIPB + (TOPE - GRIPB) * k1;
+    cTabla.scale.setScalar(k2); cTabla.position.y = tope + (Y0.tabla - TOPE) * k2;
+    cTabla.visible = k2 > 0.002;
+  };
   const qBaja = qEuler(0, 0.06, 0.32);
-  const PB1 = resolverRigido(RB, { ...CUB, bend: 0.04, nod: 0.04 }, V3(2.6, 0.98, -1.44), qBaja);
+  const PB1 = resolverRigido(RB, { ...CUB, bend: 0.04, nod: 0.04 }, V3(2.74, 0.98, -1.46), qBaja);
   const PB0 = { ...CUB };
   const manoAt = (m, s, p) => { m.pose(p); m.updateMatrixWorld(true); return m.userData.arms[s].hand.getWorldPosition(V3()); };
   const manoB1 = manoAt(B, -1, PB1), manoB2 = manoAt(B, -1, PB2);
@@ -705,6 +717,7 @@ export async function evaluan(ctx) {
     if (t < 17.6) { seguir(RA, null, disQ, 1 - seg(t, 17.38, 17.6)); dis.visible = false; }
     else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.6, 17.95, E.lin))); }
     else {
+      dis.visible = true;
       seguir(RA, null, disQ, seg(t, 18.95, 19.3));
       ponerMatriz(dis, DIS_M); const u = t - 18.42, w = 0.07 * Math.exp(-u * 8) * Math.sin(u * 30);
       dis.scale.set(1 + w, 1 + w, 1 - w);
@@ -725,13 +738,13 @@ export async function evaluan(ctx) {
     const ov = t > 19.98 ? 0.07 * Math.exp(-(t - 19.98) * 6) * Math.sin((t - 19.98) * 20) : 0;
     const qB = qBaja.clone().slerp(qCa, seg(t, 19.56, 19.98, E.out));
     if (ov) qB.multiply(qEuler(0, 0, ov));
-    if (t < 19.76) { seguir(RB, null, qB, 1 - seg(t, 19.4, 19.7)); contra.visible = false; }
-    else { contra.visible = true; seguir(RB, contra, qB, 0); crecerDesde(contra, V3(0, GRIPB, 0), E.out(seg(t, 19.76, 20.06, E.lin))); }
+    if (t < 19.86) { seguir(RB, null, qB, 1 - seg(t, 19.4, 19.7)); contra.visible = false; }
+    else { contra.visible = true; seguir(RB, contra, qB, 0); crecerContra(E.out(seg(t, 19.86, 20.0, E.lin)), E.outBack(seg(t, 19.96, 20.22, E.lin))); }
     // cámara: del mapa a los conductores, sin corte
     const kc = seg(t, T_CAM0, T_CAM1, E.inOut);
     const k1 = seg(t, 12.25, 17.05, E.lin);
     const P0 = V3(lerp(0.3, 0.42, k1), lerp(7.3, 6.9, k1), lerp(5.9, 5.4, k1)), L0 = V3(lerp(0.32, 0.38, k1), 0.95, lerp(0.62, 0.55, k1));
-    const P1 = V3(2.2, 3.95, 8.7), L1 = V3(2.2, 0.98, -1.1);
+    const P1 = V3(2.3, 4.1, 9.25), L1 = V3(2.3, 0.98, -1.1);
     const k2 = seg(t, T_CAM1, 21.3, E.lin);
     P1.z -= 0.35 * k2; P1.x -= 0.05 * k2;
     camera.position.lerpVectors(P0, P1, kc); camera.position.y += Math.sin(kc * PI) * 0.6;
@@ -822,6 +835,9 @@ export async function motivado(ctx) {
   const ZM = 0.55, X0 = -0.55;
   const veh = new THREE.Group(); veh.position.set(X0, 0, ZM); veh.rotation.y = PI / 2; scene.add(veh);
   const m = moto(); const ZR = 0.7 * m.userData.escala; // contacto de la rueda de atrás
+  // La suela del conductor montado entraba 6.5 mm en la punta de la última aleta
+  // del motor: en esta moto las cuatro aletas son un 10 % más angostas.
+  { const g0 = m.getObjectByName("motor"), hs = g0.parent.children, i0 = hs.indexOf(g0); for (let i = 1; i <= 4; i++) hs[i0 + i].scale.x = 0.9; }
   const piv = at(new THREE.Group(), 0, 0, -ZR); veh.add(piv);
   m.position.z = ZR; piv.add(m);
   const c = conductor({ casco: true, visorAbierto: 1 });
@@ -844,8 +860,8 @@ export async function motivado(ctx) {
   for (const [y, z, l] of [[0.35, 0.25, 1], [0.75, 0.1, 0.8], [1.15, 0.05, 1.1], [1.55, 0.2, 0.7], [0.55, 0.95, 0.9], [1.3, 0.9, 0.75]]) {
     const e = new THREE.Mesh(G.box(1, 0.045, 0.045, 0.02), estM); e.userData = { y, z, l }; e.castShadow = false; scene.add(e); estelas.push(e);
   }
-  const ZONA = { t0: 25.18 };
-  const xMoto = (t) => { const u = Math.max(0, t - ZONA.t0); return X0 + 13 * u * u + 1.2 * u; };
+  const T_SALE = 25.18; // arranca en «misión» (25.23)
+  const xMoto = (t) => { const u = Math.max(0, t - T_SALE); return X0 + 13 * u * u + 1.2 * u; };
   const update = (t) => {
     // posición y vibración del motor
     const x = xMoto(t), rev = seg(t, 23.8, 24.3) * (1 - seg(t, 25.2, 25.4));
@@ -878,7 +894,7 @@ export async function motivado(ctx) {
     // polvo naranja donde arranca y estelas detrás
     polvo.position.set(X0 - ZR, 0.05, ZM);
     polvo.update(seg(t, 25.18, 26.2, E.lin), 2.2);
-    const vel = 26 * Math.max(0, t - ZONA.t0) + 1.2;
+    const vel = 26 * Math.max(0, t - T_SALE) + 1.2;
     const kE = seg(t, 25.22, 25.4) * (1 - seg(t, 25.95, 26.3));
     estM.opacity = 0.85 * kE;
     for (const e of estelas) {
