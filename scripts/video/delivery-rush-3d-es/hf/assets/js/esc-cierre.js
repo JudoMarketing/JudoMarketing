@@ -133,7 +133,7 @@ function local(ctx) {
   g.add(at(mesh(G.box(W - 0.9, 0.16, 0.08, 0.03), naranja), 0, 2.72, FZ + 0.04));
   g.add(at(mesh(G.box(W - 0.9, 0.05, 0.08, 0.02), naranja2), 0, 2.56, FZ + 0.04));
   // Letrero grande con el logo (caja de luz) y su marco.
-  const LW = 3.6, LH = LW * (360 / 760), LY = 5.02;
+  const LW = 3.6, LH = LW * (360 / 760), LY = 4.97;
   g.add(at(mesh(G.box(LW + 0.34, LH + 0.34, 0.22, 0.1), mat("#0e0e10", { r: 0.6 })), 0, LY, FZ + 0.12));
   for (const [x, y, w, h] of [[0, LH / 2 + 0.11, LW + 0.16, 0.045], [0, -LH / 2 - 0.11, LW + 0.16, 0.045], [LW / 2 + 0.11, 0, 0.045, LH + 0.26], [-LW / 2 - 0.11, 0, 0.045, LH + 0.26]]) {
     g.add(at(mesh(G.box(w, h, 0.04, 0.015), new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0.55, roughness: 0.5 }), false), x, LY + y, FZ + 0.245));
@@ -255,7 +255,7 @@ export async function llamado(ctx) {
   // ---------- el local y su barrio ----------
   const loc = local(ctx); scene.add(loc);
   const banner = pancarta("deliveryrushflorida.com", 5.8, 0.8);
-  banner.position.set(0, 3.93, FZ + 0.16); scene.add(banner);
+  banner.position.set(0, 3.83, FZ + 0.16); scene.add(banner);
   const ed1 = edificioDeco({ color: "rosa", ancho: 3.4, alto: 4.6, fondo: 2.0, pisos: 3 }); ed1.position.set(-5.35, 0, FZ - 0.9); scene.add(ed1);
   const ed2 = edificioDeco({ color: "menta", ancho: 3.4, alto: 5.0, fondo: 2.0, pisos: 3 }); ed2.position.set(5.35, 0, FZ - 0.9); scene.add(ed2);
   const ed3 = edificioDeco({ color: "celeste", ancho: 3.2, alto: 6.4, fondo: 2.0, pisos: 4 }); ed3.position.set(-8.4, 0, FZ - 2.6); scene.add(ed3);
@@ -273,8 +273,8 @@ export async function llamado(ctx) {
   const mt = moto(); mt.position.set(2.85, 0, -0.75); mt.rotation.y = -PI / 2 - 0.35; scene.add(mt);
   // Calle de adelante con un auto y una van de Delivery Rush estacionados.
   const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "atras" }); cal.position.set(0, 0.012, 7.5); scene.add(cal);
-  const au = auto(); au.position.set(-2.1, 0.012, 7.15); au.rotation.y = PI / 2; scene.add(au);
-  const vn = van(); vn.position.set(2.6, 0.012, 7.3); vn.rotation.y = -PI / 2; scene.add(vn);
+  const au = auto(); au.position.set(2.45, 0.012, 7.15); au.rotation.y = PI / 2; scene.add(au);
+  const vn = van(); vn.position.set(-1.35, 0.012, 7.3); vn.rotation.y = -PI / 2; scene.add(vn);
   // Nubes y sol bajo.
   for (const [x, y, z, s, sd] of [[-6, 10.5, -14, 1.6, 3], [5, 11.5, -16, 1.9, 5], [0.5, 13, -20, 1.4, 8]]) { const c = cloud(sd, s); c.position.set(x, y, z); scene.add(c); }
 
@@ -305,9 +305,9 @@ export async function llamado(ctx) {
   const rutaCo = ruta(A_R, C_R, 0.22, uR, 70.7, 73.45);
 
   // ---------- botones y pancarta ----------
-  const btnC = boton(["Regístrate", "como cliente"], { w: 3.0, h: 1.24, colaX: 0.15 });
+  const btnC = boton(["Regístrate", "como cliente"], { w: 3.0, h: 1.2, colaX: 0.15 });
   btnC.position.set(-1.9, 2.6, 1.55); btnC.rotation.x = -0.36; scene.add(btnC);
-  const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.24, colaX: 0.2 });
+  const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.2, colaX: 0.2 });
   btnD.position.set(1.5, 2.72, 1.55); btnD.rotation.x = -0.36; scene.add(btnD);
   const chispas = [];
 
@@ -372,7 +372,7 @@ export async function llamado(ctx) {
     // todo; 77.5: empuje lento hacia el logo del letrero.
     const LY = loc.userData.LY;
     let pos = key(t, [[71.3, [0.3, 8.6, 17.2]], [72.6, [0, 11, 21], E.inOut], [77.5, [-0.15, 11.05, 20.6], E.inOut]]);
-    let tg = key(t, [[71.3, [0.15, 0.6, -0.6]], [72.6, [0, -0.25, -1], E.inOut], [77.5, [0, -0.2, -1.05], E.inOut]]);
+    let tg = key(t, [[71.3, [0.15, 0.6, -0.6]], [72.6, [0, -0.3, -1], E.inOut], [77.5, [0, -0.26, -1.05], E.inOut]]);
     const kE = seg(t, 77.5, 79.0, E.inOut);
     if (kE > 0) {
       pos = pos.map((v, i) => lerp(v, [0, LY + 2.4, FZ + 13.0][i], kE));

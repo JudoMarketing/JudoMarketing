@@ -361,10 +361,10 @@ function sombrilla(c1, c2, r = 0.9) {
 // El panel crece desde su centro (userData.panel); los postes, desde el suelo.
 function cartelLogo(logo, alto = 5.4) {
   const g = new THREE.Group();
-  const W = 5.0, H = (W * 360) / 760;
+  const W = 6.2, H = (W * 360) / 760;
   const postes = new THREE.Group(); g.add(postes);
   const gris = mat("#2b2c32", { r: 0.5, m: 0.3 });
-  for (const x of [-1.5, 1.5]) {
+  for (const x of [-1.9, 1.9]) {
     postes.add(at(mesh(G.cyl(0.1, 0.13, alto, 14), gris), x, alto / 2, -0.25));
     postes.add(at(mesh(G.cyl(0.22, 0.26, 0.18, 16), gris), x, 0.09, -0.25));
   }
@@ -374,7 +374,7 @@ function cartelLogo(logo, alto = 5.4) {
   const cara = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: logo, toneMapped: false }));
   cara.position.z = 0.175; panel.add(cara);
   // Focos que iluminan el cartel desde abajo.
-  for (const x of [-1.2, 1.2]) {
+  for (const x of [-1.5, 1.5]) {
     const f = at(new THREE.Group(), x, -H / 2 - 0.2, 0.45); panel.add(f);
     f.add(at(mesh(G.cyl(0.02, 0.02, 0.4, 6), gris), 0, 0, -0.2)).children.at(-1).rotation.x = PI / 2;
     const cono = mesh(G.cyl(0.07, 0.11, 0.16, 12), gris); cono.rotation.x = -0.9; f.add(cono);
@@ -393,63 +393,100 @@ function baldosasTex() {
   }, { repeat: [12, 6] });
 }
 
-// Recorrido de un vehículo: recta por el carril (z = carril, hacia +x) desde
-// x0 y curva a la derecha hasta su lugar (x, z) con el rumbo final psi.
-function recorrido(x0, carril, xGiro, fin, psi, l1, l2) {
+// Recorrido de un vehículo: entra por Ocean Drive (carril z = zc, hacia +x)
+// desde x0, dobla a la derecha en xT (radio rT, queda hacia +z, la cámara) y
+// baja hasta su lugar fin = [x, z] con el rumbo final psi.
+function recorrido(x0, zc, xT, rT, fin, psi, l1, l2) {
   const p = new THREE.CurvePath();
-  const A = new THREE.Vector3(x0, 0, carril), B = new THREE.Vector3(xGiro, 0, carril);
-  const D = new THREE.Vector3(fin[0], 0, fin[1]);
+  const A = new THREE.Vector3(x0, 0, zc), B = new THREE.Vector3(xT, 0, zc), C = new THREE.Vector3(xT + rT, 0, zc + rT);
+  const D = new THREE.Vector3(fin[0], 0, fin[1]), dir = new THREE.Vector3(Math.sin(psi), 0, Math.cos(psi));
   p.add(new THREE.LineCurve3(A, B));
-  p.add(new THREE.CubicBezierCurve3(B, new THREE.Vector3(xGiro + l1, 0, carril), D.clone().addScaledVector(new THREE.Vector3(Math.sin(psi), 0, Math.cos(psi)), -l2), D));
+  p.add(new THREE.CubicBezierCurve3(B, new THREE.Vector3(xT + rT * 0.55, 0, zc), new THREE.Vector3(xT + rT, 0, zc + rT * 0.45), C));
+  p.add(new THREE.CubicBezierCurve3(C, C.clone().add(new THREE.Vector3(0, 0, l1)), D.clone().addScaledVector(dir, -l2), D));
   p.L = p.getLength();
   return p;
+}
+// Muro bajo ondulado (serpentina de Lummus Park) a lo largo de x: tramos
+// cortos que siguen la curva, cuerpo rosa y remate menta.
+function muroOndulado(L, h) {
+  const g = new THREE.Group(), n = 72, zf = (x) => Math.sin(x * 0.9) * 0.45;
+  const rosa = mat("#f4b9c4", { r: 0.85 }), menta = mat("#8fd3bf", { r: 0.75 });
+  for (let i = 0; i < n; i++) {
+    const x0 = -L / 2 + (L * i) / n, x1 = x0 + L / n, z0 = zf(x0), z1 = zf(x1), l = Math.hypot(x1 - x0, z1 - z0) + 0.02, a = Math.atan2(z1 - z0, x1 - x0);
+    const c = mesh(caja0(l, h, 0.28), rosa); c.position.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2); c.rotation.y = -a; g.add(c);
+    const t = mesh(caja0(l, 0.08, 0.36), menta); t.position.set((x0 + x1) / 2, h + 0.04, (z0 + z1) / 2); t.rotation.y = -a; g.add(t);
+  }
+  return g;
+}
+// Raya blanca fina en el piso, de (x1, z1) a (x2, z2).
+function raya(x1, z1, x2, z2, w = 0.08) {
+  const L = Math.hypot(x2 - x1, z2 - z1), m = mesh(caja0(w, 0.006, L), mat("#f3efe6", { r: 0.8 }), false);
+  m.position.set((x1 + x2) / 2, 0.004, (z1 + z2) / 2); m.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+  return m;
 }
 
 export async function vehiculos(ctx) {
   const { scene, camera, key: sol } = stage({
-    top: "#6f9fe0", bottom: "#ffcf9e", fog: "#ffd2a6", fogNear: 30, fogFar: 95,
-    keyColor: "#ffd9ae", key: 2.7, keyPos: [-7, 11, 8], rimColor: "#ffe7c8", rim: 1.1, rimPos: [6, 5, -9],
-    hemiTop: "#d6e4ff", hemiBottom: "#c49a6c", hemi: 0.8, shadowSize: 11, fov: 40,
+    top: "#6f9fe0", bottom: "#ffcf9e", fog: "#ffd2a6", fogNear: 34, fogFar: 110,
+    keyColor: "#ffd9ae", key: 2.7, keyPos: [-7, 11, 9], rimColor: "#ffe7c8", rim: 1.1, rimPos: [6, 5, -9],
+    hemiTop: "#d6e4ff", hemiBottom: "#c49a6c", hemi: 0.8, shadowSize: 10, fov: 50,
   });
-  sol.target.position.set(0, 0, 2.5);
+  sol.target.position.set(0, 0, 0);
   const r = prng(2202);
-  // Ocean Drive: la calle a lo largo de x, la acera y la playa detrás; la
-  // plaza (adoquines pastel) adelante, a nivel de la calle.
-  const tramo = tramoCalle({ largo: 70, ancho: 3.6, acera: 2.0, aceras: "atras", baldosa: "#f1e3cc" }); scene.add(tramo);
-  const plaza = at(mesh(new THREE.PlaneGeometry(70, 12).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: baldosasTex(), roughness: 0.92 }), false), 0, 0.001, 7.8); plaza.receiveShadow = true; scene.add(plaza);
-  scene.add(at(mesh(caja0(70, 0.012, 0.12), mat("#eeeae2", { r: 0.8 })), 0, 0.006, 1.86));
+  // ---- Piso. Ocean Drive a lo largo de x (centro z = -5.4) con su acera
+  // atrás; de la calle sale hacia la cámara un patio de asfalto con tres
+  // lugares pintados, rodeado de adoquines pastel.
+  const tramo = tramoCalle({ largo: 80, ancho: 3.6, acera: 2.0, aceras: "atras", baldosa: "#f1e3cc" }); tramo.position.z = -5.4; scene.add(tramo);
+  const plaza = at(mesh(new THREE.PlaneGeometry(80, 24).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: baldosasTex(), roughness: 0.92 }), false), 0, -0.004, 8.4); plaza.receiveShadow = true; scene.add(plaza);
+  const patio = at(mesh(new THREE.PlaneGeometry(10.4, 8.4).rotateX(-PI / 2), mat("#3d3f47", { r: 0.95 }), false), 0, 0.0, 0.6); patio.receiveShadow = true; scene.add(patio);
+  for (const s of [-1, 1]) scene.add(at(mesh(G.box(0.16, 0.1, 8.4, 0.03), mat("#d4cdc0", { r: 0.85 })), s * 5.28, 0.03, 0.6));
+  // Lugares: dos rayas a los lados y una al frente, girados como cada vehículo.
+  const LUG = [{ x: -2.5, z: 2.1, psi: 0.34, w: 1.95, l: 4.0 }, { x: 0.2, z: 2.5, psi: 0.12, w: 1.7, l: 3.0 }, { x: 2.4, z: 2.45, psi: -0.5, w: 1.5, l: 3.0 }];
+  for (const q of LUG) {
+    const f = [Math.sin(q.psi), Math.cos(q.psi)], d = [Math.cos(q.psi), -Math.sin(q.psi)];
+    for (const s of [-1, 1]) { const cx = q.x + d[0] * s * q.w / 2, cz = q.z + d[1] * s * q.w / 2; scene.add(raya(cx - f[0] * q.l / 2, cz - f[1] * q.l / 2, cx + f[0] * q.l * 0.42, cz + f[1] * q.l * 0.42)); }
+    const fx = q.x + f[0] * q.l * 0.42, fz = q.z + f[1] * q.l * 0.42;
+    scene.add(raya(fx - d[0] * q.w / 2, fz - d[1] * q.w / 2, fx + d[0] * q.w / 2, fz + d[1] * q.w / 2));
+  }
   // Muro bajo blanco con remate menta entre la acera y la arena.
-  scene.add(at(mesh(G.box(70, 0.5, 0.3, 0.06), mat("#fbf6ee", { r: 0.8 })), 0, 0.25, -4.1));
-  scene.add(at(mesh(G.box(70, 0.08, 0.36, 0.03), mat("#8fd3bf", { r: 0.75 })), 0, 0.52, -4.1));
+  scene.add(at(mesh(G.box(80, 0.5, 0.3, 0.06), mat("#fbf6ee", { r: 0.8 })), 0, 0.25, -9.6));
+  scene.add(at(mesh(G.box(80, 0.08, 0.36, 0.03), mat("#8fd3bf", { r: 0.75 })), 0, 0.52, -9.6));
   // Arena y mar con franjas de espuma que se mueven.
-  scene.add(at(mesh(new THREE.PlaneGeometry(200, 14).rotateX(-PI / 2), mat("#f3dcb0", { r: 0.95 }), false), 0, 0.0, -11.2));
-  const mar = at(mesh(new THREE.PlaneGeometry(260, 140).rotateX(-PI / 2), mat("#3fb0c6", { r: 0.6 }), false), 0, -0.05, -88); scene.add(mar);
+  scene.add(at(mesh(new THREE.PlaneGeometry(240, 16).rotateX(-PI / 2), mat("#f3dcb0", { r: 0.95 }), false), 0, 0.0, -17.6));
+  scene.add(at(mesh(new THREE.PlaneGeometry(400, 200).rotateX(-PI / 2), mat("#3fb0c6", { r: 0.6 }), false), 0, -0.05, -125));
   const espuma = [];
-  for (let i = 0; i < 6; i++) { const e = at(mesh(new THREE.PlaneGeometry(200, 0.35 + i * 0.1).rotateX(-PI / 2), mat(i ? "#8fd6e2" : "#f6fbfb", { r: 0.7, opacity: i ? 0.7 : 0.95, unique: true }), false), 0, -0.03 + 0.001 * i, -18.3 - i * 3.2); scene.add(e); espuma.push(e); }
-  scene.add(at(mesh(new THREE.PlaneGeometry(200, 1.6).rotateX(-PI / 2), mat("#e7cf9f", { r: 0.95 }), false), 0, 0.002, -17.6));
-  // Palmeras en la acera de atrás, sombrillas y torres de salvavidas en la arena.
+  for (let i = 0; i < 6; i++) { const e = at(mesh(new THREE.PlaneGeometry(240, 0.4 + i * 0.12).rotateX(-PI / 2), mat(i ? "#8fd6e2" : "#f6fbfb", { r: 0.7, opacity: i ? 0.7 : 0.95, unique: true }), false), 0, -0.03 + 0.001 * i, -26.3 - i * 3.6); scene.add(e); espuma.push(e); }
+  scene.add(at(mesh(new THREE.PlaneGeometry(240, 1.6).rotateX(-PI / 2), mat("#e7cf9f", { r: 0.95 }), false), 0, 0.002, -25.4));
+  // Palmeras en la acera de Ocean Drive, sombrillas y torres de salvavidas.
   const palmas = [];
   for (let i = 0; i < 9; i++) {
-    const x = -14 + i * 3.5 + (r() - 0.5) * 0.6;
-    const p = palmera({ alto: 4.6 + r() * 1.4, semilla: 200 + i, inclinacion: 0.25 + r() * 0.3, dir: r() * PI * 2, largoHoja: 1.8, hojas: 9 });
-    p.position.set(x, 0.1, -3.1); scene.add(p); palmas.push(p);
+    const x = -15.5 + i * 3.8 + (r() - 0.5) * 0.6;
+    const p = palmera({ alto: 4.4 + r() * 1.3, semilla: 200 + i, inclinacion: 0.25 + r() * 0.3, dir: r() * PI * 2, largoHoja: 1.8, hojas: 9 });
+    p.position.set(x, 0.1, -8.4); scene.add(p); palmas.push(p);
   }
-  const t1 = torreSalvavidas({}); t1.position.set(-5.6, 0, -12); t1.rotation.y = 0.25; scene.add(t1);
-  const t2 = torreSalvavidas({ c1: "#ffd86b", c2: "#5fc4c0", c3: "#f4a6c0" }); t2.position.set(7.4, 0, -13); t2.rotation.y = -0.3; scene.add(t2);
-  for (const [x, z, c1, c2] of [[-2.6, -8.6, "#ff8a5c", "#fbf6ee"], [3.4, -9.4, "#5fc4c0", "#fbf6ee"], [-9.2, -9.0, "#ffd86b", "#f4a6c0"], [11.5, -8.4, "#ff8a5c", "#ffd86b"]]) scene.add(at(sombrilla(c1, c2), x, 0, z));
-  for (let i = 0; i < 7; i++) { const c = cloud(2240 + i, 1.8 + r()); c.position.set(-34 + i * 11, 12 + r() * 6, -60); scene.add(c); }
-  // Velero en el mar.
-  const velero = at(new THREE.Group(), -10, 0, -40); scene.add(velero);
+  const t1 = torreSalvavidas({}); t1.position.set(-6.4, 0, -19); t1.rotation.y = 0.25; scene.add(t1);
+  const t2 = torreSalvavidas({ c1: "#ffd86b", c2: "#5fc4c0", c3: "#f4a6c0" }); t2.position.set(7.6, 0, -20); t2.rotation.y = -0.3; scene.add(t2);
+  for (const [x, z, c1, c2] of [[-3.4, -13.4, "#ff8a5c", "#fbf6ee"], [3.8, -12.6, "#5fc4c0", "#fbf6ee"], [-10.2, -14.0, "#ffd86b", "#f4a6c0"], [11.5, -13.4, "#ff8a5c", "#ffd86b"]]) scene.add(at(sombrilla(c1, c2), x, 0, z));
+  for (let i = 0; i < 7; i++) { const c = cloud(2240 + i, 2.0 + r()); c.position.set(-40 + i * 13, 13 + r() * 6, -75); scene.add(c); }
+  const velero = at(new THREE.Group(), -12, 0, -50); scene.add(velero);
   velero.add(at(mesh(G.box(2.2, 0.4, 0.7, 0.15), mat("#fbf6ee", { r: 0.7 })), 0, 0.15, 0));
-  velero.add(at(mesh(new THREE.ConeGeometry(0.9, 2.6, 3), mat("#fbf6ee", { r: 0.8 })), 0.2, 1.65, 0)).children.at(-1).scale.z = 0.1;
-  // Plaza: macetas y bolardos en los bordes.
-  for (const [x, z, sem] of [[-5.6, 3.4, 21], [5.8, 3.6, 22], [-6.2, 7.6, 23], [6.6, 7.8, 24]]) { const m = maceta({ ancho: 1.3, semilla: sem, borde: "#3fae9f", fondo: 0.7 }); m.position.set(x, 0, z); scene.add(m); }
-  for (let i = 0; i < 4; i++) scene.add(at(mesh(G.cyl(0.09, 0.11, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), -4.6 + (i % 2) * 9.4, 0.3, 2.3 + Math.floor(i / 2) * 2.6));
-  // El cartel con el logo arriba, plantado en la arena.
-  const cartel = cartelLogo(ctx.logo, 5.6); cartel.position.set(0, 0, -7.4); scene.add(cartel);
-  const floridaTxt = text3d(ctx.font, "FLORIDA", { size: 0.52, depth: 0.14, color: "#ffffff", side: mat(DRC.naranja2, { r: 0.5 }) });
-  const placa = at(new THREE.Group(), 0, cartel.userData.yPanel - cartel.userData.H / 2 - 0.62, 0.05); cartel.add(placa);
-  placa.add(mesh(G.box(floridaTxt.userData.w + 0.7, 0.86, 0.16, 0.08), mat(DRC.naranja, { r: 0.55 })));
+  const vela = at(mesh(new THREE.ConeGeometry(0.9, 2.6, 3), mat("#fbf6ee", { r: 0.8 })), 0.2, 1.65, 0); vela.scale.z = 0.12; velero.add(vela);
+  // Plaza: palmeras en maceteros redondos, macetas y bolardos a los lados.
+  const palmas2 = [];
+  for (const [x, z, sem] of [[-5.4, 8.6, 301], [5.6, 9.2, 302], [-6.6, 3.2, 303], [6.9, 3.8, 304]]) {
+    scene.add(at(mesh(G.cyl(0.62, 0.55, 0.45, 28), mat("#fbf6ee", { r: 0.8 })), x, 0.22, z));
+    scene.add(at(mesh(G.cyl(0.56, 0.56, 0.04, 28), mat("#7a5a3a", { r: 0.95 })), x, 0.44, z));
+    const p = palmera({ alto: 4.6, semilla: sem, inclinacion: 0.3, dir: x < 0 ? 2.8 : 0.3, largoHoja: 1.9, hojas: 9 }); p.position.set(x, 0.44, z); scene.add(p); palmas2.push(p);
+  }
+  // Muro ondulado de Lummus Park (pastel) que cruza la plaza adelante.
+  const muro = muroOndulado(16, 0.55); muro.position.set(0, 0, 8.4); scene.add(muro);
+  for (const [x, z, sem] of [[-3.2, 6.6, 21], [3.4, 6.8, 22], [-7.8, 6.2, 23], [8.2, 6.6, 24]]) { const m = maceta({ ancho: 1.4, semilla: sem, borde: "#3fae9f", fondo: 0.7 }); m.position.set(x, 0, z); scene.add(m); }
+  for (let i = 0; i < 6; i++) scene.add(at(mesh(G.cyl(0.09, 0.11, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), (i < 3 ? -1 : 1) * 5.75, 0.3, -2.6 + (i % 3) * 2.6));
+  // ---- El cartel con el logo, plantado en la arena detrás de la calle.
+  const cartel = cartelLogo(ctx.logo, 3.0); cartel.position.set(0.2, 0, -12.2); scene.add(cartel);
+  const floridaTxt = text3d(ctx.font, "FLORIDA", { size: 0.6, depth: 0.14, color: "#ffffff", side: mat(DRC.naranja2, { r: 0.5 }) });
+  const placa = at(new THREE.Group(), 0, cartel.userData.yPanel + cartel.userData.H / 2 + 0.7, 0.05); cartel.add(placa);
+  placa.add(mesh(G.box(floridaTxt.userData.w + 0.8, 0.96, 0.16, 0.08), mat(DRC.naranja, { r: 0.55 })));
   floridaTxt.position.z = 0.12; placa.add(floridaTxt);
 
   // ---- Vehículos (frente +z). Cada uno va en un grupo: rumbo (y) afuera y
@@ -459,11 +496,11 @@ export async function vehiculos(ctx) {
   const cd = conductor({ casco: true, visorAbierto: 0 });
   montar(mt, cd);
   const vM = mk(mt), vA = mk(auto()), vV = mk(van());
-  const PSI = 0.42;
+  const ZC = -4.5;
   const rutas = {
-    M: { v: vM, ruta: recorrido(-9, 0.85, 0.4, [2.05, 5.7], PSI, 2.6, 2.4), ta: 4.85, tb: V.moto, p: 2.1 },
-    A: { v: vA, ruta: recorrido(-11, 0.85, -1.3, [-0.2, 4.15], PSI, 2.4, 2.2), ta: 5.45, tb: V.auto, p: 2.1 },
-    V: { v: vV, ruta: recorrido(-13, 0.85, -3.6, [-2.55, 2.3], PSI, 2.4, 2.0), ta: 5.95, tb: V.van, p: 2.1 },
+    M: { v: vM, ruta: recorrido(-9.5, ZC, 0.4, 1.6, [LUG[2].x, LUG[2].z], LUG[2].psi, 2.2, 1.8), ta: 4.75, tb: V.moto, p: 2.0 },
+    A: { v: vA, ruta: recorrido(-11, ZC, -1.6, 1.6, [LUG[1].x, LUG[1].z], LUG[1].psi, 2.2, 1.8), ta: 5.35, tb: V.auto, p: 2.0 },
+    V: { v: vV, ruta: recorrido(-13, ZC, -3.6, 1.6, [LUG[0].x, LUG[0].z], LUG[0].psi, 2.0, 1.8), ta: 5.9, tb: V.van, p: 2.0 },
   };
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function mover(R, t, esMoto) {
@@ -476,28 +513,26 @@ export async function vehiculos(ctx) {
     v.o.rotation.y = Math.atan2(tmpT.x, tmpT.z);
     v.o.visible = t > ta - 0.05;
     v.obj.userData.rodar(s);
+    const vel = t < tb ? (p * Math.pow(1 - u, p - 1) * ruta.L) / (tb - ta) : 0;
     // Frenada: el frente baja al final y rebota suave al quedar quieto.
-    const vel = t < tb ? (p * Math.pow(1 - u, p - 1)) * ruta.L / (tb - ta) : 0;
-    const dec = t < tb ? (p * (p - 1) * Math.pow(1 - u, p - 2)) * ruta.L / Math.pow(tb - ta, 2) : 0;
     const after = Math.max(0, t - tb);
-    const dip = t < tb ? Math.min(dec * 0.0016, 0.05) * seg(t, tb - 0.5, tb - 0.15) : 0.05 * Math.cos(after * 13) * Math.exp(-after * 6);
-    // Pivote del cabeceo en el eje de atrás (el frente baja).
-    v.i.rotation.x = (esMoto ? 0.7 : 1) * dip;
+    const dip = t < tb ? 0.035 * seg(t, tb - 0.45, tb, E.in) : 0.035 * Math.cos(after * 14) * Math.exp(-after * 6);
+    v.i.rotation.x = (esMoto ? 0.6 : 1) * dip;
     // La moto se inclina hacia el giro.
     if (esMoto) {
-      const ds = 0.05, s2 = Math.min(ruta.L, s + ds);
+      const ds = 0.08, s2 = Math.min(ruta.L, s + ds);
       ruta.getTangentAt(Math.min(s2 / ruta.L, 0.9999), tmpP);
-      const dpsi = Math.atan2(tmpP.x, tmpP.z) - v.o.rotation.y;
-      v.i.rotation.z = clamp(-(dpsi / ds) * vel * vel * 0.02, -0.38, 0.38) * (t < tb ? 1 : 0);
+      let dpsi = Math.atan2(tmpP.x, tmpP.z) - v.o.rotation.y; dpsi = Math.atan2(Math.sin(dpsi), Math.cos(dpsi));
+      v.i.rotation.z = clamp(-(dpsi / ds) * vel * vel * 0.012, -0.35, 0.35) * (t < tb ? 1 : 0);
     }
     return { vel, u };
   }
 
   function update(t) {
     // ---- Cartel: postes que suben y panel que crece en «Delivery»; «FLORIDA» en su palabra.
-    const kp = seg(t, V.delivery - 0.35, V.delivery + 0.1, E.out);
+    const kp = seg(t, V.delivery - 0.4, V.delivery + 0.05, E.out);
     cartel.userData.postes.scale.y = Math.max(0.001, kp); cartel.userData.postes.visible = kp > 0.001;
-    const kl = seg(t, V.delivery - 0.05, V.delivery + 0.5, E.lin);
+    const kl = seg(t, V.delivery - 0.08, V.delivery + 0.5, E.lin);
     const el = Math.max(0.001, E.outBack(kl));
     cartel.userData.panel.scale.setScalar(el); cartel.userData.panel.visible = kl > 0;
     cartel.userData.panel.rotation.z = (1 - E.out(kl)) * 0.25;
@@ -506,20 +541,20 @@ export async function vehiculos(ctx) {
     // ---- Los tres vehículos entran uno detrás de otro y frenan en su palabra.
     mover(rutas.M, t, true); mover(rutas.A, t, false); mover(rutas.V, t, false);
     // Conductor: parpadea, gira la cabeza hacia la cámara y sube el visor al llegar.
-    const mira = key(t, [[V.moto - 0.1, 0], [V.moto + 0.4, 0.5, E.inOut]]);
+    const mira = key(t, [[V.moto - 0.1, 0], [V.moto + 0.45, 0.45, E.inOut]]);
     cd.pose({ ...cd.userData.poseMoto, look: mira, blink: blinkAt(t, 4) });
-    cd.userData.casco.userData.abrir(seg(t, V.moto + 0.25, V.moto + 0.7, E.inOut));
+    cd.userData.casco.userData.abrir(seg(t, V.moto + 0.3, V.moto + 0.75, E.inOut));
     // ---- Ambiente: palmeras, espuma del mar, velero.
-    palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.3) * 0.012; });
-    espuma.forEach((e, i) => { e.position.z = -18.3 - i * 3.2 + Math.sin(t * 1.4 + i) * 0.25; });
-    velero.position.x = -10 + t * 0.25;
-    // ---- Cámara: deriva lenta hacia la derecha y un poco hacia adelante.
+    [...palmas, ...palmas2].forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.3) * 0.012; });
+    espuma.forEach((e, i) => { e.position.z = -26.3 - i * 3.6 + Math.sin(t * 1.4 + i) * 0.3; });
+    velero.position.x = -12 + t * 0.25;
+    // ---- Cámara: deriva lenta y un poco hacia adelante.
     const kc = seg(t, 3.0, 9.2, E.inOutSine);
-    camera.position.set(lerp(-0.6, 0.5, kc), lerp(8.2, 7.4, kc), lerp(17.0, 15.6, kc));
-    camera.lookAt(lerp(-0.2, 0.1, kc), lerp(1.6, 1.3, kc), lerp(0.6, 1.2, kc));
+    camera.position.set(lerp(-0.5, 0.4, kc), lerp(4.6, 4.3, kc), lerp(20.0, 19.0, kc));
+    camera.lookAt(lerp(-0.1, 0.15, kc), lerp(0.4, 0.35, kc), lerp(0, 0, kc));
     camera.updateProjectionMatrix();
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.vehiculos = { THREE, scene, camera, moto: mt, cd, auto: vA.obj, van: vV.obj, cartel, placa };
+  if (globalThis.__dbgD) globalThis.__dbgD.vehiculos = { THREE, scene, camera, moto: mt, cd, auto: vA.obj, van: vV.obj, cartel, placa, rutas };
   return { scene, camera, update, bloom: 0.4, envI: 0.6, vig: 0.26 };
 }
 // Caja sin redondear (rayas finas).

@@ -54,10 +54,11 @@ function sostener(m, base, C, R, grosor, scene, o = {}) {
   const caja3 = new THREE.Box3(V(C.x - R, C.y - R, C.z - grosor / 2), V(C.x + R, C.y + R, C.z + grosor / 2)).expandByScalar(0.07);
   for (const s of [-1, 1]) {
     const obj = V(C.x + s * (R + 0.083 + (o.aire ?? 0.014) + (o.extra ?? 0)), C.y + (o.dy ?? 0), C.z + (o.dz ?? 0));
-    alcanzar(m, s, obj, V(-s, 0, 0), p, {
+    const res = alcanzar(m, s, obj, V(-s, 0, 0), p, {
       wN: 1.2, dedosDir: V(0, -1, o.dedZ ?? 0.25).normalize(), wD: 0.35, fuera: [caja3],
       inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4]],
     });
+    if (globalThis.__dbgD) console.log("sostener", s, res.toFixed(4));
   }
   m.pose(p);
   const prox = new THREE.Mesh(new THREE.CylinderGeometry(R, R, grosor, 48), new THREE.MeshBasicMaterial());
@@ -192,7 +193,11 @@ export async function ganancia(ctx) {
   banca.add(at(mesh(G.box(1.3, 0.3, 0.06, 0.03), mat("#c98a52", { r: 0.75 })), 0, 0.68, -0.19));
   for (const x of [-0.55, 0.55]) banca.add(at(mesh(G.box(0.07, 0.42, 0.38, 0.02), mat(DRC.carbon, { r: 0.5 })), x, 0.21, 0));
   { const a = caja(); cajasP.add(a); const b = caja({ ancho: 0.48, alto: 0.32, fondo: 0.4 }); b.position.set(0.04, 0.38, 0.01); b.rotation.y = 0.25; cajasP.add(b); }
-  const mt = moto(); mt.position.set(1.25, 0, 2.6); mt.rotation.y = -PI / 2 - 0.6; scene.add(mt);
+  const m4 = maceta(5, "#e9876a"); m4.position.set(1.55, 0, 2.7); scene.add(m4);
+  const cono = new THREE.Group(); cono.position.set(0.85, 0, 3.3); scene.add(cono);
+  cono.add(at(mesh(G.box(0.42, 0.05, 0.42, 0.02), mat(DRC.naranja2, { r: 0.6 })), 0, 0.025, 0));
+  cono.add(at(mesh(new THREE.ConeGeometry(0.17, 0.55, 24), mat(DRC.naranja, { r: 0.6 })), 0, 0.32, 0));
+  cono.add(at(mesh(G.cyl(0.11, 0.125, 0.08, 24), mat("#f5f5f7", { r: 0.6 })), 0, 0.3, 0));
 
   // Conductor (casco con el visor arriba, cara visible).
   const c = conductor({ casco: true, visorAbierto: 1 });
@@ -203,8 +208,8 @@ export async function ganancia(ctx) {
 
   // Moneda gigante que flota sobre su pedestal (con un aro de luz): un pastel
   // con el 15 % gris arriba a la derecha y el 85 % naranja.
-  const R = 0.58, T = 0.15, CUT = 0.15 * PI, AB = PI / 3; // medio ángulo del 15 % y su bisectriz
-  const PX = 1.0, PZ = -0.4;
+  const R = 0.55, T = 0.15, CUT = 0.15 * PI, AB = PI / 3; // medio ángulo del 15 % y su bisectriz
+  const PX = 1.0, PZ = -0.45;
   const ped = new THREE.Group(); ped.position.set(PX, 0, PZ); scene.add(ped);
   const PH = 0.55;
   ped.add(at(mesh(G.cyl(0.5, 0.56, PH, 40), mat(DRC.carbon, { r: 0.6 })), 0, PH / 2, 0));
@@ -220,10 +225,10 @@ export async function ganancia(ctx) {
   // «85 %» sobre la cara naranja (crece en su palabra).
   const t85 = text3d(ctx.font, "85 %", { size: 0.36, depth: 0.04, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#d9d9de", { r: 0.6 }) });
   const t85g = new THREE.Group(); t85g.position.set(-0.04, -0.1, T / 2 + 0.035); t85g.add(t85); pzA.add(t85g);
-  const ESC_M = 0.92; // la porción se achica un poco al llegar a las manos
+  const ESC_M = 0.93; // la porción se achica un poco al llegar a las manos
 
   // Pose de sostener la porción: el centro del disco frente al pecho.
-  const CH = V(-0.2, 0.9, 0.3 + 0.6);
+  const CH = V(-0.2, 0.98, 0.3 + 0.48);
   const Rc = (R + 0.01) * ESC_M; // el canto (bisel incluido)
   const pHold = sostener(c, P0, CH, Rc, T + 0.05, scene, { aire: 0.016 });
   const dedosHold = capDedos(c);
@@ -247,7 +252,7 @@ export async function ganancia(ctx) {
 
   const T9 = { gira: 49.25, abre: 50.45, sube: 51.12, llega: 52.05, cierra: 52.3, jarro: 53.95, lluvia: 54.5, lleno: 55.56 };
   const pA0 = V(), pA1 = V(), pTmp = V();
-  if (globalThis.__dbgD) globalThis.__dbgD.ganancia = { THREE, scene, camera, c, pzA, pzB, moneda, ped, fr, frG, hc, caen: caen.map((q) => q.m), t100g, tPropG, mt, cajasP };
+  if (globalThis.__dbgD) globalThis.__dbgD.ganancia = { THREE, scene, camera, c, pzA, pzB, moneda, ped, fr, frG, hc, caen: caen.map((q) => q.m), t100g, tPropG, cajasP };
 
   return {
     scene, camera, bloom: 0.4, vig: 0.26,
@@ -256,7 +261,7 @@ export async function ganancia(ctx) {
       // mira un poco hacia el frasco.
       const kz = seg(t, 48.3, 57.3, E.inOutSine), kp = seg(t, 53.6, 55.2, E.inOut);
       camera.position.set(lerp(0.05, -0.15, kp), lerp(4.75, 4.55, kz), lerp(9.5, 9.0, kz));
-      camera.lookAt(lerp(-0.05, -0.2, kp), 0.42, 0);
+      camera.lookAt(lerp(-0.05, -0.2, kp), 0.28, 0);
       // Moneda: flota (sube y baja), gira una vuelta al «¿Eres conductor?» y se parte.
       const kg = seg(t, T9.gira, T9.gira + 1.0, E.inOut);
       moneda.rotation.y = kg * PI * 2;

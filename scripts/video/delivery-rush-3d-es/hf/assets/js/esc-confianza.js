@@ -138,7 +138,7 @@ function farol(o = {}) {
 // lado -1: la de la izquierda (con la lengüeta); lado 1: la de la derecha (con
 // el hueco). x de 0 hacia afuera; el borde que encaja en x = 0.
 function fichaPrecio(lado, texto, o = {}) {
-  const W = o.ancho ?? 0.95, H = o.alto ?? 0.5, R = 0.1, kx = 0.055, hueco = 0.012, r = 0.07;
+  const W = o.ancho ?? 1.05, H = o.alto ?? 0.56, R = 0.1, kx = 0.055, hueco = 0.012, r = 0.07;
   const sh = new THREE.Shape();
   if (lado < 0) {
     const yk = Math.sqrt(R * R - kx * kx), a = Math.atan2(yk, -kx);
@@ -205,7 +205,7 @@ export async function pago(ctx) {
   // La casa de la clienta (art déco menta) con su puerta detrás de ella.
   const casa = edificioDeco({ color: "menta", ancho: 3.6, alto: 4.2, fondo: 1.6, pisos: 3 });
   casa.position.set(-1.25, 0, -2.35); scene.add(casa);
-  const lamp = farol({ ei: 0.9 }); lamp.position.set(-0.25, 1.55, -1.3); scene.add(lamp);
+  const lamp = farol({ ei: 0.9 }); lamp.position.set(-2.55, 1.9, -1.3); scene.add(lamp);
   for (const [x, z, s, c] of [[-2.35, -1.05, 1, "#e07a52"], [-2.75, -0.7, 0.8, "#f2b8a0"], [0.15, -1.15, 0.85, "#e07a52"]]) { const mc = maceta({ semilla: Math.round(x * 10), color: c }); mc.scale.setScalar(s); mc.position.set(x, 0, z); scene.add(mc); }
   // Felpudo frente a la puerta.
   scene.add(at(mesh(G.box(1.0, 0.02, 0.6, 0.01), mat("#b98a5a", { r: 0.95 })), -1.25, 0.01, -1.0));
@@ -215,13 +215,13 @@ export async function pago(ctx) {
   }
   for (const [x, z, h, sd] of [[2.6, -3.0, 3.3, 7], [-3.5, -3.0, 3.0, 9], [6.4, -3.1, 3.4, 12]]) { const p = palmera({ alto: h, semilla: sd }); p.position.set(x, 0, z); scene.add(p); }
   // Primer plano: jardinera baja con flores y arbustos (llena la parte de abajo).
-  const jard = new THREE.Group(); jard.position.set(-0.2, 0, 3.1); scene.add(jard);
+  const jard = new THREE.Group(); jard.position.set(-0.2, 0, 4.6); scene.add(jard);
   jard.add(at(mesh(G.box(7.5, 0.42, 0.7, 0.08), mat("#f3e6cf", { r: 0.85 })), 0, 0.21, 0));
   jard.add(at(mesh(G.box(7.6, 0.08, 0.8, 0.04), mat("#e9876a", { r: 0.8 })), 0, 0.44, 0));
   jard.add(at(mesh(G.box(7.3, 0.04, 0.55, 0.02), mat("#5a3b24", { r: 0.95 })), 0, 0.47, 0));
   { const r = prng(77), verdes = ["#4f9b48", "#67b455", "#3f8a44"].map((c) => mat(c, { r: 0.85 })), flores = ["#ff6f91", "#ffd166", "#ff8f5a", "#f7f3ea"].map((c) => mat(c, { r: 0.7 }));
     for (let i = 0; i < 22; i++) { const x = -3.5 + i * 0.33 + r() * 0.1, s = 0.2 + r() * 0.12; jard.add(at(mesh(G.sph(s, 14), verdes[i % 3]), x, 0.5 + s * 0.6, (r() - 0.5) * 0.2)); if (r() > 0.35) jard.add(at(mesh(G.sph(0.06, 10), flores[i % 4]), x + (r() - 0.5) * 0.2, 0.5 + s * 1.3, 0.12 + r() * 0.1)); } }
-  for (const [x, z, s] of [[-3.0, 2.2, 1.1], [2.9, 2.4, 1.2]]) { const mc = maceta({ semilla: Math.round(x * 7) + 40, color: "#e9876a", alto: 0.55, radio: 0.3, largo: 0.8 }); mc.scale.setScalar(s); mc.position.set(x, 0, z); scene.add(mc); }
+  for (const [x, z, s] of [[-2.7, 3.4, 1.1], [2.6, 3.6, 1.2]]) { const mc = maceta({ semilla: Math.round(x * 7) + 40, color: "#e9876a", alto: 0.55, radio: 0.3, largo: 0.8 }); mc.scale.setScalar(s); mc.position.set(x, 0, z); scene.add(mc); }
 
   // Moto estacionada detrás del conductor.
   const mt = moto(); mt.position.set(2.05, 0, -1.75); mt.rotation.y = -2.2; scene.add(mt);
@@ -289,7 +289,7 @@ export async function pago(ctx) {
   ponDedos(co, 1, dRest.co[1], dRest.co[1]); co.pose(REST_CO); cl.pose(REST_CL); ponDedos(cl, -1, dRest.cl[-1], dRest.cl[-1]);
 
   // Tarjeta, candado y las dos fichas del precio (arriba, entre los dos).
-  const TC = V(-0.08, 3.3, -0.95);
+  const TC = V(-0.08, 2.98, -0.95);
   const tj = tarjeta({ ancho: 1.6 }); tj.position.copy(TC); scene.add(tj);
   const brillo = new THREE.Mesh(G.box(1.72, 1.12, 0.01, 0.08), new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0, roughness: 0.6 }));
   brillo.position.z = -0.02; tj.add(brillo);
@@ -298,7 +298,7 @@ export async function pago(ctx) {
   const ok = palomita(0.17); ok.position.set(0.56, 0.24, 0.04); tj.add(ok);
   const fichaA = fichaPrecio(-1, "Tu oferta"), fichaB = fichaPrecio(1, "Acepto");
   scene.add(fichaA, fichaB);
-  const META = V(TC.x, TC.y + 0.95, TC.z + 0.1);
+  const META = V(TC.x, TC.y + 0.98, TC.z + 0.1);
   const chispas = sparkles(40, "#ffd9a8", 0.12, 61); scene.add(chispas);
 
   const vCam = V(), vTg = V();
@@ -401,8 +401,8 @@ export async function pago(ctx) {
 
     // ---------- cámara: plano de la puerta y grúa a la tarjeta ----------
     const kcam = seg(t, ...T.grua, E.inOut);
-    vCam.set(lerp(0.45, 0.4, kcam), lerp(3.2, 4.1, kcam), lerp(10.6, 10.6, kcam));
-    vTg.set(lerp(0.0, 0.05, kcam), lerp(0.55, 1.75, kcam), lerp(-0.3, -0.5, kcam));
+    vCam.set(lerp(0.45, 0.4, kcam), lerp(3.2, 3.5, kcam), lerp(10.6, 10.9, kcam));
+    vTg.set(lerp(0.0, 0.05, kcam), lerp(0.55, 1.62, kcam), lerp(-0.3, -0.5, kcam));
     vCam.x += Math.sin(t * 0.4) * 0.05;
     camera.position.copy(vCam); camera.lookAt(vTg.x, vTg.y, vTg.z);
   }
