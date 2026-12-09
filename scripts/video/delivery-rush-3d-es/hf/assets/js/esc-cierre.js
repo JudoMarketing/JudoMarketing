@@ -19,6 +19,7 @@ const PI = Math.PI;
 // Palabras de la voz (tiempos.json, segundos del video).
 const W_REG = 72.055, W_APL = 73.975, W_DEL = 75.935, W_COM = 77.415;
 const FZ = -2.4; // frente de la fachada
+const PIEDRA = 0.05; // cara de arriba de las piedras del camino
 
 // Material con textura (mate; con brillo propio si o.ei).
 function matTex(tex, o = {}) {
@@ -234,15 +235,15 @@ export async function llamado(ctx) {
   // ---------- suelo: plaza, pasto y los dos caminos que se juntan ----------
   scene.add(at(piso({ ancho: 20, fondo: 16, color: "#efe2cc", borde: "#3a3b40" }), 0, 0, 1.2));
   const pasto = mat("#8cc46a", { r: 0.95 }), pasto2 = mat("#7db55c", { r: 0.95 });
-  for (const [x, z, w, d, m] of [[-5.2, 2.6, 4.6, 3.6, pasto], [5.2, 2.6, 4.6, 3.6, pasto2], [0, 4.05, 4.6, 1.3, pasto2]]) scene.add(at(mesh(G.box(w, 0.08, d, 0.2), m), x, -0.005, z));
+  for (const [x, z, w, d, m] of [[-5.2, 3.15, 4.6, 2.7, pasto], [5.2, 3.15, 4.6, 2.7, pasto2], [0, 4.05, 4.6, 1.3, pasto2]]) scene.add(at(mesh(G.box(w, 0.08, d, 0.2), m), x, -0.005, z));
   // Baldosas de la plaza (juntas finas).
   const junta = mat("#ddcdb3", { r: 0.9 });
   for (let x = -9; x <= 9; x += 1.2) scene.add(at(mesh(new THREE.BoxGeometry(0.025, 0.004, 15.6), junta, false), x, 0.002, 1.2));
   for (let z = -6.4; z <= 8.8; z += 1.2) scene.add(at(mesh(new THREE.BoxGeometry(19.6, 0.004, 0.025), junta, false), 0, 0.002, z));
   // Los dos caminos (de la escena anterior) llegan de las esquinas y se juntan
   // en el medallón; de ahí sigue uno solo hasta la puerta.
-  const A_L = new THREE.Vector3(-7.4, 0, 4.2), C_L = new THREE.Vector3(-3.4, 0, 1.2), J = new THREE.Vector3(0, 0, 0.75);
-  const A_R = new THREE.Vector3(7.4, 0, 4.2), C_R = new THREE.Vector3(3.4, 0, 1.2);
+  const A_L = new THREE.Vector3(-6.6, 0, -0.2), C_L = new THREE.Vector3(-3.2, 0, 2.0), J = new THREE.Vector3(0, 0, 0.75);
+  const A_R = new THREE.Vector3(6.6, 0, -0.2), C_R = new THREE.Vector3(3.2, 0, 2.0);
   camino(scene, A_L, C_L, J, 12, 7);
   camino(scene, A_R, C_R, J, 12, 8);
   camino(scene, J, new THREE.Vector3(0, 0, -0.8), new THREE.Vector3(0, 0, FZ + 0.5), 4, 9, 1.3);
@@ -261,14 +262,14 @@ export async function llamado(ctx) {
   const ed3 = edificioDeco({ color: "celeste", ancho: 3.2, alto: 6.4, fondo: 2.0, pisos: 4 }); ed3.position.set(-8.4, 0, FZ - 2.6); scene.add(ed3);
   const ed4 = edificioDeco({ color: "crema", ancho: 3.2, alto: 6.0, fondo: 2.0, pisos: 4 }); ed4.position.set(8.4, 0, FZ - 2.6); scene.add(ed4);
   const palmas = [];
-  for (const [x, z, h, sd, dir] of [[-4.0, -1.5, 4.6, 21, 2.6], [4.0, -1.5, 4.9, 22, 0.5], [-6.2, 0.6, 4.0, 23, 2.9], [6.3, 0.4, 4.2, 24, 0.2]]) {
+  for (const [x, z, h, sd, dir] of [[-4.0, -1.5, 4.6, 21, 2.6], [4.0, -1.5, 4.9, 22, 0.5], [-6.5, -1.4, 4.0, 23, 2.9], [6.5, -1.5, 4.2, 24, 0.2]]) {
     const p = palmera({ alto: h, semilla: sd, inclinacion: 0.3, dir, largoHoja: 1.6 }); p.position.set(x, 0, z); scene.add(p); palmas.push(p);
   }
   for (const [x, z, sd, s] of [[-1.45, FZ + 0.45, 31, 1], [1.45, FZ + 0.45, 32, 1], [-3.05, FZ + 0.5, 33, 0.85], [3.05, FZ + 0.5, 34, 0.85]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
-  for (const [x, z, sd, s] of [[-4.4, 2.0, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.6, 2.2, 43, 1.2], [3.6, 3.7, 44, 1.0], [-1.5, 4.2, 45, 1.0], [1.5, 4.3, 46, 1.0], [0, 4.4, 47, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
+  for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-1.5, 4.2, 45, 1.0], [1.5, 4.3, 46, 1.0], [0, 4.4, 47, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
   const bn = banca(); bn.position.set(-2.95, 0, -0.55); bn.rotation.y = 0.12; scene.add(bn);
-  const fl = farol(); fl.position.set(-4.6, 0, 0.1); scene.add(fl);
-  const fr = farol(); fr.position.set(4.7, 0, 0.3); scene.add(fr);
+  const fl = farol(); fl.position.set(-5.0, 0, -0.7); scene.add(fl);
+  const fr = farol(); fr.position.set(5.0, 0, -0.7); scene.add(fr);
   // La moto del conductor, estacionada de lado junto al local.
   const mt = moto(); mt.position.set(2.85, 0, -0.75); mt.rotation.y = -PI / 2 - 0.35; scene.add(mt);
   // Calle de adelante con un auto y una van de Delivery Rush estacionados.
@@ -305,11 +306,10 @@ export async function llamado(ctx) {
   const rutaCo = ruta(A_R, C_R, 0.22, uR, 70.7, 73.45);
 
   // ---------- botones y pancarta ----------
-  const btnC = boton(["Regístrate", "como cliente"], { w: 3.0, h: 1.2, colaX: 0.15 });
-  btnC.position.set(-1.9, 2.6, 1.55); btnC.rotation.x = -0.36; scene.add(btnC);
-  const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.2, colaX: 0.2 });
-  btnD.position.set(1.5, 2.72, 1.55); btnD.rotation.x = -0.36; scene.add(btnD);
-  const chispas = [];
+  const btnC = boton(["Regístrate", "como cliente"], { w: 3.0, h: 1.2, colaX: 0.15, cola: 0.2 });
+  btnC.position.set(-1.9, 2.74, 1.55); btnC.rotation.x = -0.36; scene.add(btnC);
+  const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.2, colaX: 0.2, cola: 0.2 });
+  btnD.position.set(1.5, 2.8, 1.55); btnD.rotation.x = -0.36; scene.add(btnD);
 
   if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt };
 
@@ -325,10 +325,13 @@ export async function llamado(ctx) {
     b.userData.cuerpo.position.y = b.userData.alto - b.userData.h / 2 + Math.sin((t - t0) * 2.4) * 0.025 * clamp(k * 2);
   }
 
+  // Flexión de rodillas (radianes de la cadera) con su curva: baja y sube.
+  const flexion = (t, t0, dur) => (t > t0 && t < t0 + dur ? Math.sin(((t - t0) / dur) * PI) ** 2 * 0.24 : 0);
+
   function update(t) {
     // ----- clienta -----
     const rc = rutaCl(t);
-    cl.position.copy(rc.p);
+    cl.position.copy(rc.p); cl.position.y = PIEDRA; // pisa las piedras del camino
     const ampC = clamp(rc.quedan / 0.55) * 0.75 * (t < 72.0 ? 1 : 0);
     const wc = walk(rc.d / 1.05, ampC);
     // Al llegar gira hacia la cámara (un poco hacia el centro).
@@ -336,13 +339,13 @@ export async function llamado(ctx) {
     cl.rotation.y = t < 71.75 ? rc.ang : turnC;
     // «Regístrate»: mira su botón, rebota con la caja y vuelve a la cámara.
     const mira = key(t, [[72.0, 0], [72.35, 1, E.out], [73.3, 1], [73.8, 0]]);
-    const rebote = t > 72.1 && t < 72.75 ? Math.sin(((t - 72.1) / 0.65) * PI) * 0.06 : 0;
-    const hop2 = t > 76.0 && t < 76.55 ? Math.sin(((t - 76.0) / 0.55) * PI) * 0.05 : 0;
-    cl.pose({ ...pCarga, hipL: wc.hipL, hipR: wc.hipR, knL: wc.knL, knR: wc.knR, y: wc.y + rebote + hop2,
+    // Rebote de gusto sin despegar los pies: dobla las rodillas y baja.
+    const dC = flexion(t, 72.1, 0.6) + flexion(t, 76.0, 0.55);
+    cl.pose({ ...pCarga, hipL: wc.hipL - dC, hipR: wc.hipR - dC, knL: wc.knL + 2 * dC, knR: wc.knR + 2 * dC, y: wc.y - 0.62 * (1 - Math.cos(dC)),
       nod: -0.32 * mira + 0.04, look: 0.12 * mira, cock: 0.06 * mira, blink: blinkAt(t, 3), smile: 1 + 0.35 * mira, smileW: 1 + 0.15 * mira });
     // ----- conductor -----
     const rd = rutaCo(t);
-    co.position.copy(rd.p);
+    co.position.copy(rd.p); co.position.y = PIEDRA;
     const ampD = clamp(rd.quedan / 0.55) * 0.7 * (t < 73.45 ? 1 : 0);
     const wd = walk(rd.d / 1.0 + 0.5, ampD);
     co.rotation.y = t < 73.1 ? rd.ang : key(t, [[73.1, rd.ang], [73.7, -0.3, E.inOut]]);
@@ -351,20 +354,23 @@ export async function llamado(ctx) {
     const sube = key(t, [[73.85, 0], [74.3, 1, E.out], [75.15, 1], [75.65, 0, E.inOut]]);
     const ola = sube * Math.sin((t - 74.1) * 9.5) * 0.18 * clamp((t - 74.1) * 3) * clamp((75.1 - t) * 3);
     const miraD = key(t, [[73.9, 0], [74.3, 1, E.out], [75.3, 1], [75.8, 0]]);
-    co.pose({ ...wd,
+    const dD = flexion(t, 76.08, 0.55);
+    co.pose({ ...wd, hipL: wd.hipL - dD, hipR: wd.hipR - dD, knL: wd.knL + 2 * dD, knR: wd.knR + 2 * dD, y: wd.y - 0.62 * (1 - Math.cos(dD)),
       shLx: wd.shLx ?? 0, shLz: 0.14, elL: lerp(wd.elL ?? -0.35, -0.25, 1 - ampD / 0.7),
-      shRx: lerp(wd.shRx ?? 0, -0.25, sube), shRz: lerp(0.14, 2.55, sube) + ola, shRy: 0.2 * sube, elR: lerp(lerp(wd.elR ?? -0.35, -0.25, 1 - ampD / 0.7), -0.55, sube),
+      shRx: lerp(wd.shRx ?? 0, -0.8, sube), shRz: lerp(0.14, 2.3, sube) + ola, shRy: 0, elR: lerp(lerp(wd.elR ?? -0.35, -0.25, 1 - ampD / 0.7), -0.6, sube),
       nod: -0.22 * miraD - 0.06 * (1 - miraD), look: -0.1 * miraD, blink: blinkAt(t, 1), smile: 1 + 0.3 * sube });
     co.userData.dedos[1](lerp(0.35, 0.05, sube));
-    // Los dos saltan un poquito de gusto cuando sale la web.
-    if (t > 76.05 && t < 76.6) co.userData.body.position.y += Math.sin(((t - 76.05) / 0.55) * PI) * 0.05;
 
     // ----- botones y pancarta -----
     encender(btnC, t, W_REG + 0.01);
     encender(btnD, t, W_APL + 0.01);
     // En el empuje final los botones se apagan y se encogen (no los corta el borde).
     const apaga = 1 - seg(t, 77.7, 78.2, E.inOut);
-    if (apaga < 1) { btnC.scale.multiplyScalar(Math.max(0.001, apaga)); btnD.scale.multiplyScalar(Math.max(0.001, apaga)); btnC.visible = btnD.visible = apaga > 0.002; }
+    // (se encogen hacia su centro y suben un poco: la colita no baja a las cabezas)
+    for (const [b, y0] of [[btnC, 2.74], [btnD, 2.8]]) {
+      b.position.y = y0 + (1 - apaga) * (b.userData.alto * 0.5 + 0.35);
+      if (apaga < 1) { b.scale.multiplyScalar(Math.max(0.001, apaga)); b.visible = apaga > 0.002; }
+    }
     banner.userData.abrir(key(t, [[75.75, 0], [76.4, 1.04, E.out], [76.62, 1, E.inOut]]));
 
     // ----- cámara -----

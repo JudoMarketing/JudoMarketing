@@ -271,13 +271,14 @@ export async function calle(ctx) {
   const { h: cjH, d: cjD } = cj.userData.medidas;
   const rl = reloj(); cl.userData.body.add(rl);
   // Pies del reloj en x 0.02 (sobre la cinta, 5 mm) y 0.22 (sobre el cartón).
-  const topeCaja = new THREE.Vector3(0.12, cj.position.y + cjH + 0.0058, cj.position.z + cjD * 0.2);
+  const topeCaja = new THREE.Vector3(0.12, cj.position.y + cjH + 0.0058, cj.position.z + cjD * 0.3);
   const rlBase = new THREE.Vector3(0, 0, 0);
 
-  const Z0 = -1.25, Z1 = 0.95, TA = 0.12, TB = 1.3;
+  const bbPie = new THREE.Box3();
+  const Z0 = -1.25, Z1 = 0.95, TA = -0.45, TB = 1.15;
   function update(t) {
     // ---- Puerta: se abre hacia afuera desde el primer cuadro.
-    hoja.rotation.y = key(t, [[-0.25, -0.04], [0.5, -1.72, E.inOut], [0.68, -1.63, E.inOut], [0.86, -1.67, E.inOut]]);
+    hoja.rotation.y = key(t, [[-0.75, -0.04], [0.3, -1.72, E.inOut], [0.48, -1.63, E.inOut], [0.66, -1.67, E.inOut]]);
     // ---- La clienta sale caminando y se planta en la acera.
     const kz = seg(t, TA, TB, (k) => E.inOut(k) * 0.82 + k * 0.18);
     const z = lerp(Z0, Z1, kz);
@@ -295,13 +296,20 @@ export async function calle(ctx) {
       tilt: asienta * 0.4 + amp * 0.04, nod, look, cock: key(t, [[0, 0], [V.miami, 0.0], [V.miami + 0.3, 0.08], [3.5, 0.06]]),
       lean: Math.sin(ph * PI * 2) * 0.03 * amp, brow, blink: blinkAt(t + 1.9, 2), smile: key(t, [[0, 1.0], [V.hoy, 1.0], [V.hoy + 0.4, 0.75], [V.miami, 0.8], [V.miami + 0.3, 1.15]]),
     });
+    // Pies: el más bajo queda apoyado 3 mm sobre la acera (al caminar el
+    // talón ya no se hunde ni el muñeco flota).
+    cl.updateMatrixWorld(true);
+    let ymin = Infinity;
+    for (const s of [-1, 1]) { bbPie.setFromObject(cl.userData.legs[s].knee.children[1], true); ymin = Math.min(ymin, bbPie.min.y); }
+    cl.position.y += 0.103 - ymin;
     // ---- El reloj salta sobre la caja en «hoy» y suena.
     const tR = V.hoy - 0.32;
     const kc = seg(t, tR, tR + 0.42, E.lin);
     const esc = t < tR ? 0.001 : Math.max(0.001, E.outBack(seg(t, tR, tR + 0.38, E.lin)));
     rl.scale.setScalar(esc); rl.visible = t > tR;
-    // salto en arco: sube 0.34 y cae sobre la tapa con un rebote corto.
-    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.34 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.05;
+    // Salto en arco: sube 6 cm (más alto taparía la barbilla) y cae sobre la tapa
+    // con un rebote corto.
+    const hop = kc < 1 ? 4 * kc * (1 - kc) * 0.06 : Math.abs(Math.sin(seg(t, tR + 0.42, tR + 0.62, E.lin) * PI)) * 0.05;
     // Squash al tocar la caja.
     const sq = Math.exp(-Math.max(0, t - tR - 0.42) * 14) * (t > tR + 0.42 ? 1 : 0);
     rl.position.copy(topeCaja).add(rlBase); rl.position.y += hop;
@@ -326,7 +334,7 @@ export async function calle(ctx) {
     palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.012; p.rotation.x = Math.sin(t * 1.1 + i) * 0.01; });
     const kc2 = seg(t, -0.3, 3.6, (k) => E.inOutSine(k) * 0.6 + k * 0.4);
     camera.position.set(lerp(1.4, 0.5, kc2), lerp(7.2, 5.0, kc2), lerp(17.5, 10.4, kc2));
-    camera.lookAt(lerp(0.1, 0.0, kc2), lerp(1.0, 0.6, kc2), lerp(0.4, 1.0, kc2));
+    camera.lookAt(lerp(0.1, 0.0, kc2), lerp(0.95, 0.4, kc2), lerp(0.4, 1.0, kc2));
     camera.updateProjectionMatrix();
   }
   if (globalThis.__dbgD) globalThis.__dbgD.calle = { THREE, scene, camera, cl, cj, rl, hoja, tienda };
@@ -441,7 +449,8 @@ export async function vehiculos(ctx) {
   const patio = at(mesh(new THREE.PlaneGeometry(10.4, 8.4).rotateX(-PI / 2), mat("#3d3f47", { r: 0.95 }), false), 0, 0.0, 0.6); patio.receiveShadow = true; scene.add(patio);
   for (const s of [-1, 1]) scene.add(at(mesh(G.box(0.16, 0.1, 8.4, 0.03), mat("#d4cdc0", { r: 0.85 })), s * 5.28, 0.03, 0.6));
   // Lugares: dos rayas a los lados y una al frente, girados como cada vehículo.
-  const LUG = [{ x: -2.5, z: 2.1, psi: 0.34, w: 1.95, l: 4.0 }, { x: 0.2, z: 2.5, psi: 0.12, w: 1.7, l: 3.0 }, { x: 2.4, z: 2.45, psi: -0.5, w: 1.5, l: 3.0 }];
+  // Lugares de izquierda a derecha: moto, auto y van (los frentes miran un poco a la izquierda).
+  const LUG = [{ x: -2.3, z: 2.55, psi: -0.5, w: 1.45, l: 3.0 }, { x: -0.05, z: 2.5, psi: -0.14, w: 1.6, l: 3.0 }, { x: 2.18, z: 2.15, psi: -0.15, w: 1.95, l: 4.0 }];
   for (const q of LUG) {
     const f = [Math.sin(q.psi), Math.cos(q.psi)], d = [Math.cos(q.psi), -Math.sin(q.psi)];
     for (const s of [-1, 1]) { const cx = q.x + d[0] * s * q.w / 2, cz = q.z + d[1] * s * q.w / 2; scene.add(raya(cx - f[0] * q.l / 2, cz - f[1] * q.l / 2, cx + f[0] * q.l * 0.42, cz + f[1] * q.l * 0.42)); }
@@ -460,11 +469,13 @@ export async function vehiculos(ctx) {
   // Palmeras en la acera de Ocean Drive, sombrillas y torres de salvavidas.
   const palmas = [];
   for (let i = 0; i < 9; i++) {
-    const x = -15.5 + i * 3.8 + (r() - 0.5) * 0.6;
+    let x = -15.5 + i * 3.8 + (r() - 0.5) * 0.6;
+    if (Math.abs(x - 0.2) < 3.4) { r(); r(); r(); continue; } // nada delante del cartel
+    if (x > -5.4 && x < -3.4) x = -5.6; // ni detrás del conductor
     const p = palmera({ alto: 4.4 + r() * 1.3, semilla: 200 + i, inclinacion: 0.25 + r() * 0.3, dir: r() * PI * 2, largoHoja: 1.8, hojas: 9 });
     p.position.set(x, 0.1, -8.4); scene.add(p); palmas.push(p);
   }
-  const t1 = torreSalvavidas({}); t1.position.set(-6.4, 0, -19); t1.rotation.y = 0.25; scene.add(t1);
+  const t1 = torreSalvavidas({}); t1.position.set(-8.6, 0, -19); t1.rotation.y = 0.25; scene.add(t1);
   const t2 = torreSalvavidas({ c1: "#ffd86b", c2: "#5fc4c0", c3: "#f4a6c0" }); t2.position.set(7.6, 0, -20); t2.rotation.y = -0.3; scene.add(t2);
   for (const [x, z, c1, c2] of [[-3.4, -13.4, "#ff8a5c", "#fbf6ee"], [3.8, -12.6, "#5fc4c0", "#fbf6ee"], [-10.2, -14.0, "#ffd86b", "#f4a6c0"], [11.5, -13.4, "#ff8a5c", "#ffd86b"]]) scene.add(at(sombrilla(c1, c2), x, 0, z));
   for (let i = 0; i < 7; i++) { const c = cloud(2240 + i, 2.0 + r()); c.position.set(-40 + i * 13, 13 + r() * 6, -75); scene.add(c); }
@@ -482,8 +493,15 @@ export async function vehiculos(ctx) {
   const muro = muroOndulado(16, 0.55); muro.position.set(0, 0, 8.4); scene.add(muro);
   for (const [x, z, sem] of [[-3.2, 6.6, 21], [3.4, 6.8, 22], [-7.8, 6.2, 23], [8.2, 6.6, 24]]) { const m = maceta({ ancho: 1.4, semilla: sem, borde: "#3fae9f", fondo: 0.7 }); m.position.set(x, 0, z); scene.add(m); }
   for (let i = 0; i < 6; i++) scene.add(at(mesh(G.cyl(0.09, 0.11, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), (i < 3 ? -1 : 1) * 5.75, 0.3, -2.6 + (i % 3) * 2.6));
+  // Gaviotas que cruzan el cielo (alas en V que aletean).
+  const gaviotas = [0, 1, 2].map(() => {
+    const g = new THREE.Group(), bl = mat("#fbfbf8", { r: 0.7 });
+    g.add(at(mesh(G.cap(0.07, 0.22, 8), bl, false), 0, 0, 0)).children[0].rotation.z = PI / 2;
+    const alas = [-1, 1].map((sg) => { const piv = new THREE.Group(); const w = mesh(G.box(0.42, 0.03, 0.14, 0.012), bl, false); w.position.x = sg * 0.22; piv.add(w); g.add(piv); return piv; });
+    g.userData.alas = alas; scene.add(g); return g;
+  });
   // ---- El cartel con el logo, plantado en la arena detrás de la calle.
-  const cartel = cartelLogo(ctx.logo, 3.0); cartel.position.set(0.2, 0, -12.2); scene.add(cartel);
+  const cartel = cartelLogo(ctx.logo, 2.7); cartel.position.set(0.2, 0, -12.2); scene.add(cartel);
   const floridaTxt = text3d(ctx.font, "FLORIDA", { size: 0.6, depth: 0.14, color: "#ffffff", side: mat(DRC.naranja2, { r: 0.5 }) });
   const placa = at(new THREE.Group(), 0, cartel.userData.yPanel + cartel.userData.H / 2 + 0.7, 0.05); cartel.add(placa);
   placa.add(mesh(G.box(floridaTxt.userData.w + 0.8, 0.96, 0.16, 0.08), mat(DRC.naranja, { r: 0.55 })));
@@ -496,28 +514,34 @@ export async function vehiculos(ctx) {
   const cd = conductor({ casco: true, visorAbierto: 0 });
   montar(mt, cd);
   const vM = mk(mt), vA = mk(auto()), vV = mk(van());
+  frenteVan(vV.obj);
   const ZC = -4.5;
   const rutas = {
-    M: { v: vM, ruta: recorrido(-9.5, ZC, 0.4, 1.6, [LUG[2].x, LUG[2].z], LUG[2].psi, 2.2, 1.8), ta: 4.75, tb: V.moto, p: 2.0 },
-    A: { v: vA, ruta: recorrido(-11, ZC, -1.6, 1.6, [LUG[1].x, LUG[1].z], LUG[1].psi, 2.2, 1.8), ta: 5.35, tb: V.auto, p: 2.0 },
-    V: { v: vV, ruta: recorrido(-13, ZC, -3.6, 1.6, [LUG[0].x, LUG[0].z], LUG[0].psi, 2.0, 1.8), ta: 5.9, tb: V.van, p: 2.0 },
+    M: { v: vM, ruta: recorrido(-9.5, ZC, -4.1, 1.6, [LUG[0].x, LUG[0].z], LUG[0].psi, 2.2, 1.8), ta: 5.0, tb: V.moto, zf: 0.85 },
+    A: { v: vA, ruta: recorrido(-11, ZC, -1.75, 1.6, [LUG[1].x, LUG[1].z], LUG[1].psi, 2.2, 1.8), ta: 5.45, tb: V.auto, zf: 0.74 },
+    V: { v: vV, ruta: recorrido(-13.5, ZC, 0.5, 1.6, [LUG[2].x, LUG[2].z], LUG[2].psi, 2.0, 1.8), ta: 5.85, tb: V.van, zf: 1.02 },
   };
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function mover(R, t, esMoto) {
-    const { v, ruta, ta, tb, p } = R;
-    const u = clamp((t - ta) / (tb - ta));
-    const f = 1 - Math.pow(1 - u, p);
-    const s = ruta.L * f, uu = clamp(s / ruta.L, 0, 1);
+    const { v, ruta, ta, tb } = R;
+    // Velocidad pareja (ya viene andando desde fuera de cuadro) y frenada en
+    // los últimos TF segundos: queda quieto justo en su palabra (tb).
+    const TF = R.tf ?? 0.5, T = tb - ta, v0 = ruta.L / (T - TF / 2), tc = clamp(t, ta, tb);
+    const s = tc < tb - TF ? v0 * (tc - ta) : ruta.L - (v0 * Math.pow(tb - tc, 2)) / (2 * TF);
+    const uu = clamp(s / ruta.L, 0, 1);
     ruta.getPointAt(uu, tmpP); ruta.getTangentAt(Math.min(uu, 0.9999), tmpT);
     v.o.position.set(tmpP.x, 0, tmpP.z);
     v.o.rotation.y = Math.atan2(tmpT.x, tmpT.z);
     v.o.visible = t > ta - 0.05;
     v.obj.userData.rodar(s);
-    const vel = t < tb ? (p * Math.pow(1 - u, p - 1) * ruta.L) / (tb - ta) : 0;
+    const vel = t < tb - TF ? v0 : t < tb ? (v0 * (tb - t)) / TF : 0;
     // Frenada: el frente baja al final y rebota suave al quedar quieto.
     const after = Math.max(0, t - tb);
-    const dip = t < tb ? 0.035 * seg(t, tb - 0.45, tb, E.in) : 0.035 * Math.cos(after * 14) * Math.exp(-after * 6);
-    v.i.rotation.x = (esMoto ? 0.6 : 1) * dip;
+    const dip = t < tb ? 0.035 * seg(t, tb - TF, tb - TF + 0.15, E.out) : 0.035 * Math.cos(after * 14) * Math.exp(-after * 6);
+    // Pivote en el contacto de la rueda de adelante: el frente no se hunde,
+    // la cola se levanta un poco (frenada de juguete).
+    const th = (esMoto ? 0.6 : 0.75) * dip, zf = R.zf;
+    v.i.rotation.x = th; v.i.position.set(0, zf * Math.sin(th), zf - zf * Math.cos(th));
     // La moto se inclina hacia el giro.
     if (esMoto) {
       const ds = 0.08, s2 = Math.min(ruta.L, s + ds);
@@ -525,7 +549,7 @@ export async function vehiculos(ctx) {
       let dpsi = Math.atan2(tmpP.x, tmpP.z) - v.o.rotation.y; dpsi = Math.atan2(Math.sin(dpsi), Math.cos(dpsi));
       v.i.rotation.z = clamp(-(dpsi / ds) * vel * vel * 0.012, -0.35, 0.35) * (t < tb ? 1 : 0);
     }
-    return { vel, u };
+    return { vel, s };
   }
 
   function update(t) {
@@ -541,21 +565,34 @@ export async function vehiculos(ctx) {
     // ---- Los tres vehículos entran uno detrás de otro y frenan en su palabra.
     mover(rutas.M, t, true); mover(rutas.A, t, false); mover(rutas.V, t, false);
     // Conductor: parpadea, gira la cabeza hacia la cámara y sube el visor al llegar.
-    const mira = key(t, [[V.moto - 0.1, 0], [V.moto + 0.45, 0.45, E.inOut]]);
+    const mira = key(t, [[V.moto - 0.1, 0], [V.moto + 0.45, 0.55, E.inOut]]);
     cd.pose({ ...cd.userData.poseMoto, look: mira, blink: blinkAt(t, 4) });
     cd.userData.casco.userData.abrir(seg(t, V.moto + 0.3, V.moto + 0.75, E.inOut));
     // ---- Ambiente: palmeras, espuma del mar, velero.
     [...palmas, ...palmas2].forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.3) * 0.012; });
     espuma.forEach((e, i) => { e.position.z = -26.3 - i * 3.6 + Math.sin(t * 1.4 + i) * 0.3; });
     velero.position.x = -12 + t * 0.25;
+    gaviotas.forEach((g, i) => {
+      g.position.set(-9 + ((t * (1.1 + i * 0.15) + i * 4.5) % 22), 6.6 + i * 0.7 + Math.sin(t * 1.7 + i) * 0.25, -9 - i * 2.2);
+      const a = Math.sin(t * (7 + i) + i) * 0.5; g.userData.alas[0].rotation.z = 0.25 + a; g.userData.alas[1].rotation.z = -0.25 - a;
+    });
     // ---- Cámara: deriva lenta y un poco hacia adelante.
     const kc = seg(t, 3.0, 9.2, E.inOutSine);
-    camera.position.set(lerp(-0.5, 0.4, kc), lerp(4.6, 4.3, kc), lerp(20.0, 19.0, kc));
-    camera.lookAt(lerp(-0.1, 0.15, kc), lerp(0.4, 0.35, kc), lerp(0, 0, kc));
+    camera.position.set(lerp(-0.3, 0.45, kc), lerp(4.15, 3.95, kc), lerp(17.8, 17.1, kc));
+    camera.lookAt(lerp(-0.05, 0.3, kc), lerp(0.25, 0.12, kc), lerp(0, 0, kc));
     camera.updateProjectionMatrix();
   }
   if (globalThis.__dbgD) globalThis.__dbgD.vehiculos = { THREE, scene, camera, moto: mt, cd, auto: vA.obj, van: vV.obj, cartel, placa, rutas };
   return { scene, camera, update, bloom: 0.4, envI: 0.6, vig: 0.26 };
+}
+// Frente de la van: el bisel de la carrocería tapa los faros de drf-kit; aquí
+// van faros, una placa naranja con «DR» y una franja naranja en el parachoques.
+function frenteVan(v) {
+  const faro = new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe9c4", emissiveIntensity: 1.0, roughness: 0.4 });
+  for (const sg of [-1, 1]) v.add(at(mesh(G.box(0.28, 0.13, 0.05, 0.03), faro, false), sg * 0.42, 0.84, 1.755));
+  const placa = canvasTex(256, 128, (c, W, H) => { c.fillStyle = DRC.naranja; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.font = "700 84px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("DR", W / 2, H / 2 + 4); });
+  v.add(at(mesh(G.box(0.34, 0.17, 0.04, 0.02), new THREE.MeshStandardMaterial({ map: placa, roughness: 0.6 }), false), 0, 0.84, 1.755));
+  v.add(at(mesh(caja0(1.24, 0.07, 0.02), mat(DRC.naranja, { r: 0.55 }), false), 0, 0.6, 1.81));
 }
 // Caja sin redondear (rayas finas).
 function caja0(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
