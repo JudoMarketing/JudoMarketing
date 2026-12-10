@@ -233,7 +233,7 @@ export const precio = async () => {
   const luzPlaza = new THREE.PointLight("#ffb36b", 0, 16, 1.2); luzPlaza.position.set(0, 6, 3); scene.add(luzPlaza);
 
   // Los diez amigos en ronda, mirando al centro.
-  const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.05, 1.0);
+  const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.32, 1.0);
   const REPOSO = { nod: -0.32, shLz: 0.16, shRz: 0.16, elL: -0.3, elR: -0.3 };
   const amigos = [];
   for (let j = 0; j < 10; j++) {

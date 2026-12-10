@@ -106,17 +106,6 @@
         tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
       });
 
-      // Cada calcomanía cabe en una línea: si se pasa de 920 px, baja la letra
-      // (se mide con Fredoka ya cargada; el ancho no depende de la escala de GSAP).
-      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
-      window.__hf.buildReady.titulares = document.fonts.load("700 88px Fredoka").then(() => {
-        document.querySelectorAll(".hl .st").forEach((st) => {
-          const fs = parseFloat(getComputedStyle(st).fontSize);
-          const w = st.offsetWidth;
-          if (w > 920) st.style.fontSize = Math.floor((fs * 920) / w) + "px";
-        });
-      });
-
       // Subtítulos de la voz.
       const caps = document.getElementById("caps");
       (window.SUBS || []).forEach((s, i, all) => {

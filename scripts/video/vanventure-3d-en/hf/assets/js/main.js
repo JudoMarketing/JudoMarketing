@@ -216,6 +216,13 @@ function afinar(scene) {
 async function build() {
   await document.fonts.load("700 80px Poppins");
   await document.fonts.load("600 80px Poppins");
+  // Titulares de index.html: cada calcomanía cabe en una línea; si pasa de
+  // 920 px, baja la letra (medido con Fredoka ya cargada).
+  await document.fonts.load("700 88px Fredoka");
+  document.querySelectorAll(".hl .st").forEach((st) => {
+    const fs = parseFloat(getComputedStyle(st).fontSize), w = st.offsetWidth;
+    if (w > 920) st.style.fontSize = Math.floor((fs * 920) / w) + "px";
+  });
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const loader = new FontLoader();
