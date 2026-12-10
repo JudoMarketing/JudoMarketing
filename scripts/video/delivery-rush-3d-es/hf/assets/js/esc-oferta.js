@@ -214,7 +214,7 @@ export async function oferta(ctx) {
   // --- clienta, caja y cartel ---
   const cl = clienta({ camisa: "coral" }); cl.position.set(-0.05, 0, -0.66); scene.add(cl);
   const cj = caja(); cj.position.set(-0.72, MESA, 0.05); cj.rotation.y = 0.12; scene.add(cj);
-  // Ronda 2: tabla un 10 % más ancha (la letra medía 37 a 41 px; ahora pasa de 40 px). Ronda 2: 0.96 de ancho.
+  // Ronda 2: tabla más ancha (0.82 → 0.96): la letra medía 37 a 41 px; ahora 42 a 46 px.
   const cartel = cartelOferta("Tu oferta", { ancho: 0.96, altoCartel: 0.54, palo: 0.62 });
   scene.add(cartel);
   const palo = cartel.children[1], tabla = cartel.userData.tabla;
@@ -404,7 +404,7 @@ const qEuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(
 // el mar. x de -1.5 a 1.5, z de -1 (arriba) a Z1 (abajo). (Ronda 2: el mapa
 // llega más hacia la cámara, Z1 = 1.9, para llenar la parte de abajo del plano cenital.)
 const COSTA = (z) => 1.18 + 0.05 * Math.sin(z * 3.1 + 0.6);
-const MIAMI = [-1.25, -0.84, 0, 240]; // x, z (en el mapa), -, tamaño de letra en el lienzo de 2048
+const MIAMI = [-1.0, -0.84, 0, 240]; // x, z (en el mapa), -, tamaño de letra en el lienzo de 2048
 function mapaTex(Z1 = 1) {
   const W = 2048, H = Math.round((2048 * (Z1 + 1)) / 3);
   return canvasTex(W, H, (g) => {
@@ -598,7 +598,7 @@ export async function evaluan(ctx) {
   sombras(mesa); mapa.castShadow = false;
   const M = (x, z, y = 0) => V3(TX + x, MESA + 0.002 + y, TZ + z);
   // ruta: de la caja (abajo, cerca de la cámara) al destino (arriba, junto al conductor), por las calles
-  const RUTA = [[-0.75, 1.75], [-0.75, 1.25], [-0.25, 1.25], [-0.25, 0.25], [1.0, 0.25], [1.0, -0.5]];
+  const RUTA = [[-0.5, 1.75], [-0.5, 1.25], [0, 1.25], [0, 0.25], [1.0, 0.25], [1.0, -0.5]];
   const camino = new THREE.CurvePath();
   for (let i = 1; i < RUTA.length; i++) camino.add(new THREE.LineCurve3(M(RUTA[i - 1][0], RUTA[i - 1][1], 0.016), M(RUTA[i][0], RUTA[i][1], 0.016)));
   const rutaM = new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0.25, roughness: 0.5 });
@@ -606,7 +606,7 @@ export async function evaluan(ctx) {
   const ruta = new THREE.Mesh(rutaGeo, rutaM); ruta.castShadow = false; mesa.add(ruta);
   const RN = rutaGeo.index.count, LRUTA = camino.getLength();
   const esquinas = RUTA.slice(1, -1).map(([x, z]) => { const e = mesh(G.sph(0.024, 12), rutaM, false); e.position.copy(M(x, z, 0.016)); mesa.add(e); return e; });
-  const cajita = caja(); cajita.scale.setScalar(0.5); cajita.position.copy(M(-0.75, 1.93)); cajita.rotation.y = 0.15; mesa.add(cajita);
+  const cajita = caja(); cajita.scale.setScalar(0.5); cajita.position.copy(M(-0.5, 1.93)); cajita.rotation.y = 0.15; mesa.add(cajita);
   const destino = pin(); destino.scale.setScalar(1.3); destino.position.copy(M(1.0, -0.5)); mesa.add(destino);
   // Distancia: hitos (discos blancos con borde naranja) cada 0.5 a lo largo de la
   // ruta, que saltan uno tras otro desde la caja hasta el destino en «distancia».
@@ -618,10 +618,10 @@ export async function evaluan(ctx) {
     h.position.set(P.x, MESA + 0.002, P.z); h.userData.k = d / LRUTA; mesa.add(sombras(h)); hitos.push(h);
   }
   // fichas: tráfico, tiempo y distancia (ronda 2: el doble de grandes)
-  const P_TRAF = [-0.8, -0.1], P_TIEM = [0.3, -0.3], P_DIST = [0.66, 0.53];
+  const P_TRAF = [-0.55, -0.1], P_TIEM = [0.3, -0.3], P_DIST = [0.66, 0.53];
   // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
   // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
-  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.75, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
+  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
   const dRuta = (x, z) => { let d = 9; for (let i = 1; i < RUTA.length; i++) { const [ax, az] = RUTA[i - 1], [bx, bz] = RUTA[i], vx = bx - ax, vz = bz - az, k = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)); d = Math.min(d, Math.hypot(x - ax - vx * k, z - az - vz * k)); } return d; };
   const colores = ["#f4b9c4", "#ade6cf", "#f6e6c6", "#a9d8f1", "#f3b27f"];
   const rb = prng(17), edif = [];
@@ -701,7 +701,7 @@ export async function evaluan(ctx) {
   const PA0b = { ...PA0up, bend: 0.12 };
   for (const k of ["shLx", "shLy", "shLz", "elL"]) PA0b[k] = lerp(PA0up[k], BRAZO_L[k], 0.5);
   palmaSobre(A, 1, V3(A.position.x + 0.42, 1.22, -1.12), V3(-0.1, 0, 1).normalize(), PA0b);
-  // Ronda 2: A muestra la palomita en alto, sobre el hombro (17.85 a 18.08), toma
+  // Ronda 2: A muestra la palomita en alto, sobre el hombro (17.85 a 18.1), toma
   // impulso hacia arriba y atrás y la estampa en el cartel en «precio» (18.42).
   // (Antes la recogía ya pegada al cartel y no se veía que él la pusiera.)
   const PA1 = resolverRigido(RA, CUA, V3(1.4, 1.68, -1.04), disQ);
@@ -723,7 +723,7 @@ export async function evaluan(ctx) {
   const qManoPega = disQ.clone().multiply(RA.OFFqi);
   const H2p = manoAtA(PA2, 1), offH = H2p.clone().sub(disP), tablaTu = tuO.userData.tabla;
   const enTabla = (x, y, z) => tablaTu.localToWorld(V3(x, y, z)).add(offH);
-  const RUTA_PEGA = [[18.1, manoAtA(PA1, 1)], [18.24, enTabla(-TUO_W / 2 + 0.16, TUO_H / 2 + 0.2, 0.09), E.inOut], [18.36, enTabla(-TUO_W / 2 + 0.08, TUO_H / 2 - 0.03, 0.085), E.inOut], [18.42, H2p, E.in], [18.76, H2p]];
+  const RUTA_PEGA = [[18.1, manoAtA(PA1, 1)], [18.24, enTabla(-TUO_W / 2 + 0.16, TUO_H / 2 + 0.28, 0.09), E.inOut], [18.36, enTabla(-TUO_W / 2 + 0.08, TUO_H / 2 - 0.03, 0.085), E.inOut], [18.42, H2p, E.in], [18.76, H2p]];
   const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
@@ -844,7 +844,7 @@ export async function evaluan(ctx) {
     const k1 = seg(t, 12.25, T_CAM0, E.lin);
     // Ronda 2: más baja y más atrás (el casco llegaba a y 140 y tapaba la cara):
     // se ve la cara bajo el casco y el mapa, más hondo, llena hasta abajo.
-    const P0 = V3(lerp(0.12, 0.16, k1), lerp(5.6, 5.5, k1), lerp(6.6, 6.45, k1)), L0 = V3(lerp(0.12, 0.15, k1), 0.95, 0.05);
+    const P0 = V3(lerp(0.35, 0.39, k1), lerp(5.6, 5.5, k1), lerp(6.6, 6.45, k1)), L0 = V3(lerp(0.35, 0.38, k1), 0.95, 0.05);
     const P1 = V3(2.3, 4.1, 9.25), L1 = V3(2.3, 0.98, -1.1);
     const k2 = seg(t, T_CAM1, 21.3, E.lin);
     P1.z -= 0.35 * k2; P1.x -= 0.05 * k2;
