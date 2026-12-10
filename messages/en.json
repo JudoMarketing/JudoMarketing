@@ -344,7 +344,9 @@
       "message": "Tell us about your project…",
       "send": "Send message",
       "hint": "Your email app will open to send the message to admin@judomarketing.net",
-      "smsNotice": "By providing a telephone number and submitting the form, you are consenting to be contacted by SMS text message and agreeing to our Privacy Policy. Message frequency may vary. Message and data rates may apply. Reply STOP to opt out of further messaging. Reply HELP for more information.",
+      "smsConsent": "I agree to receive text messages (SMS) from Judo Marketing about my inquiry, at the phone number I wrote above (optional). Message frequency varies. Msg & data rates may apply. Reply STOP to cancel, HELP for help. Consent is not required to buy or use any Judo Marketing service. See our",
+      "smsYes": "Text messages (SMS): yes, I agree",
+      "smsNo": "Text messages (SMS): no",
       "smsPolicy": "Privacy Policy"
     },
     "whatsapp": "WhatsApp",
@@ -378,7 +380,7 @@
       "errorSlot": "That time is no longer available. Please pick another.",
       "errorGeneric": "We couldn't book it. Try again or message us on WhatsApp.",
       "joinLink": "Your link:",
-      "smsConsent": "By providing a telephone number and submitting the form, you are consenting to be contacted by SMS text message and agreeing to our Privacy Policy. Message frequency may vary. Message and data rates may apply. Reply STOP to opt out of further messaging. Reply HELP for more information. Consent is not required to book.",
+      "smsConsent": "I agree to receive text messages (SMS) from Judo Marketing about this appointment: confirmation, reminders and changes (optional). Message frequency varies. Msg & data rates may apply. Reply STOP to cancel, HELP for help. Consent is not required to book. See our",
       "smsPolicy": "Privacy Policy"
     },
     "instagramDesc": "See our day-to-day work",
@@ -490,6 +492,7 @@
     "contactRole": "Your role",
     "contactEmail": "Your email",
     "contactWhatsapp": "WhatsApp",
+    "smsNotSaved": "Your text message preference was not saved. Message us on WhatsApp and we'll set it up.",
     "requiredHint": "We need at least the business name, your name and your email to continue.",
     "needsTitle": "What should your website do? Check everything that applies.",
     "goal": "If this goes well, what will be different in your business a year from now?",

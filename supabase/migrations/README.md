@@ -44,6 +44,14 @@ el autor de un registro), esa referencia queda en NULL. Si encuentra una
 llave que no conoce con filas de esas cuentas, o si cambia el número de
 contratos, pagos o cuentas admin y cliente, se detiene sin cambiar nada.
 
+## `0032_consentimiento_sms_clientes.sql`
+
+**Pendiente de aplicar.** Crea `sms_consents`, la prueba del consentimiento
+de SMS de los clientes (la casilla «Text me about my account» de /acepto, el
+intake y /sms). Append-only: un trigger impide editar o borrar filas, también
+con la llave de servicio. Sin ella, la casilla dice «No se pudo guardar» y
+`cobros.ts` no manda textos a nadie. Detalle: `docs/SMS-CONSENTIMIENTO.md`.
+
 ## `manual/`
 
 Cambios de datos sueltos (no de estructura) que se corrieron una vez a mano.

@@ -1,0 +1,201 @@
+// Guardar y leer el consentimiento de SMS de los clientes (solo servidor).
+//
+// Dos lugares, a propósito (docs/SMS-CONSENTIMIENTO.md):
+// 1. La tabla `sms_consents` de Supabase (migración 0032): append-only, una
+//    fila por cada vez que alguien marca o deja sin marcar la casilla. Es la
+//    prueba ante Twilio o una operadora: qué texto vio (versión), cuándo,
+//    desde dónde (IP y navegador), con qué teléfono y en qué página.
+// 2. Una copia del estado actual en la metadata del cliente de Stripe
+//    (`sms_consent`, `sms_consent_at`, `sms_consent_phone`,
+//    `sms_consent_version`, `sms_consent_source`). cobros.ts ya tiene el
+//    cliente de Stripe en la mano y la lee sin otra consulta; también se ve en
+//    el panel de Stripe.
+// Si las dos no coinciden (por ejemplo, Stripe no se pudo actualizar), manda
+// la más nueva. Sin ningún registro, no hay consentimiento.
+
+import Stripe from "stripe";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { mandarTexto, telefonoE164 } from "@/lib/texto";
+import {
+  MANDAR_CONFIRMACION_SMS,
+  TEXTO_CONFIRMACION_SMS,
+  VERSION_TEXTO,
+  horarioPermitidoSms,
+  type FuenteSms,
+  type IdiomaSms,
+} from "@/lib/consentimiento-sms";
+
+export type Consentimiento = {
+  consent: boolean;
+  /** Ya en formato +1XXXXXXXXXX; null si no dio teléfono. */
+  phone: string | null;
+  email: string;
+  name: string | null;
+  source: FuenteSms;
+  locale: IdiomaSms;
+  documentCode?: string | null;
+  ip: string;
+  userAgent: string;
+};
+
+function base(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const llave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return url && llave ? createClient(url, llave, { auth: { persistSession: false } }) : null;
+}
+
+function stripeServidor(): Stripe | null {
+  const s = process.env.STRIPE_SECRET_KEY;
+  return s ? new Stripe(s) : null;
+}
+
+/** Los clientes de Stripe con ese correo (el más nuevo primero). */
+async function clientesPorCorreo(st: Stripe, correo: string): Promise<Stripe.Customer[]> {
+  const r = await st.customers.list({ email: correo, limit: 10 });
+  return r.data.filter((c) => !(c as unknown as Stripe.DeletedCustomer).deleted);
+}
+
+/**
+ * Guarda un consentimiento (sí o no). Primero la fila en la tabla, que es la
+ * prueba: si no se guarda, devuelve el error y no se toca Stripe. Después la
+ * copia en Stripe, si el cliente ya existe; si no existe, queda solo en la
+ * tabla y cobros.ts la encuentra por correo.
+ */
+export async function registrarConsentimiento(c: Consentimiento): Promise<{ ok: true; stripe: string[] } | { ok: false; error: string }> {
+  const sb = base();
+  if (!sb) return { ok: false, error: "sin llave de servicio de Supabase" };
+  const correo = c.email.trim().toLowerCase();
+  const ahora = new Date().toISOString();
+
+  const st = stripeServidor();
+  let clientes: Stripe.Customer[] = [];
+  if (st && correo) {
+    clientes = await clientesPorCorreo(st, correo).catch((e) => {
+      console.error("consentimiento-sms: no se pudo buscar el cliente en Stripe", e instanceof Error ? e.message : e);
+      return [];
+    });
+  }
+
+  const { data, error } = await sb
+    .from("sms_consents")
+    .insert({
+      created_at: ahora,
+      consent: c.consent,
+      phone: c.phone,
+      email: correo,
+      name: c.name?.trim().slice(0, 120) || null,
+      stripe_customer_id: clientes[0]?.id ?? null,
+      document_code: c.documentCode ?? null,
+      source: c.source,
+      text_version: VERSION_TEXTO,
+      locale: c.locale,
+      ip: c.ip.slice(0, 64),
+      user_agent: c.userAgent.slice(0, 300),
+    })
+    .select("id");
+  if (error || !data?.length) {
+    console.error("consentimiento-sms: no se guardó", error?.message ?? "sin fila");
+    return { ok: false, error: "no se guardó" };
+  }
+
+  const hechos: string[] = [];
+  for (const cl of st ? clientes : []) {
+    try {
+      await st!.customers.update(cl.id, {
+        metadata: {
+          sms_consent: c.consent ? "si" : "no",
+          sms_consent_at: ahora,
+          // Un valor vacío borra la llave en Stripe: sin teléfono, no queda uno viejo.
+          sms_consent_phone: c.phone ?? "",
+          sms_consent_version: VERSION_TEXTO,
+          sms_consent_source: c.source,
+        },
+      });
+      hechos.push(cl.id);
+    } catch (e) {
+      console.error("consentimiento-sms: no se copió a Stripe", cl.id, e instanceof Error ? e.message : e);
+    }
+  }
+  return { ok: true, stripe: hechos };
+}
+
+export type EstadoSms = {
+  si: boolean;
+  telefono: string | null;
+  /** De dónde salió: la metadata de Stripe, la tabla, o ninguna. */
+  desde: "stripe" | "tabla" | null;
+  cuando: string | null;
+};
+
+type FilaSms = { consent: boolean; phone: string | null; created_at: string };
+
+/** El último registro de la tabla por id de Stripe o, si no hay, por correo. */
+async function ultimoDeLaTabla(sb: SupabaseClient, clienteId: string | null, correo: string): Promise<FilaSms | null> {
+  const filas: FilaSms[] = [];
+  if (clienteId) {
+    const { data, error } = await sb
+      .from("sms_consents")
+      .select("consent, phone, created_at")
+      .eq("stripe_customer_id", clienteId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw error;
+    filas.push(...((data ?? []) as FilaSms[]));
+  }
+  if (correo) {
+    const { data, error } = await sb
+      .from("sms_consents")
+      .select("consent, phone, created_at")
+      .eq("email", correo.trim().toLowerCase())
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw error;
+    filas.push(...((data ?? []) as FilaSms[]));
+  }
+  return filas.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+}
+
+/**
+ * ¿Este cliente aceptó textos, y a qué teléfono? Lee la metadata de Stripe y
+ * el último registro de la tabla, y manda el más nuevo. Solo «sí» con un
+ * teléfono válido cuenta como sí. Si la tabla no contesta, vale Stripe.
+ */
+export async function estadoConsentimiento(
+  cliente: Stripe.Customer | null,
+  correo: string,
+  sb: SupabaseClient | null = base()
+): Promise<EstadoSms> {
+  const m = cliente?.metadata ?? {};
+  const deStripe: FilaSms | null = m.sms_consent
+    ? { consent: m.sms_consent === "si", phone: m.sms_consent_phone || null, created_at: m.sms_consent_at || "" }
+    : null;
+  let deTabla: FilaSms | null = null;
+  if (sb) {
+    deTabla = await ultimoDeLaTabla(sb, cliente?.id ?? null, correo).catch((e) => {
+      console.error("consentimiento-sms: la tabla no contestó; uso Stripe", e instanceof Error ? e.message : e);
+      return null;
+    });
+  }
+  const gana =
+    deStripe && deTabla
+      ? deTabla.created_at > deStripe.created_at
+        ? { ...deTabla, desde: "tabla" as const }
+        : { ...deStripe, desde: "stripe" as const }
+      : deTabla
+        ? { ...deTabla, desde: "tabla" as const }
+        : deStripe
+          ? { ...deStripe, desde: "stripe" as const }
+          : null;
+  if (!gana) return { si: false, telefono: null, desde: null, cuando: null };
+  const telefono = telefonoE164(gana.phone);
+  return { si: gana.consent && Boolean(telefono), telefono, desde: gana.desde, cuando: gana.created_at || null };
+}
+
+/**
+ * El texto de confirmación al marcar la casilla. APAGADO
+ * (MANDAR_CONFIRMACION_SMS = false) hasta que exista el número nuevo.
+ */
+export async function confirmarPorTexto(telefono: string, idioma: IdiomaSms): Promise<boolean> {
+  if (!MANDAR_CONFIRMACION_SMS || !horarioPermitidoSms()) return false;
+  return mandarTexto(telefono, TEXTO_CONFIRMACION_SMS[idioma]);
+}

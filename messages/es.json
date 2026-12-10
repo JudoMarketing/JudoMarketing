@@ -344,7 +344,9 @@
       "message": "Cuéntanos sobre tu proyecto…",
       "send": "Enviar mensaje",
       "hint": "Se abrirá tu app de correo para enviar el mensaje a admin@judomarketing.net",
-      "smsNotice": "Al dar un número de teléfono y enviar el formulario, consientes en que te contactemos por mensaje de texto (SMS) y aceptas nuestra Política de Privacidad. La frecuencia de los mensajes puede variar. Pueden aplicar tarifas de mensajes y datos. Responde STOP para dejar de recibir mensajes. Responde HELP para más información.",
+      "smsConsent": "Acepto recibir mensajes de texto (SMS) de Judo Marketing sobre mi consulta, al teléfono que escribí arriba (opcional). La frecuencia varía. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar, HELP para ayuda. El consentimiento no es requisito para comprar ni usar ningún servicio de Judo Marketing. Consulta nuestra",
+      "smsYes": "Mensajes de texto (SMS): sí, acepto",
+      "smsNo": "Mensajes de texto (SMS): no",
       "smsPolicy": "Política de Privacidad"
     },
     "whatsapp": "WhatsApp",
@@ -378,7 +380,7 @@
       "errorSlot": "Esa hora ya no está disponible. Elige otra.",
       "errorGeneric": "No pudimos agendar la cita. Inténtalo de nuevo o escríbenos por WhatsApp.",
       "joinLink": "Tu enlace:",
-      "smsConsent": "Al dar un número de teléfono y enviar el formulario, consientes en que te contactemos por mensaje de texto (SMS) y aceptas nuestra Política de Privacidad. La frecuencia de los mensajes puede variar. Pueden aplicar tarifas de mensajes y datos. Responde STOP para dejar de recibir mensajes. Responde HELP para más información. El consentimiento no es obligatorio para agendar.",
+      "smsConsent": "Acepto recibir mensajes de texto (SMS) de Judo Marketing sobre esta cita: confirmación, recordatorios y cambios (opcional). La frecuencia varía. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar, HELP para ayuda. El consentimiento no es requisito para agendar. Consulta nuestra",
       "smsPolicy": "Política de Privacidad"
     },
     "instagramDesc": "Mira nuestro trabajo del día a día",
@@ -490,6 +492,7 @@
     "contactRole": "Tu cargo",
     "contactEmail": "Tu correo",
     "contactWhatsapp": "WhatsApp",
+    "smsNotSaved": "Tu preferencia de mensajes de texto no se guardó. Escríbenos por WhatsApp y la dejamos lista.",
     "requiredHint": "Necesitamos al menos el nombre del negocio, tu nombre y tu correo para continuar.",
     "needsTitle": "¿Qué quieres que haga tu website? Marca todo lo que aplique.",
     "goal": "Si todo sale bien, ¿qué habrá cambiado en tu negocio en un año?",

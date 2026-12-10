@@ -6,6 +6,12 @@
 // navegador. Después vuelve a emitir el PDF con el bloque de aceptación y
 // manda la copia definitiva al cliente y a Administración.
 //
+// Si el cliente marcó la casilla de SMS («Text me about my account»), el
+// consentimiento se guarda aquí mismo (tabla sms_consents y metadata del
+// cliente de Stripe; docs/SMS-CONSENTIMIENTO.md). Es opcional: el contrato se
+// acepta igual sin marcarla, y si el consentimiento no se guarda, la
+// aceptación sigue valiendo y se le dice al cliente.
+//
 // El código es la única llave. Es largo y aleatorio, y una vez aceptado no
 // se puede volver a aceptar: quien tenga el enlace después ya no cambia nada.
 
@@ -19,6 +25,8 @@ import {
   pdfDeFila,
   type FilaDocumento,
 } from "@/lib/documentos";
+import { telefonoE164 } from "@/lib/texto";
+import { confirmarPorTexto, registrarConsentimiento } from "@/lib/consentimiento-sms-servidor";
 
 // Un mismo origen no acepta contratos a chorro: 5 intentos por minuto,
 // compartido entre instancias.
@@ -29,10 +37,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Demasiados intentos. Espera un minuto." }, { status: 429 });
   }
 
-  const { code, nombre } = (await req.json().catch(() => ({}))) as {
+  const { code, nombre, telefono, sms, locale } = (await req.json().catch(() => ({}))) as {
     code?: string;
     nombre?: string;
+    telefono?: string;
+    sms?: unknown;
+    locale?: string;
   };
+  const idioma = locale === "es" ? "es" : "en";
+  const smsSi = sms === true;
+  const telCrudo = String(telefono ?? "").slice(0, 40).trim();
+  const tel = telCrudo ? telefonoE164(telCrudo) : null;
   const codigo = (code ?? "").trim().toUpperCase();
   const quien = (nombre ?? "").trim();
   if (!/^JM-[A-Z2-9]{12}$/.test(codigo)) {
@@ -40,6 +55,18 @@ export async function POST(req: NextRequest) {
   }
   if (quien.length < 3 || quien.length > 120) {
     return NextResponse.json({ error: "Escribe tu nombre completo." }, { status: 400 });
+  }
+
+  if ((smsSi && !tel) || (telCrudo && !tel)) {
+    return NextResponse.json(
+      {
+        error:
+          idioma === "es"
+            ? "Escribe un teléfono móvil válido (10 dígitos) o deja la casilla de mensajes de texto sin marcar."
+            : "Enter a valid mobile phone (10 digits) or leave the text message box unchecked.",
+      },
+      { status: 400 }
+    );
   }
 
   const supabase = clienteDeServicio();
@@ -83,9 +110,29 @@ export async function POST(req: NextRequest) {
     .upload(fila.pdf_path, pdf, { contentType: "application/pdf", upsert: true });
   const falloCorreo = await enviarCopiaAceptada(fila, pdf);
 
+  // El consentimiento de SMS (sí o no), con el correo del contrato.
+  const consentimiento = await registrarConsentimiento({
+    consent: smsSi,
+    phone: tel,
+    email: fila.recipient_email,
+    name: quien,
+    source: "acepto",
+    locale: idioma,
+    documentCode: fila.code,
+    ip,
+    userAgent: req.headers.get("user-agent") ?? "",
+  }).catch(() => ({ ok: false as const, error: "falló" }));
+  if (consentimiento.ok && smsSi && tel) await confirmarPorTexto(tel, idioma);
+  const avisoSms =
+    smsSi && !consentimiento.ok
+      ? idioma === "es"
+        ? `Tu preferencia de mensajes de texto no se guardó. Puedes darla aquí: judomarketing.net/es/sms?code=${fila.code}`
+        : `Your text message preference was not saved. You can give it here: judomarketing.net/sms?code=${fila.code}`
+      : null;
+
   return NextResponse.json({
     ok: true,
     cuando: fila.accepted_at,
-    copia: falloCorreo ? `Aceptado, pero la copia por correo no salió: ${falloCorreo}` : null,
+    copia: [falloCorreo ? `Aceptado, pero la copia por correo no salió: ${falloCorreo}` : null, avisoSms].filter(Boolean).join(" ") || null,
   });
 }
