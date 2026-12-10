@@ -18,11 +18,14 @@ Marketing, avisos a clientes» con el texto de esa casilla.
 - **Dónde está**:
   - `/acepto/[code]`: debajo de la aceptación del contrato. El contrato se
     acepta igual sin marcarla.
-  - El intake (`/intake`), debajo de los datos de contacto.
+  - El intake (`/intake`), debajo de los datos de contacto. Para cobros
+    vale con condiciones (abajo).
   - **`/sms`** (y `/es/sms`): para los clientes que ya firmaron. Es la página
     pública que se le da a Twilio: la casilla se ve sin código; el código del
     contrato (`JM-…`) se pide al guardar. Con `?code=JM-…` llega lleno. No se
     indexa (`noindex`).
+  - En `/sms`, `/acepto` e `/intake` no aparece la mascota del chat: en el
+    teléfono tapaba el texto de la casilla, y esas páginas las revisa Twilio.
 
 URL para Twilio (opt-in de la campaña): `https://www.judomarketing.net/sms`.
 
@@ -50,6 +53,24 @@ Si las dos no coinciden (por ejemplo, Stripe no se pudo actualizar), manda
 la más nueva. La última vez que el cliente guarda la casilla es la que
 vale: si la deja sin marcar, queda en «no». Sin ningún registro, no hay
 consentimiento.
+
+### El intake no basta para cobros (salvo el mismo teléfono)
+
+El intake es público: cualquiera puede llenarlo con el correo de un cliente
+y su propio teléfono. Y el texto de cobro lleva el enlace de pago y el
+monto: esa persona recibiría la factura de otro. Por eso:
+
+| De dónde vino | «sí» | «no» |
+| --- | --- | --- |
+| `acepto` o `confirmar` (con código de contrato) | vale para cobros, al teléfono de la casilla | apaga |
+| `intake` | se guarda en la tabla, pero **no** se copia a Stripe ni se usa para cobros, salvo que el teléfono sea el mismo que el cliente ya tiene en Stripe (Customer → phone, comparado en E.164) | apaga, y sí se copia a Stripe |
+
+Un «sí» del intake que no vale se ignora, como si no existiera: si antes
+había un «sí» de `acepto` o `confirmar`, sigue mandando ese. Equivocarse
+hacia no mandar es lo seguro. La regla está en `vale()`
+(`src/lib/consentimiento-sms-servidor.ts`) y la usan las dos cosas: la copia
+a Stripe y la lectura de `cobros.ts`. Para que un cliente del intake reciba
+textos de cobro con otro teléfono, que confirme en `/sms` con su código.
 
 Quién escribe: `/api/acepto` (al aceptar el contrato) y
 `/api/consentimiento-sms` (intake y `/sms`). En `/sms` el correo sale del
