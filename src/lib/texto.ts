@@ -9,8 +9,10 @@ import nodemailer from "nodemailer";
  * admin@judomarketing.net sigue saliendo igual):
  *   AVISO_SMS_A         el teléfono que recibe, con +1 (no va en el código: el
  *                       repositorio es público).
- *   Con Twilio:         TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN y TWILIO_FROM
- *                       (el número de Twilio, con +1).
+ *   Con Twilio:         TWILIO_ACCOUNT_SID (empieza con AC), TWILIO_FROM (el
+ *                       número de Twilio, con +1) y la llave: TWILIO_API_KEY
+ *                       (empieza con SK) con TWILIO_API_SECRET, o si no hay
+ *                       llave, TWILIO_AUTH_TOKEN.
  *   Sin Twilio:         AVISO_SMS_CORREO, la dirección de correo a texto de la
  *                       compañía del teléfono (por ejemplo 3055550123@tmomail.net);
  *                       sale por el mismo SMTP de los correos.
@@ -27,9 +29,18 @@ function limpio(s: string): string {
   return s.replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[enlace]").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, MAX);
 }
 
+// Usuario y clave para Twilio: una llave de API (SK… y su secreto) o, si no
+// hay, la cuenta (AC…) con su Auth Token.
+function llaveTwilio(): string | null {
+  const sid = process.env.TWILIO_ACCOUNT_SID, k = process.env.TWILIO_API_KEY, sec = process.env.TWILIO_API_SECRET;
+  if (k && sec) return `${k}:${sec}`;
+  if (sid && process.env.TWILIO_AUTH_TOKEN) return `${sid}:${process.env.TWILIO_AUTH_TOKEN}`;
+  return null;
+}
+
 export function avisoPorTextoConfigurado(): boolean {
   const a = process.env.AVISO_SMS_A;
-  const twilio = process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM;
+  const twilio = process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_FROM && llaveTwilio();
   return Boolean((a && twilio) || process.env.AVISO_SMS_CORREO);
 }
 
@@ -37,12 +48,12 @@ export async function avisarPorTexto(mensaje: string): Promise<boolean> {
   const cuerpo = limpio(mensaje);
   try {
     const a = process.env.AVISO_SMS_A;
-    const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN, de = process.env.TWILIO_FROM;
-    if (a && sid && token && de) {
+    const sid = process.env.TWILIO_ACCOUNT_SID, de = process.env.TWILIO_FROM, llave = llaveTwilio();
+    if (a && sid && llave && de) {
       const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`, {
         method: "POST",
         headers: {
-          Authorization: "Basic " + Buffer.from(`${sid}:${token}`).toString("base64"),
+          Authorization: "Basic " + Buffer.from(llave).toString("base64"),
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({ To: a, From: de, Body: cuerpo }),
