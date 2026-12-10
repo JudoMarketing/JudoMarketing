@@ -618,7 +618,7 @@ export async function evaluan(ctx) {
     h.position.set(P.x, MESA + 0.002, P.z); h.userData.k = d / LRUTA; mesa.add(sombras(h)); hitos.push(h);
   }
   // fichas: tráfico, tiempo y distancia (ronda 2: el doble de grandes)
-  const P_TRAF = [-0.8, -0.1], P_TIEM = [0.05, -0.35], P_DIST = [0.66, 0.53];
+  const P_TRAF = [-0.8, -0.1], P_TIEM = [0.3, -0.3], P_DIST = [0.66, 0.53];
   // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
   // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
   const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.75, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
