@@ -20,6 +20,7 @@
 import type Stripe from "stripe";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { avisarPorTexto } from "@/lib/texto";
 import { ADMIN, dinero, fecha, pendientesDe, vencimiento, WHATSAPP_PAGO } from "@/lib/cobros";
 
 /** Interruptor general: en false, solo se avisa a admin lo que se haría. */
@@ -57,12 +58,12 @@ async function sitiosDe(sb: SupabaseClient, website: string, correo: string): Pr
   return { sitios: [], nota: delCliente.length ? `el cliente tiene ${delCliente.length} sitios y no se sabe cuál es: revisar a mano` : "no se encontró su sitio en el portal" };
 }
 
-/** ¿El sitio tiene el Judo Site Kit? Su página de suspensión existe y dice «Temporalmente Desactivado». */
+/** ¿El sitio tiene el Judo Site Kit? Su página de suspensión existe y dice «Temporarily out of service» (o «Temporalmente Desactivado», la versión anterior al 10 dic). */
 async function tieneKit(dominio: string): Promise<boolean> {
   for (const host of [`www.${limpio(dominio)}`, limpio(dominio)]) {
     try {
       const r = await fetch(`https://${host}/judo-suspendido`, { signal: AbortSignal.timeout(6000), redirect: "follow", cache: "no-store" });
-      if (r.ok && (await r.text()).includes("Temporalmente Desactivado")) return true;
+      if (r.ok && /Temporarily out of service|Temporalmente Desactivado/.test(await r.text())) return true;
     } catch {
       /* se prueba el otro */
     }
@@ -163,8 +164,16 @@ export async function apagarSiDebe(
   if (!sb) return "debe 2 meses, pero falta la conexión con el portal (Supabase): apagar a mano";
   const { sitios, nota } = await sitiosDe(sb, d.website, d.correo);
   if (!sitios.length) return `debe ${meses} meses (${dinero(debe, sub.currency)}), pero ${nota}`;
+  // Desde el 10 dic: 24 horas después del último aviso (cobros.ts,
+  // ultimoAviso), si el aviso fue por una factura que sigue sin pagar. El cron
+  // corre a la misma hora cada día: se deja un margen de 10 minutos para que la
+  // revisión del día siguiente lo encuentre. Sin último aviso, los días de
+  // gracia del sitio, como antes.
+  const [avisoFactura, avisoSeg] = (sub.metadata?.judo_ultimo_aviso ?? "").split(":");
+  const aviso = avisoFactura && pend.some((i) => i.id === avisoFactura) ? Number(avisoSeg) || 0 : 0;
   const gracia = Math.max(...sitios.map((s) => s.grace_days ?? GRACIA_POR_DEFECTO));
-  if (!forzar && ahora < vence + gracia * DIA) return null;
+  const listo = aviso ? ahora >= aviso + DIA - 10 * 60 : ahora >= vence + gracia * DIA;
+  if (!forzar && !listo) return null;
   if (!APAGAR_SITIOS) return `se apagaría ${sitios.map((s) => s.name).join(", ")} (modo prueba: APAGAR_SITIOS = false)`;
 
   const hecho: Apagado = { sitios: [], vercel: [], fecha: new Date().toISOString().slice(0, 10) };
@@ -180,7 +189,7 @@ export async function apagarSiDebe(
       hecho.sitios.push(s.id);
     }
     if (s.domain && (await tieneKit(s.domain))) {
-      partes.push(`${s.name}: apagado con el Kit (página «Temporalmente Desactivado»)`);
+      partes.push(`${s.name}: apagado con el Kit (página «Temporarily out of service»)`);
     } else if (!process.env.VERCEL_TOKEN) {
       partes.push(`${s.name}: marcado en el portal, pero no tiene el Kit y falta VERCEL_TOKEN: <b>pausar a mano en Vercel</b>`);
     } else {
@@ -196,6 +205,7 @@ export async function apagarSiDebe(
     await auditar(sb, "site_disabled", s, { suscripcion: sub.id, debe, meses, vercel: hecho.vercel });
   }
   await st.subscriptions.update(sub.id, { metadata: { judo_sitio_apagado: JSON.stringify(hecho) } });
+  await avisarPorTexto(`Judo: se apagó ${sitios.map((s) => s.domain || s.name).join(", ")} por impago (${meses} meses, ${dinero(debe, sub.currency)}). Se enciende solo cuando pague.`);
   await correoCliente(d.correo, d.nombre, true, { website: sitios.map((s) => s.domain || s.name).join(", "), monto: dinero(debe, sub.currency), enlace: ultima?.hosted_invoice_url ?? undefined }).catch(() => null);
   return `debe ${meses} meses (${dinero(debe, sub.currency)}, vencido el ${fecha(vence)}): ${partes.join("; ")}`;
 }

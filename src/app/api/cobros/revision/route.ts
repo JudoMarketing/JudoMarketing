@@ -10,7 +10,9 @@
 //    fecha de pago; las que tienen deuda o algún detalle, en amarillo.
 // 4. Apagar y encender websites (Junior, 3 dic 2026): si debe 2 meses o más y
 //    pasaron los días de gracia del sitio, se apaga; si ya pagó, se enciende
-//    (src/lib/sitios.ts).
+//    (src/lib/sitios.ts). Desde el 10 dic: al segundo mes sin pagar sale el
+//    último aviso (texto y correo, cobros.ts, ultimoAviso) y el sitio se apaga
+//    24 horas después si no paga.
 //
 // La llama el cron de Vercel (vercel.json) con `Authorization: Bearer
 // CRON_SECRET`. A mano, con LEADS_SECRET (el mismo de la prospección):
@@ -22,7 +24,7 @@ import { timingSafeEqual } from "node:crypto";
 import type Stripe from "stripe";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { autorizado } from "@/lib/leads";
-import { acumular, ADMIN, avisarCliente, ENVIAR_A_CLIENTES, fecha, fila, stripe, suscripcionesVivas, tabla, websitesPorCorreo, type Fila } from "@/lib/cobros";
+import { acumular, ADMIN, avisarCliente, ultimoAviso, ENVIAR_A_CLIENTES, fecha, fila, stripe, suscripcionesVivas, tabla, websitesPorCorreo, type Fila } from "@/lib/cobros";
 import { apagarSiDebe, encenderSiPago } from "@/lib/sitios";
 
 export const maxDuration = 300;
@@ -82,7 +84,12 @@ export async function GET(req: NextRequest) {
       continue;
     }
     if (inv.status === "open" || inv.status === "uncollectible") {
-      const r = await avisarCliente(st, inv, "revision", s).catch((e) => `no se pudo avisar: ${(e as Error).message}`);
+      // Segundo mes sin pagar (la factura ya suma los dos): último aviso por
+      // texto y correo, y 24 horas para pagar antes de que se apague el sitio.
+      const r =
+        f.meses >= 2
+          ? await ultimoAviso(st, inv, s, f.website).catch((e) => `no se pudo mandar el último aviso: ${(e as Error).message}`)
+          : await avisarCliente(st, inv, "revision", s).catch((e) => `no se pudo avisar: ${(e as Error).message}`);
       revisadas.push({ f, resultado: `no pagó · ${r}`, pagada: false });
       continue;
     }

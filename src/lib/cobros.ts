@@ -16,6 +16,7 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { avisarPorTexto, mandarTexto } from "@/lib/texto";
 
 export const ADMIN = "admin@judomarketing.net";
 
@@ -329,6 +330,113 @@ export async function avisarCliente(st: Stripe, inv: Stripe.Invoice, aviso: Avis
   }
   await st.invoices.update(inv.id, { metadata: { [marca]: new Date().toISOString().slice(0, 10) } });
   return ENVIAR_A_CLIENTES ? `avisado ${correo}` : `prueba (le llegaría a ${correo})`;
+}
+
+/**
+ * El último aviso (Junior, 10 dic 2026): «al segundo mes que mis clientes
+ * tengan sin pagar, dile por texto que ya este es el último mes, que deben
+ * arreglar sus pagos antes de que sus websites se desactiven, tienen 24 horas,
+ * y envíale link de pago, y también envíales emails a ellos y a mí». Sale un
+ * día después del vencimiento de la factura que ya suma los dos meses
+ * (acumular), una sola vez por factura. El enlace es el de esa factura en
+ * Stripe: cobra los dos meses juntos. 24 horas después, si sigue sin pagar, el
+ * website se apaga solo (src/lib/sitios.ts, apagarSiDebe). La marca queda en
+ * la suscripción: `judo_ultimo_aviso` = «id de la factura:segundos unix».
+ */
+export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.Subscription, website: string): Promise<string> {
+  const previo = (sub.metadata?.judo_ultimo_aviso ?? "").split(":")[0];
+  if (previo && previo === inv.id) return "último aviso ya enviado";
+  const enlace = inv.hosted_invoice_url;
+  if (!enlace) return "la factura no tiene enlace de pago: avisar a mano";
+  const pend = await pendientesDe(st, sub.id);
+  const debe = pend.reduce((t, i) => t + (i.amount_remaining ?? 0), 0);
+  const meses = pend.reduce((t, i) => t + Math.max(1, (i.lines?.data ?? []).filter((l) => l.period).length), 0);
+  const otras = pend.filter((i) => i.id !== inv.id && i.hosted_invoice_url);
+  const cliente = typeof inv.customer === "string" ? await st.customers.retrieve(inv.customer).catch(() => null) : inv.customer;
+  const viva = cliente && !cliente.deleted ? cliente : null;
+  const correo = inv.customer_email ?? viva?.email ?? "";
+  const telefono = viva?.phone ?? inv.customer_phone ?? null;
+  const nombre = (inv.customer_name ?? viva?.name ?? "").trim().split(/\s+/)[0] ?? "";
+  const idioma = idiomaDe(cliente);
+  const monto = dinero(debe, sub.currency);
+  const sitio = website || (idioma === "en" ? "your website" : "tu website");
+  const hora = new Date((Math.floor(Date.now() / 1000) + 24 * 3600) * 1000);
+  const limite = (l: "es" | "en") =>
+    hora.toLocaleString(l === "en" ? "en-US" : "es-US", { timeZone: "America/New_York", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+
+  const parrafos = (l: "es" | "en") =>
+    l === "en"
+      ? [
+          `This is the last notice: your subscription has <b>${meses} months unpaid (${monto})</b>.`,
+          `Please pay before <b>${limite("en")} (Miami time)</b>. If it is not paid within 24 hours, <b>${sitio}</b> will be deactivated until the balance is paid.`,
+          "The button below pays both months together, with the same card or a different one.",
+          ...otras.map((o) => `Another pending invoice: <a href="${o.hosted_invoice_url}" style="color:#a855f7;">${dinero(o.amount_remaining, o.currency)}</a>`),
+          "Already paid or need help? Reply to this email or message us on WhatsApp at +1&nbsp;305&nbsp;934&nbsp;9981.",
+        ]
+      : [
+          `Este es el último aviso: tu suscripción tiene <b>${meses} meses sin pagar (${monto})</b>.`,
+          `Págalo antes del <b>${limite("es")} (hora de Miami)</b>. Si no se paga en 24 horas, <b>${sitio}</b> se desactiva hasta que se pague lo pendiente.`,
+          "El botón de abajo paga los dos meses juntos, con la misma tarjeta o con otra.",
+          ...otras.map((o) => `Otra factura pendiente: <a href="${o.hosted_invoice_url}" style="color:#a855f7;">${dinero(o.amount_remaining, o.currency)}</a>`),
+          "¿Ya lo pagaste o necesitas ayuda? Responde este correo o escríbenos por WhatsApp al +1&nbsp;305&nbsp;934&nbsp;9981.",
+        ];
+  const titulo = { es: "Último aviso: tu website se desactiva en 24 horas", en: "Final notice: your website will be deactivated in 24 hours" };
+  const saludo = { es: nombre ? `Hola ${nombre}` : "Hola", en: nombre ? `Hi ${nombre}` : "Hi" };
+  const boton = { es: "Pagar los meses pendientes", en: "Pay the pending months" };
+  const html =
+    idioma === "ambos"
+      ? brandedEmail({
+          title: `${titulo.es} · ${titulo.en}`,
+          greeting: `${saludo.es} · ${saludo.en}`,
+          paragraphs: [...parrafos("es"), `<span style="color:#6b6b7a;font-size:12px;letter-spacing:.08em">ENGLISH</span>`, ...parrafos("en")],
+          ctaLabel: `${boton.es} · ${boton.en}`,
+          ctaUrl: enlace,
+          cta2Label: "WhatsApp",
+          cta2Url: WHATSAPP_PAGO,
+        })
+      : brandedEmail({ title: titulo[idioma], greeting: saludo[idioma], paragraphs: parrafos(idioma), ctaLabel: boton[idioma], ctaUrl: enlace, cta2Label: "WhatsApp", cta2Url: WHATSAPP_PAGO });
+  const asunto = idioma === "ambos" ? `${titulo.es} · ${titulo.en}` : titulo[idioma];
+
+  const texto =
+    idioma === "en"
+      ? `Judo Marketing: final notice. ${sitio} has ${meses} unpaid months (${monto}). Pay within 24 hours to keep it online: ${enlace} Reply STOP to opt out.`
+      : `Judo Marketing: último aviso. ${sitio} tiene ${meses} meses sin pagar (${monto}). Págalos en las próximas 24 horas para que no se desactive: ${enlace} Responde STOP para no recibir más textos.`;
+
+  const hecho: string[] = [];
+  if (ENVIAR_A_CLIENTES) {
+    if (correo && isEmailConfigured()) {
+      await sendBrandedEmail(correo, asunto, html, { replyTo: ADMIN });
+      hecho.push(`correo a ${correo}`);
+    } else hecho.push(correo ? "el correo no salió (SMTP sin configurar)" : "sin correo del cliente en Stripe");
+    if (telefono) hecho.push((await mandarTexto(telefono, texto)) ? `texto a ${telefono}` : `el texto a ${telefono} no salió (revisar Twilio)`);
+    else hecho.push("sin teléfono en Stripe: no se mandó texto");
+  } else {
+    hecho.push(`prueba: le llegaría a ${correo || "(sin correo)"} y a ${telefono || "(sin teléfono)"}`);
+  }
+  // A Junior: el mismo aviso, para que sepa que mañana se apaga solo.
+  if (isEmailConfigured()) {
+    await sendBrandedEmail(
+      ADMIN,
+      `Último aviso enviado: ${viva?.name ?? correo} · ${sitio} se apaga solo en 24 h si no paga`,
+      brandedEmail({
+        title: "Último aviso de cobro enviado",
+        greeting: "Junior:",
+        paragraphs: [
+          `<b>${viva?.name ?? correo}</b> (${sitio}) debe <b>${meses} meses (${monto})</b>.`,
+          `Hoy le llegó el último aviso: ${hecho.join("; ")}.`,
+          `Si no paga antes del <b>${limite("es")}</b>, mañana la revisión diaria apaga su website sola y te llega el resumen. Si paga, se queda en línea; si paga después, se vuelve a encender solo.`,
+          "Esto es lo que recibió el cliente:",
+          `<i>${texto.replace(enlace, "[enlace de pago]")}</i>`,
+        ],
+        ctaLabel: "Ver la factura en Stripe",
+        ctaUrl: `https://dashboard.stripe.com/invoices/${inv.id}`,
+      })
+    ).catch(() => null);
+  }
+  await avisarPorTexto(`Judo: último aviso de cobro a ${viva?.name ?? correo} (${sitio}, ${meses} meses, ${monto}). Se apaga solo en 24 h si no paga.`);
+  await st.subscriptions.update(sub.id, { metadata: { judo_ultimo_aviso: `${inv.id}:${Math.floor(Date.now() / 1000)}` } });
+  await st.invoices.update(inv.id, { metadata: { judo_aviso_revision: new Date().toISOString().slice(0, 10) } });
+  return `último aviso (${meses} meses, ${monto}): ${hecho.join("; ")}`;
 }
 
 /** WhatsApp de Judo Marketing, con el mensaje ya escrito. */

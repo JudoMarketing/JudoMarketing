@@ -8,6 +8,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Último aviso de cobro y apagado a las 24 horas:** al segundo mes
+  sin pagar, un día después del vencimiento: texto y correo al cliente («es el
+  último mes, tienen 24 horas», con el enlace que cobra los dos meses) y
+  correo a Junior. A las 24 horas sin pagar, el website se apaga solo y
+  muestra «Temporary out of service» con sus imágenes (horizontal para
+  computadoras, vertical para teléfonos). Detalle en `docs/COBROS.md`.
+- **10 dic · Twilio:** quiere que Vendito maneje su Twilio y el de sus
+  clientes, y que audite su cuenta. Puso las claves en Vercel; no quiso
+  dejarlas en el formulario de la sesión.
 - **10 dic · Avisos por texto a Junior:** «Quiero notificaciones de Judo
   Marketing por texto cuando alguien pida un diagnóstico, llene la forma o le
   diga al bot que quiere hablar con alguien.» Salen al llenar la forma del
