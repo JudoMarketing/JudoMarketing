@@ -36,9 +36,9 @@ inglés.»
   dos meses (el mes que no pagó pasa a la factura siguiente, `acumular`).
   Así el enlace de pago cobra los dos meses juntos.
 - **Qué sale** (`ultimoAviso` en `src/lib/cobros.ts`): correo al cliente en
-  su idioma con el botón de pago y la hora límite; texto por Twilio al
-  teléfono que tiene en Stripe (con el enlace de pago y «Reply STOP»); correo
-  y texto a Junior. Una sola vez por factura (metadata de la suscripción
+  su idioma con el botón de pago y la hora límite; texto por Twilio solo si
+  el cliente marcó la casilla de SMS (con el enlace de pago y «Reply STOP»);
+  correo y texto a Junior. Una sola vez por factura (metadata de la suscripción
   `judo_ultimo_aviso`).
 - **24 horas después**, si sigue sin pagar, la revisión diaria apaga el sitio
   (`apagarSiDebe`). Sin último aviso (por ejemplo, no salió), quedan los días
@@ -50,8 +50,12 @@ inglés.»
   (`kit/app/judo-suspendido/page.tsx`) se copia a cada sitio; los que tengan
   el Kit viejo siguen mostrando «Temporalmente Desactivado» hasta que se
   actualice.
-- **El teléfono del cliente** sale de su ficha en Stripe (Customer → Phone).
-  Sin teléfono, solo va el correo.
+- **El texto al cliente** (desde el 10 dic 2026, auditoría de Twilio) sale
+  solo si marcó la casilla «Text me about my account» y va al teléfono que
+  dio ahí, no al de su ficha en Stripe. Nunca de 9 p.m. a 8 a.m. hora de
+  Florida. Sin consentimiento, el correo sale igual y el resumen a Junior
+  dice «sin consentimiento de SMS: no se mandó texto». Dónde se guarda y cómo
+  se le pide a los clientes que ya firmaron: `docs/SMS-CONSENTIMIENTO.md`.
 
 ## El website se apaga solo si no pagan (Junior, 3 de diciembre de 2026)
 

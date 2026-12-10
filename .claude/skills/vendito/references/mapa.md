@@ -38,6 +38,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | El cobro con Stripe | `src/app/api/checkout/route.ts` |
 | Los contratos que salen del portal | `src/content/documentos.ts` |
 | La política de servicio | `src/content/service-policy.ts` (maestro); el PDF, `public/legal/Service_Policy_and_Terms.pdf`; cómo se cambia, `docs/legal/README.md` |
+| El consentimiento de SMS de los clientes (casilla, /sms, dónde se guarda) | `docs/SMS-CONSENTIMIENTO.md`; el texto exacto, `src/lib/consentimiento-sms.ts` |
 | El chatbot del sitio | `src/content/chatbot.ts` |
 | SEO, sitemap, JSON-LD | `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/components/JsonLd.tsx`; las palabras clave y el estado de cada sitio, `docs/BUSCADORES.md` |
 | La prospección por correo | `docs/LEADS.md`, `src/lib/leads.ts`, `scripts/leads/` |
