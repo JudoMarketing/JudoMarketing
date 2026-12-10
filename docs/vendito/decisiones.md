@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Consentimiento de SMS de los clientes** (rama
+  `claude/consentimiento-sms`, PR en borrador, sin unir): casilla aparte,
+  desmarcada y opcional con su texto exacto (registrado en Twilio) en
+  `/acepto`, el intake y `/sms`. Dos reglas: «si la tabla de Supabase y la
+  ficha de Stripe no coinciden, gana el no» y «el consentimiento vale para el
+  teléfono que se marcó: si el de Stripe es distinto, no se manda texto y el
+  resumen lo dice». Nunca textos de 9 p.m. a 8 a.m., hora de Florida.
 - **10 dic · Pendiente: conectar los sitios para apagarlos por impago.**
   Por ahora solo tres: **Johan Tailoring, Pachy Pinchos y HR Gutters**. Cada
   uno necesita el Kit nuevo (página «Temporarily out of service») o que el
