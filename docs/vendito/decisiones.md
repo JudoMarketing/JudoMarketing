@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Avisos por texto a Junior:** «Quiero notificaciones de Judo
+  Marketing por texto cuando alguien pida un diagnóstico, llene la forma o le
+  diga al bot que quiere hablar con alguien.» Salen al llenar la forma del
+  diagnóstico, al pagarlo, al agendar una videollamada (calendario o chat) y
+  cuando alguien le pide al bot hablar con una persona (herramienta nueva
+  `pedir_persona`). Código en `src/lib/texto.ts`; el número va en la variable
+  `AVISO_SMS_A` de Vercel, no en el código.
 - **10 dic · VanVenture MIA 3D, primero un borrador visual:** «Hazme un
   borrador visual primero, nada complejo, solo visuales y subtítulos, luego
   haremos mejora de las imágenes y sonidos. Debe ser informativo. Es una

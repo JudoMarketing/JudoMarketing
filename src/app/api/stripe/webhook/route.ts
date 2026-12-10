@@ -16,6 +16,7 @@
 //   eventos: invoice.payment_failed, customer.subscription.deleted
 // y el "Signing secret" (whsec_...) va en Vercel como STRIPE_WEBHOOK_SECRET.
 
+import { avisarPorTexto } from "@/lib/texto";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
@@ -94,6 +95,9 @@ export async function POST(req: NextRequest) {
         `Idioma: ${m.idioma === "en" ? "inglés" : "español"}. El PDF se promete en ${DIAS_DIAGNOSTICO} días hábiles.`,
       ],
       typeof s.payment_intent === "string" ? `https://dashboard.stripe.com/payments/${s.payment_intent}` : undefined
+    );
+    await avisarPorTexto(
+      `Judo: ✅ ${m.negocio ?? "Alguien"} pagó el diagnóstico (${dinero(s.amount_total, s.currency)}). Tel ${m.telefono ?? "-"} · ${m.email ?? s.customer_details?.email ?? "-"}. PDF en ${DIAS_DIAGNOSTICO} días hábiles.`
     );
     return NextResponse.json({ ok: true, avisado: !fallo, motivo: fallo ?? undefined });
   }
