@@ -4,7 +4,7 @@
 //   10 eliges    57.13–61.72  agarra una tarjeta de pedido por el borde y se la queda; el reloj
 //                              se posa en su otra mano.
 //   11 caminos   61.72–71.6   camino partido: la clienta (izquierda) y el conductor (derecha).
-// Ronda 1 (auditor v1): ver los comentarios «Ronda 1» en cada escena.
+// Ronda 1 (auditor v1) y ronda 2 (auditor v2): ver los comentarios «Ronda 1» y «Ronda 2».
 // Todo es función de t (determinista). Las manos que sostienen algo se
 // resuelven una vez al armar la escena (alcanzar + cerrarSobre del kit) y en
 // update solo se mezclan las poses.
@@ -749,7 +749,7 @@ export async function eliges(ctx) {
             g.position.copy(b.p); g.position.y += 0.035 * Math.sin(t * 1.7 + b.ph) * quieto;
             g.rotation.set(0.04 * Math.sin(t * 1.3 + b.ph) * quieto, b.ry, 0); g.scale.setScalar(1);
           }
-          // Ronda 2: al subirla crece 1.4 veces (desde donde la agarra) y
+          // Ronda 2: al subirla crece 1.45 veces (desde donde la agarra) y
           // aparece su texto «Entrega · Brickell».
           const kG = seg(t, 58.3, 58.9, E.inOut);
           g.userData.crecer(lerp(1, CREC, kG), -0.16, TH / 2);
