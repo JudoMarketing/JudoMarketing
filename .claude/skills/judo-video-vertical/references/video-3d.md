@@ -33,6 +33,15 @@ direccion-de-arte.md).
 - **Voz:** la de Junior en ElevenLabs («Junior English» o la española),
   **informativa**: parejo, de quien explica, sin actuación. Se graba un clip
   por escena.
+- **Ritmo, que no se haga lento** (Junior, 10 dic, después de Delivery Rush,
+  que duró 86.7 s): «no lo hagas tan lento».
+  - La voz va un poco más rápida que la natural (speed 1.1 en ElevenLabs) y
+    se escucha antes de seguir.
+  - Entre un clip y el siguiente, como mucho 0.15 s de silencio.
+  - Cada escena cambia de plano o de acción cada 2 a 3 s; ningún plano se
+    queda quieto esperando la voz.
+  - Si el texto del cliente da para más de 75 s, se propone acortarlo antes
+    de grabar.
 - **Subtítulos:** se generan con `subtitulos.py`, usando los tiempos por
   palabra (`voz-palabras.json`).
   - Uno a la vez. Dentro de una frase, el cambio entre subtítulos es

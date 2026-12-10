@@ -25,7 +25,22 @@ Un PDF de unas 15 páginas, en el idioma del cliente:
 
 **Solo diagnóstico y plan** (Junior, 27 nov 2026). El precio, si lo hay, va en
 la propuesta, que es otro documento. El PDF y los datos del cliente viven en
-el scratchpad, nunca en el repositorio: es público.
+el scratchpad, nunca en el repositorio: es público. El mismo día que Junior
+lo aprueba, el PDF se sube a la Biblioteca (es privada): el scratchpad se
+borra cuando se reinicia el contenedor (CEREBRO §10, 9 dic 2026).
+
+En la Biblioteca va con tipo `auditoria` y la serie es el nombre del
+cliente. Junior pide cambios desde la ficha, como con los videos. Junto al
+PDF se suben `datos.json` y `fuera.json`, para poder rehacerlo sin medir de
+nuevo. El 10 dic 2026 se confirmó que se habían perdido todas las de
+noviembre: NV Labs, Sr. de los Tacos, The Notes, Delivery Rush, God's Home y
+JuditoADS. Junior decidió no rehacerlas.
+
+**Cada auditoría mejora la rutina** (Junior, 10 dic 2026: «aprende de
+ellas, siempre busca qué otra cosa podemos evaluar o hacer para mejorar poco
+a poco la aparición online»). Al terminar, en «Lo aprendido» va al menos una
+revisión o acción nueva para la próxima vez, con su porqué. Si se puede
+medir con un script, se agrega al script.
 
 ## El puntaje
 

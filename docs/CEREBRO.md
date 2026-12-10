@@ -1659,6 +1659,17 @@ a 99.
 Las correcciones de Junior escena por escena están en la sección 8. Aquí van
 las trampas técnicas.
 
+- **El render de HyperFrames se cancelaba solo** (Delivery Rush 3D,
+  2026-12-10).
+  - Qué pasó: el render de 2 h 45 min no cabe en una tarea de fondo (se corta
+    a las 2 h; se cortó en el 78 %). Lanzado con `setsid nohup`, se canceló
+    dos veces con `render_cancelled_parent_exited`, porque HyperFrames vigila
+    a todos los procesos de arriba, y la terminal de la herramienta se cierra.
+  - Costó: unas 3 horas de render perdidas.
+  - Regla: un render largo se lanza con `HYPERFRAMES_RENDER_DETACHED=1 setsid
+    nohup bash -c '… render … > log 2>&1; echo FIN $? >> log' &` y se vigila
+    el log con Monitor. Mientras corre no se compila nada más en la máquina.
+
 - **Opacidad con un solo fotograma clave, al 100%.**
   - Qué pasó: el cambio se repartió por toda la animación y la moneda se
     veía a medias desde el principio.
@@ -2034,6 +2045,17 @@ las trampas técnicas.
     Si una falla vuelve en la auditoría siguiente, la miro yo en el
     video antes de mandar otra ronda: la medida puede estar midiendo
     otra cosa que lo que ve el ojo.
+- **Las propuestas de The ABA Corner y Behavior for Happiness se perdieron**
+  (2026-12-09).
+  - Qué pasó: los dos PDF se hicieron el 27 nov y quedaron solo en el
+    scratchpad, porque el repo es público. El contenedor se reinició y el
+    scratchpad de esa fecha ya no existe. Tampoco estaban en la Biblioteca.
+    Cuando Junior los pidió el 9 dic, no había de dónde sacarlos.
+  - Costó: rehacer dos propuestas de cliente, y los montos solo estaban en
+    esos PDF.
+  - Regla: todo PDF de cliente (propuesta o auditoría) se sube a la
+    Biblioteca el mismo día que Junior lo aprueba. La Biblioteca es
+    privada; el repo, no. Nunca queda solo en el scratchpad.
 
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 

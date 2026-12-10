@@ -1,0 +1,70 @@
+"""Portada del video: un cuadro limpio (sin subtítulo) con un título propio.
+
+El auditor (5 dic) marcó que la portada era un cuadro del video con el subtítulo
+cortado a media frase. Ahora sale de la vista previa (los tres vehículos de frente en 8.4 s) y lleva el título en una pastilla.
+
+Uso (con el servidor de vista previa corriendo en hf/, puerto 8790):
+    python3 portada.py <salida.jpg>
+"""
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
+URL = "http://localhost:8790/index.html?solo=vehiculos&t=8.4"
+TITULO = "¿Necesitas enviar algo<br>hoy en Miami?"  # auditor v1: decía «hoy» sin «en Miami»
+BAJADA = "Mensajería en moto, auto y van"  # auditor v2: la portada no decía qué hace la marca
+# Foto con Playwright: espera a que la página ponga document.title = "listo".
+FOTO = """
+const { chromium } = require("playwright");
+(async () => {
+  const [url, out] = process.argv.slice(1);
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--ignore-gpu-blocklist"] });
+  const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  await p.goto(url, { waitUntil: "load" });
+  for (let i = 0; i < 180 && (await p.title()) !== "listo"; i++) await p.waitForTimeout(1000);
+  await p.screenshot({ path: out });
+  await b.close();
+})();
+"""
+
+
+def foto(url, out):
+    subprocess.run(["node", "-e", FOTO, url, str(out)], check=True)
+
+
+def main():
+    salida = Path(sys.argv[1])
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp) / "base.png"
+        foto(URL, base)
+        # Pastilla con el estilo del llamado del cierre, a la altura de las
+        # rodillas (y≈1290–1430): fuera de la zona de la app y dentro del
+        # recorte 4:5 de la cuadrícula del perfil.
+        html = Path(tmp) / "portada.html"
+        html.write_text(f"""<!doctype html><meta charset="utf-8"><style>
+@font-face {{ font-family: P; src: url("{FUENTE.as_uri()}"); }}
+html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }}
+img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
+/* Auditor v12: la píldora no puede pasar de x=960 (botones de la derecha).
+   Auditor DRF v2: centrada en x=540 (queda entre ~170 y ~910), letra casi
+   negra sobre el naranja (el blanco no llegaba a 4.5:1) y una línea que dice
+   qué hace la marca. */
+.t {{ position: absolute; left: 540px; top: 1150px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
+  font: 700 56px P; color: #0b0b0c; padding: 24px 42px; border-radius: 999px;
+  background: linear-gradient(135deg, #ff7a3d, #e4571f);
+  box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
+.s {{ position: absolute; left: 540px; top: 1390px; transform: translateX(-50%); white-space: nowrap;
+  font: 600 44px P; color: #fff; padding: 14px 32px; border-radius: 999px; background: rgba(11, 11, 12, .82); }}
+</style><img src="{base.as_uri()}"><div class="t">{TITULO}</div><div class="s">{BAJADA}</div>
+<script>Promise.all([document.fonts.ready, document.images[0].decode()]).then(() => document.title = "listo");</script>""")
+        png = Path(tmp) / "portada.png"
+        foto(html.as_uri(), png)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png), "-q:v", "2", str(salida)], check=True)
+    print(salida)
+
+
+if __name__ == "__main__":
+    main()

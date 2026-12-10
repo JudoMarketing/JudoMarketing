@@ -88,6 +88,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .miniatura { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: var(--surface-2); box-shadow: var(--shadow); transition: transform .25s ease; }
 .pieza[data-tipo="carrusel"] .miniatura { aspect-ratio: 4 / 5; }
 .pieza[data-tipo="herramienta"] .miniatura { aspect-ratio: 4 / 5; }
+.pieza[data-tipo="auditoria"] .miniatura { aspect-ratio: 4 / 5; }
 .pieza:hover .miniatura { transform: translateY(-3px); }
 .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .miniatura .marca-tiempo { position: absolute; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(8, 7, 14, .78); color: #fff; font: 500 12px/1 var(--f-mono); }
@@ -182,7 +183,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="textos">
       <span class="antetitulo">Judo Marketing · Miami</span>
       <h1>Biblioteca de contenido</h1>
-      <p>Los videos, carruseles y herramientas que hacemos para redes. Ábrelos, descárgalos o pídeme un cambio desde la ficha de cada uno.</p>
+      <p>Los videos, carruseles, herramientas y auditorías de clientes que hacemos. Ábrelos, descárgalos o pídeme un cambio desde la ficha de cada uno.</p>
     </div>
     <div class="conteo" id="conteo" aria-live="polite"></div>
   </header>
@@ -193,6 +194,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <button class="chip" data-filtro="video" aria-pressed="false">Videos</button>
       <button class="chip" data-filtro="carrusel" aria-pressed="false">Carruseles</button>
       <button class="chip" data-filtro="herramienta" aria-pressed="false">Herramientas</button>
+      <button class="chip" data-filtro="auditoria" aria-pressed="false">Auditorías</button>
     </div>
     <label class="buscar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -213,7 +215,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <script>
 (() => {
   const ESTADOS = { "aprobado": "Aprobado", "listo": "Listo para usar", "falta-voz": "Falta tu voz", "en-revision": "En revisión", "ejemplo": "Ejemplo" };
-  const TIPOS = { video: "Video", carrusel: "Carrusel", herramienta: "Herramienta" };
+  const TIPOS = { video: "Video", carrusel: "Carrusel", herramienta: "Herramienta", auditoria: "Auditoría" };
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -240,7 +242,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       (!q || [p.nombre, p.serie, p.numero, p.resumen].join(" ").toLowerCase().includes(q)));
     const n = (t) => piezas.filter((p) => p.tipo === t).length;
     $("#conteo").innerHTML = piezas.length
-      ? `<span><b>${n("video")}</b> videos</span><span><b>${n("carrusel")}</b> carruseles</span><span><b>${n("herramienta")}</b> herramientas</span>`
+      ? `<span><b>${n("video")}</b> videos</span><span><b>${n("carrusel")}</b> carruseles</span><span><b>${n("herramienta")}</b> herramientas</span>${n("auditoria") ? `<span><b>${n("auditoria")}</b> auditorías</span>` : ""}`
       : "";
     if (!piezas.length) {
       muro.innerHTML = `<div class="vacio"><b>Todavía no hay piezas</b>Cuando Claude termine un video o un carrusel, aparece aquí con sus archivos.</div>`;
@@ -252,9 +254,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }
     // En «Todo», una sección por tipo: así cada rejilla tiene miniaturas de la misma forma
     const grupos = filtro === "todo"
-      ? ["video", "carrusel", "herramienta"].map((t) => [t, visibles.filter((p) => p.tipo === t)]).filter(([, l]) => l.length)
+      ? ["video", "carrusel", "herramienta", "auditoria"].map((t) => [t, visibles.filter((p) => p.tipo === t)]).filter(([, l]) => l.length)
       : [[filtro, visibles]];
-    const titulos = { video: "Videos", carrusel: "Carruseles", herramienta: "Herramientas" };
+    const titulos = { video: "Videos", carrusel: "Carruseles", herramienta: "Herramientas", auditoria: "Auditorías de clientes" };
+    // Las auditorías van por cliente (orden alfabético) y, dentro de cada cliente, la más nueva primero
+    for (const g of grupos) if (g[0] === "auditoria") g[1] = [...g[1]].sort((a, b) => String(a.serie).localeCompare(String(b.serie), "es") || (b.orden || 0) - (a.orden || 0));
     muro.innerHTML = grupos.map(([t, lista]) => `<section class="seccion">${filtro === "todo" ? `<h2 class="titulo-seccion">${titulos[t]} <span>${lista.length}</span></h2>` : ""}<div class="rejilla-piezas">${tarjetas(lista)}</div></section>`).join("");
   }
   function tarjetas(lista) {

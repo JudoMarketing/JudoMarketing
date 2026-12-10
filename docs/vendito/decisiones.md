@@ -8,6 +8,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Delivery Rush 3D aprobado, y el próximo más rápido:** vio la
+  versión 4: «me gustó». Quedan aprobados los dos cambios de texto («Así
+  tienes un conductor motivado» y «el 85 % de la tarifa de cada viaje»).
+  Para el próximo video: «no lo hagas tan lento». Desde hoy, voz más ágil,
+  sin silencios entre frases y escenas más cortas (regla en `video-3d.md`,
+  sección 2).
+- **10 dic · Auditorías en la Biblioteca:** pidió subir todas las auditorías
+  de clientes, ordenadas, la última de cada una, con pedidos de cambio como
+  los videos. Se habían perdido todas (vivían en el scratchpad). «No rehagas
+  ninguna, pero ten en cuenta guardarlas la próxima vez. Y aprende de ellas,
+  siempre busca qué otra cosa podemos evaluar o hacer para mejorar poco a
+  poco la aparición online.» Desde hoy cada auditoría va a la Biblioteca el
+  mismo día (sección «Auditorías», por cliente) y deja al menos una mejora
+  anotada en la rutina.
+- **10 dic · Ver antes de aprobar (Delivery Rush 3D):** «déjame verlo
+  primero antes de aprobar cambios. Avísame cuando termine». Los dos
+  cambios de texto («siempre» y «de la tarifa») esperan a que Junior vea
+  la versión 4.
 - **10 dic · Forma del diagnóstico de $99:** «cuando las personas paguen
   los $99 del diagnóstico, les salga luego una forma, o antes de hacer el
   pago les salga una forma» con nombre del negocio, website, correo,

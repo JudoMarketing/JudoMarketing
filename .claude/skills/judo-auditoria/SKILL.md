@@ -40,6 +40,23 @@ mal una vez.
    lista «Antes de entregar» del documento.
 6. **La entrega:** el PDF con SendUserFile y la respuesta en «Te toca a ti /
    Listo / Ojo». En «Ojo» va lo que no se pudo comprobar.
+7. **Guardarla el mismo día en la Biblioteca** (Junior, 10 dic 2026: se
+   perdieron todas las de noviembre porque solo vivían en el scratchpad).
+   - Tipo `auditoria`, serie = el nombre del cliente, `fecha` = el día que
+     se midió.
+   - Junior pide cambios desde la ficha, como con los videos.
+   - Una versión nueva se sube a la misma ficha, con su línea en el
+     `historial`; la ficha muestra siempre la última.
+   - También se suben `datos.json` y `fuera.json` (texto), para poder
+     rehacer el PDF sin medir otra vez.
+   - Cómo se sube: `docs/BIBLIOTECA.md`.
+8. **Mejorar la rutina con cada auditoría** (Junior, 10 dic 2026: «aprende
+   de ellas, siempre busca qué otra cosa podemos evaluar o hacer para
+   mejorar poco a poco la aparición online»).
+   - Al terminar, anota en «Lo aprendido» de `docs/AUDITORIA-CLIENTES.md`
+     al menos una revisión nueva que valga la pena medir la próxima vez, o
+     una acción nueva para el plan, con su porqué.
+   - Si ya se puede medir con un script, agrégala al script.
 
 ## Lo que no se negocia
 
