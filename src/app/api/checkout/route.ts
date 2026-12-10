@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { cuotaInicio, DIAS_DIAGNOSTICO, pagoUnico, precio, PRECIO_DIAGNOSTICO, type Plan } from "@/lib/pricing";
+import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { datosDiagnostico, lineasDiagnostico, type DatosDiagnostico } from "@/lib/diagnostico";
+import { ipDe, limitePorIp } from "@/lib/limite";
 
 const PLAN_ENV: Record<string, string | undefined> = {
   essential: process.env.STRIPE_PRICE_ESSENTIAL,
@@ -23,16 +26,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  const { plan, locale, modalidad, producto } = (await req.json()) as {
+  const { plan, locale, modalidad, producto, datos } = (await req.json()) as {
     plan?: string;
     locale?: string;
     modalidad?: string;
     producto?: string;
+    datos?: unknown;
   };
 
   // El Full Diagnostic no es un plan ni una suscripción: va por su lado
   if (producto === "diagnostico") {
-    return diagnostico(new Stripe(secret), req.nextUrl.origin, locale === "en" ? "en" : "es");
+    const loc = locale === "en" ? "en" : "es";
+    const d = datosDiagnostico(datos);
+    if (!d) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+    // La trampa para robots: se responde como si nada, sin abrir pago ni avisar
+    if (d.trampa) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+    if (await limitePorIp("diagnostico", ipDe(req), 5, 600)) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+    }
+    return diagnostico(new Stripe(secret), req.nextUrl.origin, loc, d);
   }
 
   let price = plan ? PLAN_ENV[plan] : undefined;
@@ -235,11 +247,43 @@ export async function POST(req: NextRequest) {
 /**
  * Full Diagnostic (Junior, 14 de noviembre de 2026): un solo cobro de $99,
  * en modo "payment" y con el monto de pricing.json, así que no hace falta
- * crear nada en el panel de Stripe. Stripe pide en el mismo pago el website
- * o el nombre del negocio y sus redes, para empezar sin otro formulario.
+ * crear nada en el panel de Stripe.
+ *
+ * Desde el 10 de diciembre de 2026 los datos del negocio llegan antes, del
+ * formulario de la página (BotonDiagnostico): viajan en la metadata del pago
+ * para que el webhook avise cuando paga, y Administración recibe un aviso ya
+ * desde aquí, para poder llamar a quien llenó la forma y no terminó de pagar.
  */
-async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en") {
+async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en", d: DatosDiagnostico) {
   const pagina = loc === "es" ? `${origin}/es/diagnostico` : `${origin}/diagnostic`;
+  const metadata = {
+    producto: "diagnostico",
+    negocio: d.negocio,
+    website: d.website,
+    sin_website: d.sinWeb ? "si" : "no",
+    email: d.email,
+    telefono: d.telefono,
+    preferencia: d.preferencia,
+    idioma: loc,
+  };
+
+  if (isEmailConfigured()) {
+    await sendBrandedEmail(
+      "admin@judomarketing.net",
+      `Diagnóstico $99 · ${d.negocio} llenó la forma (falta el pago)`,
+      brandedEmail({
+        title: "Alguien va a pagar el diagnóstico",
+        greeting: "Junior:",
+        paragraphs: [
+          ...lineasDiagnostico(d),
+          `Idioma de la página: ${loc === "es" ? "español" : "inglés"}.`,
+          "Ya lo mandamos al pago de Stripe. Si paga, te llega otro aviso. Si no llega, puedes escribirle para ayudarle a terminar.",
+        ],
+      }),
+      { replyTo: d.email }
+    ).catch((e) => console.error("aviso diagnóstico:", e instanceof Error ? e.message : e));
+  }
+
   try {
     const sesion = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -261,16 +305,13 @@ async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en") {
         },
       ],
       customer_creation: "always",
+      customer_email: d.email,
       invoice_creation: { enabled: true },
-      metadata: { producto: "diagnostico" },
-      payment_intent_data: { metadata: { producto: "diagnostico" } },
+      metadata,
+      payment_intent_data: { metadata, description: `Full Diagnostic · ${d.negocio}` },
       locale: loc,
+      // Lo único que no pedimos antes: las redes y la ciudad, opcionales
       custom_fields: [
-        {
-          key: "negocio",
-          label: { type: "custom", custom: loc === "es" ? "Tu website o el nombre del negocio" : "Your website or business name" },
-          type: "text",
-        },
         {
           key: "redes",
           label: { type: "custom", custom: loc === "es" ? "Tu Instagram o Facebook" : "Your Instagram or Facebook" },

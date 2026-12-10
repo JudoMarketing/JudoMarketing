@@ -661,6 +661,20 @@
     "error": "We couldn't open the payment. Message us on WhatsApp and we'll help you.",
     "whatsapp": "Message us on WhatsApp",
     "secure": "Card payment on Stripe's secure page.",
+    "formTitle": "Tell us about your business",
+    "formIntro": "We start reviewing as soon as you pay. Next, we take you to the secure payment page.",
+    "formBusiness": "Business name",
+    "formWebsite": "Business website",
+    "formNoSite": "I don't have a website",
+    "formNoSiteNote": "You get a strategy from scratch to get started online.",
+    "formEmail": "Email",
+    "formPhone": "Phone",
+    "formContact": "How do you prefer we contact you?",
+    "formContact_email": "Email",
+    "formContact_whatsapp": "WhatsApp",
+    "formContact_llamada": "Phone call",
+    "formPay": "Continue to payment · {price}",
+    "formClose": "Close",
     "reviewTitle": "What we review",
     "items": [
       {
@@ -693,7 +707,7 @@
     "stepsTitle": "How it works",
     "steps": [
       {
-        "title": "You pay {price}"
+        "title": "Fill in your details and pay {price}"
       },
       {
         "title": "We review your business"
