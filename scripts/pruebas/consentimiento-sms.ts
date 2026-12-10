@@ -8,6 +8,8 @@
 //    manda texto; con consentimiento lo manda al teléfono de la casilla;
 //    fuera de horario no lo manda.
 // 4. Si la tabla tiene un registro más nuevo que Stripe, gana la tabla.
+// 5. El intake es público: su «sí» solo vale para cobros con el mismo
+//    teléfono que el cliente tiene en Stripe; un «no» del intake sí apaga.
 // No toca Twilio, Stripe ni Supabase de verdad: fetch está simulado.
 
 import type Stripe from "stripe";
@@ -18,16 +20,26 @@ process.env.TWILIO_ACCOUNT_SID = "AC_prueba";
 process.env.TWILIO_FROM = "+13050000000";
 process.env.TWILIO_API_KEY = "SK_prueba";
 process.env.TWILIO_API_SECRET = "prueba";
-for (const k of ["SMTP_USER", "SMTP_PASS", "AVISO_SMS_A", "AVISO_SMS_CORREO", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[k];
+for (const k of ["SMTP_USER", "SMTP_PASS", "AVISO_SMS_A", "AVISO_SMS_CORREO", "STRIPE_SECRET_KEY"]) delete process.env[k];
+// Supabase de mentira (también por el fetch simulado): la tabla sms_consents
+// contesta lo que haya en `tabla`.
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase-falso.invalid";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "prueba";
+let tabla: { consent: boolean; phone: string | null; created_at: string; source: string }[] = [];
 
 const textos: { to: string; body: string }[] = [];
-globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
-  if (String(url).includes("api.twilio.com")) {
+globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+  const u = String(url instanceof Request ? url.url : url);
+  if (u.includes("supabase-falso.invalid/rest/v1/sms_consents")) {
+    const filas = [...tabla].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return new Response(JSON.stringify(filas), { status: 200, headers: { "content-type": "application/json" } });
+  }
+  if (u.includes("api.twilio.com")) {
     const p = new URLSearchParams(String(init?.body ?? ""));
     textos.push({ to: p.get("To") ?? "", body: p.get("Body") ?? "" });
     return new Response("{}", { status: 201 });
   }
-  throw new Error(`fetch inesperado: ${url}`);
+  throw new Error(`fetch inesperado: ${u}`);
 }) as typeof fetch;
 
 let fallos = 0;
@@ -114,36 +126,74 @@ async function main() {
   }
   {
     textos.length = 0;
-    const { st, inv, sub } = escenario({ sms_consent: "no", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199" });
+    const { st, inv, sub } = escenario({ sms_consent: "no", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "confirmar" });
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
     ok(textos.length === 0 && r.includes(c.SIN_CONSENTIMIENTO), "consentimiento en «no»: no sale texto");
   }
   {
     textos.length = 0;
-    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199" });
+    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "confirmar" });
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
     ok(textos.length === 1 && textos[0].to === "+13055550199", `con consentimiento: un texto al teléfono de la casilla, no al de Stripe (${textos[0]?.to})`);
     ok(r.includes("texto a +13055550199"), `el resumen lo dice: «${r}»`);
   }
   {
     textos.length = 0;
-    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199" });
+    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "confirmar" });
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaNoche);
     ok(textos.length === 0 && r.includes(c.FUERA_DE_HORARIO), `a las 10 p.m.: no sale texto y el resumen lo dice: «${r}»`);
   }
 
   // 4. La tabla más nueva gana a Stripe
-  const tablaFalsa = (filas: { consent: boolean; phone: string | null; created_at: string }[]) => {
+  const tablaFalsa = (filas: { consent: boolean; phone: string | null; created_at: string; source: string }[]) => {
     const q = { select: () => q, eq: () => q, order: () => q, limit: async () => ({ data: filas, error: null }) };
     return { from: () => q } as unknown as SupabaseClient;
   };
-  const cliente = { id: "cus_1", metadata: { sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199" } } as unknown as Stripe.Customer;
-  const e1 = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: false, phone: null, created_at: "2026-12-11T15:00:00Z" }]));
+  const cliente = { id: "cus_1", metadata: { sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "acepto" } } as unknown as Stripe.Customer;
+  const e1 = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: false, phone: null, created_at: "2026-12-11T15:00:00Z", source: "intake" }]));
   ok(!e1.si && e1.desde === "tabla", "un «no» más nuevo en la tabla gana al «sí» de Stripe");
-  const e2 = await estadoConsentimiento(null, "cliente@ejemplo.com", tablaFalsa([{ consent: true, phone: "(305) 555-0123", created_at: "2026-12-11T15:00:00Z" }]));
+  const e2 = await estadoConsentimiento(null, "cliente@ejemplo.com", tablaFalsa([{ consent: true, phone: "(305) 555-0123", created_at: "2026-12-11T15:00:00Z", source: "confirmar" }]));
   ok(e2.si && e2.telefono === "+13055550123", "sin cliente en Stripe, vale la tabla por correo");
   const e3 = await estadoConsentimiento(null, "nadie@ejemplo.com", tablaFalsa([]));
   ok(!e3.si && e3.desde === null, "sin ningún registro: no hay consentimiento");
+
+  // 5. Intake contra cobros (la tabla por el Supabase de mentira; Stripe sin metadata).
+  //    El teléfono del cliente en Stripe es +13055550100.
+  const casosIntake: [string, typeof tabla, string | null][] = [
+    ["intake «sí» con un teléfono distinto al de Stripe → no se manda", [{ consent: true, phone: "+13055550199", created_at: "2026-12-10T15:00:00Z", source: "intake" }], null],
+    ["intake «sí» con el mismo teléfono que Stripe → se manda", [{ consent: true, phone: "(305) 555-0100", created_at: "2026-12-10T15:00:00Z", source: "intake" }], "+13055550100"],
+    ["acepto «sí» → se manda, a su teléfono", [{ consent: true, phone: "+13055550177", created_at: "2026-12-10T15:00:00Z", source: "acepto" }], "+13055550177"],
+    ["confirmar «sí» → se manda", [{ consent: true, phone: "+13055550188", created_at: "2026-12-10T15:00:00Z", source: "confirmar" }], "+13055550188"],
+    [
+      "acepto «sí» y después un intake «sí» con otro teléfono → no cuenta el intake; sigue el de acepto",
+      [
+        { consent: true, phone: "+13055550177", created_at: "2026-12-09T15:00:00Z", source: "acepto" },
+        { consent: true, phone: "+13055550199", created_at: "2026-12-10T15:00:00Z", source: "intake" },
+      ],
+      "+13055550177",
+    ],
+    [
+      "acepto «sí» y después un intake «no» → apaga",
+      [
+        { consent: true, phone: "+13055550177", created_at: "2026-12-09T15:00:00Z", source: "acepto" },
+        { consent: false, phone: null, created_at: "2026-12-10T15:00:00Z", source: "intake" },
+      ],
+      null,
+    ],
+  ];
+  for (const [que, filas, esperado] of casosIntake) {
+    tabla = filas;
+    textos.length = 0;
+    const { st, inv, sub } = escenario({});
+    const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
+    const bien = esperado ? textos.length === 1 && textos[0].to === esperado : textos.length === 0 && r.includes(c.SIN_CONSENTIMIENTO);
+    ok(bien, `${que} (${textos.map((t) => t.to).join(", ") || "sin texto"})`);
+  }
+  tabla = [];
+  const { vale } = await import("../../src/lib/consentimiento-sms-servidor");
+  ok(!vale({ consent: true, phone: "+13055550199", source: "intake" }, "+13055550100"), "a Stripe no se copia un intake «sí» con otro teléfono");
+  ok(vale({ consent: true, phone: "3055550100", source: "intake" }, "+1 (305) 555-0100"), "a Stripe sí se copia un intake «sí» con el mismo teléfono (comparado en E.164)");
+  ok(vale({ consent: false, phone: null, source: "intake" }, null), "un intake «no» siempre se copia (apaga)");
 
   console.log(fallos ? `\n${fallos} fallo(s)` : "\nTodo bien.");
   process.exit(fallos ? 1 : 0);

@@ -12,6 +12,14 @@
 //    el panel de Stripe.
 // Si las dos no coinciden (por ejemplo, Stripe no se pudo actualizar), manda
 // la más nueva. Sin ningún registro, no hay consentimiento.
+//
+// El intake es público (cualquiera puede llenarlo con el correo de otro), y
+// el texto de cobro lleva el enlace de pago y el monto. Por eso un «sí» del
+// intake solo vale para cobros si su teléfono es el mismo que el cliente ya
+// tiene en Stripe (Customer → phone, en E.164); si no, se guarda en la tabla
+// pero no se copia a Stripe ni se usa. Los de `acepto` y `confirmar` (con
+// código de contrato) valen sin condición. Un «no» del intake sí apaga:
+// equivocarse hacia no mandar es lo seguro.
 
 import Stripe from "stripe";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -100,6 +108,7 @@ export async function registrarConsentimiento(c: Consentimiento): Promise<{ ok: 
 
   const hechos: string[] = [];
   for (const cl of st ? clientes : []) {
+    if (!vale({ consent: c.consent, phone: c.phone, source: c.source }, cl.phone)) continue;
     try {
       await st!.customers.update(cl.id, {
         metadata: {
@@ -127,38 +136,44 @@ export type EstadoSms = {
   cuando: string | null;
 };
 
-type FilaSms = { consent: boolean; phone: string | null; created_at: string };
+type FilaSms = { consent: boolean; phone: string | null; created_at: string; source: string | null };
 
-/** El último registro de la tabla por id de Stripe o, si no hay, por correo. */
-async function ultimoDeLaTabla(sb: SupabaseClient, clienteId: string | null, correo: string): Promise<FilaSms | null> {
+/**
+ * ¿Este registro vale para mandarle textos de cuenta al cliente? Un «no»
+ * siempre vale (apaga). Un «sí» de `acepto` o `confirmar` vale. Un «sí» del
+ * intake (o de origen desconocido) vale solo si su teléfono es el que el
+ * cliente ya tiene en Stripe.
+ */
+export function vale(f: Pick<FilaSms, "consent" | "phone" | "source">, telefonoStripe: string | null | undefined): boolean {
+  if (!f.consent) return true;
+  if (f.source === "acepto" || f.source === "confirmar") return true;
+  const a = telefonoE164(f.phone);
+  return Boolean(a && a === telefonoE164(telefonoStripe));
+}
+
+/** Los últimos registros de la tabla por id de Stripe y por correo. */
+async function filasDeLaTabla(sb: SupabaseClient, clienteId: string | null, correo: string): Promise<FilaSms[]> {
   const filas: FilaSms[] = [];
+  const columnas = "consent, phone, created_at, source";
   if (clienteId) {
-    const { data, error } = await sb
-      .from("sms_consents")
-      .select("consent, phone, created_at")
-      .eq("stripe_customer_id", clienteId)
-      .order("created_at", { ascending: false })
-      .limit(1);
+    const { data, error } = await sb.from("sms_consents").select(columnas).eq("stripe_customer_id", clienteId).order("created_at", { ascending: false }).limit(20);
     if (error) throw error;
     filas.push(...((data ?? []) as FilaSms[]));
   }
   if (correo) {
-    const { data, error } = await sb
-      .from("sms_consents")
-      .select("consent, phone, created_at")
-      .eq("email", correo.trim().toLowerCase())
-      .order("created_at", { ascending: false })
-      .limit(1);
+    const { data, error } = await sb.from("sms_consents").select(columnas).eq("email", correo.trim().toLowerCase()).order("created_at", { ascending: false }).limit(20);
     if (error) throw error;
     filas.push(...((data ?? []) as FilaSms[]));
   }
-  return filas.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+  return filas;
 }
 
 /**
- * ¿Este cliente aceptó textos, y a qué teléfono? Lee la metadata de Stripe y
- * el último registro de la tabla, y manda el más nuevo. Solo «sí» con un
- * teléfono válido cuenta como sí. Si la tabla no contesta, vale Stripe.
+ * ¿Este cliente aceptó textos, y a qué teléfono? Junta la metadata de Stripe
+ * y los últimos registros de la tabla, descarta los que no valen (un «sí» del
+ * intake con un teléfono distinto al de Stripe) y manda el más nuevo. Solo
+ * «sí» con un teléfono válido cuenta como sí. Si la tabla no contesta, vale
+ * Stripe.
  */
 export async function estadoConsentimiento(
   cliente: Stripe.Customer | null,
@@ -166,26 +181,21 @@ export async function estadoConsentimiento(
   sb: SupabaseClient | null = base()
 ): Promise<EstadoSms> {
   const m = cliente?.metadata ?? {};
-  const deStripe: FilaSms | null = m.sms_consent
-    ? { consent: m.sms_consent === "si", phone: m.sms_consent_phone || null, created_at: m.sms_consent_at || "" }
-    : null;
-  let deTabla: FilaSms | null = null;
-  if (sb) {
-    deTabla = await ultimoDeLaTabla(sb, cliente?.id ?? null, correo).catch((e) => {
-      console.error("consentimiento-sms: la tabla no contestó; uso Stripe", e instanceof Error ? e.message : e);
-      return null;
-    });
+  const candidatos: (FilaSms & { desde: "stripe" | "tabla" })[] = [];
+  if (m.sms_consent) {
+    candidatos.push({ consent: m.sms_consent === "si", phone: m.sms_consent_phone || null, created_at: m.sms_consent_at || "", source: m.sms_consent_source || null, desde: "stripe" });
   }
-  const gana =
-    deStripe && deTabla
-      ? deTabla.created_at > deStripe.created_at
-        ? { ...deTabla, desde: "tabla" as const }
-        : { ...deStripe, desde: "stripe" as const }
-      : deTabla
-        ? { ...deTabla, desde: "tabla" as const }
-        : deStripe
-          ? { ...deStripe, desde: "stripe" as const }
-          : null;
+  if (sb) {
+    const filas = await filasDeLaTabla(sb, cliente?.id ?? null, correo).catch((e) => {
+      console.error("consentimiento-sms: la tabla no contestó; uso Stripe", e instanceof Error ? e.message : e);
+      return [] as FilaSms[];
+    });
+    candidatos.push(...filas.map((f) => ({ ...f, desde: "tabla" as const })));
+  }
+  // El más nuevo de los que valen; con la misma hora, gana la tabla (la prueba).
+  const gana = candidatos
+    .filter((f) => vale(f, cliente?.phone))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || (a.desde === "tabla" ? -1 : 1))[0];
   if (!gana) return { si: false, telefono: null, desde: null, cuando: null };
   const telefono = telefonoE164(gana.phone);
   return { si: gana.consent && Boolean(telefono), telefono, desde: gana.desde, cuando: gana.created_at || null };
