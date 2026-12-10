@@ -26,7 +26,7 @@
       /* Cierre: fondo carbón con un brillo naranja detrás del logo. */
       #velo { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 26% at 50% 38%, rgba(255, 122, 61, .30), rgba(255, 122, 61, 0) 100%), linear-gradient(180deg, #17171a 0%, #0f0f11 50%, #0b0b0c 100%); opacity: 0; }
       #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; padding-bottom: 90px; opacity: 0; }
-      #cierre img { width: 880px; height: auto; mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
+      #cierre img { width: 880px; height: auto; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
       #cierre .fl { color: var(--orange); font-weight: 700; font-size: 64px; letter-spacing: 22px; margin: -52px 0 0 22px; }
       #cierre .lema { color: #fff; font-weight: 700; font-size: 78px; letter-spacing: -0.5px; text-align: center; line-height: 1.12; }
       #cierre .lema b { color: var(--orange); }
@@ -41,7 +41,7 @@
       <div id="caps"></div>
       <div id="velo"></div>
       <div id="cierre">
-        <img src="assets/img/logo-drf.png" alt="Delivery Rush Florida" />
+        <img src="assets/img/logo-drf-alfa.png" alt="Delivery Rush Florida" />
         <div class="fl">FLORIDA</div>
         <div class="lema">Tú ofreces,<br /><b>ellos deciden.</b></div>
         <div class="llama">Regístrate · Aplica</div>
@@ -58,7 +58,7 @@
       window.CORTES_X = CORTES_S;
       // Escenas en las que la acción cae en la franja de subtítulos: ahí el
       // subtítulo baja (sin pasar de y 1540). [desde, hasta, top]
-      const BAJAR = [[26.0, 35.56, 1400]]; // escena 6 (auditor v1): las manos, la tarjeta y el candado quedaban bajo el subtítulo; auditor v2: la caja no pasa de y 1490
+      const BAJAR = [[26.0, 35.56, 1400], [35.56, 40.0, 1400]]; // escena 6 (auditor v1): las manos, la tarjeta y el candado quedaban bajo el subtítulo; auditor v2: la caja no pasa de y 1490; escena 7 (auditor v3): el subtítulo tapaba la boca de los dos
       const T = (window.SUBS || []).map((s, i, all) => {
         const next = all[i + 1];
         let t0 = s.t0;

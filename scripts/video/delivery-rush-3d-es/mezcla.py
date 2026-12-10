@@ -40,7 +40,7 @@ CUES = [
     (26.62, "swoosh", 2, -24, None), (29.0, "billetes", 1, -16, None), (31.3, "pop", 1, -20, None),
     (31.75, "estaca", 2, -22, None), (33.92, "candado", 1, -16, None), (34.5, "check", 2, -18, None),
     # 7 · chat: globos y el muro que baja
-    (36.2, "chat", 1, -18, None), (37.35, "chat", 2, -18, None), (38.12, "cortina", 2, -24, 1.0), (38.95, "chat", 1, -16, None),
+    (36.2, "chat", 1, -18, None), (37.35, "chat", 2, -18, None), (38.12, "cortina", 2, -24, 1.0), (38.95, "chat", 1, -20, None),
     # 8 · local: el local se enciende, monedas y la torre cierra
     (41.75, "pop", 2, -20, None), (44.2, "monedas", 1, -18, None), (45.4, "monedas", 2, -20, None), (46.55, "cortina", 1, -20, None),
     # 9 · ganancia: moneda gira, se parte, 85 %, frasco, propinas y 100 %
@@ -54,6 +54,13 @@ CUES = [
     (72.06, "pop", 1, -18, None), (73.98, "pop", 2, -18, None), (75.75, "swoosh", 2, -20, None), (77.5, "swoosh", 1, -22, None),
     (78.4, "moto", 1, -18, None), (81.9, "pop", 1, -16, None),
 ]
+
+
+# Auditor v3 (10 dic): estos efectos cuentan algo (el cartel se clava, la moto
+# arranca, los billetes, el candado, el muro que baja) y caen sobre una palabra
+# a propósito. Con la compresión fuerte bajaban a -60 dB y no se oían. Van por
+# un bus aparte que baja poco bajo la voz (ratio 2) y suben 3 dB.
+CLAVE = {11.42, 24.9, 29.0, 33.92, 38.12}
 
 
 def inicio(f):
@@ -86,8 +93,8 @@ def main():
     # Ancla de silencio desde 0 en cada amix (4 dic, 4.ª pasada): sin ella amix
     # empieza a contar desde el primer sonido y corría toda la pista. Los efectos
     # sonaban 0.93 s antes de tiempo (el primero está en 0.93) y la voz 0.3 s antes.
-    filt.append("[zero]asplit=2[z1][z2]")
-    filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=3[voz][vozsc][vozsc2]")
+    filt.append("[zero]asplit=3[z1][z2][z3]")
+    filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=4[voz][vozsc][vozsc2][vozsc3]")
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
@@ -95,7 +102,7 @@ def main():
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.6,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=700:makeup=1[mus]")
     # Efectos
-    labels = []
+    labels, claves = [], []
     for k, (t, name, var, db, dmax) in enumerate(CUES):
         f = sfx / f"{name}-{var}.mp3"
         if not f.exists():
@@ -105,12 +112,16 @@ def main():
         ms = int(round(t * 1000))
         ini = inicio(f)
         trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.25)}:d=0.25" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
-        filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db}dB,adelay={ms}|{ms}[s{k}]")
-        labels.append(f"[s{k}]")
+        clave = t in CLAVE
+        filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={db + (3 if clave else 0)}dB,adelay={ms}|{ms}[s{k}]")
+        (claves if clave else labels).append(f"[s{k}]")
     filt.append("[z2]" + "".join(labels) + f"amix=inputs={len(labels) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx0]")
     # 5 dic (auditor v7): los efectos también bajan solos mientras hay voz, rápido
     # (5 ms), para que ningún golpe tape una palabra aunque caiga encima.
-    filt.append("[fx0][vozsc2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=250:makeup=1[fx]")
+    filt.append("[fx0][vozsc2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=250:makeup=1[fxa]")
+    filt.append("[z3]" + "".join(claves) + f"amix=inputs={len(claves) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fk0]")
+    filt.append("[fk0][vozsc3]sidechaincompress=threshold=0.03:ratio=2:attack=5:release=250:makeup=1[fk]")
+    filt.append("[fxa][fk]amix=inputs=2:normalize=0[fx]")
     # El silencio va al final de las entradas (con -f lavfi delante, no cuenta de a dos).
     zi = len(inputs) // 2
     inputs += ["-f", "lavfi", "-t", str(DUR), "-i", "anullsrc=r=48000:cl=stereo"]
