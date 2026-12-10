@@ -19,7 +19,7 @@
 // La moto del conductor está estacionada de perfil todo el tramo.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, roundedRectShape, cloud } from "./kit.js";
-import { DRC, clienta, conductor, caja, palmera, edificioDeco, moto, auto, van, calle, alcanzar, pulgar, cerrarSobrePlano } from "./drf-kit.js";
+import { DRC, clienta, conductor, caja, palmera, edificioDeco, moto, calle, alcanzar, pulgar, cerrarSobrePlano } from "./drf-kit.js";
 
 const PI = Math.PI;
 // Palabras de la voz (tiempos.json, segundos del video).
@@ -39,7 +39,7 @@ const T_VUELO = 75.3; // los botones vuelan a su lugar sobre las cabezas
 // Pancarta: ancho, alto, borde de arriba.
 const BAN_W = 4.6, BAN_H = 0.52, BAN_Y = 3.42;
 // Cámara: [posición, mira] de cada plano.
-const CAM_INI = [[-2.2, 7.0, 15.8], [-2.2, 0.3, 0]];
+const CAM_INI = [[-2.2, 6.2, 15.0], [-2.2, -0.15, 0]];
 const CAM_C = [[-2.42, 5.63, 12.9], [-2.42, -0.15, 0]], CAM_C2 = [[-2.38, 5.58, 12.6], [-2.38, -0.15, 0]];
 const CAM_D = [[2.55, 5.63, 12.9], [2.55, -0.15, 0]], CAM_D2 = [[2.5, 5.58, 12.6], [2.5, -0.15, 0]];
 // (el plano final va 0.16 a la derecha: la zona segura es x 60 a 960)
@@ -170,7 +170,9 @@ function pancarta(texto, w, h) {
 // ---------- el local de Delivery Rush ----------
 function local(ctx) {
   const g = new THREE.Group();
-  const W = 7.0, H = 6.5, D = 2.0;
+  // Ronda 2: fachada más alta y letrero más arriba. En los planos cercanos el
+  // letrero queda entero fuera del cuadro (antes asomaba medio «RUSH» arriba).
+  const W = 7.0, H = 7.3, D = 2.0;
   const carbon = mat(DRC.carbon, { r: 0.85 }), carbon2 = mat("#24252b", { r: 0.8 }), naranja = mat(DRC.naranja, { r: 0.55 }), naranja2 = mat(DRC.naranja2, { r: 0.6 });
   const crema = mat("#f4eadb", { r: 0.8 });
   g.add(at(mesh(G.box(W, H, D, 0.1), carbon), 0, H / 2, FZ - D / 2));
@@ -190,7 +192,9 @@ function local(ctx) {
   g.add(at(mesh(G.box(W - 0.9, 0.16, 0.08, 0.03), naranja), 0, 2.72, FZ + 0.04));
   g.add(at(mesh(G.box(W - 0.9, 0.05, 0.08, 0.02), naranja2), 0, 2.56, FZ + 0.04));
   // Letrero grande con el logo (caja de luz) y su marco.
-  const LW = 3.6, LH = LW * (360 / 760), LY = 4.97;
+  const LW = 3.6, LH = LW * (360 / 760), LY = 6.15;
+  // Línea naranja fina entre la pancarta y el letrero (que la fachada no quede lisa).
+  g.add(at(mesh(G.box(W - 0.9, 0.06, 0.08, 0.02), naranja2), 0, 4.3, FZ + 0.04));
   g.add(at(mesh(G.box(LW + 0.34, LH + 0.34, 0.22, 0.1), mat("#0e0e10", { r: 0.6 })), 0, LY, FZ + 0.12));
   for (const [x, y, w, h] of [[0, LH / 2 + 0.11, LW + 0.16, 0.045], [0, -LH / 2 - 0.11, LW + 0.16, 0.045], [LW / 2 + 0.11, 0, 0.045, LH + 0.26], [-LW / 2 - 0.11, 0, 0.045, LH + 0.26]]) {
     g.add(at(mesh(G.box(w, h, 0.04, 0.015), new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0.55, roughness: 0.5 }), false), x, LY + y, FZ + 0.245));
@@ -249,6 +253,40 @@ function banca() {
   for (let i = 0; i < 3; i++) g.add(at(mesh(G.box(1.5, 0.05, 0.13, 0.02), madera), 0, 0.46, -0.16 + i * 0.16));
   for (let i = 0; i < 2; i++) { const b = at(mesh(G.box(1.5, 0.12, 0.05, 0.02), madera), 0, 0.68 + i * 0.17, -0.26); g.add(b); }
   for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.06, 0.46, 0.42, 0.02), hierro), s * 0.66, 0.23, -0.02)); g.add(at(mesh(G.box(0.06, 0.5, 0.05, 0.02), hierro), s * 0.66, 0.7, -0.27)); }
+  return sombras(g);
+}
+// Flamenco de jardín (rosado, de plástico, el de los jardines de Miami) en su
+// redondel de pasto. Patas finas, cuerpo ovalado, cuello en S y pico negro.
+// Mide 1.0 de alto; las patas pisan el pasto (y 0.06).
+function flamenco(seed) {
+  const g = new THREE.Group(), r = prng(seed);
+  const rosa = mat("#ff8fb1", { r: 0.6 }), rosa2 = mat("#f06d97", { r: 0.6 }), pata = mat("#e8738f", { r: 0.6 }), negro = mat("#1b1b1f", { r: 0.5 });
+  const BASE = 0.06;
+  g.add(at(mesh(G.cyl(0.42, 0.44, BASE, 32), mat("#7db55c", { r: 0.95 })), 0, BASE / 2, 0));
+  for (let i = 0; i < 5; i++) { const a = r() * PI * 2, d = 0.22 + r() * 0.15; g.add(at(mesh(G.sph(0.035, 10), mat(i % 2 ? "#fff1d6" : "#ffd25a", { r: 0.7 })), Math.cos(a) * d, BASE + 0.02, Math.sin(a) * d)); }
+  // Patas (una un poco doblada) y pies planos sobre el pasto.
+  for (const [x, inc] of [[-0.05, 0.04], [0.06, -0.05]]) {
+    const L = mesh(G.cyl(0.014, 0.014, 0.46, 8), pata); L.position.set(x, BASE + 0.23, 0); L.rotation.z = inc; g.add(L);
+    g.add(at(mesh(G.box(0.07, 0.012, 0.1, 0.005), pata), x - Math.sin(inc) * 0.23, BASE + 0.007, 0.02));
+  }
+  const cuerpo = mesh(G.sph(1, 24), rosa); cuerpo.scale.set(0.17, 0.14, 0.26); cuerpo.position.set(0, BASE + 0.58, -0.02); cuerpo.rotation.x = -0.15; g.add(cuerpo);
+  const ala = mesh(G.sph(1, 20), rosa2); ala.scale.set(0.06, 0.1, 0.2); for (const s of [-1, 1]) g.add(at(ala.clone(), s * 0.15, BASE + 0.6, -0.04));
+  const cola = mesh(new THREE.ConeGeometry(0.07, 0.16, 12), rosa2); cola.rotation.x = -PI / 2 - 0.4; cola.position.set(0, BASE + 0.62, -0.3); g.add(cola);
+  // Cuello en S hasta la cabeza.
+  const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0, BASE + 0.62, 0.18), new THREE.Vector3(0, BASE + 0.74, 0.26), new THREE.Vector3(0, BASE + 0.82, 0.12), new THREE.Vector3(0, BASE + 0.9, 0.1)]);
+  g.add(mesh(new THREE.TubeGeometry(curva, 24, 0.035, 10, false), rosa));
+  const cab = at(mesh(G.sph(0.065, 18), rosa), 0, BASE + 0.92, 0.12); g.add(cab);
+  for (const s of [-1, 1]) g.add(at(mesh(G.sph(0.012, 8), negro), s * 0.05, BASE + 0.935, 0.15));
+  const pico = mesh(new THREE.ConeGeometry(0.03, 0.12, 12), mat("#fff3e6", { r: 0.6 })); pico.rotation.x = PI / 2 + 0.7; pico.position.set(0, BASE + 0.88, 0.2); g.add(pico);
+  const punta = mesh(new THREE.ConeGeometry(0.018, 0.05, 10), negro); punta.rotation.x = PI / 2 + 0.7; punta.position.set(0, BASE + 0.85, 0.235); g.add(punta);
+  return sombras(g);
+}
+// Jardinera baja a lo ancho (borde crema, tierra con pasto y flores).
+function jardinera(z) {
+  const g = new THREE.Group(), r = prng(77);
+  g.add(at(mesh(G.box(14, 0.24, 0.42, 0.05), mat("#f1e6d2", { r: 0.85 })), 0, 0.12, z));
+  g.add(at(mesh(G.box(13.8, 0.06, 0.3, 0.03), mat("#7db55c", { r: 0.95 })), 0, 0.25, z));
+  for (let i = 0; i < 40; i++) { const x = -6.7 + i * 0.34 + (r() - 0.5) * 0.1; g.add(at(mesh(G.sph(0.11 + r() * 0.05, 12), mat(i % 3 ? "#6fb256" : "#5e9e48", { r: 0.85 })), x, 0.32, z + (r() - 0.5) * 0.12)); if (i % 2) g.add(at(mesh(G.sph(0.04, 8), mat(i % 4 === 1 ? "#ff7f6e" : "#fff1d6", { r: 0.7 })), x + 0.05, 0.42, z + 0.05)); }
   return sombras(g);
 }
 function farol() {
@@ -333,7 +371,7 @@ export async function llamado(ctx) {
     const p = palmera({ alto: h, semilla: sd, inclinacion: 0.3, dir, largoHoja: 1.6 }); p.position.set(x, 0, z); scene.add(p); palmas.push(p);
   }
   for (const [x, z, sd, s] of [[-1.45, FZ + 0.45, 31, 1], [1.45, FZ + 0.45, 32, 1]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
-  for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-1.7, 4.85, 45, 0.9], [1.7, 4.85, 46, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
+  for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-2.3, 4.75, 45, 0.9], [2.3, 4.75, 46, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
   const bn = banca(); bn.position.set(-4.45, 0, 0.45); bn.rotation.y = 0.35; scene.add(bn);
   const fl = farol(); fl.position.set(-5.6, 0, -0.9); scene.add(fl);
   const fr = farol(); fr.position.set(6.1, 0, -0.9); scene.add(fr);
@@ -374,12 +412,19 @@ export async function llamado(ctx) {
     mancha(0.06, (zR[0] + zR[1]) / 2, 0.95, 2.5, 0.34);
     mancha(abajo.x, abajo.z, 0.14, 0.14, 0.45);
   }
-  // Calle de adelante con un auto y una van de Delivery Rush estacionados.
+  // Calle de adelante (ronda 2: sin la van ni el auto; sus techos negros
+  // asomaban abajo del cuadro como un bloque raro).
   const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "ambas" }); cal.position.set(0, 0.012, 9.3); scene.add(cal);
   scene.add(at(mesh(G.box(20, 0.08, 2.4, 0.2), pasto), 0, -0.005, 13.15));
   for (const [x, sd, s] of [[-7.2, 51, 1.3], [-4.6, 52, 1.1], [-2.1, 53, 1.25], [0.6, 54, 1.05], [3.1, 55, 1.3], [5.7, 56, 1.15], [8.0, 57, 1.2]]) { const b = arbusto(sd, s); b.position.set(x, 0, 12.9); scene.add(b); }
-  const au = auto(); au.position.set(2.45, 0.012, 8.95); au.rotation.y = PI / 2; scene.add(au);
-  const vn = van(); vn.position.set(-1.35, 0.012, 9.1); vn.rotation.y = -PI / 2; scene.add(vn);
+  // Adelante de la plaza: dos flamencos de jardín de Miami a los lados del
+  // medallón, cada uno en su redondel de pasto, y una jardinera baja con
+  // flores que separa la plaza de la acera.
+  const flams = [];
+  for (const sx of [-1, 1]) {
+    const f = flamenco(60 + sx); f.position.set(sx * 1.2, 0, 5.35); f.rotation.y = -sx * 0.55; scene.add(f); flams.push(f);
+  }
+  scene.add(jardinera(6.15));
   for (const [x, y, z, s, sd] of [[-6, 10.5, -14, 1.6, 3], [5, 11.5, -16, 1.9, 5], [0.5, 13, -20, 1.4, 8]]) { const c = cloud(sd, s); c.position.set(x, y, z); scene.add(c); }
 
   // ---------- personajes ----------
@@ -522,7 +567,7 @@ export async function llamado(ctx) {
   const tocC = [brazo(tC0.p, -1), brazo(tC1.p, -1), brazo(tC2.p, -1)], tocD = [brazo(tD0.p, 1), brazo(tD1.p, 1), brazo(tD2.p, 1)];
   if (globalThis.__dbgD) globalThis.__dbgD.toques = { tC1, tC2, tD1, tD2 };
 
-  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm };
+  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm, flams };
 
   // Aparición de un botón: crece de 0 a 1.1 y vuelve a 1; brilla al encenderse.
   function encender(b, t, t0) {
@@ -546,7 +591,7 @@ export async function llamado(ctx) {
   // Vuelo del botón a su lugar sobre la cabeza: primero sube (por encima de
   // las cabezas) y después se corre hacia adentro.
   function volar(b, t, t0, desde, hasta) {
-    const ky = seg(t, t0, t0 + 0.5, E.out), kx = seg(t, t0 + 0.12, t0 + 0.75, E.inOut);
+    const ky = seg(t, t0, t0 + 0.4, E.out), kx = seg(t, t0 + 0.18, t0 + 0.8, E.inOut);
     b.position.set(lerp(desde[0], hasta[0], kx), lerp(desde[1], hasta[1], ky) + (b.userData.flota ?? 0), lerp(desde[2], hasta[2], kx));
   }
 
@@ -614,8 +659,8 @@ export async function llamado(ctx) {
     // toca el suyo. 75.25: la cámara se centra en los dos, los botones vuelan
     // sobre sus cabezas y se desenrolla la pancarta; empuje lento hasta 78.3.
     const LY = loc.userData.LY;
-    let pos = key(t, [[71.3, CAM_INI[0]], [72.45, CAM_C[0], E.inOut], [73.4, CAM_C2[0], E.inOut], [74.15, CAM_D[0], E.inOut], [75.25, CAM_D2[0], E.inOut], [76.0, CAM_F[0], E.inOut], [78.3, CAM_F2[0], E.inOut]]);
-    let tg = key(t, [[71.3, CAM_INI[1]], [72.45, CAM_C[1], E.inOut], [73.4, CAM_C2[1], E.inOut], [74.15, CAM_D[1], E.inOut], [75.25, CAM_D2[1], E.inOut], [76.0, CAM_F[1], E.inOut], [78.3, CAM_F2[1], E.inOut]]);
+    let pos = key(t, [[71.3, CAM_INI[0]], [72.45, CAM_C[0], E.inOut], [73.4, CAM_C2[0], E.inOut], [74.15, CAM_D[0], E.inOut], [75.45, CAM_D2[0], E.inOut], [76.15, CAM_F[0], E.inOut], [78.3, CAM_F2[0], E.inOut]]);
+    let tg = key(t, [[71.3, CAM_INI[1]], [72.45, CAM_C[1], E.inOut], [73.4, CAM_C2[1], E.inOut], [74.15, CAM_D[1], E.inOut], [75.45, CAM_D2[1], E.inOut], [76.15, CAM_F[1], E.inOut], [78.3, CAM_F2[1], E.inOut]]);
     // (el subtítulo «en deliveryrushflorida.com» se apaga hacia 78.7; el velo
     // de la tarjeta de cierre entra en 78.3)
     const kE = seg(t, 78.2, 79.1, E.in);
@@ -625,6 +670,15 @@ export async function llamado(ctx) {
     }
     camera.position.set(...pos);
     camera.lookAt(tg[0], tg[1], tg[2]);
+    // El botón del conductor nunca pasa x 950 (zona segura hasta 960) mientras
+    // entra volando con el paneo: si su borde derecho se pasa, se corre adentro.
+    // (solo cuando ya está sobre las cabezas: más abajo correrlo lo metería en el casco)
+    if (btnD.visible && kE <= 0 && btnD.position.y > 2.45) {
+      camera.updateMatrixWorld(); btnD.updateMatrixWorld(true);
+      const cu = btnD.userData.cuerpo, px = (v) => (v.project(camera).x + 1) * 540;
+      const xb = px(cu.localToWorld(new THREE.Vector3(BW / 2 + 0.1, -BH / 2, 0)));
+      if (xb > 950) { const xr = px(cu.localToWorld(new THREE.Vector3(BW / 2 + 0.1 - 1, -BH / 2, 0))); btnD.position.x -= (xb - 950) / Math.max(1, xb - xr) * btnD.scale.x; }
+    }
   }
   return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.26 };
 }

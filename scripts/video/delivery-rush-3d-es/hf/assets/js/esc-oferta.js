@@ -388,12 +388,14 @@ function crecerDesde(o, local, k) {
 }
 // Mano s de m por una ruta en el mundo ([[t, Vector3, curva?], ...]); el brazo
 // se resuelve en cada cuadro desde la postura mezclada (sin saltos entre soluciones).
-function ikRuta(m, s, p, t, ruta) {
+function ikRuta(m, s, p, t, ruta, o = {}) {
   if (t <= ruta[0][0] || t >= ruta[ruta.length - 1][0]) return false;
   let pos = null;
   for (let i = 1; i < ruta.length; i++) if (t <= ruta[i][0]) { const [t0, a] = ruta[i - 1], [t1, b, ez] = ruta[i]; pos = a.clone().lerp(b, (ez || E.inOut)(clamp((t - t0) / (t1 - t0)))); break; }
   const n = s < 0 ? "L" : "R";
-  alcanzar(m, s, pos, null, p, { inicios: [[p["sh" + n + "x"] ?? 0, p["sh" + n + "y"] ?? 0, p["sh" + n + "z"] ?? 0.12, p["el" + n] ?? -0.15]] });
+  // o.q: cómo debe mirar la mano (mundo); así la muñeca casi no gira y el antebrazo no cruza lo que lleva
+  const qq = o.q, nn = qq ? V3(-s, 0, 0).applyQuaternion(qq) : null;
+  alcanzar(m, s, pos, nn, p, { inicios: [[p["sh" + n + "x"] ?? 0, p["sh" + n + "y"] ?? 0, p["sh" + n + "z"] ?? 0.12, p["el" + n] ?? -0.15]], ...(qq ? { wN: o.w ?? 2, dedosDir: V3(0, -1, 0).applyQuaternion(qq), wD: o.w ?? 2 } : {}) });
   return true;
 }
 const qEuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, "YXZ"));
@@ -714,10 +716,14 @@ export async function evaluan(ctx) {
   const RUTA_L = [[17.18, hL0], [17.38, hL0.clone().add(V3(0, 0.15, 0)), E.out], [17.62, V3(hL0.x - 0.04, 1.14, -1.34)], [17.85, hL3]];
   const hR0 = manoAtA(PA2out, 1), hR3 = manoAtA(PA3, 1);
   // el golpe de la palomita: la mano va en línea recta (no por mezcla de posturas, que la hacía rozar el cartel)
-  // (A no alcanza a sacar la mano por delante del cartel: la palomita baja de arriba,
-  // 6 y 3 cm por delante de la cara del cartel, y entra los últimos 3 cm en «precio».)
-  const H2p = manoAtA(PA2, 1);
-  const RUTA_PEGA = [[18.1, manoAtA(PA1, 1)], [18.22, H2p.clone().add(V3(-0.12, 0.3, 0)).addScaledVector(disZ, 0.06), E.inOut], [18.35, H2p.clone().add(V3(-0.03, 0.07, 0)).addScaledVector(disZ, 0.03), E.inOut], [18.42, H2p, E.in]];
+  // (Para alcanzar el cartel por delante, A se inclina un poco hacia él: la palomita
+  // sube sobre el borde de arriba, baja 5 cm por delante de la cara del cartel y
+  // entra los últimos centímetros en «precio».) Puntos del centro de la palomita
+  // en el espacio de la tabla, pasados a la mano.
+  const qManoPega = disQ.clone().multiply(RA.OFFqi);
+  const H2p = manoAtA(PA2, 1), offH = H2p.clone().sub(disP), tablaTu = tuO.userData.tabla;
+  const enTabla = (x, y, z) => tablaTu.localToWorld(V3(x, y, z)).add(offH);
+  const RUTA_PEGA = [[18.1, manoAtA(PA1, 1)], [18.24, enTabla(-TUO_W / 2 + 0.16, TUO_H / 2 + 0.2, 0.09), E.inOut], [18.36, enTabla(-TUO_W / 2 + 0.08, TUO_H / 2 - 0.03, 0.085), E.inOut], [18.42, H2p, E.in], [18.76, H2p]];
   const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
@@ -789,9 +795,11 @@ export async function evaluan(ctx) {
     pA.nod = (pA.nod ?? 0) + 0.04 * seg(t, 17.9, 18.3) * (1 - seg(t, 18.7, 19.0));
     pA.blink = blinkAt(t, 5);
     // la izquierda sale de la mesa hacia arriba y atrás; la derecha baja por detrás del borde
+    // ronda 2: se inclina hacia el cartel para alcanzarlo por delante al pegar la palomita
+    pA.bend = (pA.bend ?? 0) + 0.12 * seg(t, 18.12, 18.27) * (1 - seg(t, 18.3, 18.42));
     ikRuta(A, -1, pA, t, RUTA_L);
     ikRuta(A, 1, pA, t, RUTA_R);
-    ikRuta(A, 1, pA, t, RUTA_PEGA);
+    ikRuta(A, 1, pA, t, RUTA_PEGA, { q: qManoPega, w: 4 });
     A.pose(pA);
     ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.38, 17.55));
     // Ronda 1: los dedos se ponen en su lugar antes de que exista el distintivo
