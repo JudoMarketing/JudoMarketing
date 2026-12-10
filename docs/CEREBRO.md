@@ -1659,6 +1659,17 @@ a 99.
 Las correcciones de Junior escena por escena están en la sección 8. Aquí van
 las trampas técnicas.
 
+- **El render de HyperFrames se cancelaba solo** (Delivery Rush 3D,
+  2026-12-10).
+  - Qué pasó: el render de 2 h 45 min no cabe en una tarea de fondo (se corta
+    a las 2 h; se cortó en el 78 %). Lanzado con `setsid nohup`, se canceló
+    dos veces con `render_cancelled_parent_exited`, porque HyperFrames vigila
+    a todos los procesos de arriba, y la terminal de la herramienta se cierra.
+  - Costó: unas 3 horas de render perdidas.
+  - Regla: un render largo se lanza con `HYPERFRAMES_RENDER_DETACHED=1 setsid
+    nohup bash -c '… render … > log 2>&1; echo FIN $? >> log' &` y se vigila
+    el log con Monitor. Mientras corre no se compila nada más en la máquina.
+
 - **Opacidad con un solo fotograma clave, al 100%.**
   - Qué pasó: el cambio se repartió por toda la animación y la moneda se
     veía a medias desde el principio.
