@@ -1,4 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
+import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { avisarPorTexto } from "@/lib/texto";
+import { limitePorIp } from "@/lib/limite";
 import { agendarCita, cuposTomados, fechaLegible } from "@/lib/agendar";
 import { DIAS_A_FUTURO, cuposEnRango, miamiAUtc } from "@/lib/booking";
 
@@ -52,6 +55,24 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
         },
       },
       required: ["slot", "nombre", "correo", "nota"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "pedir_persona",
+    description:
+      "Le avisa al equipo de Judo Marketing (un texto al teléfono de Junior y un correo) que el visitante quiere hablar con una persona y cómo contactarlo. Úsala cuando el visitante pida hablar con alguien, que lo llamen o que le escriban, y no quiera agendar la videollamada ahora. Antes, pídele su nombre y un teléfono o correo, y confírmalos con él.",
+    input_schema: {
+      type: "object",
+      properties: {
+        nombre: { type: "string", description: "Nombre del visitante." },
+        contacto: { type: "string", description: "Teléfono o correo del visitante, tal como lo dio." },
+        motivo: {
+          type: "string",
+          description: "En español, 1 o 2 líneas: su negocio, su ciudad y qué quiere hablar. Incluye si prefiere llamada, WhatsApp o correo.",
+        },
+      },
+      required: ["nombre", "contacto", "motivo"],
       additionalProperties: false,
     },
   },
@@ -127,6 +148,41 @@ async function agendar(entrada: Record<string, unknown>, locale: string, ip: str
   return { texto: JSON.stringify({ agendada: false, motivo: motivos[resultado.error] }), error: true };
 }
 
+// El visitante pidió hablar con una persona (Junior, 10 dic 2026: avisarle
+// por texto). Tope por IP para que el chat no sirva para llenarle el teléfono.
+async function pedirPersona(entrada: Record<string, unknown>, locale: string, ip: string): Promise<Salida> {
+  const nombre = texto(entrada.nombre).slice(0, 80);
+  const contacto = texto(entrada.contacto).slice(0, 120);
+  const motivo = texto(entrada.motivo).slice(0, 300);
+  const esCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contacto);
+  const esTelefono = contacto.replace(/\D/g, "").length >= 7;
+  if (!nombre || (!esCorreo && !esTelefono)) {
+    return { texto: JSON.stringify({ avisado: false, motivo: "Falta su nombre o un teléfono o correo válido. Pídeselo." }), error: true };
+  }
+  if (await limitePorIp("pide-persona", ip, 2, 3600)) {
+    return { texto: JSON.stringify({ avisado: false, motivo: "Ya se avisó al equipo desde esta conexión. Que escriba por WhatsApp al 305-934-9981." }), error: true };
+  }
+  const idioma = locale === "en" ? "inglés" : "español";
+  await avisarPorTexto(`Judo: alguien quiere hablar contigo (chat del sitio). ${nombre} · ${contacto} · ${motivo} (${idioma})`);
+  if (isEmailConfigured()) {
+    await sendBrandedEmail(
+      "admin@judomarketing.net",
+      `Quiere hablar con alguien: ${nombre}`,
+      brandedEmail({
+        title: "Un visitante quiere hablar con una persona 🙋",
+        greeting: "Junior:",
+        paragraphs: [
+          `<b>${escaparHtml(nombre)}</b> lo pidió en el chat del sitio (en ${idioma}).`,
+          `Contacto: ${escaparHtml(contacto)}`,
+          `Qué quiere: ${escaparHtml(motivo)}`,
+        ],
+      }),
+      esCorreo ? { replyTo: contacto } : undefined
+    ).catch((e) => console.error("chat: aviso de persona", e instanceof Error ? e.message : e));
+  }
+  return { texto: JSON.stringify({ avisado: true, siguiente: "Dile que ya le avisamos al equipo y que una persona lo contacta pronto, en horario de oficina (hora de Miami)." }) };
+}
+
 export async function ejecutarHerramienta(
   nombre: string,
   entrada: unknown,
@@ -136,6 +192,7 @@ export async function ejecutarHerramienta(
   try {
     if (nombre === "ver_horarios") return await verHorarios(datos, contexto.locale);
     if (nombre === "agendar_cita") return await agendar(datos, contexto.locale, contexto.ip);
+    if (nombre === "pedir_persona") return await pedirPersona(datos, contexto.locale, contexto.ip);
     return { texto: `No existe la herramienta ${nombre}.`, error: true };
   } catch (e) {
     console.error(`chat: la herramienta ${nombre} falló:`, e instanceof Error ? e.message : e);

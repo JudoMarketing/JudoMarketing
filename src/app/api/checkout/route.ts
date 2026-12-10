@@ -1,3 +1,4 @@
+import { avisarPorTexto } from "@/lib/texto";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { cuotaInicio, DIAS_DIAGNOSTICO, pagoUnico, precio, PRECIO_DIAGNOSTICO, type Plan } from "@/lib/pricing";
@@ -283,6 +284,10 @@ async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en", d: 
       { replyTo: d.email }
     ).catch((e) => console.error("aviso diagnóstico:", e instanceof Error ? e.message : e));
   }
+  // Y un texto al teléfono de Junior (src/lib/texto.ts; no hace nada si no está configurado).
+  await avisarPorTexto(
+    `Judo: ${d.negocio} llenó la forma del diagnóstico $99 (aún no paga). Tel ${d.telefono} · ${d.email} · prefiere ${d.preferencia}.`
+  );
 
   try {
     const sesion = await stripe.checkout.sessions.create({
