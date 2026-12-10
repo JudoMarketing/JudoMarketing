@@ -544,9 +544,10 @@ export async function vehiculos(ctx) {
     // tres cuartos de frente hacia la cámara (unos 30°).
     // Ronda 3 (auditoría v3, 6 a 8.9 s: el auto se leía diminuto junto al
     // casco): el auto crece un 20 % (SA 1.4 → 1.68) y se corre 33 cm atrás
-    // para que su frente siga en z ≈ 4; la moto se abre 14 cm a la izquierda
-    // y la van 17 cm a la derecha para que nada se toque.
-    M: [-1.99, 3.0, 0.74], A: [-0.15, 1.97, -0.05], V: [2.34, 0.7, -0.1], SA: 1.68,
+    // para que su frente siga en z ≈ 4; la moto se abre 20 cm a la izquierda,
+    // el auto 4 cm y la van 17 cm a la derecha: en pantalla, 9 px de aire
+    // entre la moto y el auto y 12 o más entre el auto y la van.
+    M: [-2.05, 3.0, 0.74], A: [-0.11, 1.97, -0.05], V: [2.34, 0.7, -0.1], SA: 1.68,
     rM: [-9.5, -4.5, -3.85, 1.6, 2.0, 1.6], rA: [-12.5, -4.5, -2.35, 2.0, 1.6, 1.6], rV: [13, -5.9, 4.57, 2.4, 1.6, 1.6],
     // Cámara: el cartel arriba a la izquierda, sobre la moto y el auto, y la
     // van (la más alta) a su derecha. Ronda 3: un metro más atrás (z 17.4,
