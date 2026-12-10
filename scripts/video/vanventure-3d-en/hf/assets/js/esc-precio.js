@@ -327,7 +327,7 @@ export const precio = async () => {
     m.pose(REPOSO);
     amigos.push({ m, pR, pT0, aT0: partir(aT0), pT, M0, M1, pAc, pAo, aR: partir(aR), aT: partir(aT), aM: partir(M1.a), aM0: partir(M0.a), tipo: REACC[j], phi });
   }
-  if (errores.some((e) => e > 0.03)) console.log("precio: alcanzar lejos", errores.map((e) => e.toFixed(3)).join(" "));
+  if (errores.some((e) => e > 0.06)) console.log("precio: alcanzar lejos", errores.map((e) => e.toFixed(3)).join(" "));
 
   // Dos monedas (día y noche): 10 tajadas cada una.
   const monedas = [monedaPartida(0.75, 1), monedaPartida(0.75, 2)];

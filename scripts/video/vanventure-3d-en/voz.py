@@ -21,6 +21,8 @@ AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 ENTRA = 0.12
+# Donde el clip anterior termina justo en el corte, este entra un poco después.
+ENTRA_ESP = {3: 0.22, 10: 0.45}
 
 # (escena, segundo del corte, toma, [(texto del subtítulo, palabra con la que empieza)])
 CLIPS = [
@@ -74,7 +76,7 @@ def main():
                 w = json.loads((Path(tmp) / "transcript.json").read_text())
                 w = w.get("words", w) if isinstance(w, dict) else w
                 palabras[n] = [[x.get("text", x.get("word", "")).strip(), round(x.get("start", 0), 3), round(x.get("end", 0), 3)] for x in w]
-        off = corte + ENTRA
+        off = corte + ENTRA_ESP.get(i, ENTRA)
         ws = palabras[n]
         print(n, esc, f"entra {off:.2f}", "fin", f"{off + ws[-1][2]:.2f}", " ".join(p[0] for p in ws))
         tiempos["offsets"].append(off)
@@ -101,6 +103,11 @@ def main():
         for j, (txt, _) in enumerate(partes):
             t1 = cortes[j + 1] if j + 1 < len(partes) else fin
             subs.append({"t0": round(off + cortes[j], 3), "t1": round(off + t1, 3), "txt": txt, "clip": i})
+    # Si el subtítulo siguiente entra antes de que este se vaya, el cambio es
+    # directo (sin dos subtítulos a la vez).
+    for a, b in zip(subs, subs[1:]):
+        if b["t0"] < a["t1"] + 0.2:
+            a["t1"] = b["t0"]
     PALABRAS.write_text(json.dumps(palabras, ensure_ascii=False, indent=0) + "\n")
     (AQUI / "tiempos.json").write_text(json.dumps(tiempos, ensure_ascii=False, indent=0) + "\n")
     (AQUI / "hf" / "assets" / "js" / "subs.js").write_text(

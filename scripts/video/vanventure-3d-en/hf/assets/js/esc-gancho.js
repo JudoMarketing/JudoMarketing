@@ -509,6 +509,8 @@ export async function grupo() {
   const P = 48, { mundo } = ciudad(scene, [-48, 0, 48, 96, 144], P);
   const v = sprinter(); v.position.set(X_VAN, 0, 0); scene.add(v);
   volanteCerca(v); interiorCalido(v); parabrisasClaro(v);
+  // Volante un poco más bajo y adelante: en el primer plano del saludo no roza la cara.
+  v.userData.volante.position.set(1.1, 2.0, 2.2); v.userData.volante.rotation.x = -0.65;
   const globos = fiesta(v);
   v.userData.partes.techo.visible = false;
   const luz = new THREE.PointLight("#fff1dc", 7, 9, 1.6); luz.position.set(0, 3.3, -1.0); v.add(luz);
@@ -592,8 +594,8 @@ export async function grupo() {
       // Cámara (coordenadas de la van).
       let P1, T1, fov = 34;
       if (t < 8.3) { const k = seg(t, 7.0, 8.3, E.lin); fov = 35; P1 = [lerp(-1.6, 1.4, k), lerp(12.6, 12.0, k), lerp(6.6, 6.0, k)]; T1 = [lerp(0.15, -0.1, k), 1.3, lerp(-2.75, -2.45, k)]; }
-      else if (t < 9.6) { const k = seg(t, 8.3, 9.6, E.out); fov = 62; P1 = [lerp(-1.25, -1.15, k), lerp(4.2, 4.15, k), lerp(1.55, 1.65, k)]; T1 = [lerp(1.0, 1.0, k), lerp(2.4, 2.45, k), lerp(1.75, 1.85, k)]; }
-      else { const k = seg(t, 9.6, 10.15, E.inOut); fov = lerp(62, 50, k); P1 = [lerp(-1.15, -0.3, k), lerp(4.15, 2.85, k), lerp(1.65, 1.05, k)]; T1 = [lerp(1.0, -0.22, k), lerp(2.45, 1.74, k), lerp(1.85, 6, k)]; }
+      else if (t < 9.6) { const k = seg(t, 8.3, 9.6, E.out); fov = 62; P1 = [lerp(-1.3, -1.2, k), lerp(3.75, 3.7, k), lerp(1.35, 1.45, k)]; T1 = [lerp(1.0, 1.0, k), lerp(2.5, 2.55, k), lerp(1.8, 1.9, k)]; }
+      else { const k = seg(t, 9.6, 10.15, E.inOut); fov = lerp(62, 50, k); P1 = [lerp(-1.2, -0.3, k), lerp(3.7, 2.85, k), lerp(1.45, 1.05, k)]; T1 = [lerp(1.0, -0.22, k), lerp(2.55, 1.74, k), lerp(1.9, 6, k)]; }
       camera.fov = fov; camera.updateProjectionMatrix();
       camera.position.set(P1[0] + X_VAN, P1[1] + v.position.y, P1[2]); camera.lookAt(T1[0] + X_VAN, T1[1], T1[2]);
     },

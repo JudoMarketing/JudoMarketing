@@ -1,31 +1,165 @@
-// Subtítulos del borrador (sin voz): la voz del guion, repartida por escena.
-// *palabra* = resaltado. Cuando llegue la voz, los genera subtitulos.py.
+// Generado por voz.py: no se edita a mano. *palabra* = resaltado.
 window.SUBS = [
-  { t0: 0.1, t1: 1.5, txt: "Don't split your Miami group" },
-  { t0: 1.5, t1: 2.9, txt: "into *three Ubers.*" },
-  { t0: 3.1, t1: 4.6, txt: "Rent one *private van* instead." },
-  { t0: 4.6, t1: 5.8, txt: "*The whole van.*" },
-  { t0: 5.8, t1: 6.9, txt: "No strangers." },
-  { t0: 7.1, t1: 8.3, txt: "Up to *ten people.*" },
-  { t0: 8.3, t1: 9.6, txt: "A *local driver.*" },
-  { t0: 9.6, t1: 10.9, txt: "*Seven hours.*" },
-  { t0: 11.1, t1: 12.4, txt: "By day: *Wynwood,*" },
-  { t0: 12.4, t1: 13.5, txt: "*three beaches,*" },
-  { t0: 13.5, t1: 14.9, txt: "or the *Upper Keys.*" },
-  { t0: 15.1, t1: 16.4, txt: "By night: *rooftops,*" },
-  { t0: 16.4, t1: 17.5, txt: "*Wynwood bars,*" },
-  { t0: 17.5, t1: 18.9, txt: "or *South Pointe* beach." },
-  { t0: 19.1, t1: 20.9, txt: "Or build *your own route.*" },
-  { t0: 21.1, t1: 23.0, txt: "It's *$890* for the whole van." },
-  { t0: 23.0, t1: 24.0, txt: "With ten of you," },
-  { t0: 24.0, t1: 25.0, txt: "that's *$89 each.*" },
-  { t0: 25.0, t1: 27.8, txt: "Nights are *$99.*" },
-  { t0: 28.1, t1: 29.5, txt: "*Snacks and soft drinks*" },
-  { t0: 29.5, t1: 30.5, txt: "on board." },
-  { t0: 30.5, t1: 31.7, txt: "Your driver *waits outside*" },
-  { t0: 31.7, t1: 32.9, txt: "every stop." },
-  { t0: 33.1, t1: 34.9, txt: "Nobody drives. *Nobody parks.*" },
-  { t0: 35.1, t1: 36.2, txt: "*Full refund*" },
-  { t0: 36.2, t1: 37.3, txt: "up to 48 hours before." },
-  { t0: 37.4, t1: 39.8, txt: "Pick your date: *link in bio.*" },
+{
+"t0": 0.27,
+"t1": 1.7,
+"txt": "Don't split your Miami group",
+"clip": 1
+},
+{
+"t0": 1.7,
+"t1": 3.2,
+"txt": "into *three Ubers.*",
+"clip": 1
+},
+{
+"t0": 3.2,
+"t1": 5.2,
+"txt": "Rent one *private van* instead.",
+"clip": 2
+},
+{
+"t0": 5.2,
+"t1": 6.21,
+"txt": "*The whole van.*",
+"clip": 2
+},
+{
+"t0": 6.21,
+"t1": 7.25,
+"txt": "No strangers.",
+"clip": 2
+},
+{
+"t0": 7.25,
+"t1": 8.69,
+"txt": "Up to *ten people.*",
+"clip": 3
+},
+{
+"t0": 8.69,
+"t1": 10.03,
+"txt": "A *local driver.*",
+"clip": 3
+},
+{
+"t0": 10.03,
+"t1": 11.25,
+"txt": "*Seven hours.*",
+"clip": 3
+},
+{
+"t0": 11.25,
+"t1": 12.43,
+"txt": "By day: *Wynwood,*",
+"clip": 4
+},
+{
+"t0": 12.43,
+"t1": 13.59,
+"txt": "*three beaches,*",
+"clip": 4
+},
+{
+"t0": 13.59,
+"t1": 15.21,
+"txt": "or the *Upper Keys.*",
+"clip": 4
+},
+{
+"t0": 15.21,
+"t1": 16.61,
+"txt": "By night: *rooftops,*",
+"clip": 5
+},
+{
+"t0": 16.61,
+"t1": 17.76,
+"txt": "*Wynwood bars,*",
+"clip": 5
+},
+{
+"t0": 17.76,
+"t1": 19.16,
+"txt": "or *South Pointe* beach.",
+"clip": 5
+},
+{
+"t0": 19.16,
+"t1": 20.82,
+"txt": "Or build *your own route.*",
+"clip": 6
+},
+{
+"t0": 21.14,
+"t1": 23.14,
+"txt": "It's *$890* for the whole van.",
+"clip": 7
+},
+{
+"t0": 23.14,
+"t1": 23.96,
+"txt": "With ten of you,",
+"clip": 7
+},
+{
+"t0": 23.96,
+"t1": 25.44,
+"txt": "that's *$89 each.*",
+"clip": 7
+},
+{
+"t0": 25.44,
+"t1": 27.01,
+"txt": "Nights are *$99.*",
+"clip": 7
+},
+{
+"t0": 28.17,
+"t1": 29.57,
+"txt": "*Snacks and soft drinks*",
+"clip": 8
+},
+{
+"t0": 29.57,
+"t1": 30.22,
+"txt": "on board.",
+"clip": 8
+},
+{
+"t0": 30.22,
+"t1": 31.53,
+"txt": "Your driver *waits outside*",
+"clip": 8
+},
+{
+"t0": 31.53,
+"t1": 32.37,
+"txt": "every stop.",
+"clip": 8
+},
+{
+"t0": 33.22,
+"t1": 35.57,
+"txt": "Nobody drives. *Nobody parks.*",
+"clip": 9
+},
+{
+"t0": 35.57,
+"t1": 36.21,
+"txt": "*Full refund*",
+"clip": 10
+},
+{
+"t0": 36.21,
+"t1": 38.21,
+"txt": "up to 48 hours before.",
+"clip": 10
+},
+{
+"t0": 38.21,
+"t1": 40.19,
+"txt": "Pick your date: *link in bio.*",
+"clip": 10
+}
 ];
