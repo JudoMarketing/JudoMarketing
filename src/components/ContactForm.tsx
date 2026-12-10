@@ -14,11 +14,14 @@ export default function ContactForm() {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [message, setMessage] = useState("");
+  // Consentimiento de SMS: casilla opcional y desmarcada (antes era implícito:
+  // «By providing a telephone number…», que las operadoras no aceptan).
+  const [sms, setSms] = useState(false);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent(`Nuevo proyecto de ${name}`);
-    const body = encodeURIComponent(`${message}\n\nDe: ${name}\n${contact}`);
+    const body = encodeURIComponent(`${message}\n\nDe: ${name}\n${contact}\n${sms ? t("smsYes") : t("smsNo")}`);
     window.location.href = `mailto:admin@judomarketing.net?subject=${subject}&body=${body}`;
   };
 
@@ -49,23 +52,31 @@ export default function ContactForm() {
         rows={5}
         className={inputClass}
       />
+      {/* Consentimiento de SMS (10DLC): casilla aparte, sin marcar por
+          defecto y opcional. Va en el correo si aceptó o no. */}
+      <label className="flex items-start gap-3 text-xs leading-relaxed text-judo-fog/60">
+        <input
+          type="checkbox"
+          checked={sms}
+          onChange={(e) => setSms(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#7b2dff]"
+        />
+        <span>
+          {t("smsConsent")}{" "}
+          <Link
+            href={{ pathname: "/legal", hash: "seccion-13" }}
+            className="text-judo-lilac underline"
+            target="_blank"
+          >
+            {t("smsPolicy")}
+          </Link>
+          .
+        </span>
+      </label>
       <button type="submit" className="btn-primary w-full">
         {t("send")} →
       </button>
       <p className="text-center text-xs text-judo-fog/40">{t("hint")}</p>
-      {/* Aviso de SMS con la redacción que piden las operadoras (10DLC):
-          este formulario también recibe teléfonos. */}
-      <p className="text-xs leading-relaxed text-judo-fog/45">
-        {t("smsNotice")}{" "}
-        <Link
-          href={{ pathname: "/legal", hash: "seccion-13" }}
-          className="text-judo-lilac underline"
-          target="_blank"
-        >
-          {t("smsPolicy")}
-        </Link>
-        .
-      </p>
     </form>
   );
 }

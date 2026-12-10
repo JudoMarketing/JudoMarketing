@@ -18,11 +18,12 @@ no se publican.
 Si la política cambia:
 1. Se edita `src/content/service-policy.ts`, en inglés y en español, con la
    fecha efectiva nueva.
-2. Se rehace el PDF con el texto en inglés de ese archivo y se reemplaza el
-   de `public/legal/`. Ya no hay script que lo arme solo: el que lo hacía
-   también armaba el contrato viejo y se retiró el 7 de diciembre de 2026.
-   Si se necesita, está en el historial de git
-   (`scripts/generate_legal_pdfs.py`).
+2. Se rehace el PDF con `node scripts/legal/pdf-politica.mjs`: lee el
+   texto en inglés de ese archivo y reemplaza
+   `public/legal/Service_Policy_and_Terms.pdf`. (El script viejo,
+   `scripts/generate_legal_pdfs.py`, se retiró el 7 de diciembre de 2026 con
+   el contrato viejo; el nuevo copia su diseño con pdf-lib.) Antes de subir,
+   se lee con `pdftotext` que diga lo mismo que la página.
 
 `docs/legal/service-policy.md` es solo un aviso que apunta al maestro.
 
