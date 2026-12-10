@@ -661,6 +661,20 @@
     "error": "No pudimos abrir el pago. Escríbenos por WhatsApp y te ayudamos.",
     "whatsapp": "Escribir por WhatsApp",
     "secure": "Pago con tarjeta en la página segura de Stripe.",
+    "formTitle": "Cuéntanos de tu negocio",
+    "formIntro": "Con esto empezamos a revisar apenas pagues. Después te llevamos al pago seguro.",
+    "formBusiness": "Nombre del negocio",
+    "formWebsite": "Website del negocio",
+    "formNoSite": "No tengo website",
+    "formNoSiteNote": "Recibes una estrategia desde cero para empezar en internet.",
+    "formEmail": "Correo",
+    "formPhone": "Teléfono",
+    "formContact": "¿Cómo prefieres que te contactemos?",
+    "formContact_email": "Correo",
+    "formContact_whatsapp": "WhatsApp",
+    "formContact_llamada": "Llamada",
+    "formPay": "Seguir al pago · {price}",
+    "formClose": "Cerrar",
     "reviewTitle": "Lo que revisamos",
     "items": [
       {
@@ -693,7 +707,7 @@
     "stepsTitle": "Cómo funciona",
     "steps": [
       {
-        "title": "Pagas {price}"
+        "title": "Llenas tus datos y pagas {price}"
       },
       {
         "title": "Revisamos tu negocio"

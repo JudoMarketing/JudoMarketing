@@ -18,7 +18,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
+import { lineasDiagnostico } from "@/lib/diagnostico";
+import { DIAS_DIAGNOSTICO } from "@/lib/pricing";
 import { avisarCliente } from "@/lib/cobros";
 import { encenderSiPago } from "@/lib/sitios";
 
@@ -71,6 +73,29 @@ export async function POST(req: NextRequest) {
     // El detalle va al log; afuera solo se dice que la firma no sirve.
     console.error("stripe/webhook: firma inválida", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Firma inválida" }, { status: 400 });
+  }
+
+  // ── Pagaron el Full Diagnostic: los datos del negocio vienen en la metadata ──
+  if (evento.type === "checkout.session.completed") {
+    const s = evento.data.object as Stripe.Checkout.Session;
+    if (s.metadata?.producto !== "diagnostico") return NextResponse.json({ ok: true, ignorado: "no es el diagnóstico" });
+    if (s.payment_status !== "paid") return NextResponse.json({ ok: true, ignorado: "sin pagar todavía" });
+    const m = s.metadata;
+    const extra = (s.custom_fields ?? [])
+      .filter((c) => c.text?.value)
+      .map((c) => `<b>${c.key === "redes" ? "Redes" : c.key === "ciudad" ? "Ciudad" : c.key}:</b> ${escaparHtml(c.text?.value ?? "")}`);
+    const fallo = await avisar(
+      `✅ Pagó el diagnóstico · ${m.negocio ?? s.customer_details?.email ?? "cliente"} · ${dinero(s.amount_total, s.currency)}`,
+      "Pagaron el Full Diagnostic",
+      "Junior:",
+      [
+        ...lineasDiagnostico({ ...m, sinWeb: m.sin_website }),
+        ...extra,
+        `Idioma: ${m.idioma === "en" ? "inglés" : "español"}. El PDF se promete en ${DIAS_DIAGNOSTICO} días hábiles.`,
+      ],
+      typeof s.payment_intent === "string" ? `https://dashboard.stripe.com/payments/${s.payment_intent}` : undefined
+    );
+    return NextResponse.json({ ok: true, avisado: !fallo, motivo: fallo ?? undefined });
   }
 
   // ── Un cobro de suscripción falló ─────────────────────────────────
