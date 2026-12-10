@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Forma del diagnóstico de $99:** «cuando las personas paguen
+  los $99 del diagnóstico, les salga luego una forma, o antes de hacer el
+  pago les salga una forma» con nombre del negocio, website, correo,
+  teléfono y cómo prefieren que los contacten, o la casilla «No tengo
+  website» para recibir una estrategia desde cero. Vendito la puso **antes**
+  del pago: el dato queda aunque no terminen de pagar, y a Junior le llega
+  un correo al llenarla y otro cuando pagan.
 - **7 dic · Los cuatro servicios de Judo:** «Servicios son Websites, App
   development & Automations, Full Diagnostic, Paid ADS (set your budget)».
   /services va en ese orden; en español, Websites, Desarrollo de apps y
