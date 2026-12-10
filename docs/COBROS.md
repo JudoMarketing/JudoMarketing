@@ -52,6 +52,10 @@ inglés.»
   actualice.
 - **El teléfono del cliente** sale de su ficha en Stripe (Customer → Phone).
   Sin teléfono, solo va el correo.
+- **Pendiente (10 dic):** conectar Johan Tailoring, Pachy Pinchos y HR Gutters
+  para que se puedan apagar: copiar el Kit nuevo a cada repositorio (o poner
+  `VERCEL_TOKEN` en el proyecto judo-marketing para pausarlos en Vercel) y
+  comprobar que su sitio esté en el portal con el dominio correcto.
 
 ## El website se apaga solo si no pagan (Junior, 3 de diciembre de 2026)
 

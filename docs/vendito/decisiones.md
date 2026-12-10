@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Pendiente: conectar los sitios para apagarlos por impago.**
+  Por ahora solo tres: **Johan Tailoring, Pachy Pinchos y HR Gutters**. Cada
+  uno necesita el Kit nuevo (página «Temporarily out of service») o que el
+  sitio de Judo pueda pausar su proyecto en Vercel (`VERCEL_TOKEN`). Se hace
+  desde el entorno de cada uno. Twilio lo lleva otro chat.
 - **10 dic · Último aviso de cobro y apagado a las 24 horas:** al segundo mes
   sin pagar, un día después del vencimiento: texto y correo al cliente («es el
   último mes, tienen 24 horas», con el enlace que cobra los dos meses) y
