@@ -1,10 +1,13 @@
 // Escenas 9, 10 y 11 de «Delivery Rush Florida 3D» (segundos del video):
-//   9  ganancia  48.46–57.13  el 85 % de la moneda pasa a sus manos (apoyado en las palmas);
+//   9  ganancia  48.46–57.13  el 85 % de la moneda pasa a sus manos (tomado por los dos bordes);
 //                              la cuña gris (15 %, la app) se acuesta en el pedestal; frasco lleno.
 //   10 eliges    57.13–61.72  agarra una tarjeta de pedido por el borde y se la queda; el reloj
 //                              se posa en su otra mano.
 //   11 caminos   61.72–71.6   camino partido: la clienta (izquierda) y el conductor (derecha).
 // Ronda 1 (auditor v1) y ronda 2 (auditor v2): ver los comentarios «Ronda 1» y «Ronda 2».
+// Ronda 3 (auditor v3 y Vendito): el 85 % agarrado de verdad por los bordes,
+// la placa «15 % · la app» sin el ícono del teléfono, y vida en reposo
+// (respirar, cambiar el peso de pie, mirar el letrero o el reloj en su palabra).
 // Todo es función de t (determinista). Las manos que sostienen algo se
 // resuelven una vez al armar la escena (alcanzar + cerrarSobre del kit) y en
 // update solo se mezclan las poses.
@@ -139,10 +142,12 @@ function vaiven(t, t0, per, amp) {
 // Cambia el peso de pie: todo el cuerpo (con lo que lleva en las manos) se
 // corre w metros de lado y las piernas se inclinan para que los pies no se
 // muevan del piso. El pie se ladea un poco (su canto baja hasta 0.12·sen φ);
-// «sube» dice qué parte de eso sube el cuerpo: el conductor ya tiene 5 mm
-// de aire bajo la suela (0), la clienta pisa casi al ras. El otro canto queda
-// a menos de 1 cm. Escribe en la pose p y devuelve el corrimiento {x, y} del
-// cuerpo (en el sistema del muñeco).
+// «sube» dice qué parte de eso sube (o baja, si es negativo) el cuerpo: el
+// conductor ya tiene 5 mm de aire bajo la suela (0); la clienta, 9 mm antes
+// del pasito (-0.8: baja un poco, así el canto alto no pasa de 1 cm) y 2 mm
+// con el pie derecho después (0.7: sube, así el canto bajo no entra al
+// piso). Escribe en la pose p y devuelve el corrimiento {x, y} del cuerpo
+// (en el sistema del muñeco).
 function cargarPeso(p, w, sube = 0) {
   const phi = -Math.asin(clamp(w / 0.55, -0.3, 0.3));
   p.hipzL = (p.hipzL ?? 0) - phi; p.hipzR = (p.hipzR ?? 0) + phi;
@@ -351,7 +356,7 @@ export async function ganancia(ctx) {
   // un poco arriba del «85 %»), con la palma contra el canto y los dedos
   // doblados sobre la cara de adelante (el auditor v2 las veía abiertas debajo).
   const ANG9 = { 1: 0.14, [-1]: PI - 0.14 };
-  // Centro de la palma 3 cm detrás del plano medio del disco: los dedos nacen
+  // Centro de la palma 1.8 cm detrás del plano medio del disco: los dedos nacen
   // a la altura de la cara de adelante y se doblan sobre ella.
   const DZ9 = -0.018;
   const discoM = new THREE.Matrix4().makeTranslation(CH.x, CH.y, CH.z);
@@ -465,7 +470,7 @@ export async function ganancia(ctx) {
       // Antes de recibir: mira a la cámara («¿Eres conductor?»), luego a la moneda.
       const look = key(t, [[48.3, 0.05], [49.6, 0.0], [50.3, 0.32], [51.3, 0.32], [52.0, -0.05], [54.2, -0.05], [55.0, -0.38], [56.3, -0.38], [56.9, 0.0]]);
       // Ronda 3: en «de la tarifa» baja la vista a la porción que tiene en las manos.
-      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.02], [52.25, 0.0], [52.75, 0.24], [53.35, 0.22], [53.9, -0.06], [56.6, -0.03], [57.2, -0.06]]);
+      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.02], [52.25, -0.02], [52.75, 0.14], [53.35, 0.13], [53.9, -0.06], [56.6, -0.03], [57.2, -0.06]]);
       p = { ...p, look, nod, blink: blinkAt(t, 3), smile: lerp(1, 1.35, seg(t, 52.2, 52.6)), smileW: lerp(1, 1.12, seg(t, 52.2, 52.6)), brow: 0.015 * seg(t, 52.2, 52.6), ...pPeso };
       c.pose(p); correrCuerpo(c, dPeso); respirar(c, t, 0.4);
       if (kc > 0) ponDedos(c, dedosOpen, dedosHold, kc); else ponDedos(c, dedos0, dedosOpen, ko);
@@ -1052,7 +1057,7 @@ export async function caminos(ctx) {
       const look = key(t, [[61.5, -0.25], [62.2, 0.0], [63.1, 0.0], [63.62, -0.02], [64.1, -0.02], [64.6, 0.0], [65.6, 0.05], [66.15, 0.05], [66.7, 0.55], [67.7, 0.55], [68.2, 0.05], [68.3, 0.0], [68.85, -0.72], [69.6, -0.72], [70.15, 0.0], [71.0, 0.04]]);
       const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [63.1, 0.06], [63.62, 0.26], [64.1, 0.26], [64.6, 0.06], [65.5, 0.03], [66.7, 0.02], [67.7, 0.04], [68.3, 0.05], [68.85, -0.1], [69.6, -0.1], [70.15, 0.06], [71.0, 0.04]]);
       const envCl = 1 - seg(t, 63.9, 64.35, E.inOut) + seg(t, 65.05, 65.6, E.inOut);
-      const pPesoCl = {}, dPesoCl = cargarPeso(pPesoCl, vaiven(t, 61.4, 3.1, 0.018) * envCl, 0.7);
+      const pPesoCl = {}, dPesoCl = cargarPeso(pPesoCl, vaiven(t, 61.4, 3.1, 0.018) * envCl, t < 64.7 ? -0.8 : 0.7);
       const kp1 = seg(t, 64.45, 64.85, E.inOut), kp2 = seg(t, 64.55, 65.0, E.inOut), lev = Math.sin(PI * seg(t, 64.45, 64.85, E.lin));
       const paso = 0.075 * kp2, th = Math.asin(0.0375 / 0.62) * kp2;
       cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 + 0.002 * kp2, CLP.z + Math.cos(0.18) * paso); // ronda 2: pie izquierdo a 1.4 cm con +0.008

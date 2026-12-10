@@ -672,10 +672,10 @@ export async function evaluan(ctx) {
   // Ronda 3: el reloj tapaba la última «I» de «MIAMI» y su campana pisaba la mano
   // derecha de A. El reloj (la ficha más alta) baja a la izquierda, debajo del
   // título y lejos de las manos; el tráfico (bajo) pasa a la esquina de la ruta.
-  const P_TRAF = [0.45, -0.24], P_TIEM = [-0.58, 0.35], P_DIST = [0.66, 0.53];
+  const P_TRAF = [0.45, -0.16], P_TIEM = [-0.58, 0.35], P_DIST = [0.66, 0.53];
   // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
   // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
-  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.93, 0.3], [1.31, -0.93, 0.3]];
+  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
   const dRuta = (x, z) => { let d = 9; for (let i = 1; i < RUTA.length; i++) { const [ax, az] = RUTA[i - 1], [bx, bz] = RUTA[i], vx = bx - ax, vz = bz - az, k = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)); d = Math.min(d, Math.hypot(x - ax - vx * k, z - az - vz * k)); } return d; };
   const colores = ["#f4b9c4", "#ade6cf", "#f6e6c6", "#a9d8f1", "#f3b27f"];
   const rb = prng(17), edif = [];
@@ -704,7 +704,8 @@ export async function evaluan(ctx) {
   // de grande y con un salto (sube, cae y asienta) en su palabra.
   // Ronda 3: el reloj, 1.75 (antes 2.2): con 2.2 era tan alto que de cualquier lugar
   // de la mesa tapaba «MIAMI» o la mano de A. Su cara sigue midiendo más de 100 px.
-  const FICHAS = [[fTraf, 14.58, [2.4, 2.4, 2.4]], [fTiem, 15.7, [1.75, 1.75, 1.75]], [fDist, 16.5, [1.25, 1.25, 1.25]]];
+  // El tráfico, 2.1 (antes 2.4): entra en la esquina de la ruta con aire bajo la mano de A.
+  const FICHAS = [[fTraf, 14.58, [2.1, 2.1, 2.1]], [fTiem, 15.7, [1.75, 1.75, 1.75]], [fDist, 16.5, [1.25, 1.25, 1.25]]];
   for (const [fc] of FICHAS) { fc.userData.y0 = fc.position.y; fc.scale.setScalar(0.001); }
   sombras(mesa); mapa.castShadow = false; ruta.castShadow = false;
 
@@ -732,8 +733,7 @@ export async function evaluan(ctx) {
   const disX = V3(1, 0, 0).applyQuaternion(disQ), disZ = V3(0, 0, 1).applyQuaternion(disQ);
   ponerMatriz(dis, DIS_M);
   // A: inclinado sobre el mapa con las palmas en la mesa
-  // Ronda 3: las palmas 7 cm más atrás (z -0.93): en pantalla quedan más arriba que la ficha del tráfico.
-  const MANO_Z = -0.93;
+  const MANO_Z = -0.86; // (ronda 3: más atrás, el antebrazo entraba 5 mm en el borde de la mesa)
   const manoMesa = (s) => M(A.position.x - TX + s * 0.36, MANO_Z - TZ);
   const PA0 = { bend: 0.3, nod: -0.08, hipL: -0.04, hipR: -0.04 };
   for (const s of [-1, 1]) palmaSobre(A, s, manoMesa(s), V3(-s * 0.15, 0, 1).normalize(), PA0, { inicios: [[-1.2, 0, 0.2, -0.4], [-0.9, -s * 0.3, 0.1, -0.7]] });
@@ -839,8 +839,26 @@ export async function evaluan(ctx) {
     rutaM.emissiveIntensity = 0.25 + 1.2 * seg(t, 16.5, 16.8) * (1 - 0.6 * seg(t, 17.3, 17.8));
     for (const [fc, tw, S] of FICHAS) {
       const k = Math.max(0.001, E.outBack(seg(t, tw - 0.12, tw + 0.3, E.lin)));
-      fc.scale.set(S[0] * k, S[1] * k, S[2] * k); fc.visible = k > 0.002;
-      fc.position.y = fc.userData.y0 + 0.12 * Math.sin(PI * seg(t, tw - 0.04, tw + 0.32, E.lin)) ** 1.5; // salta en su palabra
+      if (fc === fTraf) {
+        // Ronda 3: la ficha del tráfico queda delante de la mano derecha de A; con
+        // el salto (sube 12 cm y se pasa de tamaño) la tapaba en pantalla. Crece sin
+        // pasarse a lo ancho y, en vez de saltar, se estira hacia arriba y asienta.
+        const kk = Math.max(0.001, E.out(seg(t, tw - 0.12, tw + 0.3, E.lin)));
+        const est = 1 + 0.22 * Math.sin(PI * seg(t, tw - 0.04, tw + 0.4, E.lin)) * (1 - 0.5 * seg(t, tw + 0.2, tw + 0.4));
+        fc.scale.set(S[0] * kk, S[1] * kk * est, S[2] * kk); fc.visible = kk > 0.002;
+        fc.position.y = fc.userData.y0;
+      } else if (fc === fTiem) {
+        // Ronda 3: el reloj quedó justo debajo de «MIAMI»: si salta, las campanas
+        // tapan el título. Crece sin pasarse y suena: se mece de lado a lado y se apaga.
+        const kk = Math.max(0.001, E.out(seg(t, tw - 0.12, tw + 0.3, E.lin)));
+        fc.scale.set(S[0] * kk, S[1] * kk, S[2] * kk); fc.visible = kk > 0.002;
+        fc.position.y = fc.userData.y0;
+        const u = t - (tw + 0.05);
+        rel.rotation.z = u > 0 ? 0.13 * Math.exp(-u * 2.2) * Math.sin(u * 2 * PI * 2.2) : 0;
+      } else {
+        fc.scale.set(S[0] * k, S[1] * k, S[2] * k); fc.visible = k > 0.002;
+        fc.position.y = fc.userData.y0 + 0.12 * Math.sin(PI * seg(t, tw - 0.04, tw + 0.32, E.lin)) ** 1.5; // salta en su palabra
+      }
 
       fc.userData.aroM.emissiveIntensity = 2.2 * seg(t, tw - 0.08, tw + 0.15) * (1 - 0.45 * seg(t, tw + 0.5, tw + 1.0));
     }
