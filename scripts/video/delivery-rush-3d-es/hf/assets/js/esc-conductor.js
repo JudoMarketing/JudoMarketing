@@ -138,13 +138,15 @@ function vaiven(t, t0, per, amp) {
 }
 // Cambia el peso de pie: todo el cuerpo (con lo que lleva en las manos) se
 // corre w metros de lado y las piernas se inclinan para que los pies no se
-// muevan del piso. El pie se ladea un poco: el cuerpo sube lo que baja su
-// canto (el otro canto queda a menos de 1 cm). Escribe en la pose p y
-// devuelve el corrimiento {x, y} del cuerpo (en el sistema del muñeco).
-function cargarPeso(p, w) {
+// muevan del piso. El pie se ladea un poco (su canto baja hasta 0.12·sen φ);
+// «sube» dice qué parte de eso sube el cuerpo: el conductor ya tiene 5 mm
+// de aire bajo la suela (0), la clienta pisa casi al ras. El otro canto queda
+// a menos de 1 cm. Escribe en la pose p y devuelve el corrimiento {x, y} del
+// cuerpo (en el sistema del muñeco).
+function cargarPeso(p, w, sube = 0) {
   const phi = -Math.asin(clamp(w / 0.55, -0.3, 0.3));
   p.hipzL = (p.hipzL ?? 0) - phi; p.hipzR = (p.hipzR ?? 0) + phi;
-  const y = 0.12 * Math.abs(Math.sin(phi)) - 0.615 * (1 - Math.cos(phi));
+  const y = sube * 0.12 * Math.abs(Math.sin(phi)) - 0.615 * (1 - Math.cos(phi));
   p.y = (p.y ?? 0) + y;
   return { x: w, y };
 }
@@ -1050,7 +1052,7 @@ export async function caminos(ctx) {
       const look = key(t, [[61.5, -0.25], [62.2, 0.0], [63.1, 0.0], [63.62, -0.02], [64.1, -0.02], [64.6, 0.0], [65.6, 0.05], [66.15, 0.05], [66.7, 0.55], [67.7, 0.55], [68.2, 0.05], [68.3, 0.0], [68.85, -0.72], [69.6, -0.72], [70.15, 0.0], [71.0, 0.04]]);
       const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [63.1, 0.06], [63.62, 0.26], [64.1, 0.26], [64.6, 0.06], [65.5, 0.03], [66.7, 0.02], [67.7, 0.04], [68.3, 0.05], [68.85, -0.1], [69.6, -0.1], [70.15, 0.06], [71.0, 0.04]]);
       const envCl = 1 - seg(t, 63.9, 64.35, E.inOut) + seg(t, 65.05, 65.6, E.inOut);
-      const pPesoCl = {}, dPesoCl = cargarPeso(pPesoCl, vaiven(t, 61.4, 3.1, 0.018) * envCl);
+      const pPesoCl = {}, dPesoCl = cargarPeso(pPesoCl, vaiven(t, 61.4, 3.1, 0.018) * envCl, 0.7);
       const kp1 = seg(t, 64.45, 64.85, E.inOut), kp2 = seg(t, 64.55, 65.0, E.inOut), lev = Math.sin(PI * seg(t, 64.45, 64.85, E.lin));
       const paso = 0.075 * kp2, th = Math.asin(0.0375 / 0.62) * kp2;
       cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 + 0.002 * kp2, CLP.z + Math.cos(0.18) * paso); // ronda 2: pie izquierdo a 1.4 cm con +0.008

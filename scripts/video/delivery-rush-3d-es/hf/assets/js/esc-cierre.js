@@ -505,20 +505,40 @@ export async function llamado(ctx) {
   const brazo = (p, s) => ({ x: p["sh" + n(s) + "x"], y: p["sh" + n(s) + "y"] ?? 0, z: p["sh" + n(s) + "z"], e: p["el" + n(s)] });
   const UP = new THREE.Vector3(0, 1, 0);
   // Brazo s de m (ya en su marca y su giro) con la punta del índice en T y el
-  // índice hacia dW; el índice arriba (lado del pulgar hacia arriba).
-  function brazoA(m, s, base, T, dW, prev) {
+  // índice hacia dW; el índice arriba (lado del pulgar hacia arriba). plano
+  // {P, n}: la cara del botón; el resto de la mano (los otros dedos cerrados,
+  // el pulgar, la palma y la base del índice) queda por lo menos 5 mm delante
+  // de ella (3 mm delante del texto), nunca dentro.
+  function brazoA(m, s, base, T, dW, prev, plano) {
     const A = m.userData.arms[s], N = n(s), p = { ...base }, fDir = new THREE.Vector3(), lado = new THREE.Vector3();
     m.pose(p); indice(m, s, 1); m.updateMatrixWorld(true);
+    const pts = [];
+    for (const f of A.hand.children.slice(2, 6)) {
+      const nd = f.children[1], g1 = f.children[0].geometry.parameters, g2 = nd.children[0].geometry.parameters, idx = f === A.hand.children[5];
+      for (let i = 0; i <= 3; i++) pts.push([f, -i / 3 * g1.length, g1.radius]);
+      if (!idx) for (let i = 0; i <= 3; i++) pts.push([nd, -i / 3 * g2.length, g2.radius]);
+    }
+    const th = A.hand.children[1];
+    for (let i = -1; i <= 1; i++) pts.push([th, i * 0.0375, 0.036]);
+    // palma: elipsoide de semiejes 0.083 (grosor), 0.098 y 0.104
+    pts.push([A.hand, 0, 0.083], [A.hand, -0.05, 0.07], [A.hand, 0.05, 0.07]);
+    const _w = new THREE.Vector3();
     const costo = (v) => {
       A.sh.rotation.set(v[0], v[1], v[2] * s); A.el.rotation.set(v[3], 0, 0); A.sh.updateMatrixWorld(true);
       const pt = puntaIndice(m, s);
       A.hand.children[5].getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
       A.hand.getWorldQuaternion(_q); lado.set(0, 0, 1).applyQuaternion(_q);
       const roll = Math.max(0, 0.35 - lado.dot(UP));
-      return pt.distanceToSquared(T) * 40000 + (1 - fDir.dot(dW)) * 3 + roll * roll * 2 + 0.002 * (v[1] * v[1] + v[2] * v[2]) + (v[3] > -0.15 ? (v[3] + 0.15) ** 2 * 5 : 0);
+      let pen = 0;
+      if (plano) for (const [o, y, r] of pts) { const d = o.localToWorld(_w.set(0, y, 0)).sub(plano.P).dot(plano.n) - r - 0.005; if (d < 0) pen += d * d; }
+      return pt.distanceToSquared(T) * 40000 + (1 - fDir.dot(dW)) * 3 + roll * roll * 2 + 0.002 * (v[1] * v[1] + v[2] * v[2]) + (v[3] > -0.12 ? (v[3] + 0.12) ** 2 * 1e4 : 0) + pen * 2e6;
     };
     let xb = null, cb = 1e18;
-    const starts = [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), [-1.4, -s * 0.2, 1.2, -0.4], [-1.0, s * 0.3, 1.3, -0.5], [-1.7, -s * 0.5, 1.0, -0.7], [-0.6, s * 0.6, 1.4, -0.6], [-1.2, 0, 1.0, -1.0]];
+    // Inicios: la pose anterior y los 5 mejores de una rejilla gruesa.
+    const rej = [];
+    for (const a of [-2.0, -1.5, -1.0, -0.5]) for (const b of [-0.9, -0.4, 0, 0.4, 0.9]) for (const c of [0.8, 1.2, 1.6]) for (const e of [-0.3, -0.8, -1.3]) rej.push([a, b, c, e]);
+    rej.forEach((x) => (x.c = costo(x))); rej.sort((u, w) => u.c - w.c);
+    const starts = [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), ...rej.slice(0, 5).map((x) => x.slice(0, 4))];
     for (const x0 of starts) {
       let x = x0.slice(), c0 = costo(x);
       for (let st = 0.2; st > 0.0003; st *= 0.5) for (let it = 0, mejor = true; mejor && it < 80; it++) {
@@ -531,11 +551,12 @@ export async function llamado(ctx) {
     m.pose(p); indice(m, s, 1);
     const punta = puntaIndice(m, s);
     A.hand.children[5].getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
-    return { p, punta, fDir: fDir.clone(), err: punta.distanceTo(T) };
+    const dbg = plano ? pts.map(([o, y, r], i) => +(o.localToWorld(_w.set(0, y, 0)).sub(plano.P).dot(plano.n) - r).toFixed(4)) : null;
+    return { p, punta, fDir: fDir.clone(), err: punta.distanceTo(T), dbg, ang: plano ? +Math.asin(-fDir.dot(plano.n)).toFixed(3) : null, dirOK: +fDir.dot(dW).toFixed(3) };
   }
   // Resuelve el toque de m con su botón: devuelve las tres poses del brazo
   // (5 cm antes, tocando, hundido) y el lugar del botón.
-  const YAW = 0.5, GAP = 0.005, XIN = 0.36, YT = -0.26;
+  const YAW = 0.7, GAP = 0.005, XIN = 0.36, YT = -0.26;
   // Cámara de prueba (la del momento del toque) para dejar el texto derecho
   // en pantalla: con la cara girada y la cámara arriba, el renglón se veía
   // torcido; se compensa girando el botón en su plano (roll).
@@ -546,9 +567,12 @@ export async function llamado(ctx) {
     const S = m.userData.arms[s].sh.getWorldPosition(new THREE.Vector3());
     // Brazo casi estirado de lado, un poco hacia abajo y atrás (de frente a la
     // cámara se acortaba y la manga se veía como un aro).
-    const dW = new THREE.Vector3(s * 0.95, -0.16, -0.25).normalize();
-    const T1 = S.clone().addScaledVector(new THREE.Vector3(s * 0.97, -0.2, 0.1).normalize(), 0.76);
-    const r1 = brazoA(m, s, base, T1, dW);
+    const dW = new THREE.Vector3(s * 0.95, -0.2, -0.2).normalize();
+    const T1 = S.clone().addScaledVector(dW, 0.71);
+    const RT0 = m.userData.arms[s].hand.children[5].children[1].children[0].geometry.parameters.radius;
+    // Normal de la cara (el roll gira el botón en su plano: no la cambia).
+    const n0 = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(BROT, -s * YAW, 0, "YXZ"));
+    const r1 = brazoA(m, s, base, T1, dW, null, { P: T1.clone().addScaledVector(n0, -(RT0 + GAP)), n: n0 });
     // Botón: cara girada hacia su dueño (yaw), inclinada hacia la cámara y con
     // el renglón derecho en pantalla (roll).
     const yaw = -s * YAW;
@@ -568,10 +592,11 @@ export async function llamado(ctx) {
     for (let it = 0; it < 2; it++) { let mejor = 1e9; for (let rl = -0.5; rl <= 0.5; rl += 0.0025) { const e = torcido(rl); if (e < mejor) { mejor = e; roll = rl; } } }
     colocar(roll);
     // Hundido: la cara 4 cm atrás, la punta la sigue. Antes: 6 cm atrás por su eje.
-    const r2 = brazoA(m, s, base, r1.punta.clone().addScaledVector(nCara, -0.04), dW, brazo(r1.p, s));
-    const r0 = brazoA(m, s, base, r1.punta.clone().addScaledVector(r1.fDir, -0.06).addScaledVector(nCara, 0.015), dW, brazo(r1.p, s));
+    const cara1 = r1.punta.clone().addScaledVector(nCara, -(RT + GAP));
+    const r2 = brazoA(m, s, base, r1.punta.clone().addScaledVector(nCara, -0.04), dW, brazo(r1.p, s), { P: cara1.clone().addScaledVector(nCara, -0.04), n: nCara });
+    const r0 = brazoA(m, s, base, r1.punta.clone().addScaledVector(r1.fDir, -0.06).addScaledVector(nCara, 0.015), dW, brazo(r1.p, s), { P: cara1, n: nCara });
     m.pose(base);
-    return { poses: [brazo(r0.p, s), brazo(r1.p, s), brazo(r2.p, s)], pos: pos.toArray(), yaw, roll, err: [r0.err, r1.err, r2.err], dW };
+    return { poses: [brazo(r0.p, s), brazo(r1.p, s), brazo(r2.p, s)], pos: pos.toArray(), yaw, roll, err: [r0.err, r1.err, r2.err], dW, dbg: [r0, r1, r2].map((r) => ({ d: r.dbg, ang: r.ang, dir: r.dirOK })) };
   }
   const baseC = { ...pCaja, nod: 0, look: 0 };
   const camMedia = (a, b) => [0, 1].map((i) => a[i].map((v, j) => (v + b[i][j]) / 2));

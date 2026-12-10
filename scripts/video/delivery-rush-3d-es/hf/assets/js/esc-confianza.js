@@ -592,7 +592,11 @@ export async function pago(ctx) {
     if (t >= T.ofrece[0]) pc = mezcla(REST_CL, P_CL_PAGA, seg(t, ...T.ofrece));
     if (t >= T.saleCl[0]) pc = poseEn(saleCl, seg(t, ...T.saleCl));
     if (t >= T.bajaCl[0]) pc = mezcla(saleCl.at(-1), { ...REST_CL, shLx: -0.2, elL: -0.5 }, seg(t, ...T.bajaCl));
-    posar(cl, { ...pc, ...piernas, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
+    // Ronda 3 (punto 4 del brief): desde 32 s, ya sin nada en las manos, los
+    // dos respiran y cambian el peso de pie mientras miran la tarjeta.
+    const rp = seg(t, 32.0, 32.8), wCl = rp * peso(t, 0.5), wCo = rp * peso(t, 2.6);
+    posar(cl, { ...pc, ...piernas, lean: wCl, side: -1.3 * wCl, look: 0, nod: t > 31 ? lerp(0.06, -0.32, seg(t, 31.4, 32.1)) : 0.06, blink: blinkAt(t, 2), smile: 1 + 0.25 * seg(t, 29.6, 30.1) });
+    respira(cl, t, 0.4, rp); if (rp > 0) apoyar(cl, 0);
     for (const s of [-1, 1]) ponDedos(cl, s, dCaja.cl[s], dRest.cl[s], clamp((ks - 0.4) / 0.6));
     if (t >= T.ofrece[0]) {
       // Mano plana al subir; los dedos se doblan bajo el fajo cuando ya creció;
@@ -644,7 +648,8 @@ export async function pago(ctx) {
     if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), meteP[0], seg(t, ...T.guarda));
     if (t >= T.mete[0]) pk = poseEn(meteP, seg(t, ...T.mete));
     if (t >= T.saca[0]) pk = mezcla(P_CO_DENTRO, REST_CO, seg(t, ...T.saca));
-    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, look: LOOK_CO * (1 - (kg - kv)) - 0.12 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), nod: lerp(0.05 + 0.22 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), -0.3, seg(t, 31.5, 32.2)), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    posar(co, { ...pk, lean: wCo, side: -1.3 * wCo, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, look: LOOK_CO * (1 - (kg - kv)) - 0.12 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), nod: lerp(0.05 + 0.22 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), -0.3, seg(t, 31.5, 32.2)), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    respira(co, t, 1.9, rp); if (rp > 0) apoyar(co, 0);
     // Dedos de él: llega con los dedos estirados y los cierra quieto; al soltar
     // los abre primero (quieto) y después aleja la mano.
     for (const s of [-1, 1]) {
@@ -721,7 +726,7 @@ export async function pago(ctx) {
     vCam.x += Math.sin(t * 0.4) * 0.05;
     camera.position.copy(vCam); camera.lookAt(vTg.x, vTg.y, vTg.z);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.pago = { THREE, scene, camera, cl, co, cj, bil, tab, tj, cand, fichaA, fichaB, mt, casa, clManos: [cl.userData.arms[-1].hand, cl.userData.arms[1].hand], coManos: [co.userData.arms[-1].hand, co.userData.arms[1].hand] };
+  if (globalThis.__dbgD) globalThis.__dbgD.pago = { THREE, scene, camera, cl, co, cj, bil, tab, tj, cand, pens, burb, bolsillo, fichaA, fichaB, mt, casa, clManos: [cl.userData.arms[-1].hand, cl.userData.arms[1].hand], coManos: [co.userData.arms[-1].hand, co.userData.arms[1].hand] };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
 }
 
@@ -972,7 +977,7 @@ export async function chat(ctx) {
     camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 1.78 + golpe, lerp(9.55, 9.25, kc));
     camera.lookAt(0.1, 1.55, -0.2);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.chat = { THREE, scene, camera, cl, co, telA, telB, muro, g3, mt };
+  if (globalThis.__dbgD) globalThis.__dbgD.chat = { THREE, scene, camera, cl, co, telA, telB, muro, g3, mt, scrA, scrB, CH, PW, PH };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
 }
 
@@ -1176,9 +1181,13 @@ export async function local(ctx) {
   // Marquesina con el logo genérico (un globo) y la ranura de monedas.
   torreG.add(at(mesh(G.box(LW + 0.3, 0.9, 0.5, 0.05), mat("#5b626d", { r: 0.6 })), 0, YP + LH - 0.25, fz + 0.2));
   const logoT = canvasTex(256, 256, (c, w, h) => { c.strokeStyle = "#e8edf3"; c.lineWidth = 16; c.beginPath(); c.arc(128, 128, 100, 0, PI * 2); c.stroke(); c.beginPath(); c.ellipse(128, 128, 45, 100, 0, 0, PI * 2); c.stroke(); for (const y of [70, 128, 186]) { const dx = Math.sqrt(100 * 100 - (y - 128) ** 2); c.beginPath(); c.moveTo(128 - dx, y); c.lineTo(128 + dx, y); c.stroke(); } });
-  const logoCorp = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.36), new THREE.MeshStandardMaterial({ map: logoT, transparent: true, roughness: 0.6, depthWrite: false }));
-  logoCorp.position.set(0, YP + LH + 1.08, -0.4 + TD / 2 + 0.08); torreG.add(logoCorp);
-  torreG.add(at(mesh(G.cyl(0.85, 0.85, 0.08, 32).rotateX(PI / 2), mat("#5b626d", { r: 0.6 })), 0, YP + LH + 1.08, -0.4 + TD / 2 + 0.03));
+  // Ronda 3 (auditor v3: el globo caía en los 220 px de arriba, donde va la
+  // cabecera de la app): el logo va en la marquesina, a la izquierda de la
+  // ranura, unos 150 px más abajo en pantalla.
+  const LGX = -(LW + 0.3) / 2 + 0.78, LGR = 0.4, LGZ = fz + 0.2 + 0.25;
+  const logoCorp = new THREE.Mesh(new THREE.PlaneGeometry(LGR * 2 * 0.9, LGR * 2 * 0.9), new THREE.MeshStandardMaterial({ map: logoT, transparent: true, roughness: 0.6, depthWrite: false }));
+  logoCorp.position.set(LGX, YP + LH - 0.25, LGZ + 0.05); torreG.add(logoCorp);
+  torreG.add(at(mesh(G.cyl(LGR, LGR, 0.06, 32).rotateX(PI / 2), mat("#3f454f", { r: 0.6 })), LGX, YP + LH - 0.25, LGZ + 0.01));
   // Ranura de monedas: boca dorada encendida en la marquesina; la tapa baja.
   const SLW = 3.0, SLH = 0.42, SLY = YP + LH - 0.25, SLZ = fz + 0.46;
   const bocaM = new THREE.MeshStandardMaterial({ color: "#ffd36a", emissive: "#ffb320", emissiveIntensity: 0.9, roughness: 0.5 });
@@ -1234,11 +1243,11 @@ export async function local(ctx) {
   // ranura, la ranura se cierra, rebota contra la tapa y vuelve a su lugar.
   const mTorre = monedas[5];
   const DOOR = EST[7].clone().setY(0.1 + RM + 0.006);
-  const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 7.5, -2.3)), V(RANURA.x, 8.5, RANURA.z + 5), RANURA);
-  const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 7.5, RANURA.z + 5), B.localToWorld(V(0, 7.5, -2.3)), DOOR);
-  const TILT = [0.9, 1.1];
-  const LEJOS = 1.15, ALZA = 0.0;
-  camera.fov = 26; camera.updateProjectionMatrix();
+  // Ronda 3: arco más bajo (antes subía a los 220 px de arriba).
+  const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 6.0, -2.3)), V(RANURA.x, 6.2, RANURA.z + 5), RANURA);
+  const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 5.6, RANURA.z + 5), B.localToWorld(V(0, 6.0, -2.3)), DOOR);
+  const TILT = [0.35, 0.42]; // ronda 3: mira menos hacia arriba (las monedas no bajan al subtítulo)
+  const LEJOS = 1.0, ALZA = -0.5;
   const T = { local: [41.75, 42.5], ida: [45.98, 46.62], tapa: [46.3, 46.55], vuelta: [46.68, 47.5], apaga: [46.85, 47.55] };
   function update(t) {
     // Local de Delivery Rush y «Hecho en Miami» se encienden.
@@ -1312,9 +1321,9 @@ export async function local(ctx) {
     // Con «bolsillos» (45.94) la cámara mira hacia arriba, a la torre (la
     // moneda sube hacia ella); el local sigue en el cuadro para la vuelta.
     const kc = seg(t, 39.7, 46.0, E.inOut), kt = seg(t, 45.7, 46.6, E.inOut);
-    // Ronda 3 (auditor v3: el globo de la torre caía en los 220 px de arriba
-    // y las monedas quedaban pegadas al subtítulo): cámara 15 % más lejos con
-    // lente más cerrado (fov 26): la torre del fondo baja respecto de la calle.
+    // Ronda 3 (auditor v3: monedas pegadas al subtítulo): la cámara mira
+    // 50 cm más abajo (la imagen sube ~60 px). El globo de la torre bajó a la
+    // marquesina (ya no cae en los 220 px de arriba).
     const tg = V(lerp(0.75, 0.8, kc), lerp(0.5, 0.65, kc) + ALZA, lerp(-3.0, -3.2, kc));
     camera.position.set(tg.x + 0.3, tg.y + LEJOS * lerp(11.6, 10.9, kc), tg.z + LEJOS * lerp(27.2, 25.6, kc));
     camera.lookAt(tg.x + 0.1 * kt, tg.y + TILT[0] * kt, tg.z - TILT[1] * kt);
