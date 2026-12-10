@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Ver antes de aprobar (Delivery Rush 3D):** «déjame verlo
+  primero antes de aprobar cambios. Avísame cuando termine». Los dos
+  cambios de texto («siempre» y «de la tarifa») esperan a que Junior vea
+  la versión 4.
 - **10 dic · Forma del diagnóstico de $99:** «cuando las personas paguen
   los $99 del diagnóstico, les salga luego una forma, o antes de hacer el
   pago les salga una forma» con nombre del negocio, website, correo,
