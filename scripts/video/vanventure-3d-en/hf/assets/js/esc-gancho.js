@@ -14,7 +14,7 @@
 //     parabrisas pasa la calle y el reloj del tablero corre de 10 a 5.
 // update(t) recibe los segundos del video y es determinista.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, look, walk, blinkAt, cloud, dustPuff, sparkles } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, look, walk, blinkAt, cloud, dustPuff, sparkles, toy } from "./kit.js";
 import { edificioDeco, calle, sombras, alcanzar } from "./drf-kit.js";
 import { MIA, sprinter, sentar, sedan, amigo, chofer, palmeraAlta } from "./vvm-kit.js";
 
@@ -238,6 +238,67 @@ function reloj() {
   g.userData = { hora, min };
   return sombras(g);
 }
+// Gaviota (1.7 de envergadura: 1 m real × 1.3). userData.aletear(t).
+function gaviota(sem) {
+  const g = new THREE.Group(), bl = mat("#ffffff", { r: 0.6 }), gr = mat("#c9d2dc", { r: 0.6 });
+  const cu = mesh(G.sph(0.16, 12), bl, false); cu.scale.set(0.8, 0.7, 2.0); g.add(cu);
+  g.add(at(mesh(G.sph(0.11, 10), bl, false), 0, 0.06, 0.32));
+  const pico = at(mesh(new THREE.ConeGeometry(0.03, 0.12, 6), mat(MIA.amarillo, { r: 0.5 }), false), 0, 0.05, 0.47); pico.rotation.x = PI / 2; g.add(pico);
+  const alas = [];
+  for (const s of [-1, 1]) {
+    const piv = at(new THREE.Group(), s * 0.08, 0.03, 0); g.add(piv);
+    piv.add(at(mesh(G.box(0.42, 0.03, 0.3, 0.012), bl, false), s * 0.22, 0, 0));
+    const pu = at(new THREE.Group(), s * 0.42, 0, 0); piv.add(pu);
+    pu.add(at(mesh(G.box(0.42, 0.025, 0.22, 0.01), gr, false), s * 0.2, 0, -0.03));
+    alas.push({ piv, pu, s });
+  }
+  g.userData.aletear = (t) => { const a = Math.sin(t * 9 + sem); for (const { piv, pu, s } of alas) { piv.rotation.z = s * 0.45 * a; pu.rotation.z = s * 0.3 * a; } };
+  return g;
+}
+// Interior cálido de la van (solo en esta instancia: materiales propios, no
+// toca los compartidos): paredes y techo crema, asientos morado noche con
+// ribete turquesa, piso de madera clara, ventanas que dejan ver la calle y
+// las dos tiras del techo encendidas, magenta a la derecha y cian a la izquierda.
+function interiorCalido(v, o = {}) {
+  const P = v.userData.partes;
+  const crema = new THREE.MeshStandardMaterial({ color: "#fbead6", roughness: 0.85 });
+  const asiento = new THREE.MeshStandardMaterial({ color: "#4a2f73", roughness: 0.75 });
+  const base = new THREE.MeshStandardMaterial({ color: "#2c2340", roughness: 0.8 });
+  const madera = new THREE.MeshStandardMaterial({ color: "#e2bf94", roughness: 0.7 });
+  const tablero = new THREE.MeshStandardMaterial({ color: "#3a3046", roughness: 0.7 });
+  const claro = new THREE.MeshStandardMaterial({ color: "#bfe6f2", transparent: true, opacity: o.opacidad ?? 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false });
+  const INT = mat("#3b3f47", { r: 0.85 }), TAP = mat("#22252b", { r: 0.8 }), VID = mat("#25323b", { r: 0.2, m: 0.25 });
+  const enVol = new Set(); v.userData.volante.traverse((x) => enVol.add(x));
+  const dentro = (x, grupoP) => { for (let p = x.parent; p; p = p.parent) if (p === grupoP) return true; return false; };
+  v.traverse((x) => {
+    if (!x.isMesh || enVol.has(x)) return;
+    if (x.material === INT) {
+      if (dentro(x, P.frente)) x.material = tablero;
+      else if (x.parent === v) x.material = madera;
+      else if (dentro(x, P.paredIzq) || dentro(x, P.paredDer)) x.material = crema;
+      else x.material = base;
+    } else if (x.material === TAP) x.material = asiento;
+    else if (x.material === VID && !dentro(x, P.frente) && (o.ventanas ?? true)) { x.material = claro; x.castShadow = false; }
+  });
+  // Forro crema de las puertas de atrás por dentro (con sus dos ventanas libres).
+  for (const [x, w] of [[0, 0.3], [-1.5, 0.3], [1.5, 0.3]]) v.add(at(mesh(G.box(w, 2.6, 0.03, 0.01), crema, false), x, 2.25, -4.7));
+  v.add(at(mesh(G.box(3.3, 0.42, 0.03, 0.01), crema, false), 0, 3.54, -4.7));
+  v.add(at(mesh(G.box(3.3, 1.45, 0.03, 0.01), crema, false), 0, 1.58, -4.7));
+  // Forro del techo (se esconde con el techo).
+  const forro = mesh(new THREE.PlaneGeometry(3.3, 6.9), crema, false); forro.rotation.x = PI / 2; forro.position.set(0, 3.9 - 0.225, -1.25); P.techo.add(forro);
+  // Tiras: la de +x pasa a cian; las dos encendidas y con su luz de color.
+  const tiras = P.techo.children.filter((x) => x.isMesh && x.material.emissive && x.material.emissive.getHex() !== 0);
+  const cian = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: MIA.cian, emissiveIntensity: 2.4, roughness: 0.4 });
+  for (const x of tiras) if (x.position.x > 0) x.material = cian;
+  v.userData.luces(1.1);
+  // Tiras LED en el alféizar de las ventanas (quedan a la vista desde arriba).
+  const mag = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: MIA.magenta, emissiveIntensity: 2.2, roughness: 0.4 });
+  for (const [s, z0, z1] of [[1, -4.7, 2.3], [-1, -4.7, 0.5]]) v.add(at(mesh(G.box(0.05, 0.04, z1 - z0, 0.015), s > 0 ? cian : mag, false), s * 1.62, 2.17, (z0 + z1) / 2));
+  for (const [x, c] of [[-1.35, MIA.magenta], [1.35, MIA.cian]]) for (const z of [-3.2, -0.6]) {
+    const l = new THREE.PointLight(c, o.tiraLuz ?? 3.2, 3.6, 1.4); l.position.set(x, 3.3, z); v.add(l);
+  }
+  return { tiras };
+}
 
 // ---------------------------------------------------------------- personas vivas
 const vida = (t, s) => ({ blink: blinkAt(t, s), nod: 0.05 * Math.sin(t * 1.7 + s), smile: 1 });
@@ -260,6 +321,10 @@ export async function gancho() {
     const p = dustPuff(16, "#e8d9bf", 40 + i); p.position.set(X_AUTO, 0.3, zc[i] - 2.9); scene.add(p); polvos.push(p);
   }
   const zAuto = (i, t) => (t < 1.6 ? zc[i] - 20 * Math.max(0, 0.85 + 0.15 * i - t) ** 2 : zc[i] + 40 * (t - 1.6) ** 2);
+  // Al irse se pasan al carril de enfrente y salen por la derecha del cuadro
+  // (antes pasaban enormes por abajo, tapando al grupo).
+  const xAuto = (i, t) => X_AUTO + 7.2 * E.inOut(clamp((zAuto(i, t) - zc[i]) / 8.5));
+  const gaviotas = [0, 1, 2].map((j) => { const g = gaviota(j * 2); g.scale.setScalar(0.9); scene.add(g); return g; });
   // La van.
   const v = sprinter(); v.position.x = X_VAN; scene.add(v);
   const zVan = (t) => (t < V_STOP ? Z_VAN - 40 * (V_STOP - t) ** 2 : Z_VAN);
@@ -267,18 +332,18 @@ export async function gancho() {
   const G10 = [
     [0, [-6.0, 1.6], [-6.0, 4.3], [0.55, 1.4], "no"],
     [3, [-7.3, 1.0], [-7.4, 3.7], [0.6, 1.45], "tel"],
-    [6, [-8.5, 1.9], [-8.6, 4.8], [0.5, 1.35], "mira"],
-    [2, [-6.3, -0.4], null, null, "hombros"],
-    [5, [-7.6, -0.9], null, null, "rasca"],
-    [7, [-8.8, -0.2], null, null, "mira"],
-    [9, [-6.1, -2.3], null, null, "tel"],
-    [1, [-7.2, -2.8], [-7.0, -6.8], [0.55, 1.45], "mira"],
-    [4, [-8.5, -2.0], [-8.4, -6.2], [0.6, 1.5], "hombros"],
-    [8, [-6.6, -4.0], [-6.0, -8.0], [0.5, 1.4], "mira"],
+    [6, [-8.5, 1.9], [-8.6, 4.8], [0.5, 1.35], "llama"],
+    [2, [-6.3, -0.4], null, null, "hombros", "yay"],
+    [5, [-7.6, -0.9], null, null, "rasca", "señala"],
+    [7, [-8.8, -0.2], null, null, "reloj", "aplaude"],
+    [9, [-6.1, -2.3], null, null, "señala", "puño"],
+    [1, [-7.2, -2.8], [-7.0, -6.8], [0.55, 1.45], "niega", "saluda"],
+    [4, [-8.5, -2.0], [-8.4, -6.2], [0.6, 1.5], "hombros", "yay"],
+    [8, [-6.6, -4.0], [-6.0, -8.0], [0.5, 1.4], "palmas", "señala"],
   ];
-  const gente = G10.map(([i, a, b, w, gesto]) => {
+  const gente = G10.map(([i, a, b, w, gesto, reac]) => {
     const m = amigo(i); scene.add(m);
-    const d = { m, i, a, b, w, gesto };
+    const d = { m, i, a, b, w, gesto, reac };
     if (b) {
       if ([0, 4, 6, 8].includes(i)) { const bo = bolsa([MIA.amarillo, MIA.menta, MIA.coral, "#b98cff"][[0, 4, 6, 8].indexOf(i)]); m.userData.arms[-1].hand.add(bo); d.bolsa = bo; }
       else m.userData.spine.add(mochila(i === 1 ? MIA.coral : MIA.amarillo));
@@ -292,15 +357,19 @@ export async function gancho() {
     scene, camera, bloom: 0.35,
     update(t) {
       for (let i = 0; i < 3; i++) {
-        const z = zAuto(i, t); autos[i].position.z = z; autos[i].userData.rodar(z); autos[i].visible = z < 60;
+        const z = zAuto(i, t), x = xAuto(i, t);
+        autos[i].position.set(x, 0, z); autos[i].userData.rodar(z);
+        autos[i].rotation.y = Math.atan2(xAuto(i, t + 0.02) - x, Math.max(1e-4, zAuto(i, t + 0.02) - z));
+        autos[i].visible = z < 24;
         polvos[i].update(clamp((t - 1.6) / 0.8));
       }
+      gaviotas.forEach((g, j) => { g.position.set(-14 + t * 3.2 + j * 1.6, 17 + j * 0.9 + Math.sin(t * 1.3 + j) * 0.3, -22 - j * 2.5); g.rotation.set(0, PI / 2 - 0.3, Math.sin(t * 1.1 + j) * 0.15); g.userData.aletear(t); });
       const zv = zVan(t); v.position.z = zv; v.userData.rodar(zv); v.visible = zv > -110;
       // cabeceo al frenar: la trompa baja 3 cm y vuelve (giro sobre las ruedas, sin hundirlas)
       const fr = t > V_STOP ? Math.sin(clamp((t - V_STOP) / 0.35) * PI) * 0.012 : 0; v.rotation.x = fr; v.position.y = 0;
       v.userData.abrirPuerta(clamp((t - 2.78) / 0.75) * 0.95);
       for (const d of gente) {
-        const { m, a, b, w, gesto, i } = d;
+        const { m, a, b, w, gesto, reac, i } = d;
         let x = a[0], z = a[1], turn = 0.75, p = {};
         if (b) {
           const k = clamp((t - w[0]) / (w[1] - w[0]));
@@ -330,6 +399,42 @@ export async function gancho() {
         if (gesto === "rasca") { p.shRx = -1.9 * kg; p.shRz = 0.12 + 0.55 * kg; p.elR = -0.15 - 1.95 * kg + 0.12 * Math.sin(t * 22) * kg; p.cock = 0.15 * kg; }
         if (gesto === "hombros") { const k2 = kg * (0.6 + 0.4 * Math.sin(t * 6)); p.shLz = 0.12 + 0.45 * k2; p.shRz = 0.12 + 0.45 * k2; p.elL = -0.15 - 1.2 * k2; p.elR = -0.15 - 1.2 * k2; p.shLy = 0.6 * k2; p.shRy = -0.6 * k2; p.cock = 0.2 * k2; }
         if (gesto === "mira") p.look += 0.35 * Math.sin(t * 3.1 + i) * kg;
+        // Nadie quieto: respira y pasa el peso de un pie al otro.
+        p.lean = 0.035 * Math.sin(t * 1.6 + i * 1.7); p.side = 0.03 * Math.sin(t * 1.25 + i);
+        if (gesto === "llama") {
+          // 1.6 a 2.4: levanta el brazo y lo agita hacia los autos que se van («¡espera!»).
+          const kl = seg(t, 1.55, 1.75) * (1 - seg(t, 2.3, 2.55));
+          p.shRx = -2.6 * kl; p.shRz = 0.12 + (0.35 + 0.3 * Math.sin(t * 13)) * kl; p.elR = -0.15 - 0.3 * kl; p.tilt = -0.06 * kl;
+        }
+        if (gesto === "reloj") {
+          // mira el reloj de la muñeca izquierda: antebrazo al frente, la cabeza baja.
+          p.shLx = -0.75 * kg; p.shLz = 0.12 - 0.05 * kg; p.elL = -0.15 - 1.45 * kg; p.shLy = 0.5 * kg;
+          p.nod = 0.4 * kg; p.look = lerp(p.look, 0.25, kg);
+        }
+        if (gesto === "señala") {
+          // señala a los autos que se van con el brazo estirado.
+          const ks = seg(t, 1.6, 1.8) * (1 - seg(t, 2.35, 2.6));
+          p.shRx = -1.45 * ks; p.shRy = -0.25 * ks; p.elR = -0.15 - 0.05 * ks;
+          m.userData.dedos[1](0.35 + 0.65 * ks);
+          const ind = m.userData.arms[1].hand.children[5]; if (ks > 0.5 && ind) { ind.rotation.set(0, 0, -0.1); ind.children[1]?.rotation.set(0, 0, -0.12); }
+        }
+        if (gesto === "niega") { p.look = lerp(p.look, 0.45 * Math.sin(t * 11), kg); p.nod = -0.08 * kg; }
+        if (gesto === "palmas") {
+          // «¿y ahora qué?»: las dos palmas arriba, hacia afuera.
+          const k2 = kg * (0.85 + 0.15 * Math.sin(t * 5));
+          p.shLx = -0.55 * k2; p.shRx = -0.55 * k2; p.shLz = 0.12 + 0.4 * k2; p.shRz = 0.12 + 0.4 * k2; p.elL = -0.15 - 0.9 * k2; p.elR = -0.15 - 0.9 * k2; p.cock = -0.15 * k2;
+        }
+        // 2.6 a 3.0: llega la van y cada uno reacciona distinto.
+        const kv = seg(t, 2.5, 2.72);
+        if (kv > 0 && reac) {
+          const f = Math.sin(t * 12 + i);
+          if (reac === "yay") { p.shLx = -2.7 * kv; p.shRx = -2.7 * kv; p.shLz = 0.12 + 0.45 * kv; p.shRz = 0.12 + 0.45 * kv; p.elL = -0.2; p.elR = -0.2; p.y = 0.12 * kv * Math.max(0, Math.sin((t - 2.5) * 14)); p.nod = -0.15 * kv; }
+          if (reac === "señala") { p.shRx = -1.5 * kv; p.shRy = 0.2 * kv; p.elR = -0.1; m.userData.dedos[1](0.35 + 0.65 * kv); const ind = m.userData.arms[1].hand.children[5]; if (kv > 0.5 && ind) { ind.rotation.set(0, 0, -0.1); ind.children[1]?.rotation.set(0, 0, -0.12); } }
+          if (reac === "aplaude") { const c = 0.5 + 0.5 * Math.sin(t * 26); p.shLx = -1.25 * kv; p.shRx = -1.25 * kv; p.elL = -0.7 * kv; p.elR = -0.7 * kv; p.shLz = 0.12 - (0.45 - 0.12 * c) * kv; p.shRz = 0.12 - (0.45 - 0.12 * c) * kv; p.shLy = 0; p.shRy = 0; p.nod = 0; }
+          if (reac === "puño") { p.shRx = -2.5 * kv; p.shRz = 0.25 * kv; p.elR = -0.9 * kv - 0.4 * kv * (0.5 + 0.5 * f); p.y = 0.05 * kv * Math.max(0, f); m.userData.dedos[1](1 * kv); }
+          if (reac === "saluda") { p.shRx = -2.55 * kv; p.shRz = 0.12 + (0.4 + 0.3 * f) * kv; p.elR = -0.35 * kv; }
+          p.lean *= 1 - kv; p.side *= 1 - kv;
+        }
         if (gesto === "no") {
           // 1.6 a 2.6: niega con el dedo mirando a la cámara.
           const kn = seg(t, 1.6, 1.8) * (1 - seg(t, 2.5, 2.75));
@@ -359,10 +464,12 @@ export async function vanentera() {
   const { scene, camera } = st;
   ciudad(scene, [-48, 0, 48]);
   const v = sprinter(); v.position.set(X_VAN, 0, Z_VAN); scene.add(v);
-  v.userData.luces(1); volanteCerca(v);
+  volanteCerca(v);
+  interiorCalido(v);
   const globos = fiesta(v);
-  for (const [z, c, i_] of [[1.0, "#e6fbff", 16], [-1.5, "#fff0f6", 13], [-3.9, "#fff3e0", 4]]) { const l = new THREE.PointLight(c, i_, 7, 1.3); l.position.set(0, 3.3, z); v.add(l); }
-  const roof = v.userData.partes.techo.children.slice(0, 2);
+  // Luz cálida de día adentro (relleno suave) y un toque coral al fondo.
+  for (const [z, c, i_] of [[1.0, "#fff1dc", 9], [-1.5, "#fff4e6", 8], [-3.9, "#ffd2bf", 5]]) { const l = new THREE.PointLight(c, i_, 7, 1.3); l.position.set(0, 3.2, z); v.add(l); }
+  const techo = v.userData.partes.techo;
   // Destellos sobre cada asiento vacío («No strangers»).
   const chispas = v.userData.asientos.slice(2).map((a, j) => {
     const s = new THREE.Group(); s.position.set(a.x, a.y + 0.75, a.z); v.add(s);
@@ -370,21 +477,23 @@ export async function vanentera() {
     s.add(est); return { s, j };
   });
   const W = (x, y, z) => new THREE.Vector3(x + X_VAN, y, z + Z_VAN); // coordenadas de la van → mundo
+  const up = new THREE.Vector3();
   return {
-    scene, camera, bloom: 0.6,
+    scene, camera, bloom: 0.5,
     update(t) {
       v.userData.abrirPuerta(0.95 + 0.05 * seg(t, 3.0, 3.3));
       globos(t);
-      // Recorrido: puerta (3.0) → adentro mirando atrás (3.7) → por el pasillo (5.2) → sube por el techo (6.1) → arriba (7).
-      const P = key(t, [[3.0, [-7.2, 3.3, 3.2]], [3.75, [-1.35, 2.95, 1.55]], [5.15, [-0.95, 3.05, -0.9], E.lin], [6.05, [-0.4, 10.5, 1.0]], [7.0, [0, 25, -1.58], E.out]]);
-      const T = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.4, 1.5, -3.2]], [5.15, [0.3, 1.4, -4.2], E.lin], [6.05, [0, 1.2, -1.4]], [7.0, [0, 1.0, -1.6], E.out]]);
-      camera.fov = key(t, [[3.0, 44], [3.75, 62], [5.15, 62], [6.05, 44], [7.0, 40]]); camera.updateProjectionMatrix();
-      // al subir, la cámara gira 90° para que la van entera quede acostada en la franja del medio
-      const kr = seg(t, 5.9, 7.0, E.inOut);
-      if (t < 5.9) camera.up.set(0, 1, 0); else camera.up.set(Math.sin(kr * PI / 2), 0, -Math.cos(kr * PI / 2));
-      const cp = W(...P), ct = W(...T);
-      camera.position.copy(cp); camera.lookAt(ct);
-      for (const o of roof) o.visible = P[1] < 3.55;
+      // Recorrido: puerta (3.0) → adentro mirando atrás (3.75) → por el pasillo
+      // (5.15) → gira hacia las ventanas de la calle y sube como una grúa (5.9)
+      // → arriba, la van entera acostada en la franja del medio (7). Sin giros
+      // de rollo: el «arriba» de la cámara ya apunta a +x cuando mira abajo.
+      const P = key(t, [[3.0, [-5.4, 3.2, 2.9]], [3.75, [-1.35, 2.95, 1.55]], [5.15, [-0.95, 3.0, -0.9], E.lin], [5.85, [-1.25, 4.6, -1.5]], [7.0, [-0.5, 24, -1.55], E.out]]);
+      const T = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.4, 1.5, -3.2]], [5.15, [0.3, 1.4, -4.2], E.lin], [5.85, [1.9, 1.6, -1.6]], [7.0, [0.12, 1.0, -1.55], E.out]]);
+      camera.fov = key(t, [[3.0, 44], [3.75, 62], [5.15, 62], [5.85, 54], [7.0, 40]]); camera.updateProjectionMatrix();
+      const ku = seg(t, 5.85, 6.5);
+      up.set(ku, 1 - ku, 0).normalize(); camera.up.copy(up);
+      camera.position.copy(W(...P)); camera.lookAt(W(...T));
+      techo.visible = P[1] < 3.6;
       for (const { s, j } of chispas) {
         const k = seg(t, 5.25 + j * 0.07, 5.55 + j * 0.07, E.outBack) * (1 - seg(t, 6.6, 6.95));
         s.scale.setScalar(Math.max(0.001, k)); s.rotation.y = t * 3 + j; s.position.y = v.userData.asientos[j + 2].y + 0.75 + 0.08 * Math.sin(t * 4 + j);
@@ -399,13 +508,18 @@ export async function grupo() {
   const { scene, camera } = st;
   const P = 48, { mundo } = ciudad(scene, [-48, 0, 48, 96, 144], P);
   const v = sprinter(); v.position.set(X_VAN, 0, 0); scene.add(v);
-  v.userData.luces(0.6); parabrisasClaro(v); volanteCerca(v);
+  volanteCerca(v); interiorCalido(v); parabrisasClaro(v);
   const globos = fiesta(v);
-  for (const o of v.userData.partes.techo.children.slice(0, 2)) o.visible = false;
-  const luz = new THREE.PointLight("#fff0f6", 6, 9, 1.6); luz.position.set(0, 3.3, -1.0); v.add(luz);
+  v.userData.partes.techo.visible = false;
+  const luz = new THREE.PointLight("#fff1dc", 7, 9, 1.6); luz.position.set(0, 3.3, -1.0); v.add(luz);
+  const luzCh = new THREE.PointLight("#ffe6cc", 2.2, 3, 1.5); luzCh.position.set(-0.2, 3.1, 0.9); v.add(luzCh);
   // Los diez sentados en los asientos 2..11; el chofer en el 0.
   const amigos = [];
   for (let i = 0; i < 10; i++) { const m = amigo(i); const p = sentar(m, v, i + 2); amigos.push({ m, p, i }); }
+  // Celulares: uno saca foto al grupo, otra se toma una selfie.
+  for (const i of [0, 9]) { const c = celular(); c.position.set(0.02, -0.13, 0.07); c.rotation.set(-0.2, 0, 0); amigos[i].m.userData.arms[1].hand.add(c); }
+  const flash = mesh(new THREE.OctahedronGeometry(0.05, 0), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }), false);
+  amigos[0].m.userData.arms[1].hand.add(flash); flash.position.set(0.02, -0.13, 0.12);
   const ch = chofer(); const pc = sentar(ch, v, 0, { bend: 0.12 });
   scene.updateMatrixWorld(true);
   // Manos al volante (mundo): el aro del volante a los lados.
@@ -414,7 +528,19 @@ export async function grupo() {
   const poseManejo = { ...pc };
   // Reloj en el tablero, frente hacia atrás (hacia los pasajeros).
   const rel = reloj(); rel.position.set(-0.25, 2.16, 2.72); rel.rotation.y = PI; v.add(rel);
+  // Calle viva: autos que vienen por el otro carril y gente en las aceras.
   const VEL = 13;
+  const contra = [["#ffd75e", 0], ["#7fe8c8", 41], ["#ff8a6b", 83]].map(([c, o]) => { const a = sedan({ color: c }); a.rotation.y = PI; a.position.x = 2.3; scene.add(a); return { a, o }; });
+  const r = prng(91);
+  const paseantes = [];
+  for (let k = 0; k < 8; k++) {
+    const lado = k % 2 ? 1 : -1;
+    const m = toyPaseante(k); mundo.add(m);
+    paseantes.push({ m, lado, z0: -20 + k * 23 + r() * 6, dir: r() < 0.5 ? 1 : -1, x: lado * (CALLE_A / 2 + 1.6 + r() * 2.2), f: 1.4 + r() * 0.4 });
+  }
+  const gaviotas = [0, 1, 2].map((j) => { const g = gaviota(j * 3); scene.add(g); return g; });
+  // Cómo festeja cada uno (de arriba se lee por la silueta de los brazos).
+  const FIESTA = ["foto", "baila", "V", "aplaude", "puño", "V2", "saluda", "concierto", "aplaudeArriba", "selfie"];
   return {
     scene, camera, bloom: 0.45,
     update(t) {
@@ -422,23 +548,41 @@ export async function grupo() {
       mundo.position.z = -(((d % P) + P) % P);
       v.userData.rodar(d); v.position.y = 0.012 * Math.sin(t * 9) * Math.sin(t * 3.3);
       globos(t);
-      // Beat 1 (7.0–8.3): festejan con los brazos arriba.
-      const kf = seg(t, 7.0, 7.35) * (1 - seg(t, 8.15, 8.5));
+      for (const { a, o } of contra) { const z = 70 - (((t - 7) * (VEL + 9) + o) % 125); a.position.z = z; a.userData.rodar(-z); }
+      for (const q of paseantes) {
+        const zl = q.z0 + q.dir * 1.6 * (t - 7);
+        q.m.position.set(q.x, Y_ACERA, zl - mundo.position.z > 120 ? zl - 240 : zl);
+        q.m.pose({ ...walk((t - 7) * q.f + q.z0, 1), turn: q.dir > 0 ? 0 : PI, blink: blinkAt(t, q.z0), smile: 1 });
+      }
+      gaviotas.forEach((g, j) => { g.position.set(-6 + j * 2.2 + Math.sin(t * 0.7 + j) * 1.5, 9.5 + j * 0.8 + Math.sin(t * 1.4 + j) * 0.4, 30 - (t - 7) * 3 + j * 3); g.rotation.set(0, PI + 0.2, Math.sin(t + j) * 0.2); g.userData.aletear(t); });
+      // Beat 1 (7.0–8.3): festejan, cada uno a su manera.
+      const kf = seg(t, 7.0, 7.3) * (1 - seg(t, 8.15, 8.5));
       for (const { m, p, i } of amigos) {
         const q = { ...p, ...vida(t, i), smile: 1.3 };
-        const ola = Math.sin(t * 7 + i * 0.9);
-        const k = kf * (0.75 + 0.25 * ola);
-        if (i % 2 === 0) { q.shLx = lerp(p.shLx, -2.85, k); q.elL = lerp(p.elL, -0.25, k); q.shLz = 0.12 + 0.15 * ola * kf; }
-        if (i % 3 !== 1) { q.shRx = lerp(p.shRx, -2.85, k); q.elR = lerp(p.elR, -0.25, k); q.shRz = 0.12 - 0.15 * ola * kf; }
-        q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - kf) + 0.2 * ola * kf;
-        q.nod = kf * -0.15 + 0.04 * Math.sin(t * 2 + i);
-        m.pose(q); m.userData.body.position.y = kf * 0.04 * Math.max(0, ola);
+        const f = Math.sin(t * 8 + i * 0.9), f2 = Math.sin(t * 4.5 + i);
+        const k = kf, tipo = FIESTA[i];
+        q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - kf);
+        q.nod = 0.04 * Math.sin(t * 2 + i);
+        if (tipo === "foto") { q.shRx = lerp(p.shRx, -2.35, k); q.shRz = lerp(0.08, 0.75, k); q.elR = lerp(p.elR, -0.7, k); q.shRy = -0.3 * k; q.nod = -0.2 * k; q.look = 0.35 * k; q.cock = 0.15 * k; }
+        if (tipo === "selfie") { q.shRx = lerp(p.shRx, -2.0, k); q.shRz = lerp(0.08, 0.55, k); q.shRy = 0.35 * k; q.elR = lerp(p.elR, -1.0, k); q.cock = 0.2 * k; q.look = 0.45 * k; q.smile = 1.5; q.smileW = 1.2; }
+        if (tipo === "baila") { const a = f > 0 ? 1 : -1; q.shLx = lerp(p.shLx, -1.6 - 0.6 * f, k); q.shRx = lerp(p.shRx, -1.6 + 0.6 * f, k); q.shLz = lerp(0.08, 0.5, k); q.shRz = lerp(0.08, 0.5, k); q.elL = lerp(p.elL, -1.5, k); q.elR = lerp(p.elR, -1.5, k); q.side = 0.16 * f * k; q.cock = -0.15 * f * k; q.nod = 0.12 * Math.abs(f) * k; }
+        if (tipo === "V") { q.shLx = lerp(p.shLx, -2.5, k); q.shRx = lerp(p.shRx, -2.5, k); q.shLz = lerp(0.08, 0.8 + 0.12 * f, k); q.shRz = lerp(0.08, 0.8 - 0.12 * f, k); q.elL = lerp(p.elL, -0.2, k); q.elR = lerp(p.elR, -0.2, k); q.nod = -0.25 * k; }
+        if (tipo === "V2") { q.shLx = lerp(p.shLx, -2.9, k); q.shRx = lerp(p.shRx, -2.9, k); q.shLz = lerp(0.08, 0.35, k); q.shRz = lerp(0.08, 0.35, k); q.elL = lerp(p.elL, -0.3, k); q.elR = lerp(p.elR, -0.3, k); q.nod = -0.3 * k; q.side = 0.1 * f2 * k; }
+        if (tipo === "aplaude") { const c = 0.5 + 0.5 * Math.sin(t * 24 + i); q.shLx = lerp(p.shLx, -1.35, k); q.shRx = lerp(p.shRx, -1.35, k); q.elL = lerp(p.elL, -0.75, k); q.elR = lerp(p.elR, -0.75, k); q.shLz = lerp(0.08, -0.32 + 0.12 * c, k); q.shRz = lerp(0.08, -0.32 + 0.12 * c, k); q.nod = -0.1 * k; }
+        if (tipo === "aplaudeArriba") { const c = 0.5 + 0.5 * Math.sin(t * 20 + i); q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.elL = lerp(p.elL, -0.5, k); q.elR = lerp(p.elR, -0.5, k); q.shLz = lerp(0.08, -0.02 + 0.14 * c, k); q.shRz = lerp(0.08, -0.02 + 0.14 * c, k); q.nod = -0.2 * k; }
+        if (tipo === "puño") { q.shRx = lerp(p.shRx, -2.6, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.6 - 0.7 * (0.5 + 0.5 * f), k); m.userData.dedos[1](0.35 + 0.65 * k); q.nod = -0.15 * k; }
+        if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.5, k); q.shRz = lerp(0.08, 0.55 + 0.35 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
+        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.3 + 0.35 * f, k); q.shRz = lerp(0.08, 0.3 - 0.35 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
+        m.pose(q); m.userData.body.position.y = k * 0.04 * Math.max(0, f2);
       }
-      // Beat 2 (8.3–9.6): el chofer se voltea y saluda.
-      const kc = seg(t, 8.4, 8.75) * (1 - seg(t, 9.4, 9.65));
-      const q = { ...poseManejo, blink: blinkAt(t, 9), smile: 1 + 0.35 * kc };
-      q.twist = -0.75 * kc; q.look = -0.95 * kc; q.nod = -0.05 * kc;
-      if (kc > 0) { q.shRx = lerp(poseManejo.shRx, -2.65, kc); q.shRy = lerp(poseManejo.shRy ?? 0, 0, kc); q.shRz = lerp(poseManejo.shRz ?? 0.12, 0.25 + 0.22 * Math.sin(t * 14), kc); q.elR = lerp(poseManejo.elR, -0.6, kc); }
+      flash.material.opacity = Math.max(0, 1 - Math.abs(t - 7.75) * 14) * 0.95;
+      flash.scale.setScalar(1 + 1.2 * Math.max(0, 1 - Math.abs(t - 7.75) * 14)); flash.rotation.z = t * 6;
+      // Beat 2 (8.3–9.6): el chofer se voltea, sonríe y saluda con la mano libre.
+      const kc = seg(t, 8.35, 8.7) * (1 - seg(t, 9.6, 9.85)); // vuelve a mirar al frente cuando la cámara ya se fue al reloj
+      const q = { ...poseManejo, blink: blinkAt(t, 9), smile: 1 + 0.5 * kc, smileW: 1 + 0.15 * kc, brow: 0.03 * kc };
+      q.twist = -0.6 * kc; q.look = -1.1 * kc; q.nod = -0.08 * kc; q.cock = 0.08 * kc * Math.sin(t * 3);
+      const ka = seg(t, 8.4, 8.75) * (1 - seg(t, 9.15, 9.4)); // la mano baja antes de que él vuelva a mirar al frente (no cruza la cara)
+      if (ka > 0) { q.shLx = lerp(poseManejo.shLx, -2.95, ka); q.shLy = lerp(poseManejo.shLy ?? 0, 0.3, ka); q.shLz = lerp(poseManejo.shLz ?? 0.12, 0.7 + 0.25 * Math.sin(t * 13), ka); q.elL = lerp(poseManejo.elL, -0.75, ka); }
       ch.pose(q);
       // Reloj: de las 10 a las 5 (10.0–10.85).
       const kr = seg(t, 10.0, 10.85, E.inOut);
@@ -447,11 +591,17 @@ export async function grupo() {
       rel.position.y = 2.16 + (t > 10.85 ? Math.abs(Math.sin((t - 10.85) * 18)) * 0.02 * Math.max(0, 1 - (t - 10.85) * 5) : 0);
       // Cámara (coordenadas de la van).
       let P1, T1, fov = 34;
-      if (t < 8.3) { const k = seg(t, 7.0, 8.3, E.lin); P1 = [lerp(-3.0, 2.2, k), lerp(12.5, 11.0, k), lerp(-12.5, -10.0, k)]; T1 = [0, 1.2, lerp(-0.6, 0.2, k)]; }
-      else if (t < 9.6) { const k = seg(t, 8.3, 9.6, E.out); fov = 52; P1 = [lerp(-1.35, -1.2, k), lerp(3.05, 2.95, k), lerp(0.15, 0.6, k)]; T1 = [lerp(0.8, 0.95, k), 2.3, 1.5]; }
-      else { const k = seg(t, 9.9, 10.45, E.inOut); fov = 52; P1 = [lerp(-1.15, -0.25, k), lerp(2.95, 2.5, k), lerp(0.55, 1.5, k) + 0.15 * seg(t, 9.6, 9.9)]; T1 = [lerp(-0.2, -0.25, k), lerp(2.5, 2.3, k), lerp(9, 2.72, k)]; }
+      if (t < 8.3) { const k = seg(t, 7.0, 8.3, E.lin); fov = 35; P1 = [lerp(-1.6, 1.4, k), lerp(12.6, 12.0, k), lerp(6.6, 6.0, k)]; T1 = [lerp(0.15, -0.1, k), 1.3, lerp(-2.75, -2.45, k)]; }
+      else if (t < 9.6) { const k = seg(t, 8.3, 9.6, E.out); fov = 62; P1 = [lerp(-1.25, -1.15, k), lerp(4.2, 4.15, k), lerp(1.55, 1.65, k)]; T1 = [lerp(1.0, 1.0, k), lerp(2.4, 2.45, k), lerp(1.75, 1.85, k)]; }
+      else { const k = seg(t, 9.6, 10.15, E.inOut); fov = lerp(62, 50, k); P1 = [lerp(-1.15, -0.3, k), lerp(4.15, 2.85, k), lerp(1.65, 1.05, k)]; T1 = [lerp(1.0, -0.22, k), lerp(2.45, 1.74, k), lerp(1.85, 6, k)]; }
       camera.fov = fov; camera.updateProjectionMatrix();
       camera.position.set(P1[0] + X_VAN, P1[1] + v.position.y, P1[2]); camera.lookAt(T1[0] + X_VAN, T1[1], T1[2]);
     },
   };
+}
+// Paseante de la acera (colores distintos a los del grupo).
+function toyPaseante(k) {
+  const ropa = ["#ffffff", "#ffb3c7", "#8fd3ff", "#ffe08a", "#b5f5d8", "#ffa07a", "#d4c2ff", "#f7f7f7"][k % 8];
+  const piel = ["#c98f62", "#7a4a2f", "#f0c9a6", "#a8724a"][k % 4];
+  return sombras(toy({ hair: ["short", "tufts", "wavy"][k % 3], shirt: ropa, skin: piel, skin2: piel, hairColor: ["#20140f", "#5a3b22", "#0e0a08"][k % 3], pants: ["#33415e", "#e9e2d4", "#3a6ea5"][k % 3], shoes: "#f3f1ec", belt: "#2a2420" }));
 }

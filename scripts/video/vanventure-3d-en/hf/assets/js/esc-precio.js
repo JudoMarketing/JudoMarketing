@@ -199,29 +199,68 @@ export const precio = async () => {
   plaza.position.z = 13; scene.add(plaza);
   // Acera de enfrente y edificios art déco con palmeras.
   scene.add(at(losa(140, 8, mat("#efe0c8", { r: 0.9 }), 0.12), 0, 0, -20));
-  const edifs = [["rosa", -22], ["menta", -9.5], ["crema", 3], ["celeste", 15.5], ["rosa", 28]];
-  edifs.forEach(([c, x], i) => scene.add(edificio(c, x, -25, 0, { pisos: 3, alto: 2.6 + (i % 2) * 0.4, ancho: 2.4 })));
-  // Mural en la pared baja entre dos edificios.
-  const mural = at(mesh(G.box(6, 6.5, 0.3, 0.05), mat("#ffffff", { map: muralTex(7), r: 0.8, unique: true })), -15.8, 3.37, -21.6); scene.add(mural);
+  // Ronda 2: edificios más angostos y de alturas distintas, con huecos para
+  // que se vea el cielo (de noche, morado con luna y estrellas).
+  const edifs = [["rosa", -26, 3, 2.9], ["menta", -14.2, 3, 2.9], ["crema", -1.6, 2, 1.9], ["celeste", 12.2, 3, 2.6], ["rosa", 25, 3, 2.9]];
+  const edGr = [];
+  edifs.forEach(([c, x, pisos, alto]) => { const e = edificio(c, x, -25, 0, { pisos, alto, ancho: 1.9 }); scene.add(e); edGr.push(e); });
+  // Ventanas: de noche se encienden (cálidas, rosadas o celestes; algunas no).
+  const vidrioEd = mat("#7fb6c8", { r: 0.3, m: 0.1 });
+  const vents = ["#ffcf7a", "#ffcf7a", "#ff8fd0", "#8fe9ff"].map((e) => new THREE.MeshStandardMaterial({ color: "#7fb6c8", emissive: e, emissiveIntensity: 0, roughness: 0.3, metalness: 0.1 }));
+  { const rv = prng(77); edGr.forEach((e) => e.traverse((o) => { if (o.isMesh && o.material === vidrioEd) { const u = rv(); if (u > 0.18) o.material = vents[Math.floor(u * 40) % 4]; } })); }
+  // Al fondo, torres de Brickell (siluetas con ventanitas) entre los huecos.
+  const torreTex = canvasTex(128, 512, (c, w, h) => { c.fillStyle = "#000"; c.fillRect(0, 0, w, h); const r = prng(5); for (let y = 10; y < h - 6; y += 16) for (let x = 8; x < w - 8; x += 14) if (r() > 0.35) { c.fillStyle = r() > 0.8 ? "#ff9ad5" : "#ffe0a0"; c.fillRect(x, y, 8, 9); } });
+  const torres = [];
+  for (const [x, h, w, col] of [[-8.0, 34, 6, "#9cc6dc"], [10.5, 40, 5, "#a9c0e8"], [-31, 30, 7, "#b5d3e0"], [19, 30, 6, "#9cc6dc"]]) {
+    const m = new THREE.MeshStandardMaterial({ color: col, emissive: "#ffffff", emissiveMap: torreTex, emissiveIntensity: 0, roughness: 0.6 });
+    const tw = mesh(G.box(w, h, 5, 0.2), m, false); tw.position.set(x, h / 2, -62); scene.add(tw);
+    const antena = at(mesh(G.cyl(0.12, 0.12, 4, 6), mat("#d9dde2"), false), x, h + 2, -62); scene.add(antena);
+    const roja = at(mesh(G.sph(0.35, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff3355").multiplyScalar(2) }), false), x, h + 4.1, -62); scene.add(roja);
+    torres.push({ m, roja, col: new THREE.Color(col) });
+  }
+  // Estrellas (de noche, titilan).
+  const estrellas = (() => {
+    const r = prng(23), n = 140, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (r() - 0.5) * 80; pos[i * 3 + 1] = 11 + r() * 30; pos[i * 3 + 2] = -58 - r() * 4; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pm = new THREE.PointsMaterial({ color: new THREE.Color("#fff6e0").multiplyScalar(2), size: 0.55, transparent: true, opacity: 0, depthWrite: false, map: dotTex(), fog: false });
+    const pts = new THREE.Points(geo, pm); scene.add(pts); return pm;
+  })();
+  // Mural en la pared baja del hueco izquierdo.
+  const mural = at(mesh(G.box(3.4, 6.5, 0.3, 0.05), mat("#ffffff", { map: muralTex(7), r: 0.8, unique: true })), -7.8, 3.37, -22.4); scene.add(mural);
   const palmas = [];
-  for (const [x, z, h, s] of [[-12, -17.5, 11, 3], [-3.5, -17.5, 9.5, 5], [6.5, -17.5, 10.5, 7], [-7.2, -1.2, 10, 11], [7.4, -1.0, 11, 13], [-9.5, 6, 9, 17], [10, 5.5, 9.5, 19]]) {
-    const p = palmeraAlta(h, s); p.position.set(x, z > -10 ? 0.12 : 0.12, z); scene.add(p); palmas.push(p);
+  for (const [x, z, h, s] of [[-12, -17.5, 11, 3], [-4.9, -18.6, 9.5, 5], [6.5, -17.5, 10.5, 7], [-7.2, -1.2, 10, 11], [7.4, -1.0, 11, 13], [-9.5, 6, 9, 17], [10, 5.5, 9.5, 19]]) {
+    const p = palmeraAlta(h, s); p.position.set(x, 0.12, z); scene.add(p); palmas.push(p);
   }
   for (const [x, z, s] of [[-5.8, 4.8, 21], [5.8, 4.6, 23]]) { const m = maceta(s); m.position.set(x, 0.12, z); scene.add(m); }
   const flams = [];
   for (const [x, z, ry] of [[-4.6, 4.3, 0.8], [4.7, 4.0, -0.6], [-5.0, 5.4, 0.3]]) { const f = flamenco(); f.position.set(x, 0.12, z); f.rotation.y = ry; scene.add(f); flams.push(f); }
   const faroles = [];
   for (const x of [-5.6, 5.6]) { const f = farol(5.6); f.position.set(x, 0.12, -1.7); scene.add(f); faroles.push(f); }
+  for (const x of [-17, -3.4, 9.6, 21]) { const f = farol(5.6); f.position.set(x, 0.12, -17.4); scene.add(f); faroles.push(f); }
+  // Halo de luz de cada farol en el piso (de noche).
+  const halos = faroles.map((f) => { const h = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.5), new THREE.MeshBasicMaterial({ map: dotTex(), color: new THREE.Color("#ffb86a").multiplyScalar(1.2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); h.rotation.x = -PI / 2; h.position.set(f.position.x, 0.15, f.position.z); scene.add(h); return h; });
   const nubes = [];
   for (const [x, y, z, s] of [[-14, 19, -40, 3], [10, 22, -45, 3.6], [24, 17, -38, 2.6]]) { const c = cloud(x + 50, s); c.position.set(x, y, z); scene.add(c); nubes.push(c); }
-  // Neón en las cornisas (se enciende de noche).
+  // Neón: cornisas y formas en los balcones (olas, sol, palmera, flamenco).
   const neones = [];
-  edifs.forEach(([, x], i) => {
-    const col = [MIA.magenta, MIA.cian, MIA.amarillo, MIA.magenta, MIA.cian][i];
-    for (const y of [5.6, 13.6 + (i % 2) * 2.0]) { const n = neon([[x - 5.8, y, -20.5], [x + 5.8, y, -20.5]], col, 0.12); scene.add(n); neones.push(n); }
+  const zN = -20.85;
+  edifs.forEach(([, x, pisos, alto], i) => {
+    const col = [MIA.magenta, MIA.cian, MIA.amarillo, MIA.magenta, MIA.cian][i], top = alto * 5;
+    for (const y of [5.4, top - 0.4]) { const n = neon([[x - 4.6, y, zN], [x + 4.6, y, zN]], col, 0.12); scene.add(n); neones.push(n); }
   });
+  const forma = (pts, col, r = 0.09) => { const n = neon(pts, col, r); scene.add(n); neones.push(n); return n; };
+  // Olas en el edificio bajo (balcón del segundo piso).
+  for (const dy of [0, 0.6]) forma(Array.from({ length: 13 }, (_, i) => [-1.6 - 3 + i * 0.5, 7.0 + dy + 0.22 * Math.sin(i * 1.3), zN]), MIA.cian);
+  // Sol (medio círculo con rayos) en el celeste.
+  forma(Array.from({ length: 17 }, (_, i) => [12.2 + 3.0 + 1.1 * Math.cos((i / 16) * PI), 9.0 + 1.1 * Math.sin((i / 16) * PI), zN]), MIA.amarillo);
+  for (let i = 0; i < 5; i++) { const a = 0.3 + i * 0.64; forma([[15.2 + 1.4 * Math.cos(a), 9.0 + 1.4 * Math.sin(a), zN], [15.2 + 2.0 * Math.cos(a), 9.0 + 2.0 * Math.sin(a), zN]], MIA.amarillo, 0.07); }
+  // Palmera en el menta.
+  { const px = -14.2 - 3.0, py = 6.6; forma([[px, py, zN], [px + 0.2, py + 1.4, zN], [px + 0.1, py + 2.8, zN]], "#5dff8a"); for (const [dx, dy] of [[-1.2, -0.5], [-0.8, 0.3], [0.9, 0.3], [1.3, -0.5]]) forma([[px + 0.1, py + 2.8, zN], [px + 0.1 + dx * 0.6, py + 3.1 + dy * 0.3, zN], [px + 0.1 + dx, py + 2.8 + dy, zN]], "#5dff8a", 0.07); }
+  // Flamenco en el menta, al otro lado de la torre.
+  { const fx = -14.2 + 3.0, fy = 6.4; forma([[fx, fy, zN], [fx, fy + 1.0, zN]], MIA.magenta, 0.06); forma(Array.from({ length: 12 }, (_, i) => [fx + 0.9 * Math.cos((i / 11) * PI * 2), fy + 1.5 + 0.5 * Math.sin((i / 11) * PI * 2), zN]), MIA.magenta, 0.07); forma([[fx + 0.8, fy + 1.6, zN], [fx + 1.0, fy + 2.4, zN], [fx + 1.3, fy + 2.9, zN], [fx + 1.6, fy + 2.7, zN]], MIA.magenta, 0.07); }
   // Luna (de noche).
-  const luna = at(mesh(G.sph(1.3, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff4d8").multiplyScalar(1.6), transparent: true, opacity: 0, fog: false }), false), 13, 26, -50); scene.add(luna);
+  const luna = at(mesh(G.sph(1.3, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff4d8").multiplyScalar(1.6), transparent: true, opacity: 0, fog: false }), false), 4.2, 15.2, -50); scene.add(luna);
 
   // La van, quieta, con la puerta del lado de la plaza.
   const van = sprinter(); van.rotation.y = PI / 2; van.position.set(0, 0, -4.4); scene.add(van);
@@ -232,29 +271,63 @@ export const precio = async () => {
   const luzFaro = new THREE.PointLight("#ffe6b0", 0, 10, 1.4); luzFaro.position.set(6.2, 1.4, -4.4); scene.add(luzFaro);
   const luzPlaza = new THREE.PointLight("#ffb36b", 0, 16, 1.2); luzPlaza.position.set(0, 6, 3); scene.add(luzPlaza);
 
-  // Los diez amigos en ronda, mirando al centro.
+  // Los diez amigos en ronda, mirando al centro. Cada uno reacciona distinto
+  // al recibir su tajada (ronda 2): aplaude antes, salta con la tajada en alto,
+  // la muerde como moneda de chocolate, la levanta como trofeo o baila.
   const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.32, 1.0);
   const REPOSO = { nod: -0.32, shLz: 0.16, shRz: 0.16, elL: -0.3, elR: -0.3 };
+  const REACC = ["trofeo", "aplaude", "salta", "muerde", "trofeo", "aplaude-salta", "baila", "salta", "aplaude-trofeo", "baila"];
   const amigos = [];
+  const tr = (pos, q) => new THREE.Matrix4().compose(pos, q, new V3(1, 1, 1));
+  const anclaDe = (m, T) => { m.updateMatrixWorld(true); return new THREE.Matrix4().copy(m.userData.arms[1].hand.matrixWorld).invert().multiply(T); };
+  const partir = (M) => { const p = new V3(), q = new THREE.Quaternion(); M.decompose(p, q, new V3()); return { p, q }; };
+  // Cuaternión de una tajada: su radio (centro → arco) a u, su cara a n.
+  function qTajada(a, u, n) {
+    const ul = new V3(Math.cos(a), Math.sin(a), 0), nl = new V3(0, 0, 1);
+    const mL = new THREE.Matrix4().makeBasis(ul, nl.clone().cross(ul), nl);
+    const mW = new THREE.Matrix4().makeBasis(u, n.clone().cross(u), n);
+    return new THREE.Quaternion().setFromRotationMatrix(mW.multiply(mL.invert()));
+  }
+  const errores = [];
   for (let j = 0; j < 10; j++) {
-    const phi = (j * 2 * PI) / 10;
+    const phi = (j * 2 * PI) / 10, aj = (j * 2 * PI) / 10;
     const m = amigo(j);
     m.position.set(C.x + RR * Math.cos(phi), C.y, C.z - RR * Math.sin(phi));
     m.rotation.y = Math.atan2(-Math.cos(phi), Math.sin(phi));
     scene.add(m);
     m.updateMatrixWorld(true);
-    // Pose de recibir: las dos palmas arriba, juntas, delante del pecho.
-    const pR = { ...REPOSO, nod: 0.15, shLz: 0.05, shRz: 0.05 };
-    for (const s of [-1, 1]) alcanzar(m, s, m.localToWorld(new V3(s * 0.19, 1.04, 0.56)), ARRIBA, pR);
-    m.userData.dedos[-1](0.15); m.userData.dedos[1](0.15);
-    m.pose(pR); m.updateMatrixWorld(true);
+    const L = (x, y, z) => m.localToWorld(new V3(x, y, z));
+    const lat = new V3(1, 0, 0).applyQuaternion(m.quaternion), fwd = new V3(0, 0, 1).applyQuaternion(m.quaternion);
+    const reach = (pose, objs) => { const q = { ...pose }; for (const [s, o, n] of objs) errores.push(alcanzar(m, s, o, n, q)); m.pose(q); m.updateMatrixWorld(true); return q; };
+    // Recibir: las dos palmas arriba, juntas, delante del pecho.
+    const pR = reach({ ...REPOSO, nod: 0.15, shLz: 0.05, shRz: 0.05 }, [[-1, L(-0.19, 1.04, 0.56), ARRIBA], [1, L(0.19, 1.04, 0.56), ARRIBA]]);
     const hL = m.userData.arms[-1].hand.getWorldPosition(new V3()), hR = m.userData.arms[1].hand.getWorldPosition(new V3());
-    const dest = hL.clone().add(hR).multiplyScalar(0.5).add(new V3(0, 0.1, 0));
-    // La tajada queda acostada en las palmas, con su eje de radio de lado.
-    const lat = new V3(1, 0, 0).applyQuaternion(m.quaternion);
+    const aR = anclaDe(m, tr(hL.clone().add(hR).multiplyScalar(0.5).add(new V3(0, 0.1, 0)), qTajada(aj, lat, ARRIBA)));
+    // Trofeo: la mano derecha arriba al costado, la tajada de pie sobre la palma.
+    const hT = L(0.74, 1.86, 0.16);
+    const qV = qTajada(aj, ARRIBA.clone().negate(), fwd);
+    const pT0 = reach({ ...REPOSO, nod: 0.0, look: 0.2, shLz: 0.25, elL: -0.45 }, [[1, L(0.66, 1.28, 0.42), ARRIBA]]);
+    const aT0 = anclaDe(m, tr(m.userData.arms[1].hand.getWorldPosition(new V3()).add(new V3(0, 0.355, 0)), qV));
+    const pT = reach({ ...REPOSO, nod: -0.1, look: 0.35, shLz: 0.3, elL: -0.5 }, [[1, hT, ARRIBA]]);
+    const aT = anclaDe(m, tr(m.userData.arms[1].hand.getWorldPosition(new V3()).add(new V3(0, 0.355, 0)), qV));
+    // Muerde: la tajada de pie, la punta en la boca, las dos manos a los lados.
+    m.pose({ ...REPOSO, nod: 0.05 }); m.updateMatrixWorld(true);
+    const boca = m.userData.mouth.getWorldPosition(new V3());
+    const cM = boca.clone().add(fwd.clone().multiplyScalar(0.07)).add(new V3(0, 0.02 - 0.49, 0));
+    const mkM = (bajo) => {
+      const c = cM.clone().add(new V3(0, -bajo, 0)).add(fwd.clone().multiplyScalar(bajo * 0.6));
+      const pM = reach({ ...REPOSO, nod: 0.05 + bajo * 0.8 }, [[-1, c.clone().add(lat.clone().multiplyScalar(-0.245)).add(new V3(0, 0.02, 0)), lat], [1, c.clone().add(lat.clone().multiplyScalar(0.245)).add(new V3(0, 0.02, 0)), lat.clone().negate()]]);
+      return { p: pM, a: anclaDe(m, tr(c, qTajada(aj, ARRIBA.clone().negate(), fwd))) };
+    };
+    const M1 = mkM(0), M0 = mkM(0.09);
+    // Aplauso: palmas juntas y separadas.
+    const pAc = reach({ ...REPOSO, nod: -0.2 }, [[-1, L(-0.088, 1.18, 0.5), lat], [1, L(0.088, 1.18, 0.5), lat.clone().negate()]]);
+    const pAo = reach({ ...REPOSO, nod: -0.2 }, [[-1, L(-0.3, 1.24, 0.44), lat], [1, L(0.3, 1.24, 0.44), lat.clone().negate()]]);
+    m.userData.dedos[-1](0.15); m.userData.dedos[1](0.15);
     m.pose(REPOSO);
-    amigos.push({ m, pR, dest, lat, phi });
+    amigos.push({ m, pR, pT0, aT0: partir(aT0), pT, M0, M1, pAc, pAo, aR: partir(aR), aT: partir(aT), aM: partir(M1.a), aM0: partir(M0.a), tipo: REACC[j], phi });
   }
+  if (errores.some((e) => e > 0.03)) console.log("precio: alcanzar lejos", errores.map((e) => e.toFixed(3)).join(" "));
 
   // Dos monedas (día y noche): 10 tajadas cada una.
   const monedas = [monedaPartida(0.75, 1), monedaPartida(0.75, 2)];
@@ -268,18 +341,65 @@ export const precio = async () => {
     { ap: 25.0, gira: 25.45, raja: 25.45, abre: 25.75, vuela: 25.98, paso: 0.055, dur: 0.48, fin: 99 },
   ];
   const qTilt = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.42);
-  const qSpin = new THREE.Quaternion(), qC = new THREE.Quaternion(), qE = new THREE.Quaternion(), mL = new THREE.Matrix4(), mW = new THREE.Matrix4(), tmp = new V3();
-  function qDestino(a, lat) {
-    // Local: radio (cos a, sin a, 0) → lat, normal (0,0,1) → arriba.
-    const u = new V3(Math.cos(a), Math.sin(a), 0), n = new V3(0, 0, 1);
-    mL.makeBasis(u, n.clone().cross(u), n);
-    const w = lat.clone(), up = ARRIBA.clone();
-    mW.makeBasis(w, up.clone().cross(w), up);
-    return new THREE.Quaternion().setFromRotationMatrix(mW.multiply(mL.clone().invert()));
+  const qSpin = new THREE.Quaternion(), qC = new THREE.Quaternion(), tmp = new V3();
+  const anclaP = new V3(), anclaQ = new THREE.Quaternion(), mA = new THREE.Matrix4();
+  // Pose y ancla (tajada en la mano derecha) del amigo A en el segundo t.
+  function poseAmigo(A, j, t) {
+    let p = vivo(t, j * 1.3, REPOSO);
+    let aP = A.aR.p.clone(), aQ = A.aR.q.clone();
+    let kbMax = 0;
+    for (const [mi, P] of T.entries()) {
+      if (mi === 0 && t > T[1].ap - 0.2) continue;
+      if (mi === 1 && t < T[1].ap - 0.6) continue;
+      const t0 = P.vuela + P.paso * j, tl = t0 + P.dur;
+      // Aplauso mientras la moneda gira.
+      if (A.tipo.startsWith("aplaude")) {
+        const kc = seg(t, P.ap - 0.2, P.ap + 0.1) * (1 - seg(t, t0 - 0.45, t0 - 0.2));
+        if (kc > 0) {
+          const ph = 0.5 + 0.5 * Math.cos((t - P.ap) * 2 * PI * 3.2);
+          p = mezclar(p, mezclar(A.pAc, A.pAo, Math.pow(ph, 0.6)), kc);
+          p.smile = 1.4; p.y = 0.03 * Math.abs(Math.sin((t - P.ap) * PI * 3.2));
+        }
+      }
+      const kb = seg(t, t0 - 0.25, t0 + 0.3) * (mi === 0 ? 1 - seg(t, P.fin - 0.05, P.fin + 0.4) : 1);
+      if (kb <= 0) continue;
+      kbMax = kb;
+      let q = A.pR;
+      const kr = seg(t, tl + 0.02, tl + 0.5) * (mi === 0 ? 1 - seg(t, P.fin - 0.3, P.fin) : 1);
+      const tipo = A.tipo.replace("aplaude-", "").replace("aplaude", "baila");
+      if (tipo === "trofeo" || tipo === "salta") {
+        const k1 = clamp(kr * 2), k2 = clamp(kr * 2 - 1);
+        q = k2 > 0 ? mezclar(A.pT0, A.pT, k2) : mezclar(A.pR, A.pT0, k1);
+        aP.lerp(A.aT0.p, k1).lerp(A.aT.p, k2); aQ.slerp(A.aT0.q, k1).slerp(A.aT.q, k2);
+        if (tipo === "trofeo") { q.shRz = (q.shRz ?? 0.12) + 0.12 * kr * Math.sin((t - tl) * 7); q.turn = 0.12 * kr * Math.sin((t - tl) * 3.5); }
+      } else if (tipo === "muerde") {
+        const km = 0.5 + 0.5 * Math.cos((t - tl - 0.4) * 2 * PI * 2.2);
+        const Mx = mezclar(A.M1.p, A.M0.p, t > tl + 0.4 ? km : 1);
+        q = mezclar(A.pR, Mx, kr);
+        const mp = A.aM0.p.clone().lerp(A.aM.p, t > tl + 0.4 ? 1 - km : 0), mq = A.aM0.q.clone().slerp(A.aM.q, t > tl + 0.4 ? 1 - km : 0);
+        aP.lerp(mp, kr); aQ.slerp(mq, kr);
+        q.smileW = 1 + 0.4 * kr; q.blink = kr * (t > tl + 0.4 ? 0.6 * (1 - km) : 0);
+      } else if (tipo === "baila") {
+        q = { ...A.pR, turn: 0.32 * kr * Math.sin((t - tl) * 2 * PI * 1.4), side: 0.09 * kr * Math.sin((t - tl) * 2 * PI * 1.4 + 1), cock: 0.15 * kr * Math.sin((t - tl) * 2 * PI * 1.4) };
+        q.y = 0.05 * kr * Math.abs(Math.sin((t - tl) * 2 * PI * 1.4));
+      }
+      const base = { ...p };
+      p = mezclar(p, q, kb);
+      p.y = lerp(base.y ?? 0, q.y ?? 0, kb);
+      p.blink = q.blink ?? blinkAt(t, j * 1.3);
+      // Salto al recibir: los que «saltan» se van alto y encogen las piernas.
+      const alto = tipo === "salta" ? 0.62 : 0.18, ds = tipo === "salta" ? 0.62 : 0.38;
+      const ks = (t - (tl - 0.02)) / ds;
+      if (ks > 0 && ks < 1) {
+        const h = Math.sin(PI * ks);
+        p.y += alto * h;
+        if (tipo === "salta") { p.hipL = -0.7 * h; p.hipR = -0.7 * h; p.knL = 1.1 * h; p.knR = 1.1 * h; }
+      }
+      p.smile = 1 + 0.6 * kb + 0.4 * kr;
+    }
+    if (kbMax <= 0 && p.smile === undefined) p.smile = 1.05;
+    return { p, aP, aQ };
   }
-  const qDest = amigos.map((A, j) => qDestino((j * 2 * PI) / 10, A.lat));
-
-  function salto(t, ta) { const k = (t - ta) / 0.38; return k > 0 && k < 1 ? 0.18 * Math.sin(PI * k) : 0; }
 
   return {
     scene, camera, bloom: 0.5, vig: 0.3,
@@ -295,14 +415,25 @@ export const precio = async () => {
       for (const f of faroles) f.userData.encender(kn);
       neones.forEach((n, i) => n.encender(kn * (0.85 + 0.15 * Math.sin(t * 9 + i * 2))));
       luna.material.opacity = kn;
+      halos.forEach((h, i) => { h.material.opacity = 0.55 * kn * (0.9 + 0.1 * Math.sin(t * 6 + i)); });
+      vents.forEach((v, i) => { v.emissiveIntensity = kn * (1.3 + 0.15 * Math.sin(t * 2.3 + i * 1.7)); v.color.copy(mezclaColor("#7fb6c8", "#2a2040", kn)); });
+      torres.forEach((T0, i) => { T0.m.emissiveIntensity = 1.6 * kn; T0.m.color.copy(T0.col).lerp(new THREE.Color("#2b1d52"), kn); T0.roja.visible = kn > 0.5 && Math.sin(t * 4 + i * 2) > -0.2; });
+      estrellas.opacity = kn * (0.75 + 0.25 * Math.sin(t * 5));
       for (const c of nubes) { c.position.x += 0; c.visible = kn < 0.95; }
       nubes.forEach((c, i) => { c.position.x = [-14, 10, 24][i] + (t - 21) * 0.6; });
       mecer(palmas, t);
       flams.forEach((f, i) => { f.rotation.x = 0.04 * Math.sin(t * 3 + i * 2); });
       this.bloom = lerp(0.45, 0.9, kn);
 
+      // Amigos primero (las tajadas van a sus manos).
+      const anclas = amigos.map((A, j) => {
+        const r = poseAmigo(A, j, t);
+        A.m.pose(r.p); A.m.updateMatrixWorld(true);
+        mA.compose(r.aP, r.aQ, new V3(1, 1, 1)).premultiply(A.m.userData.arms[1].hand.matrixWorld);
+        const pp = new V3(), qq = new THREE.Quaternion(); mA.decompose(pp, qq, new V3());
+        return { p: pp, q: qq };
+      });
       // Monedas.
-      let activo = -1;
       monedas.forEach((ps, mi) => {
         const P = T[mi];
         const kAp = clamp((t - P.ap) / 0.35), sc = kAp <= 0 ? 0 : E.outBack(kAp);
@@ -312,18 +443,14 @@ export const precio = async () => {
         const raja = t > P.raja && t < P.abre ? 0.025 * Math.sin((t - P.raja) * 60) * seg(t, P.raja, P.abre) : 0;
         const sep = 0.03 * seg(t, P.raja, P.abre) + 0.32 * seg(t, P.abre, P.vuela, E.out);
         const fuera = t >= P.fin ? clamp((t - P.fin) / 0.25) : 0;
-        if (t >= P.ap && t < P.vuela + 1) activo = mi;
         ps.forEach((p, j) => {
-          const A = amigos[j];
-          p.visible = t >= P.ap && fuera < 1;
+          p.visible = t >= P.ap && fuera < 1 && (mi === 1 || t < T[1].ap);
           if (!p.visible) return;
           const ini = tmp.copy(p.userData.c).multiplyScalar(sc * (1 + sep / 0.42) + 0).applyQuaternion(qC).add(COIN).add(new V3(raja, bob, 0));
           const t0 = P.vuela + P.paso * j, k = clamp((t - t0) / P.dur), e = E.inOut(k);
           if (k <= 0) { p.position.copy(ini); p.quaternion.copy(qC); p.scale.setScalar(Math.max(0.001, sc)); return; }
-          const ta = t0 + P.dur, hop = salto(t, ta);
-          const fin = A.dest.clone().add(new V3(0, hop, 0));
-          p.position.lerpVectors(ini, fin, e); p.position.y += 0.55 * Math.sin(PI * k);
-          p.quaternion.copy(qC).slerp(qDest[j], E.out(k));
+          p.position.lerpVectors(ini, anclas[j].p, e); p.position.y += 0.55 * Math.sin(PI * k);
+          p.quaternion.copy(qC).slerp(anclas[j].q, E.out(k));
           p.scale.setScalar(Math.max(0.001, 1 - fuera));
         });
         // Aro de neón de la moneda de noche, hasta que se parte.
@@ -334,26 +461,13 @@ export const precio = async () => {
       ch2.en((t - T[1].abre) / 0.6, COIN, 1.6);
       ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.8, 1.0), 3.2);
 
-      // Amigos: miran la moneda, estiran las manos, reciben y saltan.
-      amigos.forEach((A, j) => {
-        let kb = 0, hop = 0;
-        for (const [mi, P] of T.entries()) {
-          const t0 = P.vuela + P.paso * j;
-          const sube = seg(t, t0 - 0.25, t0 + 0.3), baja = mi === 0 ? seg(t, P.fin - 0.05, P.fin + 0.4) : 0;
-          if (t >= P.ap - 0.6 && (mi === 1 || t < T[1].ap - 0.2)) kb = Math.max(kb, sube * (1 - baja));
-          hop += salto(t, t0 + P.dur);
-        }
-        const p = mezclar(vivo(t, j * 1.3, REPOSO), A.pR, kb);
-        p.blink = blinkAt(t, j * 1.3);
-        p.y = hop; p.smile = 1 + 0.6 * (hop / 0.18);
-        A.m.pose(p);
-      });
-
       // Cámara: plano calmado que gira despacio alrededor de la ronda.
       const a = lerp(-0.16, 0.16, E.inOutSine(clamp((t - 21) / 7)));
-      const d = lerp(21.5, 20.3, clamp((t - 21) / 7)), h = lerp(6.9, 6.5, clamp((t - 21) / 7));
+      // De noche la cámara baja un poco y mira más arriba: se ve el cielo morado.
+      const kc = seg(t, 24.5, 25.6, E.inOutSine);
+      const d = lerp(21.5, 20.3, clamp((t - 21) / 7)), h = lerp(lerp(6.9, 6.7, clamp((t - 21) / 3.5)), 5.5, kc);
       camera.position.set(Math.sin(a) * d, h, 1.0 + Math.cos(a) * d);
-      camera.lookAt(0, 2.15, 0.6);
+      camera.lookAt(0, lerp(2.15, 2.45, kc), 0.6);
     },
   };
 };
@@ -375,9 +489,9 @@ function nevera() {
   for (const s of [-1, 1]) g.add(at(mesh(G.box(0.18, 0.05, 0.05, 0.02), blanco), 0, H - 0.22, s * (Lz / 2 + 0.03)));
   // Hielo: losa celeste con cubitos.
   const hielo = mat("#d9f3ff", { r: 0.3 });
-  g.add(at(mesh(G.box(Lx - 2 * e, 0.4, Lz - 2 * e, 0.03), hielo), 0, e + 0.2, 0));
+  g.add(at(mesh(G.box(Lx - 2 * e, 0.45, Lz - 2 * e, 0.03), hielo), 0, e + 0.225, 0));
   const r = prng(31);
-  for (let i = 0; i < 16; i++) { const c = at(mesh(G.box(0.06, 0.06, 0.06, 0.015), mat("#eefaff", { r: 0.2, opacity: 0.9 })), (r() - 0.5) * (Lx - 0.16), e + 0.41, (r() - 0.5) * (Lz - 0.16)); c.rotation.set(r(), r(), r()); g.add(c); }
+  for (let i = 0; i < 16; i++) { const c = at(mesh(G.box(0.06, 0.06, 0.06, 0.015), mat("#eefaff", { r: 0.2, opacity: 0.9 })), (r() - 0.5) * (Lx - 0.16), e + 0.46, (r() - 0.5) * (Lz - 0.16)); c.rotation.set(r(), r(), r()); g.add(c); }
   // Botellas de agua (0.3) metidas en el hielo y latas (0.16) arriba.
   const agua = new THREE.MeshStandardMaterial({ color: "#9fdcff", roughness: 0.15, transparent: true, opacity: 0.75 });
   for (const [x, z, col] of [[-0.12, -0.24, "#2f80ff"], [-0.12, -0.1, MIA.menta], [0.0, -0.26, "#2f80ff"]]) {
@@ -389,7 +503,7 @@ function nevera() {
   }
   const latas = [];
   for (const [x, z, col] of [[0.1, 0.18, MIA.coral], [-0.04, 0.2, "#9be15d"], [0.12, 0.04, MIA.magenta], [-0.1, 0.07, MIA.amarillo], [0.12, -0.1, "#7b4dff"]]) {
-    const l = lata(col); l.position.set(x, e + 0.4, z); g.add(l); latas.push(l);
+    const l = lata(col); l.position.set(x, e + 0.45, z); g.add(l); latas.push(l);
   }
   // Tapa: pivote en el borde −x de arriba.
   const piv = at(new THREE.Group(), 0, H - 0.08, -Lz / 2); g.add(piv);
@@ -505,8 +619,7 @@ export const abordo = async () => {
   const sacador = amigo(1); const pS0 = sentar(sacador, vanA, 2);
   for (const [k, i] of [[3, 3], [4, 4], [7, 5], [2, 6], [0, 7], [5, 8], [9, 9]]) { const m = amigo(k); const p = sentar(m, vanA, i); sentados.push({ m, p, s: k * 1.1 }); }
   const lataSacada = nev.userData.latas[0];
-  const pLata = new V3(), qMano = new THREE.Quaternion(), local0 = { p: null, q: null };
-  const pinza = (k) => { sacador.userData.dedos[-1](lerp(0.3, 1.0, k)); };
+  const local0 = { m: null };
 
   // ---------- B · de noche frente al local (30.5 a 33)
   const gB = new THREE.Group(); scene.add(gB);
@@ -533,13 +646,15 @@ export const abordo = async () => {
   const luzFaro = new THREE.PointLight("#ffe6b0", 12, 12, 1.3); luzFaro.position.set(6.0, 1.4, 0.4); gB.add(luzFaro);
   const luzVanB = new THREE.PointLight(MIA.magenta, 6, 8, 1.5); luzVanB.position.set(-0.6, 1.0, 3.0); gB.add(luzVanB);
   // Chofer junto al frente de la van, del lado de la acera.
-  const cho = chofer(); cho.position.set(4.3, 0.12, 2.7); cho.rotation.y = -PI / 2 + 0.25; gB.add(cho);
+  // Ronda 2: el chofer espera de pie frente a la trompa de la van (en la calle),
+  // fuera del camino del grupo: nadie lo tapa.
+  const cho = chofer(); cho.position.set(5.6, 0, 2.15); cho.rotation.y = -0.6; gB.add(cho);
   const reloj = at(mesh(G.cyl(0.07, 0.07, 0.05, 16), mat("#1b1c21", { r: 0.5 })), 0, -0.22, 0); reloj.rotation.z = PI / 2;
   cho.userData.arms[-1].el.add(reloj);
   // El grupo camina del costado de la van hasta la puerta del local.
-  const RUTA = [new V3(1.2, 0.12, 3.4), new V3(XF - 1.0, 0.12, ZP), new V3(XF + 1.4, 0.12, ZP)];
-  const L1 = RUTA[0].distanceTo(RUTA[1]), L2 = RUTA[1].distanceTo(RUTA[2]);
-  const enRuta = (s) => (s <= L1 ? RUTA[0].clone().lerp(RUTA[1], Math.max(0, s) / L1) : RUTA[1].clone().lerp(RUTA[2], Math.min(1, (s - L1) / L2)));
+  const RUTA = [new V3(0.9, 0.12, 3.2), new V3(2.4, 0.12, 5.1), new V3(XF - 1.0, 0.12, ZP), new V3(XF + 1.4, 0.12, ZP)];
+  const LR = RUTA.slice(1).map((p, i) => RUTA[i].distanceTo(p));
+  const enRuta = (s) => { s = Math.max(0, s); for (let i = 0; i < LR.length; i++) { if (s <= LR[i] || i === LR.length - 1) return RUTA[i].clone().lerp(RUTA[i + 1], Math.min(1, s / LR[i])); s -= LR[i]; } };
   const grupo = [0, 3, 6, 9, 2].map((k, j) => ({ m: amigo(k), s0: 5.3 - 1.25 * j, f: j * 0.37 }));
   for (const G0 of grupo) gB.add(G0.m);
 
@@ -555,33 +670,45 @@ export const abordo = async () => {
         mundoA.update(t, 11);
         camino.material.map.offset.y = -(t * 11) / 6 % 1;
         nev.userData.abrir(seg(t, 28.25, 28.75, E.outBack));
-        // Mano a la lata (28.8 a 29.4), la levanta (29.5 a 30.3).
-        const p = vivo(t, 2, { ...pS0, nod: 0.18, look: -0.35 });
-        const kInc = seg(t, 28.6, 29.2) * (1 - seg(t, 29.6, 30.3));
-        p.side = 0.42 * kInc; p.bend = 0.18 * kInc; p.look = lerp(-0.1, -0.5, kInc); p.nod = lerp(0.05, 0.4, kInc);
-        sacador.pose(p); sacador.updateMatrixWorld(true);
-        lataSacada.updateMatrixWorld(true);
-        const base = lataSacada.parent.localToWorld(new V3(0.1, 0.05 + 0.4 + 0.08, 0.18));
-        const kAl = seg(t, 28.75, 29.35), kSu = seg(t, 29.5, 30.3);
-        if (t > 28.7) {
-          const pos0 = new V3(-0.55, 1.45, 0.45), cerca = base.clone().add(new V3(0.075, 0, 0));
-          const obj = kSu > 0 ? cerca.clone().lerp(new V3(-0.3, 2.05, 0.38), kSu) : pos0.clone().lerp(cerca, kAl);
-          alcanzar(sacador, -1, obj, new V3(-1, 0, 0), p, { inicios: [[-0.9, 0.3, 0.6, -0.8], [-1.4, 0.6, 0.4, -0.4], [-0.6, 0, 0.8, -1.2]] });
-          pinza(seg(t, 29.3, 29.48));
-        } else pinza(0);
+        // Mano a la lata (28.75 a 29.35), los dedos la rodean (29.3 a 29.48) y
+        // la levanta (29.5 a 30.3). Agarre: palma hacia +z, dedos hacia −x,
+        // pulgar arriba; la lata queda en el puño (dedos alrededor).
+        const poseSac = (t) => {
+          const p = vivo(t, 2, { ...pS0, nod: 0.18, look: -0.35 });
+          const kInc = seg(t, 28.6, 29.2) * (1 - seg(t, 29.6, 30.3));
+          p.side = 0.42 * kInc; p.bend = 0.18 * kInc; p.look = lerp(-0.1, -0.5, kInc); p.nod = lerp(0.05, 0.4, kInc);
+          sacador.pose(p); sacador.updateMatrixWorld(true);
+          if (t <= 28.7) { sacador.userData.dedos[-1](0.3); return; }
+          const canC = nev.localToWorld(new V3(0.1, 0.05 + 0.45 + 0.08, 0.18));
+          const kAl = seg(t, 28.75, 29.2), kBaja = seg(t, 29.1, 29.38), kSu = seg(t, 29.5, 30.3);
+          const DIRD = new V3(-1, 0, 0), NORM = new V3(0, 0, 1), OPC = { dedosDir: DIRD, wN: 2, wD: 2, inicios: [[-0.9, 0.3, 0.6, -0.8], [-1.4, 0.6, 0.4, -0.4], [-0.6, 0, 0.8, -1.2], [-0.4, -0.6, 0.3, -1.0]] };
+          const mano = sacador.userData.arms[-1].hand;
+          // Objetivo: la lata queda en el puño (offset en el marco real de la mano).
+          let objetivo = canC.clone().add(new V3(0.144, 0.05, -0.008));
+          for (let it = 0; it < 2; it++) {
+            alcanzar(sacador, -1, objetivo, NORM, { ...p }, OPC);
+            const q = mano.getWorldQuaternion(new THREE.Quaternion());
+            objetivo = canC.clone().sub(new V3(0.008, -0.144, -0.05).applyQuaternion(q));
+          }
+          const pos0 = new V3(-0.45, 1.5, 0.5), arriba = objetivo.clone().add(new V3(0, 0.28, 0));
+          const obj = kSu > 0 ? objetivo.clone().lerp(new V3(-0.38, 2.0, 0.5), kSu) : pos0.clone().lerp(arriba, kAl).lerp(objetivo, kBaja);
+          alcanzar(sacador, -1, obj, NORM, p, OPC);
+          sacador.userData.dedos[-1](lerp(0.2, 0.7, seg(t, 29.3, 29.46)));
+        };
+        if (t >= 29.45 && !local0.m) {
+          poseSac(29.45);
+          const mano = sacador.userData.arms[-1].hand;
+          lataSacada.position.set(0.1, 0.05 + 0.45, 0.18); lataSacada.quaternion.identity(); lataSacada.updateMatrixWorld(true);
+          local0.m = new THREE.Matrix4().copy(mano.matrixWorld).invert().multiply(lataSacada.matrixWorld);
+        }
+        poseSac(t);
         if (t >= 29.45) {
           const mano = sacador.userData.arms[-1].hand;
-          if (!local0.p) {
-            // Al agarrarla: guarda la lata en el marco de la mano.
-            const inv = new THREE.Matrix4().copy(mano.matrixWorld).invert();
-            const w = lataSacada.matrixWorld.clone();
-            const l = inv.multiply(w); local0.p = new V3(); local0.q = new THREE.Quaternion(); l.decompose(local0.p, local0.q, new V3());
-          }
-          const w = new THREE.Matrix4().compose(local0.p, local0.q, new V3(1, 1, 1)).premultiply(mano.matrixWorld);
+          const w = local0.m.clone().premultiply(mano.matrixWorld);
           const pp = new V3(), qq = new THREE.Quaternion(); w.decompose(pp, qq, new V3());
           lataSacada.parent.worldToLocal(pp); lataSacada.position.copy(pp);
           const qp = lataSacada.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); lataSacada.quaternion.copy(qp.multiply(qq));
-        } else { local0.p = null; lataSacada.position.set(0.1, 0.05 + 0.4, 0.18); lataSacada.quaternion.identity(); }
+        } else { lataSacada.position.set(0.1, 0.05 + 0.45, 0.18); lataSacada.quaternion.identity(); }
         for (const S of sentados) S.m.pose(vivo(t, S.s, { ...S.p, smile: 1.3, look: S.p.look ?? 0 }));
         // Cámara: arriba del asiento del copiloto, mirando hacia atrás.
         choA.pose(vivo(t, 9, pCho));
@@ -612,10 +739,12 @@ export const abordo = async () => {
           const w = walk((t - 30.5) * 1.7 + A.f, 1);
           A.m.pose({ ...w, blink: blinkAt(t, A.f * 5), look: 0.2 * Math.sin(t * 2 + A.f) });
         }
+        // Cámara alta detrás de la van, a lo largo de la acera: la trompa de la van
+        // con el chofer, y el grupo que entra al local con neón al fondo.
         camera.fov = 40; camera.updateProjectionMatrix();
-        const k = clamp((t - 30.5) / 2.5);
-        camera.position.set(lerp(-6.0, -4.8, k), lerp(4.5, 4.2, k), lerp(2.35, 2.55, k));
-        camera.lookAt(8, lerp(2.0, 1.9, k), lerp(4.4, 4.6, k));
+        const k = E.inOutSine(clamp((t - 30.5) / 2.5));
+        camera.position.set(lerp(-13.0, -11.4, k), lerp(7.2, 6.7, k), lerp(6.9, 6.6, k));
+        camera.lookAt(lerp(6.0, 6.6, k), lerp(1.8, 1.9, k), lerp(3.3, 3.5, k));
       }
     },
   };
@@ -679,7 +808,7 @@ export const nadie = async (ctx) => {
   // Dos amigos en la fila 2: el de la ventana saca una foto, el otro con lentes de sol.
   const foto = amigo(2); const pF = sentar(foto, van, 6);
   const lentes = amigo(5); const pL = sentar(lentes, van, 5);
-  const otros = [[0, 7], [7, 8], [4, 9], [8, 4]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i); return { m, p, s: k * 1.3 }; });
+  const otros = [[0, 7], [7, 8], [4, 9]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i); return { m, p, s: k * 1.3 }; });
   // Lentes de sol.
   const negro = mat("#121216", { r: 0.2, m: 0.3 }), marco = mat(MIA.magenta, { r: 0.5 });
   const lh = lentes.userData.head;
@@ -696,10 +825,22 @@ export const nadie = async (ctx) => {
   van.updateMatrixWorld(true);
   const posTel = new V3(1.52, 2.72, -1.12);
   tel.position.copy(posTel); tel.rotation.y = PI / 2;
-  const pF2 = { ...pF, twist: 0.5, look: 0.5, nod: -0.05 };
+  const pF2 = { ...pF, twist: 0.3, look: 0.38, nod: -0.05 };
   foto.pose(pF2); foto.updateMatrixWorld(true);
-  for (const s of [-1, 1]) alcanzar(foto, s, van.localToWorld(posTel.clone().add(new V3(-0.03, -0.02, -s * 0.085))), new V3(0, 0, s), pF2);
+  // Solo la mano derecha (lado de la ventana) sostiene el teléfono: el brazo
+  // izquierdo ya no cruza delante de la cara.
+  alcanzar(foto, 1, van.localToWorld(posTel.clone().add(new V3(-0.03, -0.02, -0.085))), new V3(0, 0, 1), pF2);
   const chis = chispas(24, "#ffffff", 0.08, 9); scene.add(chis);
+  // El de lentes, relajado: recostado, el brazo izquierdo sobre el respaldo
+  // vacío de al lado y la mano derecha en la panza.
+  van.updateMatrixWorld(true);
+  const pL2 = { ...pL, bend: -0.16, cock: 0.1, smile: 1.4 };
+  lentes.pose(pL2); lentes.updateMatrixWorld(true);
+  alcanzar(lentes, -1, van.localToWorld(new V3(-0.78, 2.27, -1.86)), new V3(0, -1, 0), pL2);
+  alcanzar(lentes, 1, van.localToWorld(new V3(0.12, 1.5, -1.12)), new V3(0, 0, -1), pL2);
+  // Luz de relleno coral y cian (la van por dentro se veía gris).
+  const relleno = new THREE.PointLight(MIA.coral, 3.5, 6, 1.5); relleno.position.set(0.4, 3.2, 0.2); scene.add(relleno);
+  const relleno2 = new THREE.PointLight(MIA.cian, 2.5, 6, 1.5); relleno2.position.set(-1.2, 2.8, -3.0); scene.add(relleno2);
 
   return {
     scene, camera, bloom: 0.5, vig: 0.28,
@@ -711,14 +852,15 @@ export const nadie = async (ctx) => {
       flash.material.color.setScalar(t > 34.2 && t < 34.35 ? 4 : 1);
       chis.en((t - 34.2) / 0.4, van.localToWorld(posTel.clone().add(new V3(0.03, 0.08, 0))), 0.3);
       // El de lentes: cabecea con la música, relajado.
-      const pl = vivo(t, 7, { ...pL, bend: -0.1, smile: 1.4 }); pl.nod = 0.08 * Math.sin(t * 2 * PI * 1.6); pl.look = 0.35 + 0.1 * Math.sin(t * 1.3); lentes.pose(pl);
+      const pl = vivo(t, 7, pL2); pl.bend = pL2.bend + 0.02 * Math.sin(t * 2.1); pl.nod = -0.08 + 0.07 * Math.sin(t * 2 * PI * 1.3); pl.look = 0.3 + 0.12 * Math.sin(t * 1.1); pl.cock = 0.1 + 0.05 * Math.sin(t * 2 * PI * 0.65); lentes.pose(pl);
       for (const O of otros) O.m.pose(vivo(t, O.s, { ...O.p, smile: 1.3 }));
       // Cámara en la fila 1 mirando hacia atrás a la derecha; vibra con el camino.
-      camera.fov = 56; camera.updateProjectionMatrix();
-      const k = clamp((t - 33) / 2);
-      camera.position.set(lerp(-0.75, -0.55, k), 2.75 + 0.01 * Math.sin(t * 27), lerp(1.75, 1.5, k));
-      const kp = seg(t, 33.15, 33.7);
-      camera.lookAt(lerp(0.9, 1.6, kp), 2.35, lerp(-1.75, -1.0, kp));
+      // Cámara en la fila 1, de frente a los dos: la de la foto se ve de tres
+      // cuartos y por la ventana pasa Miami.
+      camera.fov = 62; camera.updateProjectionMatrix();
+      const k = E.inOutSine(clamp((t - 33) / 2));
+      camera.position.set(lerp(-0.2, -0.05, k), 3.05 + 0.01 * Math.sin(t * 27), lerp(1.8, 1.6, k));
+      camera.lookAt(lerp(1.1, 1.3, k), 2.35, lerp(-1.6, -1.8, k));
     },
   };
 };
@@ -816,9 +958,22 @@ export const salida = async () => {
   sombrilla.add(at(mesh(new THREE.ConeGeometry(1.6, 0.6, 16, 1, true), new THREE.MeshStandardMaterial({ map: sTex, side: THREE.DoubleSide, roughness: 0.8 })), 0, 3.1, 0));
   const ch = chispas(30, "#5dff8a", 0.06, 11); scene.add(ch);
   // La van, con luces, viene de atrás de la cámara y sigue hacia el sol.
-  const van = sprinter(); van.rotation.y = PI; van.position.set(-3.4, 0, 30); scene.add(van);
+  // Ronda 2: pasa más cerca de la cámara (carril junto a la acera), más lento
+  // para que se lean las ruedas girando, con la carrocería brillante.
+  const van = sprinter(); van.rotation.y = PI; van.position.set(-4.1, 0, 30); scene.add(van);
   vidriosClaros(van, "#3a4a58", 0.55);
   van.userData.faros(0.6); van.userData.luces(0.7);
+  { const brillo = new Map(); van.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === "9fabb3") { if (!brillo.has(o.material)) { const m = o.material.clone(); m.roughness = 0.22; m.metalness = 0.35; brillo.set(o.material, m); } o.material = brillo.get(o.material); } }); }
+  // Destellos de sol en la carrocería (estrellitas que recorren el costado).
+  const destTex = canvasTex(128, 128, (c, w, h) => {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,240,200,0.7)"); g.addColorStop(1, "rgba(255,200,150,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(255,250,230,0.9)"; c.lineCap = "round";
+    for (const [a, L] of [[0, 62], [PI / 2, 62], [PI / 4, 30], [-PI / 4, 30]]) { c.lineWidth = a % (PI / 2) === 0 ? 5 : 3; c.beginPath(); c.moveTo(w / 2 - Math.cos(a) * L, h / 2 - Math.sin(a) * L); c.lineTo(w / 2 + Math.cos(a) * L, h / 2 + Math.sin(a) * L); c.stroke(); }
+  });
+  const destellos = [[3.62, 0.0], [2.05, 0.35], [3.3, 0.7]].map(([y, f]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: destTex, color: new THREE.Color("#fff2d0").multiplyScalar(2.2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.scale.setScalar(0.9); van.add(sp); return { sp, y, f };
+  });
   const U = cal.userData;
   const selloPos = U.sello.position.clone();
 
@@ -840,10 +995,17 @@ export const salida = async () => {
       U.sello.rotation.z = 0.4 * (1 - kS);
       const wp = U.tapa.localToWorld(selloPos.clone());
       ch.en((t - 36.1) / 0.45, wp, 0.35);
-      // La van: pasa junto a la cámara (36.4) y sigue hacia el atardecer.
-      const z = 22 - (t - 35.6) * 16;
+      // La van: pasa junto a la cámara (36.0) y se aleja hacia el atardecer.
+      const z = -2.2 - (t - 36.35) * 10;
       van.position.z = z; van.userData.rodar(-z);
-      van.position.y = 0.02 * Math.sin(t * 19) * (t > 35.6 ? 1 : 0);
+      van.position.y = 0.02 * Math.sin(t * 19);
+      for (const D of destellos) {
+        const ph = clamp((t - 36.05 - D.f * 0.3) / 0.85);
+        D.sp.position.set(-1.86, D.y, lerp(4.2, -3.8, ph));
+        D.sp.material.opacity = Math.sin(PI * ph) * (0.75 + 0.25 * Math.sin(t * 31 + D.f * 7));
+        D.sp.material.rotation = t * 1.5 + D.f;
+        D.sp.scale.setScalar(0.7 + 0.5 * Math.sin(PI * ph));
+      }
       // Cámara: primero el calendario; después gira y se aleja hacia la calle.
       const k = seg(t, 36.05, 37.3, E.inOut);
       camera.position.set(lerp(1.75, 0.2, k), lerp(2.05, 2.5, k), lerp(3.7, 4.6, k));

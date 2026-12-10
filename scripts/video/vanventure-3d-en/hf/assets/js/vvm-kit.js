@@ -122,7 +122,8 @@ export function sprinter(o = {}) {
     p.add(at(mesh(G.box(0.14, 0.42, L - 1.0, 0.06), negro), x + s * 0.02, yB + 0.28, -0.3));
     const esp = at(mesh(G.box(0.32, 0.42, 0.12, 0.05), negro), s * (W / 2 + 0.18), yB + 1.95, 3.25); p.add(esp);
     // Pared de adentro (tapiz) para que de cerca no se vea hueca.
-    p.add(at(mesh(G.box(0.04, yV0 - yF, L - 1.4, 0.02), interior), s * (W / 2 - 0.13), (yF + yV0) / 2, -0.95));
+    // (Del lado de la puerta va en dos tramos: antes tapaba el hueco de la puerta.)
+    for (const [z0, z1] of conPuerta ? [[-5.05, 0.55], [2.35, 3.15]] : [[-5.05, 3.15]]) p.add(at(mesh(G.box(0.04, yV0 - yF, z1 - z0, 0.02), interior), s * (W / 2 - 0.13), (yF + yV0) / 2, (z0 + z1) / 2));
     return p;
   };
   pared(1, false);
