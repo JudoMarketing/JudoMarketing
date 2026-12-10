@@ -672,7 +672,7 @@ export async function evaluan(ctx) {
   // Ronda 3: el reloj tapaba la última «I» de «MIAMI» y su campana pisaba la mano
   // derecha de A. El reloj (la ficha más alta) baja a la izquierda, debajo del
   // título y lejos de las manos; el tráfico (bajo) pasa a la esquina de la ruta.
-  const P_TRAF = [0.45, -0.16], P_TIEM = [-0.58, 0.35], P_DIST = [0.66, 0.53];
+  const P_TRAF = [0.3, -0.16], P_TIEM = [-0.58, 0.35], P_DIST = [0.66, 0.53];
   // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
   // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
   const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];

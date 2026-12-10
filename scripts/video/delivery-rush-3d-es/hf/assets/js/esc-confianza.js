@@ -1273,9 +1273,9 @@ export async function local(ctx) {
   const mTorre = monedas[5];
   const DOOR = EST[7].clone().setY(0.1 + RM + 0.006);
   // Ronda 3: arco más bajo (antes subía a los 220 px de arriba).
-  const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 6.0, -2.3)), V(RANURA.x, 6.2, RANURA.z + 5), RANURA);
-  const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 5.6, RANURA.z + 5), B.localToWorld(V(0, 6.0, -2.3)), DOOR);
-  const TILT = [0.25, 0.3]; // ronda 3: mira menos hacia arriba (las monedas no bajan al subtítulo)
+  const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 5.3, -2.3)), V(RANURA.x, 5.5, RANURA.z + 5), RANURA);
+  const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 5.0, RANURA.z + 5), B.localToWorld(V(0, 5.3, -2.3)), DOOR);
+  const TILT = [0.12, 0.15]; // ronda 3: mira menos hacia arriba (las monedas no bajan al subtítulo)
   const LEJOS = 1.0, ALZA = -0.5;
   const T = { local: [41.75, 42.5], ida: [45.98, 46.62], tapa: [46.3, 46.55], vuelta: [46.68, 47.5], apaga: [46.85, 47.55] };
   function update(t) {

@@ -326,8 +326,8 @@ export async function ganancia(ctx) {
   const placa15Tex = canvasTex(1024, 683, (g, w, h) => {
     g.fillStyle = "#4a4d56"; roundRect(g, 0, 0, w, h, 80); g.fill();
     g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.font = "700 345px Poppins"; g.fillStyle = "#f2f3f6"; g.fillText("15 %", w / 2, 292);
-    g.font = "600 300px Poppins"; g.fillStyle = "#d4d7de"; g.fillText("la app", w / 2, 570);
+    // Vendito: «la app» se quitó (su «a» medía 33 px, bajo el mínimo de 40).
+    g.font = "700 345px Poppins"; g.fillStyle = "#f2f3f6"; g.fillText("15 %", w / 2, 462);
   });
   placa15Tex.colorSpace = THREE.SRGBColorSpace;
   // El grupo tiene el origen abajo (crece desde el piso, sin hundirse).
@@ -1074,7 +1074,7 @@ export async function caminos(ctx) {
       // de sus manos y en «tu tiempo se paga» (68.58) sube la vista al reloj.
       // Respira y cambia el peso de pie (las monedas van con sus manos).
       const pPeso = {}, dPeso = cargarPeso(pPeso, vaiven(t, 61.6, 2.9, 0.018));
-      c.pose({ ...p, ...pPeso, look: key(t, [[61.5, -0.1], [62.6, -0.28], [64.6, -0.28], [65.3, 0.0], [66.7, 0.0], [67.22, -0.09], [67.6, -0.09], [68.05, 0.0], [68.3, 0.0], [68.8, -0.3], [70.2, -0.3], [70.75, -0.05]]), nod: key(t, [[61.5, 0.02], [65.9, -0.02], [66.7, 0.04], [67.22, 0.26], [67.6, 0.26], [68.05, 0.4], [68.3, 0.38], [68.8, -0.14], [70.2, -0.12], [70.75, 0.05]]), blink: blinkAt(t, 2), smile: lerp(1, 1.4, seg(t, 67.5, 68.0)), smileW: lerp(1, 1.12, seg(t, 67.5, 68.0)) });
+      c.pose({ ...p, ...pPeso, look: key(t, [[61.5, -0.1], [62.6, -0.28], [64.6, -0.28], [65.3, 0.0], [66.7, 0.0], [67.22, -0.09], [67.6, -0.09], [68.05, 0.0], [68.3, 0.0], [68.8, -0.3], [70.2, -0.3], [70.75, -0.05]]), nod: key(t, [[61.5, 0.02], [65.9, -0.02], [66.7, 0.04], [67.22, 0.26], [67.6, 0.26], [68.05, 0.16], [68.3, 0.15], [68.8, -0.14], [70.2, -0.12], [70.75, 0.05]]), blink: blinkAt(t, 2), smile: lerp(1, 1.4, seg(t, 67.5, 68.0)), smileW: lerp(1, 1.12, seg(t, 67.5, 68.0)) });
       correrCuerpo(c, dPeso); respirar(c, t, 2.1);
       ponDedos(c, dedos0, dedosCup, clamp(kc));
       for (const q of mons) {
