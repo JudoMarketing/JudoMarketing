@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>VanVenture MIA 3D</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/js/subs.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three.module.js", "three/addons/": "./assets/lib/jsm/" } }
+    </script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
+      @font-face { font-family: "Fredoka"; font-weight: 300 700; src: url("assets/fonts/Fredoka.ttf") format("truetype"); }
+      /* Marca de VanVenture (su logo): coral, amarillo, menta de día; magenta, cian y morado de noche. */
+      :root { --coral: #ff8a6b; --amarillo: #ffd75e; --menta: #7fe8c8; --magenta: #ff2f9e; --cian: #22e3ff; --morado: #2a1147; --tinta: #241036; --blanco: #fffaf2; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #140a26; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #140a26; font-family: "Poppins", sans-serif; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+
+      /* Titulares (el texto en pantalla del guion): zona de y 250 a 560, centrados,
+         lejos de los bordes y de los botones de la app. Cada uno es una
+         calcomanía con borde grueso, un poco girada, como el logo. */
+      .hl { position: absolute; left: 70px; right: 70px; top: 250px; display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; font-family: "Fredoka", sans-serif; text-align: center; }
+      .hl .st { display: inline-block; font-weight: 700; font-size: 92px; line-height: 1.0; letter-spacing: 0.5px; padding: 18px 38px 22px; border-radius: 34px; border: 7px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta), 0 18px 40px rgba(20, 8, 36, .45); color: var(--tinta); background: var(--amarillo); transform: rotate(-2deg); }
+      .hl .st.g { font-size: 104px; }
+      .hl .st.c { background: var(--coral); }
+      .hl .st.m { background: var(--menta); }
+      .hl .st.w { background: var(--blanco); }
+      .hl .st.n { background: var(--magenta); color: #fff; border-color: #fff; box-shadow: 0 10px 0 #2a1147, 0 0 46px rgba(255, 47, 158, .65); }
+      .hl .st.k { background: var(--cian); color: var(--tinta); border-color: #fff; box-shadow: 0 10px 0 #2a1147, 0 0 46px rgba(34, 227, 255, .6); }
+      .hl .st.r { transform: rotate(2deg); }
+      .hl .chico { display: inline-block; font-weight: 600; font-size: 50px; padding: 8px 26px 12px; border-radius: 999px; background: var(--tinta); color: #fff; transform: rotate(-1deg); }
+      .hl .fila { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+      .hl .chip { display: inline-block; font-weight: 600; font-size: 48px; padding: 8px 24px 12px; border-radius: 999px; border: 5px solid var(--tinta); background: #fff; color: var(--tinta); }
+      .hl .chip.n { border-color: #fff; background: var(--morado); color: #fff; box-shadow: 0 0 26px rgba(34, 227, 255, .55); }
+      .hl .cuenta { font-weight: 700; font-size: 120px; line-height: 1; color: #fff; -webkit-text-stroke: 8px var(--tinta); paint-order: stroke fill; text-shadow: 0 10px 0 var(--tinta); }
+      .hl .cuenta b { color: var(--amarillo); }
+      .hl .cuenta.n b { color: var(--cian); }
+
+      /* Subtítulos (la voz): franja de y 1390 a 1530, sobre los botones de la app. */
+      .cap { position: absolute; left: 100px; right: 100px; top: 1392px; text-align: center; color: #fff; font-weight: 700; font-size: 52px; line-height: 1.14; opacity: 0;
+        text-shadow: 0 3px 0 rgba(20, 8, 36, .5), 0 0 22px rgba(20, 8, 36, .8); }
+      .cap .pl { background: rgba(26, 12, 44, .84); padding: 4px 20px 8px; border-radius: 22px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .cap b { color: var(--amarillo); font-weight: 700; }
+
+      /* Cierre: el atardecer de Miami del logo (de coral a morado). */
+      #velo { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 80% 30% at 50% 36%, rgba(255, 215, 94, .45), rgba(255, 215, 94, 0) 100%), linear-gradient(180deg, #ff9a6b 0%, #ff5f8f 38%, #b0248f 66%, #2a1147 100%); }
+      #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding-bottom: 120px; opacity: 0; font-family: "Fredoka", sans-serif; }
+      #cierre img { width: 760px; height: auto; filter: drop-shadow(0 20px 40px rgba(42, 17, 71, .45)); }
+      #cierre .fecha { font-weight: 700; font-size: 96px; color: #fff; -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; text-shadow: 0 8px 0 var(--tinta); margin-top: -10px; }
+      #cierre .bio { font-weight: 600; font-size: 54px; color: #fff; background: var(--tinta); padding: 8px 30px 12px; border-radius: 999px; }
+      #cierre .web { font-weight: 700; font-size: 62px; color: var(--tinta); background: var(--amarillo); border: 7px solid var(--tinta); padding: 16px 46px 22px; border-radius: 999px; box-shadow: 0 10px 0 var(--tinta); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div id="hls"></div>
+      <div id="caps"></div>
+      <div id="velo"></div>
+      <div id="cierre">
+        <img src="assets/img/logo-vvm.png" alt="VanVenture MIA" />
+        <div class="fecha">PICK YOUR DATE</div>
+        <div class="bio">Link in bio</div>
+        <div class="web">vanventuremia.com</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      const CORTES_S = [3, 7, 11, 15, 19, 21, 28, 33, 35];
+      window.CORTES_X = CORTES_S;
+
+      // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo.
+      const HL = [
+        [0, 3, `<span class="st c">MIAMI GROUP TRIP?</span><span class="st w g r" data-t="0.9">DON'T BOOK 3 UBERS</span>`],
+        [3, 7, `<span class="st g">RENT THE WHOLE VAN</span><span class="chico" data-t="5.7">No strangers</span>`],
+        [7, 8.3, `<span class="st m g">UP TO 10 PEOPLE</span>`],
+        [8.3, 9.6, `<span class="st c g r">LOCAL DRIVER</span>`],
+        [9.6, 11, `<span class="st g">7 HOURS</span>`],
+        [11, 15, `<span class="st">DAY · 10 AM-5 PM</span><span class="fila"><span class="chip" data-t="11.5">Wynwood</span><span class="chip" data-t="12.5">3 beaches</span><span class="chip" data-t="13.5">Upper Keys</span></span>`],
+        [15, 19, `<span class="st n">NIGHT · 9 PM-4 AM</span><span class="fila"><span class="chip n" data-t="15.5">Rooftops</span><span class="chip n" data-t="16.5">Wynwood bars</span><span class="chip n" data-t="17.5">South Pointe</span></span>`],
+        [19, 21, `<span class="st m">OR BUILD YOUR</span><span class="st m r">OWN ROUTE</span>`],
+        [21, 24.8, `<span class="st">DAY</span><span class="cuenta" data-t="21.4">$890 ÷ 10</span><span class="cuenta" data-t="23.2">= <b>$89</b> each</span>`],
+        [24.8, 28, `<span class="st n">NIGHT</span><span class="cuenta n" data-t="25.1">$990 ÷ 10</span><span class="cuenta n" data-t="26.0">= <b>$99</b> each</span>`],
+        [28, 30.5, `<span class="st m">SNACKS + SOFT DRINKS</span><span class="chico" data-t="28.8">No alcohol in the van</span>`],
+        [30.5, 33, `<span class="st c">DRIVER WAITS</span><span class="st w r">AT EVERY STOP</span>`],
+        [33, 35, `<span class="st">NOBODY DRIVES.</span><span class="st c r" data-t="33.8">NOBODY PARKS.</span>`],
+        [35, 37.4, `<span class="st m">FULL REFUND</span><span class="chico" data-t="35.6">up to 48 h before</span>`],
+      ];
+      const hls = document.getElementById("hls");
+      HL.forEach(([a, z, html], i) => {
+        const el = document.createElement("div");
+        el.className = "hl"; el.innerHTML = html; hls.appendChild(el);
+        // El gancho ya está en pantalla en el cuadro 0.
+        if (a === 0) tl.set(el, { opacity: 1 }, 0);
+        else tl.fromTo(el, { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "back.out(2)" }, a);
+        el.querySelectorAll("[data-t]").forEach((p) => {
+          const t = parseFloat(p.dataset.t);
+          tl.fromTo(p, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.2)" }, t);
+        });
+        tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+      });
+
+      // Subtítulos de la voz.
+      const caps = document.getElementById("caps");
+      (window.SUBS || []).forEach((s, i, all) => {
+        const el = document.createElement("div");
+        el.className = "cap";
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b>${w}</b>`)}</span>`;
+        caps.appendChild(el);
+        const prev = all[i - 1], next = all[i + 1];
+        const pegadoAntes = prev && Math.abs(prev.t1 - s.t0) < 0.06;
+        const pegadoDespues = next && Math.abs(next.t0 - s.t1) < 0.06;
+        if (pegadoAntes) tl.set(el, { opacity: 1 }, s.t0);
+        else tl.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, s.t0);
+        if (pegadoDespues) tl.set(el, { opacity: 0 }, next.t0);
+        else tl.to(el, { opacity: 0, duration: 0.1 }, s.t1 - 0.1);
+      });
+
+      // Cierre: entra en 37.4 sobre la van que se va.
+      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 37.3);
+      tl.to("#cierre", { opacity: 1, duration: 0.3 }, 37.45);
+      tl.fromTo("#cierre img", { scale: 0.6, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.6, ease: "back.out(1.6)" }, 37.45);
+      tl.fromTo("#cierre .fecha", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, 37.9);
+      tl.fromTo("#cierre .bio", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 38.2);
+      tl.fromTo("#cierre .web", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 38.4);
+      tl.set({}, {}, 40);
+    </script>
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>

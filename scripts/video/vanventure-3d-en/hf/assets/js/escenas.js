@@ -1,0 +1,32 @@
+// Orden de las escenas de «VanVenture MIA 3D» (borrador visual, sin voz) y
+// sus cortes. Los segundos salen de la tabla del guion de 40 s (guion.md).
+// Cada escena usa los segundos del video en su update(t).
+import { gancho, vanentera, grupo } from "./esc-gancho.js";
+import { dia, noche, ruta } from "./esc-rutas.js";
+import { precio, abordo, nadie, salida } from "./esc-precio.js";
+
+export const DURACION = 40;
+export const ESCENAS = [
+  { id: "gancho", t0: 0, t1: 3, build: gancho, dolly: 1 },        // Don't split your Miami group into three Ubers.
+  { id: "vanentera", t0: 3, t1: 7, build: vanentera, dolly: 1 },  // Rent one private van instead. The whole van. No strangers.
+  { id: "grupo", t0: 7, t1: 11, build: grupo, dolly: 1 },         // Up to ten people. A local driver. Seven hours.
+  { id: "dia", t0: 11, t1: 15, build: dia, dolly: 1 },            // By day: Wynwood, three beaches, or the Upper Keys.
+  { id: "noche", t0: 15, t1: 19, build: noche, dolly: 1 },        // By night: rooftops, Wynwood bars, or South Pointe beach.
+  { id: "ruta", t0: 19, t1: 21, build: ruta, dolly: 1 },          // Or build your own route.
+  { id: "precio", t0: 21, t1: 28, build: precio, dolly: 1 },      // $890 the whole van; ÷10 = $89 each; nights $99.
+  { id: "abordo", t0: 28, t1: 33, build: abordo, dolly: 1 },      // Snacks and soft drinks on board. Driver waits at every stop.
+  { id: "nadie", t0: 33, t1: 35, build: nadie, dolly: 1 },        // Nobody drives. Nobody parks.
+  { id: "salida", t0: 35, t1: 40, build: salida, dolly: 1 },      // Full refund up to 48 h before. Pick your date (la tarjeta HTML tapa desde 37.4).
+];
+// mode: 1 fundido, 4 zoom con desenfoque, 5 destello. Cortes cortos: el video va rápido.
+export const CORTES = [
+  { at: 3, dur: 0.25, from: 0, to: 1, mode: 4 },
+  { at: 7, dur: 0.2, from: 1, to: 2, mode: 1 },
+  { at: 11, dur: 0.25, from: 2, to: 3, mode: 4 },
+  { at: 15, dur: 0.2, from: 3, to: 4, mode: 5 },
+  { at: 19, dur: 0.2, from: 4, to: 5, mode: 1 },
+  { at: 21, dur: 0.25, from: 5, to: 6, mode: 4 },
+  { at: 28, dur: 0.2, from: 6, to: 7, mode: 1 },
+  { at: 33, dur: 0.2, from: 7, to: 8, mode: 4 },
+  { at: 35, dur: 0.2, from: 8, to: 9, mode: 1 },
+];

@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · VanVenture MIA 3D, primero un borrador visual:** «Hazme un
+  borrador visual primero, nada complejo, solo visuales y subtítulos, luego
+  haremos mejora de las imágenes y sonidos. Debe ser informativo. Es una
+  compañía de tours y debe ser divertido y es en Miami, así que no escatimes
+  en recursos de diseño. Ten cuidado con los tamaños de las cosas.» Su guion
+  de 40 s, en inglés. Vendito lo hace en el 3D de juguete de Delivery Rush,
+  con todo a escala real (`scripts/video/vanventure-3d-en/`).
 - **10 dic · Delivery Rush 3D aprobado, y el próximo más rápido:** vio la
   versión 4: «me gustó». Quedan aprobados los dos cambios de texto («Así
   tienes un conductor motivado» y «el 85 % de la tarifa de cada viaje»).
