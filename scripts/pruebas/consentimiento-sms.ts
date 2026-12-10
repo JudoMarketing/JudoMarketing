@@ -132,14 +132,21 @@ async function main() {
   }
   {
     textos.length = 0;
+    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550100", sms_consent_source: "confirmar" });
+    const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
+    ok(textos.length === 1 && textos[0].to === "+13055550100", `con consentimiento y el mismo teléfono que Stripe: un texto (${textos[0]?.to})`);
+    ok(r.includes("texto a +13055550100"), `el resumen lo dice: «${r}»`);
+  }
+  {
+    // Regla 2 (Junior, 10 dic): el consentimiento vale para el teléfono que se marcó.
+    textos.length = 0;
     const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "confirmar" });
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
-    ok(textos.length === 1 && textos[0].to === "+13055550199", `con consentimiento: un texto al teléfono de la casilla, no al de Stripe (${textos[0]?.to})`);
-    ok(r.includes("texto a +13055550199"), `el resumen lo dice: «${r}»`);
+    ok(textos.length === 0 && r.includes("el teléfono de Stripe (+13055550100) no es el que dio el consentimiento (+13055550199)"), `regla 2, Stripe con otro teléfono: no sale texto y el resumen lo dice: «${r}»`);
   }
   {
     textos.length = 0;
-    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "confirmar" });
+    const { st, inv, sub } = escenario({ sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550100", sms_consent_source: "confirmar" });
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaNoche);
     ok(textos.length === 0 && r.includes(c.FUERA_DE_HORARIO), `a las 10 p.m.: no sale texto y el resumen lo dice: «${r}»`);
   }
@@ -149,11 +156,21 @@ async function main() {
     const q = { select: () => q, eq: () => q, order: () => q, limit: async () => ({ data: filas, error: null }) };
     return { from: () => q } as unknown as SupabaseClient;
   };
-  const cliente = { id: "cus_1", metadata: { sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: "+13055550199", sms_consent_source: "acepto" } } as unknown as Stripe.Customer;
+  const conSi = (telefono: string) => ({ id: "cus_1", phone: "+13055550199", metadata: { sms_consent: "si", sms_consent_at: "2026-12-10T15:00:00Z", sms_consent_phone: telefono, sms_consent_source: "acepto" } }) as unknown as Stripe.Customer;
+  const cliente = conSi("+13055550199");
   const e1 = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: false, phone: null, created_at: "2026-12-11T15:00:00Z", source: "intake" }]));
-  ok(!e1.si && e1.desde === "tabla", "un «no» más nuevo en la tabla gana al «sí» de Stripe");
+  ok(!e1.si && /no coinciden/.test(e1.motivo), `regla 1: tabla «no» y Stripe «sí» → gana el «no» («${e1.motivo}»)`);
+  const e1b = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: false, phone: null, created_at: "2026-12-01T15:00:00Z", source: "acepto" }]));
+  ok(!e1b.si && /no coinciden/.test(e1b.motivo), "regla 1: aunque el «no» de la tabla sea más viejo que el «sí» de Stripe, gana el «no»");
+  const e1c = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: true, phone: "+13055550177", created_at: "2026-12-10T15:00:00Z", source: "acepto" }]));
+  ok(!e1c.si && /no coinciden/.test(e1c.motivo), "regla 1: los dos dicen «sí» pero con teléfonos distintos → no");
+  const e1d = await estadoConsentimiento(cliente, "cliente@ejemplo.com", tablaFalsa([{ consent: true, phone: "(305) 555-0199", created_at: "2026-12-10T15:00:00Z", source: "acepto" }]));
+  ok(e1d.si && e1d.telefono === "+13055550199", "tabla y Stripe coinciden (sí, mismo teléfono, el de la ficha) → se manda");
+  const caida = { from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: null, error: new Error("caída") }) }) }) }) }) } as unknown as SupabaseClient;
+  const e1e = await estadoConsentimiento(cliente, "cliente@ejemplo.com", caida);
+  ok(!e1e.si, "si la tabla no contesta, no se puede comparar con Stripe → no se manda");
   const e2 = await estadoConsentimiento(null, "cliente@ejemplo.com", tablaFalsa([{ consent: true, phone: "(305) 555-0123", created_at: "2026-12-11T15:00:00Z", source: "confirmar" }]));
-  ok(e2.si && e2.telefono === "+13055550123", "sin cliente en Stripe, vale la tabla por correo");
+  ok(!e2.si && /no tiene teléfono/.test(e2.motivo), `regla 2: sin ficha de Stripe con teléfono no se manda («${e2.motivo}»)`);
   const e3 = await estadoConsentimiento(null, "nadie@ejemplo.com", tablaFalsa([]));
   ok(!e3.si && e3.desde === null, "sin ningún registro: no hay consentimiento");
 
@@ -162,15 +179,16 @@ async function main() {
   const casosIntake: [string, typeof tabla, string | null][] = [
     ["intake «sí» con un teléfono distinto al de Stripe → no se manda", [{ consent: true, phone: "+13055550199", created_at: "2026-12-10T15:00:00Z", source: "intake" }], null],
     ["intake «sí» con el mismo teléfono que Stripe → se manda", [{ consent: true, phone: "(305) 555-0100", created_at: "2026-12-10T15:00:00Z", source: "intake" }], "+13055550100"],
-    ["acepto «sí» → se manda, a su teléfono", [{ consent: true, phone: "+13055550177", created_at: "2026-12-10T15:00:00Z", source: "acepto" }], "+13055550177"],
-    ["confirmar «sí» → se manda", [{ consent: true, phone: "+13055550188", created_at: "2026-12-10T15:00:00Z", source: "confirmar" }], "+13055550188"],
+    ["acepto «sí» con el teléfono de Stripe → se manda", [{ consent: true, phone: "+13055550100", created_at: "2026-12-10T15:00:00Z", source: "acepto" }], "+13055550100"],
+    ["confirmar «sí» con el teléfono de Stripe → se manda", [{ consent: true, phone: "+13055550100", created_at: "2026-12-10T15:00:00Z", source: "confirmar" }], "+13055550100"],
+    ["acepto «sí» con otro teléfono que el de Stripe → no se manda (regla 2)", [{ consent: true, phone: "+13055550177", created_at: "2026-12-10T15:00:00Z", source: "acepto" }], null],
     [
       "acepto «sí» y después un intake «sí» con otro teléfono → no cuenta el intake; sigue el de acepto",
       [
-        { consent: true, phone: "+13055550177", created_at: "2026-12-09T15:00:00Z", source: "acepto" },
+        { consent: true, phone: "+13055550100", created_at: "2026-12-09T15:00:00Z", source: "acepto" },
         { consent: true, phone: "+13055550199", created_at: "2026-12-10T15:00:00Z", source: "intake" },
       ],
-      "+13055550177",
+      "+13055550100",
     ],
     [
       "acepto «sí» y después un intake «no» → apaga",
@@ -186,7 +204,7 @@ async function main() {
     textos.length = 0;
     const { st, inv, sub } = escenario({});
     const r = await ultimoAviso(st, inv, sub, "ejemplo.com", diezDeLaManana);
-    const bien = esperado ? textos.length === 1 && textos[0].to === esperado : textos.length === 0 && r.includes(c.SIN_CONSENTIMIENTO);
+    const bien = esperado ? textos.length === 1 && textos[0].to === esperado : textos.length === 0 && (r.includes(c.SIN_CONSENTIMIENTO) || r.includes("no es el que dio el consentimiento"));
     ok(bien, `${que} (${textos.map((t) => t.to).join(", ") || "sin texto"})`);
   }
   tabla = [];

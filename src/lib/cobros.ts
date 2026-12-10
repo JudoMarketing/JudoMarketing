@@ -417,7 +417,7 @@ export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.S
       await sendBrandedEmail(correo, asunto, html, { replyTo: ADMIN });
       hecho.push(`correo a ${correo}`);
     } else hecho.push(correo ? "el correo no salió (SMTP sin configurar)" : "sin correo del cliente en Stripe");
-    if (!sms.si || !sms.telefono) hecho.push(SIN_CONSENTIMIENTO);
+    if (!sms.si || !sms.telefono) hecho.push(sms.motivo || SIN_CONSENTIMIENTO);
     else if (!horarioPermitidoSms(ahora)) hecho.push(FUERA_DE_HORARIO);
     else hecho.push((await mandarTexto(sms.telefono, texto)) ? `texto a ${sms.telefono}` : `el texto a ${sms.telefono} no salió (revisar Twilio)`);
   } else {

@@ -10,8 +10,9 @@
 //    `sms_consent_version`, `sms_consent_source`). cobros.ts ya tiene el
 //    cliente de Stripe en la mano y la lee sin otra consulta; también se ve en
 //    el panel de Stripe.
-// Si las dos no coinciden (por ejemplo, Stripe no se pudo actualizar), manda
-// la más nueva. Sin ningún registro, no hay consentimiento.
+// Si las dos no coinciden, gana el «no» (Junior, 10 dic), y el consentimiento
+// vale solo para el teléfono que se marcó: si el de Stripe es otro, no se manda.
+// Sin ningún registro, no hay consentimiento.
 //
 // El intake es público (cualquiera puede llenarlo con el correo de otro), y
 // el texto de cobro lleva el enlace de pago y el monto. Por eso un «sí» del
@@ -29,6 +30,7 @@ import {
   TEXTO_CONFIRMACION_SMS,
   VERSION_TEXTO,
   horarioPermitidoSms,
+  SIN_CONSENTIMIENTO,
   type FuenteSms,
   type IdiomaSms,
 } from "@/lib/consentimiento-sms";
@@ -134,6 +136,8 @@ export type EstadoSms = {
   /** De dónde salió: la metadata de Stripe, la tabla, o ninguna. */
   desde: "stripe" | "tabla" | null;
   cuando: string | null;
+  /** Por qué no se manda, en palabras para el resumen a Junior (vacío si se manda). */
+  motivo: string;
 };
 
 type FilaSms = { consent: boolean; phone: string | null; created_at: string; source: string | null };
@@ -169,36 +173,58 @@ async function filasDeLaTabla(sb: SupabaseClient, clienteId: string | null, corr
 }
 
 /**
- * ¿Este cliente aceptó textos, y a qué teléfono? Junta la metadata de Stripe
- * y los últimos registros de la tabla, descarta los que no valen (un «sí» del
- * intake con un teléfono distinto al de Stripe) y manda el más nuevo. Solo
- * «sí» con un teléfono válido cuenta como sí. Si la tabla no contesta, vale
- * Stripe.
+ * ¿Este cliente aceptó textos, y a qué teléfono? Reglas de Junior (10 dic 2026):
+ * 1. Si la tabla y la ficha de Stripe no coinciden, gana el «no».
+ * 2. El consentimiento vale para el teléfono que se marcó: si el teléfono de
+ *    Stripe es otro (o no hay), no se manda y el resumen lo dice.
+ * Se toma el registro más nuevo que vale de cada lado (un «sí» del intake con
+ * un teléfono distinto al de Stripe no vale). Si la tabla no contesta, no se
+ * puede comprobar la regla 1 y tampoco se manda.
  */
 export async function estadoConsentimiento(
   cliente: Stripe.Customer | null,
   correo: string,
   sb: SupabaseClient | null = base()
 ): Promise<EstadoSms> {
+  const no = (motivo: string, desde: EstadoSms["desde"] = null, cuando: string | null = null, telefono: string | null = null): EstadoSms => ({ si: false, telefono, desde, cuando, motivo });
   const m = cliente?.metadata ?? {};
-  const candidatos: (FilaSms & { desde: "stripe" | "tabla" })[] = [];
-  if (m.sms_consent) {
-    candidatos.push({ consent: m.sms_consent === "si", phone: m.sms_consent_phone || null, created_at: m.sms_consent_at || "", source: m.sms_consent_source || null, desde: "stripe" });
-  }
+  const deStripe: FilaSms | null = m.sms_consent
+    ? { consent: m.sms_consent === "si", phone: m.sms_consent_phone || null, created_at: m.sms_consent_at || "", source: m.sms_consent_source || null }
+    : null;
+  let filas: FilaSms[] = [];
   if (sb) {
-    const filas = await filasDeLaTabla(sb, cliente?.id ?? null, correo).catch((e) => {
-      console.error("consentimiento-sms: la tabla no contestó; uso Stripe", e instanceof Error ? e.message : e);
-      return [] as FilaSms[];
-    });
-    candidatos.push(...filas.map((f) => ({ ...f, desde: "tabla" as const })));
+    try {
+      filas = await filasDeLaTabla(sb, cliente?.id ?? null, correo);
+    } catch (e) {
+      console.error("consentimiento-sms: la tabla no contestó", e instanceof Error ? e.message : e);
+      return no(`${SIN_CONSENTIMIENTO} (no se pudo leer la tabla de consentimientos para compararla con Stripe)`);
+    }
+  } else if (deStripe?.consent) {
+    return no(`${SIN_CONSENTIMIENTO} (sin conexión a la tabla de consentimientos para compararla con Stripe)`);
   }
-  // El más nuevo de los que valen; con la misma hora, gana la tabla (la prueba).
-  const gana = candidatos
-    .filter((f) => vale(f, cliente?.phone))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at) || (a.desde === "tabla" ? -1 : 1))[0];
-  if (!gana) return { si: false, telefono: null, desde: null, cuando: null };
+  const masNueva = (xs: FilaSms[]) => xs.filter((f) => vale(f, cliente?.phone)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+  const tabla = masNueva(filas);
+  const stripe = deStripe && vale(deStripe, cliente?.phone) ? deStripe : null;
+  if (!tabla && !stripe) return no(SIN_CONSENTIMIENTO);
+  // Regla 1: si los dos lados dicen algo y no coinciden (sí/no o teléfono), gana el «no».
+  if (tabla && stripe && (tabla.consent !== stripe.consent || (tabla.consent && telefonoE164(tabla.phone) !== telefonoE164(stripe.phone)))) {
+    return no(`${SIN_CONSENTIMIENTO} (la tabla de consentimientos y la ficha de Stripe no coinciden: gana el «no»)`, "tabla", tabla.created_at || null);
+  }
+  const gana = tabla ?? stripe!;
+  const desde = tabla ? "tabla" : "stripe";
   const telefono = telefonoE164(gana.phone);
-  return { si: gana.consent && Boolean(telefono), telefono, desde: gana.desde, cuando: gana.created_at || null };
+  if (!gana.consent || !telefono) return no(SIN_CONSENTIMIENTO, desde, gana.created_at || null, telefono);
+  // Regla 2: el consentimiento vale para el teléfono que se marcó.
+  const deFicha = telefonoE164(cliente?.phone);
+  if (deFicha !== telefono) {
+    return no(
+      deFicha
+        ? `el teléfono de Stripe (${deFicha}) no es el que dio el consentimiento (${telefono}): no se mandó texto`
+        : `la ficha de Stripe no tiene teléfono y el consentimiento es para ${telefono}: no se mandó texto`,
+      desde, gana.created_at || null, telefono
+    );
+  }
+  return { si: true, telefono, desde, cuando: gana.created_at || null, motivo: "" };
 }
 
 /**

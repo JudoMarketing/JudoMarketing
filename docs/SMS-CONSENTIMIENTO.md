@@ -49,8 +49,19 @@ URL para Twilio (opt-in de la campaña): `https://www.judomarketing.net/sms`.
    en el panel de Stripe. Si el cliente todavía no existe en Stripe, queda
    solo en la tabla.
 
-Si las dos no coinciden (por ejemplo, Stripe no se pudo actualizar), manda
-la más nueva. La última vez que el cliente guarda la casilla es la que
+**Las dos reglas de Junior (10 dic 2026):**
+
+1. **Si la tabla y la ficha de Stripe no coinciden, gana el «no»: no se
+   manda texto.** Se compara el registro más nuevo que vale de cada lado:
+   si uno dice «sí» y el otro «no», o los dos dicen «sí» con teléfonos
+   distintos, no se manda. Si la tabla no contesta, tampoco (no se puede
+   comparar).
+2. **El consentimiento vale para el teléfono que se marcó.** Si el teléfono
+   de la ficha de Stripe (Customer → phone) es otro, o la ficha no tiene
+   teléfono, no se manda texto y el resumen a Junior lo dice con los dos
+   números.
+
+Dentro de la tabla, la última vez que el cliente guarda la casilla es la que
 vale: si la deja sin marcar, queda en «no». Sin ningún registro, no hay
 consentimiento.
 
@@ -81,11 +92,13 @@ teléfono en la última hora.
 ## Qué cambia en los cobros
 
 `ultimoAviso` (`src/lib/cobros.ts`) manda el texto solo si el cliente dijo
-que sí, y al teléfono que dio en la casilla (no al de Stripe). Nunca de
+que sí, la tabla y Stripe coinciden, y el teléfono de la casilla es el mismo
+de la ficha de Stripe (reglas 1 y 2). Nunca de
 9 p.m. a 8 a.m. hora de Florida (la revisión corre a las 9:07 o 10:07 a.m.,
 así que en la práctica siempre está en horario). Sin consentimiento, el
 correo sale igual y el resumen a Junior dice «sin consentimiento de SMS: no
-se mandó texto».
+se mandó texto», con el motivo cuando es por la regla 1 («no coinciden») o la
+regla 2 («el teléfono de Stripe (…) no es el que dio el consentimiento (…)»).
 
 El SMS de confirmación al marcar la casilla está escrito y **apagado**
 (`MANDAR_CONFIRMACION_SMS = false` en `src/lib/consentimiento-sms.ts`):
