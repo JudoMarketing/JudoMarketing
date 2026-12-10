@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Delivery Rush 3D aprobado, y el próximo más rápido:** vio la
+  versión 4: «me gustó». Quedan aprobados los dos cambios de texto («Así
+  tienes un conductor motivado» y «el 85 % de la tarifa de cada viaje»).
+  Para el próximo video: «no lo hagas tan lento». Desde hoy, voz más ágil,
+  sin silencios entre frases y escenas más cortas (regla en `video-3d.md`,
+  sección 2).
 - **10 dic · Auditorías en la Biblioteca:** pidió subir todas las auditorías
   de clientes, ordenadas, la última de cada una, con pedidos de cambio como
   los videos. Se habían perdido todas (vivían en el scratchpad). «No rehagas
