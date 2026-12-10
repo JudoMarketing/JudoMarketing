@@ -34,8 +34,8 @@ const T_CL0 = 70.4, T_CL1 = 72.15, T_CO0 = 71.3, T_CO1 = 74.05;
 const GIRO_C = -0.3, GIRO_D = 0.3;
 // Botones: ancho, alto, colita, inclinación; lugar final (punta de la colita).
 const BW = 1.9, BH = 0.78, BCOLA = 0.14, BROT = -0.3, SLOT_Y = 2.56;
-const CARA_Z = 0.132; // cara del botón (plano del texto) en z local del cuerpo
-const T_VUELO = 75.3; // los botones vuelan a su lugar sobre las cabezas
+const T_VUELO = 75.3; // el del conductor vuela a su lugar sobre la cabeza
+const T_FUERA_C = 74.3, T_CRECE_C = 75.9; // el de la clienta: sale del cuadro con el paneo; crece en su lugar
 // Pancarta: ancho, alto, borde de arriba.
 const BAN_W = 4.6, BAN_H = 0.52, BAN_Y = 3.42;
 // Cámara: [posición, mira] de cada plano.
@@ -119,6 +119,9 @@ function boton(lineas, o = {}) {
   });
   const cara = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matTex(tex, { transparent: true, r: 0.6, ei: 0.3 }));
   cara.position.z = prof / 2 + 0.052; cara.castShadow = false; cuerpo.add(cara);
+  // Ronda 3: sin polygonOffset (adelantaba el texto unos mm y tapaba la punta
+  // del dedo que toca); 2 mm sobre la cara bastan para que no parpadee.
+  cara.material.polygonOffset = false;
   sombras(g); cara.castShadow = false;
   // presionar(k): el cuerpo se hunde 4 cm hacia atrás (k 0..1) con el dedo.
   const y0 = cola + h / 2;
@@ -370,7 +373,10 @@ export async function llamado(ctx) {
   for (const [x, z, h, sd, dir] of [[-4.0, -1.5, 4.6, 21, 2.6], [4.0, -1.6, 4.9, 22, 0.5], [-6.5, -1.4, 4.0, 23, 2.9], [6.5, -1.5, 4.2, 24, 0.2]]) {
     const p = palmera({ alto: h, semilla: sd, inclinacion: 0.3, dir, largoHoja: 1.6 }); p.position.set(x, 0, z); scene.add(p); palmas.push(p);
   }
-  for (const [x, z, sd, s] of [[-1.45, FZ + 0.45, 31, 1], [1.45, FZ + 0.45, 32, 1]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
+  // Ronda 3 (auditor v3: el arbusto redondo de la maceta junto a la puerta
+  // quedaba pegado a la cabeza de la clienta a los 73 s, como un globo verde
+  // en el pelo): las macetas van a los extremos de afuera de las vitrinas.
+  for (const [x, z, sd, s] of [[-3.0, FZ + 0.45, 31, 1], [3.0, FZ + 0.45, 32, 1]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
   for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-2.3, 4.75, 45, 0.9], [2.3, 4.75, 46, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
   const bn = banca(); bn.position.set(-4.45, 0, 0.45); bn.rotation.y = 0.35; scene.add(bn);
   const fl = farol(); fl.position.set(-5.6, 0, -0.9); scene.add(fl);
@@ -453,8 +459,6 @@ export async function llamado(ctx) {
   btnD.rotation.x = BROT; scene.add(btnD);
   // Dónde aparece cada botón (al lado de afuera de su dueño, a la altura del
   // hombro, para que lo toque) y su lugar final (sobre la cabeza).
-  const BOFF = BCOLA + BH / 2; // del origen (punta de la colita) al centro del botón
-  const BC_TAP = [M_L.x - 1.72, 1.84 - BOFF, M_L.z - 0.36], BD_TAP = [M_R.x + 1.72, 1.84 - BOFF, M_R.z - 0.36];
   const BC_FIN = [-1.08, SLOT_Y, M_L.z - 0.22], BD_FIN = [1.08, SLOT_Y, M_R.z - 0.22];
 
   // Flexión de rodillas (radianes de la cadera) con su curva: baja y sube.
@@ -476,8 +480,15 @@ export async function llamado(ctx) {
     m.position.y += PIEDRA + 0.005 - min;
   }
   // ----- el toque: pose del brazo de afuera precalculada -----
-  // Índice estirado, los otros dedos cerrados: la punta del índice queda a
-  // 3 mm de la cara del botón (toque) y luego lo hunde 4 cm con él.
+  // Ronda 3 (auditor v3: el índice apuntaba hacia arriba, con el dorso a la
+  // cámara, y la punta quedaba en el borde del botón; parecía meterse en él).
+  // Ahora el brazo se estira de lado y el índice apunta de lado, casi
+  // horizontal en pantalla, con el índice arriba (gesto de señalar, nada que
+  // se parezca a un dedo medio). Primero se resuelve el brazo y después se
+  // coloca el botón a partir de la punta: la cara mira un poco hacia su dueño
+  // (YAW) y la punta queda a GAP de la cara, en un punto de adentro (XIN del
+  // borde), nunca en el borde. El texto está 2 mm encima de la cara y ya no
+  // se adelanta con polygonOffset: la punta queda delante del texto.
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
   function indice(m, s, k) {
     m.userData.dedos[s](lerp(0.35, 1.05, k));
@@ -492,80 +503,83 @@ export async function llamado(ctx) {
   }
   const n = (s) => (s < 0 ? "L" : "R");
   const brazo = (p, s) => ({ x: p["sh" + n(s) + "x"], y: p["sh" + n(s) + "y"] ?? 0, z: p["sh" + n(s) + "z"], e: p["el" + n(s)] });
-  // Coloca al muñeco en su marca con su giro de toque y resuelve el brazo.
-  function resolverToque(m, s, marca, giro, base, btn, pos, hundir, prev) {
-    m.position.set(marca.x, PIEDRA, marca.z); m.rotation.y = giro; m.pose(base); pisar(m);
-    btn.position.set(...pos); btn.scale.setScalar(1); btn.userData.presionar(hundir);
-    btn.updateMatrixWorld(true);
-    // Punto de toque: en la cara del botón, cerca del extremo de adentro.
-    const lado = -s; // el extremo de adentro mira hacia el dueño
-    const cuerpo = btn.userData.cuerpo;
-    const nCara = new THREE.Vector3(0, 0, 1).transformDirection(cuerpo.matrixWorld);
-    const RT = m.userData.arms[s].hand.children[5].children[1].children[0].geometry.parameters.radius;
-    const toque = cuerpo.localToWorld(new THREE.Vector3(lado * (BW / 2 - 0.07), -0.1, CARA_Z)).addScaledVector(nCara, RT + 0.003);
-    // El dedo llega de lado (hacia el botón) y un poco hacia atrás.
-    const dDir = new THREE.Vector3(s, 0.15, 0).normalize().addScaledVector(nCara, -1.4).normalize();
-    const p = { ...base };
-    indice(m, s, 1);
-    const objetivo = toque.clone().addScaledVector(dDir, -0.2);
-    // Primero la palma cerca (alcanzar) y después un ajuste fino que mide la
-    // punta del índice de verdad: punta en el punto de toque, dedo hacia el
-    // botón, la punta nunca detrás de la cara.
-    alcanzar(m, s, objetivo, new THREE.Vector3(0, -1, 0.25).normalize(), p, { wN: 0.08, dedosDir: dDir, wD: 0.3,
-      inicios: [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), [-1.4, s * 0.3, 0.9, -0.5], [-1.0, 0, 1.2, -0.3], [-1.6, -s * 0.2, 0.6, -0.8]] });
-    indice(m, s, 1);
-    const A = m.userData.arms[s], N = n(s), fDir = new THREE.Vector3(), cara0 = cuerpo.localToWorld(new THREE.Vector3(0, 0, CARA_Z));
-    // Puntos que deben quedar delante de la cara: palma, nudillos y puntas de
-    // los dedos cerrados, y el índice entero (base y nudillo).
-    const pul = A.hand.children[1];
-    const frente = [[A.hand, 0, 0, 0.085], [A.el, 0, -0.13, 0.1], [pul, 0, 0.074, 0.037], [pul, 0, 0, 0.037], [pul, 0, -0.074, 0.037]];
-    for (const f of A.hand.children.slice(2, 6)) { const nd = f.children[1]; frente.push([f, 0, 0, 0.023], [nd, 0, 0, 0.022], [nd, 0, -nd.children[0].geometry.parameters.length, 0.021]); }
+  const UP = new THREE.Vector3(0, 1, 0);
+  // Brazo s de m (ya en su marca y su giro) con la punta del índice en T y el
+  // índice hacia dW; el índice arriba (lado del pulgar hacia arriba).
+  function brazoA(m, s, base, T, dW, prev) {
+    const A = m.userData.arms[s], N = n(s), p = { ...base }, fDir = new THREE.Vector3(), lado = new THREE.Vector3();
+    m.pose(p); indice(m, s, 1); m.updateMatrixWorld(true);
     const costo = (v) => {
       A.sh.rotation.set(v[0], v[1], v[2] * s); A.el.rotation.set(v[3], 0, 0); A.sh.updateMatrixWorld(true);
       const pt = puntaIndice(m, s);
-      const f = A.hand.children[5];
-      f.getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
-      const dCara = pt.clone().sub(cara0).dot(nCara) - RT;
-      // La mano y los dedos van delante de la cara del botón (no lo atraviesan).
-      let pen = 0;
-      for (const [o, px, py, r] of frente) {
-        const q = cuerpo.worldToLocal(o.localToWorld(_v.set(px, py, 0)));
-        // solo cuenta lo que queda frente al botón (dentro de su contorno + el radio)
-        const fuera = Math.max(Math.abs(q.x) - BW / 2 - 0.06 - r, Math.abs(q.y) - BH / 2 - 0.06 - r);
-        const z = q.z - CARA_Z - r - 0.0005; if (z < 0 && fuera < 0) pen += Math.min(z * z, fuera * fuera);
-      }
-      return pt.distanceToSquared(toque) * 40000 + (1 - fDir.dot(dDir)) * 0.4 + (dCara < 0.002 ? (0.002 - dCara) ** 2 * 1e6 : 0) + pen * 1e6;
+      A.hand.children[5].getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
+      A.hand.getWorldQuaternion(_q); lado.set(0, 0, 1).applyQuaternion(_q);
+      const roll = Math.max(0, 0.35 - lado.dot(UP));
+      return pt.distanceToSquared(T) * 40000 + (1 - fDir.dot(dW)) * 3 + roll * roll * 2 + 0.002 * (v[1] * v[1] + v[2] * v[2]) + (v[3] > -0.15 ? (v[3] + 0.15) ** 2 * 5 : 0);
     };
     let xb = null, cb = 1e18;
-    const starts = [[p["sh" + N + "x"], p["sh" + N + "y"] ?? 0, p["sh" + N + "z"] ?? 0.12, p["el" + N]], ...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []),
-      [-1.6, s * 0.5, 0.5, -0.9], [-1.9, s * 0.8, 0.2, -1.2], [-1.3, s * 0.2, 0.9, -0.6], [-2.1, s * 0.4, 0.6, -0.5]];
+    const starts = [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), [-1.4, -s * 0.2, 1.2, -0.4], [-1.0, s * 0.3, 1.3, -0.5], [-1.7, -s * 0.5, 1.0, -0.7], [-0.6, s * 0.6, 1.4, -0.6], [-1.2, 0, 1.0, -1.0]];
     for (const x0 of starts) {
       let x = x0.slice(), c0 = costo(x);
-      for (let st = 0.12; st > 0.0005; st *= 0.5) for (let it = 0, mejor = true; mejor && it < 80; it++) {
+      for (let st = 0.2; st > 0.0003; st *= 0.5) for (let it = 0, mejor = true; mejor && it < 80; it++) {
         mejor = false;
         for (let i = 0; i < 4; i++) for (const d of [-1, 1]) { const y = x.slice(); y[i] += d * st; const c = costo(y); if (c < c0 - 1e-12) { c0 = c; x = y; mejor = true; } }
       }
       if (c0 < cb) { cb = c0; xb = x; }
     }
-    const x = xb;
-    p["sh" + N + "x"] = x[0]; p["sh" + N + "y"] = x[1]; p["sh" + N + "z"] = x[2]; p["el" + N] = x[3];
+    p["sh" + N + "x"] = xb[0]; p["sh" + N + "y"] = xb[1]; p["sh" + N + "z"] = xb[2]; p["el" + N] = xb[3];
     m.pose(p); indice(m, s, 1);
     const punta = puntaIndice(m, s);
-    // distancia con signo de la punta a la cara (positiva = delante)
-    const dist = punta.clone().sub(cuerpo.localToWorld(new THREE.Vector3(0, 0, CARA_Z))).dot(nCara) - RT;
-    btn.userData.presionar(0);
-    return { p, dist, err: punta.distanceTo(toque) };
+    A.hand.children[5].getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
+    return { p, punta, fDir: fDir.clone(), err: punta.distanceTo(T) };
+  }
+  // Resuelve el toque de m con su botón: devuelve las tres poses del brazo
+  // (5 cm antes, tocando, hundido) y el lugar del botón.
+  const YAW = 0.5, GAP = 0.005, XIN = 0.36, YT = -0.26;
+  // Cámara de prueba (la del momento del toque) para dejar el texto derecho
+  // en pantalla: con la cara girada y la cámara arriba, el renglón se veía
+  // torcido; se compensa girando el botón en su plano (roll).
+  const camP = new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.near, camera.far);
+  function resolverToque(m, s, marca, giro, base, btn, cam) {
+    m.position.set(marca.x, PIEDRA, marca.z); m.rotation.y = giro; m.pose(base); pisar(m);
+    m.updateMatrixWorld(true);
+    const S = m.userData.arms[s].sh.getWorldPosition(new THREE.Vector3());
+    // Brazo casi estirado de lado, un poco hacia abajo y atrás (de frente a la
+    // cámara se acortaba y la manga se veía como un aro).
+    const dW = new THREE.Vector3(s * 0.95, -0.16, -0.25).normalize();
+    const T1 = S.clone().addScaledVector(new THREE.Vector3(s * 0.97, -0.2, 0.1).normalize(), 0.76);
+    const r1 = brazoA(m, s, base, T1, dW);
+    // Botón: cara girada hacia su dueño (yaw), inclinada hacia la cámara y con
+    // el renglón derecho en pantalla (roll).
+    const yaw = -s * YAW;
+    camP.position.set(...cam[0]); camP.lookAt(...cam[1]); camP.updateMatrixWorld(true);
+    const RT = m.userData.arms[s].hand.children[5].children[1].children[0].geometry.parameters.radius;
+    const cu = btn.userData.cuerpo;
+    let roll = 0, pos = new THREE.Vector3(), nCara = new THREE.Vector3();
+    const colocar = (rl) => {
+      btn.rotation.order = "YXZ"; btn.rotation.set(BROT, yaw, rl); btn.scale.setScalar(1); btn.userData.presionar(0);
+      btn.position.set(0, 0, 0); btn.updateMatrixWorld(true);
+      nCara.set(0, 0, 1).transformDirection(cu.matrixWorld);
+      const Pl = cu.localToWorld(new THREE.Vector3(-s * (BW / 2 - XIN), YT, 0.13)); // con el botón en el origen
+      pos.copy(r1.punta).addScaledVector(nCara, -(RT + GAP)).sub(Pl);
+      btn.position.copy(pos); btn.updateMatrixWorld(true);
+    };
+    const torcido = (rl) => { colocar(rl); const a = cu.localToWorld(new THREE.Vector3(-0.8, 0, 0.13)).project(camP), b = cu.localToWorld(new THREE.Vector3(0.8, 0, 0.13)).project(camP); return Math.abs(Math.atan2((b.y - a.y) * 16, (b.x - a.x) * 9)); };
+    for (let it = 0; it < 2; it++) { let mejor = 1e9; for (let rl = -0.5; rl <= 0.5; rl += 0.0025) { const e = torcido(rl); if (e < mejor) { mejor = e; roll = rl; } } }
+    colocar(roll);
+    // Hundido: la cara 4 cm atrás, la punta la sigue. Antes: 6 cm atrás por su eje.
+    const r2 = brazoA(m, s, base, r1.punta.clone().addScaledVector(nCara, -0.04), dW, brazo(r1.p, s));
+    const r0 = brazoA(m, s, base, r1.punta.clone().addScaledVector(r1.fDir, -0.06).addScaledVector(nCara, 0.015), dW, brazo(r1.p, s));
+    m.pose(base);
+    return { poses: [brazo(r0.p, s), brazo(r1.p, s), brazo(r2.p, s)], pos: pos.toArray(), yaw, roll, err: [r0.err, r1.err, r2.err], dW };
   }
   const baseC = { ...pCaja, nod: 0, look: 0 };
-  const tC1 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, 0);
-  const tC2 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, 1, brazo(tC1.p, -1));
-  const tD1 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, 0);
-  const tD2 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, 1, brazo(tD1.p, 1));
-  // Pose de antes del toque: la punta del índice a 5 cm delante de la cara.
-  const tC0 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, -1.25, brazo(tC1.p, -1));
-  const tD0 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, -1.25, brazo(tD1.p, 1));
-  const tocC = [brazo(tC0.p, -1), brazo(tC1.p, -1), brazo(tC2.p, -1)], tocD = [brazo(tD0.p, 1), brazo(tD1.p, 1), brazo(tD2.p, 1)];
-  if (globalThis.__dbgD) globalThis.__dbgD.toques = { tC1, tC2, tD1, tD2 };
+  const camMedia = (a, b) => [0, 1].map((i) => a[i].map((v, j) => (v + b[i][j]) / 2));
+  const tqC = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, camMedia(CAM_C, CAM_C2));
+  const tqD = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, camMedia(CAM_D, CAM_D2));
+  const tocC = tqC.poses, tocD = tqD.poses;
+  const BC_TAP = tqC.pos, BD_TAP = tqD.pos;
+  if (globalThis.__dbgD) globalThis.__dbgD.toques = { tqC, tqD };
 
   if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm, flams };
 
@@ -592,7 +606,8 @@ export async function llamado(ctx) {
   // las cabezas) y después se corre hacia adentro.
   function volar(b, t, t0, desde, hasta) {
     const ky = seg(t, t0, t0 + 0.4, E.out), kx = seg(t, t0 + 0.18, t0 + 0.8, E.inOut);
-    b.position.set(lerp(desde[0], hasta[0], kx), lerp(desde[1], hasta[1], ky) + (b.userData.flota ?? 0), lerp(desde[2], hasta[2], kx));
+    // (el vaivén empieza al volar: mientras lo tocan, el botón está quieto)
+    b.position.set(lerp(desde[0], hasta[0], kx), lerp(desde[1], hasta[1], ky) + (b.userData.flota ?? 0) * ky, lerp(desde[2], hasta[2], kx));
   }
 
   // Mezcla del brazo que toca (fase): 0 = el del paso, 1 = la punta a 5 cm
@@ -604,6 +619,35 @@ export async function llamado(ctx) {
   }
   const fase = (t, tT, h, tFin) => t < tT ? key(t, [[tT - 0.55, 0], [tT - 0.14, 1, E.inOut], [tT - 0.01, 2, E.out]])
     : t < tT + 0.38 ? 2 + h : key(t, [[tT + 0.38, 2], [tT + 0.5, 1, E.inOut], [tFin, 0, E.inOut]]);
+
+  // ----- vida (ronda 3, punto 4 del brief: nadie se queda quieto) -----
+  // Respiran todo el tramo: el pecho (torso, cinturón, franjas) se ensancha
+  // ~1.4 % y los hombros y el cuello suben 4 mm. En el plano final (76 a 78.3)
+  // además cambian el peso de pie: la cadera se corre 2.5 cm hacia la pierna
+  // de apoyo con los dos pies quietos en el piso (las piernas se inclinan y
+  // los pies se enderezan), la otra rodilla se afloja y el torso compensa.
+  function pechoBase(m) {
+    const sp = m.userData.spine;
+    return { l: sp.children.filter((c) => c.isMesh).map((c) => [c, c.position.clone(), c.scale.clone()]),
+      sh: [-1, 1].map((s) => [m.userData.arms[s].sh, m.userData.arms[s].sh.position.y]), neck: m.userData.neck.position.y };
+  }
+  const pechoC = pechoBase(cl), pechoD = pechoBase(co);
+  function respirar(m, R, b, amp) {
+    const k = 1 + amp * b;
+    for (const [c, p0, s0] of R.l) { c.position.set(p0.x * k, p0.y, p0.z * k); c.scale.set(s0.x * k, s0.y * (1 + amp * 0.5 * b), s0.z * k); }
+    for (const [g, y0] of R.sh) g.position.y = y0 + 0.004 * b;
+    m.userData.neck.position.y = R.neck + 0.004 * b;
+  }
+  const LARGO_PIERNA = 0.6; // de la cadera a la suela
+  function cargarPeso(m, dx) {
+    m.userData.body.position.x = dx;
+    const phi = -Math.asin(clamp(dx / LARGO_PIERNA, -1, 1));
+    for (const s of [-1, 1]) { const L = m.userData.legs[s]; L.hip.rotation.z += phi; L.knee.children[1].rotation.z = -phi; }
+  }
+  // Corrimiento de la cadera (m, + hacia la pierna derecha del muñeco).
+  const pesoC = (t) => key(t, [[76.3, 0], [77.15, -0.025, E.inOut], [77.65, -0.025], [78.5, 0.012, E.inOut]]);
+  const pesoD = (t) => key(t, [[76.55, 0], [77.4, 0.025, E.inOut], [77.9, 0.025], [78.7, -0.01, E.inOut]]);
+  const respC = (t) => Math.sin(((t - 70) / 2.7) * PI * 2), respD = (t) => Math.sin(((t - 70.6) / 3.0) * PI * 2);
 
   function update(t) {
     // ----- clienta -----
@@ -620,9 +664,15 @@ export async function llamado(ctx) {
     const aC = brazoToque(pasoC, tocC, fase(t, tT, hC, tT + 0.88));
     const mira = key(t, [[72.2, 0], [72.6, 1, E.out], [73.3, 1], [73.8, 0]]);
     const dC = flexion(t, 73.25, 0.55) + flexion(t, 76.0, 0.55);
-    cl.pose({ ...pCaja, hipL: wc.hipL - dC, hipR: wc.hipR - dC, knL: wc.knL + 2 * dC, knR: wc.knR + 2 * dC, y: wc.y - 0.62 * (1 - Math.cos(dC)),
-      shLx: aC.x, shLy: aC.y, shLz: aC.z, elL: aC.e,
-      nod: -0.1 * mira + 0.03, look: -0.35 * mira, cock: 0.05 * mira, blink: blinkAt(t, 3), smile: 1 + 0.35 * mira, smileW: 1 + 0.15 * mira });
+    // Plano final: mira su botón (arriba) y después a la cámara; la cadera
+    // pasa a la pierna izquierda y la derecha se afloja.
+    const arribaC = key(t, [[76.35, 0], [76.9, 1, E.inOut], [77.3, 1], [77.9, 0, E.inOut]]);
+    const camC = key(t, [[77.35, 0], [77.95, 1, E.inOut]]);
+    const xC = pesoC(t), rlxR = clamp(-xC / 0.025), rlxL = clamp(xC / 0.025);
+    cl.pose({ ...pCaja, hipL: wc.hipL - dC - 0.05 * rlxL, hipR: wc.hipR - dC - 0.05 * rlxR, knL: wc.knL + 2 * dC + 0.11 * rlxL, knR: wc.knR + 2 * dC + 0.11 * rlxR, y: wc.y - 0.62 * (1 - Math.cos(dC)),
+      shLx: aC.x, shLy: aC.y, shLz: aC.z, elL: aC.e, side: -xC * 1.1,
+      nod: -0.1 * mira + 0.03 - 0.3 * arribaC, look: -0.35 * mira + 0.06 * arribaC - 0.1 * camC, cock: 0.05 * mira + 0.06 * arribaC + xC * 1.6, blink: blinkAt(t, 3), smile: 1 + 0.35 * Math.max(mira, camC), smileW: 1 + 0.15 * Math.max(mira, camC) });
+    cargarPeso(cl, xC); respirar(cl, pechoC, respC(t), 0.014);
     const kIC = t < tT ? key(t, [[tT - 0.55, 0], [tT - 0.15, 1, E.inOut]]) : 1 - key(t, [[tT + 0.4, 0], [tT + 0.85, 1, E.inOut]]);
     if (kIC > 0) indice(cl, -1, kIC); else cl.userData.dedos[-1](0.35);
     // ----- conductor -----
@@ -637,19 +687,41 @@ export async function llamado(ctx) {
     const aD = brazoToque(pasoD, tocD, fase(t, tD, hD, tD + 0.75));
     const miraD = key(t, [[74.0, 0], [74.4, 1, E.out], [75.2, 1], [75.7, 0]]);
     const dD = flexion(t, 75.05, 0.55) + flexion(t, 76.08, 0.55);
-    co.pose({ ...wd, hipL: wd.hipL - dD, hipR: wd.hipR - dD, knL: wd.knL + 2 * dD, knR: wd.knR + 2 * dD, y: wd.y - 0.62 * (1 - Math.cos(dD)),
+    const arribaD = key(t, [[76.7, 0], [77.25, 1, E.inOut], [77.6, 1], [78.2, 0, E.inOut]]);
+    const camD = key(t, [[77.65, 0], [78.25, 1, E.inOut]]);
+    const xD = pesoD(t), rlxDL = clamp(xD / 0.025), rlxDR = clamp(-xD / 0.025);
+    co.pose({ ...wd, hipL: wd.hipL - dD - 0.05 * rlxDL, hipR: wd.hipR - dD - 0.05 * rlxDR, knL: wd.knL + 2 * dD + 0.11 * rlxDL, knR: wd.knR + 2 * dD + 0.11 * rlxDR, y: wd.y - 0.62 * (1 - Math.cos(dD)),
       shLx: wd.shLx ?? 0, shLz: 0.14, elL: lerp(wd.elL ?? -0.35, -0.25, 1 - ampD / 0.7),
-      shRx: aD.x, shRy: aD.y, shRz: aD.z, elR: aD.e,
-      nod: -0.12 * miraD - 0.05 * (1 - miraD), look: 0.35 * miraD, blink: blinkAt(t, 1), smile: 1 + 0.3 * miraD });
+      shRx: aD.x, shRy: aD.y, shRz: aD.z, elR: aD.e, side: -xD * 1.1,
+      nod: -0.12 * miraD - 0.05 * (1 - miraD) - 0.28 * arribaD, look: 0.35 * miraD - 0.06 * arribaD + 0.12 * camD, cock: -0.06 * arribaD + xD * 1.6, blink: blinkAt(t, 1), smile: 1 + 0.3 * Math.max(miraD, camD) });
+    cargarPeso(co, xD); respirar(co, pechoD, respD(t), 0.015);
     const kID = t < tD ? key(t, [[tD - 0.55, 0], [tD - 0.15, 1, E.inOut]]) : 1 - key(t, [[tD + 0.4, 0], [tD + 0.75, 1, E.inOut]]);
     if (kID > 0) indice(co, 1, kID); else co.userData.dedos[1](0.35);
     pisar(cl); pisar(co);
 
     // ----- botones y pancarta -----
-    encender(btnC, t, W_REG + 0.01);
+    // El del conductor vuela de su lugar del toque a su lugar sobre la cabeza
+    // y su cara vuelve a mirar a la cámara mientras vuela.
     encender(btnD, t, W_APL + 0.01);
-    volar(btnC, t, T_VUELO, BC_TAP, BC_FIN);
     volar(btnD, t, T_VUELO + 0.12, BD_TAP, BD_FIN);
+    { const kg = seg(t, T_VUELO + 0.12, T_VUELO + 0.82, E.inOut); btnD.rotation.set(BROT, lerp(tqD.yaw, 0, kg), lerp(tqD.roll, 0, kg)); }
+    // Ronda 3 (auditor v3: «Regístrate como cliente» entraba volando cortado
+    // por el borde izquierdo): se queda en su lugar del toque, que sale del
+    // cuadro con el paneo al conductor, y reaparece creciendo en su lugar sobre
+    // la cabeza de la clienta cuando ese lugar ya está entero dentro del cuadro
+    // (borde izquierdo nunca a menos de x 60).
+    if (t < T_CRECE_C) {
+      encender(btnC, t, W_REG + 0.01);
+      btnC.position.set(...BC_TAP); btnC.rotation.set(BROT, tqC.yaw, tqC.roll);
+      if (t > T_FUERA_C) btnC.visible = false;
+    } else {
+      const k = seg(t, T_CRECE_C, T_CRECE_C + 0.5);
+      const sc = k <= 0 ? 0.001 : E.out(k) * (1 + 0.05 * Math.sin(k * PI));
+      btnC.scale.setScalar(Math.max(0.001, sc)); btnC.visible = k > 0;
+      btnC.userData.naranja.emissiveIntensity = 0.4 * Math.exp(-Math.max(0, t - T_CRECE_C - 0.25) * 2.6) * clamp(k * 3);
+      const fl = Math.sin((t - T_CRECE_C) * 2.4) * 0.02 * clamp(k * 2);
+      btnC.position.set(BC_FIN[0], BC_FIN[1] + fl, BC_FIN[2]); btnC.rotation.set(BROT, 0, 0);
+    }
     banner.userData.abrir(key(t, [[75.75, 0], [76.4, 1.04, E.out], [76.62, 1, E.inOut]]));
 
     // ----- cámara -----

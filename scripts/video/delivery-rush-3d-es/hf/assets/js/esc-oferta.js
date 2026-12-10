@@ -72,6 +72,31 @@ function ejeDesdeMano(m, s) {
 }
 // Copia la matriz de mundo M en un objeto hijo directo de la escena.
 function ponerMatriz(o, M) { M.decompose(o.position, o.quaternion, o.scale); }
+// Ronda 3: respirar. Solo las piezas del pecho (torso, franjas, chaleco: hijos
+// directos de la columna entre y 0.2 y 0.6) crecen un poco hacia adelante y
+// hacia arriba; la espalda no se mueve. Los brazos, el cuello y las manos no
+// cambian: no rompe ningún agarre. amp 0.015 = el pecho sube y baja 1.5 %.
+function respirador(m, amp = 0.015) {
+  const piezas = m.userData.spine.children.filter((o) => o.isMesh && o.position.y > 0.2 && o.position.y < 0.6).map((o) => {
+    const g = o.geometry; g.computeBoundingBox();
+    return [o, o.scale.clone(), o.position.clone(), -g.boundingBox.min.z]; // fondo de la espalda (local)
+  });
+  return (k) => {
+    for (const [o, s0, p0, fondo] of piezas) {
+      const sz = s0.z * (1 + amp * k);
+      o.scale.set(s0.x * (1 + 0.3 * amp * k), s0.y * (1 + 0.6 * amp * k), sz);
+      o.position.set(p0.x, p0.y, p0.z + fondo * (sz - s0.z)); // la espalda queda donde estaba
+    }
+  };
+}
+// Ola de respiración 0..1 (periodo en segundos), suave y continua.
+const ola = (t, periodo = 3.4, fase = 0) => 0.5 - 0.5 * Math.cos((2 * PI * (t + fase)) / periodo);
+// Valor por llaves [[t, v], ...] con curva seno (giros de cabeza suaves).
+function kv(t, ks) {
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) { const [t0, v0] = ks[i - 1], [t1, v1] = ks[i]; return lerp(v0, v1, E.inOutSine(clamp((t - t0) / (t1 - t0)))); }
+  return ks[ks.length - 1][1];
+}
 
 // Textura de tablas de madera.
 function tablasTex(c1, c2, rep = [3, 3], n = 8) {
@@ -273,6 +298,7 @@ export async function oferta(ctx) {
   const polvo = dustPuff(5, "#e7c49a", 31); polvo.position.copy(PLANT).add(V3(0, HUNDE + 0.01, 0)); polvo.scale.setScalar(0.35); scene.add(polvo);
 
   const T_IMP = 11.42;
+  const respCl = respirador(cl);
   const MT = new THREE.Matrix4(), qEl = new THREE.Quaternion(), qC = new THREE.Quaternion(), qH = new THREE.Quaternion(), eC = new THREE.Euler();
   const mano = cl.userData.arms[1].hand;
   let muneca = 0;
@@ -295,7 +321,12 @@ export async function oferta(ctx) {
     if (t > 11.7) alcanzar(cl, 1, manoPP.p, manoPP.n, p, { wN: 3, dedosDir: manoPP.f, wD: 3, inicios: [[p.shRx, p.shRy, p.shRz, p.elR]] });
     p.blink = blinkAt(t, 3);
     p.cock = 0.03 * Math.sin(t * 2.2) * (1 - seg(t, 10.8, 11.0));
+    // Ronda 3: nunca quieta. La cabeza se mece apenas (periodos de 2.6 a 4 s) y
+    // el pecho respira; las manos siguen en el palo y en la caja.
+    p.look += 0.035 * Math.sin((2 * PI * t) / 3.9 + 0.6);
+    p.nod += 0.022 * Math.sin((2 * PI * t) / 2.7 + 1.9);
     cl.pose(p);
+    respCl(ola(t, 3.2, 0.4));
     // Dedos de la mano del cartel: agarran hasta soltar en 11.66.
     ponerDedos(cl, 1, GRIP);
     const dLa = [0, 1, 2, 3].map((i) => [dL[i * 3], dL[i * 3 + 1], dL[i * 3 + 2]]);
@@ -537,7 +568,27 @@ export async function evaluan(ctx) {
   scene.add(at(mesh(caja0(18, 6, 0.2), mat("#33353d", { r: 0.85 })), 1, 3, ZP));
   scene.add(at(mesh(caja0(18, 1.1, 0.06), mat("#26272d", { r: 0.85 })), 1, 0.55, ZP + 0.13));
   scene.add(at(mesh(caja0(18, 0.14, 0.07), mat(DRC.naranja, { r: 0.6 })), 1, 1.18, ZP + 0.14));
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.23), new THREE.MeshStandardMaterial({ map: ctx.logo, transparent: true, roughness: 0.7, emissive: "#ffffff", emissiveMap: ctx.logo, emissiveIntensity: 0.35 }));
+  // Ronda 3: en la placa iba el logo de Delivery Rush y salía cortado en los dos
+  // planos (arriba en el cenital, a la izquierda en el abierto): «RUSH»,
+  // «ELIVERY RUSH», la moto sola. Ningún encuadre de esta escena lo deja entero,
+  // así que la placa lleva ahora un afiche de Miami sin letras (atardecer, mar y
+  // palmeras): cortado por el borde se lee como lo que es, un cuadro de fondo.
+  const afiche = canvasTex(760, 360, (g, W, H) => {
+    const cielo = g.createLinearGradient(0, 0, 0, H * 0.62);
+    cielo.addColorStop(0, "#3b2a4a"); cielo.addColorStop(0.55, "#e4571f"); cielo.addColorStop(1, "#ffb36b");
+    g.fillStyle = cielo; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#ffd59a"; g.beginPath(); g.arc(W * 0.72, H * 0.62, 74, PI, 0); g.fill();
+    g.fillStyle = "#1f6f8b"; g.fillRect(0, H * 0.62, W, H * 0.38);
+    g.fillStyle = "rgba(255,213,154,0.75)"; for (let i = 0; i < 5; i++) g.fillRect(W * 0.72 - 90 + i * 14, H * 0.66 + i * 18, 180 - i * 28, 5);
+    g.fillStyle = "#f1c98e"; g.beginPath(); g.moveTo(0, H); g.lineTo(0, H * 0.8); g.quadraticCurveTo(W * 0.3, H * 0.74, W * 0.5, H); g.closePath(); g.fill();
+    // palmeras en sombra
+    g.strokeStyle = "#17181c"; g.fillStyle = "#17181c"; g.lineCap = "round";
+    for (const [x, h, inc] of [[W * 0.42, 210, 26], [W * 0.92, 250, -30], [W * 0.15, 190, 18]]) {
+      g.lineWidth = 9; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + inc * 0.4, H - h * 0.5, x + inc, H - h); g.stroke();
+      for (let k = 0; k < 6; k++) { const a = -PI / 2 + (k - 2.5) * 0.55, L = 62; g.lineWidth = 7; g.beginPath(); g.moveTo(x + inc, H - h); g.quadraticCurveTo(x + inc + Math.cos(a) * L * 0.6, H - h + Math.sin(a) * L * 0.6 - 14, x + inc + Math.cos(a) * L, H - h + Math.sin(a) * L + 22); g.stroke(); }
+    }
+  });
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.28), new THREE.MeshStandardMaterial({ map: afiche, roughness: 0.75, emissive: "#ffffff", emissiveMap: afiche, emissiveIntensity: 0.12 }));
   const placa = at(new THREE.Group(), -0.2, 3.0, ZP + 0.12); scene.add(placa);
   placa.add(mesh(G.box(2.9, 1.45, 0.06, 0.06), mat("#0f0f11", { r: 0.7 })));
   logo.position.z = 0.035; placa.add(logo);
@@ -618,10 +669,13 @@ export async function evaluan(ctx) {
     h.position.set(P.x, MESA + 0.002, P.z); h.userData.k = d / LRUTA; mesa.add(sombras(h)); hitos.push(h);
   }
   // fichas: tráfico, tiempo y distancia (ronda 2: el doble de grandes)
-  const P_TRAF = [-0.55, -0.1], P_TIEM = [0.3, -0.3], P_DIST = [0.66, 0.53];
+  // Ronda 3: el reloj tapaba la última «I» de «MIAMI» y su campana pisaba la mano
+  // derecha de A. El reloj (la ficha más alta) baja a la izquierda, debajo del
+  // título y lejos de las manos; el tráfico (bajo) pasa a la esquina de la ruta.
+  const P_TRAF = [0.45, -0.24], P_TIEM = [-0.58, 0.35], P_DIST = [0.66, 0.53];
   // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
   // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
-  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
+  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.5, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.93, 0.3], [1.31, -0.93, 0.3]];
   const dRuta = (x, z) => { let d = 9; for (let i = 1; i < RUTA.length; i++) { const [ax, az] = RUTA[i - 1], [bx, bz] = RUTA[i], vx = bx - ax, vz = bz - az, k = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)); d = Math.min(d, Math.hypot(x - ax - vx * k, z - az - vz * k)); } return d; };
   const colores = ["#f4b9c4", "#ade6cf", "#f6e6c6", "#a9d8f1", "#f3b27f"];
   const rb = prng(17), edif = [];
@@ -636,16 +690,21 @@ export async function evaluan(ctx) {
     if (rb() < 0.25) { const ar = mesh(G.sph(0.045, 12), mat("#5fae4e", { r: 0.8 })); ar.position.copy(M(x + 0.08, z + 0.08, 0.045)); mesa.add(ar); }
   }
   const fTraf = ficha(); fTraf.position.copy(M(...P_TRAF)); mesa.add(fTraf);
-  const a1 = autito("#f4b9c4"); a1.position.set(-0.07, 0, 0.03); a1.rotation.y = 1.4; fTraf.userData.arriba.add(a1);
-  const a2 = autito("#a9d8f1"); a2.position.set(0.02, 0, -0.07); a2.rotation.y = 1.7; fTraf.userData.arriba.add(a2);
-  const cn2 = cono(0.13); cn2.position.set(0.08, 0, 0.06); fTraf.userData.arriba.add(cn2);
+  // Ronda 3: la ficha pasa a la esquina de la ruta, delante de la mano derecha de A:
+  // los autos y el cono van en la mitad de adelante (lo alto queda hacia la
+  // cámara y en pantalla no sube hasta la mano).
+  const a1 = autito("#f4b9c4"); a1.position.set(-0.075, 0, 0.035); a1.rotation.y = 1.4; fTraf.userData.arriba.add(a1);
+  const a2 = autito("#a9d8f1"); a2.position.set(0.03, 0, -0.005); a2.rotation.y = 1.75; fTraf.userData.arriba.add(a2);
+  const cn2 = cono(0.13); cn2.position.set(0.075, 0, 0.09); fTraf.userData.arriba.add(cn2);
   const fTiem = ficha(); fTiem.position.copy(M(...P_TIEM)); mesa.add(fTiem);
   const rel = reloj(); rel.rotation.x = -0.12; fTiem.userData.arriba.add(rel);
   const fDist = ficha({ largo: 0.86, r: 0.13 }); fDist.position.copy(M(...P_DIST)); mesa.add(fDist);
   const reg = regla(0.8, 0.2, 0.05); fDist.userData.arriba.add(reg);
   // Cada ficha entera nace creciendo en su palabra (ronda 1); ronda 2: el doble
   // de grande y con un salto (sube, cae y asienta) en su palabra.
-  const FICHAS = [[fTraf, 14.58, [2.4, 2.4, 2.4]], [fTiem, 15.7, [2.2, 2.2, 2.2]], [fDist, 16.5, [1.25, 1.25, 1.25]]];
+  // Ronda 3: el reloj, 1.75 (antes 2.2): con 2.2 era tan alto que de cualquier lugar
+  // de la mesa tapaba «MIAMI» o la mano de A. Su cara sigue midiendo más de 100 px.
+  const FICHAS = [[fTraf, 14.58, [2.4, 2.4, 2.4]], [fTiem, 15.7, [1.75, 1.75, 1.75]], [fDist, 16.5, [1.25, 1.25, 1.25]]];
   for (const [fc] of FICHAS) { fc.userData.y0 = fc.position.y; fc.scale.setScalar(0.001); }
   sombras(mesa); mapa.castShadow = false; ruta.castShadow = false;
 
@@ -673,7 +732,9 @@ export async function evaluan(ctx) {
   const disX = V3(1, 0, 0).applyQuaternion(disQ), disZ = V3(0, 0, 1).applyQuaternion(disQ);
   ponerMatriz(dis, DIS_M);
   // A: inclinado sobre el mapa con las palmas en la mesa
-  const manoMesa = (s) => M(A.position.x - TX + s * 0.36, -0.86 - TZ);
+  // Ronda 3: las palmas 7 cm más atrás (z -0.93): en pantalla quedan más arriba que la ficha del tráfico.
+  const MANO_Z = -0.93;
+  const manoMesa = (s) => M(A.position.x - TX + s * 0.36, MANO_Z - TZ);
   const PA0 = { bend: 0.3, nod: -0.08, hipL: -0.04, hipR: -0.04 };
   for (const s of [-1, 1]) palmaSobre(A, s, manoMesa(s), V3(-s * 0.15, 0, 1).normalize(), PA0, { inicios: [[-1.2, 0, 0.2, -0.4], [-0.9, -s * 0.3, 0.1, -0.7]] });
   A.pose(PA0); A.updateMatrixWorld(true);
@@ -727,7 +788,10 @@ export async function evaluan(ctx) {
   const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
-  const contra = cartelOferta(["Contra-", "oferta"], { ancho: 1.3, altoCartel: 0.66, palo: 1.1 }); scene.add(contra);
+  // Ronda 3: «Contraoferta» en una línea (antes «Contra-» / «oferta», partida).
+  // Para que la letra pase de 40 px la tabla es más ancha y más baja, y el palo
+  // más largo: el borde de abajo sube y no roza los cascos de A ni de B.
+  const contra = cartelOferta("Contraoferta", { ancho: 1.96, altoCartel: 0.46, palo: 1.22, size: 128 }); scene.add(contra);
   const nB = V3(0.96, 0, -0.29).normalize(), fB = V3(0.29, 0, 0.96).normalize();
   // Ronda 2: en el muñeco los dedos nacen en la mitad del grosor de la palma y no
   // alcanzaban a dar la vuelta al palo (el puño quedaba al lado). En esta mano los
@@ -765,6 +829,7 @@ export async function evaluan(ctx) {
   // Ronda 1: el giro de la vista de arriba a la de frente dura 1.0 s con curva
   // seno (antes 0.8 s con curva cúbica: el tramo rápido duraba 0.4 s).
   const T_CAM0 = 16.85, T_CAM1 = 17.85;
+  const respA = respirador(A), respB = respirador(B);
   const update = (t) => {
     // ruta que se dibuja y fichas que se encienden
     const kr = seg(t, 12.6, 13.6, E.inOut);
@@ -780,7 +845,9 @@ export async function evaluan(ctx) {
       fc.userData.aroM.emissiveIntensity = 2.2 * seg(t, tw - 0.08, tw + 0.15) * (1 - 0.45 * seg(t, tw + 0.5, tw + 1.0));
     }
     // cartel «Tu oferta» y su base: crecen desde el piso durante el giro de cámara
-    const kb = Math.max(0.001, E.outBack(seg(t, 17.25, 17.55, E.lin))), kt = Math.max(0.001, E.outBack(seg(t, 17.35, 17.75, E.lin)));
+    // Ronda 3: crecían con outBack (de casi nada a su tamaño en 0.13 s, en pleno giro
+    // de cámara). Ahora crecen parejo, con curva seno: la base en 0.45 s y el cartel en 0.5 s.
+    const kb = Math.max(0.001, E.inOutSine(seg(t, 17.1, 17.55, E.lin))), kt = Math.max(0.001, E.inOutSine(seg(t, 17.2, 17.7, E.lin)));
     baseC.scale.setScalar(kb); baseC.visible = kb > 0.002;
     tuO.scale.setScalar(kt); tuO.position.set(TUO_P.x, TUO_P.y * kt, TUO_P.z); tuO.visible = kt > 0.002;
     rel.userData.mm.rotation.z = -Math.max(0, t - 15.62) * 5.5; rel.userData.hh.rotation.z = -0.8 - Math.max(0, t - 15.62) * 0.46;
@@ -789,11 +856,14 @@ export async function evaluan(ctx) {
     for (const h of hitos) { const kh = Math.max(0.001, E.outBack(seg(t, 16.5 + h.userData.k * 0.5, 16.5 + h.userData.k * 0.5 + 0.25, E.lin))); h.scale.setScalar(kh); h.visible = kh > 0.002; }
     // A: mira cada ficha; después se endereza y pega el distintivo
     const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.1, PA1], [18.22, PA1up, E.inOut], [18.35, PA1b, E.in], [18.42, PA2, E.out], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
-    const mira = t < 14.4 ? -0.15 : t < 15.5 ? -0.62 : t < 16.35 ? -0.42 : -0.3;
-    const miraS = lerp(-0.15, mira, seg(t, t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35, (t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35) + 0.3));
-    pA.look = lerp(miraS, -0.05, seg(t, 17.2, 17.6)) + 0.42 * seg(t, 19.55, 19.85) * (1 - seg(t, 20.6, 20.9));
-    pA.nod = (pA.nod ?? 0) + 0.04 * seg(t, 17.9, 18.3) * (1 - seg(t, 18.7, 19.0));
+    // Ronda 3: mira cada ficha en su palabra con giros de 0.5 s (antes 0.3 s) y,
+    // entre una y otra, la cabeza nunca queda quieta (vaivén de 3 a 4 s).
+    const miraS = kv(t, [[14.1, -0.15], [14.6, -0.36], [15.3, -0.36], [15.8, -0.62], [16.15, -0.62], [16.65, -0.2], [17.2, -0.2]]);
+    pA.look = lerp(miraS, -0.05, seg(t, 17.2, 17.7)) + 0.42 * seg(t, 19.5, 20.0) * (1 - seg(t, 20.55, 21.05)) + 0.035 * Math.sin((2 * PI * t) / 3.6);
+    pA.nod = (pA.nod ?? 0) + 0.04 * seg(t, 17.9, 18.3) * (1 - seg(t, 18.7, 19.0)) + 0.02 * Math.sin((2 * PI * t) / 2.9 + 1.1);
     pA.blink = blinkAt(t, 5);
+    // ya suelto, después de pegar la palomita: pasa el peso de un pie al otro
+    pA.side = (pA.side ?? 0) + 0.028 * Math.sin((2 * PI * (t - 19.35)) / 3.0) * seg(t, 19.35, 19.9);
     // la izquierda sale de la mesa hacia arriba y atrás; la derecha baja por detrás del borde
     // ronda 2: se inclina hacia el cartel para alcanzarlo por delante al pegar la palomita
     pA.bend = (pA.bend ?? 0) + 0.12 * seg(t, 18.12, 18.27) * (1 - seg(t, 18.3, 18.42));
@@ -801,6 +871,7 @@ export async function evaluan(ctx) {
     ikRuta(A, 1, pA, t, RUTA_R);
     ikRuta(A, 1, pA, t, RUTA_PEGA, { q: qManoPega, w: 4 });
     A.pose(pA);
+    respA(ola(t, 3.4, 0.9));
     ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.38, 17.55));
     // Ronda 1: los dedos se ponen en su lugar antes de que exista el distintivo
     // (al cerrarse con el distintivo ya en la mano, a mitad de camino lo cruzaban
@@ -826,6 +897,12 @@ export async function evaluan(ctx) {
     pB.brow = 0.018 * seg(t, 19.85, 20.15); // cejas arriba: amable y seguro
     pB.smileW = 1 + 0.12 * seg(t, 19.9, 20.25);
     pB.nod = (pB.nod ?? 0) - 0.08 * seg(t, 19.9, 20.25); // la cara un poco arriba: se ve la sonrisa
+    // Ronda 3: B nunca queda quieto. Mientras espera, pasa el peso de un pie al
+    // otro y la cabeza se mece; con el cartel en alto el vaivén es mínimo.
+    const vaivenB = lerp(1, 0.25, seg(t, 19.25, 19.6)) ;
+    pB.side = (pB.side ?? 0) + 0.03 * vaivenB * Math.sin((2 * PI * (t - 16.6)) / 3.3);
+    pB.look += 0.04 * Math.sin((2 * PI * t) / 4.1 + 2.0) * (1 - 0.6 * seg(t, 18.0, 18.3) * (1 - seg(t, 19.3, 19.6)));
+    pB.nod += 0.02 * Math.sin((2 * PI * t) / 3.1 + 0.4);
     if (t > 19.56 && t < 19.98) {
       // la mano sube en línea recta (por detrás del cartel de la clienta), el brazo se resuelve en cada cuadro
       const k = E.out(seg(t, 19.56, 19.98, E.lin)), pos = manoB1.clone().lerp(manoB2, k);
@@ -833,6 +910,7 @@ export async function evaluan(ctx) {
       alcanzar(B, -1, pos, null, pB, { inicios: [[pB.shLx, pB.shLy, pB.shLz, pB.elL]] });
     }
     B.pose(pB);
+    respB(ola(t, 3.0, 1.7));
     ponerDedos(B, -1, ABIERTA_B, GRIP_B, seg(t, 19.42, 19.6));
     const ov = t > 19.98 ? 0.07 * Math.exp(-(t - 19.98) * 6) * Math.sin((t - 19.98) * 20) : 0;
     const qB = qBaja.clone().slerp(qCa, seg(t, 19.56, 19.98, E.out));
@@ -904,8 +982,9 @@ export async function motivado(ctx) {
   for (let i = 0; i < 5; i++) scene.add(at(mesh(caja0(30 - i * 4, 0.02, 0.25 + i * 0.1), mat("#ffc58a", { r: 0.4, emissive: "#ff9a4a", ei: 0.5 })), 6, -0.02, -30 - i * 9));
   const solDisco = at(mesh(G.sph(4.2, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.35, 0.6), fog: false }), false), 6.5, 2.2, -95); scene.add(solDisco);
   // edificios art déco con neón y una segunda fila más atrás
+  // (ronda 3: el rosa ya no dice «OCEAN», una palabra en inglés en una pieza en español)
   const ZE = -4.45;
-  for (const [x, o] of [[-4.6, { color: "rosa", letrero: "OCEAN", neon: true, ancho: 3.0, alto: 2.9 }], [-1.45, { color: "menta", ancho: 3.0, alto: 2.6 }], [1.7, { color: "crema", letrero: "HOTEL", neon: true, ancho: 3.1, alto: 3.2 }], [8.6, { color: "celeste", ancho: 3.2, alto: 2.7 }], [-7.8, { color: "celeste", ancho: 3.0, alto: 2.4 }]]) {
+  for (const [x, o] of [[-4.6, { color: "rosa", neon: true, ancho: 3.0, alto: 2.9 }], [-1.45, { color: "menta", ancho: 3.0, alto: 2.6 }], [1.7, { color: "crema", letrero: "HOTEL", neon: true, ancho: 3.1, alto: 3.2 }], [8.6, { color: "celeste", ancho: 3.2, alto: 2.7 }], [-7.8, { color: "celeste", ancho: 3.0, alto: 2.4 }]]) {
     const e = edificioDeco({ ...o, luz: 0.9 }); e.position.set(x, 0.1, ZE); scene.add(e);
   }
   for (const [x, c, h] of [[-3.0, "crema", 4.2], [0.4, "rosa", 4.6], [3.0, "celeste", 4.0], [9.5, "menta", 4.4], [-6.4, "menta", 4.0]]) { const e = edificioDeco({ color: c, ancho: 3.0, alto: h, pisos: 3, luz: 0.9 }); e.position.set(x, 0, -9.2); scene.add(e); }
@@ -975,6 +1054,8 @@ export async function motivado(ctx) {
   // Dedos «de paso» para el cambio de postura (medido: con dedos(1) la mano no roza el puño).
   const D_PASO = [dedosAbiertos(c, -1, 1), dedosAbiertos(c, 1, 1)];
   // Respira: dos posturas de torso muy cercanas (los brazos ya resueltos en cada una).
+  // Ronda 3: también respira agachado (22.9 a 24.9 se quedaba inmóvil).
+  const P_TUCK_R = montar(m, c, { pose: { bend: 0.665, nod: -0.5 } });
   const P_RESP = montar(m, c, { pose: { bend: 0.6 } });
   const P_MOTO = montar(m, c);
   const D_MOTO = [leerDedos(c, -1), leerDedos(c, 1)];
@@ -1007,13 +1088,17 @@ export async function motivado(ctx) {
     const e = new THREE.Mesh(G.box(1, 0.045, 0.045, 0.02), estM); e.userData = { y, z, l }; e.castShadow = false; scene.add(e); estelas.push(e);
   }
   const T_SALE = 25.18; // arranca en «misión» (25.23)
+  const respC = respirador(c, 0.012);
   const xMoto = (t) => { const u = Math.max(0, t - T_SALE); return X0 + 13 * u * u + 1.2 * u; };
   const update = (t) => {
     // posición y vibración del motor
     const x = xMoto(t);
     // aceleradas: dos toques cortos en «listo» y el rugido antes de salir
     const blip = (a) => Math.sin(PI * seg(t, a, a + 0.28, E.lin)) ** 2;
-    const acel = Math.max(blip(23.12), blip(23.5), 0.85 * seg(t, 24.3, 24.5) * (1 - seg(t, 25.15, 25.3)));
+    // Ronda 3: entre el visor y la salida (22.9 a 24.9) la muñeca no para: dos
+    // aceleradas más, y ya agachado mantiene el puño girado con un temblor de gas.
+    const gas = (0.85 + 0.15 * Math.sin((2 * PI * (t - 24.5)) / 0.62)) * seg(t, 24.3, 24.5) * (1 - seg(t, 25.15, 25.3));
+    const acel = Math.max(blip(23.12), blip(23.5), 0.8 * blip(23.86), 0.7 * blip(24.08), gas);
     const rev = Math.max(acel, seg(t, 23.8, 24.3) * (1 - seg(t, 25.2, 25.4)));
     // ralentí: la moto tiembla siempre un poco, de lado sobre la línea de las dos
     // ruedas (las ruedas no dejan el piso); más al acelerar, y se mece con cada acelerada
@@ -1030,7 +1115,7 @@ export async function motivado(ctx) {
     // conductor: postura (mira a la cámara, se baja el visor, se agacha para salir)
     // respira (torso) mientras espera; después se agacha para salir
     const resp = 0.5 - 0.5 * Math.cos(2 * PI * Math.max(0, t - 21.0) / 1.6);
-    const p = mezclar(mezclar(P_MOTO, P_RESP, resp * (1 - seg(t, 23.6, 23.85))), P_TUCK, seg(t, 23.85, 24.3));
+    const p = mezclar(mezclar(P_MOTO, P_RESP, resp * (1 - seg(t, 23.6, 23.85))), mezclar(P_TUCK, P_TUCK_R, ola(t, 1.5, 0.3) * (1 - seg(t, 25.0, 25.2))), seg(t, 23.85, 24.3));
     // mira a la cámara en «Así tienes», asiente dos veces en «un conductor» y vuelve al frente
     const miraCam = -0.6 * seg(t, 21.3, 21.62) * (1 - seg(t, 22.3, 22.55));
     const asiente = 0.13 * Math.sin(PI * seg(t, 21.72, 22.0, E.lin)) ** 2 + 0.1 * Math.sin(PI * seg(t, 22.0, 22.28, E.lin)) ** 2;
@@ -1039,9 +1124,15 @@ export async function motivado(ctx) {
     p.look = (p.look ?? 0) + miraCam - 0.2 * seg(t, 22.4, 22.6) * (1 - seg(t, 23.0, 23.3)) + 0.04 * Math.max(blip(23.12), blip(23.5));
     p.cock = (p.cock ?? 0) + 0.08 * seg(t, 22.6, 22.74) * (1 - seg(t, 22.92, 23.35));
     p.nod = (p.nod ?? -0.42) + asiente + golpe;
+    // Ronda 3: con el visor ya abajo mira la calle de adelante y vuelve (giros de
+    // más de 1 s), y la cabeza acompaña cada acelerada.
+    const atento = seg(t, 23.2, 23.6) * (1 - seg(t, 24.95, 25.2));
+    p.look += atento * (0.16 * Math.sin((2 * PI * (t - 23.2)) / 2.4));
+    p.nod += atento * 0.035 * Math.sin((2 * PI * (t - 23.2)) / 1.2);
     p.smile = 1 + 0.3 * seg(t, 21.45, 21.75) * (1 - seg(t, 22.35, 22.55));
     p.blink = blinkAt(t, 7);
     c.pose(p);
+    respC(ola(t, 1.6, 0.0));
     const kT = seg(t, 23.85, 24.3);
     // dedos: la izquierda suelta el puño, se aplana sobre el visor y vuelve a cerrar
     // a mitad del cambio de postura los dedos pasan por D_PASO (antes rozaban el puño 0.4 mm)

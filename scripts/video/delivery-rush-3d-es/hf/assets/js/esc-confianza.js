@@ -117,6 +117,20 @@ function pisar(m) {
   const y = Math.min(_bp.setFromObject(m.userData.legs[-1].hip, true).min.y, _bp.setFromObject(m.userData.legs[1].hip, true).min.y);
   if (y < 0.005) { m.userData.body.position.y += 0.005 - y; m.updateMatrixWorld(true); }
 }
+// Ronda 3 (punto 4 del brief: nadie quieto más de 1.5 s). Respirar: el
+// pecho sube y baja 1.5 % (ciclo de 3.4 s); se llama después de pose().
+function respira(m, t, f = 0, amp = 1) { m.userData.spine.scale.y = 1 + 0.015 * amp * Math.sin((t * 2 * PI) / 3.4 + f); }
+// Cambiar el peso de pie: el cuerpo se inclina 1.7° a un lado y a otro (ciclo
+// de 3.8 s) y la columna compensa, así la cabeza queda derecha.
+const peso = (t, f = 0) => 0.03 * Math.sin((t * 2 * PI) / 3.8 + f);
+// Asentir una vez (baja y sube la cabeza en 0.7 s) desde t0.
+const asiente = (t, t0, a = 0.16) => { const k = clamp((t - t0) / 0.7); return a * Math.sin(k * PI) ** 2; };
+// Apoya la suela más baja a 5 mm del piso (y del piso en el mundo).
+function apoyar(m, piso = 0) {
+  m.updateMatrixWorld(true);
+  const y = Math.min(_bp.setFromObject(m.userData.legs[-1].hip, true).min.y, _bp.setFromObject(m.userData.legs[1].hip, true).min.y);
+  m.userData.body.position.y += piso + 0.005 - y; m.updateMatrixWorld(true);
+}
 const ANCHO_PALMA = 0.115 * 0.72; // medio grueso de la palma (en la dirección de su normal)
 
 // Matriz de un objeto respecto de otro (para «pegarlo» y moverlo con él).
@@ -355,8 +369,13 @@ export async function pago(ctx) {
     // Ella saca el fajo («Pagas en efectivo», 28.5 a 29.5); él lo toma por la
     // otra punta, ella abre la mano y él se lo lleva y lo sostiene.
     ofrece: [28.5, 28.98], billetesCrecen: [28.66, 28.98], cierraCl: [28.98, 29.1],
-    recibe: [29.45, 29.78], cierraCo: [29.78, 29.86], cambio: 29.88, abreCl: [29.88, 29.97], saleCl: [29.97, 30.22], bajaCl: [30.22, 30.62], levanta: [30.2, 30.5], guarda: [30.5, 30.95],
-    grua: [30.95, 31.95], tarjeta: [31.3, 31.85], candado: [31.75, 32.2], sacude: 32.2,
+    recibe: [29.45, 29.78], cierraCo: [29.78, 29.86], cambio: 29.88, abreCl: [29.88, 29.97], saleCl: [29.97, 30.22], bajaCl: [30.22, 30.62], levanta: [30.2, 30.5],
+    // Ronda 3: dobla el fajo mientras baja la mano al bolsillo (0.55 s), lo mete
+    // (0.3 s), abre los dedos adentro y saca la mano vacía (0.53 s).
+    guarda: [30.5, 31.05], dobla: [30.55, 30.95], mete: [31.05, 31.35], abreBol: [31.35, 31.43], saca: [31.42, 31.95],
+    // La tarjeta nace en un globo de pensamiento de la clienta: primero las
+    // tres burbujas (0.3 s cada una) y luego el globo con la tarjeta (0.45 s).
+    grua: [30.95, 31.95], burbujas: [31.0, 31.5], tarjeta: [31.3, 31.75], candado: [31.75, 32.2], sacude: 32.2,
     fichas: [32.95, 33.35], vuelan: [33.4, 33.92], clic: 33.92, abre: [34.0, 34.6], ok: [34.5, 34.95],
   };
   const ATRAS = 0.6, RFIN = 0.7, BAJA = 0.16; // ATRAS: paso a su derecha (el taburete queda a su lado, no delante)
@@ -485,15 +504,64 @@ export async function pago(ctx) {
   // empezar), la levanta, se la acerca y la sostiene frente a la cintura.
   const entra = rectaExacta(co, 1, Hco, V().addScaledVector(dirCo, -0.16).addScaledVector(nrmCo, -0.01), 8, P_CO_RECIBE).reverse();
   const sube = rectaExacta(co, 1, Hco, V().addScaledVector(nrmCo, 0.08).addScaledVector(dirCo, -0.06), 6, P_CO_RECIBE);
-  const P_CO_GUARDA = { ...sube.at(-1) };
-  alcanzarM(co, 1, V(XCOB - 0.34, 1.0, 0.34), NRM, V(-0.35, 0, 0.94).normalize(), P_CO_GUARDA);
-  if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo, holguraCl: gCl.holgura, holguraCo: gCo.holgura, e0: gCl.e0, base: gCl.base };
+  // Ronda 3 (auditor v3, 31.0 a 35.5: con el brazo estirado y los billetes
+  // hacia ella parecía que le devolvía el dinero): él dobla el fajo mientras
+  // baja la mano y lo mete en el bolsillo de carga de su muslo (del lado de
+  // la cámara); después baja el brazo vacío.
+  const bolsillo = new THREE.Group(); co.userData.legs[1].hip.add(bolsillo);
+  const azulB = mat("#26324a", { r: 0.75 }), azulT = mat("#1c2538", { r: 0.7 });
+  bolsillo.add(at(mesh(G.box(0.095, 0.24, 0.27, 0.025), azulB), 0.175, -0.2, 0.01));
+  bolsillo.add(at(mesh(G.box(0.105, 0.05, 0.285, 0.02), azulT), 0.18, -0.085, 0.01));
+  bolsillo.add(at(mesh(G.box(0.02, 0.035, 0.05, 0.008), mat(DRC.naranja, { r: 0.6 })), 0.235, -0.09, 0.01));
+  // El fajo se dobla hacia su mano: el extremo que él tiene queda fijo.
+  const FOLD = 0.36;
+  const extremo = [-1, 1].map((sx) => V(sx * WB / 2, 0, 0).applyMatrix4(relBilCo).length());
+  const XA = extremo[0] < extremo[1] ? -WB / 2 : WB / 2;
+  const doblar = (f) => new THREE.Matrix4().makeTranslation(XA, 0, 0).multiply(new THREE.Matrix4().makeScale(f, 1, lerp(0.75, 1, f))).multiply(new THREE.Matrix4().makeTranslation(-XA, 0, 0));
+  co.updateMatrixWorld(true);
+  const relPaquete = relBilCo.clone().multiply(doblar(FOLD));
+  // Mano adentro: dedos hacia abajo, palma hacia el muslo; el paquete queda
+  // en el centro del bolsillo (x 0.35 del cuerpo, fondo a 4 cm del fondo).
+  const bodyM = coBody.matrixWorld, xB = V(1, 0, 0).transformDirection(bodyM), yB = V(0, 1, 0), zB = V().crossVectors(xB, yB);
+  const Hrot = new THREE.Matrix4().makeBasis(xB, yB, zB);
+  const cPaq = V(0, GRUESO / 2, 0).applyMatrix4(relPaquete); // centro del paquete (mano)
+  const largoPaq = WB * FOLD;
+  const H_D = Hrot.clone(); { const c = coBody.localToWorld(V(0.35, 0.34 + largoPaq / 2, 0.01)); H_D.setPosition(c.sub(cPaq.clone().applyMatrix4(Hrot))); }
+  const P_CO_DENTRO = { ...REST_CO };
+  for (const k of ["hipL", "hipR", "knL", "knR", "y"]) delete P_CO_DENTRO[k];
+  alcanzarM(co, 1, V().setFromMatrixPosition(H_D), V(-1, 0, 0).transformDirection(bodyM), V(0, -1, 0), P_CO_DENTRO, [[0, 0, 0.05, -0.2], [-0.2, 0, 0.1, -0.5]], H_D);
+  const meteP = rectaExacta(co, 1, H_D, V(0, 0.2, 0), 6, P_CO_DENTRO).reverse();
+  if (globalThis.__dbgD) globalThis.__dbgD.pagoErr = { errCo, holguraCl: gCl.holgura, holguraCo: gCo.holgura, e0: gCl.e0, base: gCl.base, bolsillo: globalThis.__dbgD.correccion?.slice(-7) };
   for (const s of [-1, 1]) { ponDedos(cl, s, dRest.cl[s], dRest.cl[s]); ponDedos(co, s, dRest.co[s], dRest.co[s]); }
   co.position.x = XCO; posar(co, REST_CO); posar(cl, REST_CL);
 
   // Tarjeta, candado y las dos fichas del precio (arriba, entre los dos).
   const TC = V(-0.08, 2.98, -0.95);
-  const tj = tarjeta({ ancho: 1.6 }); tj.position.copy(TC); scene.add(tj);
+  // Ronda 3 (auditor v3, 31.37: la tarjeta aparecía de golpe y flotaba sin
+  // soporte): la tarjeta va dentro de un globo de pensamiento de la clienta
+  // (nube blanca con borde de burbujas y tres burbujas que bajan hacia ella).
+  // El globo la sostiene y recibe su sombra.
+  const pens = new THREE.Group(); pens.position.copy(TC); scene.add(pens);
+  const nubeM = mat("#fbf6ee", { r: 0.8 });
+  const NW = 2.15, NH = 1.24;
+  { const sh = new THREE.Shape(), r = 0.3;
+    sh.moveTo(-NW / 2 + r, -NH / 2); sh.lineTo(NW / 2 - r, -NH / 2); sh.quadraticCurveTo(NW / 2, -NH / 2, NW / 2, -NH / 2 + r);
+    sh.lineTo(NW / 2, NH / 2 - r); sh.quadraticCurveTo(NW / 2, NH / 2, NW / 2 - r, NH / 2); sh.lineTo(-NW / 2 + r, NH / 2);
+    sh.quadraticCurveTo(-NW / 2, NH / 2, -NW / 2, NH / 2 - r); sh.lineTo(-NW / 2, -NH / 2 + r); sh.quadraticCurveTo(-NW / 2, -NH / 2, -NW / 2 + r, -NH / 2);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 16 }); geo.translate(0, 0, -0.115);
+    const pl = mesh(geo, nubeM); pl.castShadow = false; pl.receiveShadow = true; pens.add(pl);
+    // Borde de nube: discos que asoman 7 cm por fuera del rectángulo.
+    const disco = G.cyl(0.17, 0.17, 0.05, 28).rotateX(PI / 2);
+    const borde = [];
+    for (let i = 0; i < 5; i++) { const x = -NW / 2 + 0.25 + i * ((NW - 0.5) / 4); borde.push([x, NH / 2 - 0.1], [x, -NH / 2 + 0.1]); }
+    for (const y of [-0.22, 0.22]) borde.push([-NW / 2 + 0.1, y], [NW / 2 - 0.1, y]);
+    for (const [x, y] of borde) { const d = mesh(disco, nubeM); d.position.set(x, y, -0.09); d.castShadow = false; d.receiveShadow = true; pens.add(d); }
+  }
+  const tj = tarjeta({ ancho: 1.6 }); pens.add(tj);
+  // Burbujas del pensamiento: de la cabeza de ella (chica) al globo (grande).
+  const burb = [[-0.4, 2.25, -0.15, 0.07], [-0.53, 2.37, -0.45, 0.095], [-0.68, 2.47, -0.75, 0.12]].map(([x, y, z, r]) => {
+    const b = mesh(G.cyl(r, r, 0.05, 24).rotateX(PI / 2), nubeM); b.position.set(x, y, z); b.castShadow = false; scene.add(b); return b;
+  });
   const brillo = new THREE.Mesh(G.box(1.72, 1.12, 0.01, 0.08), new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0, roughness: 0.6 }));
   brillo.position.z = -0.02; tj.add(brillo);
   const cand = candado({ ancho: 0.56 }); scene.add(cand);
@@ -573,8 +641,10 @@ export async function pago(ctx) {
     // Billetes: entra la mano bajo la punta, la levanta y la lleva a la cintura.
     if (t >= T.recibe[0]) { const kr = clamp((t - T.recibe[0]) / (T.recibe[1] - T.recibe[0])); pk = kr < 0.45 ? mezcla(REST_CO, entra[0], E.inOut(kr / 0.45)) : poseEn(entra, E.out((kr - 0.45) / 0.55)); }
     if (t >= T.levanta[0]) pk = poseEn(sube, seg(t, ...T.levanta));
-    if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), P_CO_GUARDA, seg(t, ...T.guarda));
-    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, look: LOOK_CO * (1 - (kg - kv)), nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), meteP[0], seg(t, ...T.guarda));
+    if (t >= T.mete[0]) pk = poseEn(meteP, seg(t, ...T.mete));
+    if (t >= T.saca[0]) pk = mezcla(P_CO_DENTRO, REST_CO, seg(t, ...T.saca));
+    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, look: LOOK_CO * (1 - (kg - kv)) - 0.12 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), nod: lerp(0.05 + 0.22 * seg(t, 30.55, 31.0) * (1 - seg(t, 31.35, 31.85)), -0.3, seg(t, 31.5, 32.2)), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
     // Dedos de él: llega con los dedos estirados y los cierra quieto; al soltar
     // los abre primero (quieto) y después aleja la mano.
     for (const s of [-1, 1]) {
@@ -586,22 +656,27 @@ export async function pago(ctx) {
     }
     if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], gCo.alto, seg(t, T.recibe[0], T.recibe[0] + 0.25));
     if (t >= T.cierraCo[0]) ponDedos(co, 1, gCo.alto, gCo.pinza, seg(t, ...T.cierraCo));
+    if (t >= T.abreBol[0]) ponDedos(co, 1, gCo.pinza, gCo.alto, seg(t, ...T.abreBol));
+    if (t >= T.saca[0]) ponDedos(co, 1, gCo.alto, dRest.co[1], seg(t, ...T.saca));
     if (enMarcha !== undefined) pisar(co);
     co.updateMatrixWorld(true);
     ponCaja();
 
     // Billetes: crecen en la mano de ella y pasan a la de él.
     const kbi = seg(t, ...T.billetesCrecen, E.out);
-    bil.visible = kbi > 0.001;
-    if (t < T.cambio) pegar(bil, handCl, gCl.rel); else pegar(bil, handCo, relBilCo);
+    bil.visible = kbi > 0.001 && t < T.saca[0] - 0.02; // a 31.4 ya está entero en el bolsillo
+    if (t < T.cambio) pegar(bil, handCl, gCl.rel); else pegar(bil, handCo, t < T.dobla[0] ? relBilCo : relBilCo.clone().multiply(doblar(lerp(1, FOLD, seg(t, ...T.dobla)))));
     if (kbi < 1) { const s = Math.max(0.001, kbi); bil.matrix.multiply(new THREE.Matrix4().makeScale(s, s, s)); }
     bil.updateMatrixWorld(true);
 
     // ---------- tarjeta y candado ----------
-    const kt = seg(t, ...T.tarjeta, E.outBack);
-    tj.visible = kt > 0.001; tj.scale.setScalar(Math.max(0.001, kt));
-    tj.position.set(TC.x, TC.y - 0.6 * (1 - seg(t, ...T.tarjeta, E.out)), TC.z);
-    tj.rotation.y = 0.25 * (1 - seg(t, ...T.tarjeta, E.out));
+    // El globo crece en 0.45 s desde su esquina de abajo a la izquierda (de
+    // donde vienen las burbujas), con un rebote chico al final.
+    const kt = seg(t, ...T.tarjeta);
+    const st = E.out(kt) * (1 + 0.05 * Math.sin(kt * PI));
+    pens.visible = kt > 0.001; pens.scale.setScalar(Math.max(0.001, st));
+    pens.position.set(TC.x - 0.7 * (1 - st), TC.y - 0.5 * (1 - st), TC.z);
+    burb.forEach((b, i) => { const k = seg(t, T.burbujas[0] + i * 0.1, T.burbujas[0] + i * 0.1 + 0.3); b.visible = k > 0.001; b.scale.setScalar(Math.max(0.001, E.out(k) * (1 + 0.04 * Math.sin(t * 2.2 + i)))); });
     const kc = seg(t, ...T.candado, E.outBounce);
     cand.visible = t > T.candado[0];
     const sac = t > T.sacude && t < T.sacude + 0.5 ? Math.sin((t - T.sacude) * 40) * 0.12 * (1 - (t - T.sacude) / 0.5) : 0;
@@ -775,13 +850,18 @@ export async function chat(ctx) {
     pl.userData.dibujar([]);
     return pl;
   }
-  const scrA = pantallaChat(telA, "Conductor", "DR"), scrB = pantallaChat(telB, "Clienta", "C");
-  // El muro del intermediario: una pared gris ancha, de la altura de los
-  // teléfonos, con un mostrador abajo y un letrero de app gris con «%» (la
-  // comisión). Separa las dos pantallas; con «sin» (38.11) se hunde en 0.5 s.
+  // Ronda 3 (auditor v3): cada teléfono lleva el nombre de quien está debajo
+  // (antes era el del otro, como en los chats, y se leía al revés). El de la
+  // izquierda es el de la clienta: ella escribe «¿Recoges hoy?» y «¡Gracias!».
+  const scrA = pantallaChat(telA, "Clienta", "C"), scrB = pantallaChat(telB, "Conductor", "DR");
+  // El muro del intermediario: una pared gris ancha con un mostrador abajo y
+  // un letrero gris con un candado. Separa a los dos; con «sin» (38.11) se
+  // hunde en 0.5 s. Ronda 3 (auditor v3): sin «%» (la app sí cobra el 15 %,
+  // escena 9) y más bajo (3 m): los globos lo saltan por debajo de las
+  // cabeceras de los teléfonos.
   const muro = new THREE.Group(); scene.add(muro);
   const gris = mat("#8b8e96", { r: 0.85 }), gris2 = mat("#6a6d75", { r: 0.8 }), gris3 = mat("#a3a6ad", { r: 0.85 });
-  const MZ = -0.5, MD = 0.9, MH = 3.92, MW = 0.56, BW = 0.6, BH = 1.12; // las manos de los dos quedan a más de 4 cm
+  const MZ = -0.5, MD = 0.9, MH = 3.0, MW = 0.56, BW = 0.6, BH = 1.12; // las manos de los dos quedan a más de 4 cm
   muro.add(at(mesh(G.box(MW, MH, MD, 0.05), gris), 0, MH / 2, MZ));
   muro.add(at(mesh(G.box(MW + 0.04, 0.14, MD + 0.06, 0.04), gris2), 0, MH + 0.02, MZ));
   // Mostrador de abajo (más ancho), con su tapa.
@@ -791,12 +871,18 @@ export async function chat(ctx) {
   // Ventanilla con persiana cerrada en el mostrador.
   muro.add(at(mesh(G.box(0.46, 0.5, 0.04, 0.02), gris2), 0, 0.68, vz + 0.02));
   for (let i = 0; i < 5; i++) muro.add(at(mesh(new THREE.BoxGeometry(0.4, 0.03, 0.02), mat("#585b63", { r: 0.8 }), false), 0, 0.5 + i * 0.09, vz + 0.045));
-  // Letrero de app gris con «%», a la altura de las pantallas.
-  { const tx = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#5d6068"; roundRect(c, 8, 8, w - 16, h - 16, 56); c.fill(); c.fillStyle = "#e9eaee"; c.font = "700 170px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("%", w / 2, h / 2 + 10); });
-    muro.add(at(mesh(G.box(0.48, 0.48, 0.05, 0.06), gris2), 0, 3.2, vz + 0.02));
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.44), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); pl.position.set(0, 3.2, vz + 0.05); muro.add(pl); }
+  // Letrero gris con un candado cerrado (barrera, sin cifras).
+  const YL = MH - 0.72;
+  { const tx = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = "#5d6068"; roundRect(c, 8, 8, w - 16, h - 16, 56); c.fill();
+      c.strokeStyle = "#e9eaee"; c.lineWidth = 22; c.lineCap = "round"; c.beginPath(); c.moveTo(88, 128); c.lineTo(88, 96); c.arc(128, 96, 40, PI, 0); c.lineTo(168, 128); c.stroke();
+      c.fillStyle = "#e9eaee"; roundRect(c, 64, 118, 128, 96, 18); c.fill();
+      c.fillStyle = "#5d6068"; c.beginPath(); c.arc(128, 156, 13, 0, PI * 2); c.fill(); c.fillRect(122, 160, 12, 30);
+    });
+    muro.add(at(mesh(G.box(0.48, 0.48, 0.05, 0.06), gris2), 0, YL, vz + 0.02));
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.44), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); pl.position.set(0, YL, vz + 0.05); muro.add(pl); }
   // Franjas de barrera (gris claro y oscuro) arriba del letrero.
-  for (let i = 0; i < 3; i++) muro.add(at(mesh(G.box(MW, 0.08, 0.03, 0.01), i % 2 ? gris3 : gris2), 0, 3.6 + i * 0.1, vz + 0.02));
+  for (let i = 0; i < 3; i++) muro.add(at(mesh(G.box(MW, 0.08, 0.03, 0.01), i % 2 ? gris3 : gris2), 0, MH - 0.32 + i * 0.1, vz + 0.02));
   muro.traverse((x) => { if (x.isMesh) x.castShadow = true; });
   const ranura = at(mesh(new THREE.BoxGeometry(BW + 0.06, 0.004, MD + 0.06), mat("#6f7177", { r: 0.9 }), false), 0, 0.006, MZ); scene.add(ranura);
   const polvo = sparkles(36, "#d8c6aa", 0.16, 9); scene.add(polvo); polvo.material.blending = THREE.NormalBlending; polvo.material.opacity = 0.0;
@@ -813,7 +899,9 @@ export async function chat(ctx) {
   const slots = []; { let y = Y0; for (const m of MSG) { const f = forma(m.txt); slots.push({ y, ...f }); y += f.bh + 22; } }
   const enPantalla = (tl, cx, cy) => { tl.updateMatrixWorld(true); return tl.localToWorld(V((cx / CW - 0.5) * PW, (0.56 * 1.95) / 2 + (0.5 - cy / CH) * PH, 0.12)); };
   const anchoMundo = (bw) => (bw / CW) * PW * ESC;
-  const YALTO = MH + 0.25; // el globo pasa por delante (z 0.5) y por encima del muro
+  // Los globos viajan a la altura del cuerpo de los teléfonos (debajo de las
+  // cabeceras, que empiezan en y 3.81) y saltan el muro (arriba en 3.09).
+  const YALTO = 3.42;
   const linea = mesh(new THREE.BoxGeometry(1, 0.04, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color(DRC.naranja).multiplyScalar(1.6), transparent: true, opacity: 0.9 }), false);
   camino.add(linea);
   const T = { muro: [38.11, 38.61] };
@@ -840,13 +928,13 @@ export async function chat(ctx) {
       const e = E.inOut(k);
       if (m.arco > 0) {
         // Sube, cruza por encima del muro y baja al otro (nunca pasa delante del muro).
-        const cam = new THREE.CatmullRomCurve3([A, V(A.x * 0.6, YALTO, 0.5), V(0, YALTO + 0.08, 0.5), V(B.x * 0.6, YALTO, 0.5), B], false, "centripetal");
+        const cam = new THREE.CatmullRomCurve3([A, V(A.x * 0.6, YALTO, 0.5), V(0, YALTO + 0.04, 0.5), V(B.x * 0.6, YALTO, 0.5), B], false, "centripetal");
         g.position.copy(cam.getPoint(e));
       } else g.position.lerpVectors(A, B, e);
       const fin = anchoMundo(sl.bw) / g.userData.ancho;
       const crece = seg(t, m.vuela[0] - 0.05, m.vuela[0] + 0.2, E.outBack), encoge = seg(t, m.vuela[1] - 0.25, m.vuela[1], E.inOut);
       // El último cruza recto a la altura de su renglón: no pasa de su tamaño (no tapa los de arriba).
-      const tope = m.arco > 0 ? 0.65 : fin;
+      const tope = m.arco > 0 ? Math.min(0.6, fin * 1.2) : fin;
       g.scale.setScalar(Math.max(0.001, lerp(fin, tope, crece) * lerp(1, fin / tope, encoge)));
       if (t > m.vuela[1] - 0.06) g.scale.multiplyScalar(Math.max(0.001, 1 - seg(t, m.vuela[1] - 0.06, m.vuela[1] + 0.02)));
       g.rotation.z = 0;
@@ -867,13 +955,22 @@ export async function chat(ctx) {
     linea.position.lerpVectors(pA, pA.clone().lerp(pB, kl), 0.5);
     // Dueños: miran su teléfono (arriba), parpadean y sonríen al recibir.
     const sonrA = seg(t, 38.05, 38.4), sonrB = Math.max(seg(t, 36.95, 37.3), seg(t, 39.45, 39.8));
-    cl.pose({ shLz: 0.16, shRz: 0.14, elL: -0.3, elR: -0.25, nod: -0.3, look: 0.05 + 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.3) * 0.03, blink: blinkAt(t, 3), smile: 1 + 0.3 * sonrA });
-    co.pose({ shLz: 0.14, shRz: 0.16, elL: -0.25, elR: -0.32, nod: -0.3, look: -0.05 - 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.1 + 1) * 0.03, blink: blinkAt(t, 1), smile: 1 + 0.3 * sonrB });
+    // Ronda 3 (auditor v3: brazos colgando 4 s): cada uno mira su teléfono,
+    // asiente cuando le llega un mensaje, respira y cambia el peso de pie.
+    const wA = peso(t, 0), wB = peso(t, 2.1);
+    cl.pose({ shLz: 0.16 + 0.5 * wA, shRz: 0.14 - 0.4 * wA, shLx: 0.05 * Math.sin(t * 1.2), shRx: -0.04 * Math.sin(t * 1.05 + 1), elL: -0.3 - 0.06 * Math.sin(t * 1.2 + 0.5), elR: -0.25, lean: wA, side: -1.3 * wA,
+      nod: -0.3 + asiente(t, 36.1, 0.12) + asiente(t, 38.12), look: 0.05 + 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.3) * 0.03, blink: blinkAt(t, 3), smile: 1 + 0.3 * sonrA });
+    respira(cl, t, 0); apoyar(cl, 0);
+    co.pose({ shLz: 0.14 + 0.4 * wB, shRz: 0.16 - 0.5 * wB, shLx: -0.04 * Math.sin(t * 1.1 + 2), shRx: 0.05 * Math.sin(t * 1.25), elL: -0.25, elR: -0.32 - 0.06 * Math.sin(t * 1.25 + 0.4), lean: wB, side: -1.3 * wB,
+      nod: -0.3 + asiente(t, 37.0) + asiente(t, 39.5), look: -0.05 - 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.1 + 1) * 0.03, blink: blinkAt(t, 1), smile: 1 + 0.3 * sonrB });
+    respira(co, t, 1.3); apoyar(co, 0);
     // Cámara: frente, a media altura; se acerca despacio.
     const kc = seg(t, 35.4, 40.0, E.inOut);
     const golpe = t > T.muro[1] ? Math.sin((t - T.muro[1]) * 45) * 0.018 * (1 - clamp((t - T.muro[1]) / 0.3)) : 0;
-    camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 2.4 + golpe, lerp(9.1, 8.8, kc));
-    camera.lookAt(0.1, 2.17, -0.2);
+    // Ronda 3: el subtítulo bajó a y 1400; la cámara baja 0.6 m y se aleja
+    // 0.45 m (la imagen sube ~170 px) para que los pies queden arriba de 1380.
+    camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 1.78 + golpe, lerp(9.55, 9.25, kc));
+    camera.lookAt(0.1, 1.55, -0.2);
   }
   if (globalThis.__dbgD) globalThis.__dbgD.chat = { THREE, scene, camera, cl, co, telA, telB, muro, g3, mt };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
@@ -1012,7 +1109,7 @@ export async function local(ctx) {
     [-1.6, 5.3, 0.45, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#2a1b12", piel: "#c98f62", piel2: "#b07a50" }],
     [-0.4, 6.9, 0.1, { camisa: "#9c7bd8", pantalon: "#5a4a6a", pelo: "wavy", colorPelo: "#d9d6d0", piel: "#a8714a", piel2: "#94603c", lentes: true, manga: "skin" }],
   ]) {
-    const v = vecino(o); v.position.set(x, z > 3 ? 0.06 : 0.1, z); v.rotation.y = ry; B.add(v); vecinos.push(v); v.add(blob(0.5, 0.3));
+    const v = vecino(o); v.position.set(x, z > 3 ? 0.06 : 0.1, z); v.rotation.y = ry; v.userData.ry0 = ry; B.add(v); vecinos.push(v); v.add(blob(0.5, 0.3));
   }
   // Plaza del lado de acá: baldosas rosadas, mesas de café con sombrilla,
   // carrito de frutas, jardineras y un banco.
@@ -1105,7 +1202,7 @@ export async function local(ctx) {
   const monedas = [];
   const oro = new THREE.MeshStandardMaterial({ color: "#f7c23a", emissive: "#ffb21a", emissiveIntensity: 0.35, roughness: 0.45, metalness: 0.2 });
   const oro2 = new THREE.MeshStandardMaterial({ color: "#ffd86a", emissive: "#ffc23a", emissiveIntensity: 0.3, roughness: 0.4, metalness: 0.2 });
-  const RM = 0.5; // 1 m de diámetro: más de 90 px en el video
+  const RM = 0.325; // ronda 3 (auditor v3: tapaban las vitrinas): 0.65 del tamaño de antes, más de 80 px en el video
   const moneda = (R) => { const g = new THREE.Group(); const b = mesh(G.cyl(R, R, R * 0.24, 36), oro); b.rotation.x = PI / 2; g.add(b); for (const s of [-1, 1]) { const rr = mesh(new THREE.TorusGeometry(R * 0.78, R * 0.06, 8, 36), oro2); rr.position.z = s * R * 0.12; g.add(rr); } return g; };
   for (let i = 0; i < 10; i++) { const c = moneda(RM); scene.add(c); monedas.push(c); }
   // «Tu dinero» (43.22): las dos primeras caen sobre el local de Delivery
@@ -1126,11 +1223,11 @@ export async function local(ctx) {
     const tc = Math.min(t, H_FIN), n = Math.floor((tc - H0) / HOP + 1e-9), u = (tc - H0) / HOP - n;
     const a = EST[(i + n) % 10], b = EST[(i + n + 1) % 10];
     const e = E.inOut(clamp(u / 0.75));
-    const p = a.clone().lerp(b, e); p.y = YM + Math.sin(e * PI) * (a.distanceTo(b) > 1 ? 1.0 : 0.6);
+    const p = a.clone().lerp(b, e); p.y = YM + Math.sin(e * PI) * (a.distanceTo(b) > 1 ? 0.8 : 0.5);
     return { p, vis: true, giro: Math.sin(e * PI) * 0.2 };
   }
   // Brillo (anillo) donde toca cada moneda.
-  const anillos = monedas.map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); scene.add(r); return r; });
+  const anillos = monedas.map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(RM, RM * 1.24, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); scene.add(r); return r; });
   const chispa = sparkles(24, "#ffe6a0", 0.35, 17); scene.add(chispa);
   // La moneda que va a la torre: la que quedó en la puerta del local de
   // Delivery Rush (la 5, en la estación 7, carril de atrás) sube hacia la
@@ -1140,6 +1237,8 @@ export async function local(ctx) {
   const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 7.5, -2.3)), V(RANURA.x, 8.5, RANURA.z + 5), RANURA);
   const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 7.5, RANURA.z + 5), B.localToWorld(V(0, 7.5, -2.3)), DOOR);
   const TILT = [0.9, 1.1];
+  const LEJOS = 1.15, ALZA = 0.0;
+  camera.fov = 26; camera.updateProjectionMatrix();
   const T = { local: [41.75, 42.5], ida: [45.98, 46.62], tapa: [46.3, 46.55], vuelta: [46.68, 47.5], apaga: [46.85, 47.55] };
   function update(t) {
     // Local de Delivery Rush y «Hecho en Miami» se encienden.
@@ -1194,13 +1293,30 @@ export async function local(ctx) {
     lobbyM.emissiveIntensity = lerp(0.45, 0.0, kap); lobbyM.color.set("#cfe6fb").lerp(new THREE.Color("#5a6370"), kap);
     hojasP.rotation.y = t * 0.6 * (1 - kap);
     // Vecinos: parpadean y miran las tiendas; sonríen cuando se encienden.
-    vecinos.forEach((v, j) => v.pose({ shLz: 0.15, shRz: 0.15, elL: -0.25, elR: -0.25, nod: 0.08, look: Math.sin(t * 0.7 + j) * 0.25, blink: blinkAt(t, 5 + j), smile: 1 + 0.3 * seg(t, 44.6, 45.2), turn: Math.sin(t * 0.9 + j * 2) * 0.04 }));
+    // Ronda 3 (auditor v3: quietos 8 s). Miran el local cuando se enciende,
+    // se giran de tres cuartos hacia las monedas (el señor a la derecha, la
+    // abuela a la izquierda, 0.8 s), levantan la vista a la torre con
+    // «bolsillos» (la abuela se gira hacia ella en 0.9 s) y vuelven a mirar el
+    // barrio; todo el tiempo respiran y cambian el peso de pie.
+    vecinos.forEach((v, j) => {
+      const kM = seg(t, 43.35, 44.15, E.inOut), kT = seg(t, 45.95, 46.85, E.inOut), kV = seg(t, 47.55, 48.35, E.inOut);
+      const giro = j === 0 ? 0.75 * kM - 0.2 * kT : -0.9 * kM + 1.35 * kT;
+      v.rotation.y = v.userData.ry0 + giro * (1 - 0.6 * kV);
+      const pz = peso(t, 1.2 + j * 2.4);
+      const look = (j === 0 ? 0.35 : -0.35) * kM * (1 - kT) + 0.25 * kT * (1 - kV) + Math.sin(t * 0.7 + j) * 0.12 * (1 - kM) + 0.15 * seg(t, 41.7, 42.4) * (1 - kM) * (j === 0 ? 1 : -1);
+      const nod = 0.08 - 0.22 * kM * (1 - kT) + asiente(t, 44.62 + j * 0.25, 0.12) * (1 - kT) - 0.42 * kT * (1 - kV) - 0.1 * kV;
+      v.pose({ shLz: 0.15 + 0.45 * pz, shRz: 0.15 - 0.4 * pz, shLx: 0.04 * Math.sin(t * 1.1 + j), shRx: -0.04 * Math.sin(t * 0.95 + j * 2), elL: -0.25 - 0.05 * Math.sin(t * 1.1 + j), elR: -0.3, lean: pz, side: -1.3 * pz, nod, look, blink: blinkAt(t, 5 + j), smile: 1 + 0.3 * seg(t, 44.6, 45.2), turn: Math.sin(t * 0.9 + j * 2) * 0.03 });
+      respira(v, t, j * 1.7); apoyar(v, v.position.y);
+    });
     // Cámara: alta sobre el barrio; se acerca un poco y sube a la torre al final.
     // Con «bolsillos» (45.94) la cámara mira hacia arriba, a la torre (la
     // moneda sube hacia ella); el local sigue en el cuadro para la vuelta.
     const kc = seg(t, 39.7, 46.0, E.inOut), kt = seg(t, 45.7, 46.6, E.inOut);
-    const tg = V(lerp(0.75, 0.8, kc), lerp(0.5, 0.65, kc), lerp(-3.0, -3.2, kc));
-    camera.position.set(tg.x + 0.3, tg.y + lerp(11.6, 10.9, kc), tg.z + lerp(27.2, 25.6, kc));
+    // Ronda 3 (auditor v3: el globo de la torre caía en los 220 px de arriba
+    // y las monedas quedaban pegadas al subtítulo): cámara 15 % más lejos con
+    // lente más cerrado (fov 26): la torre del fondo baja respecto de la calle.
+    const tg = V(lerp(0.75, 0.8, kc), lerp(0.5, 0.65, kc) + ALZA, lerp(-3.0, -3.2, kc));
+    camera.position.set(tg.x + 0.3, tg.y + LEJOS * lerp(11.6, 10.9, kc), tg.z + LEJOS * lerp(27.2, 25.6, kc));
     camera.lookAt(tg.x + 0.1 * kt, tg.y + TILT[0] * kt, tg.z - TILT[1] * kt);
   }
   if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, monedas, vecinos, tiendas, dr, torreG, plaza, mTorre, hecho };

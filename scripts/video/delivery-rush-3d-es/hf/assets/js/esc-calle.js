@@ -20,6 +20,21 @@ const outBackSuave = (k) => 1 + 1.8 * (k - 1) ** 3 + 0.8 * (k - 1) ** 2;
 const V = { necesitas: 0.425, enviar: 1.065, algo: 1.545, hoy: 1.745, miami: 2.345, miamiFin: 2.905,
   delivery: 3.72, rush: 4.28, florida: 4.6, mensajeria: 5.4, urgente: 6.16, moto: 6.867, auto: 7.56, van: 8.12, vanFin: 8.52 };
 
+// ---------------------------------------------------------------- personajes vivos
+// Ronda 3 (brief, punto 4: nadie se queda quieto más de 1.5 s). Respirar: el
+// pecho (el torso y la franja de la chaqueta que lo envuelve) crece 1.5 % de
+// ancho y fondo y 0.75 % de alto, y vuelve, cada T segundos. Los hombros y
+// las manos no se mueven: la caja y los puños siguen agarrados igual.
+function pechoDe(m) {
+  const sp = m.userData.spine, torso = sp.children[0];
+  const franja = sp.children.filter((o) => o.isMesh && o !== torso && o.geometry.type === "CylinderGeometry" && Math.abs((o.geometry.parameters.radiusTop ?? 0) - 0.366) < 1e-3);
+  return [torso, ...franja].map((o) => ({ o, s: o.scale.clone() }));
+}
+function respirar(pecho, t, T = 2.8, A = 0.015, fase = 0) {
+  const b = A * (0.5 - 0.5 * Math.cos((2 * PI * t) / T + fase));
+  for (const { o, s } of pecho) o.scale.set(s.x * (1 + b), s.y * (1 + 0.5 * b), s.z * (1 + b));
+}
+
 // ---------------------------------------------------------------- utilería común
 // Maceta de baldosa con arbusto y flores (base en y = 0).
 function maceta(o = {}) {
@@ -77,21 +92,6 @@ function farol(h = 3.2) {
   g.add(at(mesh(G.cyl(0.13, 0.08, 0.1, 16), negro), 0, h + 0.03, 0));
   g.add(at(mesh(G.sph(0.19, 20), new THREE.MeshStandardMaterial({ color: "#fff1d6", emissive: "#ffc46a", emissiveIntensity: 0.55, roughness: 0.5 }), false), 0, h + 0.25, 0));
   g.add(at(mesh(G.cyl(0.03, 0.09, 0.08, 12), negro), 0, h + 0.47, 0));
-  return g;
-}
-// Poste con el letrero verde de la calle (nombre en las dos caras).
-function letreroCalle(txt) {
-  const g = new THREE.Group(), gris = mat("#5a5d66", { r: 0.5, m: 0.4 });
-  g.add(at(mesh(G.cyl(0.045, 0.05, 2.9, 12), gris), 0, 1.45, 0));
-  g.add(at(mesh(G.sph(0.06, 12), gris), 0, 2.92, 0));
-  const tex = canvasTex(512, 128, (c, W, H) => {
-    c.fillStyle = "#1f7a4d"; c.fillRect(0, 0, W, H);
-    c.strokeStyle = "#ffffff"; c.lineWidth = 8; c.strokeRect(10, 10, W - 20, H - 20);
-    c.fillStyle = "#ffffff"; c.font = "700 74px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W / 2, H / 2 + 4);
-  });
-  const placa = at(new THREE.Group(), 0, 2.62, 0); g.add(placa);
-  placa.add(mesh(G.box(1.0, 0.27, 0.03, 0.01), mat("#1f7a4d", { r: 0.6 })));
-  for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.25), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); c.position.z = s * 0.017; if (s < 0) c.rotation.y = PI; placa.add(c); }
   return g;
 }
 // Mesa de café con sombrilla a rayas y dos sillas.
@@ -334,7 +334,9 @@ export async function calle(ctx) {
   }
   const mesa = cafe({}); mesa.position.set(3.9, 0.1, 1.2); mesa.rotation.y = -0.3; scene.add(mesa);
   scene.add(at(hidrante(), -2.45, 0.1, 2.3));
-  scene.add(at(letreroCalle("Calle 8"), 2.55, 0.1, 2.35));
+  // Ronda 3: sin el letrero «Calle 8» (auditoría v3, 0 a 1 s: quedaba medio
+  // tapado por la palmera y cortado por el borde, con letra de ~20 px; para
+  // llegar a 40 px tendría que medir 2 m y taparía la tienda).
   // Primer plano (borde de la acera, abajo del cuadro): un cantero de flores
   // con dos flamencos de jardín a la izquierda y otro cantero a la derecha.
   const cant1 = maceta({ ancho: 1.7, alto: 0.3, semilla: 12, borde: "#3fae9f", fondo: 0.62 }); cant1.position.set(-1.45, 0.1, 4.05); scene.add(cant1);
@@ -350,6 +352,7 @@ export async function calle(ctx) {
   for (const x of [-0.65, 0.65]) banco.add(at(mesh(G.box(0.07, 0.45, 0.4, 0.02), mat("#2b2c32", { r: 0.5 })), x, 0.22, 0));
   // La clienta con la caja y el reloj sobre la caja.
   const cl = clienta(); scene.add(cl);
+  const pechoCl = pechoDe(cl);
   // Caja de envío plana (56 × 26 × 16 cm): con los brazos cortos del muñeco
   // solo así las palmas llegan al costado y los dedos al borde del frente con
   // la caja baja (el reloj no tapa la cara). CT se puede pisar al medir.
@@ -379,10 +382,13 @@ export async function calle(ctx) {
     // Mira a la cámara; en «hoy» baja la vista al reloj y en «Miami» vuelve.
     const nod = key(t, [[0, 0.05], [V.hoy + 0.12, 0.05], [V.hoy + 0.4, CT.nodHoy ?? 0.12, E.inOut], [V.miami - 0.05, (CT.nodHoy ?? 0.12) - 0.01], [V.miami + 0.3, -0.04, E.out], [V.miamiFin, 0.0]]);
     const look = key(t, [[0, -0.12], [0.9, 0.06], [V.hoy + 0.12, 0.0], [V.hoy + 0.4, 0.08], [V.miami + 0.3, -0.05], [3.6, 0.04]]);
+    // Ronda 3: la cabeza nunca se queda fija (vaivén lento de 2 a 3°) y respira.
+    const vivoL = 0.035 * Math.sin((2 * PI * t) / 3.1 + 0.4), vivoC = 0.03 * Math.sin((2 * PI * t) / 2.5 + 1.1);
+    respirar(pechoCl, t, 2.6, 0.016);
     const brow = key(t, [[0, 0], [V.miami, 0], [V.miami + 0.25, 0.035, E.out], [3.4, 0.03]]);
     cl.pose({
       ...pc, hipL: w.hipL, hipR: w.hipR, knL: w.knL, knR: w.knR, y: w.y,
-      tilt: asienta * 0.4 + amp * 0.04, nod, look, cock: key(t, [[0, 0], [V.miami, 0.0], [V.miami + 0.3, 0.08], [3.5, 0.06]]),
+      tilt: asienta * 0.4 + amp * 0.04, nod, look: look + vivoL, cock: key(t, [[0, 0], [V.miami, 0.0], [V.miami + 0.3, 0.08], [3.5, 0.06]]) + vivoC,
       lean: Math.sin(ph * PI * 2) * 0.03 * amp, brow, blink: blinkAt(t + 1.9, 2), smile: key(t, [[0, 1.0], [V.hoy, 1.0], [V.hoy + 0.4, 0.75], [V.miami, 0.8], [V.miami + 0.3, 1.15]]),
     });
     // Pies: el más bajo queda apoyado 3 mm sobre la acera (al caminar el
@@ -536,13 +542,19 @@ export async function vehiculos(ctx) {
     // Vehículos: [x, z, rumbo] del origen. Los tres en fila con los frentes a la
     // misma distancia (z ≈ 4), juntos (sin chocar: medido en 3D), la moto en
     // tres cuartos de frente hacia la cámara (unos 30°).
-    M: [-1.85, 3.0, 0.74], A: [-0.15, 2.3, -0.05], V: [2.17, 0.7, -0.1],
+    // Ronda 3 (auditoría v3, 6 a 8.9 s: el auto se leía diminuto junto al
+    // casco): el auto crece un 20 % (SA 1.4 → 1.68) y se corre 33 cm atrás
+    // para que su frente siga en z ≈ 4; la moto se abre 14 cm a la izquierda
+    // y la van 17 cm a la derecha para que nada se toque.
+    M: [-1.99, 3.0, 0.74], A: [-0.15, 1.97, -0.05], V: [2.34, 0.7, -0.1], SA: 1.68,
     rM: [-9.5, -4.5, -3.85, 1.6, 2.0, 1.6], rA: [-12.5, -4.5, -2.35, 2.0, 1.6, 1.6], rV: [13, -5.9, 4.57, 2.4, 1.6, 1.6],
-    // Cámara más cerca (z 16.45, antes 18.1) y mirando más abajo: los vehículos
-    // quedan entre y 530 y 1060 y entre x 60 y 960; el cartel (del mismo
-    // tamaño que antes en pantalla) arriba a la izquierda, sobre la moto y el
-    // auto, y la van (la más alta) a su derecha.
-    cam0: [0.13, 3.45, 16.95, 0.23, 0.3, 2.2], cam1: [0.43, 3.35, 16.45, 0.43, 0.3, 2.2],
+    // Cámara: el cartel arriba a la izquierda, sobre la moto y el auto, y la
+    // van (la más alta) a su derecha. Ronda 3: un metro más atrás (z 17.4,
+    // antes 16.45) para que quepa el auto grande entre x 60 y 960, y mirando
+    // un poco más arriba (y 0.46, antes 0.3): la portada (8.4 s) baja ~60 px
+    // y la placa «FLORIDA» empieza en y 330 (antes 270, se cortaba en la
+    // vista 4:5 del perfil, y 285 a 1635); los vehículos quedan sobre y 1065.
+    cam0: [0.13, 3.45, 17.9, 0.23, 0.46, 2.2], cam1: [0.43, 3.35, 17.4, 0.43, 0.46, 2.2],
     patio: [-3.6, 7.6], fz: -2.8, cartel: [-1.85, -13.8, 2.2], florida: 0.85, mira: -0.45, palmaHueco: 0.2, fx: 0.57,
     ...(globalThis.__vehT || {}),
   };
@@ -560,8 +572,9 @@ export async function vehiculos(ctx) {
   // cámara, así se leen a escala (van > auto > moto).
   // x, z: origen del vehículo; fr: del origen al frente; l: largo del lugar.
   // Escalas: el muñeco de juguete es cabezón, así que el auto y la van crecen
-  // y la moto (con el conductor) baja un poco: van > conductor > auto > moto.
-  const SM = 0.88, SA = 1.4, SV = 1.6;
+  // y la moto (con el conductor) baja un poco: van > auto > conductor > moto
+  // (ronda 3: el auto, 20 % más grande, ya pasa al conductor montado).
+  const SM = VT.SM ?? 0.88, SA = VT.SA ?? 1.4, SV = VT.SV ?? 1.6;
   const lug = (q, fr, w, l) => ({ x: q[0], z: q[1], psi: q[2], w, fr, l });
   const LUG = [lug(VT.M, 1.28 * SM, 1.4, 2.9), lug(VT.A, 1.22 * SA, 2.0, 3.8), lug(VT.V, 1.81 * SV, 2.8, 5.7)];
   for (const q of LUG) {
@@ -637,15 +650,16 @@ export async function vehiculos(ctx) {
   const mt = moto();
   const cd = conductor({ casco: true, visorAbierto: 0 });
   montar(mt, cd);
+  const pechoCd = pechoDe(cd);
   const vM = mk(mt), vA = mk(auto()), vV = mk(van());
   mt.scale.setScalar(SM); vA.obj.scale.setScalar(SA); vV.obj.scale.setScalar(SV);
   // r = [x0, carril z, xT (empieza a doblar), radio, l1, l2] (ver recorrido()).
   const ruta = (r, q) => recorrido(r[0], r[1], r[2], r[3], [q.x, q.z], q.psi, r[4], r[5]);
   const rutas = {
-    M: { v: vM, ruta: ruta(VT.rM, LUG[0]), ta: 5.0, tb: V.moto, zf: 0.85 * SM },
-    A: { v: vA, ruta: ruta(VT.rA, LUG[1]), ta: 5.4, tb: V.auto, zf: 0.74 * SA },
+    M: { v: vM, ruta: ruta(VT.rM, LUG[0]), ta: 5.0, tb: V.moto, zf: 0.85 * SM, zr: -0.7 * SM },
+    A: { v: vA, ruta: ruta(VT.rA, LUG[1]), ta: 5.4, tb: V.auto, zf: 0.74 * SA, zr: -0.74 * SA },
     // La van llega por el otro carril, desde la derecha (no se cruza con el auto).
-    V: { v: vV, ruta: ruta(VT.rV, LUG[2]), ta: 5.95, tb: V.van, zf: 1.02 * SV },
+    V: { v: vV, ruta: ruta(VT.rV, LUG[2]), ta: 5.95, tb: V.van, zf: 1.02 * SV, zr: -1.0 * SV },
   };
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function mover(R, t, esMoto) {
@@ -665,15 +679,20 @@ export async function vehiculos(ctx) {
     const after = Math.max(0, t - tb);
     const dip = t < tb ? 0.035 * seg(t, tb - TF, tb - TF + 0.15, E.out) : 0.035 * Math.cos(after * 14) * Math.exp(-after * 6);
     // Pivote en el contacto de la rueda de adelante: el frente no se hunde,
-    // la cola se levanta un poco (frenada de juguete).
-    const th = (esMoto ? 0.6 : 0.75) * dip, zf = R.zf;
-    v.i.rotation.x = th; v.i.position.set(0, zf * Math.sin(th), zf - zf * Math.cos(th));
+    // la cola se levanta un poco (frenada de juguete). En el rebote (th < 0)
+    // el pivote pasa a la rueda de atrás (ronda 3: la rueda de atrás de la
+    // van entraba 1 cm en el piso a los 8.4 s).
+    const th = (esMoto ? 0.6 : 0.75) * dip, zp = th >= 0 ? R.zf : R.zr;
+    v.i.rotation.x = th; v.i.position.set(0, zp * Math.sin(th), zp - zp * Math.cos(th));
     // La moto se inclina hacia el giro.
     if (esMoto) {
       const ds = 0.08, s2 = Math.min(ruta.L, s + ds);
       ruta.getTangentAt(Math.min(s2 / ruta.L, 0.9999), tmpP);
       let dpsi = Math.atan2(tmpP.x, tmpP.z) - v.o.rotation.y; dpsi = Math.atan2(Math.sin(dpsi), Math.cos(dpsi));
       v.i.rotation.z = clamp(-(dpsi / ds) * vel * vel * 0.012, -0.35, 0.35) * (t < tb ? 1 : 0);
+      // Al inclinarse, el canto de la llanta bajaba hasta 1.8 cm dentro del
+      // piso (5.7 a 7.2 s): la moto sube lo que baja el canto.
+      v.i.position.y += 0.053 * Math.abs(Math.sin(v.i.rotation.z));
     }
     return { vel, s };
   }
@@ -693,7 +712,11 @@ export async function vehiculos(ctx) {
     mover(rutas.M, t, true); mover(rutas.A, t, false); mover(rutas.V, t, false);
     // Conductor: parpadea, gira la cabeza hacia la cámara y sube el visor al llegar.
     const mira = key(t, [[V.moto - 0.1, 0], [V.moto + 0.55, VT.mira, E.inOut]]);
-    cd.pose({ ...cd.userData.poseMoto, look: mira, blink: blinkAt(t, 4) });
+    // Ronda 3: respira y la cabeza se mueve un poco todo el tiempo (antes
+    // quedaba quieto de 7.4 a 8.9 s).
+    const pm = cd.userData.poseMoto;
+    cd.pose({ ...pm, look: mira + 0.045 * Math.sin((2 * PI * t) / 3.3 + 0.8), cock: 0.03 * Math.sin((2 * PI * t) / 2.7 + 2.0), nod: (pm.nod ?? 0) + 0.03 * Math.sin((2 * PI * t) / 2.9 + 0.3), blink: blinkAt(t, 4) });
+    respirar(pechoCd, t, 2.4, 0.016, 1.0);
     cd.userData.casco.userData.abrir(seg(t, V.moto + 0.3, V.moto + 0.75, E.inOut));
     // ---- Ambiente: palmeras, espuma del mar, velero.
     [...palmas, ...palmas2].forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.3) * 0.012; });

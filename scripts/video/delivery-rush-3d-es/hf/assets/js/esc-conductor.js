@@ -120,6 +120,37 @@ function pulgarAtras(m, s) {
   th.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.35 * s, 1, -0.25).normalize());
 }
 
+// ---------- vida en reposo (ronda 3, punto 4 del brief) ----------
+// Respira: el pecho (torso y la franja de la chaqueta) crece 1.5 % de ancho,
+// 2 % de fondo y 1 % de alto, en un ciclo de 3.4 s. No mueve hombros ni
+// manos: lo que la mano sostiene no se suelta.
+function respirar(m, t, fase = 0) {
+  const sp = m.userData.spine;
+  if (!m.userData._pecho) m.userData._pecho = sp.children.filter((o) => o.isMesh && o.position.y > 0.2 && o.position.y < 0.6).map((o) => [o, o.scale.clone()]);
+  const b = 0.5 - 0.5 * Math.cos(((t + fase) / 3.4) * 2 * PI);
+  for (const [o, s0] of m.userData._pecho) o.scale.set(s0.x * (1 + 0.015 * b), s0.y * (1 + 0.01 * b), s0.z * (1 + 0.02 * b));
+}
+// Vaivén del peso de un pie al otro: cada «per» segundos pasa de un lado al
+// otro en el 45 % del tramo (con curva) y se queda. Devuelve metros (± amp).
+function vaiven(t, t0, per, amp) {
+  const u = (t - t0) / per, k = Math.floor(u), f = u - k, a = ((k % 2) + 2) % 2 ? -1 : 1;
+  return amp * lerp(-a, a, E.inOut(clamp(f / 0.45)));
+}
+// Cambia el peso de pie: todo el cuerpo (con lo que lleva en las manos) se
+// corre w metros de lado y las piernas se inclinan para que los pies no se
+// muevan del piso. El pie se ladea un poco: el cuerpo sube lo que baja su
+// canto (el otro canto queda a menos de 1 cm). Escribe en la pose p y
+// devuelve el corrimiento {x, y} del cuerpo (en el sistema del muñeco).
+function cargarPeso(p, w) {
+  const phi = -Math.asin(clamp(w / 0.55, -0.3, 0.3));
+  p.hipzL = (p.hipzL ?? 0) - phi; p.hipzR = (p.hipzR ?? 0) + phi;
+  const y = 0.12 * Math.abs(Math.sin(phi)) - 0.615 * (1 - Math.cos(phi));
+  p.y = (p.y ?? 0) + y;
+  return { x: w, y };
+}
+// Aplica el corrimiento después de pose() (pose() no toca body.position.x).
+const correrCuerpo = (m, d) => { m.userData.body.position.x = d.x; };
+
 // ---------- utilería propia ----------
 // Sector de disco extruido (cara hacia +z, centro del disco en el origen).
 function sectorGeo(R, a0, a1, T, bev = 0.025) {
@@ -280,37 +311,47 @@ export async function ganancia(ctx) {
   const pzBg = new THREE.Group(); moneda.add(pzBg);
   const pzB = porcion(R, AB - CUT, AB + CUT, T, mat("#9a9da6", { r: 0.6 }), mat("#7d8089", { r: 0.6 })); pzBg.add(pzB);
   const GAP = 0.035, uB = V(Math.cos(AB), Math.sin(AB), 0);
-  // Placa «15 %» con un teléfono (la parte de la app), gris, en el frente
-  // del pedestal. Ronda 2: más grande (el auditor medía la letra en ~25 px;
-  // ahora pasa de 40 px) y colgada del aro naranja (2 mm de aire).
-  const P15W = 0.9, P15H = 0.36;
-  const placa15Tex = canvasTex(1024, 410, (g, w, h) => {
+  // Placa «15 %» (la parte de la app), gris, apoyada en el piso contra el
+  // frente del pedestal (2 mm de aire). Ronda 3 (auditor v3 y Vendito: el
+  // teléfono dibujado se leía como «▯ 15 %», el cuadrito de una letra que no
+  // cargó): sin ícono; «15 %» grande y debajo «la app», las dos de más de 40 px.
+  const P15W = 0.9, P15H = 0.6;
+  const placa15Tex = canvasTex(1024, 683, (g, w, h) => {
     g.fillStyle = "#4a4d56"; roundRect(g, 0, 0, w, h, 80); g.fill();
-    g.fillStyle = "#d9dce3"; roundRect(g, 44, 80, 118, 250, 24); g.fill();
-    g.fillStyle = "#4a4d56"; roundRect(g, 60, 108, 86, 176, 8); g.fill();
-    g.fillStyle = "#d9dce3"; g.beginPath(); g.arc(103, 307, 10, 0, PI * 2); g.fill();
-    g.font = "700 318px Poppins"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = "#f2f3f6"; g.fillText("15 %", 600, 318);
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.font = "700 345px Poppins"; g.fillStyle = "#f2f3f6"; g.fillText("15 %", w / 2, 292);
+    g.font = "600 300px Poppins"; g.fillStyle = "#d4d7de"; g.fillText("la app", w / 2, 570);
   });
   placa15Tex.colorSpace = THREE.SRGBColorSpace;
-  const placa15 = new THREE.Group(); placa15.position.set(PX, 0.21, PZ + 0.565 * PS + 0.015 + 0.002); scene.add(placa15);
-  placa15.add(mesh(G.box(P15W, P15H, 0.03, 0.05), mat("#3c3e46", { r: 0.7 })));
-  placa15.add(at(new THREE.Mesh(new THREE.PlaneGeometry(P15W - 0.02, P15H - 0.02), new THREE.MeshStandardMaterial({ map: placa15Tex, roughness: 0.75, transparent: true })), 0, 0, 0.017));
+  // El grupo tiene el origen abajo (crece desde el piso, sin hundirse).
+  const placa15 = new THREE.Group(); placa15.position.set(PX, 0.005, PZ + 0.565 * PS + 0.015 + 0.002); scene.add(placa15);
+  placa15.add(at(mesh(G.box(P15W, P15H, 0.03, 0.05), mat("#3c3e46", { r: 0.7 })), 0, P15H / 2, 0));
+  placa15.add(at(new THREE.Mesh(new THREE.PlaneGeometry(P15W - 0.02, P15H - 0.02), new THREE.MeshStandardMaterial({ map: placa15Tex, roughness: 0.75, transparent: true })), 0, P15H / 2, 0.017));
   // «85 %» sobre la cara naranja (crece en su palabra).
   const t85 = text3d(ctx.font, "85 %", { size: 0.34, depth: 0.04, bevel: 0.012, bevelSize: 0.008, mat: mat("#ffffff", { r: 0.5 }), side: mat("#d9d9de", { r: 0.6 }) });
   const t85g = new THREE.Group(); t85g.position.set(-0.05, -0.14, T / 2 + 0.035); t85g.add(t85); pzA.add(t85g);
-  const ESC_M = 0.62; // la porción se achica al llegar a las manos
+  // Ronda 3 (auditor v3 y Vendito: en el video las manos seguían abiertas a
+  // los lados, palmas a la cámara, «jazz hands»). La causa: el disco estaba a
+  // la altura del hombro y a 47 cm de él; el antebrazo subía desde un codo más
+  // bajo y los dedos apuntaban arriba (84 %). Ahora la porción es más chica
+  // (0.55) y va más abajo y más adelante (pecho, 55 cm al frente del hombro):
+  // los antebrazos van hacia adelante, las palmas miran al canto y los cuatro
+  // dedos se doblan sobre la cara de adelante.
+  const ESC_M = 0.55; // la porción se achica al llegar a las manos
 
-  // Pose de sostener la porción: el disco frente al pecho, apoyado en las dos
-  // palmas (hacia arriba, abajo a las 5 y a las 7), con los dedos doblados
-  // por delante del canto (ronda 1: antes las manos quedaban a los lados y no
-  // se leía que lo tuviera).
-  const CH = V(-0.27, 1.25, 0.77);
+  // Pose de sostener la porción: el disco frente al pecho, tomado por los dos
+  // bordes (a las 3 y a las 9), con las palmas contra el canto, los dedos
+  // doblados por delante y los pulgares por detrás.
+  const CH = V(-0.27, 1.09, 0.89);
   const ESC_Z = 0.55; // y más delgada (de canto) en las manos: el antebrazo pasa por detrás sin tocarla
   const Rc = R * ESC_M, Hc = (T + 0.05) / 2 * ESC_M * ESC_Z;
   // Ronda 2: las manos toman la porción por los costados (a las 3 y a las 9,
   // un poco arriba del «85 %»), con la palma contra el canto y los dedos
   // doblados sobre la cara de adelante (el auditor v2 las veía abiertas debajo).
-  const ANG9 = { 1: 0.1, [-1]: PI - 0.1 };
+  const ANG9 = { 1: 0.14, [-1]: PI - 0.14 };
+  // Centro de la palma 3 cm detrás del plano medio del disco: los dedos nacen
+  // a la altura de la cara de adelante y se doblan sobre ella.
+  const DZ9 = -0.018;
   const discoM = new THREE.Matrix4().makeTranslation(CH.x, CH.y, CH.z);
   // El rótulo «85 %» sobresale de la cara: los dedos tampoco lo pisan.
   const t85M = new THREE.Matrix4().makeTranslation(CH.x - 0.05 * ESC_M, CH.y - 0.14 * ESC_M, CH.z + (T / 2 + 0.035) * ESC_M * ESC_Z);
@@ -325,10 +366,11 @@ export async function ganancia(ctx) {
       const a = ANG9[s], dir = V(Math.cos(a), Math.sin(a), 0);
       let aire = o.aire ?? 0.004, r = 0;
       for (let it = 0; it < 12; it++) {
-        const obj = CH.clone().addScaledVector(dir, Rc + 0.083 + aire + (o.extra ?? 0)); obj.z += o.dz ?? -0.062; obj.y += o.dy ?? 0;
+        const obj = CH.clone().addScaledVector(dir, Rc + 0.083 + aire + (o.extra ?? 0)); obj.z += o.dz ?? DZ9; obj.y += o.dy ?? 0;
+        // Dedos hacia adelante (antebrazo hacia la cámara), apenas hacia adentro y arriba.
         r = alcanzar(c, s, obj, dir.clone().negate(), p, {
-          wN: 1.4, dedosDir: V(-s * 0.15, 0.1, 1).normalize(), wD: 0.5,
-          inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4], [-1.2, -s * 0.8, 0.2, -0.8]],
+          wN: 1.4, dedosDir: V(-s * 0.12, 0.18, 1).normalize(), wD: 1.0,
+          inicios: [[-0.8, 0, 0.1, -0.8], [-0.6, -s * 0.2, 0.05, -1.0], [-1.0, s * 0.1, 0.1, -0.6], [-0.9, -s * 0.4, 0.2, -1.2], [-0.5, 0, 0.0, -1.3]],
         });
         c.pose(p);
         if (o.extra || aireAntebrazo(s) >= 0.004) break;
@@ -395,6 +437,9 @@ export async function ganancia(ctx) {
       placa15.scale.setScalar(crece(t, T9.llega + 0.75, 0.42));
       // 85 %: se despega (anticipa hacia atrás), sube en arco y baja a las manos.
       const ks = seg(t, T9.sube, T9.llega, E.inOut);
+      // Ronda 3: cambia el peso de pie cada 2.7 s (2 cm); la porción que
+      // sostiene va con el cuerpo (se suma el corrimiento mientras llega).
+      const pPeso = {}, dPeso = cargarPeso(pPeso, vaiven(t, 48.2, 2.7, 0.018));
       if (t < T9.sube) { pzA.position.set(0, -0.05 * Math.sin(PI * seg(t, T9.sube - 0.3, T9.sube, E.lin)), 0); pzA.rotation.set(0, 0, 0); pzA.scale.setScalar(1); }
       else {
         // En coordenadas de mundo (la moneda ya no gira: kg = 1).
@@ -405,7 +450,8 @@ export async function ganancia(ctx) {
         const kx = E.inOut(u1), kz1 = E.inOut(clamp(u / 0.45)), kz2 = E.inOut(seg(u, 0.85, 1, E.lin));
         pTmp.set(lerp(pA0.x, CH.x, kx), lerp(pA0.y, CH.y, kx) + 0.15 * Math.sin(PI * u1), lerp(lerp(pA0.z, 1.5, kz1), CH.z, kz2));
         const asienta = 0;
-        pzA.position.set(pTmp.x - moneda.position.x, pTmp.y - moneda.position.y + asienta, pTmp.z - moneda.position.z);
+        const kPeso = E.inOut(u);
+        pzA.position.set(pTmp.x + dPeso.x * kPeso - moneda.position.x, pTmp.y + dPeso.y * kPeso - moneda.position.y + asienta, pTmp.z - moneda.position.z);
         pzA.rotation.set(0, 0, Math.sin(PI * u) * 0.3 * (1 - u));
         pzA.scale.setScalar(lerp(1, ESC_M, E.inOut(u))); pzA.scale.z *= lerp(1, ESC_Z, E.inOut(u));
       }
@@ -416,9 +462,10 @@ export async function ganancia(ctx) {
       let p = mezcla(mezcla(P0, pOpen, ko), pHold, kc);
       // Antes de recibir: mira a la cámara («¿Eres conductor?»), luego a la moneda.
       const look = key(t, [[48.3, 0.05], [49.6, 0.0], [50.3, 0.32], [51.3, 0.32], [52.0, -0.05], [54.2, -0.05], [55.0, -0.38], [56.3, -0.38], [56.9, 0.0]]);
-      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.02], [52.4, -0.04], [53.2, -0.08], [56.6, -0.03], [57.2, -0.06]]);
-      p = { ...p, look, nod, blink: blinkAt(t, 3), smile: lerp(1, 1.35, seg(t, 52.2, 52.6)), smileW: lerp(1, 1.12, seg(t, 52.2, 52.6)), brow: 0.015 * seg(t, 52.2, 52.6) };
-      c.pose(p);
+      // Ronda 3: en «de la tarifa» baja la vista a la porción que tiene en las manos.
+      const nod = key(t, [[48.3, -0.04], [49.3, 0.06], [49.8, -0.04], [51.6, 0.02], [52.25, 0.0], [52.75, 0.24], [53.35, 0.22], [53.9, -0.06], [56.6, -0.03], [57.2, -0.06]]);
+      p = { ...p, look, nod, blink: blinkAt(t, 3), smile: lerp(1, 1.35, seg(t, 52.2, 52.6)), smileW: lerp(1, 1.12, seg(t, 52.2, 52.6)), brow: 0.015 * seg(t, 52.2, 52.6), ...pPeso };
+      c.pose(p); correrCuerpo(c, dPeso); respirar(c, t, 0.4);
       if (kc > 0) ponDedos(c, dedosOpen, dedosHold, kc); else ponDedos(c, dedos0, dedosOpen, ko);
       // Frasco: aparece en el huacal y se llena con la lluvia de monedas.
       frG.scale.setScalar(crece(t, T9.jarro, 0.45));
@@ -730,8 +777,12 @@ export async function eliges(ctx) {
       for (const n of ["shLx", "shLy", "shLz", "elL"]) p[n] = pI[n] ?? DEF[n] ?? 0;
       const look = key(t, [[56.9, 0.0], [57.4, 0.28], [58.3, 0.3], [58.9, 0.05], [59.4, -0.25], [60.1, -0.08], [60.6, 0.0]]);
       const nod = key(t, [[56.9, 0.02], [57.5, 0.12], [58.0, 0.12], [58.7, 0.0], [59.5, -0.06], [60.3, 0.02], [61.2, -0.06], [61.9, -0.04]]);
-      p = { ...p, look, nod, blink: blinkAt(t, 1), smile: lerp(1, 1.35, seg(t, 58.3, 58.8)), smileW: lerp(1, 1.12, seg(t, 58.3, 58.8)) };
-      c.pose(p);
+      // Ronda 3: respira todo el tiempo y, ya con la tarjeta arriba, cambia el
+      // peso de pie (la tarjeta y el reloj van pegados a sus manos; el reloj
+      // vuela hacia la mano ya corrida).
+      const pPeso = {}, dPeso = cargarPeso(pPeso, vaiven(t, 59.0, 2.3, 0.018) * seg(t, 59.0, 59.6, E.inOut));
+      p = { ...p, look, nod, blink: blinkAt(t, 1), smile: lerp(1, 1.35, seg(t, 58.3, 58.8)), smileW: lerp(1, 1.12, seg(t, 58.3, 58.8)), ...pPeso };
+      c.pose(p); correrCuerpo(c, dPeso); respirar(c, t, 1.3);
       // Dedos: derecha abierta mientras llega, se cierra en el borde; izquierda igual con el reloj.
       if (kA >= 1 || kS > 0) ponDedos(c, dedosGrabA, dedosGrab, seg(t, T10.agarra - 0.04, T10.agarra + 0.1, E.inOut), 1);
       else ponDedos(c, dedos0, dedosGrabA, clamp(kA), 1);
@@ -775,7 +826,7 @@ export async function eliges(ctx) {
       else {
         rl.visible = true;
         const u = seg(t, T10.reloj0, T10.llega, E.lin), ux = E.out(clamp(u / 0.8)), uy = E.inOut(u);
-        pTmp.set(lerp(RIN.x, CR.x, ux), lerp(RIN.y, CR.y, uy) + 0.12 * Math.sin(PI * ux), lerp(RIN.z, CR.z, E.inOut(seg(u, 0.5, 1, E.lin))));
+        pTmp.set(lerp(RIN.x, CR.x + dPeso.x, ux), lerp(RIN.y, CR.y + dPeso.y, uy) + 0.12 * Math.sin(PI * ux), lerp(RIN.z, CR.z, E.inOut(seg(u, 0.5, 1, E.lin))));
         rl.position.copy(pTmp);
         rl.rotation.set(0, 0.3 * (1 - ux), 0.4 * Math.sin(ux * PI * 1.5) * (1 - ux));
         rl.scale.setScalar(1);
@@ -992,28 +1043,40 @@ export async function caminos(ctx) {
       casa.userData.abrir(seg(t, 61.75, 62.5, E.inOut));
       // Ronda 1: espera con vida. Mira a la cámara, baja la vista a la caja,
       // mira el reloj de su puerta, vuelve a la cámara y da un pasito al frente.
-      const look = key(t, [[61.5, -0.25], [62.2, 0.0], [62.5, 0.0], [62.85, -0.12], [63.3, -0.12], [63.65, -0.72], [64.15, -0.72], [64.5, 0.0], [65.6, 0.05]]);
-      const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [62.5, 0.06], [62.85, 0.32], [63.3, 0.3], [63.65, -0.12], [64.15, -0.12], [64.5, 0.06], [65.5, 0.03]]);
+      // Ronda 3 (Vendito, punto 4): en «entregar» (63.62) baja la vista al
+      // letrero «Enviar»; en «¿O una nueva forma…» mira al conductor; en «tu
+      // tiempo» (68.58) mira el reloj de su puerta. Respira y cambia el peso
+      // de pie (menos durante el pasito).
+      const look = key(t, [[61.5, -0.25], [62.2, 0.0], [63.1, 0.0], [63.62, -0.02], [64.1, -0.02], [64.6, 0.0], [65.6, 0.05], [66.15, 0.05], [66.7, 0.55], [67.7, 0.55], [68.2, 0.05], [68.3, 0.0], [68.85, -0.72], [69.6, -0.72], [70.15, 0.0], [71.0, 0.04]]);
+      const nod = key(t, [[61.5, 0.0], [62.3, 0.06], [63.1, 0.06], [63.62, 0.26], [64.1, 0.26], [64.6, 0.06], [65.5, 0.03], [66.7, 0.02], [67.7, 0.04], [68.3, 0.05], [68.85, -0.1], [69.6, -0.1], [70.15, 0.06], [71.0, 0.04]]);
+      const envCl = 1 - seg(t, 63.9, 64.35, E.inOut) + seg(t, 65.05, 65.6, E.inOut);
+      const pPesoCl = {}, dPesoCl = cargarPeso(pPesoCl, vaiven(t, 61.4, 3.1, 0.018) * envCl);
       const kp1 = seg(t, 64.45, 64.85, E.inOut), kp2 = seg(t, 64.55, 65.0, E.inOut), lev = Math.sin(PI * seg(t, 64.45, 64.85, E.lin));
       const paso = 0.075 * kp2, th = Math.asin(0.0375 / 0.62) * kp2;
       cl.position.set(CLP.x + Math.sin(0.18) * paso, 0.004 + 0.002 * kp2, CLP.z + Math.cos(0.18) * paso); // ronda 2: pie izquierdo a 1.4 cm con +0.008
       cl.pose({ ...pCl, look, nod, cock: 0.06 * Math.sin(PI * seg(t, 63.6, 64.2, E.lin)), blink: blinkAt(t, 4), smile: lerp(1.25, 1.05, seg(t, 63.5, 63.8)) + 0.2 * seg(t, 64.3, 64.6), smileW: 1.08,
-        hipL: -th - 0.22 * lev * (1 - kp2) - 0.08 * lev, knL: 0.42 * lerp(lev, Math.sin(PI * seg(t, 64.45, 64.72, E.lin)), seg(t, 64.58, 64.68, E.inOut)), hipR: th }); // ronda 2: la rodilla se estira antes de bajar el pie (la punta rozaba el pasto, -0.45 cm)
+        hipL: -th - 0.22 * lev * (1 - kp2) - 0.08 * lev, knL: 0.42 * lerp(lev, Math.sin(PI * seg(t, 64.45, 64.72, E.lin)), seg(t, 64.58, 64.68, E.inOut)), hipR: th, hipzL: pPesoCl.hipzL, hipzR: pPesoCl.hipzR, y: pPesoCl.y }); // ronda 2: la rodilla se estira antes de bajar el pie (la punta rozaba el pasto, -0.45 cm)
+      correrCuerpo(cl, dPesoCl); respirar(cl, t, 0.9);
       cl.userData.agarrarCaja();
       agP[0].rotation.z = -1.2 - t * 0.02; agP[1].rotation.z = -t * 0.35;
       // Conductor: junta las manos y le caen las monedas; mira el reloj al encenderse.
       const kc = key(t, [[66.55, 0], [66.7, -0.06, E.inOut], [67.15, 1, E.inOut]]);
       const p = kc < 0 ? mezcla(P0, { ...P0, elL: -0.15, elR: -0.12 }, -kc / 0.06) : mezcla(P0, pCup, kc);
-      // Antes de «¿O…?» mira a la clienta; después a la cámara; en «se paga», al reloj (arriba a su derecha).
-      c.pose({ ...p, look: key(t, [[61.5, -0.1], [62.6, -0.28], [64.6, -0.28], [65.3, 0.0], [66.6, 0.06], [69.25, 0.06], [69.75, -0.3], [70.4, -0.3], [70.9, -0.05]]), nod: key(t, [[61.5, 0.02], [65.9, -0.02], [66.8, 0.1], [68.6, 0.14], [69.3, 0.1], [69.75, -0.14], [70.4, -0.12], [70.9, 0.05]]), blink: blinkAt(t, 2), smile: lerp(1, 1.4, seg(t, 67.5, 68.0)), smileW: lerp(1, 1.12, seg(t, 67.5, 68.0)) });
+      // Antes de «¿O…?» mira a la clienta; después a la cámara. Ronda 3: en
+      // «ganar» (67.22) baja la vista al letrero «Ganar», luego a las monedas
+      // de sus manos y en «tu tiempo se paga» (68.58) sube la vista al reloj.
+      // Respira y cambia el peso de pie (las monedas van con sus manos).
+      const pPeso = {}, dPeso = cargarPeso(pPeso, vaiven(t, 61.6, 2.9, 0.018));
+      c.pose({ ...p, ...pPeso, look: key(t, [[61.5, -0.1], [62.6, -0.28], [64.6, -0.28], [65.3, 0.0], [66.7, 0.0], [67.22, -0.09], [67.6, -0.09], [68.05, 0.0], [68.3, 0.0], [68.8, -0.3], [70.2, -0.3], [70.75, -0.05]]), nod: key(t, [[61.5, 0.02], [65.9, -0.02], [66.7, 0.04], [67.22, 0.26], [67.6, 0.26], [68.05, 0.4], [68.3, 0.38], [68.8, -0.14], [70.2, -0.12], [70.75, 0.05]]), blink: blinkAt(t, 2), smile: lerp(1, 1.4, seg(t, 67.5, 68.0)), smileW: lerp(1, 1.12, seg(t, 67.5, 68.0)) });
+      correrCuerpo(c, dPeso); respirar(c, t, 2.1);
       ponDedos(c, dedos0, dedosCup, clamp(kc));
       for (const q of mons) {
         const u = clamp((t - q.t0) / 0.62);
         if (u <= 0) { q.m.visible = false; continue; }
         q.m.visible = true;
         // Arco desde la derecha; cae y se asienta con un rebote chico.
-        const x = lerp(q.ini.x, q.fin.x, E.out(u)), z = lerp(q.ini.z, q.fin.z, u);
-        const y = lerp(q.ini.y, q.fin.y, E.in(u)) + 0.05 * Math.sin(PI * u) + 0.015 * Math.sin(PI * seg(t, q.t0 + 0.62, q.t0 + 0.8, E.lin));
+        const x = lerp(q.ini.x, q.fin.x + dPeso.x, E.out(u)), z = lerp(q.ini.z, q.fin.z, u);
+        const y = lerp(q.ini.y, q.fin.y + dPeso.y, E.in(u)) + 0.05 * Math.sin(PI * u) + 0.015 * Math.sin(PI * seg(t, q.t0 + 0.62, q.t0 + 0.8, E.lin));
         q.m.position.set(x, y, z);
         q.m.rotation.set((1 - u) * (t * 9 % (PI * 2)), q.ry + (1 - u) * 3, 0);
       }
