@@ -36,6 +36,32 @@ function enVista(cp, tg, dist, lat, y) {
   const d = V3(tg.x - cp.x, 0, tg.z - cp.z).normalize(), r = V3(-d.z, 0, d.x);
   return V3(cp.x + d.x * dist + r.x * lat, y, cp.z + d.z * dist + r.z * lat);
 }
+// Ronda 3 (tamaños): lente más cerrado y cámara más lejos, para que la
+// perspectiva no agrande la van frente a la gente de la acera. Mismo encuadre:
+// la distancia crece en KF y la cámara baja (menos techo a la vista).
+const FOV = 20, KF = Math.tan((17 * PI) / 180) / Math.tan((FOV / 2) * PI / 180);
+function tele(cam, c, az, dist, h, ty, kh = 0.45) { orbita(cam, c, az, dist * KF, ty + (h - ty) * KF * kh, ty); }
+// Ronda 3: cortes internos con continuidad. La cámara, que viaja con la van,
+// pasa junto a un tronco (o un poste) muy cerca del lente: tapa el cuadro uno
+// o dos cuadros justo en el corte y lo cruza de derecha a izquierda.
+function cortina(scene, color, anillos) {
+  const tex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = color; g.fillRect(0, 0, w, h); g.fillStyle = anillos; for (let y = 6; y < h; y += 22) g.fillRect(0, y, w, 7); });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+  const D = 4, F = 2 * D * Math.tan((FOV / 2) * PI / 180) * (1080 / 1920), R = 0.42 * F;
+  const tronco = mesh(G.cyl(R, R, 8, 28), m, false); tronco.castShadow = false; tronco.visible = false; scene.add(tronco);
+  const dur = 0.09;
+  return (cam, t, cortes) => {
+    tronco.visible = false;
+    for (const tc of cortes) {
+      const u = (t - tc) / dur; if (Math.abs(u) >= 1) continue;
+      const f = V3(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize();
+      const r = V3(-f.z, 0, f.x);
+      const off = -u * (F / 2 + R + 0.05);
+      tronco.position.set(cam.position.x + f.x * D + r.x * off, cam.position.y, cam.position.z + f.z * D + r.z * off);
+      tronco.visible = true;
+    }
+  };
+}
 function camEn(c, az, dist, h, ty) { const o = new THREE.Object3D(); orbita(o, c, az, dist, h, ty); return [o.position.clone(), V3(c.x, c.y + ty, c.z)]; }
 
 // ---------------------------------------------------------------- la van
@@ -45,6 +71,22 @@ function manchaTex(c, c2 = c) {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     gr.addColorStop(0, c); gr.addColorStop(0.55, c2); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+// Luz de los faros en el piso: abanico que sale del parachoques (v = 1) y se
+// abre hacia adelante, con bordes suaves y desvanecida a lo largo.
+function farosTex() {
+  return canvasTex(128, 256, (g, w, h) => {
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const d = y / h, u = (x / w - 0.5) * 2; // d: 0 en el parachoques (arriba del lienzo = −z), 1 lejos
+      const ancho = 0.55 + 0.45 * Math.min(1, d * 1.6);
+      const lado = Math.max(0, 1 - Math.pow(Math.abs(u) / ancho, 2.2));
+      const largo = Math.pow(1 - d, 1.6) * Math.min(1, d * 12);
+      const a = lado * largo, i = (y * w + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * a);
+    }
+    g.putImageData(img, 0, 0);
   });
 }
 // Vidrio iluminado desde adentro: rosa claro arriba, magenta al medio, morado
@@ -61,20 +103,14 @@ function vidrioTex(tablero = false) {
     g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(w * 0.55, 0); g.lineTo(w * 0.75, 0); g.lineTo(w * 0.35, h); g.lineTo(w * 0.15, h); g.closePath(); g.fill();
   });
 }
-// Silueta de un amigo sentado visto por la ventana: hombros, cabeza y, si
-// brazo, un brazo arriba que se mueve. Plano en XY (mira a +z local).
-function silueta(m, brazo) {
+// Silueta de un amigo sentado visto por la ventana: solo cabeza redonda y
+// hombros redondeados (ronda 3: los brazos y el cuello parecían antenas).
+// Plano en XY (mira a +z local).
+function silueta(m) {
   const g = new THREE.Group();
-  const h = mesh(new THREE.CircleGeometry(0.25, 20), m, false); h.position.y = 0.62; g.add(h);
-  const c = mesh(new THREE.CircleGeometry(0.46, 20, 0, PI), m, false); c.scale.y = 0.62; g.add(c);
-  const cuello = mesh(new THREE.PlaneGeometry(0.16, 0.3), m, false); cuello.position.y = 0.36; g.add(cuello);
-  let b = null;
-  if (brazo) {
-    b = new THREE.Group(); b.position.set(0.3, 0.2, 0); g.add(b);
-    const a = mesh(new THREE.PlaneGeometry(0.13, 0.62), m, false); a.position.y = 0.31; b.add(a);
-    const mano = mesh(new THREE.CircleGeometry(0.09, 12), m, false); mano.position.y = 0.64; b.add(mano);
-  }
-  g.userData = { cabeza: h, brazo: b };
+  const h = mesh(new THREE.CircleGeometry(0.27, 24), m, false); h.position.y = 0.56; g.add(h);
+  const c = mesh(new THREE.CircleGeometry(0.5, 28, 0, PI), m, false); c.scale.y = 0.78; g.add(c);
+  g.userData = { cabeza: h };
   return g;
 }
 function ventanasLuz(v) {
@@ -97,7 +133,7 @@ function ventanasLuz(v) {
       const p = mesh(new THREE.PlaneGeometry(z1 - z0, hv), glow, false);
       p.rotation.y = s * PI / 2; p.position.set(x, yc, (z0 + z1) / 2); p.renderOrder = 2; padre.add(p);
       for (const [z, br] of gente) {
-        const si = silueta(som, br); si.rotation.y = s * PI / 2; si.position.set(x + s * 0.008, yV0 + 0.03, z);
+        const si = silueta(som); si.rotation.y = s * PI / 2; si.position.set(x + s * 0.008, yV0 + 0.03, z);
         si.scale.setScalar(0.95); si.traverse((o) => { o.renderOrder = 3; }); padre.add(si); sils.push(si);
       }
     });
@@ -105,13 +141,13 @@ function ventanasLuz(v) {
   // Parabrisas: chofer y copiloto de espaldas a la luz.
   const pb = new THREE.Group(); pb.position.set(0, 0.55 + 2.22, 3.07); pb.rotation.x = -0.5; v.add(pb);
   const pf = mesh(new THREE.PlaneGeometry(3.6 - 0.42, 2.0), glowF, false); pf.position.z = 0.045; pf.renderOrder = 2; pb.add(pf);
-  for (const x of [1.1, -1.1]) { const si = silueta(som, false); si.position.set(x, -0.62, 0.052); si.traverse((o) => { o.renderOrder = 3; }); pb.add(si); sils.push(si); }
+  for (const x of [1.1, -1.1]) { const si = silueta(som); si.position.set(x, -0.62, 0.052); si.traverse((o) => { o.renderOrder = 3; }); pb.add(si); sils.push(si); }
   return {
     encender: (k) => { glow.opacity = k; glowF.opacity = k; som.opacity = 0.82 * k; },
     mover: (t) => sils.forEach((si, i) => {
-      const { cabeza, brazo } = si.userData;
-      cabeza.position.set(0.05 * Math.sin(t * 4.2 + i * 1.7), 0.62 + 0.035 * Math.abs(Math.sin(t * 4.2 + i)), 0);
-      if (brazo) brazo.rotation.z = -0.35 + 0.45 * Math.sin(t * 6 + i);
+      const { cabeza } = si.userData;
+      cabeza.position.set(0.05 * Math.sin(t * 4.2 + i * 1.7), 0.56 + 0.035 * Math.abs(Math.sin(t * 4.2 + i)), 0);
+      si.rotation.z = 0.06 * Math.sin(t * 4.2 + i * 1.7);
     }),
   };
 }
@@ -137,19 +173,18 @@ function vanViva() {
   // Luz magenta que sale por los vidrios y pinta el piso a los dos lados.
   const derrame = new THREE.MeshBasicMaterial({ map: manchaTex("#ff4fb4"), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   for (const s of [-1, 1]) { const d = mesh(new THREE.PlaneGeometry(4.2, 11).rotateX(-PI / 2), derrame, false); d.position.set(s * 3.4, 0.13, -0.6); v.add(d); }
-  // Haces de los faros (conos suaves que se suman a la luz).
-  const hazM = new THREE.MeshBasicMaterial({ color: "#fff1c9", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-  for (const s of [-1, 1]) {
-    const c = mesh(new THREE.ConeGeometry(1.6, 9, 24, 1, true), hazM, false);
-    c.rotation.x = -PI / 2 - 0.06; c.position.set(s * 1.15, 1.25, 4.8 + 4.5); v.add(c);
-  }
-  const charco = mesh(new THREE.CircleGeometry(3.4, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: "#fff0c0", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), false);
-  charco.scale.set(1, 1, 1.7); charco.position.set(0, 0.02, 9.5); v.add(charco);
+  // Ronda 3: la luz de los faros es un degradado en el asfalto (fuerte junto
+  // al parachoques, se abre y se desvanece), no conos de polígonos.
+  const hazM = new THREE.MeshBasicMaterial({ map: farosTex(), color: "#ffe9b8", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const haz = mesh(new THREE.PlaneGeometry(4.4, 13).rotateX(-PI / 2), hazM, false); haz.position.set(0, 0.03, 4.75 + 6.5); haz.renderOrder = 2; v.add(haz);
+  // Brillo suave junto a cada faro.
+  const brilloM = new THREE.MeshBasicMaterial({ map: manchaTex("rgba(255,240,200,1)", "rgba(255,225,160,.35)"), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (const s of [-1, 1]) { const b = mesh(new THREE.PlaneGeometry(1.3, 0.9), brilloM, false); b.position.set(s * 1.15, 0.55 + 0.82, 4.83); v.add(b); }
   v.userData.encender = (kL, kF) => {
     v.userData.luces(kL); v.userData.faros(kF);
     if (vid) vid.emissiveIntensity = 0.2 * kL;
     pl.intensity = 30 * kL;
-    hazM.opacity = 0.13 * kF; charco.material.opacity = 0.22 * kF;
+    hazM.opacity = 0.55 * kF; brilloM.opacity = 0.9 * kF;
     vent.encender(kL); derrame.opacity = 0.32 * kL;
   };
   v.userData.fiesta = (t) => vent.mover(t);
@@ -158,6 +193,7 @@ function vanViva() {
 }
 // Sombra que sigue a la van: la luz principal y su blanco se mueven con ella.
 function sigueLuz(st, p, off) { st.key.position.set(p.x + off[0], p.y + off[1], p.z + off[2]); st.key.target.position.copy(p); }
+
 
 // ---------------------------------------------------------------- personas
 function respira(t, s = 0) { return { y: 0, look: 0.35 * Math.sin(t * 1.3 + s), nod: 0.06 * Math.sin(t * 2.1 + s), shLz: 0.12 + 0.04 * Math.sin(t * 2 + s), shRz: 0.12 + 0.04 * Math.sin(t * 2.2 + s), lean: 0.03 * Math.sin(t * 1.1 + s) }; }
@@ -434,7 +470,7 @@ function wynwood(st) {
     // La fotógrafa sube el teléfono, saca la foto y lo baja para mirarla.
     const up = clamp(Math.sin(t * 2.6) * 1.6 + 0.6);
     foto.pose({ shRx: lerp(-0.7, -1.5, up), elR: lerp(-1.4, -0.9, up), shLx: -0.4, elL: -0.8, look: -0.1 + 0.15 * Math.sin(t * 2), nod: lerp(0.25, -0.05, up), y: 0.02 * Math.sin(t * 4) });
-    camina(c1, t, 11, -20, -4.6, 1.6); camina(c2, t, 11, -22.2, -5.6, 1.6); camina(c3, t, 11, 2, -5.0, -1.5);
+    camina(c1, t, 11, -20, -4.6, 1.6); camina(c2, t, 11, -22.2, -5.3, 1.6); camina(c3, t, 11, 2, -4.55, -1.5);
     for (const m of [pintor, foto, c1, c2, c3]) m.position.y = 0.1;
     band.forEach((f, i) => { f.rotation.z = 0.25 * Math.sin(t * 4 + i * 0.7); });
   });
@@ -637,6 +673,8 @@ export async function dia() {
   const gA = bandada(A.g, 4, 7, { x: -25, y: 11, z: -4, w: 30, h: 4, d: 6 });
   const gB = bandada(B.g, 5, 17, { x: -20, y: 9, z: -14, w: 34, h: 5, d: 10 });
   const gC = bandada(Cc.g, 5, 27, { x: -30, y: 12, z: -10, w: 40, h: 6, d: 14 });
+  st.camera.fov = FOV; st.camera.updateProjectionMatrix();
+  const cortD = cortina(S, "#c49a68", "#a37a4c");
   return {
     scene: S, camera: st.camera, bloom: 0.35,
     update(t) {
@@ -647,19 +685,20 @@ export async function dia() {
       if (p === 0) {
         const x = -6 + 7.5 * (t - 11); v.userData.mover(x);
         const k = seg(t, 11, 12.25, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
+        tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
         for (const f of A.an) f(t); gA(t); nA(t); solA(cam);
       } else if (p === 1) {
         const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x);
         const k = seg(t, 12.25, 13.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
+        tele(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
         for (const f of B.an) f(t); gB(t); nB(t); solB(cam); dB(t);
       } else {
         const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x, 1.9, Cc.yD);
         const k = seg(t, 13.3, 15, E.lin);
-        orbita(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7);
+        tele(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7, 0.8);
         for (const f of Cc.an) f(t); gC(t); nC(t); solC(cam); dC(t);
       }
+      cortD(cam, t, [12.25, 13.3]);
       sigueLuz(st, v.position, [10, 18, 12]);
     },
   };
@@ -803,7 +842,8 @@ function azotea(st) {
   for (let i = 0; i < 3; i++) { const gu = guirnalda(V3(postes[i], hE + 3.7, zE - 1.0), V3(postes[i + 1], hE + 3.6, zE - 9), 0.9, 10, ["#ffe2a0", MIA.magenta]); ed.add(gu); gs.push(gu); }
   // Gente bailando en la terraza; una mesa alta con vasos de colores.
   const gente = [0, 3, 4, 7, 9].map((i, k) => { const m = vivo(amigo(i), 10 + k); m.position.set(-22 + k * 4.2, hE + 0.4, zE - 2.2 - (k % 2) * 1.2); ed.add(m); return m; });
-  const mesa = new THREE.Group(); mesa.position.set(-13.5, hE + 0.4, zE - 2.0); ed.add(mesa);
+  // (Ronda 3: la mesa estaba dentro de la bailarina de magenta; va entre dos.)
+  const mesa = new THREE.Group(); mesa.position.set(-15.7, hE + 0.4, zE - 1.7); ed.add(mesa);
   mesa.add(at(mesh(G.cyl(0.08, 0.08, 1.4, 10), mat("#2a2433")), 0, 0.7, 0)); mesa.add(at(mesh(G.cyl(0.5, 0.5, 0.06, 20), mat("#f3e9ff")), 0, 1.42, 0));
   [MIA.cian, MIA.magenta, MIA.amarillo].forEach((c, i) => mesa.add(at(mesh(G.cyl(0.06, 0.05, 0.18, 12), mat(c, { r: 0.3 })), -0.2 + i * 0.2, 1.54, (i % 2) * 0.12)));
   ed.add(at(mesh(G.box(wE, 0.4, 12, 0.05), mat("#3a2d4f")), -12, hE + 0.2, zE - 6));
@@ -877,7 +917,7 @@ function wynNoche(st) {
   for (let i = 0; i < 4; i++) { const tw = torreNoche(40 + i * 8, 10, 9, 300 + i, [MIA.cian, MIA.magenta, "#a855f7", MIA.cian][i]); tw.position.copy(enVista(cp, tg, 150 + i * 20, (i - 1.5) * 22, 0)); g.add(tw); }
   an.push((t) => {
     const ons = signs.map((s, i) => {
-      const t0 = 16.2 + (i % 30) * 0.03, on = t < t0 ? 0.06 : t < t0 + 0.25 ? (Math.sin(t * 90 + i) > 0 ? 1 : 0.15) : 0.85 + 0.15 * Math.sin(t * 13 + i * 2);
+      const t0 = 16.55 + (i % 30) * 0.03, on = t < t0 ? 0.06 : t < t0 + 0.25 ? (Math.sin(t * 90 + i) > 0 ? 1 : 0.15) : 0.85 + 0.15 * Math.sin(t * 13 + i * 2);
       s.userData.m.color.copy(s.userData.base).multiplyScalar(on); return on;
     });
     for (const [si, m] of refl) m.opacity = m.userData.op * (si < 0 ? 1 : ons[si]);
@@ -915,8 +955,10 @@ function southPointe(st) {
   // Luna, su reflejo, el crucero y las estrellas.
   const [cp, tg] = camEn(V3(-4, 0, 1.9), 0.82, 34, 10, 3.2);
   const lunaP = enVista(cp, tg, 260, 4, 30);
-  const luna = at(mesh(G.sph(9, 32), luz("#fff4d6", 1.8), false), lunaP.x, lunaP.y, lunaP.z); g.add(luna);
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(22, 40), new THREE.MeshBasicMaterial({ color: "#b9a8ff", transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
+  // (Ronda 3: con el lente más cerrado la luna se agranda; se achica para que
+  // se vea del mismo tamaño que antes.)
+  const luna = at(mesh(G.sph(5.5, 32), luz("#fff4d6", 1.8), false), lunaP.x, lunaP.y, lunaP.z); g.add(luna);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(13, 40), new THREE.MeshBasicMaterial({ color: "#b9a8ff", transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
   halo.position.copy(lunaP); g.add(halo);
   const refT = canvasTex(64, 512, (c, w, h) => { for (let i = 0; i < 90; i++) { const y = (i / 90) * h, ww = w * (0.2 + 0.8 * ((i * 37) % 11) / 11); c.fillStyle = `rgba(255,244,214,${0.25 + ((i * 13) % 7) / 10})`; c.fillRect((w - ww) / 2, y, ww, 3); } });
   refT.wrapT = THREE.RepeatWrapping;
@@ -974,33 +1016,39 @@ export async function noche() {
   const A = azotea(st), B = wynNoche(st), Cc = southPointe(st);
   S.add(A.g, B.g, Cc.g);
   const cian = new THREE.PointLight(MIA.cian, 40, 30, 1.5); S.add(cian);
+  st.camera.fov = FOV; st.camera.updateProjectionMatrix();
+  const cortN = cortina(S, "#3b2f4a", "#2c2338");
   return {
     scene: S, camera: st.camera, bloom: 1.0, vig: 0.38,
     update(t) {
       const cam = st.camera;
-      const p = t < 16.3 ? 0 : t < 17.3 ? 1 : 2;
+      // Ronda 3: cada lugar cae con su palabra: «rooftops» 16.0-16.6,
+      // «Wynwood bars» 16.6-17.75, «South Pointe beach» desde 17.75.
+      const p = t < 16.6 ? 0 : t < 17.75 ? 1 : 2;
       A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
       // Al empezar: luces de adentro (parpadean y quedan) y faros.
       const kL = t < 15.12 ? 0 : t < 15.4 ? (Math.sin(t * 80) > -0.2 ? 1 : 0.2) * seg(t, 15.12, 15.4, E.lin) : 1;
       v.userData.encender(kL, seg(t, 15.3, 15.55));
       if (p === 0) {
-        // Parada corta mientras se encienden las luces y luego arranca.
+        // Parada corta mientras se encienden las luces y luego arranca; desde
+        // 15.5 la cámara sube a la fiesta de la azotea (se ve con «rooftops»).
         const dt = Math.max(0, t - 15.45), x = -6 + (dt < 0.5 ? 7 * dt * dt : 1.75 + 7 * (dt - 0.5));
         v.userData.mover(x);
-        const k = seg(t, 15, 16.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.62, 0.74, k), lerp(35, 38, k), lerp(8.5, 9.0, k), 3.8);
+        const k = seg(t, 15, 16.6, E.lin), ks = seg(t, 15.3, 16.1, E.inOut);
+        tele(cam, V3(x, 0, 1.9), lerp(0.62, 0.74, k), lerp(35, 37, k), lerp(8.5, 9.6, ks), lerp(3.8, 4.6, ks));
         for (const f of A.an) f(t);
       } else if (p === 1) {
-        const x = -7 + 8 * (t - 16.3); v.userData.mover(x);
-        const k = seg(t, 16.3, 17.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
+        const x = -7 + 8 * (t - 16.6); v.userData.mover(x);
+        const k = seg(t, 16.6, 17.75, E.lin);
+        tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
         for (const f of B.an) f(t);
       } else {
-        const k = seg(t, 17.3, 18.6, E.out); const x = -10 + 8 * k; v.userData.mover(x);
-        const kc = seg(t, 17.3, 19, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
+        const k = seg(t, 17.75, 18.9, E.out); const x = -10 + 8 * k; v.userData.mover(x);
+        const kc = seg(t, 17.75, 19, E.lin);
+        tele(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
         for (const f of Cc.an) f(t);
       }
+      cortN(cam, t, [16.6, 17.75]);
       v.userData.fiesta(t);
       cian.position.set(v.position.x - 6, 6, -4);
       sigueLuz(st, v.position, [-8, 16, -10]);
@@ -1083,7 +1131,7 @@ export async function ruta() {
   S.add(at(mesh(new THREE.BoxGeometry(60, 0.04, 7), mat(MIA.arena, { r: 0.95 })), 0, 0.0, -6));
   const marT = aguaTex(MIA.mar, "#c9fbff", 41, [40, 20]);
   const mar = plano(600, 300, new THREE.MeshStandardMaterial({ map: marT, roughness: 0.25 }), 0.03); mar.position.z = -12 - 150; S.add(mar);
-  const v = sprinter(); v.rotation.y = PI / 2; v.position.set(-11, 0, -8.5); S.add(v); v.userData.abrirPuerta(1);
+  const v = sprinter(); v.rotation.y = PI / 2; v.position.set(-11, 0, -8.5); S.add(v); v.userData.abrirPuerta(0); // ronda 3: la van cerrada, igual que en las otras escenas
   const r = prng(8);
   for (let i = 0; i < 8; i++) { const p = palmeraAlta(8.5 + r() * 3, 120 + i); p.position.set(-26 + i * 7 + r() * 2, 0, -10.5 - r() * 2); S.add(p); }
   const amigos = [3, 0].map((i, k) => { const m = vivo(amigo(i), 40 + k); m.position.set(4.6 + k * 1.3, 0, -3.6 - k * 0.6); S.add(m); return m; });
