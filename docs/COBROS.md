@@ -23,6 +23,36 @@ pago. The Notes tiene su propia cuenta de Stripe y no entra aquí.
   el correo del cliente, en ese orden.
 - **Los textos** están en `src/lib/cobros.ts` (función `textos`).
 
+## El último aviso y 24 horas (Junior, 10 de diciembre de 2026)
+
+«Al segundo mes que mis clientes tengan sin pagar, dile por texto que ya este
+es el último mes, que deben arreglar sus pagos antes de que sus websites se
+desactiven, tienen 24 horas, y envíale link de pago, y también envíales
+emails a ellos y a mí… Si no lo hacen luego de esas 24 horas, al website que
+corresponda ponle un aviso que diga "temporalmente fuera de servicio" en
+inglés.»
+
+- **Cuándo:** un día después del vencimiento de la factura que ya suma los
+  dos meses (el mes que no pagó pasa a la factura siguiente, `acumular`).
+  Así el enlace de pago cobra los dos meses juntos.
+- **Qué sale** (`ultimoAviso` en `src/lib/cobros.ts`): correo al cliente en
+  su idioma con el botón de pago y la hora límite; texto por Twilio al
+  teléfono que tiene en Stripe (con el enlace de pago y «Reply STOP»); correo
+  y texto a Junior. Una sola vez por factura (metadata de la suscripción
+  `judo_ultimo_aviso`).
+- **24 horas después**, si sigue sin pagar, la revisión diaria apaga el sitio
+  (`apagarSiDebe`). Sin último aviso (por ejemplo, no salió), quedan los días
+  de gracia de antes.
+- **La página que ven sus visitantes** (sitios con el Kit): las imágenes
+  «Temporary out of service» de Junior, la horizontal en computadoras y la
+  vertical en teléfonos, servidas desde
+  `www.judomarketing.net/fuera-de-servicio/`. El Kit nuevo
+  (`kit/app/judo-suspendido/page.tsx`) se copia a cada sitio; los que tengan
+  el Kit viejo siguen mostrando «Temporalmente Desactivado» hasta que se
+  actualice.
+- **El teléfono del cliente** sale de su ficha en Stripe (Customer → Phone).
+  Sin teléfono, solo va el correo.
+
 ## El website se apaga solo si no pagan (Junior, 3 de diciembre de 2026)
 
 «Haz la desactivación automática del website si no pagan.» En la revisión

@@ -44,24 +44,46 @@ export function avisoPorTextoConfigurado(): boolean {
   return Boolean((a && twilio) || process.env.AVISO_SMS_CORREO);
 }
 
+/** Un teléfono de EE. UU. en formato +1XXXXXXXXXX; null si no se entiende. */
+export function telefonoE164(t: string | null | undefined): string | null {
+  if (!t) return null;
+  const d = t.replace(/\D/g, "");
+  if (t.trim().startsWith("+") && d.length >= 10 && d.length <= 15) return `+${d}`;
+  if (d.length === 10) return `+1${d}`;
+  if (d.length === 11 && d.startsWith("1")) return `+${d}`;
+  return null;
+}
+
+/**
+ * Manda un texto por Twilio a cualquier número (por ejemplo, el último aviso
+ * de cobro a un cliente). Los mensajes los escribe el sistema, así que aquí sí
+ * pueden llevar enlaces (el de pago de Stripe). Devuelve si Twilio lo aceptó.
+ */
+export async function mandarTexto(a: string, mensaje: string): Promise<boolean> {
+  const para = telefonoE164(a);
+  const sid = process.env.TWILIO_ACCOUNT_SID, de = process.env.TWILIO_FROM, llave = llaveTwilio();
+  if (!para || !sid || !de || !llave) return false;
+  const cuerpo = mensaje.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, 600);
+  try {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`, {
+      method: "POST",
+      headers: { Authorization: "Basic " + Buffer.from(llave).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ To: para, From: de, Body: cuerpo }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("texto: Twilio respondió", r.status);
+    return r.ok;
+  } catch (e) {
+    console.error("texto: falló", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
 export async function avisarPorTexto(mensaje: string): Promise<boolean> {
   const cuerpo = limpio(mensaje);
   try {
     const a = process.env.AVISO_SMS_A;
-    const sid = process.env.TWILIO_ACCOUNT_SID, de = process.env.TWILIO_FROM, llave = llaveTwilio();
-    if (a && sid && llave && de) {
-      const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`, {
-        method: "POST",
-        headers: {
-          Authorization: "Basic " + Buffer.from(llave).toString("base64"),
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ To: a, From: de, Body: cuerpo }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!r.ok) console.error("aviso por texto: Twilio respondió", r.status);
-      return r.ok;
-    }
+    if (a && process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_FROM && llaveTwilio()) return await mandarTexto(a, cuerpo);
     const correo = process.env.AVISO_SMS_CORREO;
     if (correo && process.env.SMTP_USER && process.env.SMTP_PASS) {
       const t = nodemailer.createTransport({
