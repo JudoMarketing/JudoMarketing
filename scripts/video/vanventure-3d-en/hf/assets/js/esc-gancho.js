@@ -540,13 +540,15 @@ export async function grupo() {
   const { scene, camera } = st;
   const P = 48, { mundo } = ciudad(scene, [-48, 0, 48, 96, 144], P);
   const v = sprinter(); v.position.set(X_VAN, 0, 0); scene.add(v);
-  volanteCerca(v); interiorCalido(v); parabrisasClaro(v);
+  volanteCerca(v); interiorCalido(v, { ventanas: false }); parabrisasClaro(v); // ventanas oscuras como la van de afuera: de arriba se lee la van cerrada sin techo, no una jaula
   // Volante un poco más bajo y adelante: en el primer plano del saludo no roza la cara.
-  v.userData.volante.position.set(1.1, 2.0, 2.2); v.userData.volante.rotation.x = -0.65;
+  v.userData.volante.position.set(1.1, 1.92, 2.2); v.userData.volante.rotation.x = -0.8;
   const globos = fiesta(v);
   v.userData.partes.techo.visible = false;
   const luz = new THREE.PointLight("#fff1dc", 7, 9, 1.6); luz.position.set(0, 3.3, -1.0); v.add(luz);
   const luzCh = new THREE.PointLight("#ffe6cc", 2.2, 3, 1.5); luzCh.position.set(-0.2, 3.1, 0.9); v.add(luzCh);
+  // Relleno cálido delante de la cara del chofer (con las ventanas oscuras la cabina quedaba en sombra).
+  const luzCara = new THREE.PointLight("#ffe2c4", 3.2, 2.6, 1.5); luzCara.position.set(0.7, 3.15, 2.45); v.add(luzCara);
   // Los diez sentados en los asientos 2..11; el chofer en el 0.
   const amigos = [];
   for (let i = 0; i < 10; i++) { const m = amigo(i); const p = sentar(m, v, i + 2); amigos.push({ m, p, i }); }
@@ -558,20 +560,25 @@ export async function grupo() {
   scene.updateMatrixWorld(true);
   // Manos al volante (mundo): el aro del volante a los lados.
   const vol = v.userData.volante; vol.updateMatrixWorld(true);
-  for (const s of [-1, 1]) alcanzar(ch, s, vol.localToWorld(new THREE.Vector3(s * 0.3, -0.06, 0.02)), null, pc, {});
+  // Agarre: la mano sobre el aro (radio 0.34), del lado del chofer, con la
+  // palma hacia el centro del volante; así el aro no le cruza el antebrazo.
+  const centroVol = vol.localToWorld(new THREE.Vector3());
+  const agarre = (s) => { const o = vol.localToWorld(new THREE.Vector3(s * 0.37, -0.04, -0.09)); return [o, centroVol.clone().sub(o).normalize()]; };
+  for (const s of [-1, 1]) alcanzar(ch, s, ...agarre(s), pc, { wN: 0.3 });
+  for (const s of [-1, 1]) ch.userData.dedos[s](0.85);
   const poseManejo = { ...pc };
   // Saludo (auditor v1: la palma le tapaba el ojo y el volante le cruzaba el
   // brazo). Ahora mira a la cámara, que está afuera, delante del parabrisas,
   // y la mano libre sube al lado de la cabeza, a 0.3 de la cara como mínimo:
   // dos poses calculadas (mano afuera-arriba y más afuera) entre las que se
   // mece. La mano derecha se vuelve a poner en el volante con la pose nueva.
-  const CAM_CH = [-0.45, 4.7, 8.3];                       // cámara del saludo (coordenadas de la van)
+  const CAM_CH = [-0.45, 5.5, 7.6];                       // cámara del saludo (coordenadas de la van)
   const camChW = new THREE.Vector3(CAM_CH[0] + X_VAN, CAM_CH[1], CAM_CH[2]);
   const poseMira = { ...poseManejo, twist: -0.12, nod: -0.05 };
   ch.pose(poseMira); scene.updateMatrixWorld(true);
   const cabeza = ch.userData.head.getWorldPosition(new THREE.Vector3());
   poseMira.look = cuello(-0.12, Math.atan2(camChW.x - cabeza.x, camChW.z - cabeza.z), 0.8);
-  alcanzar(ch, 1, vol.localToWorld(new THREE.Vector3(0.3, -0.06, 0.02)), null, poseMira, {});
+  alcanzar(ch, 1, ...agarre(1), poseMira, { wN: 0.3 });
   const palmaACam = (o) => camChW.clone().sub(o).normalize();
   const saludo = [[-0.82, 0.48, 0.2], [-1.02, 0.36, 0.24]].map(([dx, dy, dz]) => {
     const q = { ...poseMira }, o = cabeza.clone().add(new THREE.Vector3(dx, dy, dz));
@@ -666,7 +673,7 @@ export async function grupo() {
       }
       for (const n of Object.keys(poseManejo)) if (!(n in q)) q[n] = poseManejo[n];
       q.cock = 0.06 * kc * Math.sin(t * 3);
-      ch.pose(q); ch.userData.dedos[-1](0.35 - 0.35 * ka);
+      ch.pose(q); ch.userData.dedos[-1](0.85 - 0.85 * ka);
       // Reloj: de las 10 a las 5 (10.0–10.85).
       const kr = seg(t, 10.0, 10.85, E.inOut);
       rel.userData.hora.rotation.z = lerp(PI / 3, -5 * PI / 6, kr);
@@ -681,7 +688,7 @@ export async function grupo() {
         // parabrisas, con el grupo detrás de él. Lejos lo justo para que la gorra no llene el cuadro.
         const k = seg(t, 8.3, T_RELOJ, E.out); fov = 44;
         P1 = [lerp(CAM_CH[0] - 0.25, CAM_CH[0], k), lerp(CAM_CH[1] + 0.1, CAM_CH[1], k), lerp(CAM_CH[2] + 0.9, CAM_CH[2], k)];
-        T1 = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.45, T_CH.z];
+        T1 = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.6, T_CH.z];
       } else {
         // Corte (con velo) al reloj del tablero: cámara baja, casi a ras del tablero,
         // con el parabrisas y la calle llenando el cuadro.

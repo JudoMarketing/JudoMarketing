@@ -530,7 +530,7 @@ function nevera() {
   }
   const latas = [];
   for (const [x, z, col] of [[0.1, 0.18, MIA.coral], [-0.04, 0.2, "#9be15d"], [0.12, 0.04, MIA.magenta], [-0.1, 0.07, MIA.amarillo], [0.12, -0.1, "#7b4dff"]]) {
-    const l = lata(col); l.position.set(x, e + 0.45, z); g.add(l); latas.push(l);
+    const l = lata(col); l.position.set(x, e + 0.36, z); g.add(l); latas.push(l);
   }
   // Tapa: pivote en el borde −x de arriba.
   const piv = at(new THREE.Group(), 0, H - 0.08, -Lz / 2); g.add(piv);
@@ -633,7 +633,8 @@ export const abordo = async () => {
   const gA = new THREE.Group(); scene.add(gA);
   const vanA = sprinter(); gA.add(vanA);
   vidriosClaros(vanA, "#cfe6f2", 0.16);
-  vanA.userData.partes.paredDer.visible = false; vanA.userData.partes.puerta.visible = false;
+  // Ronda 3: la cámara va adentro, arriba del lugar del copiloto: las paredes
+  // quedan puestas y la van nunca se ve abierta desde afuera.
   asientoGrupo(vanA, 1).visible = false;
   vanA.userData.luces(0.5);
   // El chofer maneja (manos en el volante).
@@ -690,8 +691,13 @@ export const abordo = async () => {
   // la van, de frente a la cámara; detrás, la van entera con la puerta abierta.
   const cho = chofer(); cho.position.set(5.5, 0.12, 4.3); cho.rotation.y = 0.5; gB.add(cho);
   const luzCho = new THREE.PointLight(MIA.coral, 9, 9, 1.4); luzCho.position.set(8.4, 3.2, 9.6); gB.add(luzCho);
-  const reloj = at(mesh(G.cyl(0.07, 0.07, 0.05, 16), mat("#1b1c21", { r: 0.5 })), 0, -0.22, 0); reloj.rotation.z = PI / 2;
-  cho.userData.arms[-1].el.add(reloj);
+  // Reloj: una correa turquesa ancha alrededor de la muñeca (se lee de cualquier lado).
+  const reloj = mesh(G.cyl(0.125, 0.125, 0.09, 24), mat(MIA.turquesa, { r: 0.4 })); reloj.position.set(0, -0.3, 0); cho.userData.arms[-1].el.add(reloj);
+  // Pose de mirar la hora: el antebrazo cruzado delante del pecho.
+  const pReloj = { nod: 0.5, look: 0.1, blink: 0 };
+  gB.updateMatrixWorld(true);
+  alcanzar(cho, -1, cho.localToWorld(new V3(0.0, 1.02, 0.48)), null, pReloj);
+  cho.pose({});
   // El grupo camina del costado de la van hasta la puerta del local.
   // Ronda 3: bajan por la puerta y cruzan la acera hacia la plaza (fuera de cuadro).
   const RUTA = [new V3(0.9, 0.12, 2.95), new V3(1.3, 0.12, 5.6), new V3(-0.8, 0.12, 12), new V3(-3, 0.12, 19)];
@@ -721,7 +727,7 @@ export const abordo = async () => {
           p.side = 0.42 * kInc; p.bend = 0.18 * kInc; p.look = lerp(-0.1, -0.5, kInc); p.nod = lerp(0.05, 0.4, kInc);
           sacador.pose(p); sacador.updateMatrixWorld(true);
           if (t <= 28.7) { sacador.userData.dedos[-1](0.3); return; }
-          const canC = nev.localToWorld(new V3(0.1, 0.05 + 0.45 + 0.08, 0.18));
+          const canC = nev.localToWorld(new V3(0.1, 0.05 + 0.36 + 0.08, 0.18));
           const kAl = seg(t, 28.75, 29.2), kBaja = seg(t, 29.1, 29.38), kSu = seg(t, 29.5, 30.3);
           const DIRD = new V3(-1, 0, 0), NORM = new V3(0, 0, 1), OPC = { dedosDir: DIRD, wN: 2, wD: 2, inicios: [[-0.9, 0.3, 0.6, -0.8], [-1.4, 0.6, 0.4, -0.4], [-0.6, 0, 0.8, -1.2], [-0.4, -0.6, 0.3, -1.0]] };
           const mano = sacador.userData.arms[-1].hand;
@@ -740,7 +746,7 @@ export const abordo = async () => {
         if (t >= 29.45 && !local0.m) {
           poseSac(29.45);
           const mano = sacador.userData.arms[-1].hand;
-          lataSacada.position.set(0.1, 0.05 + 0.45, 0.18); lataSacada.quaternion.identity(); lataSacada.updateMatrixWorld(true);
+          lataSacada.position.set(0.1, 0.05 + 0.36, 0.18); lataSacada.quaternion.identity(); lataSacada.updateMatrixWorld(true);
           local0.m = new THREE.Matrix4().copy(mano.matrixWorld).invert().multiply(lataSacada.matrixWorld);
         }
         poseSac(t);
@@ -750,15 +756,15 @@ export const abordo = async () => {
           const pp = new V3(), qq = new THREE.Quaternion(); w.decompose(pp, qq, new V3());
           lataSacada.parent.worldToLocal(pp); lataSacada.position.copy(pp);
           const qp = lataSacada.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); lataSacada.quaternion.copy(qp.multiply(qq));
-        } else { lataSacada.position.set(0.1, 0.05 + 0.45, 0.18); lataSacada.quaternion.identity(); }
+        } else { lataSacada.position.set(0.1, 0.05 + 0.36, 0.18); lataSacada.quaternion.identity(); }
         for (const S of sentados) S.m.pose(vivo(t, S.s, { ...S.p, smile: 1.3, look: S.p.look ?? 0 }));
         // Cámara: arriba del asiento del copiloto, mirando hacia atrás.
         choA.pose(vivo(t, 9, pCho));
         // Ronda 3: un poco más abierta (antes cortaba a los de los bordes).
-        camera.fov = 47; camera.updateProjectionMatrix();
+        camera.fov = 70; camera.updateProjectionMatrix();
         const k = clamp((t - 28) / 2.5);
-        camera.position.set(lerp(-4.9, -4.3, k), lerp(3.35, 3.2, k) + 0.012 * Math.sin(t * 23), lerp(4.3, 3.9, k));
-        camera.lookAt(-0.6, lerp(1.45, 1.55, k), lerp(-0.15, -0.25, k));
+        camera.position.set(lerp(-1.4, -1.32, k), 3.5 + 0.01 * Math.sin(t * 23), lerp(2.45, 2.35, k));
+        camera.lookAt(lerp(0.15, 0.05, k), lerp(0.75, 0.85, k), -2.2);
       } else {
         pintarCielo(sk, CIELO_B[0], CIELO_B[1]);
         st.key.intensity = 0.7; st.key.color.set("#a08cff"); st.hemi.intensity = 0.5; st.hemi.color.set("#8a5cff"); st.hemi.groundColor.set("#40104a");
@@ -770,7 +776,7 @@ export const abordo = async () => {
         const kS = seg(t, 31.4, 31.65) * (1 - seg(t, 32.6, 32.8));
         const pc = vivo(t, 5, {});
         // El reloj delante del pecho (antes la mano le tapaba la mejilla).
-        Object.assign(pc, mezclar(pc, { shLx: -0.75, shLz: -0.05, elL: -1.65, nod: 0.5, look: 0.18, blink: 0 }, kR));
+        Object.assign(pc, mezclar(pc, pReloj, kR));
         pc.shRz = lerp(0.12, 2.55, kS); pc.shRx = lerp(0, -0.2, kS); pc.elR = lerp(-0.15, -0.35 - 0.35 * Math.sin(t * 14), kS); pc.smile = 1 + 0.5 * kS;
         cho.pose(pc);
         // El grupo.
