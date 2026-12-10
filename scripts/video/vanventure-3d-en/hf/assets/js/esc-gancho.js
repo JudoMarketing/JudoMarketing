@@ -1,15 +1,457 @@
-// Esqueleto: lo reemplaza el agente de estas escenas.
+// Escenas 1 a 3 de «VanVenture MIA 3D» (borrador visual, 0 a 11 s).
+// 1 · gancho (0 a 3): acera art déco de Miami por la mañana. Tres autos
+//     genéricos llegan en fila desde el cuadro 0; el grupo de 10 se reparte
+//     confundido (teléfono, rascarse la cabeza, hombros). 1.6: los autos se
+//     van con polvo y la amiga de coral niega con el dedo; la van entra desde
+//     el fondo, frena junto al grupo y su puerta empieza a abrirse (2.75).
+// 2 · vanentera (3 a 7): la cámara entra por la puerta corrediza y recorre
+//     los asientos vacíos con las tiras de luz; sube por el techo (casa de
+//     muñecas) y se ve la van entera esperando: globos atados a la nevera
+//     cerrada y una guirnalda atrás. 5.7 «No strangers»: destellos en cada
+//     asiento vacío.
+// 3 · grupo (7 a 11): la van rueda por la calle. 7.0 los 10 sentados festejan
+//     (desde arriba y atrás); 8.3 el chofer se voltea y saluda; 9.6 por el
+//     parabrisas pasa la calle y el reloj del tablero corre de 10 a 5.
+// update(t) recibe los segundos del video y es determinista.
 import * as THREE from "three";
-import { stage, look } from "./kit.js";
-import { sprinter, palmeraAlta } from "./vvm-kit.js";
-function base(top, bottom) {
-  return async () => {
-    const st = stage({ top, bottom });
-    const v = sprinter(); st.scene.add(v);
-    const p = palmeraAlta(10, 3); p.position.set(-6, 0, -4); st.scene.add(p);
-    const piso = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: "#e9d9be" })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; st.scene.add(piso);
-    look(st.camera, [-12, 5, 9], [0, 2, 0]);
-    return { scene: st.scene, camera: st.camera, update(t) { v.userData.abrirPuerta((t % 3) / 3); } };
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, look, walk, blinkAt, cloud, dustPuff, sparkles } from "./kit.js";
+import { edificioDeco, calle, sombras, alcanzar } from "./drf-kit.js";
+import { MIA, sprinter, sentar, sedan, amigo, chofer, palmeraAlta } from "./vvm-kit.js";
+
+const PI = Math.PI;
+const CALLE_A = 9, ACERA = 5.5;
+const BORDE = CALLE_A / 2 + 0.14 + ACERA;          // borde de atrás de la acera (10.14)
+const Y_ACERA = 0.1;
+const X_VAN = -(CALLE_A / 2 - 0.35 - 1.8);         // van junto al cordón oeste (x = -2.35)
+
+// ---------------------------------------------------------------- utilería Miami
+function muralTex(sem) {
+  const r = prng(sem);
+  const cols = [MIA.coral, MIA.amarillo, MIA.menta, MIA.magenta, MIA.cian, "#7b4dff", MIA.turquesa, "#ff9ad5", "#ffffff"];
+  const c = () => cols[Math.floor(r() * cols.length)];
+  return canvasTex(1024, 576, (g, w, h) => {
+    g.fillStyle = "#2a1147"; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 5; k++) {
+      g.fillStyle = c(); g.beginPath();
+      const y0 = h * (0.15 + k * 0.18), A = 30 + r() * 50, f = 0.006 + r() * 0.01, ph = r() * 6;
+      g.moveTo(0, h);
+      for (let x = 0; x <= w; x += 16) g.lineTo(x, y0 + Math.sin(x * f + ph) * A);
+      g.lineTo(w, h); g.closePath(); g.fill();
+    }
+    for (let k = 0; k < 9; k++) { g.fillStyle = c(); g.beginPath(); g.arc(r() * w, r() * h, 30 + r() * 90, 0, PI * 2); g.fill(); }
+    for (let k = 0; k < 7; k++) {
+      g.fillStyle = c(); g.beginPath(); const x = r() * w, y = r() * h, s = 60 + r() * 90;
+      g.moveTo(x, y - s); g.lineTo(x + s, y + s * 0.7); g.lineTo(x - s, y + s * 0.7); g.closePath(); g.fill();
+    }
+    g.lineWidth = 14; g.lineCap = "round";
+    for (let k = 0; k < 6; k++) { g.strokeStyle = c(); g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.bezierCurveTo(x + 120, y - 160, x + 220, y + 160, x + 340, y); g.stroke(); }
+    for (let k = 0; k < 60; k++) { g.fillStyle = c(); g.beginPath(); g.arc(r() * w, r() * h, 6 + r() * 6, 0, PI * 2); g.fill(); }
+  });
+}
+// Flamenco de jardín (1.25 de alto, base en y = 0).
+function flamenco() {
+  const g = new THREE.Group(), rosa = mat("#ff7eb6", { r: 0.45 }), pata = mat("#ff5fa2", { r: 0.5 }), neg = mat("#23202a", { r: 0.6 });
+  for (const s of [-1, 1]) g.add(at(mesh(G.cyl(0.025, 0.025, 0.6, 8), pata), s * 0.06, 0.3, 0));
+  const cuerpo = at(mesh(G.sph(0.24, 20), rosa), 0, 0.72, -0.05); cuerpo.scale.set(0.85, 0.75, 1.35); g.add(cuerpo);
+  const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.78, 0.22), new THREE.Vector3(0, 1.0, 0.3), new THREE.Vector3(0, 1.12, 0.12), new THREE.Vector3(0, 1.18, 0.2)]);
+  g.add(mesh(new THREE.TubeGeometry(curva, 16, 0.045, 8), rosa));
+  g.add(at(mesh(G.sph(0.08, 14), rosa), 0, 1.2, 0.22));
+  const pico = at(mesh(new THREE.ConeGeometry(0.035, 0.14, 10), neg), 0, 1.16, 0.32); pico.rotation.x = 2.2; g.add(pico);
+  return sombras(g);
+}
+// Maleta de cabina con ruedas (0.93 de alto, base en y = 0).
+function maleta(color) {
+  const g = new THREE.Group(), m = mat(color, { r: 0.4 }), n = mat("#2b2b33", { r: 0.6 });
+  g.add(at(mesh(G.box(0.6, 0.86, 0.36, 0.08), m), 0, 0.5, 0));
+  for (let i = 0; i < 3; i++) g.add(at(mesh(G.box(0.61, 0.03, 0.37, 0.01), mat("#ffffff", { r: 0.5, opacity: 0.6 })), 0, 0.25 + i * 0.25, 0));
+  for (const s of [-1, 1]) { g.add(at(mesh(G.cyl(0.012, 0.012, 0.45, 8), n), s * 0.14, 1.12, -0.12)); g.add(at(mesh(G.sph(0.035, 8), n), s * 0.22, 0.035, -0.12)); }
+  g.add(at(mesh(G.box(0.34, 0.04, 0.05, 0.015), n), 0, 1.35, -0.12));
+  return sombras(g);
+}
+// Bolsa de playa que cuelga de la mano (origen en las asas).
+function bolsa(color) {
+  const g = new THREE.Group(), m = mat(color, { r: 0.7 });
+  g.add(at(mesh(G.box(0.14, 0.42, 0.48, 0.05), m), 0, -0.34, 0));
+  g.add(at(mesh(G.box(0.15, 0.08, 0.49, 0.02), mat("#ffffff", { r: 0.7 })), 0, -0.24, 0));
+  const asa = mesh(new THREE.TorusGeometry(0.1, 0.018, 6, 16, PI), mat("#f4dfb5", { r: 0.7 })); asa.rotation.y = PI / 2; asa.position.y = -0.16; asa.rotation.z = 0; g.add(asa);
+  return g;
+}
+function mochila(color) {
+  const g = new THREE.Group(), m = mat(color, { r: 0.65 });
+  g.add(at(mesh(G.box(0.5, 0.56, 0.22, 0.08), m), 0, 0.34, -0.44));
+  g.add(at(mesh(G.box(0.36, 0.22, 0.08, 0.04), mat("#ffffff", { r: 0.7 })), 0, 0.24, -0.57));
+  return g;
+}
+function celular() {
+  const g = new THREE.Group();
+  g.add(mesh(G.box(0.12, 0.24, 0.02, 0.02), mat("#1b1c21", { r: 0.4 })));
+  g.add(at(mesh(G.box(0.1, 0.21, 0.005, 0.005), new THREE.MeshStandardMaterial({ color: "#7fe8ff", emissive: "#5fd8ff", emissiveIntensity: 0.8 })), 0, 0, 0.012));
+  return g;
+}
+// Seto con buganvillas frente a un edificio (base en y = 0, a lo largo de z).
+function seto(largo, sem) {
+  const g = new THREE.Group(), r = prng(sem);
+  g.add(at(mesh(G.box(0.7, 0.75, largo, 0.25), mat("#4f9a4a", { r: 0.85 })), 0, 0.375, 0));
+  const fl = [mat("#ff3f9e", { r: 0.6 }), mat("#ff8ac4", { r: 0.6 }), mat("#ffd75e", { r: 0.6 })];
+  for (let i = 0; i < largo * 6; i++) g.add(at(mesh(G.sph(0.06, 6), fl[i % 3], false), (r() - 0.5) * 0.72, 0.5 + r() * 0.28, (r() - 0.5) * largo * 0.95));
+  return g;
+}
+// Torre de condominio lejana (pastel, con franjas de ventanas).
+function torreLejana(w, h, d, color, sem) {
+  const g = new THREE.Group(), tex = canvasTex(64, 256, (c, W, H) => {
+    c.fillStyle = color; c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(60,110,140,0.55)"; for (let y = 6; y < H; y += 12) c.fillRect(4, y, W - 8, 6);
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(Math.round(w / 6), Math.round(h / 24));
+  g.add(at(mesh(G.box(w, h, d, 0.5), mat("#ffffff", { map: tex, r: 0.8, unique: true }), false), 0, h / 2, 0));
+  g.add(at(mesh(G.box(w * 0.6, 3, d * 0.6, 0.4), mat(MIA.crema, { r: 0.8 }), false), 0, h + 1.5, 0));
+  return g;
+}
+const COLORES = [
+  { color: "#f6b8c6", acento: "#2fb3a4" }, { color: "#ade6cf", acento: "#f08fae" }, { color: "#fde3a7", acento: "#ff8a6b" },
+  { color: "#a9d8f1", acento: "#f3a17f" }, { color: "#ffd0b5", acento: "#18c2b8" }, { color: "#d9c6ff", acento: "#ff6fa8" },
+];
+// Un tramo de calle de largo P (de -P/2 a P/2 en z): calle a lo largo de z,
+// aceras, tres edificios por lado (o un muro con mural), palmeras, setos y flamencos.
+function tramo(P, sem, o = {}) {
+  const g = new THREE.Group(), r = prng(sem);
+  const c = calle({ largo: P, ancho: CALLE_A, acera: ACERA, baldosa: "#f8e6cc" }); c.rotation.y = PI / 2; g.add(c);
+  const S = 4.6;
+  for (const lado of [-1, 1]) {
+    for (let k = 0; k < 3; k++) {
+      const z = -P / 3 + k * (P / 3);
+      const esMural = lado > 0 && k === (sem % 3) && o.mural !== false;
+      if (esMural) {
+        const w = 13, h = 7.5;
+        const muro = at(new THREE.Group(), lado * (BORDE + 0.4), 0, z); g.add(muro);
+        muro.add(at(mesh(G.box(0.6, h, w, 0.1), mat("#f2efe8", { r: 0.9 })), 0, h / 2, 0));
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.3, h - 0.4), mat("#ffffff", { map: muralTex(sem * 7 + k), r: 0.85, unique: true }));
+        pl.position.set(-lado * 0.31, h / 2, 0); pl.rotation.y = -lado * PI / 2; pl.receiveShadow = true; muro.add(pl);
+        continue;
+      }
+      const col = COLORES[Math.floor(r() * COLORES.length)];
+      const pisos = r() < 0.3 ? 4 : 3, ancho = 2.6 + r() * 0.4;
+      const e = edificioDeco({ color: col.color, acento: col.acento, ancho, alto: pisos === 4 ? 3.6 : 2.9, fondo: 2, pisos });
+      e.scale.setScalar(S); e.rotation.y = -lado * PI / 2;
+      e.position.set(lado * (BORDE + 0.15 + S), 0, z); g.add(e);
+      // setos a los lados de la torre de la entrada
+      for (const s of [-1, 1]) { const st = seto(3.2, sem * 11 + k * 3 + s); st.position.set(lado * (BORDE - 0.4), Y_ACERA, z + s * 4.0); g.add(st); }
+    }
+    for (const z of [-P / 2, -P / 6, P / 6]) {
+      const p = palmeraAlta(8.5 + r() * 3, Math.floor(r() * 90), { inclinacion: 0.25, dir: lado < 0 ? PI : 0 });
+      p.position.set(lado * (BORDE - 0.8), Y_ACERA, z); g.add(p);
+    }
+    for (const z of [-P / 3 + 6.2, P / 3 - 6.2]) {
+      const f = flamenco(); f.position.set(lado * (BORDE - 0.55), Y_ACERA, z + r()); f.rotation.y = -lado * (0.6 + r()); g.add(f);
+    }
+  }
+  return g;
+}
+// Ciudad: varios tramos, cielo con nubes y torres lejanas.
+function ciudad(scene, zs, P = 48, o = {}) {
+  const mundo = new THREE.Group(); scene.add(mundo);
+  zs.forEach((z, i) => { const t = tramo(P, 3 + i * 5, o); t.position.z = z; mundo.add(t); });
+  const fondo = new THREE.Group(); scene.add(fondo);
+  const r = prng(77);
+  for (let i = 0; i < 12; i++) {
+    const lado = i % 2 ? 1 : -1, col = ["#ffd0d8", "#cfeee2", "#fff0c9", "#cbe7f7", "#ffd9c4", "#e2d6ff"][i % 6];
+    const t = torreLejana(9 + r() * 6, 26 + r() * 22, 9, col, i); t.position.set(lado * (34 + r() * 14), 0, 40 - i * 14 - r() * 6); fondo.add(t);
+  }
+  for (let i = 0; i < 4; i++) { const t = torreLejana(12, 30 + r() * 25, 10, ["#ffe0ea", "#d8f3ff", "#fff3d1", "#e6dcff"][i], 50 + i); t.position.set(-24 + i * 16, 0, -140); fondo.add(t); }
+  // piso lejano (más allá de los edificios) para que no se vea el vacío
+  const tierra = at(mesh(new THREE.PlaneGeometry(400, 400), mat("#e9dcc4", { r: 1 }), false), 0, -0.06, 0); tierra.rotation.x = -PI / 2; scene.add(tierra);
+  const nubes = [];
+  for (let i = 0; i < 9; i++) { const c = cloud(200 + i, 4 + r() * 3); c.position.set(-50 + r() * 100, 34 + r() * 16, -40 - r() * 70); scene.add(c); nubes.push(c); }
+  return { mundo, fondo, nubes };
+}
+function escenario(o = {}) {
+  const st = stage({ top: o.top ?? "#36b6ff", bottom: o.bottom ?? "#ffe1c6", keyPos: o.keyPos ?? [14, 24, 12], key: 2.8, keyColor: "#fff0d8", shadowSize: o.sombra ?? 22, hemi: 0.85, hemiTop: "#cfe9ff", hemiBottom: "#c9a27a", rim: 1.1, rimColor: "#ffb0d0", fog: o.fog ?? "#ffe6d4", fogNear: 50, fogFar: 170 });
+  st.key.shadow.camera.far = 70; st.key.shadow.camera.updateProjectionMatrix();
+  return st;
+}
+
+// ---------------------------------------------------------------- la van por dentro
+// Nevera cerrada con globos atados y guirnalda de banderines atrás (coordenadas de la van).
+function fiesta(v) {
+  const g = new THREE.Group(); v.add(g);
+  const yF = 0.85;
+  const nev = at(new THREE.Group(), -1.12, yF, -4.15); g.add(nev);
+  nev.add(at(mesh(G.box(0.8, 0.5, 0.5, 0.06), mat(MIA.turquesa, { r: 0.45 })), 0, 0.25, 0));
+  nev.add(at(mesh(G.box(0.84, 0.12, 0.54, 0.05), mat("#ffffff", { r: 0.45 })), 0, 0.55, 0));
+  nev.add(at(mesh(G.box(0.4, 0.05, 0.08, 0.02), mat("#2b2b33", { r: 0.5 })), 0, 0.64, 0));
+  const globos = [];
+  const colG = [MIA.coral, MIA.amarillo, MIA.magenta];
+  for (let i = 0; i < 3; i++) {
+    const b = new THREE.Group(); g.add(b);
+    const esf = at(mesh(G.sph(0.25, 20), mat(colG[i], { r: 0.25, env: 1.2 })), 0, 0, 0); esf.scale.y = 1.15; b.add(esf);
+    b.add(at(mesh(new THREE.ConeGeometry(0.04, 0.06, 8), mat(colG[i], { r: 0.3 })), 0, -0.3, 0)).children.at(-1).rotation.x = PI;
+    const hilo = mesh(G.cyl(0.006, 0.006, 1, 4), mat("#ffffff", { r: 0.5 }), false); g.add(hilo);
+    globos.push({ b, hilo, base: new THREE.Vector3(-1.12, yF + 0.66, -4.15), x: -1.12 + (i - 1) * 0.28, z: -4.15 + (i === 1 ? -0.15 : 0.12), y: 3.05 + (i % 2) * 0.22, f: 1.3 + i * 0.4 });
+  }
+  // Guirnalda de banderines en la pared de atrás.
+  const bander = [mat(MIA.coral, { r: 0.6, side: THREE.DoubleSide }), mat(MIA.amarillo, { r: 0.6, side: THREE.DoubleSide }), mat(MIA.menta, { r: 0.6, side: THREE.DoubleSide }), mat(MIA.magenta, { r: 0.6, side: THREE.DoubleSide })];
+  const tri = new THREE.BufferGeometry(); tri.setAttribute("position", new THREE.Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, -0.24, 0], 3)); tri.computeVertexNormals();
+  for (let i = 0; i < 11; i++) {
+    const u = i / 10, x = -1.5 + 3.0 * u, y = 3.45 - Math.sin(u * PI) * 0.25;
+    g.add(at(mesh(tri, bander[i % 4], false), x, y, -4.66));
+  }
+  const cuerda = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.6, 3.47, -4.67), new THREE.Vector3(0, 3.2, -4.67), new THREE.Vector3(1.6, 3.47, -4.67)]), 12, 0.012, 4), mat("#ffffff", { r: 0.6 }), false);
+  g.add(cuerda);
+  const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
+  return (t) => {
+    for (const q of globos) {
+      const p = new THREE.Vector3(q.x + Math.sin(t * q.f) * 0.05, q.y + Math.sin(t * q.f * 1.3) * 0.04, q.z + Math.cos(t * q.f) * 0.04);
+      q.b.position.copy(p); q.b.rotation.z = Math.sin(t * q.f) * 0.12;
+      const fin = p.clone().add(new THREE.Vector3(0, -0.33, 0));
+      d.subVectors(fin, q.base); const L = d.length();
+      q.hilo.scale.set(1, L, 1); q.hilo.position.copy(q.base).addScaledVector(d, 0.5); q.hilo.quaternion.setFromUnitVectors(up, d.normalize());
+    }
   };
 }
-export const gancho = base("#7fd3ff", "#ffe2b8"), vanentera = base("#7fd3ff", "#ffe2b8"), grupo = base("#7fd3ff", "#ffe2b8");
+// Parabrisas transparente para filmar la calle desde adentro (en el kit es opaco).
+function parabrisasClaro(v) {
+  v.userData.partes.frente.traverse((o) => {
+    if (o.isMesh && Math.abs(o.rotation.x + 0.5) < 1e-6 && Math.abs(o.position.x) < 1e-6) {
+      o.material = new THREE.MeshStandardMaterial({ color: "#bfe8ff", transparent: true, opacity: 0.1, roughness: 0.05, depthWrite: false });
+      o.castShadow = false;
+    }
+  });
+}
+// Volante más cerca del chofer: en el kit queda a 1 unidad del asiento y las
+// manos del muñeco no lo alcanzan (ver informe).
+function volanteCerca(v) { v.userData.volante.position.set(1.1, 2.22, 2.08); v.userData.volante.rotation.x = -0.55; }
+// Reloj despertador de juguete (12 cm reales ≈ 0.22 de diámetro); frente hacia +z.
+function reloj() {
+  const g = new THREE.Group(), cuerpo = mat(MIA.coral, { r: 0.35 }), neg = mat("#23202a", { r: 0.5 });
+  const caja = mesh(G.cyl(0.13, 0.13, 0.08, 32), cuerpo); caja.rotation.x = PI / 2; caja.position.y = 0.16; g.add(caja);
+  const cara = mesh(G.cyl(0.11, 0.11, 0.01, 32), mat("#fffaf0", { r: 0.5 })); cara.rotation.x = PI / 2; cara.position.set(0, 0.16, 0.041); g.add(cara);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; const m = at(mesh(G.box(i % 3 ? 0.008 : 0.014, i % 3 ? 0.018 : 0.03, 0.004, 0.002), neg, false), Math.sin(a) * 0.09, 0.16 + Math.cos(a) * 0.09, 0.048); m.rotation.z = -a; g.add(m); }
+  for (const s of [-1, 1]) {
+    const c = mesh(new THREE.SphereGeometry(0.05, 16, 8, 0, PI * 2, 0, PI / 2), mat(MIA.amarillo, { r: 0.3, m: 0.4 })); c.position.set(s * 0.08, 0.275, 0); c.rotation.z = -s * 0.5; g.add(c);
+    const pata = at(mesh(G.cyl(0.012, 0.016, 0.06, 8), neg), s * 0.07, 0.03, 0); pata.rotation.z = s * 0.4; g.add(pata);
+  }
+  const hora = at(new THREE.Group(), 0, 0.16, 0.05); g.add(hora);
+  hora.add(at(mesh(G.box(0.014, 0.055, 0.005, 0.003), neg, false), 0, 0.025, 0));
+  const min = at(new THREE.Group(), 0, 0.16, 0.054); g.add(min);
+  min.add(at(mesh(G.box(0.009, 0.085, 0.005, 0.003), mat(MIA.magenta, { r: 0.5 }), false), 0, 0.04, 0));
+  g.add(at(mesh(G.sph(0.012, 8), neg, false), 0, 0.16, 0.058));
+  g.userData = { hora, min };
+  return sombras(g);
+}
+
+// ---------------------------------------------------------------- personas vivas
+const vida = (t, s) => ({ blink: blinkAt(t, s), nod: 0.05 * Math.sin(t * 1.7 + s), smile: 1 });
+// Mira hacia el ángulo mundo «a» (en y) desde un cuerpo girado «turn»: el resto lo pone el cuello.
+const cuello = (turn, a, max = 1.0) => clamp(Math.atan2(Math.sin(a - turn), Math.cos(a - turn)), -max, max);
+
+// ================================================================ 1 · gancho
+const V_STOP = 2.75, Z_VAN = -3;
+// Al llegar la van, los del primer auto vuelven hacia la puerta: [hasta, [t0, t1]].
+const VUELTA = { 0: [[-6.7, 2.7], [2.5, 2.98]], 3: [[-7.7, 1.9], [2.2, 2.9]], 6: [[-8.4, 3.0], [2.25, 2.95]] };
+export async function gancho() {
+  const st = escenario({ sombra: 24 });
+  const { scene, camera } = st;
+  ciudad(scene, [-96, -48, 0, 48]);
+  // Autos: llegan en fila (frenan escalonados) y se van en 1.6.
+  const zc = [5.5, -1.5, -8.5], colores = ["#f4f1ea", "#2c3e57", "#c7413b"], autos = [], polvos = [];
+  const X_AUTO = -(CALLE_A / 2 - 0.3 - 1.25);
+  for (let i = 0; i < 3; i++) {
+    const a = sedan({ color: colores[i] }); a.position.x = X_AUTO; scene.add(a); autos.push(a);
+    const p = dustPuff(16, "#e8d9bf", 40 + i); p.position.set(X_AUTO, 0.3, zc[i] - 2.9); scene.add(p); polvos.push(p);
+  }
+  const zAuto = (i, t) => (t < 1.6 ? zc[i] - 20 * Math.max(0, 0.85 + 0.15 * i - t) ** 2 : zc[i] + 40 * (t - 1.6) ** 2);
+  // La van.
+  const v = sprinter(); v.position.x = X_VAN; scene.add(v);
+  const zVan = (t) => (t < V_STOP ? Z_VAN - 40 * (V_STOP - t) ** 2 : Z_VAN);
+  // Los diez amigos: [i, desde, hasta, caminar t0..t1, gesto, giro al final]
+  const G10 = [
+    [0, [-6.0, 1.6], [-6.0, 4.3], [0.55, 1.4], "no"],
+    [3, [-7.3, 1.0], [-7.4, 3.7], [0.6, 1.45], "tel"],
+    [6, [-8.5, 1.9], [-8.6, 4.8], [0.5, 1.35], "mira"],
+    [2, [-6.3, -0.4], null, null, "hombros"],
+    [5, [-7.6, -0.9], null, null, "rasca"],
+    [7, [-8.8, -0.2], null, null, "mira"],
+    [9, [-6.1, -2.3], null, null, "tel"],
+    [1, [-7.2, -2.8], [-7.0, -6.8], [0.55, 1.45], "mira"],
+    [4, [-8.5, -2.0], [-8.4, -6.2], [0.6, 1.5], "hombros"],
+    [8, [-6.6, -4.0], [-6.0, -8.0], [0.5, 1.4], "mira"],
+  ];
+  const gente = G10.map(([i, a, b, w, gesto]) => {
+    const m = amigo(i); scene.add(m);
+    const d = { m, i, a, b, w, gesto };
+    if (b) {
+      if ([0, 4, 6, 8].includes(i)) { const bo = bolsa([MIA.amarillo, MIA.menta, MIA.coral, "#b98cff"][[0, 4, 6, 8].indexOf(i)]); m.userData.arms[-1].hand.add(bo); d.bolsa = bo; }
+      else m.userData.spine.add(mochila(i === 1 ? MIA.coral : MIA.amarillo));
+    }
+    if (gesto === "tel") { const c = celular(); c.position.set(0.02, -0.12, 0.06); c.rotation.set(-0.3, 0, 0); m.userData.arms[1].hand.add(c); }
+    return d;
+  });
+  for (const [x, z, col] of [[-5.5, 0.15, MIA.coral], [-8.2, 0.75, MIA.menta], [-5.35, -2.9, MIA.amarillo]]) { const mm = maleta(col); mm.position.set(x, Y_ACERA, z); mm.rotation.y = 0.4; scene.add(mm); }
+
+  return {
+    scene, camera, bloom: 0.35,
+    update(t) {
+      for (let i = 0; i < 3; i++) {
+        const z = zAuto(i, t); autos[i].position.z = z; autos[i].userData.rodar(z); autos[i].visible = z < 60;
+        polvos[i].update(clamp((t - 1.6) / 0.8));
+      }
+      const zv = zVan(t); v.position.z = zv; v.userData.rodar(zv); v.visible = zv > -110;
+      // cabeceo al frenar: la trompa baja 3 cm y vuelve (giro sobre las ruedas, sin hundirlas)
+      const fr = t > V_STOP ? Math.sin(clamp((t - V_STOP) / 0.35) * PI) * 0.012 : 0; v.rotation.x = fr; v.position.y = 0;
+      v.userData.abrirPuerta(clamp((t - 2.78) / 0.75) * 0.95);
+      for (const d of gente) {
+        const { m, a, b, w, gesto, i } = d;
+        let x = a[0], z = a[1], turn = 0.75, p = {};
+        if (b) {
+          const k = clamp((t - w[0]) / (w[1] - w[0]));
+          x = lerp(a[0], b[0], k); z = lerp(a[1], b[1], k);
+          const dirA = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          if (k > 0 && k < 1) { turn = dirA; Object.assign(p, walk((t - w[0]) * 1.6, 1)); }
+          else if (k >= 1) turn = lerp(dirA, b[1] > a[1] ? 0.9 : 2.0, seg(t, w[1], w[1] + 0.35));
+          else turn = lerp(0.75, dirA, seg(t, w[0] - 0.25, w[0]));
+          const W2 = VUELTA[i];
+          if (W2 && t > W2[1][0] - 0.2) {
+            const [c, [u0, u1]] = W2, k2 = clamp((t - u0) / (u1 - u0)), dirB = Math.atan2(c[0] - b[0], c[1] - b[1]);
+            x = lerp(b[0], c[0], k2); z = lerp(b[1], c[1], k2);
+            if (k2 <= 0) turn = lerp(turn, dirB, seg(t, u0 - 0.2, u0));
+            else if (k2 < 1) { turn = dirB; Object.assign(p, walk((t - u0) * 1.7, 1)); }
+            else turn = lerp(dirB, 1.4, seg(t, u1, u1 + 0.3));
+          }
+        }
+        m.position.set(x, Y_ACERA, z);
+        Object.assign(p, vida(t, i));
+        // mirar: a los autos que llegan, luego a su auto, a los que se van y a la van
+        let objetivo = Math.atan2(X_AUTO - x, zAuto(1, t) - z);
+        if (t > 1.6 && t < 2.3) objetivo = Math.atan2(X_AUTO - x, Math.min(zAuto(i % 3, t), 30) - z);
+        if (t >= 2.3) objetivo = Math.atan2(X_VAN - x, Math.max(zv, -40) + 1 - z);
+        p.look = cuello(turn, objetivo, 0.9) + 0.15 * Math.sin(t * 2.3 + i);
+        const kg = seg(t, 1.15, 1.45) * (1 - seg(t, 2.35, 2.65));
+        if (gesto === "tel") { p.shRx = -1.0 * kg - 0.05; p.elR = -1.5 * kg - 0.15; p.shRz = 0.12 - 0.3 * kg; p.nod = 0.35 * kg; p.look = (p.look ?? 0) * (1 - kg); }
+        if (gesto === "rasca") { p.shRx = -1.9 * kg; p.shRz = 0.12 + 0.55 * kg; p.elR = -0.15 - 1.95 * kg + 0.12 * Math.sin(t * 22) * kg; p.cock = 0.15 * kg; }
+        if (gesto === "hombros") { const k2 = kg * (0.6 + 0.4 * Math.sin(t * 6)); p.shLz = 0.12 + 0.45 * k2; p.shRz = 0.12 + 0.45 * k2; p.elL = -0.15 - 1.2 * k2; p.elR = -0.15 - 1.2 * k2; p.shLy = 0.6 * k2; p.shRy = -0.6 * k2; p.cock = 0.2 * k2; }
+        if (gesto === "mira") p.look += 0.35 * Math.sin(t * 3.1 + i) * kg;
+        if (gesto === "no") {
+          // 1.6 a 2.6: niega con el dedo mirando a la cámara.
+          const kn = seg(t, 1.6, 1.8) * (1 - seg(t, 2.5, 2.75));
+          turn = lerp(turn, 0.15, kn);
+          p.shRx = -1.05 * kn; p.shRz = 0.12 + 0.1 * kn; p.elR = -0.15 - 1.75 * kn; p.shRy = 0.35 * Math.sin(t * 16) * kn;
+          p.look = lerp(p.look, 0.1, kn); p.cock = 0.12 * Math.sin(t * 16) * kn;
+          m.userData.dedos[1](0.35 + 0.65 * kn);
+          const ind = m.userData.arms[1].hand.children[5]; if (kn > 0.5) { ind.rotation.set(0, 0, -0.1); ind.children[1].rotation.set(0, 0, -0.12); }
+        }
+        if (t > 2.6) { p.smile = 1.25; p.brow = 0.03; }
+        p.turn = turn;
+        m.pose(p);
+        if (d.bolsa) d.bolsa.rotation.x = -(p.shLx ?? 0) - (p.elL ?? -0.15);
+      }
+      // Cámara: viene bajando por la acera y al final empuja hacia la puerta de la van.
+      const k = seg(t, 2.3, 3.0, E.inOut), u = clamp(t / 2.3);
+      const pos = key(t, [[0, [-1.6, 9.0, 25.0]], [2.3, [-2.4, 8.0, 21.0], E.lin], [3.0, [-7.0, 5.0, 10.6]]]);
+      const tg = key(t, [[0, [-5.3, 0.9, -1.8]], [2.3, [-5.2, 1.2, -1.2], E.lin], [3.0, [-3.9, 2.0, -1.6]]]);
+      look(camera, pos, tg);
+    },
+  };
+}
+
+// ================================================================ 2 · vanentera
+export async function vanentera() {
+  const st = escenario({ sombra: 16 });
+  const { scene, camera } = st;
+  ciudad(scene, [-48, 0, 48]);
+  const v = sprinter(); v.position.set(X_VAN, 0, Z_VAN); scene.add(v);
+  v.userData.luces(1); volanteCerca(v);
+  const globos = fiesta(v);
+  for (const [z, c, i_] of [[1.0, "#e6fbff", 16], [-1.5, "#fff0f6", 13], [-3.9, "#fff3e0", 4]]) { const l = new THREE.PointLight(c, i_, 7, 1.3); l.position.set(0, 3.3, z); v.add(l); }
+  const roof = v.userData.partes.techo.children.slice(0, 2);
+  // Destellos sobre cada asiento vacío («No strangers»).
+  const chispas = v.userData.asientos.slice(2).map((a, j) => {
+    const s = new THREE.Group(); s.position.set(a.x, a.y + 0.75, a.z); v.add(s);
+    const est = mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshStandardMaterial({ color: "#fff6c8", emissive: MIA.amarillo, emissiveIntensity: 2.2 }), false);
+    s.add(est); return { s, j };
+  });
+  const W = (x, y, z) => new THREE.Vector3(x + X_VAN, y, z + Z_VAN); // coordenadas de la van → mundo
+  return {
+    scene, camera, bloom: 0.6,
+    update(t) {
+      v.userData.abrirPuerta(0.95 + 0.05 * seg(t, 3.0, 3.3));
+      globos(t);
+      // Recorrido: puerta (3.0) → adentro mirando atrás (3.7) → por el pasillo (5.2) → sube por el techo (6.1) → arriba (7).
+      const P = key(t, [[3.0, [-7.2, 3.3, 3.2]], [3.75, [-1.35, 2.95, 1.55]], [5.15, [-0.95, 3.05, -0.9], E.lin], [6.05, [-0.4, 10.5, 1.0]], [7.0, [0, 25, -1.58], E.out]]);
+      const T = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.4, 1.5, -3.2]], [5.15, [0.3, 1.4, -4.2], E.lin], [6.05, [0, 1.2, -1.4]], [7.0, [0, 1.0, -1.6], E.out]]);
+      camera.fov = key(t, [[3.0, 44], [3.75, 62], [5.15, 62], [6.05, 44], [7.0, 40]]); camera.updateProjectionMatrix();
+      // al subir, la cámara gira 90° para que la van entera quede acostada en la franja del medio
+      const kr = seg(t, 5.9, 7.0, E.inOut);
+      if (t < 5.9) camera.up.set(0, 1, 0); else camera.up.set(Math.sin(kr * PI / 2), 0, -Math.cos(kr * PI / 2));
+      const cp = W(...P), ct = W(...T);
+      camera.position.copy(cp); camera.lookAt(ct);
+      for (const o of roof) o.visible = P[1] < 3.55;
+      for (const { s, j } of chispas) {
+        const k = seg(t, 5.25 + j * 0.07, 5.55 + j * 0.07, E.outBack) * (1 - seg(t, 6.6, 6.95));
+        s.scale.setScalar(Math.max(0.001, k)); s.rotation.y = t * 3 + j; s.position.y = v.userData.asientos[j + 2].y + 0.75 + 0.08 * Math.sin(t * 4 + j);
+      }
+    },
+  };
+}
+
+// ================================================================ 3 · grupo
+export async function grupo() {
+  const st = escenario({ sombra: 14, keyPos: [10, 24, 8] });
+  const { scene, camera } = st;
+  const P = 48, { mundo } = ciudad(scene, [-48, 0, 48, 96, 144], P);
+  const v = sprinter(); v.position.set(X_VAN, 0, 0); scene.add(v);
+  v.userData.luces(0.6); parabrisasClaro(v); volanteCerca(v);
+  const globos = fiesta(v);
+  for (const o of v.userData.partes.techo.children.slice(0, 2)) o.visible = false;
+  const luz = new THREE.PointLight("#fff0f6", 6, 9, 1.6); luz.position.set(0, 3.3, -1.0); v.add(luz);
+  // Los diez sentados en los asientos 2..11; el chofer en el 0.
+  const amigos = [];
+  for (let i = 0; i < 10; i++) { const m = amigo(i); const p = sentar(m, v, i + 2); amigos.push({ m, p, i }); }
+  const ch = chofer(); const pc = sentar(ch, v, 0, { bend: 0.12 });
+  scene.updateMatrixWorld(true);
+  // Manos al volante (mundo): el aro del volante a los lados.
+  const vol = v.userData.volante; vol.updateMatrixWorld(true);
+  for (const s of [-1, 1]) alcanzar(ch, s, vol.localToWorld(new THREE.Vector3(s * 0.3, -0.06, 0.02)), null, pc, {});
+  const poseManejo = { ...pc };
+  // Reloj en el tablero, frente hacia atrás (hacia los pasajeros).
+  const rel = reloj(); rel.position.set(-0.25, 2.16, 2.72); rel.rotation.y = PI; v.add(rel);
+  const VEL = 13;
+  return {
+    scene, camera, bloom: 0.45,
+    update(t) {
+      const d = VEL * (t - 7);
+      mundo.position.z = -(((d % P) + P) % P);
+      v.userData.rodar(d); v.position.y = 0.012 * Math.sin(t * 9) * Math.sin(t * 3.3);
+      globos(t);
+      // Beat 1 (7.0–8.3): festejan con los brazos arriba.
+      const kf = seg(t, 7.0, 7.35) * (1 - seg(t, 8.15, 8.5));
+      for (const { m, p, i } of amigos) {
+        const q = { ...p, ...vida(t, i), smile: 1.3 };
+        const ola = Math.sin(t * 7 + i * 0.9);
+        const k = kf * (0.75 + 0.25 * ola);
+        if (i % 2 === 0) { q.shLx = lerp(p.shLx, -2.85, k); q.elL = lerp(p.elL, -0.25, k); q.shLz = 0.12 + 0.15 * ola * kf; }
+        if (i % 3 !== 1) { q.shRx = lerp(p.shRx, -2.85, k); q.elR = lerp(p.elR, -0.25, k); q.shRz = 0.12 - 0.15 * ola * kf; }
+        q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - kf) + 0.2 * ola * kf;
+        q.nod = kf * -0.15 + 0.04 * Math.sin(t * 2 + i);
+        m.pose(q); m.userData.body.position.y = kf * 0.04 * Math.max(0, ola);
+      }
+      // Beat 2 (8.3–9.6): el chofer se voltea y saluda.
+      const kc = seg(t, 8.4, 8.75) * (1 - seg(t, 9.4, 9.65));
+      const q = { ...poseManejo, blink: blinkAt(t, 9), smile: 1 + 0.35 * kc };
+      q.twist = -0.75 * kc; q.look = -0.95 * kc; q.nod = -0.05 * kc;
+      if (kc > 0) { q.shRx = lerp(poseManejo.shRx, -2.65, kc); q.shRy = lerp(poseManejo.shRy ?? 0, 0, kc); q.shRz = lerp(poseManejo.shRz ?? 0.12, 0.25 + 0.22 * Math.sin(t * 14), kc); q.elR = lerp(poseManejo.elR, -0.6, kc); }
+      ch.pose(q);
+      // Reloj: de las 10 a las 5 (10.0–10.85).
+      const kr = seg(t, 10.0, 10.85, E.inOut);
+      rel.userData.hora.rotation.z = lerp(PI / 3, -5 * PI / 6, kr);
+      rel.userData.min.rotation.z = -kr * 7 * PI * 2;
+      rel.position.y = 2.16 + (t > 10.85 ? Math.abs(Math.sin((t - 10.85) * 18)) * 0.02 * Math.max(0, 1 - (t - 10.85) * 5) : 0);
+      // Cámara (coordenadas de la van).
+      let P1, T1, fov = 34;
+      if (t < 8.3) { const k = seg(t, 7.0, 8.3, E.lin); P1 = [lerp(-3.0, 2.2, k), lerp(12.5, 11.0, k), lerp(-12.5, -10.0, k)]; T1 = [0, 1.2, lerp(-0.6, 0.2, k)]; }
+      else if (t < 9.6) { const k = seg(t, 8.3, 9.6, E.out); fov = 52; P1 = [lerp(-1.35, -1.2, k), lerp(3.05, 2.95, k), lerp(0.15, 0.6, k)]; T1 = [lerp(0.8, 0.95, k), 2.3, 1.5]; }
+      else { const k = seg(t, 9.9, 10.45, E.inOut); fov = 52; P1 = [lerp(-1.15, -0.25, k), lerp(2.95, 2.5, k), lerp(0.55, 1.5, k) + 0.15 * seg(t, 9.6, 9.9)]; T1 = [lerp(-0.2, -0.25, k), lerp(2.5, 2.3, k), lerp(9, 2.72, k)]; }
+      camera.fov = fov; camera.updateProjectionMatrix();
+      camera.position.set(P1[0] + X_VAN, P1[1] + v.position.y, P1[2]); camera.lookAt(T1[0] + X_VAN, T1[1], T1[2]);
+    },
+  };
+}

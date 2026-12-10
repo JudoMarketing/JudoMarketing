@@ -24,8 +24,8 @@
          lejos de los bordes y de los botones de la app. Cada uno es una
          calcomanía con borde grueso, un poco girada, como el logo. */
       .hl { position: absolute; left: 70px; right: 70px; top: 250px; display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; font-family: "Fredoka", sans-serif; text-align: center; }
-      .hl .st { display: inline-block; font-weight: 700; font-size: 92px; line-height: 1.0; letter-spacing: 0.5px; padding: 18px 38px 22px; border-radius: 34px; border: 7px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta), 0 18px 40px rgba(20, 8, 36, .45); color: var(--tinta); background: var(--amarillo); transform: rotate(-2deg); }
-      .hl .st.g { font-size: 104px; }
+      .hl .st { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 88px; line-height: 1.0; letter-spacing: 0.5px; padding: 18px 38px 22px; border-radius: 34px; border: 7px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta), 0 18px 40px rgba(20, 8, 36, .45); color: var(--tinta); background: var(--amarillo); transform: rotate(-2deg); }
+      .hl .st.g { font-size: 100px; }
       .hl .st.c { background: var(--coral); }
       .hl .st.m { background: var(--menta); }
       .hl .st.w { background: var(--blanco); }
@@ -97,13 +97,24 @@
         const el = document.createElement("div");
         el.className = "hl"; el.innerHTML = html; hls.appendChild(el);
         // El gancho ya está en pantalla en el cuadro 0.
-        if (a === 0) tl.set(el, { opacity: 1 }, 0);
+        if (a === 0) el.style.opacity = 1;
         else tl.fromTo(el, { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "back.out(2)" }, a);
         el.querySelectorAll("[data-t]").forEach((p) => {
           const t = parseFloat(p.dataset.t);
           tl.fromTo(p, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.2)" }, t);
         });
         tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+      });
+
+      // Cada calcomanía cabe en una línea: si se pasa de 920 px, baja la letra
+      // (se mide con Fredoka ya cargada; el ancho no depende de la escala de GSAP).
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.titulares = document.fonts.load("700 88px Fredoka").then(() => {
+        document.querySelectorAll(".hl .st").forEach((st) => {
+          const fs = parseFloat(getComputedStyle(st).fontSize);
+          const w = st.offsetWidth;
+          if (w > 920) st.style.fontSize = Math.floor((fs * 920) / w) + "px";
+        });
       });
 
       // Subtítulos de la voz.
