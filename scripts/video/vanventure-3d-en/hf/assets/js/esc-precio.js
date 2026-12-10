@@ -717,7 +717,8 @@ export const nadie = async (ctx) => {
       camera.fov = 56; camera.updateProjectionMatrix();
       const k = clamp((t - 33) / 2);
       camera.position.set(lerp(-0.75, -0.55, k), 2.75 + 0.01 * Math.sin(t * 27), lerp(1.75, 1.5, k));
-      camera.lookAt(lerp(1.5, 1.6, k), 2.35, lerp(-1.2, -1.0, k));
+      const kp = seg(t, 33.15, 33.7);
+      camera.lookAt(lerp(0.9, 1.6, kp), 2.35, lerp(-1.75, -1.0, kp));
     },
   };
 };

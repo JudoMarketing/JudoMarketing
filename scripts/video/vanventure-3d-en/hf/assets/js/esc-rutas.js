@@ -330,7 +330,7 @@ function playa(st) {
   for (let i = 0; i < 6; i++) pel.add(mesh(new THREE.SphereGeometry(0.32, 16, 12, (i / 6) * 2 * PI, (2 * PI) / 6), mat(["#ff2f9e", "#ffffff", "#ffd75e", "#ffffff", "#22e3ff", "#ffffff"][i], { r: 0.5 })));
   // Cosas lejanas: faro, veleros, nubes, sol, gaviotas (se ubican en la
   // línea de vista de la cámara a mitad del plano).
-  const [cp, tg] = camEn(V3(0, 0, 1.9), 0.69, 36, 4.6, 2.9);
+  const [cp, tg] = camEn(V3(0, 0, 1.9), 0.69, 36, 8.5, 3.2);
   const f = faro(); f.position.copy(enVista(cp, tg, 340, -40, 0)); g.add(f);
   const isla = mesh(G.sph(1, 24), mat("#e9d6a8", { r: 0.95 })); isla.scale.set(26, 1.2, 14); isla.position.copy(f.position); isla.position.y = -0.4; g.add(isla);
   for (let i = 0; i < 6; i++) { const p = palmeraAlta(9 + i % 3, 60 + i); p.position.set(f.position.x + 6 + i * 3.2, 0.3, f.position.z + (i % 2 ? 3 : -2)); g.add(p); }
@@ -412,8 +412,8 @@ export async function dia() {
   const A = wynwood(st), B = playa(st), Cc = cayos(st);
   S.add(A.g, B.g, Cc.g);
   // Sol, nubes y gaviotas de cada plano (en la línea de vista a mitad de plano).
-  const [cpA, tgA] = camEn(V3(-1, 0, 1.9), 0.71, 35, 4.2, 2.9);
-  const [cpC, tgC] = camEn(V3(-8, 4.2, 1.9), 0.62, 37, 10, 1.6);
+  const [cpA, tgA] = camEn(V3(-1, 0, 1.9), 0.71, 35, 8.5, 3.2);
+  const [cpC, tgC] = camEn(V3(-8, 4.2, 1.9), 0.62, 37, 12.7, 3.0);
   const solA = sol(A.g, enVista(cpA, tgA, 250, 30, 95)); const nA = nubes(A.g, cpA, tgA, 3);
   const solB = sol(B.g, enVista(B.cp, B.tg, 260, 26, 85)); const nB = nubes(B.g, B.cp, B.tg, 13);
   const solC = sol(Cc.g, enVista(cpC, tgC, 260, -30, 80)); const nC = nubes(Cc.g, cpC, tgC, 23, 6);
@@ -430,17 +430,17 @@ export async function dia() {
       if (p === 0) {
         const x = -6 + 7.5 * (t - 11); v.userData.mover(x);
         const k = seg(t, 11, 12.25, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), 4.2, 2.9);
+        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
         for (const f of A.an) f(t); gA(t); nA(t); solA(cam);
       } else if (p === 1) {
         const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x);
         const k = seg(t, 12.25, 13.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(4.2, 5.0, k), 2.9);
+        orbita(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
         for (const f of B.an) f(t); gB(t); nB(t); solB(cam);
       } else {
         const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x, 1.9, Cc.yD);
         const k = seg(t, 13.3, 15, E.lin);
-        orbita(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(9, 11, k), 1.6);
+        orbita(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7);
         for (const f of Cc.an) f(t); gC(t); nC(t); solC(cam);
       }
       sigueLuz(st, v.position, [10, 18, 12]);
@@ -536,30 +536,31 @@ function calleNoche() {
 function azotea(st) {
   const g = calleNoche(), an = [];
   for (let x = -100; x < 40; x += 14) { const f = farola(); f.position.set(x, 0.1, -6.5); g.add(f); }
+  const ed = new THREE.Group(); ed.position.x = -20; g.add(ed);
   // Edificio de 3 pisos (13 de alto) art déco, pared lila, ventanas cálidas.
-  const zE = -15, hE = 9.2, wE = 30;
-  const tex = canvasTex(512, 256, (c, w, h) => { c.fillStyle = "#b48ad6"; c.fillRect(0, 0, w, h); c.fillStyle = "#8f62b8"; c.fillRect(0, 118, w, 14); for (let f = 0; f < 2; f++) for (let i = 0; i < 10; i++) { c.fillStyle = (i * 7 + f * 3) % 4 ? "#ffd59a" : "#ff9ad6"; c.fillRect(14 + i * 50, 26 + f * 124, 30, 70); } });
+  const zE = -22, hE = 4.8, wE = 40;
+  const tex = canvasTex(512, 256, (c, w, h) => { c.fillStyle = "#b48ad6"; c.fillRect(0, 0, w, h); for (let i = 0; i < 10; i++) { c.fillStyle = i % 3 ? "#ffd59a" : "#ff9ad6"; c.fillRect(14 + i * 50, 40, 34, 170); } });
   const em = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.8 });
-  g.add(at(mesh(new THREE.BoxGeometry(wE, hE, 12), [mat("#8a63ad"), mat("#8a63ad"), mat("#8a63ad"), mat("#8a63ad"), em, mat("#8a63ad")]), -12, hE / 2, zE - 6));
-  g.add(at(mesh(G.box(wE + 0.4, 0.4, 12.4, 0.1), mat("#f3e9ff")), -12, hE + 0.2, zE - 6));
-  g.add(at(mesh(new THREE.BoxGeometry(wE + 0.5, 0.14, 0.14), luz(MIA.cian, 2.6), false), -12, hE - 0.1, zE + 0.25));
-  for (const x of [-26.8, 2.8]) g.add(at(mesh(new THREE.BoxGeometry(0.14, hE, 0.14), luz(MIA.magenta, 2.6), false), x, hE / 2, zE + 0.25));
+  ed.add(at(mesh(new THREE.BoxGeometry(wE, hE, 12), [mat("#8a63ad"), mat("#8a63ad"), mat("#8a63ad"), mat("#8a63ad"), em, mat("#8a63ad")]), -12, hE / 2, zE - 6));
+  ed.add(at(mesh(G.box(wE + 0.4, 0.4, 12.4, 0.1), mat("#f3e9ff")), -12, hE + 0.2, zE - 6));
+  ed.add(at(mesh(new THREE.BoxGeometry(wE + 0.5, 0.14, 0.14), luz(MIA.cian, 2.6), false), -12, hE - 0.1, zE + 0.25));
+  for (const x of [-26.8, 2.8]) ed.add(at(mesh(new THREE.BoxGeometry(0.14, hE, 0.14), luz(MIA.magenta, 2.6), false), x, hE / 2, zE + 0.25));
   // Baranda de vidrio y guirnaldas de luces sobre la azotea.
-  g.add(at(mesh(G.box(wE, 1.1, 0.08, 0.02), mat("#9fe8ff", { r: 0.1, opacity: 0.35 }), false), -12, hE + 0.95, zE - 0.3));
-  g.add(at(mesh(G.box(wE, 0.08, 0.12, 0.02), mat("#e8e8f0")), -12, hE + 1.5, zE - 0.3));
+  ed.add(at(mesh(G.box(wE, 1.1, 0.08, 0.02), mat("#9fe8ff", { r: 0.1, opacity: 0.35 }), false), -12, hE + 0.95, zE - 0.3));
+  ed.add(at(mesh(G.box(wE, 0.08, 0.12, 0.02), mat("#e8e8f0")), -12, hE + 1.5, zE - 0.3));
   const postes = [-26, -18, -10, -2, 2];
-  for (const x of postes) g.add(at(mesh(G.cyl(0.06, 0.06, 3.4, 8), mat("#2a2433")), x, hE + 2.1, zE - 1.0));
+  for (const x of postes) ed.add(at(mesh(G.cyl(0.06, 0.06, 3.4, 8), mat("#2a2433")), x, hE + 2.1, zE - 1.0));
   const gs = [];
-  for (let i = 0; i < postes.length - 1; i++) { const gu = guirnalda(V3(postes[i], hE + 3.7, zE - 1.0), V3(postes[i + 1], hE + 3.7, zE - 1.0), 0.8, 12, ["#ffe2a0", MIA.magenta, MIA.cian, "#ffd75e"]); g.add(gu); gs.push(gu); }
-  for (let i = 0; i < 3; i++) { const gu = guirnalda(V3(postes[i], hE + 3.7, zE - 1.0), V3(postes[i + 1], hE + 3.6, zE - 9), 0.9, 10, ["#ffe2a0", MIA.magenta]); g.add(gu); gs.push(gu); }
+  for (let i = 0; i < postes.length - 1; i++) { const gu = guirnalda(V3(postes[i], hE + 3.7, zE - 1.0), V3(postes[i + 1], hE + 3.7, zE - 1.0), 0.8, 12, ["#ffe2a0", MIA.magenta, MIA.cian, "#ffd75e"]); ed.add(gu); gs.push(gu); }
+  for (let i = 0; i < 3; i++) { const gu = guirnalda(V3(postes[i], hE + 3.7, zE - 1.0), V3(postes[i + 1], hE + 3.6, zE - 9), 0.9, 10, ["#ffe2a0", MIA.magenta]); ed.add(gu); gs.push(gu); }
   // Gente bailando en la terraza; una mesa alta con vasos de colores.
-  const gente = [0, 3, 4, 7, 9].map((i, k) => { const m = vivo(amigo(i), 10 + k); m.position.set(-22 + k * 4.2, hE + 0.4, zE - 2.2 - (k % 2) * 1.2); g.add(m); return m; });
-  const mesa = new THREE.Group(); mesa.position.set(-13.5, hE + 0.4, zE - 2.0); g.add(mesa);
+  const gente = [0, 3, 4, 7, 9].map((i, k) => { const m = vivo(amigo(i), 10 + k); m.position.set(-22 + k * 4.2, hE + 0.4, zE - 2.2 - (k % 2) * 1.2); ed.add(m); return m; });
+  const mesa = new THREE.Group(); mesa.position.set(-13.5, hE + 0.4, zE - 2.0); ed.add(mesa);
   mesa.add(at(mesh(G.cyl(0.08, 0.08, 1.4, 10), mat("#2a2433")), 0, 0.7, 0)); mesa.add(at(mesh(G.cyl(0.5, 0.5, 0.06, 20), mat("#f3e9ff")), 0, 1.42, 0));
   [MIA.cian, MIA.magenta, MIA.amarillo].forEach((c, i) => mesa.add(at(mesh(G.cyl(0.06, 0.05, 0.18, 12), mat(c, { r: 0.3 })), -0.2 + i * 0.2, 1.54, (i % 2) * 0.12)));
-  g.add(at(mesh(G.box(wE, 0.4, 12, 0.05), mat("#3a2d4f")), -12, hE + 0.2, zE - 6));
+  ed.add(at(mesh(G.box(wE, 0.4, 12, 0.05), mat("#3a2d4f")), -12, hE + 0.2, zE - 6));
   // Skyline de Brickell en la línea de vista.
-  const [cp, tg] = camEn(V3(-2, 0, 1.9), 0.7, 34, 4.7, 4.5);
+  const [cp, tg] = camEn(V3(-2, 0, 1.9), 0.7, 34, 8, 3.4);
   const torres = [];
   const r = prng(4);
   const coronas = [MIA.magenta, MIA.cian, "#a855f7", MIA.cian, MIA.magenta, "#ffd75e", "#a855f7", MIA.cian, MIA.magenta];
@@ -601,7 +602,7 @@ function wynNoche(st) {
   for (let x = -100; x < 40; x += 26) { const f = farola("#c9a0ff"); f.position.set(x, 0.1, -5.8); g.add(f); }
   // Grupo en la puerta de un bar: charlan y bailan.
   const gente = [1, 2, 6, 5].map((i, k) => { const m = vivo(amigo(i), 20 + k); m.position.set(-10 + k * 1.6 + (k > 1 ? 1.2 : 0), 0.1, -5.6 + (k % 2) * 0.7); g.add(m); return m; });
-  const [cp, tg] = camEn(V3(-3, 0, 1.9), 0.73, 35, 3.6, 3.4);
+  const [cp, tg] = camEn(V3(-3, 0, 1.9), 0.73, 35, 7.5, 3.3);
   const est = estrellas(g, cp, tg, 15);
   for (let i = 0; i < 4; i++) { const tw = torreNoche(40 + i * 8, 10, 9, 300 + i, [MIA.cian, MIA.magenta, "#a855f7", MIA.cian][i]); tw.position.copy(enVista(cp, tg, 150 + i * 20, (i - 1.5) * 22, 0)); g.add(tw); }
   an.push((t) => {
@@ -641,7 +642,7 @@ function southPointe(st) {
   // Gente paseando en el muelle.
   const pas = [0, 8, 6].map((i, k) => { const m = vivo(amigo(i), 30 + k); g.add(m); return m; });
   // Luna, su reflejo, el crucero y las estrellas.
-  const [cp, tg] = camEn(V3(-4, 0, 1.9), 0.82, 34, 7.7, 2.6);
+  const [cp, tg] = camEn(V3(-4, 0, 1.9), 0.82, 34, 10, 3.2);
   const lunaP = enVista(cp, tg, 260, 4, 30);
   const luna = at(mesh(G.sph(9, 32), luz("#fff4d6", 1.8), false), lunaP.x, lunaP.y, lunaP.z); g.add(luna);
   const halo = new THREE.Mesh(new THREE.CircleGeometry(22, 40), new THREE.MeshBasicMaterial({ color: "#b9a8ff", transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -691,17 +692,17 @@ export async function noche() {
         const dt = Math.max(0, t - 15.45), x = -6 + (dt < 0.5 ? 7 * dt * dt : 1.75 + 7 * (dt - 0.5));
         v.userData.mover(x);
         const k = seg(t, 15, 16.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.6, 0.8, k), lerp(32, 36, k), lerp(4.0, 5.5, k), lerp(4.2, 4.8, k));
+        orbita(cam, V3(x, 0, 1.9), lerp(0.6, 0.8, k), lerp(32, 36, k), lerp(10.0, 11.0, k), 3.0);
         for (const f of A.an) f(t);
       } else if (p === 1) {
         const x = -7 + 8 * (t - 16.3); v.userData.mover(x);
         const k = seg(t, 16.3, 17.3, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 3.6, 3.4);
+        orbita(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
         for (const f of B.an) f(t);
       } else {
         const k = seg(t, 17.3, 18.6, E.out); const x = -10 + 8 * k; v.userData.mover(x);
         const kc = seg(t, 17.3, 19, E.lin);
-        orbita(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(7.0, 8.5, kc), 2.6);
+        orbita(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
         for (const f of Cc.an) f(t);
       }
       cian.position.set(v.position.x - 6, 6, -4);
@@ -783,7 +784,7 @@ export async function ruta() {
   S.add(at(mesh(new THREE.BoxGeometry(60, 0.04, 7), mat(MIA.arena, { r: 0.95 })), 0, 0.0, -6));
   const marT = aguaTex(MIA.mar, "#c9fbff", 41, [40, 20]);
   const mar = plano(600, 300, new THREE.MeshStandardMaterial({ map: marT, roughness: 0.25 }), 0.03); mar.position.z = -12 - 150; S.add(mar);
-  const v = sprinter(); v.rotation.y = PI / 2; v.position.set(-2.5, 0, -8.5); S.add(v); v.userData.abrirPuerta(1);
+  const v = sprinter(); v.rotation.y = PI / 2; v.position.set(-11, 0, -8.5); S.add(v); v.userData.abrirPuerta(1);
   const r = prng(8);
   for (let i = 0; i < 8; i++) { const p = palmeraAlta(8.5 + r() * 3, 120 + i); p.position.set(-26 + i * 7 + r() * 2, 0, -10.5 - r() * 2); S.add(p); }
   const amigos = [3, 0].map((i, k) => { const m = vivo(amigo(i), 40 + k); m.position.set(4.6 + k * 1.3, 0, -3.6 - k * 0.6); S.add(m); return m; });
