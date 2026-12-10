@@ -17,6 +17,8 @@ import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { avisarPorTexto, mandarTexto } from "@/lib/texto";
+import { FUERA_DE_HORARIO, SIN_CONSENTIMIENTO, horarioPermitidoSms } from "@/lib/consentimiento-sms";
+import { estadoConsentimiento } from "@/lib/consentimiento-sms-servidor";
 
 export const ADMIN = "admin@judomarketing.net";
 
@@ -342,8 +344,14 @@ export async function avisarCliente(st: Stripe, inv: Stripe.Invoice, aviso: Avis
  * Stripe: cobra los dos meses juntos. 24 horas después, si sigue sin pagar, el
  * website se apaga solo (src/lib/sitios.ts, apagarSiDebe). La marca queda en
  * la suscripción: `judo_ultimo_aviso` = «id de la factura:segundos unix».
+ *
+ * El texto sale solo si el cliente marcó la casilla de SMS (auditoría de
+ * Twilio, 10 dic 2026; src/lib/consentimiento-sms.ts) y al teléfono que dio
+ * ahí, nunca al de Stripe. Nunca de 9 p.m. a 8 a.m. hora de Florida. Sin
+ * consentimiento o fuera de horario, el correo sale igual y el resumen a
+ * Junior lo dice.
  */
-export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.Subscription, website: string): Promise<string> {
+export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.Subscription, website: string, ahora: Date = new Date()): Promise<string> {
   const previo = (sub.metadata?.judo_ultimo_aviso ?? "").split(":")[0];
   if (previo && previo === inv.id) return "último aviso ya enviado";
   const enlace = inv.hosted_invoice_url;
@@ -355,7 +363,8 @@ export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.S
   const cliente = typeof inv.customer === "string" ? await st.customers.retrieve(inv.customer).catch(() => null) : inv.customer;
   const viva = cliente && !cliente.deleted ? cliente : null;
   const correo = inv.customer_email ?? viva?.email ?? "";
-  const telefono = viva?.phone ?? inv.customer_phone ?? null;
+  // El teléfono es el del consentimiento de SMS, no el que tenga Stripe.
+  const sms = await estadoConsentimiento(viva, correo);
   const nombre = (inv.customer_name ?? viva?.name ?? "").trim().split(/\s+/)[0] ?? "";
   const idioma = idiomaDe(cliente);
   const monto = dinero(debe, sub.currency);
@@ -408,10 +417,11 @@ export async function ultimoAviso(st: Stripe, inv: Stripe.Invoice, sub: Stripe.S
       await sendBrandedEmail(correo, asunto, html, { replyTo: ADMIN });
       hecho.push(`correo a ${correo}`);
     } else hecho.push(correo ? "el correo no salió (SMTP sin configurar)" : "sin correo del cliente en Stripe");
-    if (telefono) hecho.push((await mandarTexto(telefono, texto)) ? `texto a ${telefono}` : `el texto a ${telefono} no salió (revisar Twilio)`);
-    else hecho.push("sin teléfono en Stripe: no se mandó texto");
+    if (!sms.si || !sms.telefono) hecho.push(sms.motivo || SIN_CONSENTIMIENTO);
+    else if (!horarioPermitidoSms(ahora)) hecho.push(FUERA_DE_HORARIO);
+    else hecho.push((await mandarTexto(sms.telefono, texto)) ? `texto a ${sms.telefono}` : `el texto a ${sms.telefono} no salió (revisar Twilio)`);
   } else {
-    hecho.push(`prueba: le llegaría a ${correo || "(sin correo)"} y a ${telefono || "(sin teléfono)"}`);
+    hecho.push(`prueba: le llegaría a ${correo || "(sin correo)"} y ${sms.si && sms.telefono ? `a ${sms.telefono}` : `no a un teléfono (${SIN_CONSENTIMIENTO})`}`);
   }
   // A Junior: el mismo aviso, para que sepa que mañana se apaga solo.
   if (isEmailConfigured()) {

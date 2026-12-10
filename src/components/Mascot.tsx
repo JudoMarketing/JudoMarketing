@@ -24,9 +24,11 @@ const VISTO_KEY = "judo-lang-chosen";
 
 /**
  * Pantallas de trabajo, sin mascota. Van sin el prefijo del idioma porque
- * usePathname de next-intl ya lo quita.
+ * usePathname de next-intl ya lo quita. /sms, /acepto e /intake: la mascota
+ * tapaba el texto de la casilla de SMS (o el botón de abajo) en el teléfono,
+ * y esas páginas las revisa Twilio (docs/SMS-CONSENTIMIENTO.md).
  */
-const PORTALES = ["/admin"];
+const PORTALES = ["/admin", "/sms", "/acepto", "/intake"];
 
 export default function Mascot() {
   const t = useTranslations("mascot");
