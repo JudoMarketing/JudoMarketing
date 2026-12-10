@@ -713,6 +713,11 @@ export async function evaluan(ctx) {
   const hL0 = manoAtA(PA0, -1), hL3 = manoAtA(PA1, -1);
   const RUTA_L = [[17.18, hL0], [17.38, hL0.clone().add(V3(0, 0.15, 0)), E.out], [17.62, V3(hL0.x - 0.04, 1.14, -1.34)], [17.85, hL3]];
   const hR0 = manoAtA(PA2out, 1), hR3 = manoAtA(PA3, 1);
+  // el golpe de la palomita: la mano va en línea recta (no por mezcla de posturas, que la hacía rozar el cartel)
+  // (A no alcanza a sacar la mano por delante del cartel: la palomita baja de arriba,
+  // 6 y 3 cm por delante de la cara del cartel, y entra los últimos 3 cm en «precio».)
+  const H2p = manoAtA(PA2, 1);
+  const RUTA_PEGA = [[18.1, manoAtA(PA1, 1)], [18.22, H2p.clone().add(V3(-0.12, 0.3, 0)).addScaledVector(disZ, 0.06), E.inOut], [18.35, H2p.clone().add(V3(-0.03, 0.07, 0)).addScaledVector(disZ, 0.03), E.inOut], [18.42, H2p, E.in]];
   const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
@@ -786,6 +791,7 @@ export async function evaluan(ctx) {
     // la izquierda sale de la mesa hacia arriba y atrás; la derecha baja por detrás del borde
     ikRuta(A, -1, pA, t, RUTA_L);
     ikRuta(A, 1, pA, t, RUTA_R);
+    ikRuta(A, 1, pA, t, RUTA_PEGA);
     A.pose(pA);
     ponerDedos(A, -1, MESA_D[0], ABIERTA_L, seg(t, 17.38, 17.55));
     // Ronda 1: los dedos se ponen en su lugar antes de que exista el distintivo
@@ -795,12 +801,13 @@ export async function evaluan(ctx) {
     else if (t < 18.8) ponerDedos(A, 1, ABIERTA_A, DIS_D, seg(t, 17.5, 17.6));
     else ponerDedos(A, 1, DIS_D, ABIERTA_A, seg(t, 18.8, 18.95));
     // muñeca: de suelta a agarre (17.38 a 17.6); el distintivo crece en la mano
+    // (ronda 2: de 17.78 a 18.1, con la mano ya en alto; antes crecía mientras subía el brazo y lo cruzaba)
     if (t < 17.6) { seguir(RA, null, disQ, 1 - seg(t, 17.38, 17.6)); dis.visible = false; }
-    else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.78, 18.1, E.lin))); // ronda 2: nace en la mano ya en alto (antes, mientras subía el brazo, cruzaba el brazo) }
+    else if (t < 18.42) { dis.visible = t > 17.785; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.78, 18.1, E.lin))); }
     else {
       dis.visible = true;
       seguir(RA, null, disQ, seg(t, 18.95, 19.3));
-      ponerMatriz(dis, DIS_M); const u = t - 18.42, w = 0.07 * Math.exp(-u * 8) * Math.sin(u * 30);
+      ponerMatriz(dis, DIS_M); const u = t - 18.42, w = 0.02 * Math.exp(-u * 8) * Math.sin(u * 30); // ronda 2: rebote más chico (con 0.07 crecía hasta los dedos)
       dis.scale.set(1 + w, 1 + w, 1 - w);
     }
     // B: mira el distintivo; en «contraoferta» sube su cartel más alto que el de la clienta
