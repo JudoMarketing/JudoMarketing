@@ -793,8 +793,8 @@ export const abordo = async () => {
         // y la van entera (de la trompa a la cola) con la puerta abierta.
         camera.fov = 68; camera.updateProjectionMatrix();
         const k = E.inOutSine(clamp((t - 30.5) / 2));
-        camera.position.set(lerp(9.2, 8.9, k), lerp(2.35, 2.25, k), lerp(11.3, 10.9, k));
-        camera.lookAt(lerp(2.0, 2.2, k), 2.0, lerp(2.6, 2.5, k));
+        camera.position.set(lerp(9.2, 9.05, k), lerp(2.35, 2.28, k), lerp(11.3, 11.0, k));
+        camera.lookAt(1.95, 2.0, 2.6);
       }
     },
   };
@@ -807,7 +807,6 @@ export const nadie = async (ctx) => {
   st.key.shadow.camera.far = 70;
   const van = sprinter(); scene.add(van);
   vidriosClaros(van, "#d6ecf6", 0.08);
-  for (const i of [2, 3]) asientoGrupo(van, i).visible = false;
   van.userData.luces(0.4);
   const luzIn = new THREE.PointLight("#fff0dc", 5, 8, 1.2); luzIn.position.set(0.3, 3.3, -1.2); scene.add(luzIn);
   // Afuera (lado +x de la van): mundo que pasa hacia −z.
@@ -834,8 +833,9 @@ export const nadie = async (ctx) => {
   torre.add(at(mesh(G.box(2.6, 0.2, 2.6, 0.05), mat(MIA.magenta, { r: 0.6 })), 0, 4.7, 0));
   torre.add(at(mesh(G.box(1.2, 0.9, 0.05, 0.03), mat("#7fd8ff", { r: 0.3 })), 0, 3.7, -1.22));
   add(torre, 31, -10);
-  // Tramo 2 (33.8 a 34.6): estacionamiento lleno con el letrero «FULL».
-  const ZP = 10;
+  // Tramo 2: estacionamiento lleno con el letrero «FULL». Ronda 3: la van
+  // frena al pasarlo y el letrero queda en la ventana de 33.85 a 35 (plano 2).
+  const ZP = 10.64, ZL = ZP + 1.95; // ZL: el poste, entre dos autos
   const lot = mesh(new THREE.BoxGeometry(14, 0.1, 18), asfalto(14, 18, false)); lot.position.y = 0.03; add(lot, 15, ZP + 5);
   const colores = ["#e94f4f", "#f7f3ec", "#3f7fd8", "#ffd75e", "#2b2c32", "#7fe8c8", "#ff8a6b", "#b98cff", "#9aa3ad", "#18c2b8"];
   let ci = 0;
@@ -849,16 +849,32 @@ export const nadie = async (ctx) => {
   letrero.add(at(mesh(G.box(0.24, 2.4, 5.4, 0.08), mat(MIA.amarillo, { r: 0.5 })), 0.03, 4.4, 0));
   const txt = text3d(ctx.font, "FULL", { size: 1.45, depth: 0.14, mat: new THREE.MeshStandardMaterial({ color: "#ff4a5a", emissive: "#ff2a3a", emissiveIntensity: 1.6, roughness: 0.4 }) });
   txt.rotation.y = -PI / 2; txt.position.set(-0.2, 4.4, 0); letrero.add(txt);
-  add(letrero, 15, -1.6);
+  add(letrero, 13.2, ZL);
   // Tramo 3 (34.6 a 35): edificios art déco con murales.
   const cols = ["rosa", "menta", "crema", "celeste"];
   for (let i = 0; i < 4; i++) add(edificio(cols[i], 0, 0, -PI / 2, { pisos: 3, ancho: 2.2 }), 16, 32 + i * 11.5);
   for (let i = 0; i < 3; i++) add(palmeraAlta(10, 90 + i), 7.2, 28 + i * 9);
   for (const [x, y, z, s] of [[60, 16, -10, 4], [70, 20, 20, 5], [55, 12, 45, 3]]) { const c = cloud(x, s); c.position.set(x, y, z); scene.add(c); }
-  // Dos amigos en la fila 2: el de la ventana saca una foto, el otro con lentes de sol.
+  // Ronda 3: el chofer maneja (manos en el volante): «Nobody drives».
+  // El volante más bajo y acostado (como de bus): de frente no le tapa la cara.
+  const vol = van.userData.volante; vol.position.y = 0.85 + 1.38; vol.rotation.x = -1.0;
+  const cho = chofer(); const pCho = sentar(cho, van, 0, { nod: 0.05 });
+  van.updateMatrixWorld(true); cho.updateMatrixWorld(true);
+  for (const s of [-1, 1]) alcanzar(cho, s, van.localToWorld(new V3(1.1 + s * 0.33, 0.85 + 1.38 + 0.06, 2.5)), new V3(-s, 0, 0), pCho);
+  // Los amigos, relajados: la de la ventana saca una foto, el otro con lentes de sol.
   const foto = amigo(2); const pF = sentar(foto, van, 6);
   const lentes = amigo(5); const pL = sentar(lentes, van, 5);
-  const otros = [[0, 7], [7, 8], [4, 9]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i); return { m, p, s: k * 1.3 }; });
+  const otros = [[0, 7], [7, 8], [4, 9], [1, 2], [8, 4], [3, 1]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i, { bend: -0.12, elL: -0.7, elR: -0.7 }); return { m, p, s: k * 1.3 }; });
+  // El pelo de la amiga de amarillo (parecía casco): mechones marcados encima
+  // y una coleta alta atrás.
+  { const fh = foto.userData.head, pelo = mat("#a8642e", { r: 0.75 }), pelo2 = mat("#8a4f22", { r: 0.75 });
+    for (let i = 0; i < 7; i++) {
+      const x = -0.33 + i * 0.11, rr = Math.sqrt(0.5 * 0.5 - x * x) + 0.005;
+      const arco = new THREE.Group(); arco.position.set(x, 0.02, -0.02); arco.rotation.y = PI / 2; fh.add(arco);
+      const tor = mesh(new THREE.TorusGeometry(rr, 0.032, 8, 24, PI * 0.62), i % 2 ? pelo : pelo2); tor.rotation.z = PI * 0.12; arco.add(tor);
+    }
+    const liga = at(mesh(new THREE.TorusGeometry(0.09, 0.035, 8, 20), mat(MIA.magenta, { r: 0.5 })), 0, 0.3, -0.5); liga.rotation.x = 0.9; fh.add(liga);
+    [[0.32, -0.58, 0.13], [0.16, -0.66, 0.12], [0.0, -0.7, 0.1], [-0.14, -0.7, 0.08]].forEach(([y, z, r], i) => { const b = at(mesh(G.sph(r, 16), i % 2 ? pelo2 : pelo), 0, y, z); b.scale.set(0.9, 1.25, 0.9); fh.add(b); }); }
   // Lentes de sol.
   const negro = mat("#121216", { r: 0.2, m: 0.3 }), marco = mat(MIA.magenta, { r: 0.5 });
   const lh = lentes.userData.head;
@@ -870,16 +886,14 @@ export const nadie = async (ctx) => {
   const pantTex = canvasTex(64, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#58c8ff"); gr.addColorStop(0.55, "#bfeaff"); gr.addColorStop(0.56, MIA.mar); gr.addColorStop(1, "#1a8fb0"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(w / 2, h - 14, 8, 0, PI * 2); c.fill(); });
   const pant = at(mesh(new THREE.PlaneGeometry(0.088, 0.18), new THREE.MeshBasicMaterial({ map: pantTex })), 0, 0, -0.008); pant.rotation.y = PI; tel.add(pant);
   const flash = at(mesh(G.sph(0.012, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }), false), 0.03, 0.075, 0.009); tel.add(flash);
-  van.add(tel);
-  // Teléfono frente a la cara, mirando a la ventana (+x).
-  van.updateMatrixWorld(true);
-  const posTel = new V3(1.52, 2.72, -1.12);
-  tel.position.copy(posTel); tel.rotation.y = PI / 2;
+  // Ronda 3: el teléfono va en la mano (hijo de la mano, con los dedos
+  // cerrados a los lados): antes flotaba junto al poste de la ventana.
   const pF2 = { ...pF, twist: 0.3, look: 0.38, nod: -0.05 };
   foto.pose(pF2); foto.updateMatrixWorld(true);
-  // Solo la mano derecha (lado de la ventana) sostiene el teléfono: el brazo
-  // izquierdo ya no cruza delante de la cara.
-  alcanzar(foto, 1, van.localToWorld(posTel.clone().add(new V3(-0.03, -0.02, -0.085))), new V3(0, 0, 1), pF2);
+  alcanzar(foto, 1, van.localToWorld(new V3(1.47, 2.66, -1.12)), new V3(-1, 0, 0), pF2, { dedosDir: new V3(0, 0, 1), wN: 2, wD: 1 });
+  const manoF = foto.userData.arms[1].hand;
+  manoF.add(tel); tel.position.set(-0.095, -0.05, 0); tel.rotation.set(0, PI / 2, PI);
+  foto.userData.dedos[1](0.45);
   const chis = chispas(24, "#ffffff", 0.08, 9); scene.add(chis);
   // El de lentes, relajado: recostado, el brazo izquierdo sobre el respaldo
   // vacío de al lado y la mano derecha en la panza.
@@ -895,22 +909,33 @@ export const nadie = async (ctx) => {
   return {
     scene, camera, bloom: 0.5, vig: 0.28,
     update(t) {
-      mundo.position.z = -(t - 33) * 14;
-      calleM.map.offset.y = -((t - 33) * 14) / 6 % 1;
+      // La van va a 14 y frena a 2.5 al pasar el estacionamiento lleno (33.7 a 33.95).
+      const D = t < 33.7 ? (t - 33) * 14 : t < 33.95 ? 9.8 + (t - 33.7) * 14 - 23 * (t - 33.7) * (t - 33.7) : 11.86 + (t - 33.95) * 2.5;
+      mundo.position.z = -D;
+      calleM.map.offset.y = -D / 6 % 1;
       const pf = vivo(t, 3, pF2); pf.nod = pF2.nod + 0.02 * Math.sin(t * 3); pf.look = pF2.look; foto.pose(pf);
       // Clic a las 34.25: destello del teléfono.
       flash.material.color.setScalar(t > 34.2 && t < 34.35 ? 4 : 1);
-      chis.en((t - 34.2) / 0.4, van.localToWorld(posTel.clone().add(new V3(0.03, 0.08, 0))), 0.3);
+      foto.updateMatrixWorld(true);
+      chis.en((t - 34.2) / 0.4, flash.getWorldPosition(new V3()), 0.3);
       // El de lentes: cabecea con la música, relajado.
       const pl = vivo(t, 7, pL2); pl.bend = pL2.bend + 0.02 * Math.sin(t * 2.1); pl.nod = -0.08 + 0.07 * Math.sin(t * 2 * PI * 1.3); pl.look = 0.3 + 0.12 * Math.sin(t * 1.1); pl.cock = 0.1 + 0.05 * Math.sin(t * 2 * PI * 0.65); lentes.pose(pl);
       for (const O of otros) O.m.pose(vivo(t, O.s, { ...O.p, smile: 1.3 }));
-      // Cámara en la fila 1 mirando hacia atrás a la derecha; vibra con el camino.
-      // Cámara en la fila 1, de frente a los dos: la de la foto se ve de tres
-      // cuartos y por la ventana pasa Miami.
-      camera.fov = 62; camera.updateProjectionMatrix();
-      const k = E.inOutSine(clamp((t - 33) / 2));
-      camera.position.set(lerp(-0.2, -0.05, k), 3.05 + 0.01 * Math.sin(t * 27), lerp(1.8, 1.6, k));
-      camera.lookAt(lerp(1.1, 1.3, k), 2.35, lerp(-1.6, -1.8, k));
+      cho.pose(vivo(t, 9, pCho));
+      if (t < 33.85) {
+        // Plano 1: la cámara va delante de la van (con ella) y mira por el
+        // parabrisas: el chofer al volante y los amigos relajados atrás.
+        camera.fov = 44; camera.updateProjectionMatrix();
+        const k = E.inOutSine(clamp((t - 33) / 0.85));
+        camera.position.set(lerp(0.15, 0.05, k), lerp(3.65, 3.6, k) + 0.01 * Math.sin(t * 27), lerp(10.2, 9.6, k));
+        camera.lookAt(0.05, 2.85, -0.5);
+      } else {
+        // Plano 2: por la ventana, el estacionamiento lleno con «FULL» (1.15 s).
+        camera.fov = 55; camera.updateProjectionMatrix();
+        const k = clamp((t - 33.85) / 1.15);
+        camera.position.set(0.15, 2.85 + 0.008 * Math.sin(t * 27), lerp(-0.4, -0.5, k));
+        camera.lookAt(13.2, 4.3, lerp(-0.4, -0.5, k));
+      }
     },
   };
 };
@@ -961,11 +986,16 @@ function calendario() {
   const [x20, y20] = celda(24), [x18, y18] = celda(22);
   const aro20 = at(mesh(new THREE.TorusGeometry(0.068, 0.008, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(MIA.magenta).multiplyScalar(1.8) }), false), x20, CAL.h / 2 + y20, 0.008); tapa.add(aro20);
   // Flecha de luz de 20 a 18 (48 h).
-  const flecha = tuboLuz([new V3(x20, CAL.h / 2 + y20 + 0.04, 0.02), new V3((x20 + x18) / 2, CAL.h / 2 + y20 + 0.12, 0.05), new V3(x18 + 0.02, CAL.h / 2 + y18 + 0.045, 0.02)], MIA.cian, 0.009);
+  // Ronda 3: la flecha corre por la ranura entre filas (no tapa el 16 de arriba
+  // ni los números de 24, 23 y 22).
+  const yF = CAL.h / 2 + y20;
+  const flecha = tuboLuz([new V3(x20 - 0.03, yF + 0.047, 0.012), new V3((x20 + x18) / 2, yF + 0.063, 0.02), new V3(x18 + 0.05, yF + 0.05, 0.012)], MIA.cian, 0.0065);
   tapa.add(flecha);
-  // Sello ✓ que cae sobre el 18.
-  const sello = new THREE.Group(); sello.position.set(x18, CAL.h / 2 + y18, 0.015); tapa.add(sello);
+  // Sello ✓ que cae al lado del 22 (en la raya entre 21 y 22, sin tapar números).
+  const cw0 = celda(22)[2];
+  const sello = new THREE.Group(); sello.position.set(x18 - cw0 / 2, CAL.h / 2 + y18, 0.015); tapa.add(sello);
   const selloTex = canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#2bbf6a"; c.beginPath(); c.arc(w / 2, h / 2, 60, 0, PI * 2); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 16; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(34, 66); c.lineTo(56, 88); c.lineTo(96, 42); c.stroke(); });
+  selloTex.center.set(0.5, 0.5); selloTex.rotation = PI; // el ✓ derecho (se veía como «^»)
   const disco = mesh(G.cyl(0.07, 0.07, 0.012, 32), [mat("#2bbf6a", { r: 0.5 }), new THREE.MeshStandardMaterial({ map: selloTex, roughness: 0.6 }), mat("#2bbf6a", { r: 0.5 })], false);
   disco.rotation.set(PI / 2, -PI / 2, 0); sello.add(disco);
   g.userData = { m20, m19, m18, flecha, sello, aro20, tapa };
@@ -977,7 +1007,8 @@ export const salida = async () => {
   st.key.shadow.camera.far = 70;
   // Terraza de baldosas a la derecha de la calle (la calle va a lo largo de z).
   scene.add(at(losa(30, 120, new THREE.MeshStandardMaterial({ map: baldosas("#fbe7cf", "#9fe3d0", [10, 40]), roughness: 0.9 }), 0.12), 14.6, 0, -40));
-  scene.add(at(losa(10, 260, asfalto(10, 260)), -4.6, 0, -100));
+  // Una sola raya amarilla al centro de la calle (x = −4.6): la van va por el carril derecho.
+  { const ma = asfalto(10, 260); ma.map.repeat.set(1, 260 / 6); scene.add(at(losa(10, 260, ma), -4.6, 0, -100)); }
   scene.add(at(mesh(G.box(0.3, 0.18, 260, 0.04), mat("#d4cdc0", { r: 0.85 })), -0.35, 0.06, -100));
   scene.add(at(losa(12, 260, mat("#efe0c8", { r: 0.9 }), 0.12), -15.6, 0, -100));
   // Agua de la bahía al final y el sol.
@@ -998,10 +1029,12 @@ export const salida = async () => {
   mesa.add(at(mesh(G.cyl(0.65, 0.65, 0.05, 40), mat("#f7f3ec", { r: 0.6 })), 0, 0.975, 0));
   mesa.add(at(mesh(G.cyl(0.05, 0.06, 0.95, 12), mat("#3a3c44", { r: 0.5, m: 0.4 })), 0, 0.475, 0));
   mesa.add(at(mesh(G.cyl(0.32, 0.36, 0.05, 24), mat("#3a3c44", { r: 0.5, m: 0.4 })), 0, 0.025, 0));
-  const cal = calendario(); cal.position.set(0, 1.0, 0.05); mesa.add(cal);
-  // Coco con pajita a un lado (bebida sin marca).
-  const coco = at(mesh(G.sph(0.11, 20), mat("#7a5230", { r: 0.8 })), 0.5, 1.1, 0.32); mesa.add(coco);
-  const pajita = at(mesh(G.cyl(0.008, 0.008, 0.22, 8), mat(MIA.magenta, { r: 0.5 })), 0.52, 1.25, 0.32); pajita.rotation.z = -0.3; mesa.add(pajita);
+  // Ronda 3: el calendario más chico (se salía por la derecha).
+  const cal = calendario(); cal.position.set(0, 1.0, 0.05); cal.scale.setScalar(0.8); mesa.add(cal);
+  // Coco con pajita (bebida sin marca): detrás del calendario (antes quedaba
+  // cortado en el borde del cuadro).
+  const coco = at(mesh(G.sph(0.11, 20), mat("#7a5230", { r: 0.8 })), -0.3, 1.1, -0.45); mesa.add(coco);
+  const pajita = at(mesh(G.cyl(0.008, 0.008, 0.22, 8), mat(MIA.magenta, { r: 0.5 })), -0.28, 1.25, -0.45); pajita.rotation.z = -0.3; mesa.add(pajita);
   const sombrilla = new THREE.Group(); sombrilla.position.set(1.4, 0, -1.6); scene.add(sombrilla);
   sombrilla.add(at(mesh(G.cyl(0.04, 0.04, 3.2, 8), mat("#f7f3ec", { r: 0.6 })), 0, 1.6, 0));
   const sTex = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? MIA.coral : "#ffffff"; c.fillRect((i * w) / 8, 0, w / 8 + 1, h); } });
@@ -1010,18 +1043,17 @@ export const salida = async () => {
   // La van, con luces, viene de atrás de la cámara y sigue hacia el sol.
   // Ronda 2: pasa más cerca de la cámara (carril junto a la acera), más lento
   // para que se lean las ruedas girando, con la carrocería brillante.
-  const van = sprinter(); van.rotation.y = PI; van.position.set(-4.1, 0, 30); scene.add(van);
-  vidriosClaros(van, "#3a4a58", 0.55);
+  // Ronda 3: por el carril derecho (x = −2.55), más lejos de la cámara, con los
+  // vidrios del kit y un brillo suave (las estrellas parecían vidrio roto).
+  const van = sprinter(); van.rotation.y = PI; van.position.set(-2.55, 0, 30); scene.add(van);
   van.userData.faros(0.6); van.userData.luces(0.7);
   { const brillo = new Map(); van.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === "9fabb3") { if (!brillo.has(o.material)) { const m = o.material.clone(); m.roughness = 0.22; m.metalness = 0.35; brillo.set(o.material, m); } o.material = brillo.get(o.material); } }); }
   // Destellos de sol en la carrocería (estrellitas que recorren el costado).
   const destTex = canvasTex(128, 128, (c, w, h) => {
-    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,240,200,0.7)"); g.addColorStop(1, "rgba(255,200,150,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(255,250,230,0.9)"; c.lineCap = "round";
-    for (const [a, L] of [[0, 62], [PI / 2, 62], [PI / 4, 30], [-PI / 4, 30]]) { c.lineWidth = a % (PI / 2) === 0 ? 5 : 3; c.beginPath(); c.moveTo(w / 2 - Math.cos(a) * L, h / 2 - Math.sin(a) * L); c.lineTo(w / 2 + Math.cos(a) * L, h / 2 + Math.sin(a) * L); c.stroke(); }
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,245,225,0.8)"); g.addColorStop(0.4, "rgba(255,225,190,0.3)"); g.addColorStop(1, "rgba(255,200,150,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
-  const destellos = [[3.62, 0.0], [2.05, 0.35], [3.3, 0.7]].map(([y, f]) => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: destTex, color: new THREE.Color("#fff2d0").multiplyScalar(2.2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const destellos = [[3.5, 0.0]].map(([y, f]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: destTex, color: new THREE.Color("#fff2d0").multiplyScalar(0.9), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     sp.scale.setScalar(0.9); van.add(sp); return { sp, y, f };
   });
   const U = cal.userData;
@@ -1040,25 +1072,27 @@ export const salida = async () => {
       U.m18.opacity = 0.7 * seg(t, 35.75, 35.9);
       const kS = seg(t, 35.9, 36.1, E.lin);
       U.sello.visible = kS > 0;
-      U.sello.scale.setScalar(lerp(1.8, 1, E.outBack(kS)));
+      U.sello.scale.setScalar(0.42 * lerp(1.8, 1, E.outBack(kS)));
       U.sello.position.z = selloPos.z + 0.25 * (1 - kS);
       U.sello.rotation.z = 0.4 * (1 - kS);
       const wp = U.tapa.localToWorld(selloPos.clone());
       ch.en((t - 36.1) / 0.45, wp, 0.35);
       // La van: pasa junto a la cámara (36.0) y se aleja hacia el atardecer.
-      const z = -2.2 - (t - 36.35) * 10;
+      const z = -20 - (t - 36.35) * 10;
       van.position.z = z; van.userData.rodar(-z);
       van.position.y = 0.02 * Math.sin(t * 19);
       for (const D of destellos) {
-        const ph = clamp((t - 36.05 - D.f * 0.3) / 0.85);
-        D.sp.position.set(-1.86, D.y, lerp(4.2, -3.8, ph));
-        D.sp.material.opacity = Math.sin(PI * ph) * (0.75 + 0.25 * Math.sin(t * 31 + D.f * 7));
-        D.sp.material.rotation = t * 1.5 + D.f;
-        D.sp.scale.setScalar(0.7 + 0.5 * Math.sin(PI * ph));
+        // Un brillo suave que recorre el techo, sin titilar.
+        const ph = clamp((t - 36.3) / 0.9);
+        D.sp.position.set(-1.2, D.y, lerp(3.5, -3.5, ph));
+        D.sp.material.opacity = 0.55 * Math.sin(PI * ph);
+        D.sp.scale.setScalar(2.2);
       }
       // Cámara: primero el calendario; después gira y se aleja hacia la calle.
       const k = seg(t, 36.05, 37.3, E.inOut);
-      camera.position.set(lerp(1.75, 0.2, k), lerp(2.05, 2.5, k), lerp(3.7, 4.6, k));
+      // Ronda 3: empieza un poco a la izquierda de la mesa: el calendario queda
+      // centrado y la calle (con la van lejos) fuera del cuadro hasta el giro.
+      camera.position.set(lerp(1.05, 0.2, k), lerp(2.05, 2.5, k), lerp(3.7, 4.6, k));
       const tg = new V3(lerp(1.4, -2.6, k), lerp(1.5, 2.4, k), lerp(0.05, -22, k));
       camera.position.x += 0.06 * Math.sin(t * 1.3);
       camera.lookAt(tg);
