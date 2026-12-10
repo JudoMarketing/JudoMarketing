@@ -1670,6 +1670,19 @@ las trampas técnicas.
     nohup bash -c '… render … > log 2>&1; echo FIN $? >> log' &` y se vigila
     el log con Monitor. Mientras corre no se compila nada más en la máquina.
 
+- **El render cayó al modo lento (un cuadro cada 30 s)** (VanVenture 3D,
+  2026-12-10).
+  - Qué pasó: el contenedor nuevo traía `/usr/bin/google-chrome`, que no tiene
+    `HeadlessExperimental.beginFrame`. HyperFrames pasó a capturar por
+    pantallazos, se trabó con 3 workers y siguió con 1: 1,200 cuadros iban
+    a tardar unas 10 horas.
+  - Costó: 35 minutos de render tirados.
+  - Regla: el render se lanza con
+    `PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell`
+    (el headless shell de Playwright sí tiene beginFrame). A los 2 minutos se
+    mira en el log que diga `"captureMode":"beginframe"`; si dice
+    `falling back to screenshot mode`, se para y se corrige.
+
 - **Opacidad con un solo fotograma clave, al 100%.**
   - Qué pasó: el cambio se repartió por toda la animación y la moneda se
     veía a medias desde el principio.

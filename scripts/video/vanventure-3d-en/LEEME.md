@@ -17,7 +17,7 @@ Motor copiado de Delivery Rush 3D (que viene de Behind the Screen 3D).
 
 ```bash
 cd hf && python3 -m http.server 8791        # vista previa: index.html?solo=<escena>&t=<s>
-HYPERFRAMES_RENDER_DETACHED=1 npx --yes hyperframes@0.10.7 render --workers 3 -o renders/borrador.mp4
+HYPERFRAMES_RENDER_DETACHED=1 PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell npx --yes hyperframes@0.10.7 render --workers 3 -o renders/borrador.mp4
 ```
 
 El logo (`hf/assets/img/logo-vvm.png`) es el del sitio del cliente. La fuente
