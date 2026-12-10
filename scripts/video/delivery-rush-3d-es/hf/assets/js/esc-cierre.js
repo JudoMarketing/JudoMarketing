@@ -17,6 +17,12 @@
 //    «deliveryrushflorida.com» bajo el letrero. Empuje lento hasta 78.3, cuando
 //    el velo de la tarjeta de cierre entra encima.
 // La moto del conductor está estacionada de perfil todo el tramo.
+// Ronda 3 (auditor v3): cada uno señala de lado con el brazo estirado y el
+// índice horizontal; el botón se coloca a partir de la punta (cara girada
+// hacia su dueño, punta 5 mm delante de la cara, el texto sin polygonOffset).
+// «Regístrate como cliente» ya no vuela desde afuera: crece en su lugar a
+// 75.9. Sin macetas en la fachada. En el plano final respiran, miran su botón
+// y después a la cámara y cambian el peso de pie.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, roundedRectShape, cloud } from "./kit.js";
 import { DRC, clienta, conductor, caja, palmera, edificioDeco, moto, calle, alcanzar, pulgar, cerrarSobrePlano } from "./drf-kit.js";
@@ -234,15 +240,6 @@ function local(ctx) {
   return sombras(g);
 }
 
-// Maceta con arbusto redondo.
-function maceta(seed, s = 1) {
-  const g = new THREE.Group(), r = prng(seed);
-  g.add(at(mesh(G.cyl(0.26 * s, 0.2 * s, 0.42 * s, 24), mat(r() < 0.5 ? "#e9876a" : "#f4eadb", { r: 0.8 })), 0, 0.21 * s, 0));
-  g.add(at(mesh(G.cyl(0.28 * s, 0.28 * s, 0.06 * s, 24), mat("#d4705a", { r: 0.8 })), 0, 0.42 * s, 0));
-  const hoja = mat(r() < 0.5 ? "#5e9e48" : "#6fb256", { r: 0.85 });
-  for (let i = 0; i < 4; i++) g.add(at(mesh(G.sph((0.2 + r() * 0.08) * s, 16), hoja), (r() - 0.5) * 0.22 * s, (0.6 + r() * 0.18) * s, (r() - 0.5) * 0.22 * s));
-  return sombras(g);
-}
 function arbusto(seed, s = 1) {
   const g = new THREE.Group(), r = prng(seed);
   const hoja = [mat("#5e9e48", { r: 0.85 }), mat("#72b55a", { r: 0.85 })];
@@ -375,8 +372,8 @@ export async function llamado(ctx) {
   }
   // Ronda 3 (auditor v3: el arbusto redondo de la maceta junto a la puerta
   // quedaba pegado a la cabeza de la clienta a los 73 s, como un globo verde
-  // en el pelo): las macetas van a los extremos de afuera de las vitrinas.
-  for (const [x, z, sd, s] of [[-3.0, FZ + 0.45, 31, 1], [3.0, FZ + 0.45, 32, 1]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
+  // en el pelo). Corridas a las vitrinas asomaban como un bulto verde encima
+  // de los botones: las macetas se quitaron de la fachada.
   for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-2.3, 4.75, 45, 0.9], [2.3, 4.75, 46, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
   const bn = banca(); bn.position.set(-4.45, 0, 0.45); bn.rotation.y = 0.35; scene.add(bn);
   const fl = farol(); fl.position.set(-5.6, 0, -0.9); scene.add(fl);
@@ -509,7 +506,9 @@ export async function llamado(ctx) {
   // {P, n}: la cara del botón; el resto de la mano (los otros dedos cerrados,
   // el pulgar, la palma y la base del índice) queda por lo menos 5 mm delante
   // de ella (3 mm delante del texto), nunca dentro.
-  function brazoA(m, s, base, T, dW, prev, plano) {
+  const REF = (s) => [-1.0, -s * 0.4, 1.15, -0.6];
+  function brazoA(m, s, base, T, dW, prevB, plano) {
+    const prev = prevB ? [prevB.x, prevB.y, prevB.z, prevB.e] : null;
     const A = m.userData.arms[s], N = n(s), p = { ...base }, fDir = new THREE.Vector3(), lado = new THREE.Vector3();
     m.pose(p); indice(m, s, 1); m.updateMatrixWorld(true);
     const pts = [];
@@ -531,14 +530,17 @@ export async function llamado(ctx) {
       const roll = Math.max(0, 0.35 - lado.dot(UP));
       let pen = 0;
       if (plano) for (const [o, y, r] of pts) { const d = o.localToWorld(_w.set(0, y, 0)).sub(plano.P).dot(plano.n) - r - 0.005; if (d < 0) pen += d * d; }
-      return pt.distanceToSquared(T) * 40000 + (1 - fDir.dot(dW)) * 3 + roll * roll * 2 + 0.002 * (v[1] * v[1] + v[2] * v[2]) + (v[3] > -0.12 ? (v[3] + 0.12) ** 2 * 1e4 : 0) + pen * 2e6;
+      // cerca de la pose de referencia (brazo de lado, codo algo doblado) o,
+      // en las poses de antes y de hundido, cerca de la del toque (continuidad)
+      const ref = prev ?? REF(s); let dr = 0; for (let i = 0; i < 4; i++) dr += (v[i] - ref[i]) ** 2;
+      return pt.distanceToSquared(T) * 40000 + (1 - fDir.dot(dW)) * 3 + roll * roll * 2 + dr * (prev ? 0.5 : 0.08) + (v[3] > -0.12 ? (v[3] + 0.12) ** 2 * 1e4 : 0) + pen * 2e6;
     };
     let xb = null, cb = 1e18;
     // Inicios: la pose anterior y los 5 mejores de una rejilla gruesa.
     const rej = [];
     for (const a of [-2.0, -1.5, -1.0, -0.5]) for (const b of [-0.9, -0.4, 0, 0.4, 0.9]) for (const c of [0.8, 1.2, 1.6]) for (const e of [-0.3, -0.8, -1.3]) rej.push([a, b, c, e]);
     rej.forEach((x) => (x.c = costo(x))); rej.sort((u, w) => u.c - w.c);
-    const starts = [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), ...rej.slice(0, 5).map((x) => x.slice(0, 4))];
+    const starts = prev ? [prev] : rej.slice(0, 5).map((x) => x.slice(0, 4));
     for (const x0 of starts) {
       let x = x0.slice(), c0 = costo(x);
       for (let st = 0.2; st > 0.0003; st *= 0.5) for (let it = 0, mejor = true; mejor && it < 80; it++) {
@@ -556,7 +558,7 @@ export async function llamado(ctx) {
   }
   // Resuelve el toque de m con su botón: devuelve las tres poses del brazo
   // (5 cm antes, tocando, hundido) y el lugar del botón.
-  const YAW = 0.7, GAP = 0.005, XIN = 0.36, YT = -0.26;
+  const YAW = 0.7, GAP = 0.005, XIN = 0.4, YT = -0.1;
   // Cámara de prueba (la del momento del toque) para dejar el texto derecho
   // en pantalla: con la cara girada y la cámara arriba, el renglón se veía
   // torcido; se compensa girando el botón en su plano (roll).
@@ -695,7 +697,8 @@ export async function llamado(ctx) {
     const camC = key(t, [[77.35, 0], [77.95, 1, E.inOut]]);
     const xC = pesoC(t), rlxR = clamp(-xC / 0.025), rlxL = clamp(xC / 0.025);
     cl.pose({ ...pCaja, hipL: wc.hipL - dC - 0.05 * rlxL, hipR: wc.hipR - dC - 0.05 * rlxR, knL: wc.knL + 2 * dC + 0.11 * rlxL, knR: wc.knR + 2 * dC + 0.11 * rlxR, y: wc.y - 0.62 * (1 - Math.cos(dC)),
-      shLx: aC.x, shLy: aC.y, shLz: aC.z, elL: aC.e, side: -xC * 1.1,
+      // (sin «side»: inclinar el torso movería la mano que sostiene la caja)
+      shLx: aC.x, shLy: aC.y, shLz: aC.z, elL: aC.e,
       nod: -0.1 * mira + 0.03 - 0.3 * arribaC, look: -0.35 * mira + 0.06 * arribaC - 0.1 * camC, cock: 0.05 * mira + 0.06 * arribaC + xC * 1.6, blink: blinkAt(t, 3), smile: 1 + 0.35 * Math.max(mira, camC), smileW: 1 + 0.15 * Math.max(mira, camC) });
     cargarPeso(cl, xC); respirar(cl, pechoC, respC(t), 0.014);
     const kIC = t < tT ? key(t, [[tT - 0.55, 0], [tT - 0.15, 1, E.inOut]]) : 1 - key(t, [[tT + 0.4, 0], [tT + 0.85, 1, E.inOut]]);
@@ -770,11 +773,14 @@ export async function llamado(ctx) {
     // El botón del conductor nunca pasa x 950 (zona segura hasta 960) mientras
     // entra volando con el paneo: si su borde derecho se pasa, se corre adentro.
     // (solo cuando ya está sobre las cabezas: más abajo correrlo lo metería en el casco)
-    if (btnD.visible && kE <= 0 && btnD.position.y > 2.45) {
+    // (ronda 3: se mide la esquina más a la derecha de las ocho del cuerpo con
+    // su bisel y su base, porque al volar el botón gira; antes asomaba 2 px)
+    if (btnD.visible && kE <= 0 && btnD.position.y > 2.2) {
       camera.updateMatrixWorld(); btnD.updateMatrixWorld(true);
       const cu = btnD.userData.cuerpo, px = (v) => (v.project(camera).x + 1) * 540;
-      const xb = px(cu.localToWorld(new THREE.Vector3(BW / 2 + 0.1, -BH / 2, 0)));
-      if (xb > 950) { const xr = px(cu.localToWorld(new THREE.Vector3(BW / 2 + 0.1 - 1, -BH / 2, 0))); btnD.position.x -= (xb - 950) / Math.max(1, xb - xr) * btnD.scale.x; }
+      let xb = -1e9, xr = 0;
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [0.13, -0.33]) { const x = px(cu.localToWorld(new THREE.Vector3(sx * (BW / 2 + 0.06), sy * (BH / 2 + 0.06) - 0.035, sz))); if (x > xb) { xb = x; xr = px(cu.localToWorld(new THREE.Vector3(sx * (BW / 2 + 0.06) - 1, sy * (BH / 2 + 0.06) - 0.035, sz))); } }
+      if (xb > 948) btnD.position.x -= (xb - 948) / Math.max(1, xb - xr) * btnD.scale.x;
     }
   }
   return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.26 };
