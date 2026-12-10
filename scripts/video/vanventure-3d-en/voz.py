@@ -33,9 +33,9 @@ CLIPS = [
     ("noche", 15.0, "a", [("By night: *rooftops,*", None), ("*Wynwood bars,*", 3), ("or *South Pointe* beach.", "or")]),
     ("ruta", 19.0, "a", [("Or build *your own route.*", None)]),
     ("precio", 21.0, "a", [("It's *$890* for the whole van.", None), ("With ten of you,", "with"), ("that's *$89 each.*", "thats"), ("Nights are *$99.*", "nights")]),
-    ("abordo", 28.0, "a", [("*Snacks and soft drinks*", None), ("on board.", "on"), ("Your driver *waits outside*", "your"), ("every stop.", "every")]),
-    ("nadie", 33.0, "a", [("Nobody drives. *Nobody parks.*", None)]),
-    ("salida", 35.0, "a", [("*Full refund*", None), ("up to 48 hours before.", "up"), ("Pick your date: *link in bio.*", "pick")]),
+    ("abordo", 27.0, "a", [("*Snacks and soft drinks*", None), ("on board.", "on"), ("Your driver *waits outside*", "your"), ("every stop.", "every")]),
+    ("nadie", 31.5, "a", [("Nobody drives. *Nobody parks.*", None)]),
+    ("salida", 33.5, "a", [("*Full refund*", None), ("up to 48 hours before.", "up"), ("Pick your date: *link in bio.*", "pick")]),
 ]
 PALABRAS = A / "voz-palabras.json"
 

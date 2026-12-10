@@ -13,7 +13,7 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 R = AQUI / "hf" / "renders"
 MEZCLA = AQUI / "hf" / "assets" / "audio" / "mezcla.wav"
-DUR = 40.0
+DUR = 39.2
 
 
 def ff(args):

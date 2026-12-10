@@ -110,55 +110,55 @@ window.SUBS = [
 },
 {
 "t0": 25.44,
-"t1": 27.01,
+"t1": 27.17,
 "txt": "Nights are *$99.*",
 "clip": 7
 },
 {
-"t0": 28.17,
-"t1": 29.57,
+"t0": 27.17,
+"t1": 28.57,
 "txt": "*Snacks and soft drinks*",
 "clip": 8
 },
 {
-"t0": 29.57,
-"t1": 30.22,
+"t0": 28.57,
+"t1": 29.22,
 "txt": "on board.",
 "clip": 8
 },
 {
-"t0": 30.22,
-"t1": 31.53,
+"t0": 29.22,
+"t1": 30.53,
 "txt": "Your driver *waits outside*",
 "clip": 8
 },
 {
-"t0": 31.53,
-"t1": 32.37,
+"t0": 30.53,
+"t1": 31.37,
 "txt": "every stop.",
 "clip": 8
 },
 {
-"t0": 33.22,
-"t1": 35.57,
+"t0": 31.72,
+"t1": 34.07,
 "txt": "Nobody drives. *Nobody parks.*",
 "clip": 9
 },
 {
-"t0": 35.57,
-"t1": 36.21,
+"t0": 34.07,
+"t1": 34.71,
 "txt": "*Full refund*",
 "clip": 10
 },
 {
-"t0": 36.21,
-"t1": 38.21,
+"t0": 34.71,
+"t1": 36.71,
 "txt": "up to 48 hours before.",
 "clip": 10
 },
 {
-"t0": 38.21,
-"t1": 40.19,
+"t0": 36.71,
+"t1": 38.69,
 "txt": "Pick your date: *link in bio.*",
 "clip": 10
 }

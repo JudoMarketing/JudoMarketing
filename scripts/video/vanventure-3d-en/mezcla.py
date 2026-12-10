@@ -16,7 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 40.0
+DUR = 39.2
 OFFSETS = json.loads((AQUI / "tiempos.json").read_text())["offsets"]
 
 # (segundo, efecto, dB, duración máxima o None)
@@ -35,12 +35,12 @@ CUES = [
     (20.46, "pin", -9, None),
     (21.2, "moneda", -8, None),     # la moneda gira y se parte (día)
     (25.0, "moneda", -9, None),     # y de noche
-    (28.25, "nevera", -8, None),    # la nevera y la lata
-    (33.0, "swoosh", -13, None),
-    (34.25, "foto", -8, None),      # el flash del teléfono
-    (35.9, "sello", -7, None),      # el sello del reembolso
-    (36.7, "pasa", -8, None),       # la van pasa hacia el atardecer
-    (37.45, "logo", -6, None),      # entra el logo
+    (27.25, "nevera", -8, None),    # la nevera y la lata
+    (31.50, "swoosh", -13, None),
+    (32.75, "foto", -8, None),      # el flash del teléfono
+    (34.40, "sello", -7, None),      # el sello del reembolso
+    (35.20, "pasa", -8, None),       # la van pasa hacia el atardecer
+    (35.95, "logo", -6, None),      # entra el logo
 ]
 
 
