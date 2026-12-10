@@ -20,10 +20,10 @@ direccion-de-arte.md).
   (4 dic).
 - **Vista previa:** `cd hf && python3 -m http.server 8790` y
   `index.html?solo=<escena>&t=<segundo>`.
-- **Render:** `HYPERFRAMES_RENDER_DETACHED=1 PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell setsid nohup bash -c 'npx --yes hyperframes@0.10.7 render --workers 3 -o <mp4> > <log> 2>&1; echo FIN $? >> <log>' &`.
+- **Render:** `HYPERFRAMES_RENDER_DETACHED=1 setsid nohup bash -c 'npx --yes hyperframes@0.10.7 render --workers 3 -o <mp4> > <log> 2>&1; echo FIN $? >> <log>' &`.
   Tarda unos 90 min por 1:38 de video, así que el servidor se apaga durante
-  el render. A los 2 minutos, el log tiene que decir `"captureMode":"beginframe"`
-  (CEREBRO, sección 10: si cae a pantallazos tarda diez veces más).
+  el render. Al arrancar se traba y sigue con 1 worker por pantallazos, a unos
+  14 cuadros por minuto: es lo normal, no se para (CEREBRO, sección 10).
 - **Armado:** `python3 armar.py <render> <salida>` saca tres cosas:
   - la versión de máxima calidad;
   - la liviana para la Biblioteca, de menos de 20 MB;

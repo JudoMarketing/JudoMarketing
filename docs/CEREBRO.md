@@ -1670,18 +1670,18 @@ las trampas técnicas.
     nohup bash -c '… render … > log 2>&1; echo FIN $? >> log' &` y se vigila
     el log con Monitor. Mientras corre no se compila nada más en la máquina.
 
-- **El render cayó al modo lento (un cuadro cada 30 s)** (VanVenture 3D,
-  2026-12-10).
-  - Qué pasó: el contenedor nuevo traía `/usr/bin/google-chrome`, que no tiene
-    `HeadlessExperimental.beginFrame`. HyperFrames pasó a capturar por
-    pantallazos, se trabó con 3 workers y siguió con 1: 1,200 cuadros iban
-    a tardar unas 10 horas.
-  - Costó: 35 minutos de render tirados.
-  - Regla: el render se lanza con
-    `PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell`
-    (el headless shell de Playwright sí tiene beginFrame). A los 2 minutos se
-    mira en el log que diga `"captureMode":"beginframe"`; si dice
-    `falling back to screenshot mode`, se para y se corrige.
+- **Paré un render que iba bien** (VanVenture 3D, 2026-12-10).
+  - Qué pasó: a los 15 minutos el log decía 12 cuadros, `falling back to
+    screenshot mode` y `Parallel capture stalled`, y lo paré creyendo que
+    tardaría 10 horas. No era así: HyperFrames siempre se traba al arrancar
+    con 3 workers y sigue con 1 worker por pantallazos, a unos 14 cuadros por
+    minuto (Delivery Rush v4 hizo lo mismo y tardó 2 h 30 min). Cambiar al
+    headless shell de Playwright no lo aceleró.
+  - Costó: 20 minutos de render tirados.
+  - Regla: la velocidad se mide en los `"framesCompleted"` de dos checkpoints
+    seguidos, después de que dice `resuming from the first unwritten frame`.
+    Unos 14 cuadros por minuto es normal; un render no se para por el aviso
+    de pantallazos.
 
 - **Opacidad con un solo fotograma clave, al 100%.**
   - Qué pasó: el cambio se repartió por toda la animación y la moneda se
