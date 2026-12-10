@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **10 dic · Auditorías en la Biblioteca:** pidió subir todas las auditorías
+  de clientes, ordenadas, la última de cada una, con pedidos de cambio como
+  los videos. Se habían perdido todas (vivían en el scratchpad). «No rehagas
+  ninguna, pero ten en cuenta guardarlas la próxima vez. Y aprende de ellas,
+  siempre busca qué otra cosa podemos evaluar o hacer para mejorar poco a
+  poco la aparición online.» Desde hoy cada auditoría va a la Biblioteca el
+  mismo día (sección «Auditorías», por cliente) y deja al menos una mejora
+  anotada en la rutina.
 - **10 dic · Ver antes de aprobar (Delivery Rush 3D):** «déjame verlo
   primero antes de aprobar cambios. Avísame cuando termine». Los dos
   cambios de texto («siempre» y «de la tarifa») esperan a que Junior vea

@@ -34,6 +34,23 @@ sale de lo que hace distinta a la pieza, no del número:
 | Skill `judo-video-vertical` | Fábrica de videos |
 | Skill `judo-carrusel` | Fábrica de carruseles |
 
+## Auditorías de clientes (desde el 10 dic 2026)
+
+Cada auditoría de presencia en línea (skill `judo-auditoria`) se sube el
+mismo día a la sección «Auditorías de clientes».
+- **La ficha:**
+  - `tipo: "auditoria"`, `serie` = el nombre del cliente;
+  - `nombre` = el cliente y el mes (por ejemplo, «Delivery Rush · dic 2026»);
+  - `portada` = la primera página del PDF en JPG (`pdftoppm -jpeg -r 60 -f 1 -l 1`).
+- **Los archivos:**
+  - el PDF;
+  - `datos.json` y `fuera.json` como texto, para rehacer el PDF sin medir de nuevo.
+- **El orden:** la página las ordena por cliente y, dentro de cada uno, la
+  más nueva primero.
+- **Los pedidos de cambio** funcionan igual que con los videos. La versión
+  corregida se sube a la misma ficha (archivo nuevo, línea en `historial`).
+- **Nunca van en el repositorio:** el repositorio es público.
+
 ## Cómo se sube una pieza
 
 1. **Los archivos**, con la herramienta Artifact (`url` de la biblioteca,
