@@ -99,6 +99,26 @@ function planta(o = {}) {
   }
   return sombras(g);
 }
+// Ronda 2: moneda blanca con «$» verde que va pegada en la esquina de arriba a
+// la derecha del cartel «Tu oferta» (sin cifra: dice «precio» sin hablar de costos).
+// Se cuelga de la tabla del cartel y la sigue en todo.
+function monedaPrecio(cartel, o = {}) {
+  const r = o.r ?? 0.12, gr = 0.032;
+  const tex = canvasTex(256, 256, (c, W, H) => {
+    c.fillStyle = "#fbfaf6"; c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 2, 0, PI * 2); c.fill();
+    c.strokeStyle = "#1f8a4c"; c.lineWidth = 14; c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 22, 0, PI * 2); c.stroke();
+    c.fillStyle = "#1f8a4c"; c.font = "700 190px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("$", W / 2, H / 2 + 12);
+  });
+  const g = new THREE.Group(); g.name = "moneda";
+  const canto = mesh(G.cyl(r, r, gr, 40), mat("#1f8a4c", { r: 0.6 })); canto.rotation.x = PI / 2; g.add(canto);
+  const cara = new THREE.Mesh(new THREE.CircleGeometry(r * 0.97, 40), matT(tex, { r: 0.65 })); cara.position.z = gr / 2 + 0.001; g.add(cara);
+  const tabla = cartel.userData.tabla, gb = tabla.children[0].geometry;
+  gb.computeBoundingBox(); const bw = gb.boundingBox.max.x, bh = gb.boundingBox.max.y, bz = gb.boundingBox.max.z;
+  g.position.set(bw - (o.dentro ?? 0.02), bh - (o.dentro ?? 0.02), bz + gr / 2 + 0.004);
+  g.rotation.z = -0.12;
+  tabla.add(sombras(g));
+  return g;
+}
 
 // ======================================================================
 // Escena 3 · oferta (8.89 a 12.45): la clienta clava «Tu oferta» en la mesa
@@ -174,29 +194,33 @@ export async function oferta(ctx) {
   const pl = new THREE.PointLight("#ffc58a", 1.2, 5, 2); pl.position.set(3.05, 2.0, -1.2); scene.add(pl);
   // --- mesa ---
   const mesa = new THREE.Group(); scene.add(mesa);
-  const MX = 0.25, MZ = 0.33, MW = 2.7, MD = 1.15;
+  // Ronda 2: la mesa llega más hacia la cámara (el borde de atrás no se mueve):
+  // con la cámara más cerca, su tapa llena la parte de abajo en vez del piso.
+  const MX = 0.25, MW = 2.7, MD = 1.75, MZ = -0.245 + MD / 2;
   const tapa = at(mesh(G.box(MW, 0.08, MD, 0.03), matT(tablasTex("#e0b07c", "#d9a66f", [1, 1], 6), { r: 0.8 })), MX, MESA - 0.04, MZ); tapa.name = "tapa"; mesa.add(tapa);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesa.add(at(mesh(G.cyl(0.045, 0.035, MESA - 0.08, 12), mat("#b07a48", { r: 0.8 })), MX + sx * (MW / 2 - 0.16), (MESA - 0.08) / 2, MZ + sz * (MD / 2 - 0.12)));
   // taza en la esquina de adelante
-  const taza = at(new THREE.Group(), -0.75, MESA, 0.68); mesa.add(taza);
+  const taza = at(new THREE.Group(), -0.62, MESA, 1.02); mesa.add(taza);
   taza.add(at(mesh(G.cyl(0.075, 0.065, 0.16, 20), mat("#fbf6ee", { r: 0.7 })), 0, 0.08, 0));
   taza.add(at(mesh(G.cyl(0.066, 0.066, 0.005, 20), mat("#6b4524", { r: 0.6 })), 0, 0.157, 0));
   const asa = mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 16, PI), mat("#fbf6ee", { r: 0.7 })); asa.rotation.z = -PI / 2; asa.position.set(0.075, 0.08, 0); taza.add(asa);
-  const sucu = planta({ semilla: 12, alto: 0.12, r: 0.08, n: 5, tam: 0.35, maceta: "#f3b27f" }); sucu.position.set(1.32, MESA, 0.7); mesa.add(sucu);
+  const sucu = planta({ semilla: 12, alto: 0.12, r: 0.08, n: 5, tam: 0.35, maceta: "#f3b27f" }); sucu.position.set(-0.12, MESA, 1.22); mesa.add(sucu);
+  // Ronda 2: una moto de juguete de Delivery Rush en la parte de adelante de la mesa.
+  const motito = moto({ escala: 0.3 }); motito.position.set(0.74, MESA, 1.24); motito.rotation.y = -2.2; mesa.add(motito);
   sombras(mesa);
-  // en el piso: dos cajas apiladas (izquierda) y un puf (derecha)
+  // en el piso: dos cajas apiladas (izquierda). (Ronda 2: sin el puf turquesa, que no se entendía.)
   for (const [x, y, z, ry] of [[-0.75, 0, 2.05, 0.3], [-0.72, 0.38, 2.02, -0.1], [-0.15, 0, 2.25, -0.35]]) { const b = caja(); b.position.set(x, y, z); b.rotation.y = ry; scene.add(b); }
-  const puf = at(new THREE.Group(), 0.95, 0, 1.8); scene.add(puf);
-  puf.add(at(mesh(G.cyl(0.36, 0.38, 0.4, 32), mat("#3fae9f", { r: 0.85 })), 0, 0.2, 0));
-  puf.add(at(mesh(new THREE.TorusGeometry(0.33, 0.06, 10, 32), mat("#f6e6c6", { r: 0.8 })), 0, 0.4, 0)).children.at(-1).rotation.x = PI / 2;
-  sombras(puf);
 
   // --- clienta, caja y cartel ---
   const cl = clienta({ camisa: "coral" }); cl.position.set(-0.05, 0, -0.66); scene.add(cl);
   const cj = caja(); cj.position.set(-0.72, MESA, 0.05); cj.rotation.y = 0.12; scene.add(cj);
-  const cartel = cartelOferta("Tu oferta", { ancho: 0.82, altoCartel: 0.48, palo: 0.62 });
+  // Ronda 2: tabla un 10 % más ancha (la letra medía 37 a 41 px; ahora pasa de 40 px). Ronda 2: 0.96 de ancho.
+  const cartel = cartelOferta("Tu oferta", { ancho: 0.96, altoCartel: 0.54, palo: 0.62 });
   scene.add(cartel);
   const palo = cartel.children[1], tabla = cartel.userData.tabla;
+  // la tabla, más ancha, va corrida 4 cm hacia afuera en el palo: al clavar no roza la cabeza
+  tabla.position.x += 0.04;
+  const moneda = monedaPrecio(cartel, { dentro: 0.05 });
   const HUNDE = 0.05; // la punta entra en la madera
   const n = V3(-0.78, 0, -0.62).normalize(), f = V3(-0.62, 0, 0.78).normalize();
   // Mano izquierda (s = -1) apoyada en la tapa de la caja.
@@ -305,12 +329,14 @@ export async function oferta(ctx) {
     // Cámara: alta (mesa de diorama) y acercamiento lento.
     const k = seg(t, 8.6, 12.7, E.inOut);
     // Ronda 1: más baja y más cerca (la mitad de abajo era solo alfombra); abajo, utilería en primer plano.
-    camera.position.set(lerp(-0.6, -0.42, k), lerp(3.95, 3.72, k), lerp(7.8, 7.35, k));
-    camera.lookAt(0.4, lerp(0.8, 0.86, k), -0.35);
+    // Ronda 2: más cerca de la clienta (antes la mitad de abajo era piso, cajas y el puf);
+    // la mesa más honda llena la parte de abajo con la taza, la planta y la moto de juguete.
+    camera.position.set(lerp(-0.25, -0.15, k), lerp(4.0, 3.85, k), lerp(7.4, 7.05, k));
+    camera.lookAt(0.52, lerp(0.95, 1.0, k), -0.3);
     if (globalThis.__dbgD && globalThis.__dbgD.oferta) globalThis.__dbgD.oferta.muneca = muneca;
   };
   update(8.9);
-  if (globalThis.__dbgD) globalThis.__dbgD.oferta = { THREE, scene, camera, cl, cj, cartel, palo, tabla, mesa, tapa };
+  if (globalThis.__dbgD) globalThis.__dbgD.oferta = { THREE, scene, camera, cl, cj, cartel, palo, tabla, mesa, tapa, moneda, motito };
   return { scene, camera, update, bloom: 0.4, envI: 0.6 };
 }
 
@@ -372,37 +398,39 @@ function ikRuta(m, s, p, t, ruta) {
 }
 const qEuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, "YXZ"));
 
-// Mapa de Miami para la mesa (3.0 × 2.0): tierra, calles, parques, la bahía,
-// Miami Beach y el mar. x de -1.5 a 1.5, z de -1 (arriba) a 1 (abajo).
+// Mapa de Miami para la mesa: tierra, calles, parques, la bahía, Miami Beach y
+// el mar. x de -1.5 a 1.5, z de -1 (arriba) a Z1 (abajo). (Ronda 2: el mapa
+// llega más hacia la cámara, Z1 = 1.9, para llenar la parte de abajo del plano cenital.)
 const COSTA = (z) => 1.18 + 0.05 * Math.sin(z * 3.1 + 0.6);
-function mapaTex() {
-  const W = 2048, H = 1366;
+const MIAMI = [-1.25, -0.84, 0, 240]; // x, z (en el mapa), -, tamaño de letra en el lienzo de 2048
+function mapaTex(Z1 = 1) {
+  const W = 2048, H = Math.round((2048 * (Z1 + 1)) / 3);
   return canvasTex(W, H, (g) => {
-    const X = (x) => ((x + 1.5) / 3) * W, Z = (z) => ((z + 1) / 2) * H;
+    const X = (x) => ((x + 1.5) / 3) * W, Z = (z) => ((z + 1) / (Z1 + 1)) * H;
     g.fillStyle = "#f2e6cc"; g.fillRect(0, 0, W, H);
     // parques
     g.fillStyle = "#b9dc9a";
-    for (const [x0, z0, x1, z1] of [[-1.25, -0.75, -1.0, -0.5], [-0.5, -0.75, -0.25, -0.5], [-1.25, 0.75, -1.0, 1.0], [0.25, 0.5, 0.5, 0.75]]) g.fillRect(X(x0), Z(z0), X(x1) - X(x0), Z(z1) - Z(z0));
+    for (const [x0, z0, x1, z1] of [[-1.25, -0.75, -1.0, -0.5], [-0.5, -0.75, -0.25, -0.5], [-1.25, 0.75, -1.0, 1.0], [0.25, 1.25, 0.5, 1.5], [-1.25, 1.5, -1.0, 1.75], [0.75, 1.0, 1.0, 1.25]]) g.fillRect(X(x0), Z(z0), X(x1) - X(x0), Z(z1) - Z(z0));
     // calles
     g.fillStyle = "#ffffff";
     for (let x = -1.25; x < 1.2; x += 0.25) g.fillRect(X(x) - 7, 0, 14, H);
-    for (let z = -0.75; z < 1; z += 0.25) g.fillRect(0, Z(z) - 7, W, 14);
-    g.fillStyle = "#fbe2b4"; g.fillRect(X(-1.0) - 12, 0, 24, H); g.fillRect(0, Z(0.25) - 12, W, 24);
+    for (let z = -0.75; z < Z1; z += 0.25) g.fillRect(0, Z(z) - 7, W, 14);
+    g.fillStyle = "#fbe2b4"; g.fillRect(X(-1.0) - 12, 0, 24, H); g.fillRect(0, Z(0.25) - 12, W, 24); g.fillRect(0, Z(1.25) - 12, W, 24);
     // bahía y mar
     g.fillStyle = "#6cc6dc"; g.beginPath(); g.moveTo(W, 0);
-    for (let i = 0; i <= 60; i++) { const z = -1 + (2 * i) / 60; g.lineTo(X(COSTA(z)), Z(z)); }
+    for (let i = 0; i <= 80; i++) { const z = -1 + ((Z1 + 1) * i) / 80; g.lineTo(X(COSTA(z)), Z(z)); }
     g.lineTo(W, H); g.closePath(); g.fill();
     g.fillStyle = "#f2e6cc"; g.beginPath(); // Miami Beach
-    for (let i = 0; i <= 40; i++) { const z = -1 + (2 * i) / 40; g.lineTo(X(1.33 + 0.02 * Math.sin(z * 4)), Z(z)); }
-    for (let i = 40; i >= 0; i--) { const z = -1 + (2 * i) / 40; g.lineTo(X(1.42 + 0.02 * Math.sin(z * 4)), Z(z)); }
+    for (let i = 0; i <= 60; i++) { const z = -1 + ((Z1 + 1) * i) / 60; g.lineTo(X(1.33 + 0.02 * Math.sin(z * 4)), Z(z)); }
+    for (let i = 60; i >= 0; i--) { const z = -1 + ((Z1 + 1) * i) / 60; g.lineTo(X(1.42 + 0.02 * Math.sin(z * 4)), Z(z)); }
     g.closePath(); g.fill();
     g.fillStyle = "#4fb2cf"; g.fillRect(X(1.45), 0, W - X(1.45), H);
     g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 6;
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(X(1.22), Z(-0.8 + i * 0.32)); g.lineTo(X(1.3), Z(-0.8 + i * 0.32)); g.stroke(); }
-    // nombres
-    g.fillStyle = "rgba(228,87,31,0.75)"; g.font = "700 96px Poppins"; g.textAlign = "left"; g.textBaseline = "middle";
-    g.fillText("MIAMI", X(-1.42), Z(-0.88));
-    g.save(); g.translate(X(1.385), Z(0.35)); g.rotate(-Math.PI / 2); g.fillStyle = "rgba(60,90,110,0.7)"; g.font = "700 40px Poppins"; g.textAlign = "center"; g.fillText("MIAMI BEACH", 0, 0); g.restore();
+    for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(X(1.22), Z(-0.8 + i * 0.32)); g.lineTo(X(1.3), Z(-0.8 + i * 0.32)); g.stroke(); }
+    // nombre: MIAMI grande (ronda 2: medía ~30 px en el video; ahora pasa de 40 px).
+    // «MIAMI BEACH» se quitó: no cabía a 40 px.
+    g.fillStyle = "rgba(228,87,31,0.8)"; g.font = `700 ${MIAMI[3]}px Poppins`; g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText("MIAMI", X(MIAMI[0]), Z(MIAMI[1]));
     // borde del mapa
     g.strokeStyle = "#e7d2a8"; g.lineWidth = 24; g.strokeRect(0, 0, W, H);
   });
@@ -456,14 +484,16 @@ function reloj() {
   g.userData = { hh, mm, cu };
   return sombras(g);
 }
-function regla(largo = 0.62) {
+// Ronda 2: regla gruesa (la de antes era una franja fina que no se leía en el teléfono).
+function regla(largo = 1.0, ancho = 0.22, grosor = 0.05) {
   const g = new THREE.Group();
-  const tex = canvasTex(1024, 96, (c, W, H) => {
-    c.fillStyle = "#f6d77a"; c.fillRect(0, 0, W, H);
-    c.fillStyle = "#5a4214"; for (let i = 0; i <= 40; i++) { const x = 16 + (i * (W - 32)) / 40; c.fillRect(x - 2, 0, 4, i % 5 ? 28 : 52); }
+  const tex = canvasTex(1024, Math.round((1024 * ancho) / largo), (c, W, H) => {
+    c.fillStyle = "#ffd75e"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#3a2a0c"; for (let i = 0; i <= 20; i++) { const x = 22 + (i * (W - 44)) / 20; c.fillRect(x - 5, 0, 10, i % 5 ? H * 0.32 : H * 0.62); }
+    c.fillStyle = "#e4571f"; c.fillRect(0, H - 22, W, 22);
   });
-  const cuerpo = mesh(G.box(largo, 0.022, 0.09, 0.008), mat("#f6d77a", { r: 0.6 })); cuerpo.position.y = 0.011; g.add(cuerpo);
-  const cara = new THREE.Mesh(new THREE.PlaneGeometry(largo - 0.02, 0.08), matT(tex, { r: 0.6 })); cara.rotation.x = -PI / 2; cara.position.y = 0.0225; g.add(cara);
+  const cuerpo = mesh(G.box(largo, grosor, ancho, 0.015), mat("#ffd75e", { r: 0.6 })); cuerpo.position.y = grosor / 2; g.add(cuerpo);
+  const cara = new THREE.Mesh(new THREE.PlaneGeometry(largo - 0.03, ancho - 0.03), matT(tex, { r: 0.6 })); cara.rotation.x = -PI / 2; cara.position.y = grosor + 0.0012; g.add(cara);
   return sombras(g);
 }
 function pin() {
@@ -527,18 +557,18 @@ export async function evaluan(ctx) {
   const mp = moto(); mp.position.set(-1.6, 0, -2.25); mp.rotation.y = 1.25; scene.add(mp);
   // cajas apiladas y un cono (derecha, adelante)
   for (const [x, y, z, ry] of [[4.4, 0, -0.4, 0.2], [4.45, 0.38, -0.42, -0.1], [3.9, 0, 0.1, 0.5]]) { const b = caja(); b.position.set(x, y, z); b.rotation.y = ry; scene.add(b); }
-  for (const [x, z, sc] of [[-1.9, 0.9, 1.8], [1.55, 2.0, 1.7], [3.55, 1.9, 1.5]]) { const cn = cono(0.5); cn.scale.setScalar(sc); cn.position.set(x, 0, z); scene.add(cn); }
+  for (const [x, z, sc] of [[-1.9, 0.9, 1.8], [1.95, 2.55, 1.7], [3.55, 1.9, 1.5]]) { const cn = cono(0.5); cn.scale.setScalar(sc); cn.position.set(x, 0, z); scene.add(cn); }
   // pila de llantas y tarima con cajas (adelante, llenan el piso)
   const llantas = at(new THREE.Group(), 3.45, 0, 0.75); scene.add(llantas);
   for (let i = 0; i < 3; i++) { const ll = mesh(new THREE.TorusGeometry(0.3, 0.13, 14, 32), mat("#1b1c21", { r: 0.85 })); ll.rotation.x = PI / 2; ll.position.y = 0.13 + i * 0.25; llantas.add(ll); const rin = mesh(G.cyl(0.19, 0.19, 0.12, 24), mat("#4a4d55", { r: 0.5, m: 0.3 })); rin.position.y = 0.13 + i * 0.25; llantas.add(rin); }
   sombras(llantas);
-  const tarima = at(new THREE.Group(), 2.05, 0, 1.45); tarima.rotation.y = 0.12; scene.add(tarima);
+  const tarima = at(new THREE.Group(), 2.45, 0, 1.5); tarima.rotation.y = 0.12; scene.add(tarima);
   tarima.add(at(mesh(G.box(1.2, 0.14, 0.9, 0.02), mat("#b07a48", { r: 0.85 })), 0, 0.07, 0));
   for (const [x, y, z, ry] of [[-0.3, 0.14, -0.15, 0.1], [0.28, 0.14, -0.12, -0.15], [0.0, 0.14, 0.24, 0.3], [-0.05, 0.52, -0.1, -0.2]]) { const b = caja(); b.position.set(x, y, z); b.rotation.y = ry; tarima.add(b); }
   sombras(tarima);
   const flecha = canvasTex(256, 256, (g) => { g.fillStyle = DRC.naranja; g.beginPath(); g.moveTo(40, 100); g.lineTo(150, 100); g.lineTo(150, 50); g.lineTo(230, 128); g.lineTo(150, 206); g.lineTo(150, 156); g.lineTo(40, 156); g.closePath(); g.fill(); });
   // carretilla con cajas y un casco en el piso (abajo del mapa)
-  const carro = at(new THREE.Group(), -0.55, 0, 2.35); carro.rotation.y = 0.35; scene.add(carro);
+  const carro = at(new THREE.Group(), -0.55, 0, 3.15); carro.rotation.y = 0.35; scene.add(carro);
   carro.add(at(mesh(G.box(0.8, 0.06, 0.6, 0.02), mat("#4a4d55", { r: 0.6 })), 0, 0.22, 0));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = mesh(G.cyl(0.09, 0.09, 0.06, 16), mat("#1b1c21", { r: 0.8 })); w.rotation.z = PI / 2; w.position.set(sx * 0.32, 0.09, sz * 0.22); carro.add(w); }
   carro.add(at(mesh(G.cyl(0.02, 0.02, 0.9, 8), mat("#26272d")), -0.38, 0.65, 0)).children.at(-1).rotation.z = 0.15;
@@ -546,59 +576,75 @@ export async function evaluan(ctx) {
   for (const [x, y, ry] of [[-0.08, 0.25, 0.1], [0.2, 0.25, -0.2], [0.05, 0.63, 0.3]]) { const b = caja(); b.position.set(x, y, 0); b.rotation.y = ry; carro.add(b); }
   sombras(carro);
   // (ronda 1: el casco suelto en el piso se leía como una cabeza sin cuerpo; ahora, dos cajas)
-  for (const [x, y, z, ry] of [[0.85, 0, 2.7, -0.5], [0.9, 0.38, 2.66, -0.25]]) { const b = caja(); b.position.set(x, y, z); b.rotation.y = ry; scene.add(b); }
-  for (const [x, z] of [[0.2, 3.3], [-1.6, 1.5]]) { const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshStandardMaterial({ map: flecha, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1 })); fl.rotation.x = -PI / 2; fl.position.set(x, 0.004, z); scene.add(fl); }
+  for (const [x, y, z, ry] of [[0.85, 0, 3.3, -0.5], [0.9, 0.38, 3.26, -0.25]]) { const b = caja(); b.position.set(x, y, z); b.rotation.y = ry; scene.add(b); }
+  for (const [x, z] of [[0.2, 3.9], [-2.15, 1.5]]) { const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshStandardMaterial({ map: flecha, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1 })); fl.rotation.x = -PI / 2; fl.position.set(x, 0.004, z); scene.add(fl); }
   // lámparas sobre la mesa
   // apliques encendidos en la pared (las lámparas colgantes tapaban el plano cenital)
   for (const x of [-3.9, 1.7]) { const ap = at(new THREE.Group(), x, 2.6, ZP + 0.14); ap.add(mesh(G.box(0.36, 0.2, 0.12, 0.05), mat("#26272d"))); ap.add(at(mesh(G.box(0.3, 0.08, 0.05, 0.03), luz("#fff1d6", 1.5), false), 0, -0.04, 0.06)); scene.add(sombras(ap)); }
   const pl = new THREE.PointLight("#ffd9a8", 2.6, 8, 2); pl.position.set(-0.2, 4.0, -0.2); scene.add(pl);
 
   // --- mesa con el mapa ---
-  const MESA = 0.95, TX = 0, TZ = 0;
+  // Ronda 2: el mapa llega hasta Z1 (antes hasta z = 1): el plano cenital
+  // se llena hasta abajo con el mapa en vez de piso vacío. El borde de atrás
+  // (donde se apoya A) no cambia; las coordenadas del mapa siguen siendo las del mundo.
+  const MESA = 0.95, TX = 0, TZ = 0, Z1 = 2.3, ZC = (Z1 - 1) / 2, MDP = Z1 + 1;
   const mesa = new THREE.Group(); scene.add(mesa);
-  const tapa = at(mesh(G.box(3.16, 0.1, 2.16, 0.04), mat("#8a6236", { r: 0.8 })), TX, MESA - 0.05, TZ); tapa.name = "tapa"; mesa.add(tapa);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesa.add(at(mesh(G.box(0.12, MESA - 0.1, 0.12, 0.03), mat("#26272d", { r: 0.6 })), TX + sx * 1.4, (MESA - 0.1) / 2, TZ + sz * 0.9));
-  const mapa = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.0), matT(mapaTex(), { r: 0.85 }));
-  mapa.rotation.x = -PI / 2; mapa.position.set(TX, MESA + 0.002, TZ); mapa.receiveShadow = true; mesa.add(mapa);
+  const tapa = at(mesh(G.box(3.16, 0.1, MDP + 0.16, 0.04), mat("#8a6236", { r: 0.8 })), TX, MESA - 0.05, TZ + ZC); tapa.name = "tapa"; mesa.add(tapa);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesa.add(at(mesh(G.box(0.12, MESA - 0.1, 0.12, 0.03), mat("#26272d", { r: 0.6 })), TX + sx * 1.4, (MESA - 0.1) / 2, TZ + ZC + sz * (MDP / 2 - 0.1)));
+  const mapa = new THREE.Mesh(new THREE.PlaneGeometry(3.0, MDP), matT(mapaTex(Z1), { r: 0.85 }));
+  mapa.rotation.x = -PI / 2; mapa.position.set(TX, MESA + 0.002, TZ + ZC); mapa.receiveShadow = true; mesa.add(mapa);
   sombras(mesa); mapa.castShadow = false;
   const M = (x, z, y = 0) => V3(TX + x, MESA + 0.002 + y, TZ + z);
-  // ruta: de la caja al destino, por las calles
-  const RUTA = [[-0.75, 0.5], [0, 0.5], [0, 0], [0.75, 0], [0.75, -0.5], [1.0, -0.5]];
+  // ruta: de la caja (abajo, cerca de la cámara) al destino (arriba, junto al conductor), por las calles
+  const RUTA = [[-0.75, 1.75], [-0.75, 1.25], [-0.25, 1.25], [-0.25, 0.25], [1.0, 0.25], [1.0, -0.5]];
   const camino = new THREE.CurvePath();
-  for (let i = 1; i < RUTA.length; i++) camino.add(new THREE.LineCurve3(M(RUTA[i - 1][0], RUTA[i - 1][1], 0.014), M(RUTA[i][0], RUTA[i][1], 0.014)));
+  for (let i = 1; i < RUTA.length; i++) camino.add(new THREE.LineCurve3(M(RUTA[i - 1][0], RUTA[i - 1][1], 0.016), M(RUTA[i][0], RUTA[i][1], 0.016)));
   const rutaM = new THREE.MeshStandardMaterial({ color: DRC.naranja, emissive: DRC.naranja, emissiveIntensity: 0.25, roughness: 0.5 });
-  const rutaGeo = new THREE.TubeGeometry(camino, 240, 0.016, 8, false);
+  const rutaGeo = new THREE.TubeGeometry(camino, 400, 0.024, 8, false);
   const ruta = new THREE.Mesh(rutaGeo, rutaM); ruta.castShadow = false; mesa.add(ruta);
-  const RN = rutaGeo.index.count;
-  const esquinas = RUTA.slice(1, -1).map(([x, z]) => { const e = mesh(G.sph(0.016, 12), rutaM, false); e.position.copy(M(x, z, 0.014)); mesa.add(e); return e; });
-  const cajita = caja(); cajita.scale.setScalar(0.42); cajita.position.copy(M(-0.92, 0.5)); cajita.rotation.y = 0.2; mesa.add(cajita);
-  const destino = pin(); destino.position.copy(M(1.0, -0.5)); mesa.add(destino);
-  // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas y las manos)
-  const LIBRE = [[-0.375, 0.25, 0.32], [0.375, -0.25, 0.32], [0.375, 0.135, 0.26], [-0.92, 0.5, 0.25], [1.0, -0.5, 0.18], [0.52, -0.82, 0.3], [1.28, -0.82, 0.3]];
+  const RN = rutaGeo.index.count, LRUTA = camino.getLength();
+  const esquinas = RUTA.slice(1, -1).map(([x, z]) => { const e = mesh(G.sph(0.024, 12), rutaM, false); e.position.copy(M(x, z, 0.016)); mesa.add(e); return e; });
+  const cajita = caja(); cajita.scale.setScalar(0.5); cajita.position.copy(M(-0.75, 1.93)); cajita.rotation.y = 0.15; mesa.add(cajita);
+  const destino = pin(); destino.scale.setScalar(1.3); destino.position.copy(M(1.0, -0.5)); mesa.add(destino);
+  // Distancia: hitos (discos blancos con borde naranja) cada 0.5 a lo largo de la
+  // ruta, que saltan uno tras otro desde la caja hasta el destino en «distancia».
+  const hitos = [];
+  for (let d = 0.5; d < LRUTA - 0.2; d += 0.5) {
+    const h = new THREE.Group(), P = camino.getPointAt(d / LRUTA);
+    h.add(at(mesh(G.cyl(0.06, 0.06, 0.03, 28), mat(DRC.naranja, { r: 0.55 })), 0, 0.015, 0));
+    h.add(at(mesh(G.cyl(0.04, 0.04, 0.012, 28), mat("#fbfaf6", { r: 0.6 })), 0, 0.034, 0));
+    h.position.set(P.x, MESA + 0.002, P.z); h.userData.k = d / LRUTA; mesa.add(sombras(h)); hitos.push(h);
+  }
+  // fichas: tráfico, tiempo y distancia (ronda 2: el doble de grandes)
+  const P_TRAF = [-0.8, -0.1], P_TIEM = [0.05, -0.35], P_DIST = [0.66, 0.53];
+  // edificios chicos de colores en las manzanas (lejos de la ruta, las fichas, los hitos y las manos)
+  // lugares libres: las fichas, la regla, la caja, el destino, las manos de A y la ruta con sus hitos
+  const LIBRE = [[...P_TRAF, 0.45], [...P_TIEM, 0.4], [-0.75, 1.93, 0.25], [1.0, -0.5, 0.2], [0.59, -0.86, 0.3], [1.31, -0.86, 0.3]];
+  const dRuta = (x, z) => { let d = 9; for (let i = 1; i < RUTA.length; i++) { const [ax, az] = RUTA[i - 1], [bx, bz] = RUTA[i], vx = bx - ax, vz = bz - az, k = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)); d = Math.min(d, Math.hypot(x - ax - vx * k, z - az - vz * k)); } return d; };
   const colores = ["#f4b9c4", "#ade6cf", "#f6e6c6", "#a9d8f1", "#f3b27f"];
   const rb = prng(17), edif = [];
-  for (let x = -1.375; x < 1.1; x += 0.25) for (let z = -0.625; z < 1; z += 0.25) {
+  for (let x = -1.375; x < 1.1; x += 0.25) for (let z = -0.625; z < Z1 - 0.1; z += 0.25) {
     if (x > COSTA(z) - 0.15) continue;
     if (LIBRE.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.1)) continue;
+    if (Math.abs(x - P_DIST[0]) < 0.7 && Math.abs(z - P_DIST[1]) < 0.3) continue; // la regla
+    if (dRuta(x, z) < 0.2) continue;
     if (rb() < 0.35) continue;
     const h = 0.04 + rb() * 0.1, w = 0.1 + rb() * 0.05;
     const e = mesh(G.box(w, h, w, 0.012), mat(colores[Math.floor(rb() * 5)], { r: 0.8 })); e.position.copy(M(x, z, h / 2)); mesa.add(e); edif.push(e);
     if (rb() < 0.25) { const ar = mesh(G.sph(0.045, 12), mat("#5fae4e", { r: 0.8 })); ar.position.copy(M(x + 0.08, z + 0.08, 0.045)); mesa.add(ar); }
   }
-  // fichas: tráfico, tiempo y distancia
-  const fTraf = ficha(); fTraf.position.copy(M(-0.375, 0.25)); mesa.add(fTraf);
+  const fTraf = ficha(); fTraf.position.copy(M(...P_TRAF)); mesa.add(fTraf);
   const a1 = autito("#f4b9c4"); a1.position.set(-0.07, 0, 0.03); a1.rotation.y = 1.4; fTraf.userData.arriba.add(a1);
   const a2 = autito("#a9d8f1"); a2.position.set(0.02, 0, -0.07); a2.rotation.y = 1.7; fTraf.userData.arriba.add(a2);
   const cn2 = cono(0.13); cn2.position.set(0.08, 0, 0.06); fTraf.userData.arriba.add(cn2);
-  const fTiem = ficha(); fTiem.position.copy(M(0.375, -0.25)); mesa.add(fTiem);
-  const rel = reloj(); rel.rotation.x = -0.25; fTiem.userData.arriba.add(rel);
-  const fDist = ficha({ largo: 0.74, r: 0.065 }); fDist.position.copy(M(0.375, 0.135)); mesa.add(fDist);
-  const reg = regla(0.66); fDist.userData.arriba.add(reg);
-  // Ronda 1: cada ficha entera (base, aro y dibujo) nace creciendo en su palabra;
-  // antes no hay nada (los discos vacíos parecían agujeros). Un 25 % más grandes
-  // (la regla solo de ancho: a lo largo topaba con la ruta).
-  const FICHAS = [[fTraf, 14.58, [1.25, 1.25, 1.25]], [fTiem, 15.7, [1.25, 1.25, 1.25]], [fDist, 16.5, [0.86, 1.2, 1.3]]];
-  for (const [fc] of FICHAS) fc.scale.setScalar(0.001);
+  const fTiem = ficha(); fTiem.position.copy(M(...P_TIEM)); mesa.add(fTiem);
+  const rel = reloj(); rel.rotation.x = -0.12; fTiem.userData.arriba.add(rel);
+  const fDist = ficha({ largo: 0.86, r: 0.13 }); fDist.position.copy(M(...P_DIST)); mesa.add(fDist);
+  const reg = regla(0.8, 0.2, 0.05); fDist.userData.arriba.add(reg);
+  // Cada ficha entera nace creciendo en su palabra (ronda 1); ronda 2: el doble
+  // de grande y con un salto (sube, cae y asienta) en su palabra.
+  const FICHAS = [[fTraf, 14.58, [2.4, 2.4, 2.4]], [fTiem, 15.7, [2.2, 2.2, 2.2]], [fDist, 16.5, [1.25, 1.25, 1.25]]];
+  for (const [fc] of FICHAS) { fc.userData.y0 = fc.position.y; fc.scale.setScalar(0.001); }
   sombras(mesa); mapa.castShadow = false; ruta.castShadow = false;
 
   // --- conductores, cartel «Tu oferta» y el de la contraoferta ---
@@ -610,12 +656,17 @@ export async function evaluan(ctx) {
   baseC.add(at(mesh(G.cyl(0.26, 0.3, 0.14, 32), mat("#26272d", { r: 0.6 })), 0, 0.07, 0));
   baseC.add(at(mesh(G.cyl(0.305, 0.305, 0.03, 32), mat(DRC.naranja, { r: 0.55 })), 0, 0.03, 0));
   sombras(baseC);
-  const tuO = cartelOferta("Tu oferta"); tuO.position.set(2.16, 0.14 - 0.05, -1.2); tuO.rotation.y = 0.04; scene.add(tuO);
+  // Ronda 2: en el plano de frente la letra medía 30 px («Tu oferta») y 27 px
+  // («Contraoferta»). Los dos van ahora en dos líneas, con letra más grande,
+  // en tablas apenas más anchas (más anchas chocaban con los brazos de A y B).
+  const TUO_W = 1.1, TUO_H = 0.62;
+  const tuO = cartelOferta(["Tu", "oferta"], { ancho: TUO_W, altoCartel: TUO_H, size: 240 }); tuO.position.set(2.16, 0.14 - 0.05, -1.2); tuO.rotation.y = 0.04; scene.add(tuO);
+  monedaPrecio(tuO, { r: 0.135 }); // ronda 2: el mismo «$» que en la escena de la oferta
   tuO.updateMatrixWorld(true);
   const TUO_P = tuO.position.clone();
   const dis = distintivo(); scene.add(dis);
   // dónde queda pegado: esquina de arriba a la izquierda del cartel
-  const DIS_M = new THREE.Matrix4().multiplyMatrices(tuO.userData.tabla.matrixWorld, new THREE.Matrix4().compose(V3(-0.43, 0.24, 0.03 + 0.02 + 0.004), qEuler(0, 0, 0.14), V3(1, 1, 1)));
+  const DIS_M = new THREE.Matrix4().multiplyMatrices(tuO.userData.tabla.matrixWorld, new THREE.Matrix4().compose(V3(-TUO_W / 2 + 0.07, TUO_H / 2 - 0.04, 0.03 + 0.02 + 0.004), qEuler(0, 0, 0.14), V3(1, 1, 1)));
   const disP = V3(), disQ = new THREE.Quaternion(); DIS_M.decompose(disP, disQ, V3());
   const disX = V3(1, 0, 0).applyQuaternion(disQ), disZ = V3(0, 0, 1).applyQuaternion(disQ);
   ponerMatriz(dis, DIS_M);
@@ -648,8 +699,12 @@ export async function evaluan(ctx) {
   const PA0b = { ...PA0up, bend: 0.12 };
   for (const k of ["shLx", "shLy", "shLz", "elL"]) PA0b[k] = lerp(PA0up[k], BRAZO_L[k], 0.5);
   palmaSobre(A, 1, V3(A.position.x + 0.42, 1.22, -1.12), V3(-0.1, 0, 1).normalize(), PA0b);
-  const PA1 = resolverRigido(RA, CUA, V3(1.36, 1.27, -1.0), disQ);
-  const PA1b = resolverRigido(RA, CUA, disP.clone().add(V3(0, 0, 0.1)).addScaledVector(disX, -0.25), disQ);
+  // Ronda 2: A muestra la palomita en alto, sobre el hombro (17.85 a 18.08), toma
+  // impulso hacia arriba y atrás y la estampa en el cartel en «precio» (18.42).
+  // (Antes la recogía ya pegada al cartel y no se veía que él la pusiera.)
+  const PA1 = resolverRigido(RA, CUA, V3(1.4, 1.68, -1.04), disQ);
+  const PA1up = resolverRigido(RA, CUA, V3(1.22, 1.8, -1.16), disQ);
+  const PA1b = resolverRigido(RA, CUA, disP.clone().add(V3(0, 0.1, 0.12)).addScaledVector(disX, -0.28), disQ);
   const H2 = ejesMano(A, 1).p;
   const manoAtA = (p, s) => { A.pose(p); A.updateMatrixWorld(true); return A.userData.arms[s].hand.getWorldPosition(V3()); };
   const PA2out = resolverRigido(RA, CUA, H2.clone().addScaledVector(disX, -0.12).addScaledVector(disZ, -0.13).add(V3(0, 0.06, 0)), disQ);
@@ -661,8 +716,13 @@ export async function evaluan(ctx) {
   const RUTA_R = [[18.95, hR0], [19.15, V3(hR0.x - 0.16, hR0.y - 0.06, -1.42)], [19.35, hR3]];
   const ABIERTA_A = dedosAbiertos(A, 1, 0.1), ABIERTA_L = dedosAbiertos(A, -1, 0.12);
   // B: levanta su cartel con la mano de adentro, por encima del de la clienta
-  const contra = cartelOferta("Contraoferta", { ancho: 1.2, altoCartel: 0.6, palo: 1.1 }); scene.add(contra);
+  const contra = cartelOferta(["Contra-", "oferta"], { ancho: 1.3, altoCartel: 0.66, palo: 1.1 }); scene.add(contra);
   const nB = V3(0.96, 0, -0.29).normalize(), fB = V3(0.29, 0, 0.96).normalize();
+  // Ronda 2: en el muñeco los dedos nacen en la mitad del grosor de la palma y no
+  // alcanzaban a dar la vuelta al palo (el puño quedaba al lado). En esta mano los
+  // nudillos se corren hacia la cara de la palma: los dedos rodean el palo y sus
+  // puntas lo cruzan por delante, a la vista de la cámara.
+  for (const f of dedosDe(B, -1)) f.position.x += 0.05;
   const CUB = { bend: 0.0, nod: -0.02, shRx: 0.06, shRz: 0.16, elR: -0.3, shLx: 0.08, shLz: 0.14, elL: -0.28 };
   const PB2 = { ...CUB, bend: -0.05, nod: -0.1, side: -0.05, cock: -0.06 };
   agarrePalo(B, -1, V3(2.38, 1.72, -1.32), nB, fB, PB2);
@@ -694,7 +754,6 @@ export async function evaluan(ctx) {
   // Ronda 1: el giro de la vista de arriba a la de frente dura 1.0 s con curva
   // seno (antes 0.8 s con curva cúbica: el tramo rápido duraba 0.4 s).
   const T_CAM0 = 16.85, T_CAM1 = 17.85;
-  const DZ0 = 0.2; // vista de arriba un poco más abajo (el casco entraba en los 220 px de arriba)
   const update = (t) => {
     // ruta que se dibuja y fichas que se encienden
     const kr = seg(t, 12.6, 13.6, E.inOut);
@@ -705,6 +764,8 @@ export async function evaluan(ctx) {
     for (const [fc, tw, S] of FICHAS) {
       const k = Math.max(0.001, E.outBack(seg(t, tw - 0.12, tw + 0.3, E.lin)));
       fc.scale.set(S[0] * k, S[1] * k, S[2] * k); fc.visible = k > 0.002;
+      fc.position.y = fc.userData.y0 + 0.12 * Math.sin(PI * seg(t, tw - 0.04, tw + 0.32, E.lin)) ** 1.5; // salta en su palabra
+
       fc.userData.aroM.emissiveIntensity = 2.2 * seg(t, tw - 0.08, tw + 0.15) * (1 - 0.45 * seg(t, tw + 0.5, tw + 1.0));
     }
     // cartel «Tu oferta» y su base: crecen desde el piso durante el giro de cámara
@@ -713,8 +774,10 @@ export async function evaluan(ctx) {
     tuO.scale.setScalar(kt); tuO.position.set(TUO_P.x, TUO_P.y * kt, TUO_P.z); tuO.visible = kt > 0.002;
     rel.userData.mm.rotation.z = -Math.max(0, t - 15.62) * 5.5; rel.userData.hh.rotation.z = -0.8 - Math.max(0, t - 15.62) * 0.46;
     reg.scale.x = Math.max(0.001, seg(t, 16.42, 16.85, E.out));
+    // hitos de la distancia: saltan uno tras otro de la caja al destino (16.5 a 17.0)
+    for (const h of hitos) { const kh = Math.max(0.001, E.outBack(seg(t, 16.5 + h.userData.k * 0.5, 16.5 + h.userData.k * 0.5 + 0.25, E.lin))); h.scale.setScalar(kh); h.visible = kh > 0.002; }
     // A: mira cada ficha; después se endereza y pega el distintivo
-    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.2, PA1b, E.inOut], [18.42, PA2, E.in], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
+    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.08, PA1], [18.22, PA1up, E.inOut], [18.35, PA1b, E.in], [18.42, PA2, E.out], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
     const mira = t < 14.4 ? -0.15 : t < 15.5 ? -0.62 : t < 16.35 ? -0.42 : -0.3;
     const miraS = lerp(-0.15, mira, seg(t, t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35, (t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35) + 0.3));
     pA.look = lerp(miraS, -0.05, seg(t, 17.2, 17.6)) + 0.42 * seg(t, 19.55, 19.85) * (1 - seg(t, 20.6, 20.9));
@@ -764,7 +827,9 @@ export async function evaluan(ctx) {
     // cámara: del mapa a los conductores, sin corte
     const kc = seg(t, T_CAM0, T_CAM1, E.inOutSine);
     const k1 = seg(t, 12.25, T_CAM0, E.lin);
-    const P0 = V3(lerp(0.3, 0.42, k1), lerp(7.3, 6.9, k1), lerp(5.9, 5.4, k1) - DZ0), L0 = V3(lerp(0.32, 0.38, k1), 0.95, lerp(0.62, 0.55, k1) - DZ0);
+    // Ronda 2: más baja y más atrás (el casco llegaba a y 140 y tapaba la cara):
+    // se ve la cara bajo el casco y el mapa, más hondo, llena hasta abajo.
+    const P0 = V3(lerp(0.12, 0.16, k1), lerp(5.6, 5.5, k1), lerp(6.6, 6.45, k1)), L0 = V3(lerp(0.12, 0.15, k1), 0.95, 0.05);
     const P1 = V3(2.3, 4.1, 9.25), L1 = V3(2.3, 0.98, -1.1);
     const k2 = seg(t, T_CAM1, 21.3, E.lin);
     P1.z -= 0.35 * k2; P1.x -= 0.05 * k2;
@@ -772,7 +837,7 @@ export async function evaluan(ctx) {
     const L = L0.clone().lerp(L1, kc); camera.lookAt(L.x, L.y, L.z);
   };
   update(12.6);
-  if (globalThis.__dbgD) globalThis.__dbgD.evaluan = { THREE, scene, camera, A, B, tuO, contra, dis, mesa, tapa, fTraf, fTiem, fDist, ruta, edif, baseC };
+  if (globalThis.__dbgD) globalThis.__dbgD.evaluan = { THREE, scene, camera, A, B, tuO, contra, dis, mesa, tapa, fTraf, fTiem, fDist, ruta, edif, baseC, hitos, cajita, destino, rel, reg, miami: [MIAMI[0], MIAMI[1], 0, MIAMI[3], Z1] };
   return { scene, camera, update, bloom: 0.7, envI: 0.55 };
 }
 

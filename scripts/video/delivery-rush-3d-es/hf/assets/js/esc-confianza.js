@@ -106,6 +106,14 @@ function palma(m, s) {
   const h = m.userData.arms[s].hand; h.updateMatrixWorld(true);
   return { c: h.getWorldPosition(V()), n: V(-s, 0, 0).transformDirection(h.matrixWorld), y: V(0, -1, 0).transformDirection(h.matrixWorld) };
 }
+// Al caminar, walk() hunde el pie de apoyo hasta 2 cm en el piso: se sube el
+// cuerpo lo justo para que la suela más baja quede a 5 mm (como de pie).
+const _bp = new THREE.Box3();
+function pisar(m) {
+  m.updateMatrixWorld(true);
+  const y = Math.min(_bp.setFromObject(m.userData.legs[-1].hip, true).min.y, _bp.setFromObject(m.userData.legs[1].hip, true).min.y);
+  if (y < 0.005) { m.userData.body.position.y += 0.005 - y; m.updateMatrixWorld(true); }
+}
 const ANCHO_PALMA = 0.115 * 0.72; // medio grueso de la palma (en la dirección de su normal)
 
 // Matriz de un objeto respecto de otro (para «pegarlo» y moverlo con él).
@@ -337,17 +345,18 @@ export async function pago(ctx) {
     paso: [26.2, 26.75], alcanza: [26.62, 27.08], cierra: [27.08, 27.2], cambioCaja: 27.24, suelta: [27.27, 27.7],
     // Él da un paso atrás, gira por delante (de cara a la cámara) y baja la
     // caja al taburete que tiene a su lado; la suelta y vuelve a mirarla.
-    atras: [27.35, 27.75], gira: [27.42, 27.95], baja: [27.95, 28.42], abreDedos: [28.42, 28.52], deja: [28.5, 28.74],
-    // Se aparta un paso del taburete antes de girar (las manos no rozan la caja).
-    retro: [28.68, 28.98], vuelve: [28.9, 29.28], adelante: [28.95, 29.3],
+    // Cada giro dura 0.65 s con frenado suave (89°: nunca 90° en menos de 0.5 s).
+    atras: [27.35, 27.95], gira: [27.38, 28.03], baja: [28.03, 28.47], abreDedos: [28.47, 28.56], deja: [28.54, 28.78],
+    // Se aparta un paso del taburete mientras empieza a girar (las manos no rozan la caja).
+    retro: [28.7, 29.0], vuelve: [28.92, 29.57], adelante: [29.0, 29.48],
     // Ella saca el fajo («Pagas en efectivo», 28.5 a 29.5); él lo toma por la
     // otra punta, ella abre la mano y él se lo lleva y lo sostiene.
     ofrece: [28.5, 28.98], billetesCrecen: [28.66, 28.98], cierraCl: [28.98, 29.1],
-    recibe: [29.2, 29.62], cierraCo: [29.62, 29.72], cambio: 29.74, abreCl: [29.74, 29.84], saleCl: [29.84, 30.12], bajaCl: [30.12, 30.55], levanta: [30.08, 30.42], guarda: [30.42, 30.9],
+    recibe: [29.45, 29.78], cierraCo: [29.78, 29.86], cambio: 29.88, abreCl: [29.88, 29.97], saleCl: [29.97, 30.22], bajaCl: [30.22, 30.62], levanta: [30.2, 30.5], guarda: [30.5, 30.95],
     grua: [30.95, 31.95], tarjeta: [31.3, 31.85], candado: [31.75, 32.2], sacude: 32.2,
     fichas: [32.95, 33.35], vuelan: [33.4, 33.92], clic: 33.92, abre: [34.0, 34.6], ok: [34.5, 34.95],
   };
-  const ATRAS = 0.04, RFIN = 0.75, BAJA = 0.16;
+  const ATRAS = 0.6, RFIN = 0.7, BAJA = 0.16; // ATRAS: paso a su derecha (el taburete queda a su lado, no delante)
   const { scene, camera, key: sol } = stage({ top: "#7cc6d6", bottom: "#ffe1bd", fog: "#f6dcc0", fogNear: 14, fogFar: 40, keyColor: "#ffe0bb", key: 2.9, keyPos: [5, 9, 6], rimColor: "#a9d8ff", rim: 1.1, rimPos: [-5, 5, -6], hemiTop: "#d4ecff", hemiBottom: "#7a5a3c", hemi: 0.62, shadowSize: 7, fov: 40 });
   sol.target.position.set(0, 0, -0.5);
 
@@ -400,7 +409,9 @@ export async function pago(ctx) {
   const XCL = -0.82, XCO = 0.66, XCL0 = -1.22, XCOB = 0.55; // XCOB: él vuelve más cerca para el pago
   const cj = caja({ ancho: 0.42, fondo: 0.64, alto: 0.46 }); // alta: los dedos quedan en la cara, sin pasar el borde de abajo
   const CY = 1.0;
-  const RCL = PI / 2 - 0.15, RCO = -PI / 2 + 0.15; // se miran, abiertos un poco hacia la cámara
+  // Ella casi de perfil; él en tres cuartos hacia la cámara (se le ve la cara
+  // bajo el casco), con la cabeza girada un poco hacia ella.
+  const RCL = PI / 2 - 0.15, RCO = -0.85, LOOK_CO = 0.1;
   cl.position.set(XCL, 0, 0); cl.rotation.y = RCL;
   co.position.set(XCO, 0, 0); co.rotation.y = RCO;
   const clBody = cl.userData.body, coBody = co.userData.body;
@@ -488,9 +499,10 @@ export async function pago(ctx) {
   ARCO.add(at(mesh(G.cyl(TRC, TRC, 0.26, 12), ARCO.children[0].material), 0, -0.13, 0));
   const POS_CAND = V(TC.x, TC.y - 0.62, TC.z + 0.28);
   const ok = palomita(0.17); ok.position.set(0.56, 0.24, 0.04); tj.add(ok);
-  const fichaA = fichaPrecio(-1, "Tu oferta"), fichaB = fichaPrecio(1, "Acepto");
+  // Fichas grandes: la letra mide 40 px o más en el video.
+  const FW = 1.5, fichaA = fichaPrecio(-1, "Tu oferta", { ancho: FW, alto: 0.74 }), fichaB = fichaPrecio(1, "Acepto", { ancho: FW, alto: 0.74 });
   scene.add(fichaA, fichaB);
-  const META = V(TC.x, TC.y + 0.98, TC.z + 0.1);
+  const META = V(TC.x, TC.y + 1.1, TC.z + 0.1);
   const chispas = sparkles(40, "#ffd9a8", 0.12, 61); scene.add(chispas);
 
   const vCam = V(), vTg = V();
@@ -519,6 +531,7 @@ export async function pago(ctx) {
       if (t >= T.abreCl[0]) ponDedos(cl, -1, gCl.pinza, gCl.alto, seg(t, ...T.abreCl));
       if (t >= T.bajaCl[0]) ponDedos(cl, -1, gCl.alto, dRest.cl[-1], seg(t, ...T.bajaCl));
     }
+    if (kp > 0 && kp < 1) pisar(cl);
     cl.updateMatrixWorld(true);
 
     // ---------- conductor ----------
@@ -558,7 +571,7 @@ export async function pago(ctx) {
     if (t >= T.recibe[0]) { const kr = clamp((t - T.recibe[0]) / (T.recibe[1] - T.recibe[0])); pk = kr < 0.45 ? mezcla(REST_CO, entra[0], E.inOut(kr / 0.45)) : poseEn(entra, E.out((kr - 0.45) / 0.55)); }
     if (t >= T.levanta[0]) pk = poseEn(sube, seg(t, ...T.levanta));
     if (t >= T.guarda[0]) pk = mezcla(sube.at(-1), P_CO_GUARDA, seg(t, ...T.guarda));
-    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
+    posar(co, { ...pk, hipL: pasoCo.hipL ?? 0, hipR: pasoCo.hipR ?? 0, knL: pasoCo.knL ?? 0, knR: pasoCo.knR ?? 0, y: pasoCo.y ?? 0, look: LOOK_CO * (1 - (kg - kv)), nod: (t > 31 ? lerp(0.05, -0.3, seg(t, 31.4, 32.1)) : 0.05), blink: blinkAt(t, 4), smile: 1 + 0.25 * seg(t, 29.7, 30.2) });
     // Dedos de él: llega con los dedos estirados y los cierra quieto; al soltar
     // los abre primero (quieto) y después aleja la mano.
     for (const s of [-1, 1]) {
@@ -570,6 +583,7 @@ export async function pago(ctx) {
     }
     if (t >= T.recibe[0]) ponDedos(co, 1, dRest.co[1], gCo.alto, seg(t, T.recibe[0], T.recibe[0] + 0.25));
     if (t >= T.cierraCo[0]) ponDedos(co, 1, gCo.alto, gCo.pinza, seg(t, ...T.cierraCo));
+    if (enMarcha !== undefined) pisar(co);
     co.updateMatrixWorld(true);
     ponCaja();
 
@@ -601,11 +615,11 @@ export async function pago(ctx) {
 
     // Fichas: crecen sobre cada cabeza, vuelan y encajan con un clic.
     const kf = seg(t, ...T.fichas, E.outBack), kvue = seg(t, ...T.vuelan, E.inOut);
-    for (const [f, x0, sgn] of [[fichaA, XCL + 0.1, -1], [fichaB, XCO - 0.1, 1]]) {
+    for (const [f, x0, sgn] of [[fichaA, META.x - 0.55, -1], [fichaB, META.x + 0.55, 1]]) {
       f.visible = kf > 0.001;
-      const p0 = V(x0 + sgn * 0.3, 2.85, 0.1);
+      const p0 = V(x0, META.y + 0.04, META.z); // nacen a los lados, arriba de la tarjeta
       const p1 = V(META.x, META.y, META.z);
-      const p = p0.clone().lerp(p1, kvue); p.y += Math.sin(kvue * PI) * 0.35;
+      const p = p0.clone().lerp(p1, kvue); p.y += Math.sin(kvue * PI) * 0.12;
       f.position.copy(p);
       const rebote = t > T.clic ? Math.sin(clamp((t - T.clic) / 0.3) * PI) * 0.08 : 0;
       f.scale.setScalar(Math.max(0.001, kf * (0.75 + 0.25 * kvue)) * (1 + rebote));
@@ -708,17 +722,18 @@ export async function chat(ctx) {
     const cj1 = caja({ ancho: 0.5, alto: 0.36, fondo: 0.4 }); cj1.position.set(1.0, 0, 2.8); cj1.rotation.y = 0.3; scene.add(cj1); const cj2 = caja({ ancho: 0.4, alto: 0.3, fondo: 0.34 }); cj2.position.set(1.05, 0.362, 2.78); cj2.rotation.y = -0.1; scene.add(cj2); }
   { const bz = new THREE.Group(); bz.position.set(2.2, 0, 3.6); scene.add(bz); bz.add(at(mesh(G.box(0.12, 0.9, 0.12, 0.03), mat("#3a3b42", { r: 0.6 })), 0, 0.45, 0)); bz.add(at(mesh(G.box(0.6, 0.42, 0.42, 0.1), mat("#3f8fd8", { r: 0.6 })), 0, 1.05, 0)); bz.add(at(mesh(G.box(0.36, 0.04, 0.02, 0.01), mat("#1b1c21", { r: 0.6 })), 0, 1.12, 0.215)); }
   // Dueños, cada uno bajo su teléfono (que flota sobre su cabeza).
-  const XP = 0.845;
+  // Teléfonos un poco más separados: entre los dos cabe un muro ancho.
+  const XP = 0.95;
   const cl = clienta(); cl.position.set(-XP, 0, -0.75); cl.rotation.y = 0.28; scene.add(cl);
   const co = conductor({ casco: true, visorAbierto: 1 }); co.position.set(XP, 0, -0.75); co.rotation.y = -0.28; scene.add(co);
   for (const m of [cl, co]) m.add(blob(0.42, 0.35));
   // Teléfonos grandes (un poco más bajos de lo normal: caben sobre las cabezas).
-  const ESC = 2.3, ESCY = 0.72, YTEL = 2.5;
+  const ESC = 2.1, ESCY = 0.72, YTEL = 2.5;
   const telA = telefono({ ancho: 0.56 }), telB = telefono({ ancho: 0.56 });
   for (const [tl, s] of [[telA, -1], [telB, 1]]) { tl.scale.set(ESC, ESC * ESCY, ESC); tl.position.set(s * XP, YTEL, -0.2); tl.rotation.y = -s * 0.04; scene.add(tl); }
   // Pantallas propias (letra grande: 40 px o más en el video).
   const PW = 0.56 - 0.075, PH = 0.56 * 1.95 - 0.09, CW = 512, CH = Math.round((512 * PH * ESCY) / PW);
-  const FT = 74, LH = 80, Y0 = 186;
+  const FT = 80, LH = 84, Y0 = 158;
   const medir = document.createElement("canvas").getContext("2d");
   function forma(texto) { medir.font = `700 ${FT}px Poppins`; const lineas = partir2(medir, texto, CW - 108); return { lineas, bh: 36 + lineas.length * LH, bw: Math.min(CW - 40, Math.max(...lineas.map((l) => medir.measureText(l).width)) + 56) }; }
   function pantallaChat(tl, nombre, inicial) {
@@ -731,12 +746,12 @@ export async function chat(ctx) {
       const k = JSON.stringify(globos); if (k === clave) return; clave = k;
       const c = cv.getContext("2d");
       c.fillStyle = "#f4f1ec"; c.fillRect(0, 0, CW, CH);
-      c.fillStyle = "#17181c"; c.fillRect(0, 0, CW, 150);
-      c.fillStyle = DRC.naranja; c.beginPath(); c.arc(74, 78, 46, 0, PI * 2); c.fill();
-      c.fillStyle = "#fff"; c.font = "700 40px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(inicial, 74, 81);
-      c.textAlign = "left"; c.font = "700 50px Poppins"; c.fillText(nombre, 138, 66);
-      c.fillStyle = "#7be08a"; c.beginPath(); c.arc(148, 116, 10, 0, PI * 2); c.fill();
-      c.fillStyle = "rgba(255,255,255,0.75)"; c.font = "600 32px Poppins"; c.fillText("en línea", 168, 118);
+      // Cabecera: solo el nombre («en línea» no se leía a 40 px y se quitó).
+      // El nombre, centrado y grande (sin el círculo de iniciales: no cabía a 40 px).
+      c.fillStyle = "#17181c"; c.fillRect(0, 0, CW, 138);
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.letterSpacing = "-3px"; let fn = 92; c.font = `700 ${fn}px Poppins`; while (c.measureText(nombre).width > CW - 20 && fn > 40) { fn -= 2; c.font = `700 ${fn}px Poppins`; }
+      c.fillText(nombre, CW / 2, 74); c.textAlign = "left"; c.letterSpacing = "0px";
       let y = Y0;
       c.font = `700 ${FT}px Poppins`;
       for (const gb of globos) {
@@ -757,19 +772,30 @@ export async function chat(ctx) {
     pl.userData.dibujar([]);
     return pl;
   }
-  const scrA = pantallaChat(telA, "Tu conductor", "DR"), scrB = pantallaChat(telB, "Clienta", "C");
-  // El muro gris (la ventanilla del intermediario) entre los dos.
+  const scrA = pantallaChat(telA, "Conductor", "DR"), scrB = pantallaChat(telB, "Clienta", "C");
+  // El muro del intermediario: una pared gris ancha, de la altura de los
+  // teléfonos, con un mostrador abajo y un letrero de app gris con «%» (la
+  // comisión). Separa las dos pantallas; con «sin» (38.11) se hunde en 0.5 s.
   const muro = new THREE.Group(); scene.add(muro);
-  const gris = mat("#8e9097", { r: 0.85 }), gris2 = mat("#6f727a", { r: 0.8 });
-  const MZ = -0.75, MD = 1.4, MH = 3.3, MW = 0.3;
+  const gris = mat("#8b8e96", { r: 0.85 }), gris2 = mat("#6a6d75", { r: 0.8 }), gris3 = mat("#a3a6ad", { r: 0.85 });
+  const MZ = -0.5, MD = 0.9, MH = 3.92, MW = 0.56, BW = 0.6, BH = 1.12; // las manos de los dos quedan a más de 4 cm
   muro.add(at(mesh(G.box(MW, MH, MD, 0.05), gris), 0, MH / 2, MZ));
-  muro.add(at(mesh(G.box(MW + 0.08, 0.14, MD + 0.08, 0.04), gris2), 0, MH + 0.02, MZ));
-  // Ventanilla cerrada (persiana) en la cara de adelante.
+  muro.add(at(mesh(G.box(MW + 0.04, 0.14, MD + 0.06, 0.04), gris2), 0, MH + 0.02, MZ));
+  // Mostrador de abajo (más ancho), con su tapa.
+  muro.add(at(mesh(G.box(BW, BH, MD, 0.05), gris3), 0, BH / 2, MZ));
+  muro.add(at(mesh(G.box(BW, 0.08, MD + 0.06, 0.03), gris2), 0, BH + 0.02, MZ));
   const vz = MZ + MD / 2;
-  muro.add(at(mesh(G.box(0.24, 0.6, 0.05, 0.02), gris2), 0, 1.55, vz + 0.02));
-  for (let i = 0; i < 5; i++) muro.add(at(mesh(new THREE.BoxGeometry(0.19, 0.018, 0.02), mat("#585b63", { r: 0.8 }), false), 0, 1.34 + i * 0.105, vz + 0.05));
-  muro.add(at(mesh(G.box(0.3, 0.06, 0.16, 0.02), gris2), 0, 1.2, vz + 0.08));
-  const ranura = at(mesh(new THREE.BoxGeometry(MW + 0.04, 0.004, MD + 0.04), mat("#7a7c82", { r: 0.9 }), false), 0, 0.006, MZ); scene.add(ranura);
+  // Ventanilla con persiana cerrada en el mostrador.
+  muro.add(at(mesh(G.box(0.46, 0.5, 0.04, 0.02), gris2), 0, 0.68, vz + 0.02));
+  for (let i = 0; i < 5; i++) muro.add(at(mesh(new THREE.BoxGeometry(0.4, 0.03, 0.02), mat("#585b63", { r: 0.8 }), false), 0, 0.5 + i * 0.09, vz + 0.045));
+  // Letrero de app gris con «%», a la altura de las pantallas.
+  { const tx = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#5d6068"; roundRect(c, 8, 8, w - 16, h - 16, 56); c.fill(); c.fillStyle = "#e9eaee"; c.font = "700 170px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("%", w / 2, h / 2 + 10); });
+    muro.add(at(mesh(G.box(0.48, 0.48, 0.05, 0.06), gris2), 0, 3.2, vz + 0.02));
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.44), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); pl.position.set(0, 3.2, vz + 0.05); muro.add(pl); }
+  // Franjas de barrera (gris claro y oscuro) arriba del letrero.
+  for (let i = 0; i < 3; i++) muro.add(at(mesh(G.box(MW, 0.08, 0.03, 0.01), i % 2 ? gris3 : gris2), 0, 3.6 + i * 0.1, vz + 0.02));
+  muro.traverse((x) => { if (x.isMesh) x.castShadow = true; });
+  const ranura = at(mesh(new THREE.BoxGeometry(BW + 0.06, 0.004, MD + 0.06), mat("#6f7177", { r: 0.9 }), false), 0, 0.006, MZ); scene.add(ranura);
   const polvo = sparkles(36, "#d8c6aa", 0.16, 9); scene.add(polvo); polvo.material.blending = THREE.NormalBlending; polvo.material.opacity = 0.0;
   // Camino directo (se dibuja con el último globo).
   const camino = new THREE.Group(); scene.add(camino);
@@ -784,10 +810,10 @@ export async function chat(ctx) {
   const slots = []; { let y = Y0; for (const m of MSG) { const f = forma(m.txt); slots.push({ y, ...f }); y += f.bh + 22; } }
   const enPantalla = (tl, cx, cy) => { tl.updateMatrixWorld(true); return tl.localToWorld(V((cx / CW - 0.5) * PW, (0.56 * 1.95) / 2 + (0.5 - cy / CH) * PH, 0.12)); };
   const anchoMundo = (bw) => (bw / CW) * PW * ESC;
-  const YALTO = MH + 0.14 + 0.52;
+  const YALTO = MH + 0.25; // el globo pasa por delante (z 0.5) y por encima del muro
   const linea = mesh(new THREE.BoxGeometry(1, 0.04, 0.04), new THREE.MeshBasicMaterial({ color: new THREE.Color(DRC.naranja).multiplyScalar(1.6), transparent: true, opacity: 0.9 }), false);
   camino.add(linea);
-  const T = { muro: [38.12, 38.85] };
+  const T = { muro: [38.11, 38.61] };
   const bob = (t, s) => Math.sin(t * 1.6 + s) * 0.025;
   function update(t) {
     telA.position.y = YTEL + bob(t, 0); telB.position.y = YTEL + bob(t, 1.7);
@@ -811,27 +837,28 @@ export async function chat(ctx) {
       const e = E.inOut(k);
       if (m.arco > 0) {
         // Sube, cruza por encima del muro y baja al otro (nunca pasa delante del muro).
-        const cam = new THREE.CatmullRomCurve3([A, V(A.x * 0.55, YALTO, 0.35), V(0, YALTO + 0.08, 0.35), V(B.x * 0.55, YALTO, 0.35), B], false, "centripetal");
+        const cam = new THREE.CatmullRomCurve3([A, V(A.x * 0.6, YALTO, 0.5), V(0, YALTO + 0.08, 0.5), V(B.x * 0.6, YALTO, 0.5), B], false, "centripetal");
         g.position.copy(cam.getPoint(e));
       } else g.position.lerpVectors(A, B, e);
       const fin = anchoMundo(sl.bw) / g.userData.ancho;
       const crece = seg(t, m.vuela[0] - 0.05, m.vuela[0] + 0.2, E.outBack), encoge = seg(t, m.vuela[1] - 0.25, m.vuela[1], E.inOut);
       // El último cruza recto a la altura de su renglón: no pasa de su tamaño (no tapa los de arriba).
-      const tope = m.arco > 0 ? 0.8 : fin;
+      const tope = m.arco > 0 ? 0.65 : fin;
       g.scale.setScalar(Math.max(0.001, lerp(fin, tope, crece) * lerp(1, fin / tope, encoge)));
       if (t > m.vuela[1] - 0.06) g.scale.multiplyScalar(Math.max(0.001, 1 - seg(t, m.vuela[1] - 0.06, m.vuela[1] + 0.02)));
       g.rotation.z = 0;
     });
-    // Muro: baja y desaparece; queda la ranura y un poco de polvo.
-    const km = seg(t, ...T.muro, E.inOut);
-    muro.position.y = -(MH + 0.2) * km; muro.visible = km < 0.999;
-    const kp = clamp((t - T.muro[0] - 0.1) / 0.9);
+    // Muro: se hunde en el piso en 0.5 s (acelera; un tirón chico al empezar)
+    // y desaparece; queda la ranura y una nube de polvo.
+    const km = seg(t, ...T.muro, E.in), tiron = Math.sin(clamp((t - T.muro[0] + 0.12) / 0.12) * PI) * 0.04;
+    muro.position.y = -(MH + 0.25) * km + tiron; muro.visible = km < 0.999;
+    const kp = clamp((t - T.muro[0] - 0.05) / 0.9);
     polvo.visible = kp > 0 && kp < 1;
     const pa = polvo.geometry.attributes.position;
-    polvo.userData.seeds.forEach(([a, b, c, d], i) => { pa.setXYZ(i, (a - 0.5) * 1.0 * (0.4 + E.out(kp)), 0.05 + b * 0.5 * E.out(kp), MZ + (c - 0.5) * MD); });
+    polvo.userData.seeds.forEach(([a, b, c, d], i) => { pa.setXYZ(i, (a - 0.5) * 1.5 * (0.4 + E.out(kp)), 0.05 + b * 0.6 * E.out(kp), MZ + (c - 0.5) * MD); });
     pa.needsUpdate = true; polvo.material.opacity = 0.7 * (1 - kp);
     // Camino directo naranja: un puente corto entre los dos teléfonos.
-    const kl = seg(t, 38.95, 39.45, E.inOut), pA = V(-0.5, YTEL + 0.06, -0.05), pB = V(0.5, YTEL + 0.06, -0.05);
+    const kl = seg(t, 38.95, 39.45, E.inOut), pA = V(-0.36, YTEL + 0.06, -0.05), pB = V(0.36, YTEL + 0.06, -0.05);
     camino.visible = kl > 0.001;
     linea.scale.set(Math.max(0.001, pA.distanceTo(pB) * kl), 1, 1);
     linea.position.lerpVectors(pA, pA.clone().lerp(pB, kl), 0.5);
@@ -841,8 +868,9 @@ export async function chat(ctx) {
     co.pose({ shLz: 0.14, shRz: 0.16, elL: -0.25, elR: -0.32, nod: -0.3, look: -0.05 - 0.08 * seg(t, 38.2, 38.9), turn: Math.sin(t * 1.1 + 1) * 0.03, blink: blinkAt(t, 1), smile: 1 + 0.3 * sonrB });
     // Cámara: frente, a media altura; se acerca despacio.
     const kc = seg(t, 35.4, 40.0, E.inOut);
-    camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 2.1, lerp(9.1, 8.8, kc));
-    camera.lookAt(0.1, 1.87, -0.2);
+    const golpe = t > T.muro[1] ? Math.sin((t - T.muro[1]) * 45) * 0.018 * (1 - clamp((t - T.muro[1]) / 0.3)) : 0;
+    camera.position.set(0.1 + Math.sin(t * 0.5) * 0.03, 2.4 + golpe, lerp(9.1, 8.8, kc));
+    camera.lookAt(0.1, 2.17, -0.2);
   }
   if (globalThis.__dbgD) globalThis.__dbgD.chat = { THREE, scene, camera, cl, co, telA, telB, muro, g3, mt };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
@@ -863,14 +891,35 @@ function guirnalda(n, ancho) {
   g.userData.mats = mats;
   return g;
 }
+// Iconos de las tiendas del barrio (sin letras).
+function dibujoTienda(c, icono, x, y, r, tinta) {
+  c.save(); c.translate(x, y); c.fillStyle = tinta; c.strokeStyle = tinta; c.lineCap = "round"; c.lineJoin = "round";
+  if (icono === "cafe") {
+    c.beginPath(); c.moveTo(-r * 0.75, -r * 0.2); c.lineTo(r * 0.55, -r * 0.2); c.lineTo(r * 0.42, r * 0.75); c.lineTo(-r * 0.62, r * 0.75); c.closePath(); c.fill();
+    c.lineWidth = r * 0.16; c.beginPath(); c.arc(r * 0.62, r * 0.2, r * 0.26, -PI / 2, PI / 2); c.stroke();
+    c.lineWidth = r * 0.12; for (const dx of [-0.35, 0, 0.35]) { c.beginPath(); c.moveTo(dx * r, -r * 0.4); c.bezierCurveTo(dx * r - r * 0.18, -r * 0.6, dx * r + r * 0.18, -r * 0.75, dx * r, -r * 0.95); c.stroke(); }
+  } else if (icono === "flor") {
+    c.fillStyle = "#3f8a44"; c.fillRect(-r * 0.06, 0, r * 0.12, r * 0.95);
+    c.fillStyle = tinta; for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; c.beginPath(); c.ellipse(Math.cos(a) * r * 0.42, -r * 0.2 + Math.sin(a) * r * 0.42, r * 0.3, r * 0.3, 0, 0, PI * 2); c.fill(); }
+    c.fillStyle = "#ffd166"; c.beginPath(); c.arc(0, -r * 0.2, r * 0.26, 0, PI * 2); c.fill();
+  } else if (icono === "pan") {
+    c.beginPath(); c.ellipse(0, r * 0.1, r * 0.95, r * 0.55, -0.15, 0, PI * 2); c.fill();
+    c.strokeStyle = "#fbf6ee"; c.lineWidth = r * 0.12; for (const dx of [-0.45, 0, 0.45]) { c.beginPath(); c.moveTo(dx * r - r * 0.12, r * 0.38); c.lineTo(dx * r + r * 0.16, -r * 0.18); c.stroke(); }
+  } else if (icono === "cruz") {
+    c.fillStyle = "#3fae6b"; const a = r * 0.34; c.fillRect(-a, -r * 0.95, a * 2, r * 1.9); c.fillRect(-r * 0.95, -a, r * 1.9, a * 2);
+  }
+  c.restore();
+}
 function tiendaBarrio(o) {
   const e = edificioDeco({ color: o.color, ancho: o.ancho ?? 2.2, alto: o.alto ?? 2.4, fondo: 1.4, pisos: o.pisos ?? 1, luz: 0.05 });
   const vit = [];
   e.traverse((x) => { if (x.isMesh && x.material.emissive && x.material.emissive.getHex() !== 0 && x.material.color.getHexString() === "ffe3a8") vit.push(x.material); });
-  // Letrero chico sobre la puerta.
-  const tex = canvasTex(512, 160, (c, w, h) => { c.fillStyle = "#fbf6ee"; roundRect(c, 4, 4, w - 8, h - 8, 40); c.fill(); c.fillStyle = o.tinta ?? "#e2557a"; c.font = "700 92px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(o.letrero, w / 2, h / 2 + 6); });
-  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.34), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
-  sg.position.set(o.dxLetrero ?? 0, 1.52, 0.7 + 0.32); e.add(sg);
+  // Letrero con un dibujo (taza, flor, pan, cruz): la palabra no cabía a
+  // 40 px en el ancho de la tienda, así que se cambió por un icono.
+  const SW = 0.82, SH = 0.62;
+  const tex = canvasTex(512, Math.round((512 * SH) / SW), (c, w, h) => { c.fillStyle = "#fbf6ee"; roundRect(c, 4, 4, w - 8, h - 8, 60); c.fill(); dibujoTienda(c, o.icono, w / 2, h / 2, h * 0.4, o.tinta ?? "#e2557a"); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+  sg.position.set(o.dxLetrero ?? 0, 1.68, 0.7 + 0.32); e.add(sg);
   const gu = guirnalda(9, (o.ancho ?? 2.2) - 0.2); gu.position.set(0, 1.3, 0.7 + 0.42); e.add(gu);
   e.userData.vit = vit; e.userData.gu = gu.userData.mats;
   return e;
@@ -912,11 +961,11 @@ export async function local(ctx) {
   B.add(at(mesh(G.box(18, 0.1, 6, 0.02), mat("#efe0c8", { r: 0.9 })), 0, 0.05, -5.75));
   const zT = -2.94 - 0.7 - 0.25;
   const tiendas = [
-    tiendaBarrio({ color: "rosa", letrero: "Café", tinta: "#e2557a", ancho: 2.1, alto: 2.4 }),
-    tiendaBarrio({ color: "menta", letrero: "Flores", tinta: "#e2557a", ancho: 2.1, alto: 2.6, pisos: 2, dxLetrero: 0.42 }),
+    tiendaBarrio({ color: "rosa", letrero: "Café", icono: "cafe", tinta: "#8a5a3c", ancho: 2.1, alto: 2.4, dxLetrero: 0.6 }),
+    tiendaBarrio({ color: "menta", letrero: "Flores", icono: "flor", tinta: "#e2557a", ancho: 2.1, alto: 2.6, pisos: 2, dxLetrero: 0.6 }),
     null,
-    tiendaBarrio({ color: "crema", letrero: "Panadería", tinta: "#e9876a", ancho: 2.3, alto: 2.4 }),
-    tiendaBarrio({ color: "celeste", letrero: "Farmacia", tinta: "#ef7d5a", ancho: 2.1, alto: 2.8, pisos: 2, dxLetrero: -0.42 }),
+    tiendaBarrio({ color: "crema", letrero: "Panadería", icono: "pan", tinta: "#d98a3a", ancho: 2.3, alto: 2.4, dxLetrero: -0.62 }),
+    tiendaBarrio({ color: "celeste", letrero: "Farmacia", icono: "cruz", tinta: "#ef7d5a", ancho: 2.1, alto: 2.8, pisos: 2, dxLetrero: -0.6 }),
   ];
   const XS = [-4.6, -2.3, 0, 2.4, 4.75];
   tiendas.forEach((e, i) => { if (e) { e.position.set(XS[i], 0.1, zT); B.add(e); } });
@@ -932,9 +981,15 @@ export async function local(ctx) {
   const logoM = new THREE.MeshStandardMaterial({ map: ctx.logo, emissive: "#ffffff", emissiveMap: ctx.logo, emissiveIntensity: 0.05, roughness: 0.6, transparent: true });
   const placa = at(mesh(G.box(1.9, 0.86, 0.06, 0.04), mat("#141417", { r: 0.7 })), 0, 1.98, 0.72); dr.add(placa);
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 0.83), logoM); logo.position.set(0, 1.98, 0.755); dr.add(logo);
-  const hechoTex = canvasTex(1024, 220, (c, w, h) => { c.fillStyle = DRC.naranja; roundRect(c, 6, 6, w - 12, h - 12, 100); c.fill(); c.fillStyle = "#ffffff"; c.font = "700 120px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Negocio local", w / 2, h / 2 + 8); });
+  // Letrero «Negocio local» grande (letra de 40 px o más en el video), sobre
+  // dos postes que salen del techo (no flota).
+  const hechoTex = canvasTex(1024, 200, (c, w, h) => { c.fillStyle = DRC.naranja; roundRect(c, 6, 6, w - 12, h - 12, 90); c.fill(); c.fillStyle = "#ffffff"; c.font = "700 132px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Negocio local", w / 2, h / 2 + 8); });
   const hechoM = new THREE.MeshStandardMaterial({ map: hechoTex, emissive: "#ffffff", emissiveMap: hechoTex, emissiveIntensity: 0.0, roughness: 0.6, transparent: true });
-  const hecho = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.45), hechoM); hecho.position.set(0, 2.95, 0.45); dr.add(hecho);
+  const HW = 3.3, HH = HW * 200 / 1024, HY = 2.62 + 0.3 + HH / 2;
+  const hecho = new THREE.Group(); hecho.position.set(0, HY, 0.2); dr.add(hecho);
+  hecho.add(new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), hechoM));
+  hecho.add(at(mesh(G.box(HW - 0.5, HH - 0.2, 0.06, 0.03), mat("#c95a24", { r: 0.7 })), 0, 0, -0.04));
+  for (const sx of [-1, 1]) dr.add(at(mesh(G.cyl(0.04, 0.04, 0.42, 10), mat("#2a2b31", { r: 0.6 })), sx * 0.75, 2.62 + 0.18, 0.16));
   const guDR = guirnalda(9, 2.0); guDR.position.set(0, 1.58, 1.15); dr.add(guDR);
   // Palmeras, faroles, bancos y vecinos.
   for (const [x, z, h, sd] of [[-6.6, -2.6, 3.2, 3], [6.7, -2.6, 3.0, 14], [-6.5, 2.6, 3.3, 5], [-3.9, 2.6, 3.1, 23], [6.2, 2.6, 3.2, 8]]) { const p = palmera({ alto: h, semilla: sd }); p.position.set(x, 0.1, z); B.add(p); }
@@ -981,42 +1036,81 @@ export async function local(ctx) {
     const to = at(mesh(G.box(1.6, 0.06, 0.9, 0.03), mat("#fbf6ee", { r: 0.7 })), 0, 2.0, -0.1); to.rotation.x = 0.15; cart.add(to);
     cart.add(at(mesh(G.box(1.62, 0.16, 0.06, 0.02), mat("#e2557a", { r: 0.7 })), 0, 1.93, 0.35)); }
   for (const x of [-6.6, -4.6, -1.9, 1.1, 5.3, 7.2]) { const j = maceta({ semilla: Math.round(x * 13) + 90, alto: 0.4, radio: 0.3, color: "#e9876a", largo: 0.6 }); j.position.set(x, 0.06, 7.1); B.add(j); plaza.push(j); }
-  // La torre gris de la gran corporación, al fondo (fría, sin nombre).
-  const torreG = new THREE.Group(); torreG.position.set(1.6, 0, -15.5); scene.add(torreG);
-  const TW = 4.4, TH = 15, TD = 3.4;
-  const cuerpoM = mat("#7d8796", { r: 0.7, unique: true });
-  torreG.add(at(mesh(G.box(TW, TH, TD, 0.08), cuerpoM), 0, TH / 2, 0));
-  torreG.add(at(mesh(G.box(TW + 0.3, 0.4, TD + 0.3, 0.05), mat("#6c717a", { r: 0.7 })), 0, 0.2, 0));
-  const filas = [];
-  for (let r = 0; r < 13; r++) {
-    const m = new THREE.MeshStandardMaterial({ color: "#cfe2f5", emissive: "#bcd6f2", emissiveIntensity: 0.55, roughness: 0.4 });
-    for (let c = 0; c < 6; c++) torreG.add(at(mesh(G.box(0.48, 0.62, 0.05, 0.02), m, false), -TW / 2 + 0.5 + c * 0.68, 3.0 + r * 0.92, TD / 2 + 0.01));
-    filas.push(m);
-  }
-  // Puerta: hueco iluminado y una cortina gris que baja.
-  const huecoM = new THREE.MeshStandardMaterial({ color: "#dfe9f5", emissive: "#cfe0f2", emissiveIntensity: 0.7, roughness: 0.5 });
-  torreG.add(at(mesh(G.box(1.8, 2.0, 0.05, 0.02), huecoM, false), 0, 1.2, TD / 2 + 0.01));
-  torreG.add(at(mesh(G.box(2.1, 0.22, 0.2, 0.04), mat("#5c616a", { r: 0.7 })), 0, 2.3, TD / 2 + 0.1));
-  const cortina = new THREE.Group(); cortina.position.set(0, 2.2, TD / 2 + 0.06); torreG.add(cortina);
-  const cortM = mat("#5d626b", { r: 0.75 });
-  for (let i = 0; i < 9; i++) cortina.add(at(mesh(G.box(1.84, 0.21, 0.05, 0.02), cortM), 0, -0.11 - i * 0.22, 0));
-  cortina.scale.y = 0.001;
+  // La torre de la gran corporación, al fondo: rascacielos de vidrio frío,
+  // altísimo (sale del cuadro), con su vestíbulo y su puerta giratoria a nivel
+  // de la calle, un logo genérico (un globo) y una ranura de monedas dorada que
+  // se cierra con «bolsillos» (las monedas ya no van hacia ella).
+  const torreG = new THREE.Group(); torreG.position.set(1.4, 0, -15.0); scene.add(torreG);
+  const TW = 5.2, TH = 24, TD = 4.0, LW = 7.0, LH = 2.9, LD = 5.0, YP = 0.22;
+  // Explanada gris con escalones.
+  torreG.add(at(mesh(G.box(10, YP, 7.4, 0.03), mat("#8a8f98", { r: 0.85 })), 0, YP / 2, 0.6));
+  torreG.add(at(mesh(G.box(8.4, 0.11, 0.5, 0.02), mat("#9ea3ab", { r: 0.85 })), 0, 0.055, 4.45));
+  // Fachada de vidrio (textura de paneles; se apaga sin cambiar de forma).
+  const vidrioTex = canvasTex(512, 1024, (c, w, h) => {
+    c.fillStyle = "#33465f"; c.fillRect(0, 0, w, h);
+    const cols = 8, filas = 22, pw = w / cols, ph = h / filas;
+    for (let r = 0; r < filas; r++) for (let k = 0; k < cols; k++) {
+      const g = c.createLinearGradient(k * pw, r * ph, (k + 1) * pw, (r + 1) * ph);
+      g.addColorStop(0, "#bfe0ff"); g.addColorStop(0.55, "#8fb8e0"); g.addColorStop(1, "#6f98c4");
+      c.fillStyle = g; c.fillRect(k * pw + 3, r * ph + 4, pw - 6, ph - 8);
+    }
+    c.fillStyle = "rgba(255,255,255,0.18)"; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(k * 110 - 80, h); c.lineTo(k * 110 + 40, 0); c.lineTo(k * 110 + 70, 0); c.lineTo(k * 110 - 50, h); c.fill(); }
+  });
+  vidrioTex.wrapS = vidrioTex.wrapT = THREE.RepeatWrapping;
+  const vidrioM = new THREE.MeshStandardMaterial({ map: vidrioTex, emissive: "#ffffff", emissiveMap: vidrioTex, emissiveIntensity: 0.32, roughness: 0.35, metalness: 0.1 });
+  const shaft = mesh(new THREE.BoxGeometry(TW, TH, TD), vidrioM); shaft.position.set(0, YP + LH + TH / 2, -0.4); torreG.add(shaft);
+  const acero = mat("#9aa3ae", { r: 0.5, unique: true });
+  for (const sx of [-1, 1]) torreG.add(at(mesh(G.box(0.24, TH, TD + 0.12, 0.04), acero), sx * (TW / 2 + 0.06), YP + LH + TH / 2, -0.4));
+  for (let k = 0; k < 6; k++) torreG.add(at(mesh(new THREE.BoxGeometry(TW + 0.1, 0.12, 0.08), acero, false), 0, YP + LH + 2 + k * 3.6, -0.4 + TD / 2 + 0.03));
+  // Vestíbulo: base de piedra oscura, vidrio, marquesina y puerta giratoria.
+  torreG.add(at(mesh(G.box(LW, LH, LD, 0.06), mat("#4b525d", { r: 0.7 })), 0, YP + LH / 2, 0.1));
+  const lobbyM = new THREE.MeshStandardMaterial({ color: "#cfe6fb", emissive: "#bfdcf7", emissiveIntensity: 0.45, roughness: 0.35 });
+  const fz = 0.1 + LD / 2;
+  for (const sx of [-1, 1]) torreG.add(at(mesh(G.box(2.3, 2.0, 0.05, 0.02), lobbyM, false), sx * 2.05, YP + 1.02, fz + 0.01));
+  for (const x of [-3.2, -0.9, 0.9, 3.2]) torreG.add(at(mesh(G.box(0.1, 2.1, 0.1, 0.02), acero), x, YP + 1.05, fz + 0.04));
+  // Puerta giratoria (cilindro de vidrio) a ras del piso.
+  torreG.add(at(mesh(G.cyl(0.8, 0.8, 2.0, 24), lobbyM, false), 0, YP + 1.0, fz + 0.15));
+  torreG.add(at(mesh(G.cyl(0.86, 0.86, 0.1, 24), acero), 0, YP + 2.05, fz + 0.15));
+  const hojasP = new THREE.Group(); hojasP.position.set(0, YP + 1.0, fz + 0.15); torreG.add(hojasP);
+  for (let k = 0; k < 2; k++) { const h = mesh(G.box(1.5, 1.9, 0.04, 0.01), acero); h.rotation.y = k * PI / 2; hojasP.add(h); }
+  // Marquesina con el logo genérico (un globo) y la ranura de monedas.
+  torreG.add(at(mesh(G.box(LW + 0.3, 0.9, 0.5, 0.05), mat("#5b626d", { r: 0.6 })), 0, YP + LH - 0.25, fz + 0.2));
+  const logoT = canvasTex(256, 256, (c, w, h) => { c.strokeStyle = "#e8edf3"; c.lineWidth = 16; c.beginPath(); c.arc(128, 128, 100, 0, PI * 2); c.stroke(); c.beginPath(); c.ellipse(128, 128, 45, 100, 0, 0, PI * 2); c.stroke(); for (const y of [70, 128, 186]) { const dx = Math.sqrt(100 * 100 - (y - 128) ** 2); c.beginPath(); c.moveTo(128 - dx, y); c.lineTo(128 + dx, y); c.stroke(); } });
+  const logoCorp = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.36), new THREE.MeshStandardMaterial({ map: logoT, transparent: true, roughness: 0.6, depthWrite: false }));
+  logoCorp.position.set(0, YP + LH + 1.08, -0.4 + TD / 2 + 0.08); torreG.add(logoCorp);
+  torreG.add(at(mesh(G.cyl(0.85, 0.85, 0.08, 32).rotateX(PI / 2), mat("#5b626d", { r: 0.6 })), 0, YP + LH + 1.08, -0.4 + TD / 2 + 0.03));
+  // Ranura de monedas: boca dorada encendida en la marquesina; la tapa baja.
+  const SLW = 3.0, SLH = 0.42, SLY = YP + LH - 0.25, SLZ = fz + 0.46;
+  const bocaM = new THREE.MeshStandardMaterial({ color: "#ffd36a", emissive: "#ffb320", emissiveIntensity: 0.9, roughness: 0.5 });
+  torreG.add(at(mesh(G.box(SLW + 0.24, SLH + 0.2, 0.05, 0.04), mat("#2f343c", { r: 0.6 })), 0, SLY, SLZ - 0.02));
+  torreG.add(at(mesh(G.box(SLW, SLH, 0.04, 0.02), bocaM, false), 0, SLY, SLZ + 0.01));
+  const tapa = new THREE.Group(); tapa.position.set(0, SLY + SLH / 2, SLZ + 0.05); torreG.add(tapa);
+  tapa.add(at(mesh(G.box(SLW + 0.06, SLH + 0.04, 0.05, 0.02), mat("#6a707a", { r: 0.6 })), 0, -(SLH + 0.04) / 2, 0));
+  tapa.add(at(mesh(new THREE.BoxGeometry(SLW - 0.2, 0.03, 0.02), mat("#4a4f57", { r: 0.7 }), false), 0, -(SLH + 0.04) / 2, 0.035));
+  tapa.scale.y = 0.001;
+  torreG.updateMatrixWorld(true);
+  const RANURA = torreG.localToWorld(V(0, SLY, SLZ + 0.7));
+  torreG.traverse((x) => { if (x.isMesh) x.receiveShadow = true; });
   // Monedas: caen sobre el barrio y circulan de tienda en tienda.
   // Diez estaciones en un circuito (ida por el carril de adelante, vuelta por
   // el de atrás). Cada moneda cae en su estación y luego todas saltan a la
   // vez a la siguiente: circulan sin alcanzarse nunca.
   B.updateMatrixWorld(true);
-  const EST = [0, 1, 2, 3, 4].map((k) => B.localToWorld(V(XS[k], 0.1, -1.85))).concat([4, 3, 2, 1, 0].map((k) => B.localToWorld(V(XS[k], 0.1, -2.35))));
+  // Carriles a 70 cm (las monedas de 1 m, al girar, no se tocan en la vuelta).
+  const EST = [0, 1, 2, 3, 4].map((k) => B.localToWorld(V(XS[k], 0.1, -1.75))).concat([4, 3, 2, 1, 0].map((k) => B.localToWorld(V(XS[k], 0.1, -2.45))));
   const tiendaDe = [0, 1, 2, 3, 4, 4, 3, 2, 1, 0];
   const monedas = [];
   const oro = new THREE.MeshStandardMaterial({ color: "#f7c23a", emissive: "#ffb21a", emissiveIntensity: 0.35, roughness: 0.45, metalness: 0.2 });
   const oro2 = new THREE.MeshStandardMaterial({ color: "#ffd86a", emissive: "#ffc23a", emissiveIntensity: 0.3, roughness: 0.4, metalness: 0.2 });
-  const RM = 0.34;
+  const RM = 0.5; // 1 m de diámetro: más de 90 px en el video
   const moneda = (R) => { const g = new THREE.Group(); const b = mesh(G.cyl(R, R, R * 0.24, 36), oro); b.rotation.x = PI / 2; g.add(b); for (const s of [-1, 1]) { const rr = mesh(new THREE.TorusGeometry(R * 0.78, R * 0.06, 8, 36), oro2); rr.position.z = s * R * 0.12; g.add(rr); } return g; };
   for (let i = 0; i < 10; i++) { const c = moneda(RM); scene.add(c); monedas.push(c); }
-  const T0M = 44.15, CAE = 0.5, ORDEN = [2, 7, 0, 5, 3, 8, 1, 6, 4, 9];
-  const llega = (i) => T0M + ORDEN.indexOf(i) * 0.08 + CAE; // la moneda i llega a la estación i
-  const HOP = 0.6, H0 = T0M + 0.08 * 9 + CAE + 0.12; // primer salto, cuando ya cayeron todas
+  // «Tu dinero» (43.22): las dos primeras caen sobre el local de Delivery
+  // Rush; después, una por tienda; con «comunidad» (44.58) ya circulan.
+  const CAE = 0.5, ORDEN = [2, 7, 0, 5, 3, 8, 1, 6, 4, 9];
+  const LLEGA = [43.55, 43.85, 44.1, 44.18, 44.26, 44.34, 44.42, 44.5, 44.58, 44.66];
+  const llega = (i) => LLEGA[ORDEN.indexOf(i)]; // la moneda i llega a la estación i
+  const HOP = 0.6, H0 = 44.9, H_FIN = 45.95; // primer salto, cuando ya cayeron todas
   const enciende = Array(5).fill(99);
   enciende[2] = 41.8;
   for (let i = 0; i < 10; i++) enciende[tiendaDe[i]] = Math.min(enciende[tiendaDe[i]], llega(i));
@@ -1025,20 +1119,32 @@ export async function local(ctx) {
     if (t < llega(i)) { const k = clamp((t - (llega(i) - CAE)) / CAE); const p = EST[i].clone(); p.y = lerp(7.5, YM, E.in(k)); return { p, vis: k > 0, giro: 0 }; }
     // rebote al caer
     if (t < H0) { const p = EST[i].clone(); const k = clamp((t - llega(i)) / 0.25); p.y = YM + Math.sin(k * PI) * 0.18 * (1 - k); return { p, vis: true, giro: 0 }; }
-    const n = Math.floor((t - H0) / HOP), u = (t - H0) / HOP - n;
+    // Circulan hasta «bolsillos» (45.95): ahí se quedan quietas en su tienda.
+    const tc = Math.min(t, H_FIN), n = Math.floor((tc - H0) / HOP + 1e-9), u = (tc - H0) / HOP - n;
     const a = EST[(i + n) % 10], b = EST[(i + n + 1) % 10];
     const e = E.inOut(clamp(u / 0.75));
     const p = a.clone().lerp(b, e); p.y = YM + Math.sin(e * PI) * (a.distanceTo(b) > 1 ? 1.0 : 0.6);
-    return { p, vis: true, giro: Math.sin(e * PI) * 0.45 };
+    return { p, vis: true, giro: Math.sin(e * PI) * 0.2 };
   }
-  const T = { local: [41.75, 42.5], torre: [46.55, 47.2], apaga: [46.85, 47.55] };
+  // Brillo (anillo) donde toca cada moneda.
+  const anillos = monedas.map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); scene.add(r); return r; });
+  const chispa = sparkles(24, "#ffe6a0", 0.35, 17); scene.add(chispa);
+  // La moneda que va a la torre: la que quedó en la puerta del local de
+  // Delivery Rush (la 5, en la estación 7, carril de atrás) sube hacia la
+  // ranura, la ranura se cierra, rebota contra la tapa y vuelve a su lugar.
+  const mTorre = monedas[5];
+  const DOOR = EST[7].clone().setY(0.1 + RM + 0.006);
+  const IDA = new THREE.CubicBezierCurve3(DOOR, B.localToWorld(V(0, 7.5, -2.3)), V(RANURA.x, 8.5, RANURA.z + 5), RANURA);
+  const VUELTA = new THREE.CubicBezierCurve3(RANURA, V(RANURA.x, 7.5, RANURA.z + 5), B.localToWorld(V(0, 7.5, -2.3)), DOOR);
+  const TILT = [0.9, 1.1];
+  const T = { local: [41.75, 42.5], ida: [45.98, 46.62], tapa: [46.3, 46.55], vuelta: [46.68, 47.5], apaga: [46.85, 47.55] };
   function update(t) {
     // Local de Delivery Rush y «Hecho en Miami» se encienden.
     const kL = seg(t, ...T.local);
     logoM.emissiveIntensity = lerp(0.05, 0.75, kL);
     vDR.emissiveIntensity = lerp(0.05, 1.0, kL);
     hechoM.emissiveIntensity = lerp(0.0, 0.55, seg(t, 42.0, 42.6));
-    hecho.scale.setScalar(Math.max(0.001, seg(t, 41.9, 42.35, E.outBack)));
+    hecho.scale.setScalar(Math.max(0.001, seg(t, 41.8, 42.3, E.outBack)));
     guDR.userData.mats.forEach((m, j) => (m.emissiveIntensity = 1.4 * seg(t, 42.0 + j * 0.04, 42.3 + j * 0.04)));
     // Tiendas: se encienden cuando llega la primera moneda.
     tiendas.forEach((e, k) => {
@@ -1053,21 +1159,47 @@ export async function local(ctx) {
       const r = posMoneda(i, t); c.visible = r.vis;
       c.position.copy(r.p); c.rotation.set(0, B.rotation.y + r.giro, 0);
       c.scale.setScalar(Math.max(0.001, seg(t, llega(i) - CAE, llega(i) - CAE + 0.3)));
+      const ka = clamp((t - llega(i)) / 0.4), an = anillos[i];
+      an.visible = ka > 0 && ka < 1; an.position.set(EST[i].x, 0.13, EST[i].z); an.scale.setScalar(0.8 + 1.0 * E.out(ka)); an.material.opacity = 0.85 * (1 - ka);
     });
-    // Torre: cierra la puerta y se apaga fila por fila (de arriba abajo).
-    cortina.scale.y = Math.max(0.001, seg(t, ...T.torre, E.outBounce));
-    huecoM.emissiveIntensity = lerp(0.7, 0.0, seg(t, ...T.torre));
-    // Todas las ventanas se apagan (de arriba abajo, en 0.7 s) y quedan oscuras.
-    filas.forEach((m, r) => { const a = T.apaga[0] + (12 - r) * 0.04, k = seg(t, a, a + 0.18); m.emissiveIntensity = lerp(0.55, 0.0, k); m.color.set("#cfe2f5").lerp(new THREE.Color("#3a3f48"), k); });
-    cuerpoM.color.set("#7d8796").lerp(new THREE.Color("#4d535e"), seg(t, 47.0, 47.7));
+    // Moneda hacia la torre: ida, choque con la tapa y vuelta a su lugar.
+    {
+      const ki = seg(t, ...T.ida, E.inOut), kv = seg(t, ...T.vuelta, E.inOut);
+      if (t > T.ida[0] && t < T.vuelta[1] + 0.3) {
+        if (t < T.vuelta[0]) mTorre.position.copy(IDA.getPoint(ki));
+        else if (t < T.vuelta[1]) mTorre.position.copy(VUELTA.getPoint(kv));
+        else { const k = clamp((t - T.vuelta[1]) / 0.25); mTorre.position.copy(DOOR); mTorre.position.y += Math.sin(k * PI) * 0.18 * (1 - k); }
+        const choque = t > T.ida[1] && t < T.vuelta[0] + 0.1 ? Math.sin(clamp((t - T.ida[1]) / 0.16) * PI) : 0;
+        mTorre.scale.set(1 + 0.25 * choque, 1 - 0.25 * choque, 1);
+        mTorre.rotation.set(0, B.rotation.y, (ki - kv) * PI * 2);
+        // Brillo al volver a tocar el piso frente al local.
+        const ka = clamp((t - T.vuelta[1]) / 0.4), an = anillos[5];
+        if (ka > 0) { an.visible = ka < 1; an.position.set(DOOR.x, 0.13, DOOR.z); an.scale.setScalar(0.8 + 1.0 * E.out(ka)); an.material.opacity = 0.85 * (1 - ka); }
+      }
+      // Chispas del choque contra la tapa.
+      const kc = clamp((t - T.ida[1]) / 0.5); chispa.visible = kc > 0 && kc < 1;
+      const pa = chispa.geometry.attributes.position;
+      chispa.userData.seeds.forEach(([a, b2, c2], i) => { const ang = a * PI * 2, r = (0.3 + b2 * 0.9) * E.out(kc); pa.setXYZ(i, RANURA.x + Math.cos(ang) * r * 1.3, RANURA.y + Math.sin(ang) * r - kc * kc * 0.6, RANURA.z + 0.2 + c2 * 0.3); });
+      pa.needsUpdate = true; chispa.material.opacity = 1 - kc;
+    }
+    // Torre: la tapa de la ranura baja con rebote y la boca dorada se apaga;
+    // después el vidrio se apaga y se oscurece (de arriba abajo, en 0.7 s).
+    tapa.scale.y = Math.max(0.001, seg(t, ...T.tapa, E.outBounce));
+    bocaM.emissiveIntensity = lerp(0.9, 0.0, seg(t, ...T.tapa));
+    const kap = seg(t, ...T.apaga);
+    vidrioM.emissiveIntensity = lerp(0.32, 0.0, kap); vidrioM.color.set("#ffffff").lerp(new THREE.Color("#58606c"), kap);
+    lobbyM.emissiveIntensity = lerp(0.45, 0.0, kap); lobbyM.color.set("#cfe6fb").lerp(new THREE.Color("#5a6370"), kap);
+    hojasP.rotation.y = t * 0.6 * (1 - kap);
     // Vecinos: parpadean y miran las tiendas; sonríen cuando se encienden.
     vecinos.forEach((v, j) => v.pose({ shLz: 0.15, shRz: 0.15, elL: -0.25, elR: -0.25, nod: 0.08, look: Math.sin(t * 0.7 + j) * 0.25, blink: blinkAt(t, 5 + j), smile: 1 + 0.3 * seg(t, 44.6, 45.2), turn: Math.sin(t * 0.9 + j * 2) * 0.04 }));
     // Cámara: alta sobre el barrio; se acerca un poco y sube a la torre al final.
-    const kc = seg(t, 39.7, 46.0, E.inOut), kt = seg(t, 45.9, 47.2, E.inOut);
-    const tg = V(lerp(0.75, 0.8, kc), lerp(0.5, 0.65, kc) + 0.45 * kt, lerp(-3.0, -3.2, kc) - 0.5 * kt);
-    camera.position.set(tg.x + 0.3, tg.y + lerp(11.6, 10.9, kc) - 0.4 * kt, tg.z + lerp(27.2, 25.6, kc) + 0.4 * kt);
-    camera.lookAt(tg.x, tg.y, tg.z);
+    // Con «bolsillos» (45.94) la cámara mira hacia arriba, a la torre (la
+    // moneda sube hacia ella); el local sigue en el cuadro para la vuelta.
+    const kc = seg(t, 39.7, 46.0, E.inOut), kt = seg(t, 45.7, 46.6, E.inOut);
+    const tg = V(lerp(0.75, 0.8, kc), lerp(0.5, 0.65, kc), lerp(-3.0, -3.2, kc));
+    camera.position.set(tg.x + 0.3, tg.y + lerp(11.6, 10.9, kc), tg.z + lerp(27.2, 25.6, kc));
+    camera.lookAt(tg.x + 0.1 * kt, tg.y + TILT[0] * kt, tg.z - TILT[1] * kt);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, monedas, vecinos, tiendas, dr, torreG, plaza };
+  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, monedas, vecinos, tiendas, dr, torreG, plaza, mTorre, hecho };
   return { scene, camera, update, bloom: 0.45, envI: 0.6 };
 }

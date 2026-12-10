@@ -1,29 +1,49 @@
-// Escena 12 · «llamado» (71.6 a 86.74; desde 78.35 la tarjeta HTML de cierre
+// Escena 12 · «llamado» (71.6 a 86.74; desde 78.3 la tarjeta HTML de cierre
 // la tapa: lo que se ve va de 71.4 a 78.9).
 // Voz: «Regístrate como cliente, o aplica como conductor, en delivery rush
 // florida punto com.»
-// Los dos caminos de la escena anterior se juntan en una plaza frente al local
-// de Delivery Rush en Miami (fachada carbón con franja naranja, el logo en el
-// letrero, palmeras y edificios art déco a los lados). La clienta llega por la
-// izquierda con su caja y el conductor, con casco, por la derecha. Sobre cada
-// uno se enciende su botón 3D («Regístrate como cliente» en 72.06, «Aplica
-// como conductor» en 73.98) y en «delivery rush florida» se desenrolla bajo el
-// letrero la pancarta «deliveryrushflorida.com» (75.8). Desde 78.2 la cámara
-// empuja hacia el logo del letrero (los botones se quedan grandes y la cámara
-// los saca del cuadro) mientras el velo de la tarjeta de cierre (78.3) entra
-// encima. La moto del conductor está estacionada de perfil todo el tramo.
+// Plaza frente al local de Delivery Rush en Miami (fachada carbón con franja
+// naranja, el logo en el letrero, palmeras y edificios art déco a los lados).
+// Ronda 2 (auditor v2: el conductor entraba de espaldas y los dos medían unos
+// 250 px): tres planos cercanos, con los personajes de unos 480 px.
+// 1. La clienta baja por su camino de tres cuartos hacia la cámara, con su
+//    caja en un brazo. En «Regístrate» (72.06) se enciende su botón a su lado
+//    y en «cliente» (72.94) lo toca con el índice: el botón se hunde y destella.
+// 2. Paneo al conductor, que baja por su camino de tres cuartos (la cara se
+//    ve). En «aplica» (73.98) se enciende su botón y en «conductor» (74.70) lo
+//    toca igual.
+// 3. 75.25: la cámara se centra en los dos, los botones vuelan sobre sus
+//    cabezas y en «delivery rush florida» (75.9) se desenrolla la pancarta
+//    «deliveryrushflorida.com» bajo el letrero. Empuje lento hasta 78.3, cuando
+//    el velo de la tarjeta de cierre entra encima.
+// La moto del conductor está estacionada de perfil todo el tramo.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, roundedRectShape, cloud } from "./kit.js";
-import { DRC, clienta, conductor, caja, cargar, palmera, edificioDeco, piso, moto, auto, van, calle } from "./drf-kit.js";
+import { DRC, clienta, conductor, caja, palmera, edificioDeco, moto, auto, van, calle, alcanzar, pulgar, cerrarSobrePlano } from "./drf-kit.js";
 
 const PI = Math.PI;
 // Palabras de la voz (tiempos.json, segundos del video).
-const W_REG = 72.055, W_APL = 73.975, W_DEL = 75.935, W_COM = 77.415;
+const W_REG = 72.055, W_CLI = 72.935, W_APL = 73.975, W_CON = 74.695;
 const FZ = -2.4; // frente de la fachada
 const PIEDRA = 0.05; // cara de arriba de las piedras del camino
-// Plano general (72.3) y su deriva lenta hasta 78.3.
-const CAM_POS = [0, 11.85, 22.65], CAM_TG = [0, -0.62, -1];
-const CAM_POS2 = [-0.12, 11.8, 22.3], CAM_TG2 = [0, -0.58, -1.03];
+// Marcas de los dos personajes y el ángulo de sus caminos (0 = hacia la cámara).
+const M_L = new THREE.Vector3(-1.3, 0, 1.3), M_R = new THREE.Vector3(1.3, 0, 1.3), ANG = 0.4;
+// Llegadas: la clienta camina de 70.4 a 72.15; el conductor de 71.3 a 74.05.
+const T_CL0 = 70.4, T_CL1 = 72.15, T_CO0 = 71.3, T_CO1 = 74.05;
+// Giro de cada uno hacia su botón al tocarlo (radianes).
+const GIRO_C = -0.3, GIRO_D = 0.3;
+// Botones: ancho, alto, colita, inclinación; lugar final (punta de la colita).
+const BW = 1.9, BH = 0.78, BCOLA = 0.14, BROT = -0.3, SLOT_Y = 2.56;
+const CARA_Z = 0.132; // cara del botón (plano del texto) en z local del cuerpo
+const T_VUELO = 75.3; // los botones vuelan a su lugar sobre las cabezas
+// Pancarta: ancho, alto, borde de arriba.
+const BAN_W = 4.6, BAN_H = 0.52, BAN_Y = 3.42;
+// Cámara: [posición, mira] de cada plano.
+const CAM_INI = [[-2.2, 7.0, 15.8], [-2.2, 0.3, 0]];
+const CAM_C = [[-2.42, 5.63, 12.9], [-2.42, -0.15, 0]], CAM_C2 = [[-2.38, 5.58, 12.6], [-2.38, -0.15, 0]];
+const CAM_D = [[2.55, 5.63, 12.9], [2.55, -0.15, 0]], CAM_D2 = [[2.5, 5.58, 12.6], [2.5, -0.15, 0]];
+// (el plano final va 0.16 a la derecha: la zona segura es x 60 a 960)
+const CAM_F = [[0.16, 6.5, 14.25], [0.16, -0.05, 0]], CAM_F2 = [[0.16, 6.4, 14.0], [0.16, -0.07, 0]];
 
 // Material con textura (mate; con brillo propio si o.ei).
 function matTex(tex, o = {}) {
@@ -32,6 +52,24 @@ function matTex(tex, o = {}) {
     ...(o.ei ? { emissive: new THREE.Color(o.emissive ?? "#ffffff"), emissiveMap: tex, emissiveIntensity: o.ei } : {}),
     ...(o.transparent ? { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}),
   });
+}
+// Caja en un solo brazo (s), apoyada contra la panza: la mano por el costado
+// de afuera de la caja con los dedos apoyados, el otro brazo libre. La caja
+// queda como hijo de body. Devuelve la pose del brazo.
+function cargarUno(m, cj, s) {
+  const { w, h, d } = cj.userData.medidas;
+  const body = m.userData.body, p = {};
+  const cx = s * 0.12, cy = 0.95, cz = 0.30 + d / 2;
+  body.add(cj); cj.position.set(cx, cy - h / 2, cz); cj.rotation.set(0, 0, 0);
+  m.pose(p); m.updateMatrixWorld(true);
+  const caja3 = new THREE.Box3().setFromObject(cj.children[0]).expandByScalar(0.125);
+  const obj = body.localToWorld(new THREE.Vector3(cx + s * (w / 2 + 0.089), cy - 0.05, cz + 0.03));
+  const nrm = new THREE.Vector3(-s, 0, 0).transformDirection(body.matrixWorld);
+  const dd = new THREE.Vector3(0, -1, 0.35).normalize().transformDirection(body.matrixWorld);
+  alcanzar(m, s, obj, nrm, p, { wN: 1.2, dedosDir: dd, wD: 0.3, fuera: [caja3], inicios: [[-0.9, 0, 0.1, -0.9], [-0.7, -s * 0.3, 0.05, -1.1], [-1.1, s * 0.2, 0.2, -0.6], [-0.5, -s * 0.6, 0.3, -1.4]] });
+  m.pose(p);
+  m.userData.dedos[s](0.2); pulgar(m, s, "plano"); cerrarSobrePlano(m, s, cj.children[0], s);
+  return p;
 }
 function sombras(g) { g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } }); return g; }
 
@@ -63,29 +101,35 @@ function boton(lineas, o = {}) {
   cuerpo.add(mesh(geoT, oscuro));
   // Texto blanco en Poppins, lo más grande que quepa.
   const TW = 1024, TH = Math.round((1024 * h) / w);
+  let letra = null; // medida de la letra (para comprobar los 40 px)
   const tex = canvasTex(TW, TH, (c) => {
-    c.fillStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 7; c.strokeStyle = "rgba(255,255,255,0.55)";
-    roundRect(c, 22, 22, TW - 44, TH - 44, (TH - 44) * 0.4); c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 6; c.strokeStyle = "rgba(255,255,255,0.55)";
+    roundRect(c, 12, 12, TW - 24, TH - 24, (TH - 24) * 0.4); c.stroke();
     c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
     let size = o.size ?? 150; c.font = `700 ${size}px Poppins`;
-    while ((Math.max(...lineas.map((l) => c.measureText(l).width)) > TW - 110 || lineas.length * size * 1.04 > TH - 70) && size > 40) { size -= 2; c.font = `700 ${size}px Poppins`; }
+    // (ronda 2: márgenes más finos, la letra sale más grande en el mismo botón)
+    while ((Math.max(...lineas.map((l) => c.measureText(l).width)) > TW - 76 || lineas.length * size * 1.02 > TH - 44) && size > 40) { size -= 2; c.font = `700 ${size}px Poppins`; }
     // Letra blanca gruesa: un trazo blanco la engorda y un borde oscuro fino
     // la separa del naranja (se lee en el teléfono).
-    const yy = (i) => TH / 2 + 8 + (i - (lineas.length - 1) / 2) * size * 1.04;
+    const yy = (i) => TH / 2 + 8 + (i - (lineas.length - 1) / 2) * size * 1.02;
     c.strokeStyle = "rgba(92,28,6,0.7)"; c.lineWidth = size * 0.16; lineas.forEach((l, i) => c.strokeText(l, TW / 2, yy(i) + 3));
     c.strokeStyle = "#ffffff"; c.lineWidth = size * 0.055; lineas.forEach((l, i) => c.strokeText(l, TW / 2, yy(i)));
     c.fillStyle = "#ffffff"; lineas.forEach((l, i) => c.fillText(l, TW / 2, yy(i)));
+    c.textBaseline = "alphabetic"; letra = { size, alto: c.measureText("l").actualBoundingBoxAscent, TH, y0: yy(0) };
   });
   const cara = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matTex(tex, { transparent: true, r: 0.6, ei: 0.3 }));
   cara.position.z = prof / 2 + 0.052; cara.castShadow = false; cuerpo.add(cara);
   sombras(g); cara.castShadow = false;
-  g.userData = { cuerpo, naranja, cara, w, h, alto: cola + h };
+  // presionar(k): el cuerpo se hunde 4 cm hacia atrás (k 0..1) con el dedo.
+  const y0 = cola + h / 2;
+  g.userData = { cuerpo, naranja, cara, w, h, letra, alto: cola + h, presionar: (k) => cuerpo.position.set(0, y0, -0.04 * k) };
   return g;
 }
 
 // ---------- pancarta enrollada que se desenrolla hacia abajo ----------
 function pancarta(texto, w, h) {
   const g = new THREE.Group();
+  let letraB = null;
   const tex = canvasTex(2048, Math.round((2048 * h) / w), (c, W, H) => {
     const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, DRC.naranja); gr.addColorStop(1, DRC.naranja2);
     c.fillStyle = gr; c.fillRect(0, 0, W, H);
@@ -95,6 +139,7 @@ function pancarta(texto, w, h) {
     while ((c.measureText(texto).width > W - 170 || size > H * 0.7) && size > 40) { size -= 4; c.font = `700 ${size}px Poppins`; }
     c.shadowColor = "rgba(110,36,6,0.5)"; c.shadowOffsetY = 8; c.shadowBlur = 6;
     c.fillText(texto, W / 2, H / 2 + 10);
+    c.textBaseline = "alphabetic"; letraB = { size, alto: c.measureText("d").actualBoundingBoxAscent, H };
   });
   const m = matTex(tex, { r: 0.65, ei: 0.18 });
   const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, -h / 2, 0);
@@ -108,7 +153,7 @@ function pancarta(texto, w, h) {
   for (const s of [-1, 1]) { const tp = mesh(G.cyl(0.1, 0.1, 0.05, 20), carbon); tp.rotation.z = PI / 2; tp.position.x = s * (w / 2 + 0.04); rollo.add(tp); }
   sombras(g);
   g.userData = {
-    tela, rollo,
+    tela, rollo, letra: letraB,
     abrir: (k) => {
       const kk = Math.max(0.001, k);
       tela.scale.y = kk; tela.visible = k > 0.003;
@@ -244,21 +289,29 @@ export async function llamado(ctx) {
   luz.shadow.camera.far = 50; luz.target.position.set(0, 0, -0.5);
 
   // ---------- suelo: plaza, pasto y los dos caminos que se juntan ----------
-  // (el plano general nuevo ve más cerca de la cámara: el piso sigue hasta z 15)
-  scene.add(at(piso({ ancho: 20, fondo: 22, color: "#efe2cc", borde: "#3a3b40" }), 0, 0, 4.2));
+  // Losa de la plaza con triángulos chicos (ronda 2: con la cámara cerca, el
+  // rasterizador por software recortaba mal las dos caras enormes de piso()
+  // y en algunos cuadros el suelo tapaba las piernas o se veía negro).
+  {
+    const losa = new THREE.Group(); losa.position.set(0, 0, 4.2); scene.add(losa);
+    const borde = new THREE.Mesh(new THREE.BoxGeometry(20.16, 0.35, 22.16, 48, 1, 52), mat("#3a3b40", { r: 0.8 })); borde.position.y = -0.05 - 0.175 + 0.02 - 0.001; borde.receiveShadow = true; losa.add(borde);
+    const cara = new THREE.Mesh(new THREE.PlaneGeometry(20, 22, 80, 88), mat("#efe2cc", { r: 0.9 })); cara.rotation.x = -PI / 2; cara.receiveShadow = true; losa.add(cara);
+  }
   const pasto = mat("#8cc46a", { r: 0.95 }), pasto2 = mat("#7db55c", { r: 0.95 });
-  for (const [x, z, w, d, m] of [[-5.2, 3.15, 4.6, 2.7, pasto], [5.2, 3.15, 4.6, 2.7, pasto2], [0, 4.05, 4.6, 1.3, pasto2]]) scene.add(at(mesh(G.box(w, 0.08, d, 0.2), m), x, -0.005, z));
+  for (const [x, z, w, d, m] of [[-5.2, 3.15, 4.6, 2.7, pasto], [5.2, 3.15, 4.6, 2.7, pasto2]]) scene.add(at(mesh(G.box(w, 0.08, d, 0.2), m), x, -0.005, z));
   // Baldosas de la plaza (juntas finas).
   const junta = mat("#ddcdb3", { r: 0.9 });
   for (let x = -9; x <= 9; x += 1.2) scene.add(at(mesh(new THREE.BoxGeometry(0.025, 0.004, 15.6), junta, false), x, 0.002, 1.2));
   for (let z = -6.4; z <= 8.8; z += 1.2) scene.add(at(mesh(new THREE.BoxGeometry(19.6, 0.004, 0.025), junta, false), 0, 0.002, z));
-  // Los dos caminos (de la escena anterior) llegan de las esquinas y se juntan
-  // en el medallón; de ahí sigue uno solo hasta la puerta.
-  const A_L = new THREE.Vector3(-6.6, 0, -0.2), C_L = new THREE.Vector3(-3.2, 0, 2.0), J = new THREE.Vector3(0, 0, 0.75);
-  const A_R = new THREE.Vector3(6.6, 0, -0.2), C_R = new THREE.Vector3(3.2, 0, 2.0);
-  camino(scene, A_L, C_L, J, 12, 7);
-  camino(scene, A_R, C_R, J, 12, 8);
-  camino(scene, J, new THREE.Vector3(0, 0, -0.8), new THREE.Vector3(0, 0, FZ + 0.5), 4, 9, 1.3);
+  // Ronda 2 (auditor v2: el conductor entraba de espaldas): los dos caminos
+  // nacen atrás, junto a la fachada, y bajan en diagonal hacia la cámara hasta
+  // juntarse en el medallón de adelante. Cada uno camina por el suyo de tres
+  // cuartos hacia la cámara (la cara se ve) y se para en su marca.
+  const dL = new THREE.Vector3(Math.sin(ANG), 0, Math.cos(ANG)), dR = new THREE.Vector3(-Math.sin(ANG), 0, Math.cos(ANG));
+  const J = new THREE.Vector3(0, 0, M_L.z + (-M_L.x / dL.x) * dL.z); // donde se cruzan
+  const A_L = M_L.clone().addScaledVector(dL, -3.15), A_R = M_R.clone().addScaledVector(dR, -3.15);
+  camino(scene, A_L, A_L.clone().lerp(J, 0.5), J, 15, 7);
+  camino(scene, A_R, A_R.clone().lerp(J, 0.5), J, 15, 8);
   const med = at(new THREE.Group(), J.x, 0, J.z); scene.add(med);
   med.add(at(mesh(G.cyl(0.95, 0.95, 0.06, 48), mat("#f6efe2", { r: 0.85 })), 0, 0.03, 0));
   med.add(at(mesh(new THREE.TorusGeometry(0.82, 0.05, 8, 48), mat(DRC.naranja, { r: 0.6 })), 0, 0.065, 0)).children.at(-1).rotation.x = PI / 2;
@@ -267,27 +320,30 @@ export async function llamado(ctx) {
 
   // ---------- el local y su barrio ----------
   const loc = local(ctx); scene.add(loc);
-  const banner = pancarta("deliveryrushflorida.com", 5.8, 0.8);
-  banner.position.set(0, 3.83, FZ + 0.16); scene.add(banner);
+  // La pancarta cuelga más abajo y es más angosta que en la v2: en el plano
+  // cercano del final cabe entre los botones y el borde de arriba.
+  const banner = pancarta("deliveryrushflorida.com", BAN_W, BAN_H);
+  banner.position.set(0, BAN_Y, FZ + 0.16); scene.add(banner);
   const ed1 = edificioDeco({ color: "rosa", ancho: 3.4, alto: 4.6, fondo: 2.0, pisos: 3 }); ed1.position.set(-5.35, 0, FZ - 0.9); scene.add(ed1);
   const ed2 = edificioDeco({ color: "menta", ancho: 3.4, alto: 5.0, fondo: 2.0, pisos: 3 }); ed2.position.set(5.35, 0, FZ - 0.9); scene.add(ed2);
   const ed3 = edificioDeco({ color: "celeste", ancho: 3.2, alto: 6.4, fondo: 2.0, pisos: 4 }); ed3.position.set(-8.4, 0, FZ - 2.6); scene.add(ed3);
   const ed4 = edificioDeco({ color: "crema", ancho: 3.2, alto: 6.0, fondo: 2.0, pisos: 4 }); ed4.position.set(8.4, 0, FZ - 2.6); scene.add(ed4);
   const palmas = [];
-  for (const [x, z, h, sd, dir] of [[-4.0, -1.5, 4.6, 21, 2.6], [4.0, -1.5, 4.9, 22, 0.5], [-6.5, -1.4, 4.0, 23, 2.9], [6.5, -1.5, 4.2, 24, 0.2]]) {
+  for (const [x, z, h, sd, dir] of [[-4.0, -1.5, 4.6, 21, 2.6], [4.0, -1.6, 4.9, 22, 0.5], [-6.5, -1.4, 4.0, 23, 2.9], [6.5, -1.5, 4.2, 24, 0.2]]) {
     const p = palmera({ alto: h, semilla: sd, inclinacion: 0.3, dir, largoHoja: 1.6 }); p.position.set(x, 0, z); scene.add(p); palmas.push(p);
   }
-  for (const [x, z, sd, s] of [[-1.45, FZ + 0.45, 31, 1], [1.45, FZ + 0.45, 32, 1], [-3.05, FZ + 0.5, 33, 0.85], [3.05, FZ + 0.5, 34, 0.85]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
-  for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-1.5, 4.2, 45, 1.0], [1.5, 4.3, 46, 1.0], [0, 4.4, 47, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
-  const bn = banca(); bn.position.set(-2.95, 0, -0.55); bn.rotation.y = 0.12; scene.add(bn);
-  const fl = farol(); fl.position.set(-5.0, 0, -0.7); scene.add(fl);
-  const fr = farol(); fr.position.set(5.0, 0, -0.7); scene.add(fr);
-  // La moto del conductor, estacionada de perfil junto al local (auditor v1: de
+  for (const [x, z, sd, s] of [[-1.45, FZ + 0.45, 31, 1], [1.45, FZ + 0.45, 32, 1]]) { const m = maceta(sd, s); m.position.set(x, 0, z); scene.add(m); }
+  for (const [x, z, sd, s] of [[-4.6, 2.6, 41, 1.2], [-3.4, 3.6, 42, 1.0], [4.7, 2.7, 43, 1.2], [3.6, 3.7, 44, 1.0], [-1.7, 4.85, 45, 0.9], [1.7, 4.85, 46, 0.9]]) { const b = arbusto(sd, s); b.position.set(x, 0, z); scene.add(b); }
+  const bn = banca(); bn.position.set(-4.45, 0, 0.45); bn.rotation.y = 0.35; scene.add(bn);
+  const fl = farol(); fl.position.set(-5.6, 0, -0.9); scene.add(fl);
+  const fr = farol(); fr.position.set(6.1, 0, -0.9); scene.add(fr);
+  // La moto del conductor, estacionada de perfil a la derecha (auditor v1: de
   // tres cuartos y sin sombra de contacto parecía volar de lado). Está quieta
   // todo el tramo, de perfil (las dos ruedas a la misma altura en pantalla),
   // apoyada en su pata lateral, un poco inclinada hacia ella, con las dos
-  // ruedas sobre el piso y una sombra de contacto debajo de cada rueda.
-  const mtG = new THREE.Group(); mtG.position.set(3.05, 0, -0.8); mtG.rotation.y = -PI / 2; scene.add(mtG);
+  // ruedas sobre el piso y una sombra de contacto debajo de cada rueda. En la
+  // ronda 2 se corrió atrás y a la derecha: el conductor baja por su camino.
+  const mtG = new THREE.Group(); mtG.position.set(4.75, 0, -0.3); mtG.rotation.y = -PI / 2; scene.add(mtG);
   const mt = moto(); mt.rotation.z = -0.075; mtG.add(mt); // se recuesta hacia su izquierda (+x local)
   {
     // Bajar o subir la moto para que la rueda más baja quede a 1 mm del piso.
@@ -319,61 +375,42 @@ export async function llamado(ctx) {
     mancha(abajo.x, abajo.z, 0.14, 0.14, 0.45);
   }
   // Calle de adelante con un auto y una van de Delivery Rush estacionados.
-  const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "ambas" }); cal.position.set(0, 0.012, 7.5); scene.add(cal);
-  // Del otro lado de la calle: franja de pasto con arbustos (llena el borde de abajo).
-  scene.add(at(mesh(G.box(20, 0.08, 2.4, 0.2), pasto), 0, -0.005, 11.35));
-  for (const [x, sd, s] of [[-7.2, 51, 1.3], [-4.6, 52, 1.1], [-2.1, 53, 1.25], [0.6, 54, 1.05], [3.1, 55, 1.3], [5.7, 56, 1.15], [8.0, 57, 1.2]]) { const b = arbusto(sd, s); b.position.set(x, 0, 11.1); scene.add(b); }
-  const au = auto(); au.position.set(2.45, 0.012, 7.15); au.rotation.y = PI / 2; scene.add(au);
-  const vn = van(); vn.position.set(-1.35, 0.012, 7.3); vn.rotation.y = -PI / 2; scene.add(vn);
-  // Nubes y sol bajo.
+  const cal = calle({ largo: 20, ancho: 3.0, acera: 1.0, aceras: "ambas" }); cal.position.set(0, 0.012, 9.3); scene.add(cal);
+  scene.add(at(mesh(G.box(20, 0.08, 2.4, 0.2), pasto), 0, -0.005, 13.15));
+  for (const [x, sd, s] of [[-7.2, 51, 1.3], [-4.6, 52, 1.1], [-2.1, 53, 1.25], [0.6, 54, 1.05], [3.1, 55, 1.3], [5.7, 56, 1.15], [8.0, 57, 1.2]]) { const b = arbusto(sd, s); b.position.set(x, 0, 12.9); scene.add(b); }
+  const au = auto(); au.position.set(2.45, 0.012, 8.95); au.rotation.y = PI / 2; scene.add(au);
+  const vn = van(); vn.position.set(-1.35, 0.012, 9.1); vn.rotation.y = -PI / 2; scene.add(vn);
   for (const [x, y, z, s, sd] of [[-6, 10.5, -14, 1.6, 3], [5, 11.5, -16, 1.9, 5], [0.5, 13, -20, 1.4, 8]]) { const c = cloud(sd, s); c.position.set(x, y, z); scene.add(c); }
 
   // ---------- personajes ----------
+  // La clienta lleva la caja con un brazo (el de adentro), apoyada contra la
+  // panza: el otro brazo queda libre para tocar su botón.
   const cl = clienta(); scene.add(cl);
   const cj = caja();
-  const pCarga = cargar(cl, cj, { y: 1.02 });
+  const pCaja = cargarUno(cl, cj, 1);
   const co = conductor({ casco: true, visorAbierto: 1 }); scene.add(co);
-  // Recorridos: cada uno por su rama del camino hasta el lado del medallón.
-  const uFin = (C, A) => { let best = 0, bd = 1e9; for (let u = 0; u <= 1; u += 0.001) { const p = bez(A, C, J, u); const d = Math.abs(Math.abs(p.x) - 1.75); if (d < bd) { bd = d; best = u; } } return best; };
-  const largo = (A, C, u0, u1) => { let L = 0, p0 = bez(A, C, J, u0); for (let i = 1; i <= 200; i++) { const p = bez(A, C, J, u0 + ((u1 - u0) * i) / 200); L += p.distanceTo(p0); p0 = p; } return L; };
-  const ruta = (A, C, uA, uB, tA, tB) => {
-    const L = largo(A, C, uA, uB);
-    return (t) => {
-      // Recorrido con frenada suave al final (y paso lleno desde el principio).
-      const k = clamp((t - tA) / (tB - tA));
-      const kk = k < 0.75 ? k / 0.75 * 0.8 : 0.8 + 0.2 * E.out((k - 0.75) / 0.25);
-      const d = L * kk;
-      // u por distancia
-      let acc = 0, p0 = bez(A, C, J, uA), u = uA;
-      for (let i = 1; i <= 200; i++) { const uu = uA + ((uB - uA) * i) / 200, p = bez(A, C, J, uu); const s = p.distanceTo(p0); if (acc + s >= d) { u = uu - ((uB - uA) / 200) * (1 - (d - acc) / s); break; } acc += s; p0 = p; u = uu; }
-      const p = bez(A, C, J, u), q = bez(A, C, J, Math.min(1, u + 0.01));
-      return { p, ang: Math.atan2(q.x - p.x, q.z - p.z), d, quedan: L - d, v: k < 1 ? 1 : 0 };
-    };
+
+  // Recorrido recto por su camino con frenada suave al final.
+  const ruta = (P0, dir, L, tA, tB) => (t) => {
+    const k = clamp((t - tA) / (tB - tA));
+    const kk = k < 0.7 ? (k / 0.7) * 0.76 : 0.76 + 0.24 * E.out((k - 0.7) / 0.3);
+    const d = L * kk;
+    return { p: P0.clone().addScaledVector(dir, d), d, quedan: L - d };
   };
-  const uL = uFin(C_L, A_L), uR = uFin(C_R, A_R);
-  const rutaCl = ruta(A_L, C_L, 0.2, uL, 70.3, 72.0);
-  const rutaCo = ruta(A_R, C_R, 0.22, uR, 70.7, 73.45);
+  const LC = 2.9, LD = 2.9;
+  const rutaCl = ruta(M_L.clone().addScaledVector(dL, -LC), dL, LC, T_CL0, T_CL1);
+  const rutaCo = ruta(M_R.clone().addScaledVector(dR, -LD), dR, LD, T_CO0, T_CO1);
 
   // ---------- botones y pancarta ----------
-  const btnC = boton(["Regístrate", "como cliente"], { w: 3.0, h: 1.2, colaX: 0.15, cola: 0.2 });
-  btnC.position.set(-1.9, 2.74, 1.55); btnC.rotation.x = -0.36; scene.add(btnC);
-  const btnD = boton(["Aplica como", "conductor"], { w: 3.0, h: 1.2, colaX: 0.2, cola: 0.2 });
-  btnD.position.set(1.5, 2.8, 1.55); btnD.rotation.x = -0.36; scene.add(btnD);
-
-  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm };
-
-  // Aparición de un botón: crece de 0 a 1.1 y vuelve a 1; brilla al encenderse.
-  function encender(b, t, t0) {
-    const k = clamp((t - t0) / 0.5);
-    const s = k <= 0 ? 0.001 : E.outBack(k);
-    b.scale.setScalar(Math.max(0.001, s));
-    b.visible = k > 0;
-    // (un destello al encenderse y luego nada: el brillo fijo lo aclaraba a salmón)
-    const brillo = k <= 0 ? 0 : 0.45 * Math.exp(-Math.max(0, t - t0 - 0.25) * 2.6) * clamp(k * 3);
-    b.userData.naranja.emissiveIntensity = brillo;
-    // Respira apenas (flota) una vez encendido.
-    b.userData.cuerpo.position.y = b.userData.alto - b.userData.h / 2 + Math.sin((t - t0) * 2.4) * 0.025 * clamp(k * 2);
-  }
+  const btnC = boton(["Regístrate", "como cliente"], { w: BW, h: BH, cola: BCOLA, colaX: 0.12 });
+  btnC.rotation.x = BROT; scene.add(btnC);
+  const btnD = boton(["Aplica como", "conductor"], { w: BW, h: BH, cola: BCOLA, colaX: -0.12 });
+  btnD.rotation.x = BROT; scene.add(btnD);
+  // Dónde aparece cada botón (al lado de afuera de su dueño, a la altura del
+  // hombro, para que lo toque) y su lugar final (sobre la cabeza).
+  const BOFF = BCOLA + BH / 2; // del origen (punta de la colita) al centro del botón
+  const BC_TAP = [M_L.x - 1.72, 1.84 - BOFF, M_L.z - 0.36], BD_TAP = [M_R.x + 1.72, 1.84 - BOFF, M_R.z - 0.36];
+  const BC_FIN = [-1.08, SLOT_Y, M_L.z - 0.22], BD_FIN = [1.08, SLOT_Y, M_R.z - 0.22];
 
   // Flexión de rodillas (radianes de la cadera) con su curva: baja y sube.
   const flexion = (t, t0, dur) => (t > t0 && t < t0 + dur ? Math.sin(((t - t0) / dur) * PI) ** 2 * 0.24 : 0);
@@ -393,62 +430,194 @@ export async function llamado(ctx) {
     for (const s of [-1, 1]) { _b.setFromObject(m.userData.legs[s].knee.children[1]); min = Math.min(min, _b.min.y); }
     m.position.y += PIEDRA + 0.005 - min;
   }
+  // ----- el toque: pose del brazo de afuera precalculada -----
+  // Índice estirado, los otros dedos cerrados: la punta del índice queda a
+  // 3 mm de la cara del botón (toque) y luego lo hunde 4 cm con él.
+  const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+  function indice(m, s, k) {
+    m.userData.dedos[s](lerp(0.35, 1.05, k));
+    const f = m.userData.arms[s].hand.children[5];
+    f.rotation.z = -s * lerp(0.1 + 0.35 * 1.4, 0.06, k); f.children[1].rotation.z = -s * lerp(0.12 + 0.35 * 1.25, 0.05, k);
+  }
+  function puntaIndice(m, s) {
+    const f = m.userData.arms[s].hand.children[5], nud = f.children[1], c2 = nud.children[0];
+    m.updateMatrixWorld(true);
+    // centro de la media esfera de la punta (la punta toca a un radio de ahí)
+    return nud.localToWorld(_v.set(0, -c2.geometry.parameters.length, 0)).clone();
+  }
+  const n = (s) => (s < 0 ? "L" : "R");
+  const brazo = (p, s) => ({ x: p["sh" + n(s) + "x"], y: p["sh" + n(s) + "y"] ?? 0, z: p["sh" + n(s) + "z"], e: p["el" + n(s)] });
+  // Coloca al muñeco en su marca con su giro de toque y resuelve el brazo.
+  function resolverToque(m, s, marca, giro, base, btn, pos, hundir, prev) {
+    m.position.set(marca.x, PIEDRA, marca.z); m.rotation.y = giro; m.pose(base); pisar(m);
+    btn.position.set(...pos); btn.scale.setScalar(1); btn.userData.presionar(hundir);
+    btn.updateMatrixWorld(true);
+    // Punto de toque: en la cara del botón, cerca del extremo de adentro.
+    const lado = -s; // el extremo de adentro mira hacia el dueño
+    const cuerpo = btn.userData.cuerpo;
+    const nCara = new THREE.Vector3(0, 0, 1).transformDirection(cuerpo.matrixWorld);
+    const RT = m.userData.arms[s].hand.children[5].children[1].children[0].geometry.parameters.radius;
+    const toque = cuerpo.localToWorld(new THREE.Vector3(lado * (BW / 2 - 0.07), -0.1, CARA_Z)).addScaledVector(nCara, RT + 0.003);
+    // El dedo llega de lado (hacia el botón) y un poco hacia atrás.
+    const dDir = new THREE.Vector3(s, 0.15, 0).normalize().addScaledVector(nCara, -1.4).normalize();
+    const p = { ...base };
+    indice(m, s, 1);
+    const objetivo = toque.clone().addScaledVector(dDir, -0.2);
+    // Primero la palma cerca (alcanzar) y después un ajuste fino que mide la
+    // punta del índice de verdad: punta en el punto de toque, dedo hacia el
+    // botón, la punta nunca detrás de la cara.
+    alcanzar(m, s, objetivo, new THREE.Vector3(0, -1, 0.25).normalize(), p, { wN: 0.08, dedosDir: dDir, wD: 0.3,
+      inicios: [...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []), [-1.4, s * 0.3, 0.9, -0.5], [-1.0, 0, 1.2, -0.3], [-1.6, -s * 0.2, 0.6, -0.8]] });
+    indice(m, s, 1);
+    const A = m.userData.arms[s], N = n(s), fDir = new THREE.Vector3(), cara0 = cuerpo.localToWorld(new THREE.Vector3(0, 0, CARA_Z));
+    // Puntos que deben quedar delante de la cara: palma, nudillos y puntas de
+    // los dedos cerrados, y el índice entero (base y nudillo).
+    const pul = A.hand.children[1];
+    const frente = [[A.hand, 0, 0, 0.085], [A.el, 0, -0.13, 0.1], [pul, 0, 0.074, 0.037], [pul, 0, 0, 0.037], [pul, 0, -0.074, 0.037]];
+    for (const f of A.hand.children.slice(2, 6)) { const nd = f.children[1]; frente.push([f, 0, 0, 0.023], [nd, 0, 0, 0.022], [nd, 0, -nd.children[0].geometry.parameters.length, 0.021]); }
+    const costo = (v) => {
+      A.sh.rotation.set(v[0], v[1], v[2] * s); A.el.rotation.set(v[3], 0, 0); A.sh.updateMatrixWorld(true);
+      const pt = puntaIndice(m, s);
+      const f = A.hand.children[5];
+      f.getWorldQuaternion(_q); fDir.set(0, -1, 0).applyQuaternion(_q);
+      const dCara = pt.clone().sub(cara0).dot(nCara) - RT;
+      // La mano y los dedos van delante de la cara del botón (no lo atraviesan).
+      let pen = 0;
+      for (const [o, px, py, r] of frente) {
+        const q = cuerpo.worldToLocal(o.localToWorld(_v.set(px, py, 0)));
+        // solo cuenta lo que queda frente al botón (dentro de su contorno + el radio)
+        const fuera = Math.max(Math.abs(q.x) - BW / 2 - 0.06 - r, Math.abs(q.y) - BH / 2 - 0.06 - r);
+        const z = q.z - CARA_Z - r - 0.0005; if (z < 0 && fuera < 0) pen += Math.min(z * z, fuera * fuera);
+      }
+      return pt.distanceToSquared(toque) * 40000 + (1 - fDir.dot(dDir)) * 0.4 + (dCara < 0.002 ? (0.002 - dCara) ** 2 * 1e6 : 0) + pen * 1e6;
+    };
+    let xb = null, cb = 1e18;
+    const starts = [[p["sh" + N + "x"], p["sh" + N + "y"] ?? 0, p["sh" + N + "z"] ?? 0.12, p["el" + N]], ...(prev ? [[prev.x, prev.y, prev.z, prev.e]] : []),
+      [-1.6, s * 0.5, 0.5, -0.9], [-1.9, s * 0.8, 0.2, -1.2], [-1.3, s * 0.2, 0.9, -0.6], [-2.1, s * 0.4, 0.6, -0.5]];
+    for (const x0 of starts) {
+      let x = x0.slice(), c0 = costo(x);
+      for (let st = 0.12; st > 0.0005; st *= 0.5) for (let it = 0, mejor = true; mejor && it < 80; it++) {
+        mejor = false;
+        for (let i = 0; i < 4; i++) for (const d of [-1, 1]) { const y = x.slice(); y[i] += d * st; const c = costo(y); if (c < c0 - 1e-12) { c0 = c; x = y; mejor = true; } }
+      }
+      if (c0 < cb) { cb = c0; xb = x; }
+    }
+    const x = xb;
+    p["sh" + N + "x"] = x[0]; p["sh" + N + "y"] = x[1]; p["sh" + N + "z"] = x[2]; p["el" + N] = x[3];
+    m.pose(p); indice(m, s, 1);
+    const punta = puntaIndice(m, s);
+    // distancia con signo de la punta a la cara (positiva = delante)
+    const dist = punta.clone().sub(cuerpo.localToWorld(new THREE.Vector3(0, 0, CARA_Z))).dot(nCara) - RT;
+    btn.userData.presionar(0);
+    return { p, dist, err: punta.distanceTo(toque) };
+  }
+  const baseC = { ...pCaja, nod: 0, look: 0 };
+  const tC1 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, 0);
+  const tC2 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, 1, brazo(tC1.p, -1));
+  const tD1 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, 0);
+  const tD2 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, 1, brazo(tD1.p, 1));
+  // Pose de antes del toque: la punta del índice a 5 cm delante de la cara.
+  const tC0 = resolverToque(cl, -1, M_L, GIRO_C, baseC, btnC, BC_TAP, -1.25, brazo(tC1.p, -1));
+  const tD0 = resolverToque(co, 1, M_R, GIRO_D, {}, btnD, BD_TAP, -1.25, brazo(tD1.p, 1));
+  const tocC = [brazo(tC0.p, -1), brazo(tC1.p, -1), brazo(tC2.p, -1)], tocD = [brazo(tD0.p, 1), brazo(tD1.p, 1), brazo(tD2.p, 1)];
+  if (globalThis.__dbgD) globalThis.__dbgD.toques = { tC1, tC2, tD1, tD2 };
+
+  if (globalThis.__dbgD) globalThis.__dbgD.llamado = { THREE, scene, camera, cl, co, cj, btnC, btnD, banner, loc, mt, mtG, drm };
+
+  // Aparición de un botón: crece de 0 a 1.1 y vuelve a 1; brilla al encenderse.
+  function encender(b, t, t0) {
+    const k = clamp((t - t0) / 0.5);
+    const s = k <= 0 ? 0.001 : E.outBack(k);
+    b.scale.setScalar(Math.max(0.001, s));
+    b.visible = k > 0;
+    const brillo = k <= 0 ? 0 : 0.45 * Math.exp(-Math.max(0, t - t0 - 0.25) * 2.6) * clamp(k * 3);
+    b.userData.naranja.emissiveIntensity = brillo;
+    b.userData.flota = Math.sin((t - t0) * 2.4) * 0.02 * clamp(k * 2);
+  }
+  // Toque: el botón se hunde con el dedo y destella.
+  function apretar(b, t, tT) {
+    const h = key(t, [[tT, 0], [tT + 0.12, 1, E.out], [tT + 0.2, 1], [tT + 0.38, 0, E.inOut]]);
+    b.userData.presionar(h);
+    const fl = t > tT ? 0.75 * Math.exp(-(t - tT) * 3.2) : 0;
+    b.userData.naranja.emissiveIntensity = Math.max(b.userData.naranja.emissiveIntensity, fl);
+    b.userData.cara.material.emissiveIntensity = 0.3 + fl * 0.5;
+    return h;
+  }
+  // Vuelo del botón a su lugar sobre la cabeza: primero sube (por encima de
+  // las cabezas) y después se corre hacia adentro.
+  function volar(b, t, t0, desde, hasta) {
+    const ky = seg(t, t0, t0 + 0.5, E.out), kx = seg(t, t0 + 0.12, t0 + 0.75, E.inOut);
+    b.position.set(lerp(desde[0], hasta[0], kx), lerp(desde[1], hasta[1], ky) + (b.userData.flota ?? 0), lerp(desde[2], hasta[2], kx));
+  }
+
+  // Mezcla del brazo que toca (fase): 0 = el del paso, 1 = la punta a 5 cm
+  // delante del botón, 2 = tocando, 3 = hundido. Llega de frente al botón.
+  function brazoToque(paso, toc, f) {
+    if (f <= 0) return paso;
+    const a = f <= 1 ? paso : toc[Math.min(2, Math.floor(f)) - 1], b = toc[Math.min(2, Math.ceil(f) - 1)], e = f <= 1 ? f : f - Math.min(2, Math.floor(f));
+    return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e), e: lerp(a.e, b.e, e) };
+  }
+  const fase = (t, tT, h, tFin) => t < tT ? key(t, [[tT - 0.55, 0], [tT - 0.14, 1, E.inOut], [tT - 0.01, 2, E.out]])
+    : t < tT + 0.38 ? 2 + h : key(t, [[tT + 0.38, 2], [tT + 0.5, 1, E.inOut], [tFin, 0, E.inOut]]);
 
   function update(t) {
     // ----- clienta -----
     const rc = rutaCl(t);
-    cl.position.copy(rc.p); cl.position.y = PIEDRA; // pisa las piedras del camino
-    const ampC = clamp(rc.quedan / 0.55) * 0.75 * (t < 72.0 ? 1 : 0);
+    cl.position.copy(rc.p);
+    const ampC = clamp(rc.quedan / 0.5) * 0.75;
     const wc = walk(rc.d / 1.05, ampC);
-    // Al llegar gira hacia la cámara (un poco hacia el centro).
-    const turnC = key(t, [[71.75, rc.ang], [72.35, 0.32, E.inOut]]);
-    cl.rotation.y = t < 71.75 ? rc.ang : turnC;
-    // «Regístrate»: mira su botón, rebota con la caja y vuelve a la cámara.
-    const mira = key(t, [[72.0, 0], [72.35, 1, E.out], [73.3, 1], [73.8, 0]]);
-    // Rebote de gusto sin despegar los pies: dobla las rodillas y baja.
-    const dC = flexion(t, 72.1, 0.6) + flexion(t, 76.0, 0.55);
-    cl.pose({ ...pCarga, hipL: wc.hipL - dC, hipR: wc.hipR - dC, knL: wc.knL + 2 * dC, knR: wc.knR + 2 * dC, y: wc.y - 0.62 * (1 - Math.cos(dC)),
-      nod: -0.32 * mira + 0.04, look: 0.12 * mira, cock: 0.06 * mira, blink: blinkAt(t, 3), smile: 1 + 0.35 * mira, smileW: 1 + 0.15 * mira });
+    cl.rotation.y = key(t, [[T_CL1 - 0.05, ANG], [T_CL1 + 0.55, GIRO_C, E.inOut], [73.3, GIRO_C], [73.95, 0.22, E.inOut]]);
+    // El brazo de afuera: del paso al botón (72.45 a 72.9), toca en
+    // «cliente» (72.94), lo hunde y vuelve abajo (73.2 a 73.75).
+    const tT = W_CLI;
+    const hC = apretar(btnC, t, tT);
+    const pasoC = { x: wc.shLx, y: 0, z: 0.12, e: wc.elL };
+    const aC = brazoToque(pasoC, tocC, fase(t, tT, hC, tT + 0.88));
+    const mira = key(t, [[72.2, 0], [72.6, 1, E.out], [73.3, 1], [73.8, 0]]);
+    const dC = flexion(t, 73.25, 0.55) + flexion(t, 76.0, 0.55);
+    cl.pose({ ...pCaja, hipL: wc.hipL - dC, hipR: wc.hipR - dC, knL: wc.knL + 2 * dC, knR: wc.knR + 2 * dC, y: wc.y - 0.62 * (1 - Math.cos(dC)),
+      shLx: aC.x, shLy: aC.y, shLz: aC.z, elL: aC.e,
+      nod: -0.1 * mira + 0.03, look: -0.35 * mira, cock: 0.05 * mira, blink: blinkAt(t, 3), smile: 1 + 0.35 * mira, smileW: 1 + 0.15 * mira });
+    const kIC = t < tT ? key(t, [[tT - 0.55, 0], [tT - 0.15, 1, E.inOut]]) : 1 - key(t, [[tT + 0.4, 0], [tT + 0.85, 1, E.inOut]]);
+    if (kIC > 0) indice(cl, -1, kIC); else cl.userData.dedos[-1](0.35);
     // ----- conductor -----
     const rd = rutaCo(t);
-    co.position.copy(rd.p); co.position.y = PIEDRA;
-    const ampD = clamp(rd.quedan / 0.55) * 0.7 * (t < 73.45 ? 1 : 0);
+    co.position.copy(rd.p);
+    const ampD = clamp(rd.quedan / 0.5) * 0.7;
     const wd = walk(rd.d / 1.0 + 0.5, ampD);
-    co.rotation.y = t < 73.1 ? rd.ang : key(t, [[73.1, rd.ang], [73.7, -0.3, E.inOut]]);
-    // «Aplica como conductor»: saluda con el brazo de afuera (mano abierta),
-    // el otro brazo queda relajado; después lo baja.
-    const sube = key(t, [[73.85, 0], [74.3, 1, E.out], [75.15, 1], [75.65, 0, E.inOut]]);
-    const ola = sube * Math.sin((t - 74.1) * 9.5) * 0.18 * clamp((t - 74.1) * 3) * clamp((75.1 - t) * 3);
-    const miraD = key(t, [[73.9, 0], [74.3, 1, E.out], [75.3, 1], [75.8, 0]]);
-    const dD = flexion(t, 76.08, 0.55);
+    co.rotation.y = key(t, [[T_CO1 - 0.05, -ANG], [T_CO1 + 0.55, GIRO_D, E.inOut], [75.1, GIRO_D], [75.75, -0.22, E.inOut]]);
+    const tD = W_CON;
+    const hD = apretar(btnD, t, tD);
+    const pasoD = { x: wd.shRx, y: 0, z: 0.12, e: wd.elR };
+    const aD = brazoToque(pasoD, tocD, fase(t, tD, hD, tD + 0.75));
+    const miraD = key(t, [[74.0, 0], [74.4, 1, E.out], [75.2, 1], [75.7, 0]]);
+    const dD = flexion(t, 75.05, 0.55) + flexion(t, 76.08, 0.55);
     co.pose({ ...wd, hipL: wd.hipL - dD, hipR: wd.hipR - dD, knL: wd.knL + 2 * dD, knR: wd.knR + 2 * dD, y: wd.y - 0.62 * (1 - Math.cos(dD)),
       shLx: wd.shLx ?? 0, shLz: 0.14, elL: lerp(wd.elL ?? -0.35, -0.25, 1 - ampD / 0.7),
-      shRx: lerp(wd.shRx ?? 0, -0.8, sube), shRz: lerp(0.14, 2.3, sube) + ola, shRy: 0, elR: lerp(lerp(wd.elR ?? -0.35, -0.25, 1 - ampD / 0.7), -0.6, sube),
-      nod: -0.22 * miraD - 0.06 * (1 - miraD), look: -0.1 * miraD, blink: blinkAt(t, 1), smile: 1 + 0.3 * sube });
-    co.userData.dedos[1](lerp(0.35, 0.05, sube));
+      shRx: aD.x, shRy: aD.y, shRz: aD.z, elR: aD.e,
+      nod: -0.12 * miraD - 0.05 * (1 - miraD), look: 0.35 * miraD, blink: blinkAt(t, 1), smile: 1 + 0.3 * miraD });
+    const kID = t < tD ? key(t, [[tD - 0.55, 0], [tD - 0.15, 1, E.inOut]]) : 1 - key(t, [[tD + 0.4, 0], [tD + 0.75, 1, E.inOut]]);
+    if (kID > 0) indice(co, 1, kID); else co.userData.dedos[1](0.35);
     pisar(cl); pisar(co);
 
     // ----- botones y pancarta -----
     encender(btnC, t, W_REG + 0.01);
     encender(btnD, t, W_APL + 0.01);
-    // Auditor v1: al encogerse en el empuje final no se leían. Ahora se quedan
-    // grandes y legibles hasta el final: el empuje de la cámara los saca por
-    // los lados mientras el velo de la tarjeta de cierre los tapa (78.3 a 78.8).
+    volar(btnC, t, T_VUELO, BC_TAP, BC_FIN);
+    volar(btnD, t, T_VUELO + 0.12, BD_TAP, BD_FIN);
     banner.userData.abrir(key(t, [[75.75, 0], [76.4, 1.04, E.out], [76.62, 1, E.inOut]]));
 
     // ----- cámara -----
-    // 71.4: más cerca y más baja (los dos llegan); 72.5: plano general con
-    // todo, con una deriva lenta; 78.2: empuje hacia el logo del letrero.
-    // Auditor v1: el subtítulo (y 1096 a 1250) tapaba los pies y el emblema
-    // «DR». El plano general queda un poco más abierto y más alto: pies y
-    // emblema por encima de y 1040, el letrero por debajo de y 240 y los
-    // botones entre x 60 y 960. El empuje arranca despacio (curva de entrada)
-    // y no baja los pies a la franja del subtítulo antes de que este se vaya
-    // (78.18); lo fuerte del empuje pasa con el velo de la tarjeta encima.
+    // Ronda 2: tres planos cercanos (personajes de unos 480 px). 71.4: llega
+    // la clienta y la cámara se le acerca; «Regístrate como cliente»: ella
+    // toca su botón. 73.4: paneo al conductor; «aplica como conductor»: él
+    // toca el suyo. 75.25: la cámara se centra en los dos, los botones vuelan
+    // sobre sus cabezas y se desenrolla la pancarta; empuje lento hasta 78.3.
     const LY = loc.userData.LY;
-    let pos = key(t, [[71.3, [0.3, 8.6, 17.2]], [72.3, CAM_POS, E.inOut], [78.3, CAM_POS2, E.inOut]]);
-    let tg = key(t, [[71.3, [0.15, 0.6, -0.6]], [72.3, CAM_TG, E.inOut], [78.3, CAM_TG2, E.inOut]]);
-    // (el subtítulo «en deliveryrushflorida.com» se apaga hacia 78.7)
+    let pos = key(t, [[71.3, CAM_INI[0]], [72.45, CAM_C[0], E.inOut], [73.4, CAM_C2[0], E.inOut], [74.15, CAM_D[0], E.inOut], [75.25, CAM_D2[0], E.inOut], [76.0, CAM_F[0], E.inOut], [78.3, CAM_F2[0], E.inOut]]);
+    let tg = key(t, [[71.3, CAM_INI[1]], [72.45, CAM_C[1], E.inOut], [73.4, CAM_C2[1], E.inOut], [74.15, CAM_D[1], E.inOut], [75.25, CAM_D2[1], E.inOut], [76.0, CAM_F[1], E.inOut], [78.3, CAM_F2[1], E.inOut]]);
+    // (el subtítulo «en deliveryrushflorida.com» se apaga hacia 78.7; el velo
+    // de la tarjeta de cierre entra en 78.3)
     const kE = seg(t, 78.2, 79.1, E.in);
     if (kE > 0) {
       pos = pos.map((v, i) => lerp(v, [0, LY + 2.4, FZ + 13.0][i], kE));
