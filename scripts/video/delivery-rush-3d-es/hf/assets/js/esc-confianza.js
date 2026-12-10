@@ -2,10 +2,13 @@
 //  6 pago   26.11 a 35.56  En la puerta: la clienta entrega la caja y paga en
 //                          efectivo; luego la tarjeta con candado que solo se
 //                          abre cuando los dos carteles de precio encajan.
-//  7 chat   35.56 a 39.86  Dos teléfonos grandes; los globos viajan directo de
-//                          uno a otro y el muro gris del medio baja y se va.
-//  8 local  39.86 a 48.46  Un barrio de Miami se enciende con monedas que
-//                          circulan; al fondo, la torre gris cierra y se apaga.
+//  7 chat   35.56 a 39.86  Dos teléfonos grandes separados por el muro gris del
+//                          intermediario («%»); los globos saltan por encima y
+//                          con «sin» (38.11) el muro se hunde: el último va recto.
+//  8 local  39.86 a 48.46  Un barrio de Miami se enciende con monedas grandes
+//                          que caen en el local y circulan; con «bolsillos» la
+//                          torre de vidrio cierra su ranura, la moneda rebota y
+//                          vuelve al local, y la torre se apaga.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, walk, coin, sparkles, dotTex, toy } from "./kit.js";
 import { DRC, moto, conductor, clienta, caja, billetes, tarjeta, candado, telefono, palmera, edificioDeco, calle, alcanzar, pulgar } from "./drf-kit.js";

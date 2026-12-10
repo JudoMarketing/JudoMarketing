@@ -661,7 +661,7 @@ export async function evaluan(ctx) {
   // en tablas apenas más anchas (más anchas chocaban con los brazos de A y B).
   const TUO_W = 1.1, TUO_H = 0.62;
   const tuO = cartelOferta(["Tu", "oferta"], { ancho: TUO_W, altoCartel: TUO_H, size: 240 }); tuO.position.set(2.16, 0.14 - 0.05, -1.2); tuO.rotation.y = 0.04; scene.add(tuO);
-  monedaPrecio(tuO, { r: 0.135 }); // ronda 2: el mismo «$» que en la escena de la oferta
+  monedaPrecio(tuO, { r: 0.135, dentro: 0.07 }); // ronda 2: el mismo «$» que en la escena de la oferta
   tuO.updateMatrixWorld(true);
   const TUO_P = tuO.position.clone();
   const dis = distintivo(); scene.add(dis);
@@ -692,7 +692,7 @@ export async function evaluan(ctx) {
     q.addScaledVector(disZ, -q.clone().sub(disP).dot(disZ));
     disP.copy(q); DIS_M.compose(disP, disQ, V3(1, 1, 1)); ponerMatriz(dis, DIS_M); dis.updateMatrixWorld(true);
   }
-  pulgar(A, 1, "plano"); cerrarSobrePlano(A, 1, dis.children[0], 1, { aire: 0.008 });
+  pulgar(A, 1, "plano"); cerrarSobrePlano(A, 1, dis.children[0], 1, { aire: 0.003 }); // ronda 2: 3 mm (antes 8: quedaba 1 cm de aire)
   const DIS_D = leerDedos(A, 1);
   const RA = rigido(A, 1, dis);
   // A suelta la mesa: la izquierda vuelve atrás por encima del borde; la derecha sube junto al cartel
@@ -703,8 +703,8 @@ export async function evaluan(ctx) {
   // impulso hacia arriba y atrás y la estampa en el cartel en «precio» (18.42).
   // (Antes la recogía ya pegada al cartel y no se veía que él la pusiera.)
   const PA1 = resolverRigido(RA, CUA, V3(1.4, 1.68, -1.04), disQ);
-  const PA1up = resolverRigido(RA, CUA, V3(1.22, 1.8, -1.16), disQ);
-  const PA1b = resolverRigido(RA, CUA, disP.clone().add(V3(0, 0.1, 0.12)).addScaledVector(disX, -0.28), disQ);
+  const PA1up = resolverRigido(RA, CUA, V3(1.42, 1.8, -0.98), disQ);
+  const PA1b = resolverRigido(RA, CUA, disP.clone().add(V3(0, 0.06, 0.2)).addScaledVector(disX, -0.28), disQ);
   const H2 = ejesMano(A, 1).p;
   const manoAtA = (p, s) => { A.pose(p); A.updateMatrixWorld(true); return A.userData.arms[s].hand.getWorldPosition(V3()); };
   const PA2out = resolverRigido(RA, CUA, H2.clone().addScaledVector(disX, -0.12).addScaledVector(disZ, -0.13).add(V3(0, 0.06, 0)), disQ);
@@ -777,7 +777,7 @@ export async function evaluan(ctx) {
     // hitos de la distancia: saltan uno tras otro de la caja al destino (16.5 a 17.0)
     for (const h of hitos) { const kh = Math.max(0.001, E.outBack(seg(t, 16.5 + h.userData.k * 0.5, 16.5 + h.userData.k * 0.5 + 0.25, E.lin))); h.scale.setScalar(kh); h.visible = kh > 0.002; }
     // A: mira cada ficha; después se endereza y pega el distintivo
-    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.08, PA1], [18.22, PA1up, E.inOut], [18.35, PA1b, E.in], [18.42, PA2, E.out], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
+    const pA = poseKeys(t, [[17.18, PA0], [17.38, PA0up, E.out], [17.58, PA0b, E.inOut], [17.85, PA1, E.inOut], [18.1, PA1], [18.22, PA1up, E.inOut], [18.35, PA1b, E.in], [18.42, PA2, E.out], [18.76, PA2], [18.95, PA2out, E.out], [19.35, PA3, E.inOut]]);
     const mira = t < 14.4 ? -0.15 : t < 15.5 ? -0.62 : t < 16.35 ? -0.42 : -0.3;
     const miraS = lerp(-0.15, mira, seg(t, t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35, (t < 15.5 ? 14.35 : t < 16.35 ? 15.5 : 16.35) + 0.3));
     pA.look = lerp(miraS, -0.05, seg(t, 17.2, 17.6)) + 0.42 * seg(t, 19.55, 19.85) * (1 - seg(t, 20.6, 20.9));
@@ -796,7 +796,7 @@ export async function evaluan(ctx) {
     else ponerDedos(A, 1, DIS_D, ABIERTA_A, seg(t, 18.8, 18.95));
     // muñeca: de suelta a agarre (17.38 a 17.6); el distintivo crece en la mano
     if (t < 17.6) { seguir(RA, null, disQ, 1 - seg(t, 17.38, 17.6)); dis.visible = false; }
-    else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.6, 17.95, E.lin))); }
+    else if (t < 18.42) { dis.visible = true; seguir(RA, dis, disQ, 0); crecerDesde(dis, V3(-0.16, 0, 0), E.out(seg(t, 17.78, 18.1, E.lin))); // ronda 2: nace en la mano ya en alto (antes, mientras subía el brazo, cruzaba el brazo) }
     else {
       dis.visible = true;
       seguir(RA, null, disQ, seg(t, 18.95, 19.3));
