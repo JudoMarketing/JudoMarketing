@@ -670,9 +670,22 @@ export async function grupo() {
   // que el volante. Auditor v4 (9.8-10.9: medía ~90 px): en el plano de
   // «7 HOURS» la cámara está afuera, delante del parabrisas y baja, con el
   // reloj cerca (≈ 300 px) y el chofer entero detrás, manejando.
-  const REL = [0.22, 2.15, 3.0];
-  const rel = reloj(); rel.scale.setScalar(1.0); rel.position.set(...REL); rel.rotation.y = -0.3; v.add(rel);
-  rel.visible = false;
+  // Auditor v5 (9.7-11.0: «flota delante del tablero, sin apoyo ni sombra, y
+  // tapa la mano del chofer»): de pie sobre la cara de arriba del tablero
+  // (y 2.15, de z 2.6 a 3.3) con una base de goma y su sombra de contacto, y
+  // corrido hacia el copiloto (x 0.05): la mano derecha del chofer en el
+  // volante queda libre a su derecha. Mira a la cámara del plano.
+  const REL = [0.05, 2.15, 3.0];
+  const rel = reloj(); rel.scale.setScalar(1.0); rel.position.set(...REL); rel.rotation.y = -0.22; v.add(rel);
+  rel.add(at(mesh(G.box(0.24, 0.016, 0.1, 0.008), mat("#2a2730", { r: 0.8 }), false), 0, 0.008, 0)); // base de goma bajo las patas
+  const texSombra = canvasTex(128, 128, (c, w, h) => {
+    const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, "rgba(0,0,0,0.95)"); gr.addColorStop(0.6, "rgba(0,0,0,0.7)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  });
+  const sombraRel = mesh(new THREE.PlaneGeometry(0.44, 0.2), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, opacity: 0.9 }), false);
+  sombraRel.rotation.set(-PI / 2, 0, -0.22); sombraRel.position.set(REL[0], REL[1] + 0.004, REL[2]); sombraRel.castShadow = false; sombraRel.receiveShadow = false; v.add(sombraRel);
+  rel.visible = false; sombraRel.visible = false;
   // Calle viva: autos que vienen por el otro carril y gente en las aceras.
   const VEL = 13;
   const contra = [["#ffd75e", 0], ["#7fe8c8", 41], ["#ff8a6b", 83]].map(([c, o]) => { const a = sedan({ color: c }); a.rotation.y = PI; a.position.x = 2.3; scene.add(a); return { a, o }; });
@@ -689,6 +702,28 @@ export async function grupo() {
   // Corte al reloj cuando entra el titular «7 HOURS» (index.html, 9.75): así
   // «LOCAL DRIVER» ya no queda en fantasma sobre el reloj.
   const T_RELOJ = 9.75;
+  // Auditor v5 (7.0-8.4, 7.9: la mano del de azul quedaba dentro de la pared
+  // derecha). Ninguna mano sale de la cabina: si una mano pasa del límite
+  // (cara de adentro de la pared en ±1.65, ±1.70 a la altura de las ventanas;
+  // la mano mide ~0.06 de radio: el centro hasta ±1.53), ese brazo va hacia
+  // arriba y recto, un poco hacia adentro (si se cierra el hombro, la mano le
+  // cae sobre la cabeza): lo justo, buscado por bisección, así el movimiento
+  // sigue siendo continuo.
+  const _h = new THREE.Vector3();
+  const manoX = (m, s) => { m.updateMatrixWorld(true); return v.worldToLocal(m.userData.arms[s].hand.getWorldPosition(_h)); };
+  const limite = () => 1.53;
+  const dentroDeLaVan = (m, q) => {
+    for (const s of [-1, 1]) {
+      const h = manoX(m, s);
+      if (Math.abs(h.x) <= limite(h.y)) continue;
+      const n = s < 0 ? "L" : "R", K = ["sh" + n + "x", "sh" + n + "y", "sh" + n + "z", "el" + n];
+      const de = K.map((k) => q[k] ?? 0), a_ = [-2.9, 0, -0.3, -0.15]; // brazo arriba, recto, un poco hacia adentro
+      const prueba = (f) => { K.forEach((k, j) => { q[k] = lerp(de[j], a_[j], f); }); m.pose(q); const c = manoX(m, s); return Math.abs(c.x) <= limite(c.y); };
+      let a = 0, b = 1;
+      if (prueba(1)) { for (let it = 0; it < 10; it++) { const f = (a + b) / 2; if (prueba(f)) b = f; else a = f; } }
+      prueba(b);
+    }
+  };
   const FIESTA = ["foto", "baila", "V", "aplaude", "puño", "V2", "saluda", "concierto", "aplaudeArriba", "selfie"];
   return {
     scene, camera, bloom: 0.45,
@@ -712,9 +747,12 @@ export async function grupo() {
         const k = kf, tipo = FIESTA[i];
         q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - kf);
         q.nod = 0.04 * Math.sin(t * 2 + i);
-        if (tipo === "foto") { q.shRx = lerp(p.shRx, -2.35, k); q.shRz = lerp(0.08, 0.75, k); q.elR = lerp(p.elR, -0.7, k); q.shRy = -0.3 * k; q.nod = -0.2 * k; q.look = 0.35 * k; q.cock = 0.15 * k; }
+        if (tipo === "foto") { q.shRx = lerp(p.shRx, -2.35, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.7, k); q.shRy = -0.3 * k; q.nod = -0.2 * k; q.look = 0.35 * k; q.cock = 0.15 * k; }
         if (tipo === "selfie") { q.shRx = lerp(p.shRx, -2.0, k); q.shRz = lerp(0.08, 0.55, k); q.shRy = 0.35 * k; q.elR = lerp(p.elR, -1.0, k); q.cock = 0.2 * k; q.look = 0.45 * k; q.smile = 1.5; q.smileW = 1.2; }
-        if (tipo === "baila") { const a = f > 0 ? 1 : -1; q.shLx = lerp(p.shLx, -1.6 - 0.6 * f, k); q.shRx = lerp(p.shRx, -1.6 + 0.6 * f, k); q.shLz = lerp(0.08, 0.5, k); q.shRz = lerp(0.08, 0.5, k); q.elL = lerp(p.elL, -1.5, k); q.elR = lerp(p.elR, -1.5, k); q.side = 0.16 * f * k; q.cock = -0.15 * f * k; q.nod = 0.12 * Math.abs(f) * k; }
+        if (tipo === "baila") { const a = f > 0 ? 1 : -1; q.shLx = lerp(p.shLx, -1.6 - 0.6 * f, k); q.shRx = lerp(p.shRx, -1.6 + 0.6 * f, k); q.shLz = lerp(0.08, 0.28, k); q.shRz = lerp(0.08, 0.28, k); q.elL = lerp(p.elL, -1.5, k); q.elR = lerp(p.elR, -1.5, k); q.side = 0.16 * f * k; q.cock = -0.15 * f * k; q.nod = 0.12 * Math.abs(f) * k; }
+        // Auditor v5: la foto, el baile, el saludo y el concierto se abren menos
+        // (la mano con el teléfono se metía en el asiento del de azul y dos manos
+        // de la tercera fila se tocaban en el aire).
         // Auditor v3 (7.8: una mano tocaba la cara del vecino): los brazos que
         // festejan suben casi rectos, sin abrirse hacia el asiento de al lado.
         if (tipo === "V") { q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.shLz = lerp(0.08, 0.32 + 0.08 * f, k); q.shRz = lerp(0.08, 0.32 - 0.08 * f, k); q.elL = lerp(p.elL, -0.2, k); q.elR = lerp(p.elR, -0.2, k); q.nod = -0.25 * k; }
@@ -722,9 +760,13 @@ export async function grupo() {
         if (tipo === "aplaude") { const c = 0.5 + 0.5 * Math.sin(t * 24 + i); q.shLx = lerp(p.shLx, -1.35, k); q.shRx = lerp(p.shRx, -1.35, k); q.elL = lerp(p.elL, -0.75, k); q.elR = lerp(p.elR, -0.75, k); q.shLz = lerp(0.08, -0.32 + 0.12 * c, k); q.shRz = lerp(0.08, -0.32 + 0.12 * c, k); q.nod = -0.1 * k; }
         if (tipo === "aplaudeArriba") { const c = 0.5 + 0.5 * Math.sin(t * 20 + i); q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.elL = lerp(p.elL, -0.5, k); q.elR = lerp(p.elR, -0.5, k); q.shLz = lerp(0.08, -0.02 + 0.14 * c, k); q.shRz = lerp(0.08, -0.02 + 0.14 * c, k); q.nod = -0.2 * k; }
         if (tipo === "puño") { q.shRx = lerp(p.shRx, -2.6, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.6 - 0.7 * (0.5 + 0.5 * f), k); m.userData.dedos[1](0.35 + 0.65 * k); q.nod = -0.15 * k; }
-        if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.75, k); q.shRz = lerp(0.08, 0.2 + 0.15 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
-        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.18 + 0.14 * f, k); q.shRz = lerp(0.08, 0.18 - 0.14 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
+        if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.75, k); q.shRz = lerp(0.08, 0.06 + 0.1 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
+        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.08 + 0.08 * f, k); q.shRz = lerp(0.08, 0.08 - 0.08 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
         m.pose(q); m.userData.body.position.y = k * 0.04 * Math.max(0, f2);
+        // El brazo del lado de la pared no se abre hacia ella (sube derecho o hacia adentro).
+        const nP = m.position.x > 0.5 ? "R" : m.position.x < -0.5 ? "L" : null;
+        if (nP && k > 0) { q["sh" + nP + "z"] = Math.min(q["sh" + nP + "z"] ?? 0, 0.1); q.side = clamp(q.side ?? 0, -0.06, 0.06); m.pose(q); }
+        dentroDeLaVan(m, q);
       }
       flash.material.opacity = Math.max(0, 1 - Math.abs(t - 7.75) * 14) * 0.95;
       flash.scale.setScalar(1 + 1.2 * Math.max(0, 1 - Math.abs(t - 7.75) * 14)); flash.rotation.z = t * 6;
@@ -750,7 +792,8 @@ export async function grupo() {
       rel.userData.barrer(kr);
       fla.rotation.z = 0.12 * Math.sin(t * 7); fla.rotation.x = 0.06 * Math.sin(t * 5.3);
       rel.position.y = REL[1] + (t > 10.9 ? Math.abs(Math.sin((t - 10.9) * 18)) * 0.025 * Math.max(0, 1 - (t - 10.9) * 5) : 0);
-      rel.visible = t >= T_RELOJ - 0.05;
+      rel.visible = t >= T_RELOJ; sombraRel.visible = rel.visible; // con el corte de cámara (antes asomaba 1 cuadro en el plano del saludo)
+      { const alto = rel.position.y - REL[1]; sombraRel.scale.setScalar(1 - 6 * alto); sombraRel.material.opacity = 0.9 * (1 - 12 * alto); }
       // Cámara (coordenadas de la van).
       // 7.0-8.6: el plano aéreo de 3/4 (el mismo con que termina «vanentera»),
       // con la van destapada. Auditor v4 (8.53-8.73: la cámara saltaba de
@@ -772,7 +815,7 @@ export async function grupo() {
       } else {
         const k = seg(t, T_RELOJ, 11.0, E.out); fov = 46;
         P1 = [lerp(-0.32, -0.25, k), lerp(2.85, 2.82, k), lerp(4.65, 4.4, k)];
-        T1 = [0.55, 2.3, 2.3];
+        T1 = [0.4, 2.16, 2.3]; // auditor v5: un poco hacia el copiloto, donde quedó el reloj, y más abajo: el reloj sube y no lo pisa el subtítulo
       }
       camera.fov = fov; camera.updateProjectionMatrix();
       camera.position.set(P1[0] + X_VAN, P1[1] + v.position.y, P1[2]); camera.lookAt(T1[0] + X_VAN, T1[1], T1[2]);

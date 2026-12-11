@@ -289,6 +289,10 @@ export const precio = async () => {
   const luzVan = new THREE.PointLight(MIA.magenta, 0, 9, 1.4); luzVan.position.set(0, 1.0, -1.8); scene.add(luzVan);
   const luzFaro = new THREE.PointLight("#ffe6b0", 0, 10, 1.4); luzFaro.position.set(6.2, 1.4, -4.4); scene.add(luzFaro);
   const luzPlaza = new THREE.PointLight("#ffb36b", 0, 16, 1.2); luzPlaza.position.set(0, 6, 3); scene.add(luzPlaza);
+  // Ronda 6: de noche, luz cálida de frente sobre el grupo (desde el lado de la
+  // cámara) y una lila sobre la van; el cielo y el fondo siguen de noche.
+  const luzGrupo = new THREE.PointLight("#ffe2c4", 0, 15, 1.1); luzGrupo.position.set(-3.2, 6.5, 6.5); scene.add(luzGrupo);
+  const luzVanN = new THREE.PointLight("#d9c4ff", 0, 10, 1.2); luzVanN.position.set(-2.5, 4.2, -1.6); scene.add(luzVanN);
 
   // Los diez amigos en ronda, mirando al centro. Cada uno reacciona distinto
   // al recibir su tajada (ronda 2): aplaude antes, salta con la tajada en alto,
@@ -296,7 +300,9 @@ export const precio = async () => {
   const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.32, 1.0);
   // Ronda 5 (auditor v4): la moneda de noche más baja (sobre las cabezas) para
   // que ni la moneda ni las fichas crucen los titulares (y ≈ 237-600).
-  const CEN = [COIN, new V3(0, 2.3, 1.0)];
+  // Ronda 6: la de noche, más arriba (la cámara está más alta: sobre el grupo,
+  // lejos de las caras).
+  const CEN = [COIN, new V3(0, 3.15, 1.0)];
   // Altura del centro de la ficha sobre las palmas (plana) y sobre la mano (de pie).
   const FICHA_Y = 0.05, FICHA_T = 0.24;
   const REPOSO = { nod: -0.32, shLz: 0.16, shRz: 0.16, elL: -0.3, elR: -0.3 };
@@ -354,11 +360,12 @@ export const precio = async () => {
   if (errores.some((e) => e > 0.06)) console.log("precio: alcanzar lejos", errores.map((e) => e.toFixed(3)).join(" "));
 
   // Dos monedas (día y noche): 10 tajadas cada una.
-  const MON = [monedaPartida(false), monedaPartida(true)];
+  // Ronda 6 (auditor v5): de noche también doradas, como de día.
+  const MON = [monedaPartida(false), monedaPartida(false)];
   const monedas = MON.map((M) => M.piezas);
   for (const M of MON) { scene.add(M.grande); M.grande.visible = false; for (const p of M.piezas) { scene.add(p); p.visible = false; } }
   const aro = mesh(new THREE.TorusGeometry(0.24, 0.02, 8, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(MIA.cian).multiplyScalar(2.6) }), false); scene.add(aro);
-  const ch1 = chispas(40, MIA.amarillo, 0.18, 3), ch2 = chispas(40, MIA.cian, 0.18, 5), ch3 = chispas(60, "#ffe9a8", 0.14, 8);
+  const ch1 = chispas(40, MIA.amarillo, 0.18, 3), ch2 = chispas(40, MIA.amarillo, 0.18, 5), ch3 = chispas(60, "#ffe9a8", 0.14, 8);
   scene.add(ch1, ch2, ch3);
   // Tiempos de cada partición: aparece, gira, tiembla, se abre en 10 fichas y
   // vuelan. Ronda 3: la noche empieza en 25.4 (la voz dice «$89 each» hasta
@@ -374,10 +381,14 @@ export const precio = async () => {
   // de estudio que lo aclaraba todo) se apaga casi entero.
   const HUNDE = 5.4;
   const hundibles = [...edGr, ...neones, mural];
+  // Ronda 6 (auditor v5: «sin sonido no se entiende: oscuro, dos nucas tapan
+  // el 40 % de abajo, la van casi no se reconoce»): la cámara más alta y más
+  // atrás, mirando un poco hacia abajo: el grupo entero en ronda, la van
+  // detrás con sus luces y arriba el cielo de noche.
   function camNoche(kk) {
-    camera.fov = 42; camera.updateProjectionMatrix();
-    camera.position.set(lerp(-4.6, -4.25, kk), 3.0, lerp(7.6, 7.2, kk));
-    camera.lookAt(0, 2.78, 0.2);
+    camera.fov = 44; camera.updateProjectionMatrix();
+    camera.position.set(lerp(-4.9, -4.5, kk), 5.4, lerp(9.6, 9.1, kk));
+    camera.lookAt(0, 2.25, -0.9);
     camera.updateMatrixWorld(true);
   }
   // Luna y estrellas puestas donde las ve el plano de noche (arriba, en el cielo).
@@ -467,6 +478,7 @@ export const precio = async () => {
       st.rim.color.copy(mezclaColor("#8a7dff", MIA.magenta, kn)); st.rim.intensity = lerp(1.0, 2.0, kn);
       van.userData.faros(kn); van.userData.luces(kn);
       bajo.material.opacity = 0.8 * kn; luzVan.intensity = 7 * kn; luzFaro.intensity = 9 * kn; luzPlaza.intensity = 10 * kn;
+      luzGrupo.intensity = t >= 25.44 ? 16 : 0; luzVanN.intensity = t >= 25.44 ? 9 : 0;
       for (const f of faroles) f.userData.encender(kn);
       neones.forEach((n, i) => n.encender(kn * (0.85 + 0.15 * Math.sin(t * 9 + i * 2))));
       luna.material.opacity = kn;
@@ -521,9 +533,11 @@ export const precio = async () => {
           p.scale.setScalar(Math.max(0.001, 1 - fuera));
         });
         // Aro de neón de la moneda de noche, hasta que se parte.
-        if (mi === 1) { aro.visible = t >= 25.44 && t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
+        // Ronda 6 (auditor v5: «la moneda deja una estela cian que parece una
+        // barra de luz»): sin aro de neón.
+        if (mi === 1) { aro.visible = false && t >= 25.44 && t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
       });
-      if (t < T[1].ap) aro.visible = false;
+      aro.visible = false;
       ch1.en((t - T[0].abre) / 0.7, COIN, 1.6);
       ch2.en((t - T[1].abre) / 0.6, CEN[1], 1.2);
       // Ronda 5: más bajas y más juntas (subían hasta «= $89 each»).
@@ -860,7 +874,10 @@ export const nadie = async (ctx) => {
   const van = sprinter(); scene.add(van);
   vidriosClaros(van, "#d6ecf6", 0.08);
   van.userData.luces(0.4);
-  const luzIn = new THREE.PointLight("#fff0dc", 5, 8, 1.2); luzIn.position.set(0.3, 3.3, -1.2); scene.add(luzIn);
+  // Ronda 6 (auditor v5: «gris lechoso, brillo blanco quemado en el techo»):
+  // la luz del techo más baja y más abajo; menos luz de cielo (más contraste).
+  const luzIn = new THREE.PointLight("#fff0dc", 2.2, 7, 1.4); luzIn.position.set(0.3, 2.85, -0.6); scene.add(luzIn);
+  st.hemi.intensity = 0.55;
   // Afuera (lado +x de la van): mundo que pasa hacia −z.
   const mundo = new THREE.Group(); scene.add(mundo);
   const piso = mesh(new THREE.PlaneGeometry(400, 400), mat("#f1dcb0", { r: 0.95 }), false); piso.rotation.x = -PI / 2; piso.position.y = -0.02; scene.add(piso);
@@ -915,6 +932,18 @@ export const nadie = async (ctx) => {
   for (let i = 0; i < 4; i++) add(edificio(cols[i], 0, 0, -PI / 2, { pisos: 3, ancho: 2.2 }), 16, 32 + i * 11.5);
   for (let i = 0; i < 3; i++) add(palmeraAlta(10, 90 + i), 7.2, 28 + i * 9);
   for (const [x, y, z, s] of [[60, 16, -10, 4], [70, 20, 20, 5], [55, 12, 45, 3]]) { const c = cloud(x, s); c.position.set(x, y, z); scene.add(c); }
+  // Ronda 6 (auditor v5: «por la ventana apenas asoman unos edificios»): la
+  // ciudad pasa también del lado izquierdo (fachadas art déco y palmeras) en
+  // todo el plano 1, y del derecho más cerca.
+  const colsI = ["celeste", "crema", "rosa", "menta", "crema", "rosa"];
+  for (let i = 0; i < 6; i++) add(edificio(colsI[i], 0, 0, PI / 2, { pisos: 2 + (i % 2), ancho: 1.8 }), -15, 30 + i * 9.5);
+  for (let i = 0; i < 6; i++) add(palmeraAlta(9 + (i % 3), 120 + i), -7.4, 33 + i * 7.5);
+  for (let i = 0; i < 3; i++) add(edificio(["menta", "rosa", "celeste"][i], 0, 0, -PI / 2, { pisos: 2, ancho: 1.7 }), 14.5, 37.5 + i * 11.5);
+  // Ronda 6 (auditor v5, grave: «la luz brinca en 32.90 con la cámara
+  // quieta»): era la sombra de un edificio de afuera que tapaba el sol sobre
+  // toda la van. En el plano de adentro nada de afuera hace sombra.
+  const sombraMundo = [];
+  mundo.traverse((o) => { if (o.castShadow) sombraMundo.push(o); });
   // Ronda 3: el chofer maneja (manos en el volante): «Nobody drives».
   // El volante más bajo y acostado (como de bus): de frente no le tapa la cara.
   const vol = van.userData.volante; vol.position.y = 0.85 + 1.38; vol.rotation.x = -1.0;
@@ -922,12 +951,13 @@ export const nadie = async (ctx) => {
   van.updateMatrixWorld(true); cho.updateMatrixWorld(true);
   for (const s of [-1, 1]) alcanzar(cho, s, van.localToWorld(new V3(1.1 + s * 0.33, 0.85 + 1.38 + 0.06, 2.5)), new V3(-s, 0, 0), pCho);
   // Los amigos, relajados: la de la ventana saca una foto, el otro con lentes de sol.
-  const foto = amigo(2); const pF = sentar(foto, van, 6);
+  // Ronda 6: la de la foto pasa al asiento 4 (en el 6 la tapaba la pelirroja).
+  const foto = amigo(2); const pF = sentar(foto, van, 4);
   const lentes = amigo(5); const pL = sentar(lentes, van, 5);
   // Ronda 4: nadie en el asiento del copiloto (la cámara va ahí). Fila 1: el de
   // morado, junto a la ventana, con los pies estirados (el del medio, vacío: se ve atrás). Fila 3:
   // dos brindan con latas; los otros se ríen.
-  const otros = [[1, 4], [8, 9], [6, 10], [9, 11]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i, { bend: -0.12, elL: -0.7, elR: -0.7 }); return { m, p, s: k * 1.3 }; });
+  const otros = [[1, 6], [8, 9], [6, 10], [9, 11]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i, { bend: -0.12, elL: -0.7, elR: -0.7 }); return { m, p, s: k * 1.3 }; });
   const estirado = amigo(7); const pE = sentar(estirado, van, 3, { bend: -0.3, hipL: -1.2, hipR: -1.25, knL: 0.25, knR: 0.3, elL: -1.4, elR: -1.4, shLx: -0.2, shRx: -0.2 });
   const brA = amigo(0), brB = amigo(4); const pA = sentar(brA, van, 7), pB = sentar(brB, van, 8);
   // Sin respaldos vacíos delante de la cámara.
@@ -951,24 +981,33 @@ export const nadie = async (ctx) => {
   // cerrados a los lados): antes flotaba junto al poste de la ventana.
   const pF2 = { ...pF, twist: 0.3, look: 0.38, nod: -0.05 };
   foto.pose(pF2); foto.updateMatrixWorld(true);
-  alcanzar(foto, 1, van.localToWorld(new V3(1.47, 2.66, -1.12)), new V3(-1, 0, 0), pF2, { dedosDir: new V3(0, 0, 1), wN: 2, wD: 1 });
+  // Ronda 6 (auditor v5: «suena la foto y no se ve el teléfono»): el teléfono
+  // delante, al lado de la cara, apuntando a la cámara (nos saca una foto).
+  const fP = van.worldToLocal(foto.getWorldPosition(new V3()));
+  alcanzar(foto, 1, van.localToWorld(fP.clone().add(new V3(0.44, 1.74, 0.62))), new V3(-1, 0, 0), pF2, { dedosDir: new V3(0, 0, 1), wN: 2, wD: 1 });
   const manoF = foto.userData.arms[1].hand;
   manoF.add(tel); tel.position.set(-0.095, -0.05, 0); tel.rotation.set(0, PI / 2, PI);
   foto.userData.dedos[1](0.45);
   const chis = chispas(24, "#ffffff", 0.08, 9); scene.add(chis);
+  // Destello local del flash (no cambia la luz del plano).
+  const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(), color: new THREE.Color("#ffffff").multiplyScalar(2.5), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  brillo.scale.setScalar(0.38); scene.add(brillo);
   // El de lentes, relajado: recostado, el brazo izquierdo sobre el respaldo
   // vacío de al lado y la mano derecha en la panza.
   van.updateMatrixWorld(true);
   const pL2 = { ...pL, bend: -0.16, cock: 0.1, smile: 1.4 };
   lentes.pose(pL2); lentes.updateMatrixWorld(true);
-  alcanzar(lentes, -1, van.localToWorld(new V3(-0.78, 2.27, -1.86)), new V3(0, -1, 0), pL2);
+  // Ronda 6 (auditor v5: «una manga blanca sin mano asoma entre el de celeste
+  // y el de lentes»): la mano izquierda ya no va al respaldo de al lado (quedaba
+  // tapada por la cabeza del de celeste), descansa en el muslo.
+  alcanzar(lentes, -1, van.localToWorld(new V3(-0.2, 1.32, -0.95)), new V3(0, -1, 0), pL2);
   alcanzar(lentes, 1, van.localToWorld(new V3(0.12, 1.5, -1.12)), new V3(0, 0, -1), pL2);
   // Luz de relleno coral y cian (la van por dentro se veía gris).
-  const relleno = new THREE.PointLight(MIA.coral, 3.5, 6, 1.5); relleno.position.set(0.4, 3.2, 0.2); scene.add(relleno);
-  const relleno2 = new THREE.PointLight(MIA.cian, 2.5, 6, 1.5); relleno2.position.set(-1.2, 2.8, -3.0); scene.add(relleno2);
+  const relleno = new THREE.PointLight(MIA.coral, 2.6, 6, 1.5); relleno.position.set(0.4, 2.7, 0.2); scene.add(relleno);
+  const relleno2 = new THREE.PointLight(MIA.cian, 1.8, 6, 1.5); relleno2.position.set(-1.2, 2.5, -3.0); scene.add(relleno2);
 
   return {
-    scene, camera, bloom: 0.5, vig: 0.28,
+    scene, camera, bloom: 0.5, vig: 0.28, envI: 0.4,
     update(t) {
       // Ronda 4. Plano 1 (escena 33.0-34.6 = video 31.5-33.1, «Nobody drives»):
       // adentro, desde el copiloto mirando hacia atrás; el chofer queda detrás de
@@ -978,12 +1017,19 @@ export const nadie = async (ctx) => {
       const p2 = t >= 34.6;
       const D = p2 ? ZL - 14 + (t - 34.6) * 16 : 45 + (t - 33) * 10;
       mundo.position.z = -D;
+      for (const o of sombraMundo) o.castShadow = p2;
       calleM.map.offset.y = -D / 6 % 1;
       const pf = vivo(t, 3, pF2); pf.nod = pF2.nod + 0.02 * Math.sin(t * 3); pf.look = pF2.look; foto.pose(pf);
       // Clic a las 34.25: destello del teléfono.
-      flash.material.color.setScalar(t > 34.2 && t < 34.35 ? 4 : 1);
+      flash.material.color.setScalar(t > 34.2 && t < 34.35 ? 4 : 1.2);
       foto.updateMatrixWorld(true);
+      // El teléfono de frente a la cámara (el flash de este lado).
+      tel.lookAt(van.localToWorld(new V3(-0.87, 3.3, 2.8))); tel.updateMatrixWorld(true);
       chis.en((t - 34.2) / 0.4, flash.getWorldPosition(new V3()), 0.3);
+      // Clic en 34.25 (video 33.15): destello corto (0.18 s) en el teléfono.
+      const kf = t < 34.2 ? 0 : Math.max(0, 1 - (t - 34.2) / 0.18);
+      brillo.material.opacity = kf; brillo.visible = kf > 0;
+      flash.getWorldPosition(brillo.position);
       // El de lentes: cabecea con la música, relajado.
       const pl = vivo(t, 7, pL2); pl.bend = pL2.bend + 0.02 * Math.sin(t * 2.1); pl.nod = -0.08 + 0.07 * Math.sin(t * 2 * PI * 1.3); pl.look = 0.3 + 0.12 * Math.sin(t * 1.1); pl.cock = 0.1 + 0.05 * Math.sin(t * 2 * PI * 0.65); lentes.pose(pl);
       // Los que se ríen: cabeza atrás y rebote.
@@ -1001,7 +1047,10 @@ export const nadie = async (ctx) => {
       if (!p2) {
         camera.fov = 70; camera.updateProjectionMatrix();
         const k = E.inOutSine(clamp((t - 33) / 1.6));
-        camera.position.set(lerp(-0.95, -0.8, k), 3.5 + 0.012 * Math.sin(t * 23), lerp(2.9, 2.7, k));
+        // Ronda 6 (auditor v5, grave): la cámara iba a 3.5, rozando el techo, y
+        // el temblor (±0.012) la metía y la sacaba del forro: todo se veía
+        // lechoso y la luz brincaba (106 → 91) a mitad del plano. Ahora va a 3.3.
+        camera.position.set(lerp(-0.95, -0.8, k), 3.3 + 0.008 * Math.sin(t * 23), lerp(2.9, 2.7, k));
         camera.lookAt(lerp(0.25, 0.4, k), 2.25, -2.6);
       } else {
         // La cámara queda quieta junto al letrero (se mueve con el «mundo»).
@@ -1013,7 +1062,8 @@ export const nadie = async (ctx) => {
         camera.position.set(1.5, 2.35, ZL + 20.5 - D - 0.4 * k);
         camera.lookAt(3.0, 2.45, ZL - D);
       }
-      this.bloom = 0.45;
+      this.bloom = p2 ? 0.45 : 0.3;
+
     },
   };
 };
