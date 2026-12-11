@@ -8,6 +8,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **11 dic · VanVenture MIA 3D aprobado:** vio la versión de la ronda 6:
+  «El video está excelente, termínalo y dámelo». Sale con la ronda 7 (el
+  primer cuadro limpio, los autos, el reloj, la nevera con snacks y «Nobody
+  drives» sin la persona cortada), sin otra vuelta del auditor, porque él ya
+  lo aprobó. Se entrega con su voz en inglés, música animada, 40.2 s, van
+  gris sin logo y «$890» dicho «eight ninety», hasta que diga otra cosa.
+- **10 dic · Consentimiento de SMS de los clientes** (rama
+  `claude/consentimiento-sms`, PR en borrador, sin unir): casilla aparte,
+  desmarcada y opcional con su texto exacto (registrado en Twilio) en
+  `/acepto`, el intake y `/sms`. Dos reglas: «si la tabla de Supabase y la
+  ficha de Stripe no coinciden, gana el no» y «el consentimiento vale para el
+  teléfono que se marcó: si el de Stripe es distinto, no se manda texto y el
+  resumen lo dice». Nunca textos de 9 p.m. a 8 a.m., hora de Florida.
+- **10 dic · Pendiente: conectar los sitios para apagarlos por impago.**
+  Por ahora solo tres: **Johan Tailoring, Pachy Pinchos y HR Gutters**. Cada
+  uno necesita el Kit nuevo (página «Temporarily out of service») o que el
+  sitio de Judo pueda pausar su proyecto en Vercel (`VERCEL_TOKEN`). Se hace
+  desde el entorno de cada uno. Twilio lo lleva otro chat.
 - **10 dic · Último aviso de cobro y apagado a las 24 horas:** al segundo mes
   sin pagar, un día después del vencimiento: texto y correo al cliente («es el
   último mes, tienen 24 horas», con el enlace que cobra los dos meses) y

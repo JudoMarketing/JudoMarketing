@@ -1,0 +1,67 @@
+{
+ "nota": "Voz del 10 dic 2026: eleven_v4, voz «Junior English» (LIk5CvjmkhfLaqKF2DZt), inglés, [friendly, clear, brisk pace], un clip por escena, dos tomas (a, b en el orden de session_ids). Música propia: eleven_music_v2_5, dos variantes.",
+ "flow_id": "tN6acpG4uDM5xcKOaJHU",
+ "voz": {
+  "01": [
+   "Npz7cJpQPsuVLuzzoSq4",
+   "8w6MkraI3AJKUcBkU8wO"
+  ],
+  "02": [
+   "osUGJufdql5H66e64QVU",
+   "vx8IaoT3J8nXa2GgmPjo"
+  ],
+  "03": [
+   "YdNF9zflOyspGlOBqWi1",
+   "9h3MOtNwnvnl3cuL6BZx"
+  ],
+  "04": [
+   "vBD4YhJ8I4NFSM4HcLR6",
+   "u3wzGmVlguD7tas2ad4W"
+  ],
+  "05": [
+   "5PQUccAZaILdih0MuOdV",
+   "xyP0BNSdFW9q8giFlUce"
+  ],
+  "06": [
+   "aBbaAndfuU0niKwKksGH",
+   "EhEzoAQsNiaQ9KtJeiTH"
+  ],
+  "07": [
+   "6F6CRecCcHk44ODe38IV",
+   "nSUk5SvOw2ve5OmQY2eo"
+  ],
+  "08": [
+   "0rcLe5VdVIHMlMh2C1lU",
+   "PVM93DweotQb3vFUQ0gM"
+  ],
+  "09": [
+   "bVMRJ9Z0AqLdF7Ulr0zK",
+   "z9DJsGck8Bh4Uk8MR2Qc"
+  ],
+  "10": [
+   "h9RpiZjucZu12cJfqFlf",
+   "jUzdXpwewLb88VVryoL1"
+  ]
+ },
+ "musica": [
+  "MtSfK0ddvR3uhf5Zy4qA",
+  "GZl5xdj8IY3UtnJNr3Nw"
+ ],
+ "sfx": {
+  "puerta": "oYsQKsZ47rq2UAiuU05G",
+  "frena": "4VN6N6XXcLlL42BmpTY2",
+  "festejo": "85TKRo0gaBN1ndWDPiSR",
+  "reloj": "x6zetLDjQiKLA2UHIMag",
+  "swoosh": "zIxbZQGXBWrkguh0Yytq",
+  "olas": "Zu5X2RRzlks2Q2fsVm1b",
+  "neon": "IquLQQEzCZ4Uby70GVzZ",
+  "pin": "iLvwPFfazpb99FOzjjjs",
+  "moneda": "njKXYzDwxCTPTWP9SbIG",
+  "nevera": "JhurIGXZ69XjjzRdnNsX",
+  "foto": "IBZ6cBrGQsgkO9QZAMTo",
+  "sello": "o4Lm4Yy6vT9qAnVbW2o5",
+  "pasa": "VTKJmv1HYdnSScbnexaY",
+  "logo": "E5jrgpVQiN4pkKdHpMkL"
+ },
+ "musica_elegida": "1 (MtSfK0ddvR3uhf5Zy4qA): arranca con energía, sube a las 15 s y termina a los 40 s"
+}
