@@ -140,8 +140,14 @@ window.SUBS = [
 },
 {
 "t0": 31.72,
+"t1": 33.1,
+"txt": "Nobody drives.",
+"clip": 9
+},
+{
+"t0": 33.1,
 "t1": 34.07,
-"txt": "Nobody drives. *Nobody parks.*",
+"txt": "*Nobody parks.*",
 "clip": 9
 },
 {

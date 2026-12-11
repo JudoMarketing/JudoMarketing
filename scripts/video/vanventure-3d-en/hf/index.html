@@ -56,7 +56,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="39.2" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="39.8" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
       <div id="hls"></div>
       <div id="caps"></div>
@@ -89,8 +89,8 @@
         [25.4, 27, `<span class="st n">NIGHT</span><span class="cuenta n" data-t="25.6">$990 ÷ 10</span><span class="cuenta n" data-t="26.0">= <b>$99</b> each</span>`],
         [27, 29.4, `<span class="st m">SNACKS + SOFT DRINKS</span><span class="chico" data-t="27.8">No alcohol in the van</span>`],
         [29.4, 31.5, `<span class="st c">DRIVER WAITS</span><span class="st w r">AT EVERY STOP</span>`],
-        [31.5, 33.5, `<span class="st">NOBODY DRIVES.</span><span class="st c r" data-t="33.05">NOBODY PARKS.</span>`],
-        [33.5, 35.85, `<span class="st m">FULL REFUND</span><span class="chico" data-t="34.6">up to 48 h before</span>`],
+        [31.5, 34.0, `<span class="st">NOBODY DRIVES.</span><span class="st c r" data-t="33.1">NOBODY PARKS.</span>`],
+        [34.0, 36.55, `<span class="st m">FULL REFUND</span><span class="chico" data-t="34.7">up to 48 h before</span>`],
       ];
       const hls = document.getElementById("hls");
       HL.forEach(([a, z, html], i) => {
@@ -122,15 +122,16 @@
         else tl.to(el, { opacity: 0, duration: 0.1 }, s.t1 - 0.1);
       });
 
-      // Cierre: entra en 35.8 sobre la van que se va. Auditor v1: todo (logo,
-      // llamado y dirección) quieto al menos 2 s: completo en 37.0, el video dura 39.2.
-      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 35.75);
-      tl.to("#cierre", { opacity: 1, duration: 0.3 }, 35.9);
-      tl.fromTo("#cierre img", { scale: 0.6, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.55, ease: "back.out(1.6)" }, 35.9);
-      tl.fromTo("#cierre .fecha", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 36.2);
-      tl.fromTo("#cierre .bio", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 36.4);
-      tl.fromTo("#cierre .web", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 36.6);
-      tl.set({}, {}, 39.2);
+      // Cierre: entra en 36.55 sobre la van que se va. Auditor v1: todo (logo,
+      // llamado y dirección) quieto al menos 2 s. Auditor v3: entra cuando termina «before.» (36.59);
+      // completo en 37.6, el video dura 39.8.
+      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 36.55);
+      tl.to("#cierre", { opacity: 1, duration: 0.3 }, 36.65);
+      tl.fromTo("#cierre img", { scale: 0.6, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.55, ease: "back.out(1.6)" }, 36.65);
+      tl.fromTo("#cierre .fecha", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 36.95);
+      tl.fromTo("#cierre .bio", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 37.1);
+      tl.fromTo("#cierre .web", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 37.25);
+      tl.set({}, {}, 39.8);
     </script>
     <script type="module" src="assets/js/main.js"></script>
   </body>
