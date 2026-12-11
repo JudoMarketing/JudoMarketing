@@ -566,9 +566,9 @@ export async function grupo() {
   const amigos = [];
   // Auditor v3 (7.0-8.3, grave): desde arriba cada cabeza medía 1/3 del ancho
   // de la van. Los muñecos tienen cabeza de juguete (0.92 de ancho con el pelo
-  // ~1.0); en este plano van al 86 % y la cabeza al 68 %: cabeza ≈ 0.58, 1/6
-  // del ancho de adentro (3.4). Las caderas siguen apoyadas en el asiento.
-  const SG = 0.86, SC = 0.68;
+  // ~1.0); en este plano van al 86 % y la cabeza al 60 %: cabeza ≈ 0.52-0.55, 1/6
+  // del ancho de adentro (3.4); medido en el cuadro de 7.75: 1/6. Las caderas siguen apoyadas en el asiento.
+  const SG = 0.86, SC = 0.6;
   for (let i = 0; i < 10; i++) {
     const m = amigo(i); const p = sentar(m, v, i + 2); amigos.push({ m, p, i });
     m.scale.setScalar(SG); m.userData.head.scale.setScalar(SC); m.position.y += 0.62 * (1 - SG);
@@ -596,7 +596,7 @@ export async function grupo() {
   // y la mano libre sube al lado de la cabeza, a 0.3 de la cara como mínimo:
   // dos poses calculadas (mano afuera-arriba y más afuera) entre las que se
   // mece. La mano derecha se vuelve a poner en el volante con la pose nueva.
-  const CAM_CH = [-0.25, 4.45, 5.9];                       // cámara del saludo (coordenadas de la van)
+  const CAM_CH = [-0.2, 3.95, 5.7];                       // cámara del saludo (coordenadas de la van)
   const camChW = new THREE.Vector3(CAM_CH[0] + X_VAN, CAM_CH[1], CAM_CH[2]);
   const poseMira = { ...poseManejo, twist: -0.12, nod: -0.05 };
   ch.pose(poseMira); scene.updateMatrixWorld(true);
@@ -687,13 +687,15 @@ export async function grupo() {
         if (tipo === "foto") { q.shRx = lerp(p.shRx, -2.35, k); q.shRz = lerp(0.08, 0.75, k); q.elR = lerp(p.elR, -0.7, k); q.shRy = -0.3 * k; q.nod = -0.2 * k; q.look = 0.35 * k; q.cock = 0.15 * k; }
         if (tipo === "selfie") { q.shRx = lerp(p.shRx, -2.0, k); q.shRz = lerp(0.08, 0.55, k); q.shRy = 0.35 * k; q.elR = lerp(p.elR, -1.0, k); q.cock = 0.2 * k; q.look = 0.45 * k; q.smile = 1.5; q.smileW = 1.2; }
         if (tipo === "baila") { const a = f > 0 ? 1 : -1; q.shLx = lerp(p.shLx, -1.6 - 0.6 * f, k); q.shRx = lerp(p.shRx, -1.6 + 0.6 * f, k); q.shLz = lerp(0.08, 0.5, k); q.shRz = lerp(0.08, 0.5, k); q.elL = lerp(p.elL, -1.5, k); q.elR = lerp(p.elR, -1.5, k); q.side = 0.16 * f * k; q.cock = -0.15 * f * k; q.nod = 0.12 * Math.abs(f) * k; }
-        if (tipo === "V") { q.shLx = lerp(p.shLx, -2.5, k); q.shRx = lerp(p.shRx, -2.5, k); q.shLz = lerp(0.08, 0.8 + 0.12 * f, k); q.shRz = lerp(0.08, 0.8 - 0.12 * f, k); q.elL = lerp(p.elL, -0.2, k); q.elR = lerp(p.elR, -0.2, k); q.nod = -0.25 * k; }
+        // Auditor v3 (7.8: una mano tocaba la cara del vecino): los brazos que
+        // festejan suben casi rectos, sin abrirse hacia el asiento de al lado.
+        if (tipo === "V") { q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.shLz = lerp(0.08, 0.32 + 0.08 * f, k); q.shRz = lerp(0.08, 0.32 - 0.08 * f, k); q.elL = lerp(p.elL, -0.2, k); q.elR = lerp(p.elR, -0.2, k); q.nod = -0.25 * k; }
         if (tipo === "V2") { q.shLx = lerp(p.shLx, -2.9, k); q.shRx = lerp(p.shRx, -2.9, k); q.shLz = lerp(0.08, 0.35, k); q.shRz = lerp(0.08, 0.35, k); q.elL = lerp(p.elL, -0.3, k); q.elR = lerp(p.elR, -0.3, k); q.nod = -0.3 * k; q.side = 0.1 * f2 * k; }
         if (tipo === "aplaude") { const c = 0.5 + 0.5 * Math.sin(t * 24 + i); q.shLx = lerp(p.shLx, -1.35, k); q.shRx = lerp(p.shRx, -1.35, k); q.elL = lerp(p.elL, -0.75, k); q.elR = lerp(p.elR, -0.75, k); q.shLz = lerp(0.08, -0.32 + 0.12 * c, k); q.shRz = lerp(0.08, -0.32 + 0.12 * c, k); q.nod = -0.1 * k; }
         if (tipo === "aplaudeArriba") { const c = 0.5 + 0.5 * Math.sin(t * 20 + i); q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.elL = lerp(p.elL, -0.5, k); q.elR = lerp(p.elR, -0.5, k); q.shLz = lerp(0.08, -0.02 + 0.14 * c, k); q.shRz = lerp(0.08, -0.02 + 0.14 * c, k); q.nod = -0.2 * k; }
         if (tipo === "puño") { q.shRx = lerp(p.shRx, -2.6, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.6 - 0.7 * (0.5 + 0.5 * f), k); m.userData.dedos[1](0.35 + 0.65 * k); q.nod = -0.15 * k; }
-        if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.5, k); q.shRz = lerp(0.08, 0.55 + 0.35 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
-        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.3 + 0.35 * f, k); q.shRz = lerp(0.08, 0.3 - 0.35 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
+        if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.75, k); q.shRz = lerp(0.08, 0.2 + 0.15 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
+        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.18 + 0.14 * f, k); q.shRz = lerp(0.08, 0.18 - 0.14 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
         m.pose(q); m.userData.body.position.y = k * 0.04 * Math.max(0, f2);
       }
       flash.material.opacity = Math.max(0, 1 - Math.abs(t - 7.75) * 14) * 0.95;
@@ -729,7 +731,7 @@ export async function grupo() {
       let P1, T1, fov;
       const PA = [AEREA.P[0] + 0.6 * seg(t, 7.0, 8.45, E.lin), AEREA.P[1] - 0.4 * seg(t, 7.0, 8.45, E.lin), AEREA.P[2]];
       const PCH = [CAM_CH[0], CAM_CH[1], CAM_CH[2] - 0.5 * seg(t, 8.8, T_RELOJ, E.lin)];
-      const TCH = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.6, T_CH.z];
+      const TCH = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.4, T_CH.z];
       if (t < T_RELOJ) {
         const k = seg(t, 8.45, 8.8, E.inOut);
         P1 = [0, 1, 2].map((j) => lerp(PA[j], PCH[j], k));
