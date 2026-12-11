@@ -934,16 +934,8 @@ export const nadie = async (ctx) => {
   asientoGrupo(van, 1).visible = false; asientoGrupo(van, 2).visible = false;
   const lataEn = (m, s, col) => { const l = lata(col); l.scale.setScalar(LATA_S); l.rotation.x = PI / 2; l.position.set(0.0, -0.2, -0.21); m.userData.arms[s].hand.add(l); m.userData.dedos[s](0.5); return l; };
   lataEn(brA, 1, MIA.magenta); lataEn(brB, -1, "#9be15d");
-  // El pelo de la amiga de amarillo (parecía casco): mechones marcados encima
-  // y una coleta alta atrás.
-  { const fh = foto.userData.head, pelo = mat("#a8642e", { r: 0.75 }), pelo2 = mat("#8a4f22", { r: 0.75 });
-    for (let i = 0; i < 7; i++) {
-      const x = -0.33 + i * 0.11, rr = Math.sqrt(0.5 * 0.5 - x * x) + 0.005;
-      const arco = new THREE.Group(); arco.position.set(x, 0.02, -0.02); arco.rotation.y = PI / 2; fh.add(arco);
-      const tor = mesh(new THREE.TorusGeometry(rr, 0.032, 8, 24, PI * 0.62), i % 2 ? pelo : pelo2); tor.rotation.z = PI * 0.12; arco.add(tor);
-    }
-    const liga = at(mesh(new THREE.TorusGeometry(0.09, 0.035, 8, 20), mat(MIA.magenta, { r: 0.5 })), 0, 0.3, -0.5); liga.rotation.x = 0.9; fh.add(liga);
-    [[0.32, -0.58, 0.13], [0.16, -0.66, 0.12], [0.0, -0.7, 0.1], [-0.14, -0.7, 0.08]].forEach(([y, z, r], i) => { const b = at(mesh(G.sph(r, 16), i % 2 ? pelo2 : pelo), 0, y, z); b.scale.set(0.9, 1.25, 0.9); fh.add(b); }); }
+  // Ronda 5: el pelo (con coleta) ya viene del kit; aquí había una coleta
+  // propia y se veían dos encimadas.
   // Lentes de sol.
   const negro = mat("#121216", { r: 0.2, m: 0.3 }), marco = mat(MIA.magenta, { r: 0.5 });
   const lh = lentes.userData.head;
