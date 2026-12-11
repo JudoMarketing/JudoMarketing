@@ -235,10 +235,36 @@ export function chofer() {
   const m = toy({ hair: "short", shirt: "#16181d", pants: "#2a2d35", shoes: "#141417", belt: "#121214", skin: "#a8724a", skin2: "#94633f", hairColor: "#18110c" });
   const sp = m.userData.spine;
   const cu = at(mesh(G.cyl(0.2, 0.24, 0.1, 28), mat(MIA.turquesa, { r: 0.6 })), 0, 0.8, 0); cu.scale.set(1, 1, 0.9); sp.add(cu);
-  // Gorra turquesa con visera.
-  const head = m.userData.head, gm = mat(MIA.turquesa, { r: 0.6 });
-  const copa = mesh(new THREE.SphereGeometry(0.5, 32, 14, 0, PI * 2, 0, PI * 0.42), gm); copa.position.y = 0.07; head.add(copa);
-  const vis = mesh(G.cyl(0.36, 0.36, 0.04, 24), gm); vis.scale.set(1, 1, 0.75); vis.position.set(0, 0.32, 0.38); vis.rotation.x = 0.18; head.add(vis);
+  // Gorra de béisbol turquesa (auditor v3: «media esfera lisa, se lee como
+  // casco o tazón»). Copa baja de seis gajos con costuras y botón, banda en el
+  // borde y visera curva en media luna. La copa termina arriba de las orejas:
+  // abajo se ven el pelo de la nuca, las patillas y las orejas.
+  const head = m.userData.head, gm = mat(MIA.turquesa, { r: 0.6 }), gc = mat("#0d8a83", { r: 0.65 });
+  const pm = mat("#18110c", { r: 0.8 });
+  // Pelo corto bajo la gorra: franja sobre las orejas (sin la frente) y nuca.
+  const franja = mesh(new THREE.SphereGeometry(0.474, 40, 6, PI / 2 + 0.95, PI * 2 - 1.9, PI * 0.3, PI * 0.13), pm); franja.position.y = 0.02; head.add(franja);
+  const nuca = mesh(new THREE.SphereGeometry(0.47, 24, 8, PI * 1.5 - 1.05, 2.1, PI * 0.42, PI * 0.2), pm); nuca.position.set(0, 0.02, -0.01); head.add(nuca);
+  const gorra = new THREE.Group(); gorra.position.set(0, 0.06, -0.01); gorra.rotation.x = -0.12; head.add(gorra);
+  const AB = PI * 0.36, RC = 0.5; // la copa baja hasta 0.36π desde arriba
+  const copa = mesh(new THREE.SphereGeometry(RC, 36, 14, 0, PI * 2, 0, AB), gm); copa.scale.set(1, 0.95, 1); gorra.add(copa);
+  for (let k = 0; k < 6; k++) {
+    const c = new THREE.Group(); c.rotation.y = (k / 6) * PI * 2; copa.add(c);
+    const cos = mesh(new THREE.TorusGeometry(RC * 1.006, 0.009, 4, 18, AB), gc, false); cos.rotation.z = PI / 2 - AB; c.add(cos);
+  }
+  copa.add(at(mesh(G.sph(0.045, 12), gc, false), 0, RC, 0));                       // botón
+  const yB = RC * Math.cos(AB), rB = RC * Math.sin(AB);
+  const banda = mesh(new THREE.TorusGeometry(rB + 0.004, 0.022, 8, 44), gc); banda.rotation.x = PI / 2; banda.position.y = yB * 0.95; gorra.add(banda);
+  // Visera: media luna entre el borde de la copa y una elipse que sale 0.3 al
+  // frente; curva hacia abajo en los lados.
+  const sh = new THREE.Shape();
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * PI; const p = [(rB + 0.01) * Math.cos(a), 0.74 * Math.sin(a)]; i ? sh.lineTo(...p) : sh.moveTo(...p); }
+  for (let i = 24; i >= 0; i--) { const a = (i / 24) * PI; sh.lineTo((rB - 0.03) * Math.cos(a), (rB - 0.03) * Math.sin(a)); }
+  const vg = new THREE.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 4 });
+  vg.rotateX(PI / 2);
+  const vp = vg.attributes.position;
+  for (let i = 0; i < vp.count; i++) { const x = vp.getX(i), z = vp.getZ(i); vp.setY(i, vp.getY(i) - 0.55 * x * x - 0.1 * Math.max(0, z - rB)); }
+  vg.computeVertexNormals();
+  const vis = mesh(vg, gm); vis.position.y = yB * 0.95 + 0.01; gorra.add(vis);
   return sombras(m);
 }
 export function palmeraAlta(alto = 10, semilla = 11, o = {}) {

@@ -41,25 +41,47 @@ function enVista(cp, tg, dist, lat, y) {
 // la distancia crece en KF y la cámara baja (menos techo a la vista).
 const FOV = 20, KF = Math.tan((17 * PI) / 180) / Math.tan((FOV / 2) * PI / 180);
 function tele(cam, c, az, dist, h, ty, kh = 0.45) { orbita(cam, c, az, dist * KF, ty + (h - ty) * KF * kh, ty); }
-// Ronda 3: cortes internos con continuidad. La cámara, que viaja con la van,
-// pasa junto a un tronco (o un poste) muy cerca del lente: tapa el cuadro uno
-// o dos cuadros justo en el corte y lo cruza de derecha a izquierda.
-function cortina(scene, color, anillos) {
-  const tex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = color; g.fillRect(0, 0, w, h); g.fillStyle = anillos; for (let y = 6; y < h; y += 22) g.fillRect(0, y, w, 7); });
-  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
-  const D = 4, F = 2 * D * Math.tan((FOV / 2) * PI / 180) * (1080 / 1920), R = 0.42 * F;
-  const tronco = mesh(G.cyl(R, R, 8, 28), m, false); tronco.castShadow = false; tronco.visible = false; scene.add(tronco);
-  const dur = 0.09;
-  return (cam, t, cortes) => {
-    tronco.visible = false;
-    for (const tc of cortes) {
-      const u = (t - tc) / dur; if (Math.abs(u) >= 1) continue;
-      const f = V3(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize();
-      const r = V3(-f.z, 0, f.x);
-      const off = -u * (F / 2 + R + 0.05);
-      tronco.position.set(cam.position.x + f.x * D + r.x * off, cam.position.y, cam.position.z + f.z * D + r.z * off);
-      tronco.visible = true;
+// Ronda 4 (auditor v3: el tronco tapaba 70-90 % del cuadro en «beaches» y de
+// noche las cortinillas casi negras parpadeaban): los cortes internos son un
+// fundido corto. Justo después de pintar el cuadro (onAfterRender de la
+// escena), se pinta el OTRO plano en un lienzo aparte y se mezcla encima con
+// alfa k. poner(p, t) deja la escena (visibles, van, cámara, animaciones) en
+// el plano p al segundo t. cortes: [[segundo, plano antes, plano después]].
+function fundidos(S, poner, cortes, dur = 0.18) {
+  let rt = null, quad = null, activo = null, dentro = false;
+  const qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const qm = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+  quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), qm); quad.frustumCulled = false; qs.add(quad);
+  S.onAfterRender = (renderer, scene, camera) => {
+    if (!activo || dentro) return;
+    const destino = renderer.getRenderTarget();
+    if (!destino) return;
+    const [pOtro, pEste, alfa, t] = activo;
+    if (!rt || rt.width !== destino.width || rt.height !== destino.height) {
+      rt?.dispose();
+      rt = new THREE.WebGLRenderTarget(destino.width, destino.height, { type: destino.texture.type, samples: destino.samples });
+      qm.map = rt.texture; qm.needsUpdate = true;
     }
+    dentro = true;
+    poner(pOtro, t);
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+    poner(pEste, t);
+    qm.opacity = alfa;
+    const ac = renderer.autoClear; renderer.autoClear = false;
+    renderer.setRenderTarget(destino); renderer.render(qs, qc);
+    renderer.autoClear = ac;
+    dentro = false;
+  };
+  // Devuelve el plano que se pinta al segundo t y prepara la mezcla.
+  return (t, pBase) => {
+    activo = null;
+    for (const [tc, pa, pb] of cortes) {
+      const k = (t - (tc - dur / 2)) / dur; if (k <= 0 || k >= 1) continue;
+      const p = k < 0.5 ? pa : pb;
+      activo = [k < 0.5 ? pb : pa, p, k < 0.5 ? k : 1 - k, t];
+      return p;
+    }
+    return pBase;
   };
 }
 function camEn(c, az, dist, h, ty) { const o = new THREE.Object3D(); orbita(o, c, az, dist, h, ty); return [o.position.clone(), V3(c.x, c.y + ty, c.z)]; }
@@ -538,7 +560,8 @@ function playa(st) {
   // Muro bajo de coral y fila de palmeras.
   g.add(at(mesh(G.box(220, 0.6, 0.5, 0.1), mat("#f0d6b8", { r: 0.9 })), 0, 0.3, -7.2));
   const r = prng(5);
-  for (let i = 0; i < 16; i++) { const p = palmeraAlta(9 + r() * 2.5, 40 + i); p.position.set(-110 + i * 11 + r() * 3, 0, -8.6 - r() * 1.5); g.add(p); }
+  // (Ronda 4: sin la palmera 9, que tapaba el faro entre 12.6 y 12.9.)
+  for (let i = 0; i < 16; i++) { const p = palmeraAlta(9 + r() * 2.5, 40 + i); p.position.set(-110 + i * 11 + r() * 3, 0, -8.6 - r() * 1.5); if (i !== 9) g.add(p); }
   // Mar y espuma.
   const marT = aguaTex(MIA.mar, "#bff6ff", 9, [50, 25]);
   const marM = new THREE.MeshStandardMaterial({ map: marT, roughness: 0.25, metalness: 0.1 });
@@ -555,7 +578,7 @@ function playa(st) {
   }
   const cortesP = [[-6.54, -4.07, 0.106], [-4.07, 4.07, 0.012], [4.07, 6.54, 0.106]];
   an.push(sombrasPalmas(g, Array.from({ length: 18 }, (_, i) => -100 + i * 9 + (i % 4) * 1.3), [-5.2, 5.4, 1.4, -5.0, 5.8, -1.2], cortesP, 430, { op: 0.4 }));
-  const ban = bandera(2.3, 1.4, [MIA.coral, MIA.turquesa], 7.8); ban.position.set(-9, 0.1, -5.6); g.add(ban);
+  const ban = bandera(2.3, 1.4, [MIA.coral, MIA.turquesa], 7.8); ban.position.set(-20, 0.1, -5.6); g.add(ban);
   an.push((t) => ban.userData.ondear(t));
   // Más vida: una amiga toma sol boca abajo y patalea; otro trota por la arena.
   const tsol = vivo(amigo(6), 9); tsol.rotation.set(PI / 2, 0.5, 0); g.add(tsol);
@@ -577,9 +600,13 @@ function playa(st) {
   // Cosas lejanas: faro, veleros, nubes, sol, gaviotas (se ubican en la
   // línea de vista de la cámara a mitad del plano).
   const [cp, tg] = camEn(V3(0, 0, 1.9), 0.69, 36, 8.5, 3.2);
-  const f = faro(); f.position.copy(enVista(cp, tg, 340, -40, 0)); g.add(f);
-  const isla = mesh(G.sph(1, 24), mat("#e9d6a8", { r: 0.95 })); isla.scale.set(26, 1.2, 14); isla.position.copy(f.position); isla.position.y = -0.4; g.add(isla);
-  for (let i = 0; i < 6; i++) { const p = palmeraAlta(9 + i % 3, 60 + i); p.position.set(f.position.x + 6 + i * 3.2, 0.3, f.position.z + (i % 2 ? 3 : -2)); g.add(p); }
+  // Ronda 4 (auditor v3: «no está el faro»): estaba detrás del titular. Ahora
+  // está en una punta de arena en el mar, a 11 de alto (unas 6 personas), y
+  // la cámara lo pasea de x≈510 a x≈870 entre 12.4 y 13.55, con la punta
+  // debajo de las etiquetas (y≈480-500) y la base en y≈740-775.
+  const f = faro(); f.scale.setScalar(0.36); f.position.set(-120, 0, -105); f.rotation.y = 0.8; g.add(f);
+  const isla = mesh(G.sph(1, 24), mat("#f1ddb0", { r: 0.95 })); isla.scale.set(13, 0.9, 6); isla.position.set(-117, -0.35, -104); g.add(isla);
+  for (let i = 0; i < 4; i++) { const p = palmeraAlta(8 + i % 2, 60 + i); p.scale.setScalar(0.42); p.position.set(f.position.x + 3.5 + i * 2.2, 0.2, f.position.z + (i % 2 ? 1.5 : -1.2)); g.add(p); }
   const v1 = velero(MIA.coral), v2 = velero(MIA.amarillo); g.add(v1, v2);
   const pv1 = enVista(cp, tg, 120, 10, 0), pv2 = enVista(cp, tg, 170, -8, 0);
   an.push((t) => {
@@ -618,8 +645,11 @@ function cayos(st) {
   const agua = plano(900, 900, new THREE.MeshStandardMaterial({ map: aguaT, roughness: 0.25, metalness: 0.1 }), 0); g.add(agua);
   const bajoT = manchaTex("rgba(196,255,238,1)", "rgba(96,232,214,.92)");
   const bajoM = new THREE.MeshStandardMaterial({ map: bajoT, transparent: true, depthWrite: false, roughness: 0.3 });
+  // Ronda 4 (auditor v3, 14.4-15.0: «mancha turquesa desenfocada en el 30 %
+  // de abajo»): sin bajíos delante del puente; ahí el agua es el canal azul
+  // con sus rayitas de olas, nítido y con contraste.
   const bajios = [[-40, -50, 46, 22], [-120, -70, 70, 30], [10, -90, 56, 26], [-30, -22, 30, 18], [-75, -60, 40, 26], [-12, -75, 30, 18], [-120, -30, 36, 22], [-160, -80, 46, 28], [25, -50, 26, 16],
-    [-40, 10, 60, 13], [-100, 14, 70, 12], [-8, 13, 34, 10], [-150, 12, 60, 14], [20, 8, 40, 10], [-70, -10, 50, 10], [-190, -20, 60, 18]];
+    [-70, -10, 50, 10], [-190, -20, 60, 18]];
   bajios.forEach(([x, z, sx, sz], i) => { const b = mesh(new THREE.CircleGeometry(1, 40).rotateX(-PI / 2), bajoM, false); b.scale.set(sx, 1, sz); b.rotation.y = (i % 3 - 1) * 0.15; b.position.set(x, 0.015 + i * 0.0004, z); b.renderOrder = 1; g.add(b); });
   // Una lancha corre al lado del puente, en el agua de adelante, con su estela.
   const bt = bote(MIA.coral, vivo(amigo(9), 50)); g.add(bt);
@@ -674,32 +704,36 @@ export async function dia() {
   const gB = bandada(B.g, 5, 17, { x: -20, y: 9, z: -14, w: 34, h: 5, d: 10 });
   const gC = bandada(Cc.g, 5, 27, { x: -30, y: 12, z: -10, w: 40, h: 6, d: 14 });
   st.camera.fov = FOV; st.camera.updateProjectionMatrix();
-  const cortD = cortina(S, "#c49a68", "#a37a4c");
+  // Ronda 4: cada lugar cae en su palabra y se cambia con un fundido corto:
+  // la playa entra con «Three» (12.43) y los Cayos con «or» (13.59).
+  const C1 = 12.4, C2 = 13.55;
+  const poner = (p, t) => {
+    const cam = st.camera;
+    A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
+    if (p === 0) {
+      const x = -6 + 7.5 * (t - 11); v.userData.mover(x);
+      const k = seg(t, 11, C1, E.lin);
+      tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
+      for (const f of A.an) f(t); gA(t); nA(t); solA(cam);
+    } else if (p === 1) {
+      const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x);
+      const k = seg(t, 12.25, C2, E.lin);
+      tele(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
+      for (const f of B.an) f(t); gB(t); nB(t); solB(cam); dB(t);
+    } else {
+      const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x, 1.9, Cc.yD);
+      const k = seg(t, 13.3, 15, E.lin);
+      tele(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7, 0.8);
+      for (const f of Cc.an) f(t); gC(t); nC(t); solC(cam); dC(t);
+    }
+    sigueLuz(st, v.position, [10, 18, 12]);
+  };
+  const mezcla = fundidos(S, poner, [[C1, 0, 1], [C2, 1, 2]]);
   return {
     scene: S, camera: st.camera, bloom: 0.35,
     update(t) {
-      const cam = st.camera;
-      const p = t < 12.25 ? 0 : t < 13.3 ? 1 : 2;
-      A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
       v.userData.encender(0, 0);
-      if (p === 0) {
-        const x = -6 + 7.5 * (t - 11); v.userData.mover(x);
-        const k = seg(t, 11, 12.25, E.lin);
-        tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
-        for (const f of A.an) f(t); gA(t); nA(t); solA(cam);
-      } else if (p === 1) {
-        const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x);
-        const k = seg(t, 12.25, 13.3, E.lin);
-        tele(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
-        for (const f of B.an) f(t); gB(t); nB(t); solB(cam); dB(t);
-      } else {
-        const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x, 1.9, Cc.yD);
-        const k = seg(t, 13.3, 15, E.lin);
-        tele(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7, 0.8);
-        for (const f of Cc.an) f(t); gC(t); nC(t); solC(cam); dC(t);
-      }
-      cortD(cam, t, [12.25, 13.3]);
-      sigueLuz(st, v.position, [10, 18, 12]);
+      poner(mezcla(t, t < C1 ? 0 : t < C2 ? 1 : 2), t);
     },
   };
 }
@@ -938,7 +972,9 @@ function southPointe(st) {
   const marT = aguaTex("#27409a", "#8a7dff", 33, [60, 30], 60);
   const mar = plano(900, 500, new THREE.MeshStandardMaterial({ map: marT, emissiveMap: marT, emissive: "#ffffff", emissiveIntensity: 0.75, roughness: 0.2, metalness: 0.3 }), -0.4); mar.position.z = -14.5 - 250; g.add(mar);
   const cesped = plano(220, 30, mat("#2c4a46", { r: 0.95 }), -0.09); cesped.position.z = 20; g.add(cesped);
-  for (let i = 0; i < 12; i++) { const b = mesh(G.sph(1, 14), mat(i % 2 ? "#3d6b4a" : "#2f5a52", { r: 0.9 })); b.scale.set(1.6, 0.9, 1.2); b.position.set(-90 + i * 12, 0.2, 8.5); g.add(b); for (let k = 0; k < 4; k++) g.add(at(mesh(G.sph(0.18, 8), luz(k % 2 ? MIA.magenta : MIA.amarillo, 1.2), false), b.position.x - 1 + k * 0.6, 0.95, 8.5 + (k % 2) * 0.5)); }
+  // Ronda 4 (auditor v3, 18.4-19.0: un arbusto tapaba la rueda delantera):
+  // arbustos más bajos y sin el que quedaba entre la cámara y la van parada.
+  for (let i = 0; i < 12; i++) { if (i === 8) continue; const b = mesh(G.sph(1, 14), mat(i % 2 ? "#3d6b4a" : "#2f5a52", { r: 0.9 })); b.scale.set(1.6, 0.6, 1.2); b.position.set(-90 + i * 12, 0.0, 9.5); g.add(b); for (let k = 0; k < 4; k++) g.add(at(mesh(G.sph(0.16, 8), luz(k % 2 ? MIA.magenta : MIA.amarillo, 1.2), false), b.position.x - 1 + k * 0.6, 0.55, 9.5 + (k % 2) * 0.5)); }
   // Muelle de South Pointe: tablero a 1.6 que entra 60 al mar, con faroles.
   const xM = -14, mad = mat("#8a7a9c", { r: 0.85 });
   g.add(at(mesh(G.box(4, 0.3, 60, 0.05), mad), xM, 1.6, -14.4 - 30));
@@ -1017,41 +1053,43 @@ export async function noche() {
   S.add(A.g, B.g, Cc.g);
   const cian = new THREE.PointLight(MIA.cian, 40, 30, 1.5); S.add(cian);
   st.camera.fov = FOV; st.camera.updateProjectionMatrix();
-  const cortN = cortina(S, "#3b2f4a", "#2c2338");
+  // Ronda 3: cada lugar cae con su palabra: «rooftops» 16.0-16.6,
+  // «Wynwood bars» 16.6-17.75, «South Pointe beach» desde 17.75.
+  // Ronda 4: los cortes son un fundido corto (antes, cortinillas casi negras).
+  const poner = (p, t) => {
+    const cam = st.camera;
+    A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
+    if (p === 0) {
+      // Parada corta mientras se encienden las luces y luego arranca; desde
+      // 15.5 la cámara sube a la fiesta de la azotea (se ve con «rooftops»).
+      const dt = Math.max(0, t - 15.45), x = -6 + (dt < 0.5 ? 7 * dt * dt : 1.75 + 7 * (dt - 0.5));
+      v.userData.mover(x);
+      const k = seg(t, 15, 16.6, E.lin), ks = seg(t, 15.3, 16.1, E.inOut);
+      tele(cam, V3(x, 0, 1.9), lerp(0.62, 0.74, k), lerp(35, 37, k), lerp(8.5, 9.6, ks), lerp(3.8, 4.6, ks));
+      for (const f of A.an) f(t);
+    } else if (p === 1) {
+      const x = -7 + 8 * (t - 16.6); v.userData.mover(x);
+      const k = seg(t, 16.6, 17.75, E.lin);
+      tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
+      for (const f of B.an) f(t);
+    } else {
+      const k = seg(t, 17.75, 18.9, E.out); const x = -10 + 8 * k; v.userData.mover(x);
+      const kc = seg(t, 17.75, 19, E.lin);
+      tele(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
+      for (const f of Cc.an) f(t);
+    }
+    cian.position.set(v.position.x - 6, 6, -4);
+    sigueLuz(st, v.position, [-8, 16, -10]);
+  };
+  const mezcla = fundidos(S, poner, [[16.6, 0, 1], [17.75, 1, 2]]);
   return {
     scene: S, camera: st.camera, bloom: 1.0, vig: 0.38,
     update(t) {
-      const cam = st.camera;
-      // Ronda 3: cada lugar cae con su palabra: «rooftops» 16.0-16.6,
-      // «Wynwood bars» 16.6-17.75, «South Pointe beach» desde 17.75.
-      const p = t < 16.6 ? 0 : t < 17.75 ? 1 : 2;
-      A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
       // Al empezar: luces de adentro (parpadean y quedan) y faros.
       const kL = t < 15.12 ? 0 : t < 15.4 ? (Math.sin(t * 80) > -0.2 ? 1 : 0.2) * seg(t, 15.12, 15.4, E.lin) : 1;
       v.userData.encender(kL, seg(t, 15.3, 15.55));
-      if (p === 0) {
-        // Parada corta mientras se encienden las luces y luego arranca; desde
-        // 15.5 la cámara sube a la fiesta de la azotea (se ve con «rooftops»).
-        const dt = Math.max(0, t - 15.45), x = -6 + (dt < 0.5 ? 7 * dt * dt : 1.75 + 7 * (dt - 0.5));
-        v.userData.mover(x);
-        const k = seg(t, 15, 16.6, E.lin), ks = seg(t, 15.3, 16.1, E.inOut);
-        tele(cam, V3(x, 0, 1.9), lerp(0.62, 0.74, k), lerp(35, 37, k), lerp(8.5, 9.6, ks), lerp(3.8, 4.6, ks));
-        for (const f of A.an) f(t);
-      } else if (p === 1) {
-        const x = -7 + 8 * (t - 16.6); v.userData.mover(x);
-        const k = seg(t, 16.6, 17.75, E.lin);
-        tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
-        for (const f of B.an) f(t);
-      } else {
-        const k = seg(t, 17.75, 18.9, E.out); const x = -10 + 8 * k; v.userData.mover(x);
-        const kc = seg(t, 17.75, 19, E.lin);
-        tele(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
-        for (const f of Cc.an) f(t);
-      }
-      cortN(cam, t, [16.6, 17.75]);
       v.userData.fiesta(t);
-      cian.position.set(v.position.x - 6, 6, -4);
-      sigueLuz(st, v.position, [-8, 16, -10]);
+      poner(mezcla(t, t < 16.6 ? 0 : t < 17.75 ? 1 : 2), t);
     },
   };
 }
@@ -1109,16 +1147,39 @@ function chincheta(color) {
 }
 // La mano de un muñeco (como las de toy()): punta del índice en el origen,
 // el índice y el brazo a lo largo de +x local, manga coral.
+// Ronda 4 (auditor v3: «una salchicha con un muñón, sin mano»): mano derecha
+// con la palma hacia abajo. El índice estirado (dos falanges y la uña arriba)
+// sale del lado del pulgar; el medio, el anular y el meñique van doblados
+// debajo de la palma (se ven los nudillos y las puntas recogidas); el pulgar
+// se apoya al costado. La muñeca es más angosta que el antebrazo.
 function manoDedo() {
   const g = new THREE.Group();
   const piel = new THREE.MeshPhysicalMaterial({ color: "#c98f62", roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#ffd9c0") });
-  const ind = mesh(G.cap(0.027, 0.12, 10), piel); ind.rotation.z = PI / 2; ind.position.x = 0.087; g.add(ind);
-  const palma = mesh(G.sph(0.115, 24), piel); palma.scale.set(1.05, 0.72, 0.9); palma.position.set(0.25, 0.03, 0); g.add(palma);
-  for (let i = 0; i < 3; i++) { const d = mesh(G.sph(0.034, 12), piel); d.position.set(0.18, -0.025, -0.045 + i * 0.04); g.add(d); }
-  const pul = mesh(G.cap(0.034, 0.07, 10), piel); pul.rotation.set(0.5, 0, PI / 2 + 0.4); pul.position.set(0.19, 0.03, 0.09); g.add(pul);
-  const ante = mesh(G.cap(0.1, 0.4, 14), piel); ante.rotation.z = PI / 2; ante.position.x = 0.55; g.add(ante);
-  const manga = mesh(G.cyl(0.14, 0.15, 3.0, 20), mat(MIA.coral, { r: 0.65 })); manga.rotation.z = PI / 2; manga.position.x = 0.8 + 1.5; g.add(manga);
-  g.add(at(mesh(G.cyl(0.155, 0.155, 0.08, 20), mat("#ffffff", { r: 0.6 })), 0.8, 0, 0)).children.at(-1).rotation.z = PI / 2;
+  const una = mat("#f2c4a6", { r: 0.35 });
+  const aX = (m, x, y, z) => { m.rotation.z = PI / 2; m.position.set(x, y, z); g.add(m); return m; }; // cápsula a lo largo de x
+  const zI = 0.07; // el índice va del lado del pulgar (+z); la palma se corre a −z
+  // Índice: falange de la punta, falange del medio y nudillo.
+  aX(mesh(G.cap(0.026, 0.06, 12), piel), 0.056, 0, 0);
+  aX(mesh(G.cap(0.028, 0.07, 12), piel), 0.15, 0.003, 0);
+  const u = mesh(G.sph(0.021, 14), una); u.scale.set(1.25, 0.35, 0.9); u.position.set(0.028, 0.021, 0); g.add(u);
+  // Palma: losa redondeada, un poco más ancha en los nudillos.
+  const palma = mesh(G.box(0.2, 0.075, 0.19, 0.035), piel); palma.position.set(0.28, 0.012, -zI + 0.005); g.add(palma);
+  // Nudillos arriba y los tres dedos doblados debajo de la palma.
+  for (let i = 0; i < 4; i++) {
+    const z = -i * 0.047;
+    const n = mesh(G.sph(0.03, 12), piel); n.scale.set(1, 0.8, 1); n.position.set(0.19, 0.02, z); g.add(n);
+    if (i === 0) continue;
+    const d1 = mesh(G.cap(0.025, 0.04, 10), piel); d1.position.set(0.178, -0.035, z); d1.rotation.z = 0.35; g.add(d1);
+    aX(mesh(G.cap(0.023, 0.04, 10), piel), 0.215, -0.062, z);
+  }
+  // Pulgar al costado, apuntando hacia adelante y un poco hacia adentro.
+  const pul = mesh(G.cap(0.03, 0.075, 12), piel); pul.rotation.set(0, -0.35, PI / 2); pul.position.set(0.23, -0.018, 0.045); g.add(pul);
+  const pulB = mesh(G.sph(0.045, 14), piel); pulB.scale.set(1.3, 0.75, 0.8); pulB.position.set(0.31, -0.005, 0.035); g.add(pulB);
+  // Muñeca, antebrazo, puño de la camisa y manga.
+  aX(mesh(G.cap(0.07, 0.08, 14), piel), 0.43, 0.012, -0.025);
+  aX(mesh(G.cap(0.088, 0.36, 14), piel), 0.62, 0.012, -0.025);
+  const manga = mesh(G.cyl(0.14, 0.15, 3.0, 20), mat(MIA.coral, { r: 0.65 })); manga.rotation.z = PI / 2; manga.position.set(0.8 + 1.5, 0.012, -0.025); g.add(manga);
+  g.add(at(mesh(G.cyl(0.155, 0.155, 0.08, 20), mat("#ffffff", { r: 0.6 })), 0.8, 0.012, -0.025)).children.at(-1).rotation.z = PI / 2;
   return g;
 }
 export async function ruta() {
