@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **11 dic · VanVenture MIA 3D aprobado:** vio la versión de la ronda 6:
+  «El video está excelente, termínalo y dámelo». Sale con la ronda 7 (el
+  primer cuadro limpio, los autos, el reloj, la nevera con snacks y «Nobody
+  drives» sin la persona cortada), sin otra vuelta del auditor, porque él ya
+  lo aprobó. Se entrega con su voz en inglés, música animada, 40.2 s, van
+  gris sin logo y «$890» dicho «eight ninety», hasta que diga otra cosa.
 - **10 dic · Consentimiento de SMS de los clientes** (rama
   `claude/consentimiento-sms`, PR en borrador, sin unir): casilla aparte,
   desmarcada y opcional con su texto exacto (registrado en Twilio) en

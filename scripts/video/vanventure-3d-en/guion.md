@@ -1,4 +1,4 @@
-# VanVenture MIA 3D: guion (40 s, inglés)
+# VanVenture MIA 3D: guion (40.2 s, inglés)
 
 Pedido de Junior, 10 dic 2026: «Hazme un borrador visual primero, nada
 complejo, solo visuales y subtítulos, luego haremos mejora de las imágenes y
@@ -21,10 +21,10 @@ reembolso total hasta 48 h antes.
 | 11-15 | dia | By day: Wynwood, three beaches, or the Upper Keys. | DAY · 10 AM-5 PM + Wynwood / 3 beaches / Upper Keys | Murales, playa con el faro al fondo, puente a los Cayos |
 | 15-19 | noche | By night: rooftops, Wynwood bars, or South Pointe beach. | NIGHT · 9 PM-4 AM + Rooftops / Wynwood bars / South Pointe | Luces de la van, Brickell, neón de Wynwood, muelle con luna |
 | 19-21 | ruta | Or build your own route. | OR BUILD YOUR OWN ROUTE | Un dedo traza la ruta en un mapa con chinchetas |
-| 21-28 | precio | It's $890 for the whole van. With ten of you, that's $89 each. Nights are $99. | DAY $890 ÷ 10 = $89 each, NIGHT $990 ÷ 10 = $99 each | La van quieta; una moneda se parte en 10 para los 10 |
-| 28-33 | abordo | Snacks and soft drinks on board. Your driver waits outside every stop. | SNACKS + SOFT DRINKS (No alcohol in the van), DRIVER WAITS AT EVERY STOP | Nevera con agua y refrescos sin marca; de noche, el chofer espera junto a la van |
-| 33-35 | nadie | Nobody drives. Nobody parks. | NOBODY DRIVES. NOBODY PARKS. | La ciudad por la ventana, los amigos relajados |
-| 35-40 | salida | Full refund up to 48 hours before. Pick your date: link in bio. | FULL REFUND up to 48 h before; PICK YOUR DATE · Link in bio · vanventuremia.com | Calendario, la van arranca al atardecer; tarjeta final con el logo |
+| 21-27.4 | precio | It's $890 for the whole van. With ten of you, that's $89 each. Nights are $99. | DAY $890 ÷ 10 = $89 each, NIGHT $990 ÷ 10 = $99 each | Una pila de 10 fichas que se reparte entre los diez, de día y de noche |
+| 27.4-31.9 | abordo | Snacks and soft drinks on board. Your driver waits outside every stop. | SNACKS + SOFT DRINKS (No alcohol in the van), DRIVER WAITS AT EVERY STOP | Nevera de playa con agua, refrescos y snacks sin marca; el chofer espera junto a la van y saluda |
+| 31.9-34.4 | nadie | Nobody drives. Nobody parks. | NOBODY DRIVES. NOBODY PARKS. | Los amigos relajados atrás (una saca una foto); letrero PARKING FULL y la van que pasa de largo |
+| 34.4-40.2 | salida | Full refund up to 48 hours before. Pick your date: link in bio. | FULL REFUND up to 48 h before; PICK YOUR DATE · Link in bio · vanventuremia.com | Calendario, la van arranca al atardecer; tarjeta final con el logo |
 
 Di «$890» como «eight ninety». La marca va en pantalla, no en la voz.
 
