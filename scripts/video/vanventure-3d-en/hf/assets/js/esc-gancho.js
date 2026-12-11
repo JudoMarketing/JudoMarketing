@@ -358,7 +358,9 @@ export async function gancho() {
   const zVan = (t) => (t < V_STOP ? Z_VAN - 40 * (V_STOP - t) ** 2 : Z_VAN);
   // Los diez amigos: [i, desde, hasta, caminar t0..t1, gesto, giro al final]
   const G10 = [
-    [0, [-6.0, 1.6], [-6.0, 4.3], [0.55, 1.4], "no"],
+    // Auditor v3 (1.9-2.4: el subtítulo le tapaba la cara): la de coral se
+    // queda más atrás (z 3.2 en vez de 4.3), su cara queda arriba de y 1380.
+    [0, [-6.0, 1.6], [-6.0, 3.2], [0.55, 1.3], "no"],
     [3, [-7.3, 1.0], [-7.4, 3.7], [0.6, 1.45], "tel"],
     [6, [-8.5, 1.9], [-8.6, 4.8], [0.5, 1.35], "llama"],
     [2, [-6.3, -0.4], null, null, "hombros", "yay"],
@@ -519,10 +521,10 @@ export async function vanentera() {
       v.userData.abrirPuerta(0.95 + 0.05 * seg(t, 3.0, 3.3));
       globos(t);
       // Recorrido: puerta (3.0) → adentro, en el pasillo, mirando atrás (3.75)
-      // → avanza despacio por el hueco de la fila 1 sin pasar los respaldos de
-      // la fila 2 (respaldo en z −1.82; la cámara no baja de z −0.1).
-      const kin = key(t, [[3.0, [-5.4, 3.2, 2.9]], [3.75, [-1.35, 2.95, 1.45]], [T_SUBE, [-1.05, 3.05, 0.0], E.inOut]]);
-      const tin = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.3, 1.5, -3.2]], [T_SUBE, [0.1, 1.45, -3.9], E.inOut]]);
+      // → avanza despacio junto a la puerta, alto (bajo el techo), sin llegar a
+      // la fila 1 (respaldo en z −0.37; la cámara no pasa de z 1.05).
+      const kin = key(t, [[3.0, [-5.4, 3.2, 2.9]], [3.75, [-1.35, 3.1, 1.75]], [T_SUBE, [-1.0, 3.4, 1.05], E.inOut]]);
+      const tin = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.3, 1.4, -3.2]], [T_SUBE, [0.15, 1.15, -3.7], E.inOut]]);
       const fin = key(t, [[3.0, 44], [3.75, 60], [T_SUBE, 58]]);
       // Subida: del pasillo al plano aéreo (con la deriva final hasta 7.0).
       const ks = seg(t, T_SUBE, 6.35, E.inOut);
@@ -636,7 +638,7 @@ export async function grupo() {
   v.userData.partes.frente.traverse((o) => { if (o.isMesh && o.material.color && o.material.color.getHex() === 0x3a3046) o.material.color.set("#3d3c45"); });
   const espejo = at(new THREE.Group(), 0.3, 3.22, 2.8); v.add(espejo);
   espejo.add(mesh(G.box(0.62, 0.2, 0.06, 0.03), mat("#1f1f25", { r: 0.5 }), false));
-  espejo.add(at(mesh(G.box(0.55, 0.14, 0.01, 0.005), mat("#bfe3f2", { r: 0.1, m: 0.6 }), false), 0, 0, -0.032));
+  espejo.add(at(mesh(G.box(0.55, 0.14, 0.01, 0.005), mat("#86aebf", { r: 0.15, m: 0.5 }), false), 0, 0, -0.032));
   espejo.add(at(mesh(G.cyl(0.025, 0.025, 0.4, 8), mat("#1f1f25", { r: 0.5 }), false), 0, 0.28, 0.05));
   const fla = flamenco(); fla.scale.setScalar(0.12); fla.position.set(-0.9, 2.15, 2.85); fla.rotation.y = PI + 0.5; v.add(fla);
   // Reloj de juguete sobre el tablero, mirando a los pasajeros: 15 cm reales
@@ -743,6 +745,7 @@ export async function grupo() {
       const kt = seg(t, 8.4, 8.7, E.in);
       techo.position.y = 12 * (1 - kt) + (t > 8.7 ? 0.06 * Math.sin(clamp((t - 8.7) / 0.18) * PI) : 0);
       techo.visible = kt > 0;
+      espejo.visible = t >= T_RELOJ; // en el primer plano del chofer tapaba a los de atrás
     },
   };
 }

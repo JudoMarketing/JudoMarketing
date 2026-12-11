@@ -37,6 +37,7 @@ CUES = [
     (25.0, "moneda", -9, None),     # y de noche
     (27.25, "nevera", -8, None),    # la nevera y la lata
     (31.35, "swoosh", -13, None),    # antes de «Nobody» (auditor v3)
+    (32.75, "foto", -16, None),     # el flash del teléfono de la de amarillo (bajo: va sobre «drives»)
     (34.90, "sello", -7, None),      # el sello del reembolso
     (35.70, "pasa", -8, None),       # la van pasa hacia el atardecer
     (36.65, "logo", -10, None),     # entra el logo, después de «before.»

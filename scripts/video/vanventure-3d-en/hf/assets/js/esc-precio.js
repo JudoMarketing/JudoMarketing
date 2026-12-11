@@ -189,7 +189,10 @@ function disco(R, d, cara, canto) {
 function monedaPartida(noche = false) {
   const borde = noche ? MIA.magenta : "#c98a00";
   const cara = caraTex(borde), canto = cantoTex("#f2b705", noche ? MIA.magenta : "#fff1c2");
-  const grande = disco(0.42, 0.09, cara, cantoTex("#f2b705", "#d99a00", 40));
+  // Ronda 4: un solo tamaño en todo el tramo (como una mano): el «$890» es una
+  // pila de 10 fichas de 0.34 que después se reparten.
+  const grande = new THREE.Group();
+  for (let i = 0; i < 10; i++) { const d = disco(0.17, 0.05, cara, canto); d.position.z = (i - 4.5) * 0.052; grande.add(d); }
   const piezas = [];
   for (let i = 0; i < 10; i++) {
     const a = (i * 2 * PI) / 10;
@@ -351,7 +354,7 @@ export const precio = async () => {
   const MON = [monedaPartida(false), monedaPartida(true)];
   const monedas = MON.map((M) => M.piezas);
   for (const M of MON) { scene.add(M.grande); M.grande.visible = false; for (const p of M.piezas) { scene.add(p); p.visible = false; } }
-  const aro = mesh(new THREE.TorusGeometry(0.47, 0.03, 8, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(MIA.cian).multiplyScalar(2.6) }), false); scene.add(aro);
+  const aro = mesh(new THREE.TorusGeometry(0.24, 0.02, 8, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(MIA.cian).multiplyScalar(2.6) }), false); scene.add(aro);
   const ch1 = chispas(40, MIA.amarillo, 0.18, 3), ch2 = chispas(40, MIA.cian, 0.18, 5), ch3 = chispas(60, "#ffe9a8", 0.14, 8);
   scene.add(ch1, ch2, ch3);
   // Tiempos de cada partición: aparece, gira, tiembla, se abre en 10 fichas y
@@ -419,6 +422,8 @@ export const precio = async () => {
       p.smile = 1 + 0.6 * kb + 0.4 * kr;
     }
     if (kbMax <= 0 && p.smile === undefined) p.smile = 1.05;
+    // Ronda 4: en los primeros planos todos se mueven (saltitos con la ficha).
+    if (t > 23.96) { const ph = Math.sin((t - 23.96) * 2 * PI * 1.8 + j * 1.1); p.y = (p.y ?? 0) + 0.1 * Math.max(0, ph); p.smile = Math.max(p.smile ?? 1, 1.5); }
     return { p, aP, aQ };
   }
 
@@ -488,13 +493,27 @@ export const precio = async () => {
       ch2.en((t - T[1].abre) / 0.6, COIN, 1.6);
       ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.8, 1.0), 3.2);
 
-      // Cámara: plano calmado que gira despacio alrededor de la ronda.
-      const a = lerp(-0.16, 0.16, E.inOutSine(clamp((t - 21) / 7)));
-      // De noche la cámara baja un poco y mira más arriba: se ve el cielo morado.
-      const kc = seg(t, 25.2, 26.0, E.inOutSine);
-      const d = lerp(21.5, 20.3, clamp((t - 21) / 7)), h = lerp(lerp(6.9, 6.7, clamp((t - 21) / 3.5)), 5.5, kc);
-      camera.position.set(Math.sin(a) * d, h, 1.0 + Math.cos(a) * d);
-      camera.lookAt(0, lerp(2.15, 2.45, kc), 0.6);
+      // Cámara (ronda 4): tres planos. 21-23.96 la ronda más cerca (la pila de
+      // fichas se lee); 23.96 («that's $89 each») primer plano de frente de los
+      // que reciben; 25.44 («Nights») de noche, desde adentro de la ronda, de frente.
+      if (t < 23.96) {
+        camera.fov = 34; camera.updateProjectionMatrix();
+        const kk = clamp((t - 21) / 2.96), a = lerp(-0.12, 0.08, E.inOutSine(kk));
+        const d = lerp(15.5, 13.5, kk);
+        camera.position.set(Math.sin(a) * d, lerp(6.2, 5.6, kk), 1.0 + Math.cos(a) * d);
+        camera.lookAt(0, 2.35, 0.6);
+      } else if (t < 25.44) {
+        camera.fov = 52; camera.updateProjectionMatrix();
+        const kk = clamp((t - 23.96) / 1.48);
+        camera.position.set(lerp(0.35, 0.2, kk), 2.75, lerp(2.75, 2.55, kk));
+        camera.lookAt(-0.1, 1.95, -1.7);
+      } else {
+        // Desde afuera de la ronda, en diagonal (la moneda queda lejos: mismo tamaño).
+        camera.fov = 38; camera.updateProjectionMatrix();
+        const kk = clamp((t - 25.44) / 1.56);
+        camera.position.set(lerp(-5.2, -4.6, kk), 3.7, lerp(8.0, 7.4, kk));
+        camera.lookAt(0, 2.45, 0.2);
+      }
     },
   };
 };
@@ -874,12 +893,12 @@ export const nadie = async (ctx) => {
     c.fillStyle = "#ffffff"; roundRect(c, 10, 10, w - 20, h - 20, 40); c.fill();
     c.fillStyle = "#1e5fe0"; roundRect(c, 60, 70, 380, 380, 46); c.fill();
     c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 330px Poppins"; c.fillText("P", 250, 275);
-    c.fillStyle = "#1b1430"; c.textAlign = "left"; c.font = "800 128px Poppins"; c.fillText("PARK", 478, 180); c.fillText("ING", 478, 340);
+    c.fillStyle = "#1b1430"; c.textAlign = "left"; c.font = "800 104px Poppins"; c.fillText("PARKING", 476, 262);
     c.fillStyle = "#ff2a3a"; roundRect(c, 60, 500, w - 120, 210, 30); c.fill();
     c.fillStyle = "#ffffff"; c.textAlign = "center"; c.font = "800 190px Poppins"; c.fillText("FULL", w / 2, 612);
   });
   const cara = at(mesh(new THREE.PlaneGeometry(4.4, 3.3), new THREE.MeshStandardMaterial({ map: letTex, emissive: "#ffffff", emissiveMap: letTex, emissiveIntensity: 0.35, roughness: 0.5 }), false), 0, 4.45, 0.0); letrero.add(cara);
-  add(letrero, 6.3, ZL);
+  add(letrero, 5.9, ZL);
   // Tramo 3 (34.6 a 35): edificios art déco con murales.
   const cols = ["rosa", "menta", "crema", "celeste"];
   for (let i = 0; i < 4; i++) add(edificio(cols[i], 0, 0, -PI / 2, { pisos: 3, ancho: 2.2 }), 16, 32 + i * 11.5);
@@ -895,12 +914,13 @@ export const nadie = async (ctx) => {
   const foto = amigo(2); const pF = sentar(foto, van, 6);
   const lentes = amigo(5); const pL = sentar(lentes, van, 5);
   // Ronda 4: nadie en el asiento del copiloto (la cámara va ahí). Fila 1: el de
-  // morado con los pies estirados; el de lentes de pasta mira la ciudad. Fila 3:
+  // morado, junto a la ventana, con los pies estirados (el del medio, vacío: se ve atrás). Fila 3:
   // dos brindan con latas; los otros se ríen.
   const otros = [[1, 4], [8, 9], [6, 10], [9, 11]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i, { bend: -0.12, elL: -0.7, elR: -0.7 }); return { m, p, s: k * 1.3 }; });
-  const estirado = amigo(7); const pE = sentar(estirado, van, 2, { bend: -0.3, hipL: -1.2, hipR: -1.25, knL: 0.25, knR: 0.3, elL: -1.4, elR: -1.4, shLx: -0.2, shRx: -0.2 });
-  const mirador = amigo(3); const pMi = sentar(mirador, van, 3, { twist: 0.35, look: 0.7, nod: -0.05 });
+  const estirado = amigo(7); const pE = sentar(estirado, van, 3, { bend: -0.3, hipL: -1.2, hipR: -1.25, knL: 0.25, knR: 0.3, elL: -1.4, elR: -1.4, shLx: -0.2, shRx: -0.2 });
   const brA = amigo(0), brB = amigo(4); const pA = sentar(brA, van, 7), pB = sentar(brB, van, 8);
+  // Sin respaldos vacíos delante de la cámara.
+  asientoGrupo(van, 1).visible = false; asientoGrupo(van, 2).visible = false;
   const lataEn = (m, s, col) => { const l = lata(col); l.scale.setScalar(LATA_S); l.rotation.x = PI / 2; l.position.set(0.0, -0.2, -0.21); m.userData.arms[s].hand.add(l); m.userData.dedos[s](0.5); return l; };
   lataEn(brA, 1, MIA.magenta); lataEn(brB, -1, "#9be15d");
   // El pelo de la amiga de amarillo (parecía casco): mechones marcados encima
@@ -966,7 +986,6 @@ export const nadie = async (ctx) => {
       // Los que se ríen: cabeza atrás y rebote.
       for (const O of otros) { const ri = Math.max(0, Math.sin(t * 2 * PI * 2.2 + O.s)); O.m.pose(vivo(t, O.s, { ...O.p, smile: 1.6, nod: -0.12 - 0.12 * ri, bend: (O.p.bend ?? 0) - 0.05 * ri, look: -0.25 })); }
       estirado.pose(vivo(t, 4, { ...pE, smile: 1.5, nod: -0.1 }));
-      mirador.pose(vivo(t, 6, { ...pMi, smile: 1.3, look: 0.75 + 0.1 * Math.sin(t * 1.3) }));
       // Brindis: las latas se acercan y chocan (33.55 y 34.15).
       van.updateMatrixWorld(true);
       const kb = 0.5 + 0.5 * Math.cos((t - 33.55) * 2 * PI / 0.6);
@@ -977,16 +996,16 @@ export const nadie = async (ctx) => {
       alcanzar(brB, -1, centro.clone().add(new V3(0.22 + 0.25 * kb, 0, 0)), new V3(-1, 0, 0), qb);
       cho.pose(vivo(t, 9, pCho));
       if (!p2) {
-        camera.fov = 64; camera.updateProjectionMatrix();
+        camera.fov = 70; camera.updateProjectionMatrix();
         const k = E.inOutSine(clamp((t - 33) / 1.6));
-        camera.position.set(lerp(-0.75, -0.6, k), 3.35 + 0.012 * Math.sin(t * 23), lerp(2.25, 2.0, k));
-        camera.lookAt(lerp(0.35, 0.5, k), 2.05, -2.4);
+        camera.position.set(lerp(-0.95, -0.8, k), 3.5 + 0.012 * Math.sin(t * 23), lerp(2.9, 2.7, k));
+        camera.lookAt(lerp(0.25, 0.4, k), 2.25, -2.6);
       } else {
         // La cámara queda quieta junto al letrero (se mueve con el «mundo»).
         camera.fov = 58; camera.updateProjectionMatrix();
         const k = clamp((t - 34.6) / 0.9);
         camera.position.set(2.6, 2.3, ZL + 13 - D - 0.4 * k);
-        camera.lookAt(3.4, 3.3, ZL - 8 - D);
+        camera.lookAt(4.9, 3.4, ZL - 8 - D);
       }
       this.bloom = 0.45;
     },
