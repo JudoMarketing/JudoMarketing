@@ -16,7 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 39.8
+DUR = 40.2
 OFFSETS = json.loads((AQUI / "tiempos.json").read_text())["offsets"]
 
 # (segundo, efecto, dB, duración máxima o None)
@@ -25,7 +25,7 @@ CUES = [
     (2.78, "puerta", -7, None),     # la puerta corrediza se abre
     (3.0, "swoosh", -13, None),     # entra a la van
     (7.05, "festejo", -11, None),   # los diez festejan
-    (9.65, "reloj", -9, None),      # el reloj corre de 10 a 5
+    (9.65, "reloj", -14, None),      # el reloj corre de 10 a 5
     (11.0, "swoosh", -13, None),
     (12.25, "olas", -13, 1.6),      # la playa
     (15.12, "neon", -9, None),      # se encienden las luces de la van
@@ -35,12 +35,12 @@ CUES = [
     (20.46, "pin", -9, None),
     (21.2, "moneda", -8, None),     # la moneda gira y se parte (día)
     (25.0, "moneda", -9, None),     # y de noche
-    (27.25, "nevera", -8, None),    # la nevera y la lata
-    (31.35, "swoosh", -13, None),    # antes de «Nobody» (auditor v3)
-    (32.75, "foto", -16, None),     # el flash del teléfono de la de amarillo (bajo: va sobre «drives»)
-    (34.90, "sello", -7, None),      # el sello del reembolso
-    (35.70, "pasa", -8, None),       # la van pasa hacia el atardecer
-    (36.65, "logo", -10, None),     # entra el logo, después de «before.»
+    (27.65, "nevera", -8, None),    # la nevera y la lata
+    (31.75, "swoosh", -16, None),    # antes de «Nobody» (auditor v3)
+    (33.15, "foto", -16, None),     # el flash del teléfono de la de amarillo (bajo: va sobre «drives»)
+    (35.30, "sello", -15, None),      # el sello del reembolso
+    (36.10, "pasa", -8, None),       # la van pasa hacia el atardecer
+    (37.05, "logo", -10, None),     # entra el logo, después de «before.»
 ]
 
 
@@ -71,7 +71,7 @@ def main():
     filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=3[voz][vozsc][vozsc2]")
     inputs += ["-i", str(A / "musica-1.mp3")]
     m = len(inputs) // 2 - 1
-    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=out:st={DUR - 0.8}:d=0.8,volume=-13dB[mus0]")
+    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=out:st={DUR - 0.8}:d=0.8,volume=-16dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=500:makeup=1[mus]")
     labels = []
     for k, (t, name, db, dmax) in enumerate(CUES):

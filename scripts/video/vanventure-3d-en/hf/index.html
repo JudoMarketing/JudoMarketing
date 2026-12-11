@@ -32,6 +32,8 @@
       .hl .st.n { background: var(--magenta); color: #fff; border-color: #fff; box-shadow: 0 10px 0 #2a1147, 0 0 46px rgba(255, 47, 158, .65); }
       .hl .st.k { background: var(--cian); color: var(--tinta); border-color: #fff; box-shadow: 0 10px 0 #2a1147, 0 0 46px rgba(34, 227, 255, .6); }
       .hl .st.r { transform: rotate(2deg); }
+      .hl .iv { font-style: normal; margin-right: 9px; }
+      .hl .chico.grande { font-size: 64px; }
       .hl .chico { display: inline-block; font-weight: 600; font-size: 50px; padding: 8px 26px 12px; border-radius: 999px; background: var(--tinta); color: #fff; transform: rotate(-1deg); }
       .hl .fila { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
       .hl .chip { display: inline-block; font-weight: 600; font-size: 48px; padding: 8px 24px 12px; border-radius: 999px; border: 5px solid var(--tinta); background: #fff; color: var(--tinta); }
@@ -56,7 +58,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="39.8" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40.2" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
       <div id="hls"></div>
       <div id="caps"></div>
@@ -78,19 +80,19 @@
       // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo.
       const HL = [
         [0, 3, `<span class="st c">MIAMI GROUP TRIP?</span><span class="st w g r" data-t="0.9">DON'T BOOK 3 UBERS</span>`],
-        [3, 7, `<span class="st g">RENT THE WHOLE VAN</span><span class="chico" data-t="6.2">No strangers</span>`],
+        [3, 7, `<span class="st g">RENT THE WHOLE VAN</span><span class="chico grande" data-t="5.9">No strangers</span>`],
         [7, 8.6, `<span class="st m g">UP TO 10 PEOPLE</span>`],
-        [8.6, 9.75, `<span class="st c g r">LOCAL DRIVER</span>`],
+        [8.6, 9.75, `<span class="st c g r">LOCAL DR<i class="iv">I</i>VER</span>`],
         [9.75, 11, `<span class="st g">7 HOURS</span>`],
         [11, 15, `<span class="st">DAY · 10 AM-5 PM</span><span class="fila"><span class="chip" data-t="11.65">Wynwood</span><span class="chip" data-t="12.4">3 beaches</span><span class="chip" data-t="13.95">Upper Keys</span></span>`],
         [15, 19, `<span class="st n">NIGHT · 9 PM-4 AM</span><span class="fila"><span class="chip n" data-t="16.0">Rooftops</span><span class="chip n" data-t="16.6">Wynwood bars</span><span class="chip n" data-t="17.85">South Pointe</span></span>`],
         [19, 21, `<span class="st m">OR BUILD YOUR</span><span class="st m r">OWN ROUTE</span>`],
-        [21, 25.4, `<span class="st">DAY</span><span class="cuenta" data-t="21.4">$890 ÷ 10</span><span class="cuenta" data-t="24.3">= <b>$89</b> each</span>`],
-        [25.4, 27, `<span class="st n">NIGHT</span><span class="cuenta n" data-t="25.6">$990 ÷ 10</span><span class="cuenta n" data-t="26.0">= <b>$99</b> each</span>`],
-        [27, 29.25, `<span class="st m">SNACKS + SOFT DRINKS</span><span class="chico" data-t="27.8">No alcohol in the van</span>`],
-        [29.25, 31.5, `<span class="st c">DRIVER WAITS</span><span class="st w r">AT EVERY STOP</span>`],
-        [31.5, 34.0, `<span class="st">NOBODY DRIVES.</span><span class="st c r" data-t="33.1">NOBODY PARKS.</span>`],
-        [34.0, 36.55, `<span class="st m">FULL REFUND</span><span class="chico" data-t="34.7">up to 48 h before</span>`],
+        [21, 25.4, `<span class="st">DAY</span><span class="cuenta" data-t="21.4">$890 ÷ 10</span><span class="cuenta" data-t="23.95">= <b>$89</b> each</span>`],
+        [25.4, 27.4, `<span class="st n">NIGHT</span><span class="cuenta n" data-t="25.55">$990 ÷ 10</span><span class="cuenta n" data-t="25.85">= <b>$99</b> each</span>`],
+        [27.4, 29.65, `<span class="st m">SNACKS + SOFT DRINKS</span><span class="chico" data-t="28.2">No alcohol in the van</span>`],
+        [29.65, 31.9, `<span class="st c">DR<i class="iv">I</i>VER WAITS</span><span class="st w r">AT EVERY STOP</span>`],
+        [31.9, 34.4, `<span class="st">NOBODY DR<i class="iv">I</i>VES.</span><span class="st c r" data-t="33.5">NOBODY PARKS.</span>`],
+        [34.4, 36.95, `<span class="st m">FULL REFUND</span><span class="chico" data-t="35.1">up to 48 h before</span>`],
       ];
       const hls = document.getElementById("hls");
       HL.forEach(([a, z, html], i) => {
@@ -101,7 +103,9 @@
         else tl.fromTo(el, { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "back.out(2)" }, a);
         el.querySelectorAll("[data-t]").forEach((p) => {
           const t = parseFloat(p.dataset.t);
-          tl.fromTo(p, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.2)" }, t);
+          // Las cajas grandes rebotan poco: con 2.2 el borde se salía de la zona segura (auditor v4).
+          const rebote = p.classList.contains("st") ? "back.out(1.2)" : "back.out(2.2)";
+          tl.fromTo(p, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.24, ease: rebote }, t);
         });
         tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
       });
@@ -109,6 +113,8 @@
       // Subtítulos de la voz.
       const caps = document.getElementById("caps");
       (window.SUBS || []).forEach((s, i, all) => {
+        // La tarjeta de cierre ya dice «Pick your date» y «Link in bio»: ese subtítulo no sale (parpadeaba 3 cuadros).
+        if (s.t0 >= 36.95) return;
         const el = document.createElement("div");
         el.className = "cap";
         el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b>${w}</b>`)}</span>`;
@@ -122,16 +128,16 @@
         else tl.to(el, { opacity: 0, duration: 0.1 }, s.t1 - 0.1);
       });
 
-      // Cierre: entra en 36.55 sobre la van que se va. Auditor v1: todo (logo,
+      // Cierre: entra en 36.95 sobre la van que se va. Auditor v1: todo (logo,
       // llamado y dirección) quieto al menos 2 s. Auditor v3: entra cuando termina «before.» (36.59);
-      // completo en 37.6, el video dura 39.8.
-      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 36.55);
-      tl.to("#cierre", { opacity: 1, duration: 0.3 }, 36.65);
-      tl.fromTo("#cierre img", { scale: 0.6, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.55, ease: "back.out(1.6)" }, 36.65);
-      tl.fromTo("#cierre .fecha", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 36.95);
-      tl.fromTo("#cierre .bio", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 37.1);
-      tl.fromTo("#cierre .web", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 37.25);
-      tl.set({}, {}, 39.8);
+      // completo en 38.0, el video dura 40.2 (auditor v4: todo 0.4 s después desde 27.4).
+      tl.to("#velo", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 36.95);
+      tl.to("#cierre", { opacity: 1, duration: 0.3 }, 37.05);
+      tl.fromTo("#cierre img", { scale: 0.6, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.55, ease: "back.out(1.6)" }, 37.05);
+      tl.fromTo("#cierre .fecha", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 37.35);
+      tl.fromTo("#cierre .bio", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 37.5);
+      tl.fromTo("#cierre .web", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 37.65);
+      tl.set({}, {}, 40.2);
     </script>
     <script type="module" src="assets/js/main.js"></script>
   </body>

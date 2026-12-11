@@ -22,7 +22,7 @@ A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 ENTRA = 0.12
 # Donde el clip anterior termina justo en el corte, este entra un poco después.
-ENTRA_ESP = {3: 0.22, 10: -0.05}  # 10: el corte pasó a 34.0, la voz sigue en 33.95
+ENTRA_ESP = {3: 0.22, 10: -0.05}  # 10: entra 0.05 s antes del corte de 34.4
 
 # (escena, segundo del corte, toma, [(texto del subtítulo, palabra con la que empieza)])
 CLIPS = [
@@ -33,9 +33,9 @@ CLIPS = [
     ("noche", 15.0, "a", [("By night: *rooftops,*", None), ("*Wynwood bars,*", 3), ("or *South Pointe* beach.", "or")]),
     ("ruta", 19.0, "a", [("Or build *your own route.*", None)]),
     ("precio", 21.0, "a", [("It's *$890* for the whole van.", None), ("With ten of you,", "with"), ("that's *$89 each.*", "thats"), ("Nights are *$99.*", "nights")]),
-    ("abordo", 27.0, "a", [("*Snacks and soft drinks*", None), ("on board.", "on"), ("Your driver *waits outside*", "your"), ("every stop.", "every")]),
-    ("nadie", 31.5, "a", [("Nobody drives.", None), ("*Nobody parks.*", 2)]),
-    ("salida", 34.0, "a", [("*Full refund*", None), ("up to 48 hours before.", "up"), ("Pick your date: *link in bio.*", "pick")]),
+    ("abordo", 27.4, "a", [("*Snacks and soft drinks*", None), ("on board.", "on"), ("Your driver *waits outside*", "your"), ("every stop.", "every")]),
+    ("nadie", 31.9, "a", [("Nobody drives.", None), ("*Nobody parks.*", 2)]),
+    ("salida", 34.4, "a", [("*Full refund*", None), ("up to 48 hours before.", "up"), ("Pick your date: *link in bio.*", "pick")]),
 ]
 PALABRAS = A / "voz-palabras.json"
 
