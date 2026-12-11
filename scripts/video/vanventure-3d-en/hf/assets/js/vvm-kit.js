@@ -257,7 +257,7 @@ const borde = (frente, lado, nuca) => (az) => { const c = Math.cos(az); return c
 // Tres tonos del color del pelo: base, mechón claro (la luz lo recorta) y sombra.
 function tonosPelo(hex) {
   const c = new THREE.Color(hex), osc = c.getHSL({}).l < 0.15;
-  const claro = "#" + c.clone().lerp(new THREE.Color(osc ? "#6b4a36" : "#fff0d0"), osc ? 0.3 : 0.17).getHexString();
+  const claro = "#" + c.clone().lerp(new THREE.Color(osc ? "#6b4a36" : "#ffd9a0"), osc ? 0.3 : 0.14).getHexString();
   const sombra = "#" + c.clone().multiplyScalar(osc ? 0.6 : 0.74).getHexString();
   return [mat(hex, { r: 0.75 }), mat(claro, { r: 0.68 }), mat(sombra, { r: 0.82 })];
 }
@@ -375,8 +375,8 @@ function peinar(m, k, a) {
     quitar((c) => c.material === base && (geo(c, "SphereGeometry", 1) || geo(c, "TorusGeometry", 0.16)));
     const lim = borde(PI * 0.27, PI * 0.45, PI * 0.63);
     R = 0.49;
-    raya(M, R, -0.4, lim, { n: 12, frente: 0.82, ancho: 0.1, grueso: 0.07, alza: 0.025, ola: 0.06, barrido: 0.2, semilla: 4 });
-    for (const [az, w] of [[-0.25, 0.11], [0.05, 0.12], [0.35, 0.1]]) M[1].push([dirP(0.92, az), dirP(0.35, az + 0.5), w, 0.07, 0.06, 0.05]);
+    raya(M, R, -0.4, lim, { n: 12, frente: 0.74, ancho: 0.085, grueso: 0.05, alza: 0.012, ola: 0.07, barrido: 0.2, margen: -0.03, semilla: 4 });
+    for (const [az, w] of [[-0.2, 0.07], [0.1, 0.08], [0.4, 0.065]]) M[1].push([dirP(0.86, az), dirP(0.3, az + 0.7), w, 0.045, 0.035, 0.05]);
     for (let i = 0; i < 9; i++) {                     // puntas onduladas en la nuca
       const az = PI + (i - 4) * 0.28, b = C0.clone().addScaledVector(dirP(1.72, az), R + 0.02);
       hoja(L[i % 3], b, b.clone().add(new V3(Math.sin(az) * 0.05 + (r() - 0.5) * 0.06, -0.15 - r() * 0.06, -0.04)), dirP(1.9, az), 0.07, 0.04);
@@ -398,19 +398,20 @@ function peinar(m, k, a) {
     } else if (k === 2 || k === 6) {
       // Recogido: mechones tirantes del borde hasta la liga (coleta alta, 2) o el moño (6).
       const meta = k === 2 ? dirP(1.02, PI) : dirP(0.62, PI);
-      for (let i = 0; i < 22; i++) {
-        const az = -PI + ((i + 0.5) / 22) * 2 * PI + (r() - 0.5) * 0.08;
+      for (let i = 0; i < 30; i++) {
+        const az = -PI + ((i + 0.5) / 30) * 2 * PI + (r() - 0.5) * 0.06;
         const fin = meta.clone().addScaledVector(dirP(PI / 2, az + PI / 2), 0.05 * Math.sin(az)).normalize();
-        M[i % 3].push([dirP(lim(az) - 0.03, az), fin, 0.085, 0.045, 0.008, 0]);
+        M[[0, 2, 0, 1][i % 4]].push([dirP(lim(az) - 0.01, az), fin, 0.042, 0.022, 0.003, 0]);  // finos y pegados: se leen como peinado tirante, no como escamas
       }
       if (k === 2) {
         // Liga magenta y coleta (la liga, en el mismo sitio que la de «nadie»).
         adorno = mat(MIA.magenta, { r: 0.5 });
         const liga = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.035, 8, 20)); liga.position.set(0, 0.3, -0.5); liga.rotation.x = 0.9; L[3].push(liga);
         for (let i = 0; i < 5; i++) {
-          const x = (i - 2) * 0.035, a0 = new V3(x, 0.29, -0.56), mid = new V3(x * 1.4, 0.18, -0.72 - (i % 2) * 0.02), fin = new V3(x * 2.2 + (r() - 0.5) * 0.04, -0.22 - r() * 0.12, -0.7);
-          hoja(L[i % 3], a0, mid, new V3(0, 1, -0.3), 0.075, 0.07);
-          hoja(L[(i + 1) % 3], mid, fin, new V3(0, 0.2, -1), 0.07, 0.06);
+          // La coleta sale hacia atrás y cae separada de la nuca (de espaldas se ve).
+          const x = (i - 2) * 0.04, a0 = new V3(x * 0.6, 0.3, -0.56), mid = new V3(x * 1.3, 0.24, -0.8 - (i % 2) * 0.03), fin = new V3(x * 2.0 + (r() - 0.5) * 0.05, -0.32 - r() * 0.14, -0.86 + (r() - 0.5) * 0.05);
+          hoja(L[i % 3], a0, mid, new V3(0, 1, -0.2), 0.09, 0.075);
+          hoja(L[(i + 1) % 3], mid, fin, new V3(0, 0.25, -1), 0.085, 0.07);
         }
       } else {
         // Moño en la coronilla, envuelto en mechones.

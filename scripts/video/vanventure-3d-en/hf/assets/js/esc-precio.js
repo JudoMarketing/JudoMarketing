@@ -503,14 +503,15 @@ export const precio = async () => {
         const raja = t > P.raja && t < P.abre ? 0.025 * Math.sin((t - P.raja) * 60) * seg(t, P.raja, P.abre) : 0;
         // La moneda grande hasta que se abre (se encoge en 0.08 s).
         const Gr = MON[mi].grande, kG = 1 - seg(t, P.abre - 0.02, P.abre + 0.06);
-        Gr.visible = t >= P.ap && kG > 0 && (mi === 1 || t < T[1].ap);
+        // Ronda 5: la de noche solo en el plano de noche (desde el corte, 25.44).
+        Gr.visible = t >= P.ap && kG > 0 && (mi === 1 ? t >= 25.44 : t < T[1].ap);
         if (Gr.visible) { Gr.position.copy(CEN[mi]).add(new V3(raja, bob, 0)); Gr.quaternion.copy(qC); Gr.scale.setScalar(Math.max(0.001, sc * (1 + 0.15 * (1 - kG)) * (raja ? 1.03 : 1))); }
         // Las fichas salen del centro y se abren en ronda (radio 0.62).
         const kF = seg(t, P.abre - 0.03, P.abre + 0.12, E.lin), sF = kF <= 0 ? 0 : E.outBack(kF);
         const rad = 0.62 * seg(t, P.abre - 0.03, P.vuela + 0.05, E.out);
         const fuera = t >= P.fin ? clamp((t - P.fin) / 0.25) : 0;
         ps.forEach((p, j) => {
-          p.visible = kF > 0 && fuera < 1 && (mi === 1 || t < T[1].ap);
+          p.visible = kF > 0 && fuera < 1 && (mi === 1 ? t >= 25.44 : t < T[1].ap);
           if (!p.visible) return;
           const ini = tmp.copy(p.userData.c).multiplyScalar(rad).applyQuaternion(qC).add(CEN[mi]).add(new V3(0, bob, 0));
           const t0 = P.vuela + P.paso * j, k = clamp((t - t0) / P.dur), e = E.inOut(k);
@@ -520,12 +521,13 @@ export const precio = async () => {
           p.scale.setScalar(Math.max(0.001, 1 - fuera));
         });
         // Aro de neón de la moneda de noche, hasta que se parte.
-        if (mi === 1) { aro.visible = t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
+        if (mi === 1) { aro.visible = t >= 25.44 && t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
       });
       if (t < T[1].ap) aro.visible = false;
       ch1.en((t - T[0].abre) / 0.7, COIN, 1.6);
       ch2.en((t - T[1].abre) / 0.6, CEN[1], 1.2);
-      ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.8, 1.0), 3.2);
+      // Ronda 5: más bajas y más juntas (subían hasta «= $89 each»).
+      ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.5, 1.0), 1.8);
 
       // Cámara (ronda 4): tres planos. 21-23.96 la ronda más cerca (la pila de
       // fichas se lee); 23.96 («that's $89 each») primer plano de frente de los
