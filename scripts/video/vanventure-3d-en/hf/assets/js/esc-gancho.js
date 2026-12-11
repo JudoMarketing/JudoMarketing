@@ -426,7 +426,6 @@ export async function gancho() {
     const ruta = Array.from({ length: 43 }, (_, j) => camIni(j / 30)), caja = new THREE.Box3();
     mundo.traverse((o) => { if (o.isMesh && ruta.some((c) => caja.setFromObject(o).distanceToPoint(c) < 0.4)) o.visible = false; });
   }
-  window.__dbgG = { scene, camera, THREE, autos, v }; // DBG-A7
   return {
     scene, camera, bloom: 0.35,
     update(t) {
@@ -753,7 +752,6 @@ export async function grupo() {
     }
   };
   const FIESTA = ["foto", "baila", "V", "aplaude", "puño", "V2", "saluda", "concierto", "aplaudeArriba", "selfie"];
-  window.__dbgGrupo = { v, amigos }; // DBG-A7
   const DESF = [0, 0.1, 0.05, 0.13, 0.07, 0.03, 0.12, 0.08, 0.02, 0.1]; // segundos (0-4 cuadros)
   return {
     scene, camera, bloom: 0.45,
