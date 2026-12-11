@@ -8,7 +8,7 @@ window.SUBS = [
 },
 {
 "t0": 1.7,
-"t1": 3.2,
+"t1": 3.0,
 "txt": "into *three Ubers.*",
 "clip": 1
 },
@@ -26,7 +26,7 @@ window.SUBS = [
 },
 {
 "t0": 6.21,
-"t1": 7.25,
+"t1": 7.0,
 "txt": "No strangers.",
 "clip": 2
 },
@@ -44,7 +44,7 @@ window.SUBS = [
 },
 {
 "t0": 10.03,
-"t1": 11.25,
+"t1": 11.0,
 "txt": "*Seven hours.*",
 "clip": 3
 },
@@ -62,7 +62,7 @@ window.SUBS = [
 },
 {
 "t0": 13.59,
-"t1": 15.21,
+"t1": 15.0,
 "txt": "or the *Upper Keys.*",
 "clip": 4
 },

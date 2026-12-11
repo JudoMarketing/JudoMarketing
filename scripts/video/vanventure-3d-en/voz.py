@@ -100,6 +100,9 @@ def main():
             cortes.append(ws[k][1])
             k += 1
         fin = ws[-1][2] + 0.25
+        # El último subtítulo del clip no pasa al plano siguiente (auditor v5: «into three Ubers.» seguía tras el corte de 3.0).
+        if i < len(CLIPS):
+            fin = min(fin, CLIPS[i][1] - off)
         for j, (txt, _) in enumerate(partes):
             t1 = cortes[j + 1] if j + 1 < len(partes) else fin
             subs.append({"t0": round(off + cortes[j], 3), "t1": round(off + t1, 3), "txt": txt, "clip": i})
