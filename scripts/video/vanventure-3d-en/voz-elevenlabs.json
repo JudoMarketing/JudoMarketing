@@ -1,5 +1,5 @@
 {
- "nota": "Voz del 10 dic 2026: eleven_v4, voz «Junior English» (LIk5CvjmkhfLaqKF2DZt), inglés, [friendly, clear, brisk pace], un clip por escena, dos tomas (a, b en el orden de session_ids). Música propia: eleven_music_v2_5, dos variantes.",
+ "nota": "Voz del 10 dic 2026: eleven_v4, voz «Junior English» (LIk5CvjmkhfLaqKF2DZt), inglés, [friendly, clear, brisk pace], un clip por escena, dos tomas (a, b en el orden de session_ids). Música propia: eleven_music_v2_5, dos variantes. 11 dic: clip 01 nuevo «three different rideshares» (toma c = primera de 01-rideshares, d = segunda).",
  "flow_id": "tN6acpG4uDM5xcKOaJHU",
  "voz": {
   "01": [
@@ -41,6 +41,10 @@
   "10": [
    "h9RpiZjucZu12cJfqFlf",
    "jUzdXpwewLb88VVryoL1"
+  ],
+  "01-rideshares": [
+   "3Yx8A6buUUb5YiGCMCG3",
+   "7DmU6xchuDBF6a94lljs"
   ]
  },
  "musica": [

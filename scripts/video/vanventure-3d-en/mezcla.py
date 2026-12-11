@@ -16,31 +16,31 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-DUR = 40.2
+DUR = 40.7
 OFFSETS = json.loads((AQUI / "tiempos.json").read_text())["offsets"]
 
 # (segundo, efecto, dB, duración máxima o None)
 CUES = [
     (2.0, "frena", -9, None),       # la van llega y frena junto al grupo
     (2.78, "puerta", -7, None),     # la puerta corrediza se abre
-    (3.0, "swoosh", -13, None),     # entra a la van
-    (7.05, "festejo", -11, None),   # los diez festejan
-    (9.65, "reloj", -14, None),      # el reloj corre de 10 a 5
-    (11.0, "swoosh", -13, None),
-    (12.25, "olas", -13, 1.6),      # la playa
-    (15.12, "neon", -9, None),      # se encienden las luces de la van
-    (19.16, "pin", -9, None),       # las chinchetas caen en el mapa
-    (19.62, "pin", -10, None),
-    (20.04, "pin", -10, None),
-    (20.46, "pin", -9, None),
-    (21.2, "moneda", -8, None),     # la moneda gira y se parte (día)
-    (25.0, "moneda", -9, None),     # y de noche
-    (27.65, "nevera", -8, None),    # la nevera y la lata
-    (31.75, "swoosh", -16, None),    # antes de «Nobody» (auditor v3)
-    (33.15, "foto", -16, None),     # el flash del teléfono de la de amarillo (bajo: va sobre «drives»)
-    (35.30, "sello", -15, None),      # el sello del reembolso
-    (36.10, "pasa", -8, None),       # la van pasa hacia el atardecer
-    (37.05, "logo", -10, None),     # entra el logo, después de «before.»
+    (3.50, "swoosh", -13, None),     # entra a la van
+    (7.55, "festejo", -11, None),   # los diez festejan
+    (10.15, "reloj", -14, None),      # el reloj corre de 10 a 5
+    (11.50, "swoosh", -13, None),
+    (12.75, "olas", -13, 1.6),      # la playa
+    (15.62, "neon", -9, None),      # se encienden las luces de la van
+    (19.66, "pin", -9, None),       # las chinchetas caen en el mapa
+    (20.12, "pin", -10, None),
+    (20.54, "pin", -10, None),
+    (20.96, "pin", -9, None),
+    (21.70, "moneda", -8, None),     # la moneda gira y se parte (día)
+    (25.50, "moneda", -9, None),     # y de noche
+    (28.15, "nevera", -8, None),    # la nevera y la lata
+    (32.25, "swoosh", -16, None),    # antes de «Nobody» (auditor v3)
+    (33.65, "foto", -16, None),     # el flash del teléfono de la de amarillo (bajo: va sobre «drives»)
+    (35.80, "sello", -15, None),      # el sello del reembolso
+    (36.60, "pasa", -8, None),       # la van pasa hacia el atardecer
+    (37.65, "logo", -10, None),     # entra el logo, después de «before.»
 ]
 
 

@@ -367,10 +367,10 @@ export async function gancho() {
   const { scene, camera } = st;
   const { mundo } = ciudad(scene, [-96, -48, 0, 48]);
   // Autos: llegan en fila (frenan escalonados) y se van en 1.6.
-  const zc = [5.5, -1.5, -8.5], colores = ["#f4f1ea", "#2c3e57", "#c7413b"], autos = [], pines = [];
+  const zc = [5.5, -1.5, -8.5], colores = ["#ffc61a", "#ffcf33", "#ffbe0b"], autos = [], pines = [];  // taxis (Junior, 11 dic)
   const X_AUTO = -(CALLE_A / 2 - 0.3 - 1.25);
   for (let i = 0; i < 3; i++) {
-    const a = sedan({ color: colores[i] }); a.position.x = X_AUTO; scene.add(a); autos.push(a);
+    const a = sedan({ color: colores[i], taxi: true }); a.position.x = X_AUTO; scene.add(a); autos.push(a);
     // Auditor v1: «no hay nada que diga app de viajes». Un pin sobre cada auto desde el cuadro 0.
     const pin = pinViaje(); scene.add(pin); pines.push(pin);
   }
@@ -446,7 +446,7 @@ export async function gancho() {
         autos[i].visible = z < 24;
         // pin: flota 0.5 sobre el techo desde el cuadro 0 y se apaga cuando el auto se va (1.5–1.7)
         const kp = 1 - seg(t, 1.5, 1.7, E.in);
-        pines[i].position.set(x, 2.45 + 0.06 * Math.sin(t * 5 + i * 2), z);
+        pines[i].position.set(x, 2.95 + 0.06 * Math.sin(t * 5 + i * 2), z);
         pines[i].scale.setScalar(Math.max(0.001, kp)); pines[i].visible = kp > 0.01;
         pines[i].rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
       }

@@ -208,7 +208,30 @@ export function sedan(o = {}) {
   g.add(at(mesh(G.box(Wc + 0.02, 0.3, 0.3, 0.1), negro), 0, yb + 0.15, -2.75));
   const faro = new THREE.MeshStandardMaterial({ color: "#fff6e2", emissive: "#ffeccb", emissiveIntensity: 0.5, roughness: 0.35 });
   for (const s of [-1, 1]) g.add(at(mesh(G.box(0.5, 0.14, 0.06, 0.04), faro, false), s * 0.78, yb + 0.6, 2.82));
-  g.userData = { ruedas, rodar: rodador(ruedas), alto: 1.95, largo: 5.6, ancho: Wc };
+  // Taxi (Junior, 11 dic: «Hazlos taxis, si voy a hacer paid ads»): amarillo,
+  // franja de cuadros a los dos lados y letrero «TAXI» en el techo. Sin marca.
+  if (o.taxi) {
+    const cuadros = canvasTex(512, 32, (cx, W, H) => {
+      cx.fillStyle = "#111"; cx.fillRect(0, 0, W, H); cx.fillStyle = "#fff";
+      for (let i = 0; i < W / 16; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) cx.fillRect(i * 16, j * 16, 16, 16);
+    });
+    for (const s of [-1, 1]) {
+      const f = mesh(new THREE.PlaneGeometry(4.6, 0.16), new THREE.MeshStandardMaterial({ map: cuadros, roughness: 0.6 }), false);
+      f.rotation.y = s * PI / 2; f.position.set(s * (Wc / 2 + 0.065), yb + 0.62, -0.05); g.add(f);
+    }
+    const letrero = canvasTex(256, 96, (cx, W, H) => {
+      cx.fillStyle = "#fffdf2"; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = "#151515"; cx.font = "700 70px Fredoka, Poppins, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText("TAXI", W / 2, H / 2 + 4);
+    });
+    const ml = new THREE.MeshStandardMaterial({ map: letrero, emissive: "#fff6d8", emissiveIntensity: 0.25, emissiveMap: letrero, roughness: 0.4 });
+    const lado = mat("#fffdf2", { r: 0.4 });
+    // caras: +x, -x (texto a los lados), +y, -y, +z, -z (texto adelante y atrás)
+    const caja = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 1.0), [ml, ml, lado, lado, ml, ml]);
+    caja.position.set(0, yb + 0.92 + 0.68 + 0.2, -0.5); caja.castShadow = true; g.add(caja);
+    g.add(at(mesh(G.box(0.3, 0.06, 0.7, 0.02), mat("#26282d", { r: 0.7 })), 0, yb + 0.92 + 0.68 + 0.02, -0.5));
+  }
+  g.userData = { ruedas, rodar: rodador(ruedas), alto: o.taxi ? 2.35 : 1.95, largo: 5.6, ancho: Wc };
   return sombras(g);
 }
 
