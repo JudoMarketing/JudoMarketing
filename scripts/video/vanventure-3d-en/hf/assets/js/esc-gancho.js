@@ -238,21 +238,45 @@ function parabrisasClaro(v) {
 // manos del muñeco no lo alcanzan (ver informe).
 function volanteCerca(v) { v.userData.volante.position.set(1.1, 2.22, 2.08); v.userData.volante.rotation.x = -0.55; }
 // Reloj despertador de juguete (12 cm reales ≈ 0.22 de diámetro); frente hacia +z.
+// Auditor v4 (9.8-10.9: «el reloj mide ~90 px y no se entiende de 10 a 5»):
+// esfera con los números (el 10 y el 5 en color) y un sector que se va
+// llenando detrás de la aguja de las horas, de las 10 a las 5 (userData.barrer(k)).
 function reloj() {
   const g = new THREE.Group(), cuerpo = mat(MIA.coral, { r: 0.35 }), neg = mat("#23202a", { r: 0.5 });
   const caja = mesh(G.cyl(0.13, 0.13, 0.08, 32), cuerpo); caja.rotation.x = PI / 2; caja.position.y = 0.16; g.add(caja);
-  const cara = mesh(G.cyl(0.11, 0.11, 0.01, 32), mat("#fffaf0", { r: 0.5 })); cara.rotation.x = PI / 2; cara.position.set(0, 0.16, 0.041); g.add(cara);
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; const m = at(mesh(G.box(i % 3 ? 0.008 : 0.014, i % 3 ? 0.018 : 0.03, 0.004, 0.002), neg, false), Math.sin(a) * 0.09, 0.16 + Math.cos(a) * 0.09, 0.048); m.rotation.z = -a; g.add(m); }
+  const texCara = canvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, PI * 2); c.fill();
+    c.textAlign = "center"; c.textBaseline = "middle";
+    for (let i = 1; i <= 12; i++) {
+      const a = (i / 12) * PI * 2, x = w / 2 + Math.sin(a) * 196, y = h / 2 - Math.cos(a) * 196;
+      const marca = i === 10 || i === 5;
+      c.fillStyle = marca ? "#e0245e" : "#23202a"; c.font = `${marca ? 900 : 700} ${marca ? 92 : 62}px Fredoka, Poppins, sans-serif`;
+      c.fillText(String(i), x, y + 4);
+    }
+  });
+  const cara = mesh(new THREE.CircleGeometry(0.112, 48), mat("#ffffff", { map: texCara, r: 0.5, unique: true }), false); cara.position.set(0, 0.16, 0.041); g.add(cara);
+  // Sector de las horas recorridas (de las 10 hacia las 5, en el sentido del reloj).
+  const secM = new THREE.MeshBasicMaterial({ color: MIA.amarillo, transparent: true, opacity: 0.75, depthWrite: false });
+  const sector = mesh(new THREE.CircleGeometry(0.085, 4, 0, 0.001), secM, false); sector.position.set(0, 0.16, 0.043); g.add(sector);
+  let ultimo = -1;
+  const barrer = (k) => {
+    const s = Math.round(k * 210) / 180 * PI; // ángulo barrido (210° = 7 horas)
+    if (s === ultimo) return; ultimo = s;
+    sector.geometry.dispose();
+    sector.geometry = new THREE.CircleGeometry(0.085, Math.max(2, Math.ceil(s * 12)), (150 * PI) / 180 - s, Math.max(0.001, s));
+    sector.visible = s > 0.001;
+  };
   for (const s of [-1, 1]) {
     const c = mesh(new THREE.SphereGeometry(0.05, 16, 8, 0, PI * 2, 0, PI / 2), mat(MIA.amarillo, { r: 0.3, m: 0.4 })); c.position.set(s * 0.08, 0.275, 0); c.rotation.z = -s * 0.5; g.add(c);
     const pata = at(mesh(G.cyl(0.012, 0.016, 0.06, 8), neg), s * 0.07, 0.03, 0); pata.rotation.z = s * 0.4; g.add(pata);
   }
   const hora = at(new THREE.Group(), 0, 0.16, 0.05); g.add(hora);
-  hora.add(at(mesh(G.box(0.014, 0.055, 0.005, 0.003), neg, false), 0, 0.025, 0));
-  const min = at(new THREE.Group(), 0, 0.16, 0.054); g.add(min);
-  min.add(at(mesh(G.box(0.009, 0.085, 0.005, 0.003), mat(MIA.magenta, { r: 0.5 }), false), 0, 0.04, 0));
-  g.add(at(mesh(G.sph(0.012, 8), neg, false), 0, 0.16, 0.058));
-  g.userData = { hora, min };
+  hora.add(at(mesh(G.box(0.02, 0.062, 0.006, 0.004), neg, false), 0, 0.027, 0));
+  const min = at(new THREE.Group(), 0, 0.16, 0.055); g.add(min);
+  min.add(at(mesh(G.box(0.011, 0.088, 0.005, 0.003), mat(MIA.magenta, { r: 0.5 }), false), 0, 0.04, 0));
+  g.add(at(mesh(G.sph(0.014, 8), neg, false), 0, 0.16, 0.06));
+  barrer(0);
+  g.userData = { hora, min, barrer };
   return sombras(g);
 }
 // Gaviota (1.7 de envergadura: 1 m real × 1.3). userData.aletear(t).
@@ -641,10 +665,14 @@ export async function grupo() {
   espejo.add(at(mesh(G.box(0.55, 0.14, 0.01, 0.005), mat("#86aebf", { r: 0.15, m: 0.5 }), false), 0, 0, -0.032));
   espejo.add(at(mesh(G.cyl(0.025, 0.025, 0.4, 8), mat("#1f1f25", { r: 0.5 }), false), 0, 0.28, 0.05));
   const fla = flamenco(); fla.scale.setScalar(0.12); fla.position.set(-0.9, 2.15, 2.85); fla.rotation.y = PI + 0.5; v.add(fla);
-  // Reloj de juguete sobre el tablero, mirando a los pasajeros: 15 cm reales
-  // (0.75 del reloj del kit). Desde atrás del chofer se ve más chico que el
-  // volante y que los autos de la calle.
-  const rel = reloj(); rel.scale.setScalar(0.75); rel.position.set(0.4, 2.16, 2.75); rel.rotation.y = PI; v.add(rel);
+  // Reloj de juguete sobre el tablero, del lado del copiloto y mirando hacia
+  // adelante: 17 cm reales (el reloj del kit, 0.26 de ancho), más chico
+  // que el volante. Auditor v4 (9.8-10.9: medía ~90 px): en el plano de
+  // «7 HOURS» la cámara está afuera, delante del parabrisas y baja, con el
+  // reloj cerca (≈ 300 px) y el chofer entero detrás, manejando.
+  const REL = [0.22, 2.15, 3.0];
+  const rel = reloj(); rel.scale.setScalar(1.0); rel.position.set(...REL); rel.rotation.y = -0.3; v.add(rel);
+  rel.visible = false;
   // Calle viva: autos que vienen por el otro carril y gente en las aceras.
   const VEL = 13;
   const contra = [["#ffd75e", 0], ["#7fe8c8", 41], ["#ff8a6b", 83]].map(([c, o]) => { const a = sedan({ color: c }); a.rotation.y = PI; a.position.x = 2.3; scene.add(a); return { a, o }; });
@@ -702,7 +730,7 @@ export async function grupo() {
       flash.scale.setScalar(1 + 1.2 * Math.max(0, 1 - Math.abs(t - 7.75) * 14)); flash.rotation.z = t * 6;
       // Beat 2 (8.3–9.6): el chofer se voltea, sonríe y saluda con la mano libre.
       // Beat 2 (8.3–9.6): mira a la cámara, sonríe y saluda con la mano libre al lado de la cabeza.
-      const kc = seg(t, 8.6, 8.9) * (1 - seg(t, 9.6, 9.85));
+      const kc = seg(t, 8.62, 8.9) * (1 - seg(t, 9.6, 9.85));
       const ka = seg(t, 8.75, 9.05) * (1 - seg(t, 9.45, 9.7));
       const mec = 0.5 + 0.5 * Math.sin((t - 8.75) * 11);
       const q = { blink: blinkAt(t, 9), smile: 1 + 0.5 * kc, smileW: 1 + 0.15 * kc, brow: 0.03 * kc };
@@ -714,40 +742,44 @@ export async function grupo() {
       for (const n of Object.keys(poseManejo)) if (!(n in q)) q[n] = poseManejo[n];
       q.cock = 0.06 * kc * Math.sin(t * 3);
       ch.pose(q); ch.userData.dedos[-1](0.85 - 0.85 * ka);
-      // Reloj: de las 10 a las 5 (10.0–10.85).
-      const kr = seg(t, 10.0, 10.85, E.inOut);
+      // Reloj: de las 10 a las 5 (9.95–10.9, sobre «seven hours»); el sector
+      // amarillo se llena detrás de la aguja de las horas.
+      const kr = seg(t, 9.95, 10.9, E.inOut);
       rel.userData.hora.rotation.z = lerp(PI / 3, -5 * PI / 6, kr);
       rel.userData.min.rotation.z = -kr * 7 * PI * 2;
+      rel.userData.barrer(kr);
       fla.rotation.z = 0.12 * Math.sin(t * 7); fla.rotation.x = 0.06 * Math.sin(t * 5.3);
-      rel.position.y = 2.16 + (t > 10.85 ? Math.abs(Math.sin((t - 10.85) * 18)) * 0.02 * Math.max(0, 1 - (t - 10.85) * 5) : 0);
+      rel.position.y = REL[1] + (t > 10.9 ? Math.abs(Math.sin((t - 10.9) * 18)) * 0.025 * Math.max(0, 1 - (t - 10.9) * 5) : 0);
+      rel.visible = t >= T_RELOJ - 0.05;
       // Cámara (coordenadas de la van).
-      // 7.0-8.45: el plano aéreo de 3/4 (el mismo con que termina «vanentera»),
-      // con la van destapada. 8.45-8.8: la cámara baja y se va adelante del
-      // parabrisas mientras el techo vuelve a caer en su sitio (la tapa de la
-      // casa de muñecas se cierra): transición sin corte seco. 8.8-9.75: el
-      // chofer saluda. 9.75 (entra «7 HOURS»): corte directo, sin velo, al
-      // tablero desde atrás del chofer: volante y manos a un lado, parabrisas y
-      // calle arriba, el reloj chico sobre el tablero.
+      // 7.0-8.6: el plano aéreo de 3/4 (el mismo con que termina «vanentera»),
+      // con la van destapada. Auditor v4 (8.53-8.73: la cámara saltaba de
+      // arriba a la nuca del chofer en 6 cuadros y los dos titulares se
+      // encimaban): corte seco en 8.6, justo cuando cambia el titular a
+      // «LOCAL DRIVER» y termina «people»; el techo ya está puesto. 8.6-9.75:
+      // el chofer, desde delante del parabrisas, se voltea y saluda. 9.75
+      // (entra «7 HOURS»): corte a un plano desde delante del parabrisas, del
+      // lado del copiloto: el reloj abajo, cerca, y el chofer manejando arriba.
       let P1, T1, fov;
-      const PA = [AEREA.P[0] + 0.6 * seg(t, 7.0, 8.45, E.lin), AEREA.P[1] - 0.4 * seg(t, 7.0, 8.45, E.lin), AEREA.P[2]];
-      const PCH = [CAM_CH[0], CAM_CH[1], CAM_CH[2] - 0.5 * seg(t, 8.8, T_RELOJ, E.lin)];
-      const TCH = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.4, T_CH.z];
-      if (t < T_RELOJ) {
-        const k = seg(t, 8.45, 8.8, E.inOut);
-        P1 = [0, 1, 2].map((j) => lerp(PA[j], PCH[j], k));
-        T1 = [0, 1, 2].map((j) => lerp(AEREA.T[j], TCH[j], k));
-        fov = lerp(AEREA.fov, 44, k);
+      const T_CORTE = 8.6;
+      if (t < T_CORTE) {
+        const k = seg(t, 7.0, T_CORTE, E.lin);
+        P1 = [AEREA.P[0] + 0.6 * k, AEREA.P[1] - 0.45 * k, AEREA.P[2]]; T1 = AEREA.T; fov = AEREA.fov;
+      } else if (t < T_RELOJ) {
+        const k = seg(t, T_CORTE, T_RELOJ, E.lin);
+        P1 = [CAM_CH[0], CAM_CH[1] - 0.1 * k, CAM_CH[2] - 0.15 - 0.45 * k];
+        T1 = [T_CH.x - X_VAN - 0.2, T_CH.y - 0.4, T_CH.z]; fov = 44;
       } else {
-        const k = seg(t, T_RELOJ, 11.0, E.out); fov = 50;
-        P1 = [lerp(0.5, 0.48, k), lerp(3.45, 3.4, k), lerp(0.3, 0.6, k)]; T1 = [0.85, 2.05, 4.4];
+        const k = seg(t, T_RELOJ, 11.0, E.out); fov = 46;
+        P1 = [lerp(-0.32, -0.25, k), lerp(2.85, 2.82, k), lerp(4.65, 4.4, k)];
+        T1 = [0.55, 2.3, 2.3];
       }
       camera.fov = fov; camera.updateProjectionMatrix();
       camera.position.set(P1[0] + X_VAN, P1[1] + v.position.y, P1[2]); camera.lookAt(T1[0] + X_VAN, T1[1], T1[2]);
-      // Techo: fuera (12 arriba) hasta 8.4, cae en 8.4-8.7 con un rebote chico.
-      const kt = seg(t, 8.4, 8.7, E.in);
-      techo.position.y = 12 * (1 - kt) + (t > 8.7 ? 0.06 * Math.sin(clamp((t - 8.7) / 0.18) * PI) : 0);
-      techo.visible = kt > 0;
-      espejo.visible = t >= T_RELOJ; // en el primer plano del chofer tapaba a los de atrás
+      // Techo: fuera (12 arriba) hasta el corte; en el plano del chofer ya está puesto.
+      techo.position.y = t < T_CORTE ? 12 : 0;
+      techo.visible = t >= T_CORTE;
+      espejo.visible = false; // de frente tapaba la cara del chofer y, en el primer plano, a los de atrás
     },
   };
 }

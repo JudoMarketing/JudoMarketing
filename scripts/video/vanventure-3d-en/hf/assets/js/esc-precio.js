@@ -6,7 +6,7 @@
 //     luces de la van, neón) y la partición se repite.
 // 8 · abordo (28 a 33 s): 28 a 30.5 dentro de la van andando: la nevera de
 //     juguete (0.6 de alto) se abre, adentro agua y latas sin marcas, al lado
-//     la canasta de snacks; un amigo saca una lata. 30.5 a 33 de noche: la van
+//     (ronda 5: grande, sin canasta); un amigo saca una lata. 30.5 a 33 de noche: la van
 //     estacionada frente a un local con neón; el chofer mira la hora y saluda;
 //     el grupo entra.
 // 9 · nadie (33 a 35 s): desde un asiento de la van: Miami pasa por la
@@ -209,7 +209,7 @@ export const precio = async () => {
   const { scene, camera } = st;
   st.key.shadow.camera.far = 60;
   const sk = cielo(scene);
-  const DIA = [new THREE.Color("#43b9ff"), new THREE.Color("#ffe3c2")], NOCHE = [new THREE.Color("#2a1147"), new THREE.Color("#a1337f")];
+  const DIA = [new THREE.Color("#43b9ff"), new THREE.Color("#ffe3c2")], NOCHE = [new THREE.Color("#0b0520"), new THREE.Color("#4a1a63")];
 
   // Piso: calle (la van) y plaza de baldosas.
   scene.add(at(losa(140, 14, asfalto(140, 14)), 0, 0, -9.2));
@@ -294,6 +294,9 @@ export const precio = async () => {
   // al recibir su tajada (ronda 2): aplaude antes, salta con la tajada en alto,
   // la muerde como moneda de chocolate, la levanta como trofeo o baila.
   const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.32, 1.0);
+  // Ronda 5 (auditor v4): la moneda de noche más baja (sobre las cabezas) para
+  // que ni la moneda ni las fichas crucen los titulares (y ≈ 237-600).
+  const CEN = [COIN, new V3(0, 2.3, 1.0)];
   // Altura del centro de la ficha sobre las palmas (plana) y sobre la mano (de pie).
   const FICHA_Y = 0.05, FICHA_T = 0.24;
   const REPOSO = { nod: -0.32, shLz: 0.16, shRz: 0.16, elL: -0.3, elR: -0.3 };
@@ -364,6 +367,31 @@ export const precio = async () => {
     { ap: 21.2, gira: 22.3, raja: 22.3, abre: 22.75, vuela: 22.95, paso: 0.06, dur: 0.5, fin: 25.1 },
     { ap: 25.4, gira: 25.75, raja: 25.75, abre: 25.9, vuela: 25.98, paso: 0.035, dur: 0.38, fin: 99 },
   ];
+  // Ronda 5 (auditor v4: «el precio de noche ocurre a pleno día»). El plano de
+  // noche (25.44-27.4) mira más bajo y más arriba: los edificios se hunden un
+  // piso (la planta baja queda tapada por la van) para que se vea el cielo
+  // oscuro con luna y estrellas sobre las cornisas de neón; el entorno (la luz
+  // de estudio que lo aclaraba todo) se apaga casi entero.
+  const HUNDE = 5.4;
+  const hundibles = [...edGr, ...neones, mural];
+  function camNoche(kk) {
+    camera.fov = 42; camera.updateProjectionMatrix();
+    camera.position.set(lerp(-4.6, -4.25, kk), 3.0, lerp(7.6, 7.2, kk));
+    camera.lookAt(0, 2.78, 0.2);
+    camera.updateMatrixWorld(true);
+  }
+  // Luna y estrellas puestas donde las ve el plano de noche (arriba, en el cielo).
+  camNoche(0.5);
+  const enCielo = (nx, ny, d) => { const v = new V3(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize(); return camera.position.clone().add(v.multiplyScalar(d)); };
+  luna.position.copy(enCielo(0.58, 0.86, 70)); luna.scale.setScalar(1.5);
+  const estrellas2 = (() => {
+    const r = prng(41), n = 110, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const p = enCielo(r() * 2 - 1, 0.55 + r() * 0.45, 75 + r() * 8); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pm = new THREE.PointsMaterial({ color: new THREE.Color("#fff6e0").multiplyScalar(2), size: 0.5, transparent: true, opacity: 0, depthWrite: false, map: dotTex(), fog: false });
+    const pts = new THREE.Points(geo, pm); pts.frustumCulled = false; scene.add(pts); return pm;
+  })();
+  let env0 = null;
   const qTilt = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.42);
   const qSpin = new THREE.Quaternion(), qC = new THREE.Quaternion(), tmp = new V3();
   const anclaP = new V3(), anclaQ = new THREE.Quaternion(), mA = new THREE.Matrix4();
@@ -430,7 +458,8 @@ export const precio = async () => {
   return {
     scene, camera, bloom: 0.5, vig: 0.3,
     update(t) {
-      const kn = seg(t, 25.3, 25.6);
+      // Ronda 5: en el corte a la noche (25.44) ya es noche entera.
+      const kn = t >= 25.44 ? 1 : seg(t, 25.3, 25.6);
       // Cielo, luces y neón: de día a noche.
       pintarCielo(sk, mezclaColor(DIA[0], NOCHE[0], kn), mezclaColor(DIA[1], NOCHE[1], kn));
       st.key.intensity = lerp(2.6, 0.4, kn); st.key.color.copy(mezclaColor("#ffe2c0", "#a08cff", kn));
@@ -441,6 +470,11 @@ export const precio = async () => {
       for (const f of faroles) f.userData.encender(kn);
       neones.forEach((n, i) => n.encender(kn * (0.85 + 0.15 * Math.sin(t * 9 + i * 2))));
       luna.material.opacity = kn;
+      if (env0 === null) env0 = scene.environmentIntensity ?? 1;
+      scene.environmentIntensity = env0 * lerp(1, 0.18, kn);
+      const hy = t >= 25.44 ? -HUNDE : 0;
+      for (const o of hundibles) o.position.y = (o.userData.y0 ??= o.position.y) + hy;
+      estrellas2.opacity = kn * (0.8 + 0.2 * Math.sin(t * 4.3));
       halos.forEach((h, i) => { h.material.opacity = 0.55 * kn * (0.9 + 0.1 * Math.sin(t * 6 + i)); });
       vents.forEach((v, i) => { v.emissiveIntensity = kn * (1.3 + 0.15 * Math.sin(t * 2.3 + i * 1.7)); v.color.copy(mezclaColor("#7fb6c8", "#2a2040", kn)); });
       torres.forEach((T0, i) => { T0.m.emissiveIntensity = 1.6 * kn; T0.m.color.copy(T0.col).lerp(new THREE.Color("#2b1d52"), kn); T0.roja.visible = kn > 0.5 && Math.sin(t * 4 + i * 2) > -0.2; });
@@ -470,7 +504,7 @@ export const precio = async () => {
         // La moneda grande hasta que se abre (se encoge en 0.08 s).
         const Gr = MON[mi].grande, kG = 1 - seg(t, P.abre - 0.02, P.abre + 0.06);
         Gr.visible = t >= P.ap && kG > 0 && (mi === 1 || t < T[1].ap);
-        if (Gr.visible) { Gr.position.copy(COIN).add(new V3(raja, bob, 0)); Gr.quaternion.copy(qC); Gr.scale.setScalar(Math.max(0.001, sc * (1 + 0.15 * (1 - kG)) * (raja ? 1.03 : 1))); }
+        if (Gr.visible) { Gr.position.copy(CEN[mi]).add(new V3(raja, bob, 0)); Gr.quaternion.copy(qC); Gr.scale.setScalar(Math.max(0.001, sc * (1 + 0.15 * (1 - kG)) * (raja ? 1.03 : 1))); }
         // Las fichas salen del centro y se abren en ronda (radio 0.62).
         const kF = seg(t, P.abre - 0.03, P.abre + 0.12, E.lin), sF = kF <= 0 ? 0 : E.outBack(kF);
         const rad = 0.62 * seg(t, P.abre - 0.03, P.vuela + 0.05, E.out);
@@ -478,19 +512,19 @@ export const precio = async () => {
         ps.forEach((p, j) => {
           p.visible = kF > 0 && fuera < 1 && (mi === 1 || t < T[1].ap);
           if (!p.visible) return;
-          const ini = tmp.copy(p.userData.c).multiplyScalar(rad).applyQuaternion(qC).add(COIN).add(new V3(0, bob, 0));
+          const ini = tmp.copy(p.userData.c).multiplyScalar(rad).applyQuaternion(qC).add(CEN[mi]).add(new V3(0, bob, 0));
           const t0 = P.vuela + P.paso * j, k = clamp((t - t0) / P.dur), e = E.inOut(k);
           if (k <= 0) { p.position.copy(ini); p.quaternion.copy(qC); p.scale.setScalar(Math.max(0.001, sF)); return; }
-          p.position.lerpVectors(ini, anclas[j].p, e); p.position.y += 0.55 * Math.sin(PI * k);
+          p.position.lerpVectors(ini, anclas[j].p, e); p.position.y += (mi === 1 ? 0.25 : 0.55) * Math.sin(PI * k);
           p.quaternion.copy(qC).slerp(anclas[j].q, E.out(k));
           p.scale.setScalar(Math.max(0.001, 1 - fuera));
         });
         // Aro de neón de la moneda de noche, hasta que se parte.
-        if (mi === 1) { aro.visible = t > P.ap && t < P.abre + 0.1; aro.position.copy(COIN).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
+        if (mi === 1) { aro.visible = t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
       });
       if (t < T[1].ap) aro.visible = false;
       ch1.en((t - T[0].abre) / 0.7, COIN, 1.6);
-      ch2.en((t - T[1].abre) / 0.6, COIN, 1.6);
+      ch2.en((t - T[1].abre) / 0.6, CEN[1], 1.2);
       ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.8, 1.0), 3.2);
 
       // Cámara (ronda 4): tres planos. 21-23.96 la ronda más cerca (la pila de
@@ -508,81 +542,73 @@ export const precio = async () => {
         camera.position.set(lerp(0.35, 0.2, kk), 2.75, lerp(2.75, 2.55, kk));
         camera.lookAt(-0.1, 1.95, -1.7);
       } else {
-        // Desde afuera de la ronda, en diagonal (la moneda queda lejos: mismo tamaño).
-        camera.fov = 38; camera.updateProjectionMatrix();
-        const kk = clamp((t - 25.44) / 1.56);
-        camera.position.set(lerp(-5.2, -4.6, kk), 3.7, lerp(8.0, 7.4, kk));
-        camera.lookAt(0, 2.45, 0.2);
+        // Desde afuera de la ronda, en diagonal, más bajo: arriba el cielo de
+        // noche (ronda 5: la escena dura hasta 27.4).
+        camNoche(E.inOutSine(clamp((t - 25.44) / 1.96)));
       }
     },
   };
 };
 
 // ================================================================ 8 · abordo
-// Nevera portátil (ronda 4): cuerpo coral con franja blanca, tapa blanca gruesa
-// con asa encima y asas grandes a los lados, como una nevera de playa. 0.95 de
-// largo (z) × 0.7 (x) × 0.62 de alto, hueca. La tapa abre de lado (bisagra en
-// el borde −x, hacia la pared de la van): de canto no se lee como tableta.
-// Adentro: tres latas y dos botellas a escala de cabeza (lata 0.43, media cabeza).
+// Nevera portátil. Ronda 5 (auditor v4: «más angosta que un torso, sobre un
+// cajón rojo con una canasta abajo: no se entiende»): una nevera de playa
+// grande, de 1.1 de ancho (torso y medio: el torso mide 0.72) × 1.25 de largo
+// × 0.78 de alto, en el piso del pasillo. Todo el cuerpo coral (sin franja ni
+// zócalo que se lean como cajones), tapa blanca con bisagra en el lado de la
+// pared, por dentro gris claro y llena de hielo, latas y botellas.
 const LATA_S = 2.7; // lata 0.16 × 2.7 = 0.43 de alto, 0.23 de diámetro
-const LATA0 = [0.15, 0.27, 0.22]; // dónde está la lata que se saca (base, en la nevera)
+const LATA0 = [0.24, 0.36, 0.3]; // dónde está la lata que se saca (base, en la nevera)
 function nevera() {
   const g = new THREE.Group();
-  const cuerpo = mat("#f2614c", { r: 0.5 }), cuerpo2 = mat("#d94a37", { r: 0.55 }), blanco = mat("#f7f4ee", { r: 0.5 }), gris = mat("#cfd3d8", { r: 0.5 }), forro = mat("#e9eef2", { r: 0.6 }), e = 0.06;
-  const Lz = 0.95, Lx = 0.7, H = 0.62;
-  g.add(at(mesh(G.box(Lx, e, Lz, 0.02), cuerpo), 0, e / 2, 0));
+  const cuerpo = mat("#f2614c", { r: 0.5 }), blanco = mat("#f7f4ee", { r: 0.5 }), gris = mat("#cfd3d8", { r: 0.5 }), forro = mat("#b9c6cf", { r: 0.7 }), e = 0.08;
+  const Lz = 1.25, Lx = 1.1, H = 0.78;
+  g.add(at(mesh(G.box(Lx, e, Lz, 0.03), cuerpo), 0, e / 2, 0));
   for (const s of [-1, 1]) {
-    g.add(at(mesh(G.box(e, H, Lz, 0.025), cuerpo), s * (Lx / 2 - e / 2), H / 2, 0));
-    g.add(at(mesh(G.box(Lx, H, e, 0.025), cuerpo), 0, H / 2, s * (Lz / 2 - e / 2)));
-    // Forro claro por dentro (se ve que es hueca y fría).
-    g.add(at(mesh(G.box(0.012, H - 0.08, Lz - 2 * e, 0.005), forro), s * (Lx / 2 - e - 0.006), H / 2 + 0.02, 0));
-    g.add(at(mesh(G.box(Lx - 2 * e, H - 0.08, 0.012, 0.005), forro), 0, H / 2 + 0.02, s * (Lz / 2 - e - 0.006)));
-  }
-  // Zócalo oscuro, franja blanca arriba y borde blanco del brocal.
-  g.add(at(mesh(G.box(Lx + 0.02, 0.07, Lz + 0.02, 0.025), cuerpo2), 0, 0.035, 0));
-  g.add(at(mesh(G.box(Lx + 0.015, 0.06, Lz + 0.015, 0.02), blanco), 0, H - 0.13, 0));
-  for (const s of [-1, 1]) {
-    g.add(at(mesh(G.box(Lx + 0.02, 0.03, 0.08, 0.012), blanco), 0, H + 0.005, s * (Lz / 2 - 0.035)));
-    g.add(at(mesh(G.box(0.08, 0.03, Lz + 0.02, 0.012), blanco), s * (Lx / 2 - 0.035), H + 0.005, 0));
+    g.add(at(mesh(G.box(e, H, Lz, 0.035), cuerpo), s * (Lx / 2 - e / 2), H / 2, 0));
+    g.add(at(mesh(G.box(Lx, H, e, 0.035), cuerpo), 0, H / 2, s * (Lz / 2 - e / 2)));
+    // Forro gris por dentro (se ve que es hueca y fría).
+    g.add(at(mesh(G.box(0.012, H - 0.1, Lz - 2 * e, 0.005), forro), s * (Lx / 2 - e - 0.006), H / 2 + 0.03, 0));
+    g.add(at(mesh(G.box(Lx - 2 * e, H - 0.1, 0.012, 0.005), forro), 0, H / 2 + 0.03, s * (Lz / 2 - e - 0.006)));
   }
   // Asas grandes en los extremos (z): soporte gris y agarradera blanca.
   for (const s of [-1, 1]) {
-    for (const x of [-1, 1]) g.add(at(mesh(G.box(0.06, 0.1, 0.07, 0.02), gris), x * 0.2, H - 0.2, s * (Lz / 2 + 0.03)));
-    const asa = at(mesh(G.cyl(0.035, 0.035, 0.46, 14), blanco), 0, H - 0.26, s * (Lz / 2 + 0.08)); asa.rotation.z = PI / 2; g.add(asa);
+    for (const x of [-1, 1]) g.add(at(mesh(G.box(0.07, 0.12, 0.08, 0.02), gris), x * 0.3, H - 0.22, s * (Lz / 2 + 0.03)));
+    const asa = at(mesh(G.cyl(0.04, 0.04, 0.66, 14), blanco), 0, H - 0.29, s * (Lz / 2 + 0.09)); asa.rotation.z = PI / 2; g.add(asa);
   }
-  // Tapón de desagüe.
-  g.add(at(mesh(G.cyl(0.04, 0.04, 0.03, 14), gris), 0.18, 0.12, Lz / 2 + 0.01)).children;
+  // Ruedas atrás (nevera de playa con ruedas) y tapón de desagüe.
+  for (const x of [-1, 1]) { const w = at(mesh(G.cyl(0.09, 0.09, 0.07, 18), mat("#2b2c32", { r: 0.6 })), x * (Lx / 2 - 0.12), 0.09, -Lz / 2 - 0.01); w.rotation.z = PI / 2; g.add(w); }
+  g.add(at(mesh(G.cyl(0.045, 0.045, 0.03, 14), gris), 0.3, 0.14, Lz / 2 + 0.01));
   g.children.at(-1).rotation.x = PI / 2;
   // Hielo y cubitos.
   const hielo = mat("#d9f3ff", { r: 0.3 });
-  g.add(at(mesh(G.box(Lx - 2 * e, 0.24, Lz - 2 * e, 0.03), hielo), 0, e + 0.12, 0));
+  g.add(at(mesh(G.box(Lx - 2 * e, 0.3, Lz - 2 * e, 0.03), hielo), 0, e + 0.15, 0));
   const r = prng(31);
-  for (let i = 0; i < 10; i++) { const c = at(mesh(G.box(0.08, 0.08, 0.08, 0.02), mat("#eefaff", { r: 0.2, opacity: 0.9 })), (r() - 0.5) * (Lx - 0.2), e + 0.26, (r() - 0.5) * (Lz - 0.2)); c.rotation.set(r(), r(), r()); g.add(c); }
-  // Dos botellas de agua (0.55, tapa de color) metidas en el hielo.
+  for (let i = 0; i < 16; i++) { const c = at(mesh(G.box(0.09, 0.09, 0.09, 0.02), mat("#eefaff", { r: 0.2, opacity: 0.9 })), (r() - 0.5) * (Lx - 0.25), e + 0.32, (r() - 0.5) * (Lz - 0.25)); c.rotation.set(r(), r(), r()); g.add(c); }
+  // Tres botellas de agua (0.55, tapa de color) metidas en el hielo.
   const agua = new THREE.MeshStandardMaterial({ color: "#9fdcff", roughness: 0.15, transparent: true, opacity: 0.8 });
-  for (const [x, z, col] of [[-0.15, -0.24, "#2f80ff"], [-0.15, 0.0, MIA.menta]]) {
-    const yb = e + 0.06;
+  for (const [x, z, col] of [[-0.26, -0.36, "#2f80ff"], [-0.26, -0.08, MIA.menta], [0.0, -0.4, "#2f80ff"]]) {
+    const yb = e + 0.14;
     g.add(at(mesh(G.cyl(0.095, 0.095, 0.4, 20), agua), x, yb + 0.2, z));
     g.add(at(mesh(G.cyl(0.05, 0.09, 0.09, 18), agua), x, yb + 0.445, z));
     g.add(at(mesh(G.cyl(0.05, 0.05, 0.06, 14), mat(col, { r: 0.5 })), x, yb + 0.52, z));
     g.add(at(mesh(G.cyl(0.097, 0.097, 0.13, 20), mat(col, { r: 0.6 })), x, yb + 0.24, z));
   }
-  // Tres latas (la primera es la que se saca).
+  // Seis latas (la primera es la que se saca).
   const latas = [];
-  for (const [x, y, z, col] of [LATA0.concat([MIA.magenta]), [0.15, 0.25, -0.18, "#9be15d"], [-0.16, 0.25, 0.27, MIA.amarillo]]) {
+  for (const [x, y, z, col] of [LATA0.concat([MIA.magenta]), [0.26, 0.33, -0.1, "#9be15d"], [-0.24, 0.33, 0.24, MIA.amarillo], [0.0, 0.34, 0.08, MIA.cian], [0.26, 0.32, -0.38, MIA.amarillo], [-0.02, 0.33, 0.36, "#9be15d"]]) {
     const l = lata(col); l.scale.setScalar(LATA_S); l.position.set(x, y, z); g.add(l); latas.push(l);
   }
-  // Tapa blanca gruesa: pivote en el borde −x de arriba; abre girando hacia −x.
+  // Tapa blanca gruesa: pivote en el borde −x de arriba; abre girando hacia −x
+  // hasta quedar de pie contra la pared.
   const piv = at(new THREE.Group(), -Lx / 2, H + 0.02, 0); g.add(piv);
-  piv.add(at(mesh(G.box(Lx + 0.04, 0.11, Lz + 0.04, 0.04), blanco), Lx / 2, 0.055, 0));
-  // Relieve encima (marco y asa de la tapa) y forro gris por debajo.
-  piv.add(at(mesh(G.box(Lx - 0.16, 0.03, Lz - 0.2, 0.02), mat("#e7e2d8", { r: 0.5 })), Lx / 2, 0.12, 0));
-  piv.add(at(mesh(G.box(0.07, 0.05, 0.42, 0.025), cuerpo), Lx / 2, 0.15, 0));
-  for (const z of [-0.2, 0.2]) piv.add(at(mesh(G.box(0.07, 0.07, 0.05, 0.02), cuerpo), Lx / 2, 0.13, z));
-  piv.add(at(mesh(G.box(Lx - 0.1, 0.03, Lz - 0.1, 0.015), gris), Lx / 2, -0.012, 0));
-  // Bisagras (dos cilindros grises en el canto −x).
-  for (const z of [-0.3, 0.3]) { const b = at(mesh(G.cyl(0.03, 0.03, 0.14, 12), gris), -0.01, 0.03, z); b.rotation.x = PI / 2; piv.add(b); }
-  g.userData = { abrir: (k) => { piv.rotation.z = 1.95 * k; }, latas };
+  piv.add(at(mesh(G.box(Lx + 0.04, 0.12, Lz + 0.04, 0.045), blanco), Lx / 2, 0.06, 0));
+  piv.add(at(mesh(G.box(Lx - 0.2, 0.03, Lz - 0.24, 0.02), mat("#e7e2d8", { r: 0.5 })), Lx / 2, 0.13, 0));
+  piv.add(at(mesh(G.box(0.08, 0.05, 0.5, 0.025), cuerpo), Lx / 2, 0.165, 0));
+  for (const z of [-0.24, 0.24]) piv.add(at(mesh(G.box(0.08, 0.08, 0.06, 0.02), cuerpo), Lx / 2, 0.145, z));
+  piv.add(at(mesh(G.box(Lx - 0.12, 0.03, Lz - 0.12, 0.015), gris), Lx / 2, -0.012, 0));
+  for (const z of [-0.4, 0.4]) { const b = at(mesh(G.cyl(0.035, 0.035, 0.16, 12), gris), -0.01, 0.03, z); b.rotation.x = PI / 2; piv.add(b); }
+  g.userData = { abrir: (k) => { piv.rotation.z = 1.62 * k; }, latas };
   return g;
 }
 // Lata de refresco de 0.16 sin letras: dos franjas de color (se escala con LATA_S).
@@ -591,23 +617,6 @@ function lata(col) {
   g.add(at(mesh(G.cyl(r, r, 0.14, 20), mat(col, { r: 0.35, m: 0.3 })), 0, 0.08, 0));
   g.add(at(mesh(G.cyl(r * 1.005, r * 1.005, 0.03, 20), mat("#ffffff", { r: 0.4 })), 0, 0.09, 0));
   for (const y of [0.005, 0.155]) g.add(at(mesh(G.cyl(r * 0.85, r, 0.012, 20), mat("#c9ccd3", { r: 0.3, m: 0.8 })), 0, y, 0));
-  return g;
-}
-// Canasta de snacks: bolsitas de colores sin marca. Base en y = 0.
-function canasta() {
-  const g = new THREE.Group(), mimbre = mat("#c99a5b", { r: 0.85 }), mimbre2 = mat("#a87a42", { r: 0.85 });
-  const Lx = 0.45, Lz = 0.4, H = 0.22;
-  g.add(at(mesh(G.box(Lx, 0.04, Lz, 0.02), mimbre), 0, 0.02, 0));
-  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.04, H, Lz, 0.02), mimbre), s * (Lx / 2 - 0.02), H / 2, 0)); g.add(at(mesh(G.box(Lx, H, 0.04, 0.02), mimbre), 0, H / 2, s * (Lz / 2 - 0.02))); }
-  for (const y of [0.07, 0.15]) g.add(at(mesh(G.box(Lx + 0.01, 0.025, Lz + 0.01, 0.01), mimbre2), 0, y, 0));
-  const asa = mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 30, PI), mimbre2); asa.position.y = H; g.add(asa);
-  const cols = [MIA.coral, MIA.amarillo, MIA.magenta, MIA.menta, "#7b4dff", MIA.cian];
-  const r = prng(12);
-  [[-0.11, -0.08], [0.0, -0.1], [0.11, -0.07], [-0.1, 0.08], [0.02, 0.09], [0.12, 0.08]].forEach(([x, z], i) => {
-    const b = at(mesh(G.box(0.13, 0.2, 0.06, 0.03), mat(cols[i], { r: 0.45 })), x, 0.17, z);
-    b.rotation.set((r() - 0.5) * 0.5, (r() - 0.5) * 0.8, (r() - 0.5) * 0.4); b.scale.z = 0.9; g.add(b);
-    const sello = at(mesh(G.box(0.135, 0.02, 0.03, 0.01), mat("#ffffff", { r: 0.5 })), 0, 0.1, 0); b.add(sello);
-  });
   return g;
 }
 // Mundo que pasa por las ventanas (la van avanza hacia +z).
@@ -686,8 +695,8 @@ export const abordo = async () => {
   const mundoA = mundoQuePasa(gA, { semilla: 3 });
   const luzIn = new THREE.PointLight("#fff0dc", 6, 9, 1.2); luzIn.position.set(-0.4, 3.3, 0.6); gA.add(luzIn);
   const luzIn2 = new THREE.PointLight(MIA.magenta, 2.5, 7, 1.5); luzIn2.position.set(0.6, 3.3, -2.5); gA.add(luzIn2);
-  const nev = nevera(); nev.position.set(-1.02, 0.85, 0.02); vanA.add(nev);
-  const can = canasta(); can.position.set(-1.12, 0.85, 0.85); can.rotation.y = 0.15; vanA.add(can);
+  // Ronda 5: la nevera grande en el piso del pasillo, sin canasta.
+  const nev = nevera(); nev.position.set(-1.1, 0.85, -0.1); vanA.add(nev);
   // Amigos sentados (el de la fila 1 junto a la nevera saca la lata).
   const sentados = [];
   const sacador = amigo(1); const pS0 = sentar(sacador, vanA, 2);
@@ -1002,10 +1011,13 @@ export const nadie = async (ctx) => {
         camera.lookAt(lerp(0.25, 0.4, k), 2.25, -2.6);
       } else {
         // La cámara queda quieta junto al letrero (se mueve con el «mundo»).
-        camera.fov = 58; camera.updateProjectionMatrix();
+        // Ronda 5 (auditor v4: la van cortada a la mitad por el borde
+        // izquierdo): más atrás, más a la izquierda y más abierta: la van entera
+        // a la izquierda y el letrero PARKING FULL entero a la derecha.
+        camera.fov = 64; camera.updateProjectionMatrix();
         const k = clamp((t - 34.6) / 0.9);
-        camera.position.set(2.6, 2.3, ZL + 13 - D - 0.4 * k);
-        camera.lookAt(4.9, 3.4, ZL - 8 - D);
+        camera.position.set(1.5, 2.35, ZL + 20.5 - D - 0.4 * k);
+        camera.lookAt(3.0, 2.45, ZL - D);
       }
       this.bloom = 0.45;
     },
@@ -1015,12 +1027,15 @@ export const nadie = async (ctx) => {
 // ================================================================ 10 · salida
 // Calendario de mesa: 1.1 de ancho × 0.82 de alto, de pie en caballete.
 // cell(d) da el centro de la casilla del día d en la página (x, y).
-const CAL = { w: 1.1, h: 0.82, inicio: 2, cols: 7, filas: 5 };
+// Ronda 5 (auditor v4: la etiqueta «48 h» tapaba el 16): la página deja un
+// hueco (CAL.hueco) debajo de la fila del 20 al 26, y ahí van la flecha
+// 24 → 22 y la etiqueta, sin tapar ningún número.
+const CAL = { w: 1.1, h: 0.92, hueco: 0.1, inicio: 2, cols: 7, filas: 5 };
 function celda(d) {
   const i = d - 1 + CAL.inicio, c = i % 7, f = Math.floor(i / 7);
   const gw = CAL.w - 0.12, gx0 = -gw / 2, cw = gw / 7;
-  const gy1 = CAL.h / 2 - 0.2, ch = (CAL.h - 0.28) / 5;
-  return [gx0 + cw * (c + 0.5), gy1 - ch * (f + 0.5), cw, ch];
+  const gy1 = CAL.h / 2 - 0.2, ch = (CAL.h - 0.28 - CAL.hueco) / 5;
+  return [gx0 + cw * (c + 0.5), gy1 - ch * (f + 0.5) - (f >= 4 ? CAL.hueco : 0), cw, ch];
 }
 function calendario() {
   const g = new THREE.Group();
@@ -1059,13 +1074,13 @@ function calendario() {
   const m20 = marca(24, MIA.coral), m19 = marca(23, "#ffffff"), m18 = marca(22, "#2bbf6a");
   const [x20, y20] = celda(24), [x19] = celda(23), [x18, y18] = celda(22);
   const aro20 = at(mesh(new THREE.TorusGeometry(0.068, 0.008, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(MIA.magenta).multiplyScalar(1.8) }), false), x20, CAL.h / 2 + y20, 0.008); tapa.add(aro20);
-  // Flecha de dos saltos por encima de la fila (en la ranura y un poco sobre la fila de arriba).
-  const yF = CAL.h / 2 + y20, yA = yF + 0.088, yB0 = yF + 0.05;
-  const flecha = tuboLuz([new V3(x20 - 0.02, yB0, 0.014), new V3((x20 + x19) / 2, yA, 0.02), new V3(x19, yB0 + 0.005, 0.016), new V3((x19 + x18) / 2, yA, 0.02), new V3(x18 + 0.035, yB0, 0.014)], MIA.cian, 0.006);
+  // Flecha de dos saltos por debajo de la fila, en el hueco (24 → 23 → 22).
+  const ch0 = celda(24)[3], yF = CAL.h / 2 + y20, yB0 = yF - ch0 / 2 + 0.004, yA = yB0 - 0.034;
+  const flecha = tuboLuz([new V3(x20 - 0.02, yB0, 0.014), new V3((x20 + x19) / 2, yA, 0.02), new V3(x19, yB0 - 0.004, 0.016), new V3((x19 + x18) / 2, yA, 0.02), new V3(x18 + 0.035, yB0, 0.014)], MIA.cian, 0.006);
   tapa.add(flecha);
-  // Etiqueta «48 h» (pastilla cian con letras oscuras) sobre el día 23.
+  // Etiqueta «48 h» (pastilla cian con letras oscuras) en el hueco, bajo el 23.
   const etTex = canvasTex(256, 112, (c, w, h) => { c.fillStyle = "#22e3ff"; roundRect(c, 4, 4, w - 8, h - 8, 48); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 8; roundRect(c, 4, 4, w - 8, h - 8, 48); c.stroke(); c.fillStyle = "#1b1430"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 76px Poppins"; c.fillText("48 h", w / 2, h / 2 + 4); });
-  const etiqueta = at(mesh(new THREE.PlaneGeometry(0.2, 0.0875), new THREE.MeshBasicMaterial({ map: etTex, transparent: true }), false), x19, yF + 0.135, 0.03); tapa.add(etiqueta);
+  const etiqueta = at(mesh(new THREE.PlaneGeometry(0.2, 0.0875), new THREE.MeshBasicMaterial({ map: etTex, transparent: true }), false), x19, yB0 - 0.068, 0.03); tapa.add(etiqueta);
   etiqueta.scale.setScalar(0.001);
   // Sello ✓ que cae en la esquina del 22 (abajo a la izquierda, sin tapar el número).
   const cw0 = celda(22)[2];
@@ -1106,7 +1121,8 @@ export const salida = async () => {
   mesa.add(at(mesh(G.cyl(0.05, 0.06, 0.95, 12), mat("#3a3c44", { r: 0.5, m: 0.4 })), 0, 0.475, 0));
   mesa.add(at(mesh(G.cyl(0.32, 0.36, 0.05, 24), mat("#3a3c44", { r: 0.5, m: 0.4 })), 0, 0.025, 0));
   // Ronda 3: el calendario más chico (se salía por la derecha).
-  const cal = calendario(); cal.position.set(0, 1.0, 0.05); cal.scale.setScalar(0.8); mesa.add(cal);
+  // Ronda 5 (auditor v4: «enorme para la mesa»): de 0.88 a 0.55 de ancho.
+  const cal = calendario(); cal.position.set(0, 1.0, 0.05); cal.scale.setScalar(0.5); mesa.add(cal);
   // Coco con pajita (bebida sin marca): detrás del calendario (antes quedaba
   // cortado en el borde del cuadro).
   const coco = at(mesh(G.sph(0.11, 20), mat("#7a5230", { r: 0.8 })), -0.3, 1.1, -0.45); mesa.add(coco);
@@ -1173,8 +1189,9 @@ export const salida = async () => {
       // a la derecha y la van entra por la izquierda y se aleja por el centro.
       const kz = seg(t, 35.0, 36.9, E.inOutSine);
       const k = seg(t, 36.85, 37.55, E.inOut);
-      camera.position.set(lerp(lerp(0.75, 0.85, kz), 0.35, k), lerp(2.0, 3.3, k), lerp(lerp(3.85, 3.45, kz), 10.5, k));
-      const tg = new V3(lerp(1.4, 0.4, k), lerp(1.55, 0.2, k), lerp(0.05, -12, k));
+      // Ronda 5: el calendario es más chico (0.55): la cámara más cerca y más baja.
+      camera.position.set(lerp(lerp(0.93, 1.0, kz), 0.35, k), lerp(1.83, 3.3, k), lerp(lerp(2.79, 2.5, kz), 10.5, k));
+      const tg = new V3(lerp(1.4, 0.4, k), lerp(1.38, 0.2, k), lerp(0.05, -12, k));
       camera.lookAt(tg);
     },
   };

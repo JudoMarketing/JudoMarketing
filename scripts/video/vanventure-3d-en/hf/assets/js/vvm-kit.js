@@ -33,7 +33,7 @@
 // palmeraAlta(alto, semilla)  palmera a escala real (8 a 12).
 // COLORES de la marca (el logo de VanVenture): MIA.
 import * as THREE from "three";
-import { mat, G, mesh, at, canvasTex, toy, prng, lerp, clamp, smooth } from "./kit.js";
+import { mat, G, mesh, at, canvasTex, toy, prng, lerp, clamp, smooth, capaPelo, mechonGeo } from "./kit.js";
 import { rueda, rodador, prisma, sombras, caja0, clienta, palmera } from "./drf-kit.js";
 
 const PI = Math.PI;
@@ -227,9 +227,218 @@ const AMIGOS = [
   { hair: "tufts", shirt: MIA.coral, skin: "#6e432a", skin2: "#5d3822", hairColor: "#0e0a08", pants: "#f0ead8" },
 ];
 export function amigo(i) {
-  const a = AMIGOS[((i % 10) + 10) % 10];
-  if (a.tipo === "clienta") return clienta({ camisa: a.camisa, piel: a.piel, pelo: a.pelo, pantalon: a.pantalon });
-  return toy({ hair: a.hair, shirt: a.shirt, skin: a.skin, skin2: a.skin2, hairColor: a.hairColor, pants: a.pants, shoes: "#f3f1ec", belt: "#2a2420", glasses: a.glasses, beard: a.beard, beardColor: a.beardColor });
+  const k = ((i % 10) + 10) % 10, a = AMIGOS[k];
+  const m = a.tipo === "clienta"
+    ? clienta({ camisa: a.camisa, piel: a.piel, pelo: a.pelo, pantalon: a.pantalon })
+    : toy({ hair: a.hair, shirt: a.shirt, skin: a.skin, skin2: a.skin2, hairColor: a.hairColor, pants: a.pants, shoes: "#f3f1ec", belt: "#2a2420", glasses: a.glasses, beard: a.beard, beardColor: a.beardColor });
+  peinar(m, k, a);
+  return m;
+}
+
+// ---------------------------------------------------------------- peinados
+// Auditor v4 (7.2-8.5, 21-26, 27-29, 31.6-33: «el pelo parece casco: domos
+// lisos y bloques de pelo»). Cada amigo lleva su peinado: rulos cortos (1),
+// raya al lado (5), ondas (7), melena con raya al lado y flequillo (0), coleta
+// alta (2), rulos con volumen irregular (4), moño (6), melena con raya al medio
+// (8). Los dos de «tufts» (3, 9) ya tienen mechones. Todo sale de dos
+// geometrías compartidas (el mechón del kit y una esferita) y cada peinado se
+// funde en una malla por tono: 2 o 3 mallas por cabeza.
+// Coordenadas de la cabeza (head): cráneo de radio 0.46, frente hacia +z; las
+// capas de pelo del kit están centradas en (0, 0.02, -0.02).
+const V3 = THREE.Vector3;
+const C0 = new V3(0, 0.02, -0.02);
+let _rulo, _fadeM;
+const ruloGeo = () => (_rulo ??= new THREE.SphereGeometry(1, 10, 8));
+const fadeMat = () => (_fadeM ??= new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.95 }));
+// Dirección unitaria desde C0 para (lat desde arriba, az desde el frente hacia +x).
+const dirP = (lat, az) => new V3(Math.sin(az) * Math.sin(lat), Math.cos(lat), Math.cos(az) * Math.sin(lat));
+// Borde de una capa de pelo (capaPelo): latitud donde termina en el azimut az.
+const borde = (frente, lado, nuca) => (az) => { const c = Math.cos(az); return c > 0 ? lado + (frente - lado) * c : lado + (nuca - lado) * -c; };
+// Tres tonos del color del pelo: base, mechón claro (la luz lo recorta) y sombra.
+function tonosPelo(hex) {
+  const c = new THREE.Color(hex), osc = c.getHSL({}).l < 0.15;
+  const claro = "#" + c.clone().lerp(new THREE.Color(osc ? "#6b4a36" : "#fff0d0"), osc ? 0.3 : 0.17).getHexString();
+  const sombra = "#" + c.clone().multiplyScalar(osc ? 0.6 : 0.74).getHexString();
+  return [mat(hex, { r: 0.75 }), mat(claro, { r: 0.68 }), mat(sombra, { r: 0.82 })];
+}
+// Hoja (mechón) del punto a al b; «n» es hacia dónde mira su cara de arriba.
+function hoja(lista, a, b, n, ancho, grueso) {
+  const flow = b.clone().sub(a), L = flow.length() / 2; flow.normalize();
+  const nrm = n.clone().addScaledVector(flow, -n.dot(flow)).normalize();
+  const side = new V3().crossVectors(nrm, flow).normalize();
+  const m = new THREE.Mesh(mechonGeo());
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+  m.scale.set(ancho, grueso, L * 1.12);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  lista.push(m);
+}
+// Mechón acostado sobre una esfera (centro c, radio R) de la dirección d0 a la
+// d1, por el círculo máximo, de una sola pieza curva; «ola» lo
+// ondula de lado y «alza» lo despega del cuero cabelludo.
+function mechonSobre(lista, c, R, d0, d1, ancho, grueso, alza = 0.01, ola = 0, afina = true) {
+  const w = Math.acos(clamp(d0.dot(d1), -1, 1));
+  const lado = new V3().crossVectors(d0, d1); if (lado.lengthSq() < 1e-8) lado.set(1, 0, 0); lado.normalize();
+  const pt = (t) => {
+    const d = w < 1e-4 ? d0.clone() : d0.clone().multiplyScalar(Math.sin((1 - t) * w) / Math.sin(w)).addScaledVector(d1, Math.sin(t * w) / Math.sin(w));
+    d.addScaledVector(lado, ola * Math.sin(t * PI * 2)).normalize();
+    return [d, c.clone().addScaledVector(d, R + alza * (0.6 + 0.4 * Math.sin(t * PI)))];
+  };
+  // Un solo mechón curvo (sin tramos que se lean como escamas): cada vértice
+  // del mechón del kit se lleva a lo largo del arco. Raíz redonda, punta fina.
+  const base = mechonGeo(), P = base.attributes.position, g = new THREE.BufferGeometry();
+  const pos = new Float32Array(P.count * 3), K = 24, arco = [];
+  for (let i = 0; i <= K; i++) arco.push(pt(i / K));
+  const tg = new V3(), sd = new V3(), q = new V3();
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), u = (P.getZ(i) + 1) / 2, f = u * K, j = Math.min(K - 1, Math.floor(f)), wf = f - j;
+    const d = arco[j][0].clone().lerp(arco[j + 1][0], wf).normalize(), p = arco[j][1].clone().lerp(arco[j + 1][1], wf);
+    tg.subVectors(arco[j + 1][1], arco[j][1]).normalize(); sd.crossVectors(d, tg).normalize();
+    q.copy(p).addScaledVector(sd, x * ancho * (afina ? 1 - 0.2 * u : 1)).addScaledVector(d, y * grueso);
+    pos[i * 3] = q.x; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z;
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(base.index); g.computeVertexNormals();
+  lista.push(new THREE.Mesh(g));
+}
+function rulo(lista, c, d, R, r) { const m = new THREE.Mesh(ruloGeo()); m.position.copy(c).addScaledVector(d, R); m.scale.set(r, r * 0.92, r); lista.push(m); }
+// Una malla por material con todas las piezas (posición y normal).
+function fundir(piezas, material) {
+  let nv = 0, ni = 0;
+  for (const p of piezas) { p.updateMatrix(); nv += p.geometry.attributes.position.count; ni += p.geometry.index.count; }
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  const v = new V3(), nm = new THREE.Matrix3();
+  let ov = 0, oi = 0;
+  for (const p of piezas) {
+    const g = p.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index;
+    nm.getNormalMatrix(p.matrix);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(p.matrix); pos[(ov + i) * 3] = v.x; pos[(ov + i) * 3 + 1] = v.y; pos[(ov + i) * 3 + 2] = v.z;
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[(ov + i) * 3] = v.x; nor[(ov + i) * 3 + 1] = v.y; nor[(ov + i) * 3 + 2] = v.z;
+    }
+    for (let i = 0; i < I.count; i++) idx[oi + i] = I.getX(i) + ov;
+    ov += P.count; oi += I.count;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+  return mesh(g, material);
+}
+// Raya: mechones que nacen en la línea de la raya (azimut aR, de la frente a
+// la coronilla) y bajan hasta el borde «lim» de la capa, a cada lado.
+function raya(L, R, aR, lim, o = {}) {
+  const n = o.n ?? 11, r = prng(o.semilla ?? 5);
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) {
+    const th = 0.1 + (PI - 0.2) * (k / (n - 1));
+    const a = aR + s * th;
+    const latR = (o.frente ?? 0.8) * Math.max(0, 1 - th / 1.9) + 0.06;
+    const d0 = dirP(latR, aR + s * 0.05), d1 = dirP(lim(a) - (o.margen ?? 0.04) - r() * 0.05, a + s * (o.barrido ?? 0.1));
+    L[r() < 0.5 ? 0 : r() < 0.6 ? 1 : 2].push([d0, d1, (o.ancho ?? 0.085) * (0.85 + r() * 0.3), o.grueso ?? 0.05, (o.alza ?? 0.008) + r() * 0.01, (o.ola ?? 0) * (r() < 0.5 ? 1 : -1)]);
+  }
+}
+function peinar(m, k, a) {
+  const head = m.userData.head;
+  const color = a.pelo ?? a.hairColor, T = tonosPelo(color), base = mat(color, { r: 0.75 });
+  const L = [[], [], [], []];                      // piezas por tono (el 3 es el adorno de color)
+  const M = [[], [], []];                         // mechones por tono: [d0, d1, ancho, grueso, alza, ola]
+  const quitar = (f) => { for (const c of [...head.children]) if (c.isMesh && f(c)) head.remove(c); };
+  const geo = (c, tipo, r) => c.geometry.type === tipo && (r == null || Math.abs(c.geometry.parameters.radius - r) < 1e-3);
+  const r = prng(31 + k * 7);
+  let R = 0.505, adorno = null;
+  if (k === 1) {
+    // Rulos cortos y apretados sobre una capa que se degrada a la piel.
+    quitar((c) => c.material === base && geo(c, "SphereGeometry", 0.48));
+    const lim = borde(PI * 0.29, PI * 0.44, PI * 0.62);
+    const cap = capaPelo(0.47, PI * 0.29, PI * 0.44, PI * 0.62, fadeMat(), 4, { piel: a.skin, pelo: color, banda: 0.16 });
+    cap.castShadow = true; cap.position.copy(C0); head.add(cap);
+    const N = 420;
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (2 * (i + 0.5)) / N, lat = Math.acos(y), az = ((i * 2.39996) % (2 * PI)) - PI;
+      if (lat > lim(az) - 0.1) continue;
+      rulo(L[r() < 0.45 ? 0 : r() < 0.6 ? 1 : 2], C0, dirP(lat, az), 0.468 + 0.025 + r() * 0.02, 0.05 + r() * 0.018);
+    }
+  } else if (k === 5) {
+    // Corto con raya al lado, copete al frente y remolinos en la coronilla.
+    quitar((c) => c.material === base && geo(c, "SphereGeometry", 0.48));
+    const lim = borde(PI * 0.28, PI * 0.43, PI * 0.6);
+    const cap = capaPelo(0.468, PI * 0.28, PI * 0.43, PI * 0.6, fadeMat(), 6, { piel: a.skin, pelo: color, banda: 0.14 });
+    cap.castShadow = true; cap.position.copy(C0); head.add(cap);
+    R = 0.47;
+    raya(M, R, 0.55, lim, { n: 12, frente: 0.78, ancho: 0.075, grueso: 0.04, alza: 0.01, barrido: 0.25, semilla: 9 });
+    for (const [az, lat] of [[-0.35, 0.55], [-0.1, 0.62], [0.15, 0.6], [0.38, 0.62]]) {
+      M[1].push([dirP(lat + 0.15, az + 0.2), dirP(lat - 0.25, az - 0.3), 0.08, 0.05, 0.05, 0]);  // copete levantado
+    }
+    for (let i = 0; i < 6; i++) {                     // remolino: puntas cortas que se paran
+      const az = PI + (i - 2.5) * 0.35, b = C0.clone().addScaledVector(dirP(0.55, az), R), d = dirP(0.2, az + 0.6);
+      hoja(L[i % 3], b, b.clone().addScaledVector(d, 0.11 + r() * 0.04), dirP(0.55, az), 0.04, 0.03);
+    }
+  } else if (k === 7) {
+    // Ondas peinadas hacia atrás, con una onda que se levanta en la frente.
+    quitar((c) => c.material === base && (geo(c, "SphereGeometry", 1) || geo(c, "TorusGeometry", 0.16)));
+    const lim = borde(PI * 0.27, PI * 0.45, PI * 0.63);
+    R = 0.49;
+    raya(M, R, -0.4, lim, { n: 12, frente: 0.82, ancho: 0.1, grueso: 0.07, alza: 0.025, ola: 0.06, barrido: 0.2, semilla: 4 });
+    for (const [az, w] of [[-0.25, 0.11], [0.05, 0.12], [0.35, 0.1]]) M[1].push([dirP(0.92, az), dirP(0.35, az + 0.5), w, 0.07, 0.06, 0.05]);
+    for (let i = 0; i < 9; i++) {                     // puntas onduladas en la nuca
+      const az = PI + (i - 4) * 0.28, b = C0.clone().addScaledVector(dirP(1.72, az), R + 0.02);
+      hoja(L[i % 3], b, b.clone().add(new V3(Math.sin(az) * 0.05 + (r() - 0.5) * 0.06, -0.15 - r() * 0.06, -0.04)), dirP(1.9, az), 0.07, 0.04);
+    }
+  } else if (a.tipo === "clienta") {
+    const lim = borde(PI * 0.27, PI * 0.6, PI * 0.74);
+    quitar((c) => c.material === base && geo(c, "SphereGeometry", 1));
+    const recogido = k === 2 || k === 6 || k === 4;
+    if (recogido) quitar((c) => geo(c, "CapsuleGeometry", 0.12));
+    if (k === 0 || k === 8) {
+      // Melena: raya al lado con flequillo de lado (0) o raya al medio (8).
+      raya(M, R, k === 0 ? 0.55 : 0, lim, { n: 12, frente: 0.82, ancho: 0.095, grueso: 0.055, alza: 0.012, ola: 0.03, barrido: 0.15, semilla: 3 + k });
+      if (k === 0) for (const [l0, l1, a1, w] of [[0.32, 0.98, -0.25, 0.1], [0.42, 1.02, -0.55, 0.1], [0.55, 1.0, -0.85, 0.09], [0.62, 0.95, -1.1, 0.08]]) M[1 + (w < 0.1 ? 1 : 0)].push([dirP(l0, 0.55), dirP(l1, a1), w, 0.06, 0.03, 0.02]);
+      // Puntas sueltas que caen por la espalda (rompen el borde liso de la melena).
+      for (let i = 0; i < 7; i++) {
+        const x = -0.3 + i * 0.1 + (r() - 0.5) * 0.03, y0 = 0.0 - r() * 0.08;
+        hoja(L[i % 3], new V3(x, y0, -0.46), new V3(x * 1.15 + (r() - 0.5) * 0.06, -0.62 - r() * 0.2, -0.43 - r() * 0.04), new V3(0, 0.15, -1), 0.075, 0.04);
+      }
+    } else if (k === 2 || k === 6) {
+      // Recogido: mechones tirantes del borde hasta la liga (coleta alta, 2) o el moño (6).
+      const meta = k === 2 ? dirP(1.02, PI) : dirP(0.62, PI);
+      for (let i = 0; i < 22; i++) {
+        const az = -PI + ((i + 0.5) / 22) * 2 * PI + (r() - 0.5) * 0.08;
+        const fin = meta.clone().addScaledVector(dirP(PI / 2, az + PI / 2), 0.05 * Math.sin(az)).normalize();
+        M[i % 3].push([dirP(lim(az) - 0.03, az), fin, 0.085, 0.045, 0.008, 0]);
+      }
+      if (k === 2) {
+        // Liga magenta y coleta (la liga, en el mismo sitio que la de «nadie»).
+        adorno = mat(MIA.magenta, { r: 0.5 });
+        const liga = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.035, 8, 20)); liga.position.set(0, 0.3, -0.5); liga.rotation.x = 0.9; L[3].push(liga);
+        for (let i = 0; i < 5; i++) {
+          const x = (i - 2) * 0.035, a0 = new V3(x, 0.29, -0.56), mid = new V3(x * 1.4, 0.18, -0.72 - (i % 2) * 0.02), fin = new V3(x * 2.2 + (r() - 0.5) * 0.04, -0.22 - r() * 0.12, -0.7);
+          hoja(L[i % 3], a0, mid, new V3(0, 1, -0.3), 0.075, 0.07);
+          hoja(L[(i + 1) % 3], mid, fin, new V3(0, 0.2, -1), 0.07, 0.06);
+        }
+      } else {
+        // Moño en la coronilla, envuelto en mechones.
+        const cB = C0.clone().addScaledVector(dirP(0.6, PI), 0.55), rB = 0.17;
+        const bola = new THREE.Mesh(ruloGeo()); bola.position.copy(cB); bola.scale.set(rB, rB * 0.85, rB); L[0].push(bola);
+        for (let i = 0; i < 7; i++) {
+          const az = (i / 7) * 2 * PI;
+          mechonSobre(L[(i + 1) % 3], cB, rB * 0.95, dirP(0.25, az), dirP(1.7, az + 1.4), 0.07, 0.045, 0.006, 0, false);
+        }
+      }
+    } else if (k === 4) {
+      // Rulos: esferitas sobre la capa, con más volumen a los lados y atrás
+      // (hasta los hombros) y el contorno irregular. La cara queda libre.
+      quitar((c) => geo(c, "CapsuleGeometry", 0.1));
+      const N = 520;
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (2 * (i + 0.5)) / N, lat = Math.acos(y), az = ((i * 2.39996) % (2 * PI)) - PI;
+        const c = Math.cos(az);
+        const max = c > 0.45 ? 0.84 + (1 - c) * 0.9 : Math.abs(az) < 1.75 ? 1.95 : 2.35;
+        if (lat > max) continue;
+        const vol = 0.04 + 0.05 * clamp((lat - 0.5) / 1.2) * (1 - Math.max(0, c)) + 0.025 * Math.sin(az * 3 + lat * 4);
+        rulo(L[r() < 0.45 ? 0 : r() < 0.55 ? 1 : 2], C0, dirP(lat, az), 0.49 + vol, 0.07 + r() * 0.03);
+      }
+    }
+  }
+  m.userData.peinado = ["melena", "rulos cortos", "coleta", "tufts", "rulos", "raya", "moño", "ondas", "melena", "tufts"][k];
+  for (let t = 0; t < 3; t++) for (const [d0, d1, w, g, al, ola] of M[t]) mechonSobre(L[t], C0, R, d0, d1, w, g, al, ola);
+  L.forEach((piezas, t) => { if (piezas.length) { const f = fundir(piezas, t < 3 ? T[t] : adorno); head.add(f); } });
 }
 export function chofer() {
   const m = toy({ hair: "short", shirt: "#16181d", pants: "#2a2d35", shoes: "#141417", belt: "#121214", skin: "#a8724a", skin2: "#94633f", hairColor: "#18110c" });

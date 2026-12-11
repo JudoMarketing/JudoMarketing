@@ -209,10 +209,39 @@ function vanViva() {
     hazM.opacity = 0.55 * kF; brilloM.opacity = 0.9 * kF;
     vent.encender(kL); derrame.opacity = 0.32 * kL;
   };
+  // Ronda 5 (auditor v4: «la van parece estacionada»): los rines son gris
+  // oscuro sobre negro y con 6 rayos iguales el giro no se nota (y a 30 cps
+  // casi se congela). Cada rueda lleva por fuera un tapacubos claro con UNA
+  // franja blanca de centro a borde: sin simetría, el giro se lee siempre.
+  const tapa = mat("#c9ced6", { r: 0.35, m: 0.5 }), franjaR = mat("#ffffff", { r: 0.4 });
+  for (const r of v.userData.ruedas) {
+    const s = Math.sign(r.position.x) || 1, ri = r.userData.R * 0.62;
+    const c = mesh(G.cyl(ri * 0.42, ri * 0.42, 0.02, 20), tapa, false); c.rotation.z = PI / 2; c.position.x = s * 0.205; r.add(c);
+    const f = mesh(new THREE.BoxGeometry(0.03, ri * 0.82, ri * 0.2), franjaR, false); f.position.set(s * 0.215, ri * 0.5, 0); r.add(f);
+  }
   v.userData.fiesta = (t) => vent.mover(t);
   v.userData.mover = (x, z = 1.9, y = 0) => { v.position.set(x, y, z); v.userData.rodar(x); };
   return v;
 }
+// Ronda 5: la raya del centro de calle() es de trazos de 0.62 cada 1.2 (a la
+// escala de la van, casi una línea punteada fina; muestreada cada 0.2 s se
+// veía igual). Se esconde y se pinta una de trazos de 2.6 cada 6, como una
+// raya real junto a una van de 9.6, para que el piso se vea correr.
+function rayaLarga(c) {
+  let m = null;
+  for (const o of c.children) if (o.isMesh && o.position.z === 0 && Math.abs(o.position.y - 0.004) < 1e-4 && o.material?.color?.getHexString() === "f2c14e") { o.visible = false; m = o.material; }
+  if (!m) return c;
+  const L = c.userData.largo, geo = new THREE.BoxGeometry(2.6, 0.01, 0.13);
+  for (let x = -L / 2 + 1; x < L / 2 - 2; x += 6) c.add(at(mesh(geo, m, false), x + 1.3, 0.006, 0));
+  return c;
+}
+// Ronda 5: la van avanza DENTRO del cuadro. La cámara sigue el mismo punto
+// que antes (los encuadres de cada lugar no cambian) y la van va un poco más
+// rápido que ella: entra por la izquierda del encuadre y sale hacia la
+// derecha (unos 200 px por lugar), con las ruedas girando. Velocidad pareja
+// (E.lin): con una curva suave la van quedaba quieta en el cuadro al empezar y
+// al terminar cada lugar. adelanto(k) = unidades de ventaja sobre el punto que mira la cámara.
+const adelanto = (k, a, b) => lerp(a, b, k);
 // Sombra que sigue a la van: la luz principal y su blanco se mueven con ella.
 function sigueLuz(st, p, off) { st.key.position.set(p.x + off[0], p.y + off[1], p.z + off[2]); st.key.target.position.copy(p); }
 
@@ -441,7 +470,7 @@ function primerPlano(g, z, tipo, seed) {
 function wynwood(st) {
   const g = new THREE.Group(), an = [];
   g.add(plano(500, 500, mat("#cfc2aa", { r: 0.95 }), -0.1));
-  g.add(calle({ largo: 220, ancho: 8, acera: 3 }));
+  g.add(rayaLarga(calle({ largo: 220, ancho: 8, acera: 3 })));
   // La pared de murales: 7.5 de alto, paneles de 14 de largo.
   const zW = -7.6, hW = 7.5;
   const texs = [1, 2, 3, 4, 5, 6, 7].map((s) => muralTex(s * 31));
@@ -492,7 +521,12 @@ function wynwood(st) {
     // La fotógrafa sube el teléfono, saca la foto y lo baja para mirarla.
     const up = clamp(Math.sin(t * 2.6) * 1.6 + 0.6);
     foto.pose({ shRx: lerp(-0.7, -1.5, up), elR: lerp(-1.4, -0.9, up), shLx: -0.4, elL: -0.8, look: -0.1 + 0.15 * Math.sin(t * 2), nod: lerp(0.25, -0.05, up), y: 0.02 * Math.sin(t * 4) });
-    camina(c1, t, 11, -20, -4.6, 1.6); camina(c2, t, 11, -22.2, -5.3, 1.6); camina(c3, t, 11, 2, -4.55, -1.5);
+    // Ronda 5 (auditor v4, 11.6: «miden menos de la mitad de la van»): iban
+    // 15-20 unidades detrás de la van, y con la cámara en diagonal eso los
+    // dejaba un 30 % más lejos. Ahora caminan por el borde de la acera de
+    // enfrente, a la altura de la van (2-3 % más lejos que ella): se ven a
+    // escala real, van ≈ 1.7 personas.
+    camina(c1, t, 11, 1.2, -4.85, 1.6); camina(c2, t, 11, 0.2, -5.4, 1.6); camina(c3, t, 11, 5.5, -4.3, -1.5);
     for (const m of [pintor, foto, c1, c2, c3]) m.position.y = 0.1;
     band.forEach((f, i) => { f.rotation.z = 0.25 * Math.sin(t * 4 + i * 0.7); });
   });
@@ -555,7 +589,7 @@ function playa(st) {
   const g = new THREE.Group(), an = [];
   g.add(plano(600, 600, mat("#e9d3a6", { r: 0.95 }), -0.1));
   const arena = plano(600, 300, mat(MIA.arena, { r: 0.95 }), -0.004); arena.position.z = -7.0 - 150; g.add(arena);
-  g.add(calle({ largo: 220, ancho: 8, acera: 2.4, baldosa: "#f7e9d2" }));
+  g.add(rayaLarga(calle({ largo: 220, ancho: 8, acera: 2.4, baldosa: "#f7e9d2" })));
   primerPlano(g, 7.4, "seto", 9);
   // Muro bajo de coral y fila de palmeras.
   g.add(at(mesh(G.box(220, 0.6, 0.5, 0.1), mat("#f0d6b8", { r: 0.9 })), 0, 0.3, -7.2));
@@ -594,7 +628,12 @@ function playa(st) {
   const sv2 = salvavidas("#7b2dff", "#7fe8c8", "#ff8a6b"); sv2.position.set(-58, 0, -27); sv2.rotation.y = PI - 0.15; g.add(sv2);
   // Dos amigos se pasan una pelota de playa; otro saluda junto a la caseta.
   const a = vivo(amigo(3), 6), b = vivo(amigo(4), 7), c = vivo(amigo(0), 8);
-  a.position.set(-6, 0, -12.5); b.position.set(-12, 0, -15.5); c.position.set(-13.5, 0, -19); g.add(a, b, c);
+  // Ronda 5 (auditor v4, 12.5: la de rosa medía la mitad de la van): estaban
+  // 14-20 unidades detrás de la van. Juegan más cerca, junto al muro, y una
+  // amiga camina por el paseo a la altura de la van (a escala real).
+  a.position.set(-2.5, 0, -10.2); b.position.set(-8.5, 0, -12.4); c.position.set(-13.5, 0, -17); g.add(a, b, c);
+  const paseo = vivo(amigo(2), 11); g.add(paseo);
+  an.push((t) => { camina(paseo, t, 12.25, -1.6, -4.5, 1.5); paseo.position.y = 0.1; });
   const pel = new THREE.Group(); g.add(pel);
   for (let i = 0; i < 6; i++) pel.add(mesh(new THREE.SphereGeometry(0.32, 16, 12, (i / 6) * 2 * PI, (2 * PI) / 6), mat(["#ff2f9e", "#ffffff", "#ffd75e", "#ffffff", "#22e3ff", "#ffffff"][i], { r: 0.5 })));
   // Cosas lejanas: faro, veleros, nubes, sol, gaviotas (se ubican en la
@@ -711,17 +750,17 @@ export async function dia() {
     const cam = st.camera;
     A.g.visible = p === 0; B.g.visible = p === 1; Cc.g.visible = p === 2;
     if (p === 0) {
-      const x = -6 + 7.5 * (t - 11); v.userData.mover(x);
+      const x = -6 + 7.5 * (t - 11); v.userData.mover(x + adelanto(seg(t, 11, C1, E.lin), -1.6, 1.8));
       const k = seg(t, 11, C1, E.lin);
       tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.62, k), lerp(34, 36, k), lerp(8.0, 9.0, k), 2.9);
       for (const f of A.an) f(t); gA(t); nA(t); solA(cam);
     } else if (p === 1) {
-      const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x);
+      const x = -5 + 7.5 * (t - 12.25); v.userData.mover(x + adelanto(seg(t, C1, C2, E.lin), -1.6, 2.2));
       const k = seg(t, 12.25, C2, E.lin);
       tele(cam, V3(x, 0, 1.9), lerp(0.76, 0.62, k), lerp(35, 37, k), lerp(8.0, 9.0, k), 2.9);
       for (const f of B.an) f(t); gB(t); nB(t); solB(cam); dB(t);
     } else {
-      const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x, 1.9, Cc.yD);
+      const x = -4 - 9 + 8.5 * (t - 13.3); v.userData.mover(x + adelanto(seg(t, C2, 15, E.lin), -2.6, 1.6), 1.9, Cc.yD);
       const k = seg(t, 13.3, 15, E.lin);
       tele(cam, V3(x, Cc.yD, 1.9), lerp(0.52, 0.72, k), lerp(36, 38, k), lerp(12, 13.5, k), 2.7, 0.8);
       for (const f of Cc.an) f(t); gC(t); nC(t); solC(cam); dC(t);
@@ -849,7 +888,7 @@ function estrellas(scene, cp, tg, seed) {
 function calleNoche() {
   const g = new THREE.Group();
   g.add(plano(600, 600, mat("#241a33", { r: 0.95 }), -0.1));
-  g.add(calle({ largo: 220, ancho: 8, acera: 3, asfalto: "#2a2833", baldosa: "#8d82a6" }));
+  g.add(rayaLarga(calle({ largo: 220, ancho: 8, acera: 3, asfalto: "#2a2833", baldosa: "#8d82a6" })));
   return g;
 }
 // ---------- (a) Terraza en la azotea + Brickell
@@ -965,7 +1004,7 @@ function wynNoche(st) {
 function southPointe(st) {
   const g = new THREE.Group(), an = [];
   const suelo = plano(600, 300, mat("#2a3a3a", { r: 0.95 }), -0.1); suelo.position.z = -14.5 + 150; g.add(suelo);
-  g.add(calle({ largo: 220, ancho: 8, acera: 2.6, asfalto: "#2a2833", baldosa: "#8d82a6", aceras: "frente" }));
+  g.add(rayaLarga(calle({ largo: 220, ancho: 8, acera: 2.6, asfalto: "#2a2833", baldosa: "#8d82a6", aceras: "frente" })));
   // Paseo de arena clara y muro del mar.
   g.add(at(mesh(new THREE.BoxGeometry(220, 0.1, 10), mat("#6f6488", { r: 0.95 })), 0, -0.03, -9));
   g.add(at(mesh(G.box(220, 0.9, 0.6, 0.1), mat("#b9aed0", { r: 0.9 })), 0, 0.45, -14.2));
@@ -1063,17 +1102,19 @@ export async function noche() {
       // Parada corta mientras se encienden las luces y luego arranca; desde
       // 15.5 la cámara sube a la fiesta de la azotea (se ve con «rooftops»).
       const dt = Math.max(0, t - 15.45), x = -6 + (dt < 0.5 ? 7 * dt * dt : 1.75 + 7 * (dt - 0.5));
-      v.userData.mover(x);
+      // Ronda 5: ya rueda despacio desde 15.2, mientras se prenden las luces.
+      v.userData.mover(x + adelanto(seg(t, 15.2, 16.6, E.lin) ** 2, -2.0, 1.2));
       const k = seg(t, 15, 16.6, E.lin), ks = seg(t, 15.3, 16.1, E.inOut);
       tele(cam, V3(x, 0, 1.9), lerp(0.62, 0.74, k), lerp(35, 37, k), lerp(8.5, 9.6, ks), lerp(3.8, 4.6, ks));
       for (const f of A.an) f(t);
     } else if (p === 1) {
-      const x = -7 + 8 * (t - 16.6); v.userData.mover(x);
+      const x = -7 + 8 * (t - 16.6); v.userData.mover(x + adelanto(seg(t, 16.6, 17.75, E.lin), -1.8, 1.6));
       const k = seg(t, 16.6, 17.75, E.lin);
       tele(cam, V3(x, 0, 1.9), lerp(0.8, 0.66, k), lerp(34, 36, k), 7.5, 3.0);
       for (const f of B.an) f(t);
     } else {
-      const k = seg(t, 17.75, 18.9, E.out); const x = -10 + 8 * k; v.userData.mover(x);
+      // Ronda 5: frena, pero sigue rodando hasta el corte (antes paraba en 18.9).
+      const k = seg(t, 17.75, 18.9, E.out); const x = -10 + 8 * k; v.userData.mover(x + adelanto(seg(t, 17.75, 19, E.lin), -1.6, 0.6));
       const kc = seg(t, 17.75, 19, E.lin);
       tele(cam, V3(x, 0, 1.9), lerp(0.7, 0.95, kc), lerp(33, 36, kc), lerp(9.5, 10.5, kc), 2.9);
       for (const f of Cc.an) f(t);
