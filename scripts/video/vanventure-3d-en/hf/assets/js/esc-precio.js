@@ -300,9 +300,10 @@ export const precio = async () => {
   const C = new V3(0, 0.12, 1.0), RR = 2.7, COIN = new V3(0, 3.32, 1.0);
   // Ronda 5 (auditor v4): la moneda de noche más baja (sobre las cabezas) para
   // que ni la moneda ni las fichas crucen los titulares (y ≈ 237-600).
-  // Ronda 6: la de noche, más arriba (la cámara está más alta: sobre el grupo,
+  // Ronda 6 (auditor v5): la de día 0.3 más alta (el aro pasaba por la cabeza
+  // del de lentes); la de noche, más arriba (la cámara está más alta: sobre el grupo,
   // lejos de las caras).
-  const CEN = [COIN, new V3(0, 3.15, 1.0)];
+  const CEN = [new V3(0, 3.62, 1.0), new V3(0, 3.3, 1.0)];
   // Altura del centro de la ficha sobre las palmas (plana) y sobre la mano (de pie).
   const FICHA_Y = 0.05, FICHA_T = 0.24;
   const REPOSO = { nod: -0.32, shLz: 0.16, shRz: 0.16, elL: -0.3, elR: -0.3 };
@@ -387,7 +388,7 @@ export const precio = async () => {
   // detrás con sus luces y arriba el cielo de noche.
   function camNoche(kk) {
     camera.fov = 44; camera.updateProjectionMatrix();
-    camera.position.set(lerp(-4.9, -4.5, kk), 5.4, lerp(9.6, 9.1, kk));
+    camera.position.set(lerp(-5.6, -5.2, kk), 5.4, lerp(9.0, 8.6, kk));
     camera.lookAt(0, 2.25, -0.9);
     camera.updateMatrixWorld(true);
   }
@@ -528,7 +529,7 @@ export const precio = async () => {
           const ini = tmp.copy(p.userData.c).multiplyScalar(rad).applyQuaternion(qC).add(CEN[mi]).add(new V3(0, bob, 0));
           const t0 = P.vuela + P.paso * j, k = clamp((t - t0) / P.dur), e = E.inOut(k);
           if (k <= 0) { p.position.copy(ini); p.quaternion.copy(qC); p.scale.setScalar(Math.max(0.001, sF)); return; }
-          p.position.lerpVectors(ini, anclas[j].p, e); p.position.y += (mi === 1 ? 0.25 : 0.55) * Math.sin(PI * k);
+          p.position.lerpVectors(ini, anclas[j].p, e); p.position.y += (mi === 1 ? 0.2 : 0.3) * Math.sin(PI * k);
           p.quaternion.copy(qC).slerp(anclas[j].q, E.out(k));
           p.scale.setScalar(Math.max(0.001, 1 - fuera));
         });
@@ -538,7 +539,7 @@ export const precio = async () => {
         if (mi === 1) { aro.visible = false && t >= 25.44 && t > P.ap && t < P.abre + 0.1; aro.position.copy(CEN[1]).add(new V3(0, bob, 0)); aro.quaternion.copy(qC); aro.scale.setScalar(Math.max(0.001, sc * (1 - seg(t, P.raja, P.abre + 0.1)))); }
       });
       aro.visible = false;
-      ch1.en((t - T[0].abre) / 0.7, COIN, 1.6);
+      ch1.en((t - T[0].abre) / 0.7, CEN[0], 1.6);
       ch2.en((t - T[1].abre) / 0.6, CEN[1], 1.2);
       // Ronda 5: más bajas y más juntas (subían hasta «= $89 each»).
       ch3.en((t - (T[0].fin + 0.05)) / 0.6, new V3(0, 1.5, 1.0), 1.8);
@@ -553,10 +554,12 @@ export const precio = async () => {
         camera.position.set(Math.sin(a) * d, lerp(6.2, 5.6, kk), 1.0 + Math.cos(a) * d);
         camera.lookAt(0, 2.35, 0.6);
       } else if (t < 25.44) {
-        camera.fov = 52; camera.updateProjectionMatrix();
+        // Ronda 6 (auditor v5: «el subtítulo tapa la moneda y la de amarillo
+        // sale cortada a media cara»): más abierto y mirando más abajo.
+        camera.fov = 60; camera.updateProjectionMatrix();
         const kk = clamp((t - 23.96) / 1.48);
-        camera.position.set(lerp(0.35, 0.2, kk), 2.75, lerp(2.75, 2.55, kk));
-        camera.lookAt(-0.1, 1.95, -1.7);
+        camera.position.set(lerp(0.3, 0.2, kk), 2.85, lerp(3.0, 2.85, kk));
+        camera.lookAt(0.05, 1.7, -1.7);
       } else {
         // Desde afuera de la ronda, en diagonal, más bajo: arriba el cielo de
         // noche (ronda 5: la escena dura hasta 27.4).
@@ -1050,7 +1053,9 @@ export const nadie = async (ctx) => {
         // Ronda 6 (auditor v5, grave): la cámara iba a 3.5, rozando el techo, y
         // el temblor (±0.012) la metía y la sacaba del forro: todo se veía
         // lechoso y la luz brincaba (106 → 91) a mitad del plano. Ahora va a 3.3.
-        camera.position.set(lerp(-0.95, -0.8, k), 3.3 + 0.008 * Math.sin(t * 23), lerp(2.9, 2.7, k));
+        // Con z > 2.8 la cámara quedaba detrás de un vidrio (velo lechoso y
+        // otro salto en 32.35): el avance va de 2.74 a 2.58.
+        camera.position.set(lerp(-0.84, -0.76, k), 3.3 + 0.008 * Math.sin(t * 23), lerp(2.74, 2.58, k));
         camera.lookAt(lerp(0.25, 0.4, k), 2.25, -2.6);
       } else {
         // La cámara queda quieta junto al letrero (se mueve con el «mundo»).
