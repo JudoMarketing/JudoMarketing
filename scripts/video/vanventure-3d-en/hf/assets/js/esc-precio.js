@@ -1060,7 +1060,8 @@ function calendario() {
   tapa.add(at(mesh(G.box(CAL.w + 0.04, CAL.h + 0.04, 0.03, 0.015), mat("#2a2440", { r: 0.6 })), 0, CAL.h / 2, -0.02));
   const hoja = at(mesh(new THREE.PlaneGeometry(CAL.w, CAL.h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })), 0, CAL.h / 2, 0.0); tapa.add(hoja);
   for (let i = 0; i < 8; i++) { const a = at(mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 16), mat("#c9ccd3", { r: 0.3, m: 0.8 })), -0.42 + i * 0.12, CAL.h + 0.01, -0.01); a.rotation.y = PI / 2; tapa.add(a); }
-  const pata = at(mesh(G.box(CAL.w, CAL.h * 0.95, 0.02, 0.01), mat("#2a2440", { r: 0.6 })), 0, CAL.h * 0.46, -0.25); pata.rotation.x = 0.28; g.add(pata);
+  // Ronda 5: más atrás (con la página más alta, la pata asomaba por delante arriba).
+  const pata = at(mesh(G.box(CAL.w, CAL.h * 0.95, 0.02, 0.01), mat("#2a2440", { r: 0.6 })), 0, CAL.h * 0.46, -0.36); pata.rotation.x = 0.28; g.add(pata);
   // Marcas que se encienden: el día del viaje (20) y los dos días antes.
   const marca = (d, color) => {
     const [x, y, cw, ch] = celda(d);
