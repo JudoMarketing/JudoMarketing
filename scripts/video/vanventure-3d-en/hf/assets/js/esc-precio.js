@@ -19,7 +19,7 @@
 // update(t) recibe los segundos del video y es determinista.
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, mat, G, mesh, at, canvasTex, stage, walk, blinkAt, cloud, roundRect, text3d, tuboLuz, dotTex } from "./kit.js";
-import { edificioDeco, alcanzar } from "./drf-kit.js";
+import { edificioDeco, alcanzar, cerrarSobre } from "./drf-kit.js";
 import { MIA, sprinter, sentar, sedan, amigo, chofer, palmeraAlta } from "./vvm-kit.js";
 
 const PI = Math.PI;
@@ -578,6 +578,9 @@ export const precio = async () => {
 // pared, por dentro gris claro y llena de hielo, latas y botellas.
 const LATA_S = 2.7; // lata 0.16 × 2.7 = 0.43 de alto, 0.23 de diámetro
 const LATA0 = [0.24, 0.36, 0.3]; // dónde está la lata que se saca (base, en la nevera)
+// Ronda 7: el centro de la lata en el puño, en el marco de la mano izquierda
+// (palma hacia +x local, dedos hacia −y): pegado a la palma, a media altura de los dedos.
+const AGARRE = new THREE.Vector3(0.18, -0.08, 0);
 function nevera() {
   const g = new THREE.Group();
   const cuerpo = mat("#f2614c", { r: 0.5 }), blanco = mat("#f7f4ee", { r: 0.5 }), gris = mat("#cfd3d8", { r: 0.5 }), forro = mat("#b9c6cf", { r: 0.7 }), e = 0.08;
@@ -606,7 +609,8 @@ function nevera() {
   for (let i = 0; i < 16; i++) { const c = at(mesh(G.box(0.09, 0.09, 0.09, 0.02), mat("#eefaff", { r: 0.2, opacity: 0.9 })), (r() - 0.5) * (Lx - 0.25), e + 0.32, (r() - 0.5) * (Lz - 0.25)); c.rotation.set(r(), r(), r()); g.add(c); }
   // Tres botellas de agua (0.55, tapa de color) metidas en el hielo.
   const agua = new THREE.MeshStandardMaterial({ color: "#9fdcff", roughness: 0.15, transparent: true, opacity: 0.8 });
-  for (const [x, z, col] of [[-0.26, -0.36, "#2f80ff"], [-0.26, -0.08, MIA.menta], [0.0, -0.4, "#2f80ff"]]) {
+  // Ronda 7: las botellas un poco adelante; atrás, contra la pared, las bolsas de papitas.
+  for (const [x, z, col] of [[-0.26, -0.22, "#2f80ff"], [-0.27, 0.0, MIA.menta], [0.0, -0.24, "#2f80ff"]]) {
     const yb = e + 0.14;
     g.add(at(mesh(G.cyl(0.095, 0.095, 0.4, 20), agua), x, yb + 0.2, z));
     g.add(at(mesh(G.cyl(0.05, 0.09, 0.09, 18), agua), x, yb + 0.445, z));
@@ -615,9 +619,16 @@ function nevera() {
   }
   // Seis latas (la primera es la que se saca).
   const latas = [];
-  for (const [x, y, z, col] of [LATA0.concat([MIA.magenta]), [0.26, 0.33, -0.1, "#9be15d"], [-0.24, 0.33, 0.24, MIA.amarillo], [0.0, 0.34, 0.08, MIA.cian], [0.26, 0.32, -0.38, MIA.amarillo], [-0.02, 0.33, 0.36, "#9be15d"]]) {
+  for (const [x, y, z, col] of [LATA0.concat([MIA.magenta]), [0.26, 0.33, -0.1, "#9be15d"], [-0.24, 0.33, 0.24, MIA.amarillo], [0.0, 0.34, 0.08, MIA.cian], [-0.02, 0.33, 0.36, "#9be15d"]]) {
     const l = lata(col); l.scale.setScalar(LATA_S); l.position.set(x, y, z); g.add(l); latas.push(l);
   }
+  // Ronda 7 (auditor v6: «dice SNACKS y solo hay agua y latas»): tres bolsas
+  // de papitas de colores sin marca, de pie contra la pared del fondo (más
+  // altas que las latas: asoman) y un paquete de galletas encima del hielo.
+  for (const [x, col, c2, ry] of [[-0.29, "#ff8a1f", "#ffd23f", 0.12], [0.0, "#a35bff", "#ff6fb5", -0.05], [0.29, "#2fc46a", "#ffe066", -0.14]]) {
+    g.add(at(bolsaPapas(col, c2), x, e + 0.25, -0.43)); g.children.at(-1).rotation.set(-0.16, ry, 0.04 * Math.sign(x));
+  }
+  const gall = galletas(); gall.position.set(0.28, e + 0.27, -0.29); gall.rotation.set(0.15, PI / 2, 0); g.add(gall);
   // Tapa blanca gruesa: pivote en el borde −x de arriba; abre girando hacia −x
   // hasta quedar de pie contra la pared.
   const piv = at(new THREE.Group(), -Lx / 2, H + 0.02, 0); g.add(piv);
@@ -628,6 +639,30 @@ function nevera() {
   piv.add(at(mesh(G.box(Lx - 0.12, 0.03, Lz - 0.12, 0.015), gris), Lx / 2, -0.012, 0));
   for (const z of [-0.4, 0.4]) { const b = at(mesh(G.cyl(0.035, 0.035, 0.16, 12), gris), -0.01, 0.03, z); b.rotation.x = PI / 2; piv.add(b); }
   g.userData = { abrir: (k) => { piv.rotation.z = 1.62 * k; }, latas };
+  return g;
+}
+// Bolsa de papitas sin marca (0.28 × 0.44): cuerpo inflado de color, ventana
+// clara con papitas dibujadas y los bordes de arriba y abajo en zigzag.
+function bolsaPapas(col, c2) {
+  const tex = canvasTex(128, 200, (c, w, h) => {
+    c.fillStyle = col; c.fillRect(0, 0, w, h);
+    c.fillStyle = c2; c.fillRect(0, 26, w, 16); c.fillRect(0, h - 40, w, 14);
+    c.fillStyle = "#fff6dc"; c.beginPath(); c.ellipse(w / 2, h * 0.55, 42, 46, 0, 0, PI * 2); c.fill();
+    for (const [x, y, a] of [[50, 95, 0.3], [76, 104, -0.5], [58, 124, 1.1], [80, 132, 0.2], [46, 140, -0.9]]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = "#f4b93a"; c.beginPath(); c.ellipse(0, 0, 15, 10, 0, 0, PI * 2); c.fill(); c.fillStyle = "#e09a20"; c.beginPath(); c.ellipse(3, 2, 6, 3, 0, 0, PI * 2); c.fill(); c.restore(); }
+  });
+  const g = new THREE.Group();
+  const cuerpo = mesh(G.box(0.28, 0.4, 0.1, 0.045), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.15 }));
+  cuerpo.position.y = 0.22; g.add(cuerpo);
+  const plata = mat(col, { r: 0.4, m: 0.2 });
+  for (const y of [0.015, 0.425]) for (let i = 0; i < 7; i++) { const d = at(mesh(G.box(0.04, 0.03, 0.02, 0.008), plata), -0.12 + i * 0.04, y, 0); d.rotation.z = PI / 4; g.add(d); }
+  return g;
+}
+// Paquete de galletas: tubo transparente con galletas redondas de chocolate.
+function galletas() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 6; i++) { const c = at(mesh(G.cyl(0.075, 0.075, 0.032, 20), mat(i % 2 ? "#6b3b1f" : "#c98a4b", { r: 0.8 })), 0, 0.075, -0.1 + i * 0.04); c.rotation.x = PI / 2; g.add(c); }
+  const env = at(mesh(G.cyl(0.085, 0.085, 0.27, 20), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.15, transparent: true, opacity: 0.3 })), 0, 0.075, 0); env.rotation.x = PI / 2; g.add(env);
+  for (const z of [-0.145, 0.145]) { const t = at(mesh(G.cyl(0.07, 0.087, 0.03, 18), mat(MIA.coral, { r: 0.5 })), 0, 0.075, z); t.rotation.x = PI / 2; g.add(t); }
   return g;
 }
 // Lata de refresco de 0.16 sin letras: dos franjas de color (se escala con LATA_S).
@@ -716,6 +751,14 @@ export const abordo = async () => {
   const luzIn2 = new THREE.PointLight(MIA.magenta, 2.5, 7, 1.5); luzIn2.position.set(0.6, 3.3, -2.5); gA.add(luzIn2);
   // Ronda 5: la nevera grande en el piso del pasillo, sin canasta.
   const nev = nevera(); nev.position.set(-1.1, 0.85, -0.1); vanA.add(nev);
+  // Ronda 7: al lado de la nevera (delante, en el pasillo) una canasta baja de
+  // snacks: tres bolsas de papitas y galletas (se ven también con la tapa cerrada).
+  { const can = new THREE.Group(); const mimbre = mat("#d9a25f", { r: 0.85 }), W = 0.9, D = 0.5, Hc = 0.2;
+    can.add(at(mesh(G.box(W, 0.04, D, 0.015), mimbre), 0, 0.02, 0));
+    for (const sg of [-1, 1]) { can.add(at(mesh(G.box(W, Hc, 0.04, 0.015), mimbre), 0, Hc / 2, sg * (D / 2 - 0.02))); can.add(at(mesh(G.box(0.04, Hc, D, 0.015), mimbre), sg * (W / 2 - 0.02), Hc / 2, 0)); }
+    for (const [x, col, c2, rz] of [[-0.27, "#ff8a1f", "#ffd23f", 0.22], [0.0, "#a35bff", "#ff6fb5", 0.0], [0.27, "#2fc46a", "#ffe066", -0.22]]) { const b = bolsaPapas(col, c2); b.position.set(x, 0.03, -0.05); b.rotation.set(-0.55, 0, rz); can.add(b); }
+    const ga = galletas(); ga.position.set(0.05, 0.1, 0.14); ga.rotation.set(0, PI / 2, 0); can.add(ga);
+    can.position.set(-1.12, 0.85, 0.95); vanA.add(can); }
   // Amigos sentados (el de la fila 1 junto a la nevera saca la lata).
   const sentados = [];
   const sacador = amigo(1); const pS0 = sentar(sacador, vanA, 2);
@@ -798,34 +841,42 @@ export const abordo = async () => {
           if (t <= 28.7) { sacador.userData.dedos[-1](0.3); return; }
           const canC = nev.localToWorld(new V3(LATA0[0], LATA0[1] + 0.3, LATA0[2]));
           const kAl = seg(t, 28.75, 29.2), kBaja = seg(t, 29.1, 29.38), kSu = seg(t, 29.5, 30.15);
-          const DIRD = new V3(-1, 0, 0), NORM = new V3(0, 0, 1), OPC = { dedosDir: DIRD, wN: 2, wD: 2, inicios: [[-0.9, 0.3, 0.6, -0.8], [-1.4, 0.6, 0.4, -0.4], [-0.6, 0, 0.8, -1.2], [-0.4, -0.6, 0.3, -1.0]] };
+          const DIRD = new V3(-1, 0, 0), NORM = new V3(0, 0, 1), NORM_SU = new V3(1, 0, -0.6).normalize(), OPC = { dedosDir: DIRD, wN: 2, wD: 2, inicios: [[-0.9, 0.3, 0.6, -0.8], [-1.4, 0.6, 0.4, -0.4], [-0.6, 0, 0.8, -1.2], [-0.4, -0.6, 0.3, -1.0]] };
           const mano = sacador.userData.arms[-1].hand;
           // Objetivo: la lata queda en el puño (offset en el marco real de la mano).
+          // Ronda 7 (auditor v6: «la lata cuelga de un dedo»): el punto de agarre
+          // es AGARRE (junto a la palma, a media altura de los dedos), no la punta.
           let objetivo = canC.clone().add(new V3(0.2, 0.05, -0.008));
-          for (let it = 0; it < 2; it++) {
-            alcanzar(sacador, -1, objetivo, NORM, { ...p }, OPC);
-            const q = mano.getWorldQuaternion(new THREE.Quaternion());
-            objetivo = canC.clone().sub(new V3(0.008, -0.2, -0.05).applyQuaternion(q));
+          for (let it = 0; it < 3; it++) {
+            alcanzar(sacador, -1, objetivo, NORM, { ...p }, OPC); mano.updateMatrixWorld(true);
+            objetivo.add(canC.clone().sub(mano.localToWorld(AGARRE.clone())));
           }
           const pos0 = new V3(-0.45, 1.5, 0.5), arriba = objetivo.clone().add(new V3(0, 0.28, 0));
-          const obj = kSu > 0 ? objetivo.clone().lerp(new V3(-0.38, 2.0, 0.5), kSu) : pos0.clone().lerp(arriba, kAl).lerp(objetivo, kBaja);
-          alcanzar(sacador, -1, obj, NORM, p, OPC);
+          const obj = kSu > 0 ? objetivo.clone().lerp(new V3(-0.4, 1.85, 0.4), kSu) : pos0.clone().lerp(arriba, kAl).lerp(objetivo, kBaja);
+          // Al subir, la palma gira hacia el pecho: se ve el dorso de la mano y los
+          // dedos cruzando la lata por delante (se lee «la tiene en el puño»).
+          const nrm = kSu > 0 ? NORM.clone().lerp(NORM_SU, kSu).normalize() : NORM;
+          alcanzar(sacador, -1, obj, nrm, p, { ...OPC, dedosDir: DIRD.clone().lerp(new V3(-0.3, 0, 1), kSu).normalize(), wN: 2 + 2 * kSu });
           sacador.userData.dedos[-1](lerp(0.2, 0.5, seg(t, 29.3, 29.46)));
         };
-        if (t >= 29.45 && !local0.m) {
-          poseSac(29.45);
-          const mano = sacador.userData.arms[-1].hand;
-          lataSacada.position.set(...LATA0); lataSacada.quaternion.identity(); lataSacada.updateMatrixWorld(true);
-          local0.m = new THREE.Matrix4().copy(mano.matrixWorld).invert().multiply(lataSacada.matrixWorld);
-        }
         poseSac(t);
+        // Ronda 7: desde 29.45 la lata va en el puño con un marco fijo (eje de
+        // la lata a lo largo del eje z de la mano, del meñique al índice, junto
+        // a la palma) y los dedos se cierran alrededor (cerrarSobre). Al subir
+        // se acerca a la cámara: se encoge un poco para leerse del mismo tamaño
+        // que las de la nevera.
+        const manoS = sacador.userData.arms[-1].hand;
+        lataSacada.scale.setScalar(LATA_S * (1 - 0.2 * seg(t, 29.5, 30.15)));
         if (t >= 29.45) {
-          const mano = sacador.userData.arms[-1].hand;
-          const w = local0.m.clone().premultiply(mano.matrixWorld);
-          const pp = new V3(), qq = new THREE.Quaternion(); w.decompose(pp, qq, new V3());
+          manoS.updateMatrixWorld(true);
+          const qh = manoS.getWorldQuaternion(new THREE.Quaternion());
+          const qq = qh.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), PI / 2));
+          // La base queda 0.3 × escala por debajo del agarre (a lo largo del eje de la lata).
+          const pp = manoS.localToWorld(AGARRE.clone()).sub(new V3(0, 0.3 * lataSacada.scale.y / LATA_S, 0).applyQuaternion(qq));
           lataSacada.parent.worldToLocal(pp); lataSacada.position.copy(pp);
           const qp = lataSacada.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); lataSacada.quaternion.copy(qp.multiply(qq));
         } else { lataSacada.position.set(...LATA0); lataSacada.quaternion.identity(); }
+        if (t >= 29.3) { sacador.userData.dedos[-1](0.2); cerrarSobre(sacador, -1, lataSacada.children[0], { aire: 0.006 }); }
         for (const S of sentados) S.m.pose(vivo(t, S.s, { ...S.p, smile: 1.3, look: S.p.look ?? 0 }));
         // Cámara: arriba del asiento del copiloto, mirando hacia atrás.
         choA.pose(vivo(t, 9, pCho));
@@ -962,6 +1013,9 @@ export const nadie = async (ctx) => {
   // dos brindan con latas; los otros se ríen.
   const otros = [[1, 6], [8, 9], [6, 10], [9, 11]].map(([k, i]) => { const m = amigo(k); const p = sentar(m, van, i, { bend: -0.12, elL: -0.7, elR: -0.7 }); return { m, p, s: k * 1.3 }; });
   const estirado = amigo(7); const pE = sentar(estirado, van, 3, { bend: -0.3, hipL: -1.2, hipR: -1.25, knL: 0.25, knR: 0.3, elL: -1.4, elR: -1.4, shLx: -0.2, shRx: -0.2 });
+  // Ronda 7 (auditor v6: «el de morado, pegado al borde derecho, sale cortado:
+  // solo una mejilla naranja»): sale del plano (su asiento queda vacío).
+  estirado.visible = false;
   const brA = amigo(0), brB = amigo(4); const pA = sentar(brA, van, 7), pB = sentar(brB, van, 8);
   // Sin respaldos vacíos delante de la cámara.
   asientoGrupo(van, 1).visible = false; asientoGrupo(van, 2).visible = false;
@@ -977,6 +1031,8 @@ export const nadie = async (ctx) => {
   // Teléfono (0.2) sin letras: la pantalla muestra cielo y mar.
   const tel = new THREE.Group();
   tel.add(mesh(G.box(0.1, 0.2, 0.014, 0.012), mat("#1b1c21", { r: 0.5 })));
+  // Ronda 7: funda magenta y escala 1.6 (0.16 × 0.32): se lee como teléfono.
+  tel.add(mesh(G.box(0.108, 0.208, 0.01, 0.014), mat(MIA.magenta, { r: 0.5 })));
   const pantTex = canvasTex(64, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#58c8ff"); gr.addColorStop(0.55, "#bfeaff"); gr.addColorStop(0.56, MIA.mar); gr.addColorStop(1, "#1a8fb0"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(w / 2, h - 14, 8, 0, PI * 2); c.fill(); });
   const pant = at(mesh(new THREE.PlaneGeometry(0.088, 0.18), new THREE.MeshBasicMaterial({ map: pantTex })), 0, 0, -0.008); pant.rotation.y = PI; tel.add(pant);
   const flash = at(mesh(G.sph(0.012, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }), false), 0.03, 0.075, 0.009); tel.add(flash);
@@ -987,9 +1043,11 @@ export const nadie = async (ctx) => {
   // Ronda 6 (auditor v5: «suena la foto y no se ve el teléfono»): el teléfono
   // delante, al lado de la cara, apuntando a la cámara (nos saca una foto).
   const fP = van.worldToLocal(foto.getWorldPosition(new V3()));
-  alcanzar(foto, 1, van.localToWorld(fP.clone().add(new V3(0.44, 1.74, 0.62))), new V3(-1, 0, 0), pF2, { dedosDir: new V3(0, 0, 1), wN: 2, wD: 1 });
+  // Ronda 7 (auditor v6: «se aprieta un rectángulo negro contra la boca»):
+  // pose de selfi, el brazo estirado hacia adelante y arriba, el teléfono lejos de la cara.
+  alcanzar(foto, 1, van.localToWorld(fP.clone().add(new V3(0.78, 2.6, 0.75))), new V3(-1, 0, 0.4), pF2, { dedosDir: new V3(0, 1, 0.3), wN: 2, wD: 1 });
   const manoF = foto.userData.arms[1].hand;
-  manoF.add(tel); tel.position.set(-0.095, -0.05, 0); tel.rotation.set(0, PI / 2, PI);
+  manoF.add(tel); tel.scale.setScalar(1.6); tel.position.set(-0.12, -0.1, 0); tel.rotation.set(0, PI / 2, PI);
   foto.userData.dedos[1](0.45);
   const chis = chispas(24, "#ffffff", 0.08, 9); scene.add(chis);
   // Destello local del flash (no cambia la luz del plano).

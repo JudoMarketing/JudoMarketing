@@ -257,13 +257,15 @@ function reloj() {
   const cara = mesh(new THREE.CircleGeometry(0.112, 48), mat("#ffffff", { map: texCara, r: 0.5, unique: true }), false); cara.position.set(0, 0.16, 0.041); g.add(cara);
   // Sector de las horas recorridas (de las 10 hacia las 5, en el sentido del reloj).
   const secM = new THREE.MeshBasicMaterial({ color: MIA.amarillo, transparent: true, opacity: 0.75, depthWrite: false });
-  const sector = mesh(new THREE.CircleGeometry(0.085, 4, 0, 0.001), secM, false); sector.position.set(0, 0.16, 0.043); g.add(sector);
+  // Auditor v6: la cuña tapaba la mitad del «10»: queda por dentro de los números.
+  const R_SEC = 0.058;
+  const sector = mesh(new THREE.CircleGeometry(R_SEC, 4, 0, 0.001), secM, false); sector.position.set(0, 0.16, 0.043); g.add(sector);
   let ultimo = -1;
   const barrer = (k) => {
     const s = Math.round(k * 210) / 180 * PI; // ángulo barrido (210° = 7 horas)
     if (s === ultimo) return; ultimo = s;
     sector.geometry.dispose();
-    sector.geometry = new THREE.CircleGeometry(0.085, Math.max(2, Math.ceil(s * 12)), (150 * PI) / 180 - s, Math.max(0.001, s));
+    sector.geometry = new THREE.CircleGeometry(R_SEC, Math.max(2, Math.ceil(s * 12)), (150 * PI) / 180 - s, Math.max(0.001, s));
     sector.visible = s > 0.001;
   };
   for (const s of [-1, 1]) {
@@ -363,7 +365,7 @@ const VUELTA = { 0: [[-6.1, 1.9], [2.2, 2.75]], 3: [[-7.1, 1.0], [2.1, 2.7]], 6:
 export async function gancho() {
   const st = escenario({ sombra: 24 });
   const { scene, camera } = st;
-  ciudad(scene, [-96, -48, 0, 48]);
+  const { mundo } = ciudad(scene, [-96, -48, 0, 48]);
   // Autos: llegan en fila (frenan escalonados) y se van en 1.6.
   const zc = [5.5, -1.5, -8.5], colores = ["#f4f1ea", "#2c3e57", "#c7413b"], autos = [], pines = [];
   const X_AUTO = -(CALLE_A / 2 - 0.3 - 1.25);
@@ -372,10 +374,16 @@ export async function gancho() {
     // Auditor v1: «no hay nada que diga app de viajes». Un pin sobre cada auto desde el cuadro 0.
     const pin = pinViaje(); scene.add(pin); pines.push(pin);
   }
-  const zAuto = (i, t) => (t < 1.6 ? zc[i] - 20 * Math.max(0, 0.85 + 0.15 * i - t) ** 2 : zc[i] + 40 * (t - 1.6) ** 2);
+  // Auditor v6 (1.83-1.97: «salen de cuadro en 4 cuadros, se esfuman»): arrancan
+  // de a uno (el blanco, el de adelante, primero) y aceleran más suave; cada uno
+  // tarda ~0.5 s en salir por la derecha y el último lo tapa la van que llega.
+  // El rojo (el de atrás, en el camino de la van) sale primero y se cambia de
+  // carril antes de que llegue la van (no se tocan: medido cuadro a cuadro).
+  const T_SALE = [1.6, 1.64, 1.5], A_SALE = [9, 14, 15];
+  const zAuto = (i, t) => (t < T_SALE[i] ? zc[i] - 20 * Math.max(0, 0.85 + 0.15 * i - t) ** 2 : zc[i] + A_SALE[i] * (t - T_SALE[i]) ** 2);
   // Al irse se pasan al carril de enfrente y salen por la derecha del cuadro
   // (antes pasaban enormes por abajo, tapando al grupo).
-  const xAuto = (i, t) => X_AUTO + 7.2 * E.inOut(clamp((zAuto(i, t) - zc[i]) / 8.5));
+  const xAuto = (i, t) => X_AUTO + 7.2 * E.inOut(clamp((zAuto(i, t) - zc[i]) / 4.5));
   const gaviotas = [0, 1, 2].map((j) => { const g = gaviota(j * 2); g.scale.setScalar(0.9); scene.add(g); return g; });
   // La van.
   const v = sprinter(); v.position.x = X_VAN; scene.add(v);
@@ -407,6 +415,18 @@ export async function gancho() {
   });
   for (const [x, z, col] of [[-5.5, 0.15, MIA.coral], [-8.2, 0.75, MIA.menta], [-5.35, -2.9, MIA.amarillo]]) { const mm = maleta(col); mm.position.set(x, Y_ACERA, z); mm.rotation.y = 0.4; scene.add(mm); }
 
+  // Auditor v6 (0.033-0.067, grave): la cámara arranca pegada al toldo turquesa
+  // del edificio de la esquina (x −14.9, z 16) y lo atraviesa en los cuadros 1
+  // y 2 (triángulo verde agua abajo a la izquierda). Ese toldo queda siempre
+  // detrás o al costado de la cámara: se esconde todo lo de la ciudad que pase a
+  // menos de 0.4 del recorrido de la cámara en 0–1.4 s (solo ese toldo).
+  {
+    mundo.updateMatrixWorld(true);
+    const camIni = (t) => new THREE.Vector3(...key(t, [[0, [-8.8, 4.5, 20.5]], [1.4, [-8.0, 4.7, 18.0], E.lin]]));
+    const ruta = Array.from({ length: 43 }, (_, j) => camIni(j / 30)), caja = new THREE.Box3();
+    mundo.traverse((o) => { if (o.isMesh && ruta.some((c) => caja.setFromObject(o).distanceToPoint(c) < 0.4)) o.visible = false; });
+  }
+  window.__dbgG = { scene, camera, THREE, autos, v }; // DBG-A7
   return {
     scene, camera, bloom: 0.35,
     update(t) {
@@ -415,7 +435,10 @@ export async function gancho() {
       // el grupo. Cuando los autos se van sube un poco y en 2.3–3.0 baja hacia la
       // puerta corrediza, por encima de las cabezas, para verla abrirse.
       const pos = key(t, [[0, [-8.8, 4.5, 20.5]], [1.4, [-8.0, 4.7, 18.0], E.lin], [2.3, [-7.6, 6.6, 13.4]], [2.95, [-8.4, 6.7, 9.6]]]);
-      const tg = key(t, [[0, [-4.0, 1.4, -1.0]], [1.4, [-4.4, 1.4, -1.4], E.lin], [2.3, [-4.3, 1.5, -1.8]], [2.95, [-4.0, 1.5, -1.5]]]);
+      // Auditor v6 (2.2-2.8: los dos titulares tapaban el techo de la van al
+      // llegar): la mira sube y la van baja en el cuadro, con el techo debajo de
+      // «DON'T BOOK 3 UBERS».
+      const tg = key(t, [[0, [-4.0, 1.4, -1.0]], [1.4, [-4.4, 1.4, -1.4], E.lin], [2.3, [-4.3, 2.3, -1.8]], [2.95, [-4.0, 2.0, -1.5]]]);
       look(camera, pos, tg);
       for (let i = 0; i < 3; i++) {
         const z = zAuto(i, t), x = xAuto(i, t);
@@ -547,8 +570,11 @@ export async function vanentera() {
       // Recorrido: puerta (3.0) → adentro, en el pasillo, mirando atrás (3.75)
       // → avanza despacio junto a la puerta, alto (bajo el techo), sin llegar a
       // la fila 1 (respaldo en z −0.37; la cámara no pasa de z 1.05).
-      const kin = key(t, [[3.0, [-5.4, 3.2, 2.9]], [3.75, [-1.35, 3.1, 1.75]], [T_SUBE, [-1.0, 3.4, 1.05], E.inOut]]);
-      const tin = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.3, 1.4, -3.2]], [T_SUBE, [0.15, 1.15, -3.7], E.inOut]]);
+      // Auditor v6 (5.2-5.7: la cámara rozaba el respaldo más cercano, que
+      // llenaba la cuarta parte de abajo a la derecha): se queda más atrás y más
+      // pegada a la puerta, y sube más; el respaldo queda lejos y chico.
+      const kin = key(t, [[3.0, [-5.4, 3.2, 2.9]], [3.75, [-1.35, 3.1, 1.75]], [T_SUBE, [-1.3, 3.5, 1.6], E.inOut]]);
+      const tin = key(t, [[3.0, [0.2, 1.8, 0.7]], [3.75, [0.3, 1.4, -3.2]], [T_SUBE, [-0.2, 1.2, -3.7], E.inOut]]);
       const fin = key(t, [[3.0, 44], [3.75, 60], [T_SUBE, 58]]);
       // Subida: del pasillo al plano aéreo (con la deriva final hasta 7.0).
       const ks = seg(t, T_SUBE, 6.35, E.inOut);
@@ -675,8 +701,10 @@ export async function grupo() {
   // (y 2.15, de z 2.6 a 3.3) con una base de goma y su sombra de contacto, y
   // corrido hacia el copiloto (x 0.05): la mano derecha del chofer en el
   // volante queda libre a su derecha. Mira a la cámara del plano.
-  const REL = [0.05, 2.15, 3.0];
-  const rel = reloj(); rel.scale.setScalar(1.0); rel.position.set(...REL); rel.rotation.y = -0.22; v.add(rel);
+  // Auditor v6 (9.8-10.9: el reloj medía lo mismo que la cabeza del chofer,
+  // ~190 px): al 60 % (≈ 115 px), un despertador de mesa al lado de la cabeza.
+  const REL = [0.05, 2.15, 3.0], S_REL = 0.6;
+  const rel = reloj(); rel.scale.setScalar(S_REL); rel.position.set(...REL); rel.rotation.y = -0.22; v.add(rel);
   rel.add(at(mesh(G.box(0.24, 0.016, 0.1, 0.008), mat("#2a2730", { r: 0.8 }), false), 0, 0.008, 0)); // base de goma bajo las patas
   const texSombra = canvasTex(128, 128, (c, w, h) => {
     const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
@@ -725,6 +753,8 @@ export async function grupo() {
     }
   };
   const FIESTA = ["foto", "baila", "V", "aplaude", "puño", "V2", "saluda", "concierto", "aplaudeArriba", "selfie"];
+  window.__dbgGrupo = { v, amigos }; // DBG-A7
+  const DESF = [0, 0.1, 0.05, 0.13, 0.07, 0.03, 0.12, 0.08, 0.02, 0.1]; // segundos (0-4 cuadros)
   return {
     scene, camera, bloom: 0.45,
     update(t) {
@@ -740,12 +770,14 @@ export async function grupo() {
       }
       gaviotas.forEach((g, j) => { g.position.set(-6 + j * 2.2 + Math.sin(t * 0.7 + j) * 1.5, 9.5 + j * 0.8 + Math.sin(t * 1.4 + j) * 0.4, 30 - (t - 7) * 3 + j * 3); g.rotation.set(0, PI + 0.2, Math.sin(t + j) * 0.2); g.userData.aletear(t); });
       // Beat 1 (7.0–8.3): festejan, cada uno a su manera.
-      const kf = seg(t, 7.0, 7.3) * (1 - seg(t, 8.15, 8.5));
+      // Auditor v6 (7.0-8.6: «los diez levantan los brazos igual y a la vez»):
+      // cada uno arranca con 0 a 4 cuadros de desfase, a su velocidad, y baja
+      // antes del corte de 8.6; el cuerpo se gira un poco distinto en cada uno.
       for (const { m, p, i } of amigos) {
         const q = { ...p, ...vida(t, i), smile: 1.3 };
-        const f = Math.sin(t * 8 + i * 0.9), f2 = Math.sin(t * 4.5 + i);
-        const k = kf, tipo = FIESTA[i];
-        q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - kf);
+        const f = Math.sin(t * (7 + (i % 3)) + i * 0.9), f2 = Math.sin(t * 4.5 + i);
+        const del = DESF[i], k = seg(t, 7.0 + del, 7.22 + del + 0.04 * (i % 3)) * (1 - seg(t, 8.1 + del * 0.5, 8.45 + del * 0.5)), tipo = FIESTA[i];
+        q.look = 0.35 * Math.sin(t * 1.9 + i * 1.3) * (1 - k);
         q.nod = 0.04 * Math.sin(t * 2 + i);
         if (tipo === "foto") { q.shRx = lerp(p.shRx, -2.35, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.7, k); q.shRy = -0.3 * k; q.nod = -0.2 * k; q.look = 0.35 * k; q.cock = 0.15 * k; }
         if (tipo === "selfie") { q.shRx = lerp(p.shRx, -2.0, k); q.shRz = lerp(0.08, 0.55, k); q.shRy = 0.35 * k; q.elR = lerp(p.elR, -1.0, k); q.cock = 0.2 * k; q.look = 0.45 * k; q.smile = 1.5; q.smileW = 1.2; }
@@ -761,7 +793,9 @@ export async function grupo() {
         if (tipo === "aplaudeArriba") { const c = 0.5 + 0.5 * Math.sin(t * 20 + i); q.shLx = lerp(p.shLx, -2.75, k); q.shRx = lerp(p.shRx, -2.75, k); q.elL = lerp(p.elL, -0.5, k); q.elR = lerp(p.elR, -0.5, k); q.shLz = lerp(0.08, -0.02 + 0.14 * c, k); q.shRz = lerp(0.08, -0.02 + 0.14 * c, k); q.nod = -0.2 * k; }
         if (tipo === "puño") { q.shRx = lerp(p.shRx, -2.6, k); q.shRz = lerp(0.08, 0.3, k); q.elR = lerp(p.elR, -0.6 - 0.7 * (0.5 + 0.5 * f), k); m.userData.dedos[1](0.35 + 0.65 * k); q.nod = -0.15 * k; }
         if (tipo === "saluda") { q.shRx = lerp(p.shRx, -2.75, k); q.shRz = lerp(0.08, 0.06 + 0.1 * f, k); q.elR = lerp(p.elR, -0.4, k); q.look = 0.3 * k; }
-        if (tipo === "concierto") { q.shLx = lerp(p.shLx, -2.7, k); q.shRx = lerp(p.shRx, -2.7, k); q.shLz = lerp(0.08, 0.08 + 0.08 * f, k); q.shRz = lerp(0.08, 0.08 - 0.08 * f, k); q.elL = lerp(p.elL, -0.25, k); q.elR = lerp(p.elR, -0.25, k); q.side = 0.12 * f * k; q.nod = -0.2 * k; }
+        // concierto: un solo brazo arriba que se mece (la otra mano queda en la rodilla).
+        if (tipo === "concierto") { q.shRx = lerp(p.shRx, -2.6, k); q.shRz = lerp(0.08, 0.06 - 0.12 * f, k); q.elR = lerp(p.elR, -0.35, k); q.side = 0.1 * f * k; q.nod = -0.2 * k; q.cock = -0.12 * k; }
+        q.twist = (q.twist ?? 0) + 0.07 * Math.sin(i * 2.3 + 0.5) * k;
         m.pose(q); m.userData.body.position.y = k * 0.04 * Math.max(0, f2);
         // El brazo del lado de la pared no se abre hacia ella (sube derecho o hacia adentro).
         const nP = m.position.x > 0.5 ? "R" : m.position.x < -0.5 ? "L" : null;
@@ -793,7 +827,7 @@ export async function grupo() {
       fla.rotation.z = 0.12 * Math.sin(t * 7); fla.rotation.x = 0.06 * Math.sin(t * 5.3);
       rel.position.y = REL[1] + (t > 10.9 ? Math.abs(Math.sin((t - 10.9) * 18)) * 0.025 * Math.max(0, 1 - (t - 10.9) * 5) : 0);
       rel.visible = t >= T_RELOJ; sombraRel.visible = rel.visible; // con el corte de cámara (antes asomaba 1 cuadro en el plano del saludo)
-      { const alto = rel.position.y - REL[1]; sombraRel.scale.setScalar(1 - 6 * alto); sombraRel.material.opacity = 0.9 * (1 - 12 * alto); }
+      { const alto = rel.position.y - REL[1]; sombraRel.scale.setScalar(S_REL * (1 - 6 * alto)); sombraRel.material.opacity = 0.9 * (1 - 12 * alto); }
       // Cámara (coordenadas de la van).
       // 7.0-8.6: el plano aéreo de 3/4 (el mismo con que termina «vanentera»),
       // con la van destapada. Auditor v4 (8.53-8.73: la cámara saltaba de
