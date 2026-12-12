@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const r = await p.evaluate(() => {
     const tl = window.__timelines.main; const caps = [...document.querySelectorAll('#caps .cap')];
     const out = { vacios: [], dobles: [] };
-    for (let f = 0; f <= 40.2 * 30; f++) {
+    for (let f = 0; f <= 40.7 * 30; f++) {
       const t = f / 30; tl.seek(t, false);
       const vis = caps.filter(c => parseFloat(getComputedStyle(c).opacity) > 0.02);
       const llenos = caps.filter(c => parseFloat(getComputedStyle(c).opacity) > 0.98);

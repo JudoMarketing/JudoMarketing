@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **11 dic · VanVenture MIA 3D, versión para anuncios pagados:** «3 different
+  rideshares» (en la voz, el subtítulo y el titular, en vez de «3 Ubers») y
+  «Hazlos taxis, si voy a hacer paid ads»: los tres autos del gancho son
+  taxis amarillos sin marca. También pidió arreglar el final, donde la van
+  «se hace transparente» al irse: el velo de la tarjeta tapa del todo antes de
+  que entre el logo. El video pasa a 40.7 s.
 - **11 dic · VanVenture MIA 3D aprobado:** vio la versión de la ronda 6:
   «El video está excelente, termínalo y dámelo». Sale con la ronda 7 (el
   primer cuadro limpio, los autos, el reloj, la nevera con snacks y «Nobody
