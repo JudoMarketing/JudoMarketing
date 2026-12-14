@@ -11,9 +11,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 - **14 dic · Sitio nuevo publicado:** «muy bien el preview […] me gusta el nuevo
   cambio, hagámoslo». En vivo en judomarketing.net: portada con los websites y
   el diagnóstico primero, Servicios en 4 cajas, las 6 páginas nuevas y el
-  sitemap con 36 direcciones (avisado por IndexNow). El carrusel en vivo
-  muestra los 11 sitios del portafolio (la vista previa solo mostraba los
-  fijos porque no lee la base de datos).
+  sitemap con 36 direcciones (avisado por IndexNow). Junior: «no se ven todos
+  los negocios, ajústalo que se vean todos»: el carrusel muestra los 16 del
+  Portafolio, también los que siguen en desarrollo, con su marca «en
+  desarrollo».
 - **14 dic · Servicios en cajas, cuatro servicios separados:** vio la vista
   previa: «Está bien, pero en los servicios ponlos como en cajas»: el
   diagnóstico de $99 «con estrategia incluida»; **JuditoADS** (su precio, $40
