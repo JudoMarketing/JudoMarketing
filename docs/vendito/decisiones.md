@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **14 dic · Servicios en cajas, cuatro servicios separados:** vio la vista
+  previa: «Está bien, pero en los servicios ponlos como en cajas»: el
+  diagnóstico de $99 «con estrategia incluida»; **JuditoADS** (su precio, $40
+  al mes); los websites y las apps de teléfono (sus precios); y
+  «automations y live virtual agents para negocios (contactar para
+  estimados)». «Hazlos como servicios separados.» Las cajas con fondo negro
+  para que se lean fácil, y la vista del teléfono ajustada. Cambia la del
+  25 nov: JuditoADS vuelve a ofrecerse en /services.
 - **14 dic · Sitio nuevo aprobado:** «Sí, haz el sitio nuevo, manteniendo mis
   visuales». Se queda el carrusel de websites que ya hicimos rondando en el
   home, y «que las personas le puedan dar scroll hacia los lados para
