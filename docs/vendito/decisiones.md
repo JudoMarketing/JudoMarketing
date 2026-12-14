@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **14 dic · Sitio nuevo publicado:** «muy bien el preview […] me gusta el nuevo
+  cambio, hagámoslo». En vivo en judomarketing.net: portada con los websites y
+  el diagnóstico primero, Servicios en 4 cajas, las 6 páginas nuevas y el
+  sitemap con 36 direcciones (avisado por IndexNow). El carrusel en vivo
+  muestra los 11 sitios del portafolio (la vista previa solo mostraba los
+  fijos porque no lee la base de datos).
 - **14 dic · Servicios en cajas, cuatro servicios separados:** vio la vista
   previa: «Está bien, pero en los servicios ponlos como en cajas»: el
   diagnóstico de $99 «con estrategia incluida»; **JuditoADS** (su precio, $40
@@ -15,7 +21,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   «automations y live virtual agents para negocios (contactar para
   estimados)». «Hazlos como servicios separados.» Las cajas con fondo negro
   para que se lean fácil, y la vista del teléfono ajustada. Cambia la del
-  25 nov: JuditoADS vuelve a ofrecerse en /services.
+  25 nov: JuditoADS vuelve a ofrecerse en /services. Las cajas negras son una
+  excepción pedida por Junior a la regla 1 de CEREBRO («oscuro no es negro»).
 - **14 dic · Portada: los websites y el diagnóstico primero:** «en el home, me
   gustaría que la lista de websites y el diagnóstico sea lo primero que
   salga». Orden: título corto, el show de websites, el diagnóstico de $99,
