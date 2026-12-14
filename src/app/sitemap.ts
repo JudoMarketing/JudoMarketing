@@ -7,7 +7,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes: { es: string; en: string; priority: number }[] = [
     { en: "/", es: "/es", priority: 1 },
     { en: "/services", es: "/es/servicios", priority: 0.9 },
-    { en: "/diagnostic", es: "/es/diagnostico", priority: 0.8 },
+    { en: "/diagnostic", es: "/es/diagnostico", priority: 0.9 },
+    // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026)
+    { en: "/seo", es: "/es/posicionamiento-web", priority: 0.9 },
+    { en: "/google-ads", es: "/es/publicidad-en-google", priority: 0.9 },
+    { en: "/social-media-ads", es: "/es/anuncios-en-redes-sociales", priority: 0.9 },
+    { en: "/growth-strategy", es: "/es/estrategia-para-escalar", priority: 0.9 },
+    { en: "/app-development", es: "/es/desarrollo-de-apps", priority: 0.8 },
+    { en: "/website-design", es: "/es/diseno-paginas-web", priority: 0.9 },
     { en: "/mental-health", es: "/es/salud-mental", priority: 0.8 },
     // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md)
     { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami", priority: 0.9 },

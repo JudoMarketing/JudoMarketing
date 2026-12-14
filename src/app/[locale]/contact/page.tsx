@@ -7,6 +7,9 @@ import ContactForm from "@/components/ContactForm";
 import BookingWidget from "@/components/BookingWidget";
 import { IconoRed, PERFIL_GOOGLE } from "@/components/SocialLinks";
 import { pageMetadata } from "@/lib/seo";
+import { Link } from "@/i18n/navigation";
+import Icono from "@/components/Icono";
+import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 
 export async function generateMetadata({
   params,
@@ -25,6 +28,8 @@ export default function ContactPage({
   const { locale } = use(params);
   setRequestLocale(locale);
   const t = useTranslations("contact");
+  const conDatos = (texto: string) =>
+    texto.replace("{price}", usd(PRECIO_DIAGNOSTICO)).replace("{days}", String(DIAS_DIAGNOSTICO));
 
   const channels = [
     {
@@ -79,9 +84,39 @@ export default function ContactPage({
           </p>
         </div>
 
+        {/* Arriba, el diagnóstico de $99: la acción principal del sitio
+            (Junior, 14 dic 2026). Quien no sabe qué necesita empieza aquí. */}
+        <Reveal className="svc svc-diag mt-10">
+          <div className="svc-card flex flex-col items-center gap-5 p-6 text-center sm:p-7 md:flex-row md:text-left">
+            <span
+              className="flex h-12 w-12 flex-none items-center justify-center rounded-xl"
+              style={{
+                color: "var(--svc-luz)",
+                background: "color-mix(in srgb, var(--svc) 16%, transparent)",
+                border: "1px solid color-mix(in srgb, var(--svc) 35%, transparent)",
+              }}
+            >
+              <Icono nombre="brujula" tamano={26} />
+            </span>
+            <div className="flex-1">
+              <p className="text-xs font-bold tracking-wide uppercase" style={{ color: "var(--svc-luz)" }}>
+                {t("diag.kicker")}
+              </p>
+              <p className="mt-1 text-xl font-bold text-balance">{conDatos(t.raw("diag.title") as string)}</p>
+              <p className="mt-1 text-sm text-pretty text-judo-fog/65">{conDatos(t.raw("diag.text") as string)}</p>
+            </div>
+            {/* .svc-btn mide el 100 % (CSS sin capa, le gana a w-auto): el ancho lo pone esta caja */}
+            <div className="w-full flex-none md:w-auto">
+              <Link href="/diagnostic" className="svc-btn whitespace-nowrap">
+                {t("diag.cta")}&nbsp;→
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+
         {/* Cita por videollamada. El ancla la usan los websites complejos:
             "agendar una cita" cae aquí directo. */}
-        <Reveal className="mt-12 scroll-mt-24" id="agendar">
+        <Reveal className="mt-8 scroll-mt-24" id="agendar">
           <TiltCard className="p-7 sm:p-9">
             <BookingWidget />
           </TiltCard>

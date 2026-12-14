@@ -1,4 +1,4 @@
-import { DIAS_DIAGNOSTICO, precioDesde, PRECIO_DIAGNOSTICO, usd } from "./pricing";
+import { DIAS_DIAGNOSTICO, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
 import type { Metadata } from "next";
 
 /**
@@ -20,7 +20,14 @@ type PageKey =
   | "mentalHealth"
   | "websiteDesignMiami"
   | "restaurantWebsites"
-  | "bookingWebsites";
+  | "bookingWebsites"
+  // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026)
+  | "seo"
+  | "googleAds"
+  | "socialAds"
+  | "growth"
+  | "appDevelopment"
+  | "websiteDesign";
 
 const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   home: { en: "/", es: "/es" },
@@ -34,6 +41,12 @@ const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   websiteDesignMiami: { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami" },
   restaurantWebsites: { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes" },
   bookingWebsites: { en: "/booking-websites", es: "/es/paginas-web-con-citas" },
+  seo: { en: "/seo", es: "/es/posicionamiento-web" },
+  googleAds: { en: "/google-ads", es: "/es/publicidad-en-google" },
+  socialAds: { en: "/social-media-ads", es: "/es/anuncios-en-redes-sociales" },
+  growth: { en: "/growth-strategy", es: "/es/estrategia-para-escalar" },
+  appDevelopment: { en: "/app-development", es: "/es/desarrollo-de-apps" },
+  websiteDesign: { en: "/website-design", es: "/es/diseno-paginas-web" },
 };
 
 /** La dirección completa de una página pública en un idioma. */
@@ -42,9 +55,74 @@ export function urlDe(page: PageKey | "home", locale: string): string {
 }
 
 const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: string }>> = {
+  // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, sección 3, 14
+  // dic 2026): sin Miami, la búsqueda al principio, título de 60 caracteres o
+  // menos y descripción de 155 o menos. Los precios salen de pricing.json.
+  seo: {
+    en: {
+      title: "SEO Services for Small Business | Judo Marketing",
+      description: `SEO services for small businesses: get found on Google, Bing, Maps and AI answers, in English and Spanish. Start with a ${usd(PRECIO_DIAGNOSTICO)} diagnostic.`,
+    },
+    es: {
+      title: "Posicionamiento Web y Agencia SEO | Judo Marketing",
+      description: `Posicionamiento web y SEO para negocios: sal en Google, Bing, Maps y las respuestas de la IA, en español y en inglés. Empieza con un diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}.`,
+    },
+  },
+  googleAds: {
+    en: {
+      title: "Google Ads Management for Small Business | Judo Marketing",
+      description: `Google Ads management for small businesses: we build, measure and adjust your campaigns. You set the budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, paid to Google.`,
+    },
+    es: {
+      title: "Publicidad en Google: Gestión de Google Ads | Judo Marketing",
+      description: `Publicidad en Google y gestión de Google Ads: armamos, medimos y ajustamos tus campañas. Tú pones el presupuesto, desde ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} al día.`,
+    },
+  },
+  socialAds: {
+    en: {
+      title: "Facebook and Instagram Ads Management | Judo Marketing",
+      description: `Facebook and Instagram ads management, done for you: ads, videos and campaigns we run and adjust. You set the budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day.`,
+    },
+    es: {
+      title: "Agencia de Anuncios en Facebook e Instagram | Judo Marketing",
+      description: `Agencia de anuncios en Facebook e Instagram: creamos, publicamos y ajustamos tus anuncios por ti. Tú pones el presupuesto, desde ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} al día.`,
+    },
+  },
+  growth: {
+    en: {
+      title: "Scale Your Business Online: Growth Strategy | Judo Marketing",
+      description: `How to scale a business online: we study your business and your competitors and give you a strategy with dates. Start with a ${usd(PRECIO_DIAGNOSTICO)} diagnostic.`,
+    },
+    es: {
+      title: "Cómo Escalar tu Negocio en Internet | Judo Marketing",
+      description: `Estrategias para escalar un negocio en internet: estudiamos tu negocio y tu competencia y te damos un plan con fechas. Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}.`,
+    },
+  },
+  appDevelopment: {
+    en: {
+      title: "Custom App Development for Businesses | Judo Marketing",
+      description: `Custom app development for businesses: web apps, iOS and Android apps and automations. Phone apps from ${precioTexto("apps")} a month. Your code after 12 months.`,
+    },
+    es: {
+      title: "Desarrollo de Aplicaciones a Medida | Judo Marketing",
+      description: `Desarrollo de aplicaciones a medida: aplicaciones web, apps para iOS y Android y automatizaciones. Apps desde ${precioTexto("apps")} al mes. El código es tuyo.`,
+    },
+  },
+  websiteDesign: {
+    en: {
+      title: "Website Design for Small Business | Judo Marketing",
+      description: `Website design for small businesses, in English and Spanish. From ${precioDesde()} a month with your own admin panel, hosting and support. See real examples.`,
+    },
+    es: {
+      title: "Diseño de Páginas Web para Negocios | Judo Marketing",
+      description: `Diseño de páginas web para negocios, en español y en inglés. Desde ${precioDesde()} al mes con tu panel de control, alojamiento y soporte. Mira ejemplos reales.`,
+    },
+  },
   // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md, 7 dic 2026).
-  // Título de 60 caracteres o menos y descripción de 155 o menos, los dos con
-  // la palabra clave y «Miami». El precio sale de pricing.json.
+  // Título de 60 caracteres o menos y descripción de 155 o menos, con la
+  // palabra clave al principio. Desde el 14 dic 2026 solo la de diseño web
+  // dice «Miami» (es la página local); las de rubro, no. El precio sale de
+  // pricing.json.
   websiteDesignMiami: {
     es: {
       title: "Diseño de Páginas Web en Miami, en Español | Judo Marketing",
@@ -55,92 +133,94 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
       description: `Website design in Miami for small businesses, in English and Spanish. From ${precioDesde()} a month with your own admin panel, hosting and support.`,
     },
   },
+  // Restaurantes y citas, sin Miami desde el 14 dic 2026: sirven a todo EE. UU.
+  // y Latinoamérica (docs/POSICIONAMIENTO-JUDO.md). La de Miami se queda local.
   restaurantWebsites: {
     es: {
-      title: "Páginas Web para Restaurantes en Miami | Judo Marketing",
-      description: `Páginas web para restaurantes en Miami, con pedidos en tu propia web y sin apps de terceros. Desde ${precioDesde()} al mes. Mira ejemplos reales.`,
+      title: "Páginas Web para Restaurantes con Pedidos | Judo Marketing",
+      description: `Páginas web para restaurantes con pedidos en tu propia web, sin apps de terceros. Desde ${precioDesde()} al mes, en español y en inglés. Mira ejemplos reales.`,
     },
     en: {
-      title: "Restaurant Website Design in Miami | Judo Marketing",
-      description: `Restaurant websites in Miami with online ordering on your own site, no third-party apps. From ${precioDesde()} a month. See real examples.`,
+      title: "Restaurant Websites with Online Ordering | Judo Marketing",
+      description: `Restaurant websites with online ordering on your own site, no third-party apps. From ${precioDesde()} a month, in English and Spanish. See real examples.`,
     },
   },
   bookingWebsites: {
     es: {
-      title: "Página Web con Sistema de Citas en Miami | Judo Marketing",
-      description: `Página web con sistema de citas para barberías, salones, clínicas y terapias en Miami. Tu cliente elige día y hora. Desde ${precioDesde()} al mes.`,
+      title: "Página Web con Sistema de Citas | Judo Marketing",
+      description: `Página web con sistema de citas para barberías, salones, clínicas y terapias. Tu cliente elige día y hora. Desde ${precioDesde()} al mes, en español y en inglés.`,
     },
     en: {
-      title: "Websites with Online Booking in Miami | Judo Marketing",
-      description: `Websites with online booking for barbershops, salons, clinics and therapists in Miami. Customers pick a day and time. From ${precioDesde()} a month.`,
+      title: "Websites with Online Booking for Businesses | Judo Marketing",
+      description: `Websites with online booking for barbershops, salons, clinics and therapists. Customers pick a day and time. From ${precioDesde()} a month, in English and Spanish.`,
     },
   },
   mentalHealth: {
     es: {
-      title: "Páginas Web para Clínicas de Salud Mental y Terapia ABA | Judo Marketing",
-      description: `Websites, portales y asistentes para clínicas de salud mental, terapia ABA, consejería y psicología en Florida. Verificación de seguro, formulario de ingreso y lista de espera. Desde ${precioDesde()} al mes.`,
+      title: "Páginas Web para Salud Mental y Terapia ABA | Judo Marketing",
+      description: `Páginas web y portales para clínicas de salud mental, terapia ABA y consejería: verificación de seguro y formulario de ingreso. Desde ${precioDesde()} al mes.`,
     },
     en: {
-      title: "Websites for Mental Health Clinics & ABA Therapy Providers | Judo Marketing",
-      description: `Websites, portals and AI assistants for mental health clinics, ABA therapy, counseling and psychology practices in Florida. Insurance check, intake forms and waitlists. From ${precioDesde()} a month.`,
+      title: "Websites for Mental Health & ABA Therapy | Judo Marketing",
+      description: `Websites and portals for mental health clinics, ABA therapy and counseling: insurance check, intake forms and waitlists. From ${precioDesde()} a month.`,
     },
   },
   services: {
     es: {
-      title: "Páginas Web, Apps, Automatizaciones y Anuncios en Miami | Judo Marketing",
+      title: "SEO, Anuncios, Páginas Web y Apps | Judo Marketing",
       description:
-        `Websites desde ${precioDesde()} al mes con tu propio panel, apps y automatizaciones, un Full Diagnostic de ${usd(PRECIO_DIAGNOSTICO)} y anuncios en Meta y Google con el presupuesto que tú pones. Miami, en español y en inglés.`,
+        `Posicionamiento web (SEO), anuncios en Google, Facebook e Instagram, páginas web desde ${precioDesde()} al mes y apps, para EE. UU. y Latinoamérica.`,
     },
     en: {
-      title: "Websites, Apps, Automations & Paid Ads in Miami | Judo Marketing",
+      title: "SEO, Paid Ads, Websites and Apps | Judo Marketing",
       description:
-        `Websites from ${precioDesde()} a month with your own admin panel, apps and automations, a ${usd(PRECIO_DIAGNOSTICO)} Full Diagnostic, and paid ads on Meta and Google with the budget you set. Miami, in English and Spanish.`,
+        `SEO, Google, Facebook and Instagram ads, websites from ${precioDesde()} a month and custom apps, for businesses in the US and Latin America.`,
     },
   },
+  // El diagnóstico se busca como «website audit», «SEO audit», «auditoría
+  // SEO» y «diagnóstico de marketing digital» (POSICIONAMIENTO-JUDO.md).
   diagnostic: {
     es: {
-      title: `Diagnóstico de tu Website y tu Presencia en Internet por $${PRECIO_DIAGNOSTICO} | Judo Marketing`,
-      description: `Full Diagnostic de Judo Marketing: revisamos tu website, Google, Google Maps, la IA (ChatGPT, Gemini, Claude, Perplexity), tus redes y tu competencia. Informe en PDF en ${DIAS_DIAGNOSTICO} días hábiles por $${PRECIO_DIAGNOSTICO}.`,
+      title: `Auditoría SEO y de tu Página Web por ${usd(PRECIO_DIAGNOSTICO)} | Judo Marketing`,
+      description: `Diagnóstico de marketing digital: auditoría SEO y de tu página web, Google, Maps, la IA, tus redes y tu competencia. PDF en ${DIAS_DIAGNOSTICO} días hábiles por ${usd(PRECIO_DIAGNOSTICO)}.`,
     },
     en: {
-      title: `Website & Online Presence Diagnostic for $${PRECIO_DIAGNOSTICO} | Judo Marketing`,
-      description: `Judo Marketing's Full Diagnostic reviews your website, Google, Google Maps, AI search (ChatGPT, Gemini, Claude, Perplexity), your social media and your competitors. A PDF report in ${DIAS_DIAGNOSTICO} business days for $${PRECIO_DIAGNOSTICO}.`,
+      title: `Website & SEO Audit for ${usd(PRECIO_DIAGNOSTICO)} | Judo Marketing`,
+      description: `Website audit, SEO audit and online presence audit: Google, Maps, AI search, your social media and your competitors. A PDF in ${DIAS_DIAGNOSTICO} business days for ${usd(PRECIO_DIAGNOSTICO)}.`,
     },
   },
   showcase: {
     es: {
-      title: "Showcase: Páginas Web que Hemos Hecho en Miami | Judo Marketing",
+      title: "Portafolio: Páginas Web que Hemos Hecho | Judo Marketing",
       description:
-        "Mira páginas web reales hechas por Judo Marketing en Miami: tiendas online, apps de delivery y sitios de servicios. Entra a cada una y compruébalo tú mismo.",
+        "Páginas web reales hechas por Judo Marketing para negocios de EE. UU. y Latinoamérica: tiendas, citas, delivery y servicios. Entra a cada una.",
     },
     en: {
-      title: "Showcase: Websites We've Built in Miami | Judo Marketing",
+      title: "Showcase: Websites We've Built | Judo Marketing",
       description:
-        "See real websites built by Judo Marketing in Miami: online stores, delivery apps, and service sites. Open each one and judge for yourself.",
+        "Real websites built by Judo Marketing for businesses in the US and Latin America: online stores, bookings, delivery and services. Open each one.",
     },
   },
   about: {
     es: {
-      title: "Nosotros: La Estrategia Judo Aplicada al Marketing | Judo Marketing",
+      title: "Nosotros: La Estrategia Judo en Marketing | Judo Marketing",
       description:
-        "Judo Marketing es la agencia de Miami que aplica la estrategia judo al marketing real: ayudamos a negocios pequeños a competir contra gigantes con tecnología e inteligencia artificial.",
+        "Judo Marketing es una agencia de marketing digital bilingüe de Miami: ayudamos a negocios de EE. UU. y Latinoamérica a ganarle a competidores más grandes.",
     },
     en: {
-      title: "About Us: The Judo Strategy Applied to Marketing | Judo Marketing",
+      title: "About Us: The Judo Strategy in Marketing | Judo Marketing",
       description:
-        "Judo Marketing is the Miami agency that applies the judo strategy to real marketing: we help small businesses compete against giants using technology and artificial intelligence.",
+        "Judo Marketing is a bilingual digital marketing agency from Miami: we help small businesses in the US and Latin America outrank bigger competitors.",
     },
   },
   contact: {
     es: {
-      title: "Contacto: Agenda tu Llamada o Videollamada | Judo Marketing",
-      description:
-        "Hablemos de tu proyecto: WhatsApp +1 305 934 9981, formulario de contacto o agenda una videollamada por Google Meet. Judo Marketing, 66 W Flagler St, Miami, FL.",
+      title: "Contacto: Agenda una Videollamada | Judo Marketing",
+      description: `Habla con una persona: WhatsApp +1 305 934 9981, el formulario o una videollamada por Google Meet. O empieza con el diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}.`,
     },
     en: {
-      title: "Contact: Book a Call or Google Meet | Judo Marketing",
-      description:
-        "Let's talk about your project: WhatsApp +1 305 934 9981, contact form, or book a Google Meet call. Judo Marketing, 66 W Flagler St, Miami, FL.",
+      title: "Contact: Book a Video Call | Judo Marketing",
+      description: `Talk to a real person: WhatsApp +1 305 934 9981, the contact form or a Google Meet video call. Or start with the ${usd(PRECIO_DIAGNOSTICO)} diagnostic.`,
     },
   },
   legal: {
@@ -166,26 +246,27 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
  */
 const KEYWORDS_SERVICIOS: Record<"en" | "es", string[]> = {
   es: [
-    "diseño de paginas web miami",
-    "paginas web por suscripcion",
-    "desarrollo de apps para negocios",
-    "automatizacion para pequeños negocios",
-    "chat con inteligencia artificial que agenda citas",
-    "diagnostico de presencia en internet",
+    "agencia de marketing digital",
+    "posicionamiento web",
+    "agencia seo",
+    "publicidad en google",
     "anuncios en facebook e instagram para negocios",
-    "publicidad en google para pequeños negocios",
-    "agencia de marketing en miami",
+    "diseño de paginas web para negocios",
+    "paginas web por suscripcion",
+    "desarrollo de aplicaciones a medida",
+    "automatizacion para pequeños negocios",
+    "diagnostico de marketing digital",
   ],
   en: [
-    "website design miami",
-    "subscription website design",
-    "app development for small business",
-    "business automation for small business",
-    "ai chat that books appointments",
-    "online presence audit",
+    "digital marketing agency",
+    "seo services for small business",
+    "google ads management",
     "facebook and instagram ads management",
-    "google ads for small business",
-    "marketing agency miami",
+    "website design for small business",
+    "subscription website design",
+    "custom app development",
+    "business automation for small business",
+    "online presence audit",
   ],
 };
 
@@ -249,12 +330,12 @@ const KEYWORDS_LANDINGS: Record<"websiteDesignMiami" | "restaurantWebsites" | "b
   restaurantWebsites: {
     es: [
       "pagina web para restaurante",
-      "paginas web para restaurantes miami",
+      "paginas web para restaurantes",
       "pedidos en linea para restaurantes",
       "pagina web con menu y pedidos",
     ],
     en: [
-      "restaurant website design miami",
+      "restaurant website design",
       "restaurant websites",
       "online ordering website for restaurants",
       "restaurant website without third-party apps",
@@ -270,9 +351,45 @@ const KEYWORDS_LANDINGS: Record<"websiteDesignMiami" | "restaurantWebsites" | "b
     en: [
       "booking website for barbershop",
       "booking website for salon",
-      "website with online booking miami",
+      "website with online booking",
       "appointment booking website for clinics",
     ],
+  },
+};
+
+/**
+ * Keywords de las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md,
+ * sección 3: una página por búsqueda). «publicidad en Meta» y «publicidad en
+ * redes sociales» no van aquí: son de JuditoADS. Lo local («Miami») se queda
+ * en las páginas de Miami.
+ */
+const KEYWORDS_PAGINAS_SERVICIO: Record<
+  "seo" | "googleAds" | "socialAds" | "growth" | "appDevelopment" | "websiteDesign",
+  Record<"en" | "es", string[]>
+> = {
+  seo: {
+    en: ["seo services for small business", "seo agency", "seo in spanish", "local seo", "ai search optimization"],
+    es: ["posicionamiento web", "posicionamiento seo", "agencia seo", "seo en español", "salir en google"],
+  },
+  googleAds: {
+    en: ["google ads management", "google ads agency", "google ads for small business", "google ads in spanish"],
+    es: ["publicidad en google", "gestión de google ads", "agencia de google ads", "anuncios en google para negocios"],
+  },
+  socialAds: {
+    en: ["facebook and instagram ads management", "social media ads agency", "facebook ads agency", "instagram ads for small business"],
+    es: ["agencia de anuncios en facebook e instagram", "anuncios en facebook para negocios", "anuncios en instagram para negocios", "manejo de anuncios en facebook e instagram"],
+  },
+  growth: {
+    en: ["how to scale a business online", "business growth strategy", "digital marketing strategy for small business", "grow my business online"],
+    es: ["estrategias para escalar un negocio en internet", "consultoría para escalar negocios", "cómo escalar un negocio", "estrategia de marketing digital"],
+  },
+  appDevelopment: {
+    en: ["custom app development", "web application development", "mobile app development for small business", "business automation"],
+    es: ["desarrollo de aplicaciones a medida", "desarrollo de apps para negocios", "aplicaciones web a medida", "automatización para negocios"],
+  },
+  websiteDesign: {
+    en: ["website design for small business", "subscription website", "small business website", "bilingual website design"],
+    es: ["diseño de páginas web para negocios", "página web por suscripción", "página web para mi negocio", "diseño de páginas web en español"],
   },
 };
 
@@ -311,6 +428,9 @@ export function pageMetadata(page: PageKey, locale: string): Metadata {
     ...(page === "services" ? { keywords: KEYWORDS_SERVICIOS[loc] } : {}),
     ...(page === "mentalHealth" ? { keywords: KEYWORDS_SALUD_MENTAL[loc] } : {}),
     ...(page in KEYWORDS_LANDINGS ? { keywords: KEYWORDS_LANDINGS[page as keyof typeof KEYWORDS_LANDINGS][loc] } : {}),
+    ...(page in KEYWORDS_PAGINAS_SERVICIO
+      ? { keywords: KEYWORDS_PAGINAS_SERVICIO[page as keyof typeof KEYWORDS_PAGINAS_SERVICIO][loc] }
+      : {}),
     alternates: {
       canonical: `${SITE_URL}${paths[loc]}`,
       languages: {

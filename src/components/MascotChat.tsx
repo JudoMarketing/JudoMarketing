@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { inputClass } from "./ui";
 import Icono from "./Icono";
+import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 
 /**
  * Ventana de chat de la mascota. Vive fuera del contenedor del robot para
@@ -27,7 +28,9 @@ export default function MascotChat({ onClose }: { onClose: () => void }) {
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const atajos = t.raw("chatChips") as string[];
+  // Los accesos rápidos (14 dic 2026): salir en Google, anuncios, el
+  // diagnóstico de $99 y la videollamada.
+  const atajos = (t.raw("chatChips") as string[]).map((a) => a.replace("{price}", usd(PRECIO_DIAGNOSTICO)));
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -71,7 +74,7 @@ export default function MascotChat({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed right-2 bottom-28 z-50 flex max-h-[calc(100dvh-9rem)] w-[340px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-judo-lilac/30 bg-[#0e0e16] shadow-[0_24px_70px_-20px_rgba(123,45,255,0.45)] sm:right-6 sm:bottom-44 sm:max-h-[70vh]">
+    <div data-mascota className="fixed right-2 bottom-28 z-50 flex max-h-[calc(100dvh-9rem)] w-[340px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-judo-lilac/30 bg-[#0e0e16] shadow-[0_24px_70px_-20px_rgba(123,45,255,0.45)] sm:right-6 sm:bottom-44 sm:max-h-[70vh]">
       <div className="flex items-center justify-between border-b border-judo-lilac/15 bg-judo-purple/15 py-1 pr-1 pl-4">
         <p className="text-sm font-semibold">{t("chatTitle")}</p>
         <button

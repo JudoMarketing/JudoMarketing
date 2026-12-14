@@ -15,6 +15,13 @@ export const routing = defineRouting({
     "/website-design-miami": { es: "/diseno-paginas-web-miami", en: "/website-design-miami" },
     "/restaurant-websites": { es: "/paginas-web-restaurantes", en: "/restaurant-websites" },
     "/booking-websites": { es: "/paginas-web-con-citas", en: "/booking-websites" },
+    // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026)
+    "/seo": { es: "/posicionamiento-web", en: "/seo" },
+    "/google-ads": { es: "/publicidad-en-google", en: "/google-ads" },
+    "/social-media-ads": { es: "/anuncios-en-redes-sociales", en: "/social-media-ads" },
+    "/growth-strategy": { es: "/estrategia-para-escalar", en: "/growth-strategy" },
+    "/app-development": { es: "/desarrollo-de-apps", en: "/app-development" },
+    "/website-design": { es: "/diseno-paginas-web", en: "/website-design" },
     "/showcase": "/showcase",
     "/intake": "/intake",
     "/about": { es: "/nosotros", en: "/about" },

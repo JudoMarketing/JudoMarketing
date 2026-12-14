@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import MascotChat from "./MascotChat";
 import { safeGet, safeSet } from "@/lib/safe";
+import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 
 /**
  * La mascota de Judo Marketing: el robotsito negro brillante de ojos morados.
@@ -30,6 +31,9 @@ const VISTO_KEY = "judo-lang-chosen";
  */
 const PORTALES = ["/admin", "/sms", "/acepto", "/intake"];
 
+/** Lo que se toca: si hay uno debajo de la mascota, ella se esconde. */
+const TOCABLE = "a, button, input, textarea, select, label, summary, [role='button'], form";
+
 export default function Mascot() {
   const t = useTranslations("mascot");
   const pathname = usePathname();
@@ -44,6 +48,9 @@ export default function Mascot() {
   const [bubble, setBubble] = useState<"judito" | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [blink, setBlink] = useState(false);
+  // Escondida mientras tapa un botón, un enlace o un formulario (14 dic 2026:
+  // en el teléfono tapaba los botones de /diagnostic y la forma de /contact).
+  const [estorba, setEstorba] = useState(false);
 
   // La oferta de la primera visita, a los 8 segundos: que el visitante lea el
   // hero primero, y que el globo no sea lo último que se pinta en la carga
@@ -55,6 +62,46 @@ export default function Mascot() {
     const id = setTimeout(() => setBubble("judito"), 8000);
     return () => clearTimeout(id);
   }, []);
+
+  // ¿Hay algo que se toca debajo de la mascota? Se mira al hacer scroll, al
+  // cambiar el tamaño y cada segundo y medio (las secciones entran con
+  // animación). Se miran nueve puntos del robot con elementsFromPoint: la
+  // lista trae todo lo que hay en ese punto, también lo que queda debajo.
+  useEffect(() => {
+    let raf = 0;
+    const mirar = () => {
+      raf = 0;
+      const caja = wrapRef.current;
+      if (!caja) return;
+      const r = caja.getBoundingClientRect();
+      if (!r.width) return;
+      // Una rejilla de 3 x 3 puntos sobre el robot, a 4 px del borde: basta
+      // con que el filo de un botón quede debajo para que estorbe.
+      const m = 4;
+      const xs = [r.left + m, r.left + r.width / 2, r.right - m];
+      const ys = [r.top + m, r.top + r.height / 2, r.bottom - m];
+      const puntos = xs.flatMap((x) => ys.map((y) => [x, y] as [number, number]));
+      const tapa = puntos.some(([x, y]) =>
+        document
+          .elementsFromPoint(x, y)
+          .some((el) => !caja.contains(el) && !el.closest("[data-mascota]") && el.closest(TOCABLE) !== null)
+      );
+      setEstorba(tapa);
+    };
+    const pedir = () => {
+      if (!raf) raf = requestAnimationFrame(mirar);
+    };
+    pedir();
+    const intervalo = setInterval(pedir, 1500);
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      clearInterval(intervalo);
+      window.removeEventListener("scroll", pedir);
+      window.removeEventListener("resize", pedir);
+    };
+  }, [pathname]);
 
   // Parpadeo natural
   useEffect(() => {
@@ -155,6 +202,8 @@ export default function Mascot() {
     setChatOpen((open) => !open);
   };
 
+  const escondida = estorba && !chatOpen && bubble === null;
+
   // Dentro de los portales no aparece. Ahí no hay nada que venderle a nadie:
   // se está trabajando, y el robot tapa tarjetas y botones. En el teléfono
   // del vendedor, de lleno.
@@ -165,13 +214,20 @@ export default function Mascot() {
   return (
     <>
     {chatOpen && <MascotChat onClose={() => setChatOpen(false)} />}
+    {/* Con el chat o la oferta abiertos no se esconde: la persona la está usando. */}
     <div
       ref={wrapRef}
-      className="fixed right-2 bottom-2 z-40 select-none sm:right-6 sm:bottom-6"
+      data-mascota
+      inert={escondida}
+      // Solo la opacidad: si se moviera, al esconderse cambiaría lo que tiene
+      // debajo y aparecería y desaparecería sin parar.
+      className={`fixed right-2 bottom-2 z-40 select-none transition-opacity duration-300 sm:right-6 sm:bottom-6 ${
+        escondida ? "pointer-events-none opacity-0" : ""
+      }`}
     >
       {bubble === "judito" && (
         <div className="thought-bubble">
-          <p className="text-sm">{t("greeting")}</p>
+          <p className="text-sm">{t("greeting", { price: usd(PRECIO_DIAGNOSTICO) })}</p>
           <div className="mt-2 flex flex-col items-stretch gap-1.5">
             <button
               onClick={() => cerrarOferta("/diagnostic")}

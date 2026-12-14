@@ -4,30 +4,39 @@
  * Lo que de verdad nos pone en ChatGPT, Claude y Perplexity es el HTML del
  * servidor y un robots.txt que los deja entrar (CEREBRO, sección 11).
  *
- * Sin precios a propósito: cambian, y aquí se quedarían viejos. Se remite a
- * /services, que los saca de src/content/pricing.json. La única cifra es el
- * presupuesto mínimo de anuncios, que no es un precio de Judo y también sale
- * de pricing.json. Los cuatro servicios van en el orden de /services.
+ * Desde el 14 de diciembre de 2026 (docs/POSICIONAMIENTO-JUDO.md): Judo ya no
+ * se presenta como «agency in Miami» sino como estrategias para escalar
+ * negocios en internet, para EE. UU. y Latinoamérica, con los servicios en el
+ * orden aprobado (SEO, anuncios, websites, apps) y una línea por página.
+ *
+ * Los precios de los planes no van aquí: se remite a /services, que los saca
+ * de src/content/pricing.json. Las dos cifras que sí van (el diagnóstico y el
+ * presupuesto mínimo de anuncios) también salen de pricing.json.
  */
 import { SITE_URL } from "@/lib/seo";
-import { PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
-import { nombresDeEjemplos } from "@/content/landings";
+import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
+import { nombresDeEjemplos, nombresDeSitios } from "@/content/landings";
+import { FICHAS } from "@/content/servicios";
 
 export const dynamic = "force-static";
 
+const ejemplos = (s: keyof typeof FICHAS) => {
+  const sitios = FICHAS[s].ejemplos;
+  return sitios ? ` Examples: ${nombresDeSitios(sitios).join(", ")}.` : "";
+};
+
 const TEXTO = `# Judo Marketing
 
-> Bilingual (English and Spanish) web design and business growth agency in Miami, Florida. Four services: websites, app development and automations, a Full Diagnostic of your online presence, and paid ads with the budget you set.
+> Bilingual (English and Spanish) digital marketing agency: strategies to scale small businesses online and beat their competitors. Strongest in SEO and paid ads on Google, Facebook and Instagram; also builds websites, custom apps and automations. Based in Miami, Florida, working with businesses across the United States and Latin America. It starts with a ${usd(PRECIO_DIAGNOSTICO)} diagnostic.
+
+## How it starts
+The ${usd(PRECIO_DIAGNOSTICO)} diagnostic: we study the business and its competitors (website, Google, Maps, AI search, social media, reviews) and send a PDF strategy with priorities and deadlines in ${DIAS_DIAGNOSTICO} business days. One payment, no commitment. The monthly plan comes out of this strategy.
 
 ## Services
-1. **Websites**
-   - Essential Websites: online stores, booking pages and service sales with modern design and your own admin panel. Monthly plan or one payment for the year.
-   - Complex Websites: delivery, logistics, virtual classes and custom integrations. Quoted per project.
-2. **App development & Automations**
-   - Phone apps: iOS and Android apps with push notifications. Monthly plan or one payment for the year.
-   - Automations, quoted per project: an AI chat that answers customers and books appointments (like the one on judomarketing.net), automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected.
-3. **Full Diagnostic**: we review your website and online presence (Google, Maps, AI search, social media) against your competitors and send a PDF plan with priorities and deadlines. One payment. Your monthly plan comes out of this strategy.
-4. **Paid Ads (set your budget)**: campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust as part of the monthly plan from your Full Diagnostic. You set the ad budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, and pay it directly to Meta or Google. We don't promise results.
+1. **SEO**: pages Google, Bing and AI assistants can read, titles and descriptions, sitemap and structured data, Google Business Profile, reviews and directories, measured with Search Console and Bing Webmaster Tools. We don't promise rankings.
+2. **Paid ads (you set the budget)**: Google Ads, and Facebook and Instagram ads done for you (we make the videos and carousels). We build, measure and adjust the campaigns as part of the monthly plan. You set the ad budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, and pay it directly to Google or Meta. We don't promise numbers.
+3. **Websites**: subscription websites with your own admin panel, hosting and support (online stores, booking pages, service sites); complex websites quoted per project.
+4. **Apps and automations**: web apps, iOS and Android apps, and automations (an AI chat that answers and books appointments, automatic emails, reminders and reports, Google Calendar and Meet). Quoted per project, except phone apps, which have a monthly plan.
 
 Judo Marketing also manages two separate businesses: JuditoADS (${SITE_URL}/juditoads), a platform to run your own Facebook and Instagram ads, and Juditos (${SITE_URL}/juditos), AI assistants that answer customers.
 
@@ -38,17 +47,31 @@ Current prices: ${SITE_URL}/services (Spanish: ${SITE_URL}/es/servicios)
 - Email: admin@judomarketing.net
 - Address: 66 W Flagler St, Suite 900, Miami, FL 33130
 - Languages: English and Spanish
+- Area served: United States and Latin America, online by video call
 
 ## Pages
 - [Home](${SITE_URL}/) · [Inicio en español](${SITE_URL}/es)
-- [Services and prices](${SITE_URL}/services)
-- [Full Diagnostic of your website and online presence](${SITE_URL}/diagnostic)
-- [Website design in Miami for small businesses](${SITE_URL}/website-design-miami) · [Diseño de páginas web en Miami](${SITE_URL}/es/diseno-paginas-web-miami). Examples: ${nombresDeEjemplos("websiteDesignMiami").join(", ")}.
+- [${usd(PRECIO_DIAGNOSTICO)} diagnostic of your website and online presence](${SITE_URL}/diagnostic) · [Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}](${SITE_URL}/es/diagnostico)
+- [Services and prices](${SITE_URL}/services) · [Servicios y precios](${SITE_URL}/es/servicios)
+
+### Services
+- [SEO services for small businesses](${SITE_URL}/seo) · [Posicionamiento web (SEO)](${SITE_URL}/es/posicionamiento-web).${ejemplos("seo")}
+- [Google Ads management](${SITE_URL}/google-ads) · [Publicidad en Google](${SITE_URL}/es/publicidad-en-google)
+- [Facebook and Instagram ads management, done for you](${SITE_URL}/social-media-ads) · [Anuncios en Facebook e Instagram](${SITE_URL}/es/anuncios-en-redes-sociales)
+- [Growth strategy: how to scale a business online](${SITE_URL}/growth-strategy) · [Estrategias para escalar un negocio en internet](${SITE_URL}/es/estrategia-para-escalar)
+- [Custom app development and automations](${SITE_URL}/app-development) · [Desarrollo de aplicaciones a medida](${SITE_URL}/es/desarrollo-de-apps).${ejemplos("appDevelopment")}
+- [Website design for small businesses](${SITE_URL}/website-design) · [Diseño de páginas web para negocios](${SITE_URL}/es/diseno-paginas-web).${ejemplos("websiteDesign")}
+
+### Websites by type of business
+- [Website design in Miami](${SITE_URL}/website-design-miami) · [Diseño de páginas web en Miami](${SITE_URL}/es/diseno-paginas-web-miami). Examples: ${nombresDeEjemplos("websiteDesignMiami").join(", ")}.
 - [Restaurant websites with online ordering on your own site](${SITE_URL}/restaurant-websites) · [Páginas web para restaurantes](${SITE_URL}/es/paginas-web-restaurantes). Examples: ${nombresDeEjemplos("restaurantWebsites").join(", ")}.
 - [Websites with online booking for barbershops, salons, clinics and therapists](${SITE_URL}/booking-websites) · [Páginas web con sistema de citas](${SITE_URL}/es/paginas-web-con-citas). Examples: ${nombresDeEjemplos("bookingWebsites").join(", ")}.
+- [Websites for mental health clinics and ABA therapy providers](${SITE_URL}/mental-health) · [Páginas web para salud mental y terapia ABA](${SITE_URL}/es/salud-mental)
+
+### About us
 - [Portfolio of client websites](${SITE_URL}/showcase)
-- [About](${SITE_URL}/about)
-- [Contact](${SITE_URL}/contact)
+- [About](${SITE_URL}/about) · [Nosotros](${SITE_URL}/es/nosotros)
+- [Contact and video call](${SITE_URL}/contact) · [Contacto](${SITE_URL}/es/contacto)
 `;
 
 export function GET() {

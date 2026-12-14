@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Diseño de Páginas Web y Apps en Miami | Judo Marketing",
-    "description": "Agencia en Miami: páginas web por suscripción desde {price} al mes, tiendas online, páginas de citas y apps móviles para negocios pequeños y medianos. Atendemos en español e inglés a todo Estados Unidos y Latinoamérica."
+    "title": "Judo Marketing | Agencia de Marketing Digital y SEO",
+    "description": "Agencia de marketing digital en español e inglés para EE. UU. y Latinoamérica: SEO, anuncios en Google, Facebook e Instagram, websites y apps."
   },
   "nav": {
     "home": "Inicio",
@@ -10,42 +10,21 @@
     "about": "Nosotros",
     "contact": "Contacto",
     "login": "Juditos",
-    "loginTitle": "Entrar a",
+    "loginTitle": "Nuestras otras apps",
     "loginAds": "JuditoADS",
-    "loginAdsWhat": "Tus anuncios en Facebook e Instagram",
-    "loginAi": "AI Assistants",
-    "loginAiWhat": "Tu asistente que contesta solo",
-    "mentalHealth": "Salud mental"
+    "loginAdsWhat": "Plataforma para lanzar tus anuncios tú mismo",
+    "loginAi": "Juditos",
+    "loginAiWhat": "Asistentes con IA que contestan a tus clientes",
+    "mentalHealth": "Salud mental",
+    "diagnostic": "Diagnóstico {price}",
+    "menu": "Menú"
   },
   "hero": {
-    "title": "Construye confianza,",
-    "titleAccent": "Crea valor",
-    "subtitle": "Hacemos websites que hacen que tus clientes confíen en ti, y te ayudamos a crecer en internet con estrategias rápidas y asesoría de negocio clara.",
-    "ctaPrimary": "Hablemos de tu proyecto",
-    "ctaSecondary": "Ver nuestro trabajo",
-    "ctaShowcase": "Ver nuestro portafolio"
-  },
-  "onboarding": {
-    "title": "De la primera llamada a tu website en línea, en cuatro pasos.",
-    "subtitle": "Cuatro pasos, sin sorpresas.",
-    "steps": [
-      {
-        "title": "Entrevista inicial",
-        "description": "Conocemos tu proyecto y te decimos con honestidad si podemos lograrlo."
-      },
-      {
-        "title": "Suscripción protegida",
-        "description": "Pagas tu suscripción, reembolsable si no terminamos tu proyecto en menos de un mes."
-      },
-      {
-        "title": "Tu portal, a tu gusto",
-        "description": "Una vez aprobado todo, creamos tu portal de administrador personalizado."
-      },
-      {
-        "title": "¡Tu website está vivo!",
-        "description": "Lanzamos tu website o app, con soporte y mantenimiento incluidos."
-      }
-    ]
+    "title": "Gánale a tu",
+    "titleAccent": "competencia en internet.",
+    "subtitle": "Posicionamiento en Google, anuncios en Google y redes, y websites y apps que venden. Empieza con un diagnóstico de {price}: estudiamos tu negocio y tu competencia y te entregamos la estrategia.",
+    "ctaPrimary": "Quiero mi diagnóstico de {price}",
+    "ctaCall": "O agenda una videollamada"
   },
   "plans": {
     "title": "Tres servicios",
@@ -119,29 +98,28 @@
   },
   "services": {
     "title": "Servicios",
-    "subtitle": "Hacemos tu website y tus apps, automatizamos lo repetitivo, te decimos qué arreglar primero y manejamos tus anuncios.",
+    "subtitle": "Estrategias para escalar tu negocio en internet y ganarle a tu competencia.",
     "note": "Website Esencial: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
     "cta": "Hablemos de tu proyecto",
     "perMonth": "/mes",
     "from": "desde",
     "start": "Iniciar",
     "sections": {
-      "websitesTitle": "Websites",
-      "websitesSub": "Tu negocio en línea, con tu propio panel de control.",
-      "appsTitle": "Desarrollo de apps y automatizaciones",
-      "appsSub": "Tu app en el teléfono de tus clientes, y lo repetitivo en automático.",
-      "appsCardSub": "Tu app, y el trabajo que se hace solo.",
-      "diagnosticSub": "Te decimos qué arreglar primero, con fechas.",
+      "seoTitle": "Posicionamiento web (SEO)",
+      "seoSub": "Que te encuentren cuando buscan lo que vendes, en Google, Bing y la IA.",
       "adsTitle": "Anuncios pagados",
       "adsBudget": "(tú pones el presupuesto)",
-      "adsSub": "Campañas en Meta (Facebook e Instagram) y Google que armamos, medimos y ajustamos nosotros.",
-      "adsCardSub": "Tú pones el presupuesto, desde {budget} al día."
+      "adsSub": "Campañas en Google, Facebook e Instagram que armamos, medimos y ajustamos.",
+      "websitesTitle": "Páginas web",
+      "websitesSub": "Tu negocio en línea, con tu propio panel de control.",
+      "appsTitle": "Apps y automatizaciones",
+      "appsSub": "Tu app en el teléfono de tus clientes, y lo repetitivo en automático."
     },
     "kicker": {
-      "websites": "Te encuentran",
-      "apps": "Menos trabajo a mano",
-      "diagnostic": "Por dónde empezar",
-      "ads": "Más gente te ve"
+      "seo": "Te encuentran",
+      "ads": "Más gente te ve",
+      "websites": "Te compran",
+      "apps": "Menos trabajo a mano"
     },
     "essential": {
       "name": "Esenciales",
@@ -192,16 +170,14 @@
     "ads": {
       "title": "Tú pones el presupuesto. Nosotros hacemos el trabajo.",
       "features": [
-        "Armamos tus campañas en Meta y Google",
+        "Armamos tus campañas en Google, Facebook e Instagram",
         "Medimos cuánto te cuesta cada cliente",
         "Las ajustamos contigo cada mes",
-        "Va dentro del plan mensual que sale de tu Full Diagnostic"
+        "Va dentro del plan mensual que sale de tu diagnóstico"
       ],
       "honest": "No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no.",
       "perDay": "/día",
-      "budgetNote": "Tu presupuesto de anuncios, que pagas directo a Meta o Google.",
-      "cta": "Empezar por el diagnóstico",
-      "talk": "O hablemos primero"
+      "budgetNote": "Tu presupuesto de anuncios, que pagas directo a Meta o Google."
     },
     "diffTitle": "Por qué con nosotros",
     "diff": {
@@ -233,16 +209,24 @@
       "title": "Preguntas frecuentes",
       "items": [
         {
+          "q": "¿Qué incluye su posicionamiento web (SEO)?",
+          "a": "Una página para cada búsqueda de tus clientes, títulos y datos que Google, Bing y la IA pueden leer, tu Perfil de Google, Search Console y Bing configurados, y una revisión cada mes de los clics y la posición de cada búsqueda. Va dentro del plan mensual que sale de tu diagnóstico. No prometemos posiciones: las medimos."
+        },
+        {
+          "q": "¿Trabajan fuera de Miami?",
+          "a": "Sí. Somos de Miami y trabajamos con negocios de todo Estados Unidos y Latinoamérica, en español y en inglés. Todo se puede hacer en línea, incluida la videollamada por Google Meet."
+        },
+        {
+          "q": "¿Cómo funcionan los anuncios pagados y cuánto necesito?",
+          "a": "Tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. Nosotros armamos las campañas en Google, Facebook e Instagram, las medimos y las ajustamos como parte del plan mensual que sale de tu diagnóstico. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
+        },
+        {
           "q": "¿Cuánto cuesta una página web con Judo Marketing?",
-          "a": "Nuestros websites y apps funcionan por suscripción, con contrato de 12 meses: Websites Esenciales desde {essential} al mes (tiendas online, citas, servicios) y Apps para Teléfonos desde {apps} al mes, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, pagas 10 meses en vez de 12 y no hay cuota de inicio: {oneTime} el Website Esencial. Los Websites Complejos (delivery, logística, integraciones) y las automatizaciones tienen {complex}: se cotizan en una cita. ¿No sabes qué necesitas? El Full Diagnostic revisa tu website y tu presencia en internet por {diagnostic}. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
+          "a": "Nuestros websites y apps funcionan por suscripción, con contrato de 12 meses: Websites Esenciales desde {essential} al mes (tiendas online, citas, servicios) y Apps para Teléfonos desde {apps} al mes, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, pagas 10 meses en vez de 12 y no hay cuota de inicio: {oneTime} el Website Esencial. Los Websites Complejos (delivery, logística, integraciones) y las automatizaciones tienen {complex}: se cotizan en una cita. ¿No sabes qué necesitas? El Diagnóstico completo revisa tu website y tu presencia en internet por {diagnostic}. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
         },
         {
           "q": "¿Qué pueden automatizar en mi negocio?",
           "a": "Lo mismo que usamos en nuestro propio negocio: un chat con IA que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, correos y recordatorios que salen solos, formularios que llegan a tu panel de control y reportes que te llegan al correo. Cada automatización se cotiza en una cita."
-        },
-        {
-          "q": "¿Cómo funcionan los anuncios pagados y cuánto necesito?",
-          "a": "Tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. Nosotros armamos las campañas, las medimos y las ajustamos como parte del plan mensual que sale de la estrategia de tu Full Diagnostic. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
         },
         {
           "q": "¿Cuánto tardan en entregar mi website?",
@@ -255,14 +239,6 @@
         {
           "q": "¿Qué métodos de pago aceptan?",
           "a": "Tarjeta de crédito o débito y todos los métodos de Stripe, PayPal, transferencia Zelle y cripto USDT (red Ethereum). Todos los pagos son en dólares."
-        },
-        {
-          "q": "¿Atienden solo en Miami?",
-          "a": "Atendemos desde Miami a clientes de todo Estados Unidos y Latinoamérica, en español y en inglés. Todo el proceso se puede hacer online, incluida la videollamada por Google Meet."
-        },
-        {
-          "q": "¿Qué incluye la mensualidad?",
-          "a": "Hosting, mantenimiento, seguridad y respaldos diarios, soporte, y tu portal de administrador para controlar tu contenido, usuarios y ventas desde un solo lugar."
         }
       ]
     },
@@ -277,17 +253,42 @@
     "was": "Antes",
     "oneTime": "o el año completo de una vez: {total}, con {free} meses gratis y sin cuota de inicio",
     "off": "{pct}% de descuento",
-    "diagnostic": {
-      "kicker": "¿No sabes por dónde empezar?",
-      "title": "Full Diagnostic",
-      "body": "Revisamos tu website y tu presencia en internet (Google, Maps, la IA, tus redes y tu competencia) y te mandamos un PDF con lo que encontramos y qué arreglar primero.",
-      "note": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
-      "cta": "Ver el diagnóstico"
+    "empieza": {
+      "kicker": "Empieza aquí",
+      "title": "Diagnóstico {price}",
+      "text": "Estudiamos tu negocio y tu competencia y te entregamos la estrategia con fechas. PDF en {days} días hábiles.",
+      "cta": "Quiero mi diagnóstico"
+    },
+    "indice": "En esta página",
+    "seo": {
+      "title": "Te ponemos donde tus clientes buscan.",
+      "features": [
+        "Una página para cada búsqueda de tus clientes",
+        "Títulos, descripciones y datos que Google, Bing y la IA pueden leer",
+        "Perfil de Google, Search Console y Bing configurados",
+        "Cada mes medimos clics y posición de cada búsqueda"
+      ],
+      "honest": "No prometemos posiciones: las medimos cada mes y te mostramos los números.",
+      "price": "Dentro de tu plan mensual",
+      "priceNote": "Se cotiza después de tu diagnóstico, según tu negocio y tu competencia."
+    },
+    "cierre": {
+      "cta": "Empieza con el diagnóstico",
+      "seo": "Más sobre posicionamiento web",
+      "google": "Publicidad en Google",
+      "social": "Anuncios en Facebook e Instagram",
+      "websites": "Más sobre diseño de páginas web",
+      "apps": "Más sobre desarrollo de apps"
+    },
+    "seoArte": {
+      "consulta": "plomero cerca de mí",
+      "negocio": "Tu negocio",
+      "dominio": "tunegocio.com"
     }
   },
   "mascot": {
-    "greeting": "¿Quieres más clientes? Empieza con un diagnóstico de $99: comparamos tu negocio con tu competencia.",
-    "chatSoon": "Muy pronto vas a poder chatear conmigo aquí mismo 💜",
+    "greeting": "¿Quieres ganarle a tu competencia? Empieza con un diagnóstico de {price}: comparamos tu negocio con tu competencia.",
+    "chatSoon": "Muy pronto vas a poder chatear conmigo aquí mismo.",
     "chatTitle": "Chatea conmigo",
     "chatIntro": "¡Hola! Soy la mascota de Judo Marketing. Cuéntame de tu negocio: ¿a qué te dedicas y qué es lo que más te está costando hoy? También puedo agendarte una videollamada aquí mismo.",
     "chatPlaceholder": "Escribe tu mensaje…",
@@ -298,21 +299,32 @@
     "juditoYes": "Ver el diagnóstico",
     "juditoNo": "Ahora no",
     "chatChips": [
-      "Quiero más clientes",
-      "¿Cuánto cuesta un website?",
-      "Agendar una videollamada"
+      "Quiero salir en Google",
+      "Quiero anuncios",
+      "Diagnóstico de {price}",
+      "Agendar videollamada"
     ],
     "chatClose": "Cerrar el chat",
     "chatBooked": "Videollamada agendada",
     "chatMiamiTime": "hora de Miami"
   },
   "footer": {
-    "tagline": "Tu negocio merece una plataforma a tu altura.",
+    "tagline": "Construye confianza, crea valor.",
     "address": "66 W Flagler St Suite 900, Miami, FL 33130",
     "rights": "Todos los derechos reservados.",
     "navTitle": "Navegación",
     "contactTitle": "Contacto",
-    "socialTitle": "Síguenos"
+    "socialTitle": "Síguenos",
+    "desde": "Desde Miami para EE. UU. y Latinoamérica, en español y en inglés.",
+    "servicesTitle": "Servicios",
+    "servicios": {
+      "seo": "Posicionamiento web (SEO)",
+      "googleAds": "Publicidad en Google",
+      "socialAds": "Anuncios en redes sociales",
+      "growth": "Estrategia para escalar",
+      "websiteDesign": "Diseño de páginas web",
+      "appDevelopment": "Desarrollo de apps"
+    }
   },
   "about": {
     "title": "Nosotros",
@@ -357,7 +369,7 @@
     "emailDesc": "admin@judomarketing.net",
     "addressTitle": "Visítanos",
     "maps": "Ver perfil en Google",
-    "chatSoon": "¿Prefieres escribir? Habla con nuestro robotsito 👾, está abajo a la derecha.",
+    "chatSoon": "¿Prefieres escribir? Habla con nuestro robot, abajo a la derecha.",
     "booking": {
       "title": "¿Prefieres una videollamada?",
       "subtitle": "Agenda tu videollamada por Google Meet en menos de un minuto.",
@@ -384,7 +396,13 @@
       "smsPolicy": "Política de Privacidad"
     },
     "instagramDesc": "Mira nuestro trabajo del día a día",
-    "facebookDesc": "Novedades y clientes nuevos"
+    "facebookDesc": "Novedades y clientes nuevos",
+    "diag": {
+      "kicker": "Empieza aquí",
+      "title": "¿No sabes qué necesitas? Empieza con el diagnóstico de {price}.",
+      "text": "Estudiamos tu negocio y tu competencia. PDF en {days} días hábiles.",
+      "cta": "Quiero mi diagnóstico"
+    }
   },
   "legal": {
     "title": "Política de Servicio y Términos",
@@ -471,10 +489,11 @@
     "all": "Todos",
     "visit": "Ver el sitio",
     "ctaTitle": "¿El próximo es el tuyo?",
-    "ctaText": "Cuéntanos qué necesita tu negocio y te decimos con honestidad si podemos hacerlo, cuánto cuesta y en cuánto tiempo.",
-    "ctaButton": "Hablemos de tu proyecto",
+    "ctaText": "Empieza con el diagnóstico: estudiamos tu negocio y tu competencia y te decimos qué construir primero.",
+    "ctaButton": "Quiero mi diagnóstico de {price}",
     "empty": "Todavía no hay trabajos publicados.",
-    "wip": "en desarrollo"
+    "wip": "en desarrollo",
+    "ctaCall": "O agenda una videollamada"
   },
   "intake": {
     "title": "Cuéntanos de tu negocio",
@@ -655,9 +674,9 @@
     "whatsapp": "Escríbeme por WhatsApp"
   },
   "diagnostic": {
-    "kicker": "Full Diagnostic",
-    "title": "Tu website y tu presencia en internet, revisados de punta a punta.",
-    "subtitle": "Antes de venderte nada, medimos. Te mandamos un informe en PDF con lo que encontramos y qué arreglar primero.",
+    "kicker": "Diagnóstico completo",
+    "title": "Auditoría de tu página web, tu SEO y tu presencia en internet.",
+    "subtitle": "Un diagnóstico de marketing digital antes de venderte nada: te comparamos con tu competencia y te mandamos un PDF con qué arreglar primero.",
     "priceNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso de contratarnos",
     "buy": "Quiero mi diagnóstico · {price}",
     "opening": "Abriendo pago seguro…",
@@ -706,7 +725,7 @@
       }
     ],
     "getTitle": "Lo que recibes",
-    "getText": "Un PDF con lo que encontramos, qué arreglar primero y cuánto cuesta.",
+    "getText": "Un PDF con la auditoría SEO y de tu página web: lo que encontramos, qué arreglar primero, para cuándo y cuánto cuesta.",
     "stepsTitle": "Cómo funciona",
     "steps": [
       {
@@ -720,54 +739,68 @@
       }
     ],
     "doneTitle": "¡Recibimos tu pago, gracias!",
-    "doneText": "Tu Full Diagnostic llega a tu correo en {days} días hábiles. Si quieres sumar algo (un competidor, otra dirección web), escríbenos por WhatsApp.",
-    "back": "Ver todos los servicios"
+    "doneText": "Tu Diagnóstico completo llega a tu correo en {days} días hábiles. Si quieres sumar algo (un competidor, otra dirección web), escríbenos por WhatsApp.",
+    "back": "Ver todos los servicios",
+    "formWebsitePlaceholder": "tunegocio.com"
   },
   "home": {
-    "kicker": "Miami, Florida · En español y en inglés · Te contesta una persona",
-    "ctaDiagnostic": "O empieza con un diagnóstico de {price}",
-    "ancla": "Websites y apps que hemos hecho. Toca uno para verlo en vivo.",
-    "verTodo": "Ver todo nuestro trabajo",
+    "kicker": "EE. UU. y Latinoamérica · Español e inglés · Te contesta una persona",
+    "necesitasKicker": "Lo que hacemos",
+    "necesitasTitle": "¿Qué necesitas?",
+    "seo": {
+      "kicker": "SEO",
+      "name": "Salir en Google",
+      "text": "Que te encuentren cuando buscan lo que vendes, en Google, Bing y la IA.",
+      "cta": "Ver posicionamiento web"
+    },
+    "ads": {
+      "kicker": "Anuncios pagados",
+      "name": "Anuncios en Google, Facebook e Instagram",
+      "text": "Tú pones el presupuesto, desde {budget} al día. Nosotros los armamos, medimos y ajustamos.",
+      "google": "En Google",
+      "social": "En Facebook e Instagram"
+    },
+    "website": {
+      "kicker": "Páginas web",
+      "name": "Una página web que vende",
+      "text": "Tienda, citas o servicios, con tu propio panel. Desde {price} al mes.",
+      "cta": "Ver páginas web"
+    },
+    "apps": {
+      "kicker": "Apps",
+      "name": "Apps y automatizaciones",
+      "text": "Tu app a la medida, y el trabajo repetitivo hecho solo.",
+      "cta": "Ver apps"
+    },
     "pasosKicker": "Cómo funciona",
-    "ofertaKicker": "Lo que hacemos",
-    "ofertaTitle": "Lo construimos, lo hacemos crecer y te decimos qué arreglar.",
-    "ofertaSub": "Construye confianza: un website que hace que tus clientes te crean. Crea valor: estrategias y asesoría que te los traen y los hacen volver.",
-    "websites": {
-      "kicker": "Construye confianza",
-      "name": "Websites y apps",
-      "puntos": [
-        "Cambias precios y productos tú mismo, desde tu panel",
-        "Hechos para que te encuentren en Google, Bing y la IA",
-        "Revisados todos los días: en línea, seguros y sin señales de ataque"
-      ],
-      "cta": "Ver planes y precios"
-    },
-    "growth": {
-      "kicker": "Crea valor",
-      "name": "Estrategias para crecer rápido",
-      "price": "Se cotiza según tu negocio",
-      "puntos": [
-        "Un plan con prioridades y fechas límite",
-        "Tus redes sociales y tus anuncios en Facebook e Instagram, con el presupuesto que tú eliges desde $5 al día",
-        "Revisamos los números contigo cada mes y ajustamos"
-      ],
-      "cta": "Pedir cotización"
-    },
-    "advice": {
-      "kicker": "Empieza aquí",
-      "name": "Asesoría de negocio",
-      "price": "{price} · Diagnóstico completo",
-      "puntos": [
-        "Comparamos tu negocio con tu competencia",
-        "Una estrategia clara para cada problema, con fechas límite",
-        "Tu plan en PDF en {days} días hábiles"
-      ],
-      "cta": "Quiero mi diagnóstico"
-    },
-    "resenasKicker": "Reseñas",
+    "pasosTitle": "Tres pasos, y el primero es el diagnóstico.",
+    "pasos": [
+      {
+        "title": "Diagnóstico de {price}",
+        "text": "Estudiamos tu negocio y tu competencia. PDF en {days} días hábiles."
+      },
+      {
+        "title": "Estrategia con fechas",
+        "text": "Qué hacer primero, cuánto cuesta y para cuándo."
+      },
+      {
+        "title": "La ejecutamos y medimos",
+        "text": "Cada mes revisamos los números contigo y ajustamos."
+      }
+    ],
+    "pruebaKicker": "Nuestro trabajo",
+    "pruebaTitle": "Websites que hicimos para nuestros clientes, en línea hoy.",
+    "ancla": "Desliza para ver más. Toca uno para abrir el portafolio.",
+    "verTodo": "Ver todo nuestro trabajo",
+    "resenasTitle": "Lo que dicen nuestros clientes",
     "cincoEstrellas": "5 de 5 estrellas",
-    "cierreTitle": "Cuéntanos qué está frenando tu negocio.",
+    "diagKicker": "Empieza aquí",
+    "diagTitle": "El diagnóstico de {price}",
+    "diagSub": "Lo que revisamos",
+    "diagNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
+    "cierreTitle": "Cuéntanos qué frena tu negocio.",
     "cierreSub": "Te contesta una persona de verdad, en español o en inglés. Si no podemos ayudarte, te lo decimos.",
+    "desde": "Desde Miami para EE. UU. y Latinoamérica",
     "showAlt": "Portada de {nombre}"
   },
   "landings": {
@@ -775,22 +808,22 @@
       "websiteDesignMiami": "Diseño web en Miami",
       "restaurantWebsites": "Páginas web para restaurantes",
       "bookingWebsites": "Páginas web con citas",
-      "footerTitle": "Websites",
+      "footerTitle": "Páginas web",
       "byIndustry": "Por tipo de negocio"
     },
     "common": {
       "seeExamples": "Ver ejemplos reales",
-      "seeShowcase": "Ver todos nuestros trabajos en el showcase",
+      "seeShowcase": "Ver todos nuestros trabajos en el portafolio",
       "examplesKicker": "En línea hoy",
       "includedKicker": "Qué incluye",
       "priceKicker": "Precio",
       "priceNote": "Contrato de 12 meses. Lista en menos de un mes, o te devolvemos tu primer pago.",
       "complexNote": "El delivery con logística, las clases virtuales o las integraciones a la medida van en el Website Complejo, que se cotiza en una llamada.",
       "diagnosticKicker": "¿Por dónde empiezo?",
-      "diagnosticTitle": "Empieza con el Full Diagnostic",
+      "diagnosticTitle": "Empieza con el Diagnóstico completo",
       "diagnosticBody": "Revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y te mandamos un PDF con lo que conviene arreglar primero y para cuándo.",
       "diagnosticNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
-      "diagnosticCta": "Quiero el Full Diagnostic",
+      "diagnosticCta": "Quiero el Diagnóstico completo",
       "contactCta": "O háblanos primero",
       "faqTitle": "Preguntas frecuentes",
       "moreTitle": "Páginas web para otros negocios",
@@ -862,7 +895,7 @@
         },
         {
           "q": "¿Y si no sé qué necesita mi negocio?",
-          "a": "Empieza por el Full Diagnostic: por {diagnostic} revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y en {days} días hábiles te mandamos un PDF con lo que conviene arreglar primero."
+          "a": "Empieza por el Diagnóstico completo: por {diagnostic} revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y en {days} días hábiles te mandamos un PDF con lo que conviene arreglar primero."
         }
       ]
     },

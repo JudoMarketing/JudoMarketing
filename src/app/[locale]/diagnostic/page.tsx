@@ -7,8 +7,11 @@ import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 import Icono, { type IconName } from "@/components/Icono";
 
 /**
- * Full Diagnostic (Junior, 14 de noviembre de 2026): el diagnóstico completo
- * del website y de la presencia en internet de un negocio, por un solo pago.
+ * Full Diagnostic, en español «Diagnóstico completo» (Junior, 14 de noviembre
+ * de 2026): el diagnóstico completo del website y de la presencia en internet
+ * de un negocio, por un solo pago. Desde el 14 de diciembre es la acción
+ * principal de todo el sitio, y la página habla como se busca: «website
+ * audit», «SEO audit», «auditoría SEO», «diagnóstico de marketing digital».
  *
  * Es el mismo tipo de informe que las auditorías que ya hicimos (NV Labs, Sr.
  * de los Tacos): Google, Maps, la IA, el website, las redes, la competencia,
@@ -158,11 +161,14 @@ export default async function DiagnosticPage({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Service",
-            name: "Full Diagnostic",
-            serviceType: locale === "es" ? "Diagnóstico de website y presencia en internet" : "Website and online presence diagnostic",
+            name: locale === "es" ? "Diagnóstico completo" : "Full Diagnostic",
+            serviceType:
+              locale === "es"
+                ? "Auditoría SEO y de página web, diagnóstico de marketing digital"
+                : "Website audit, SEO audit and online presence audit",
             description: t("subtitle"),
             url: `${SITE_URL}${ruta}`,
-            areaServed: ["US", "Latin America"],
+            areaServed: ["United States", "Latin America"],
             provider: { "@type": "Organization", name: "Judo Marketing", url: SITE_URL },
             offers: {
               "@type": "Offer",

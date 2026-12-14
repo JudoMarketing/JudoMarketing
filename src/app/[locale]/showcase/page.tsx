@@ -4,6 +4,7 @@ import Reveal from "@/components/Reveal";
 import PortfolioGrid from "@/components/PortfolioGrid";
 import { trabajosPublicados } from "@/lib/portfolio";
 import { pageMetadata } from "@/lib/seo";
+import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 
 // Se refresca solo cada dos minutos: lo que Administración active o
 // deshabilite aparece o desaparece sin tener que desplegar nada.
@@ -52,9 +53,19 @@ export default async function PortfolioPage({
             <p className="mx-auto mt-3 max-w-xl text-judo-fog/65">
               {t("ctaText")}
             </p>
-            <Link href="/contact" className="btn-3d mt-6 inline-block px-8 py-3">
-              {t("ctaButton")}
-            </Link>
+            {/* La acción principal del sitio es el diagnóstico de $99; la
+                secundaria, la videollamada (Junior, 14 dic 2026). */}
+            <div className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+              <Link href="/diagnostic" className="btn-3d inline-block px-8 py-3">
+                {t("ctaButton", { price: usd(PRECIO_DIAGNOSTICO) })}
+              </Link>
+              <Link
+                href={{ pathname: "/contact", hash: "agendar" }}
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-judo-fog/75 underline decoration-judo-lilac/40 underline-offset-4 transition hover:text-judo-fog"
+              >
+                {t("ctaCall")}
+              </Link>
+            </div>
           </div>
         </Reveal>
       </section>

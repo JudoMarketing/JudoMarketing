@@ -43,7 +43,7 @@ const PACHY: Ejemplo = {
   url: "https://pachypinchos.com",
   categoria: "food",
   descripcion: {
-    es: "Se pide en la misma web, sin apps de terceros: pickup o delivery, y la orden va directo a la cocina.",
+    es: "Se pide en la misma web, sin apps de terceros, para recoger o a domicilio. La orden va a la cocina.",
     en: "Customers order on the site, no third-party apps: pickup or delivery, straight to the kitchen.",
   },
 };
@@ -54,7 +54,7 @@ const ZANOAH: Ejemplo = {
   url: "https://zanoah.shop",
   categoria: "food",
   descripcion: {
-    es: "Postres saludables en Miami. El cliente pide en la web, con delivery por Miami o pickup.",
+    es: "Postres saludables en Miami. El cliente pide en la web, con entrega en Miami o para recoger.",
     en: "Healthy desserts in Miami. Customers order on the site, for delivery across Miami or pickup.",
   },
 };
@@ -103,24 +103,72 @@ const VANVENTURE: Ejemplo = {
   },
 };
 
+/**
+ * Los sitios del showcase que sirven de prueba, por nombre. Los usan también
+ * las páginas de servicio (src/content/servicios.ts).
+ */
+export const SITIOS = {
+  pachy: PACHY,
+  zanoah: ZANOAH,
+  denali: DENALI,
+  johan: JOHAN,
+  deliveryRush: DELIVERY_RUSH,
+  vanventure: VANVENTURE,
+} as const;
+export type Sitio = keyof typeof SITIOS;
+
 /** Dos por página: el PortfolioGrid va de dos en dos y así las filas quedan parejas. */
-const EJEMPLOS: Record<Landing, Ejemplo[]> = {
-  websiteDesignMiami: [DELIVERY_RUSH, VANVENTURE],
-  restaurantWebsites: [PACHY, ZANOAH],
-  bookingWebsites: [DENALI, JOHAN],
+const EJEMPLOS: Record<Landing, Sitio[]> = {
+  websiteDesignMiami: ["deliveryRush", "vanventure"],
+  restaurantWebsites: ["pachy", "zanoah"],
+  bookingWebsites: ["denali", "johan"],
 };
+
+/**
+ * Dónde atiende cada página (el areaServed de su Service). Solo la de Miami
+ * es local; las de restaurantes y citas sirven a todo EE. UU. y Latinoamérica
+ * (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026).
+ */
+export const AREA_LANDING: Record<Landing, "miami" | "internacional"> = {
+  websiteDesignMiami: "miami",
+  restaurantWebsites: "internacional",
+  bookingWebsites: "internacional",
+};
+
+/** EE. UU. y Latinoamérica, como lo declara el JSON-LD de las páginas que no son locales. */
+export const AREA_INTERNACIONAL = [
+  { "@type": "Country", name: "United States" },
+  { "@type": "Place", name: "Latin America" },
+];
+
+/** Miami y el sur de Florida, solo para las páginas locales. */
+export const AREA_MIAMI = [
+  { "@type": "City", name: "Miami", containedInPlace: { "@type": "State", name: "Florida" } },
+  { "@type": "AdministrativeArea", name: "South Florida" },
+];
 
 /**
  * Pega las dos últimas palabras con un espacio que no se parte, para que
  * ninguna quede sola en la última línea (en la ficha y en los títulos).
+ * Solo si las dos juntas son cortas (13 letras o menos): «Diagnóstico
+ * completo» y «negocios pequeños» pegados no cabían en un título a 360 px de
+ * ancho y la página se salía por el lado (14 dic 2026).
  */
 export function sinPalabraSola(texto: string): string {
+  const m = texto.match(/(\S+)\s+(\S+)\s*$/);
+  if (!m || m[1].length + m[2].length > 13) return texto;
   return texto.replace(/\s+(\S+)\s*$/, "\u00a0$1");
 }
 
 /** Los ejemplos de una página, con la forma que pinta PortfolioGrid. */
 export function ejemplosDe(landing: Landing): Trabajo[] {
-  return EJEMPLOS[landing].map((e) => {
+  return trabajosDe(EJEMPLOS[landing]);
+}
+
+/** Unos sitios del showcase, con la forma que pinta PortfolioGrid. */
+export function trabajosDe(sitios: readonly Sitio[]): Trabajo[] {
+  return sitios.map((clave) => {
+    const e = SITIOS[clave];
     const video = videoDePortada(e.dominio);
     return {
       nombre: sinPalabraSola(e.nombre),
@@ -138,5 +186,9 @@ export function ejemplosDe(landing: Landing): Trabajo[] {
 
 /** Los nombres de los ejemplos, para el texto plano de llms.txt. */
 export function nombresDeEjemplos(landing: Landing): string[] {
-  return EJEMPLOS[landing].map((e) => `${e.nombre} (${e.url})`);
+  return nombresDeSitios(EJEMPLOS[landing]);
+}
+
+export function nombresDeSitios(sitios: readonly Sitio[]): string[] {
+  return sitios.map((clave) => `${SITIOS[clave].nombre} (${SITIOS[clave].url})`);
 }

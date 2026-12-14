@@ -91,9 +91,13 @@ export default function BotonDiagnostico({ precio, className = "" }: { precio: s
       >
         <form onSubmit={enviar} className="p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
-            <h2 id={tituloId} className="text-left text-2xl font-bold leading-tight">
+            {/* <p> y no <h2>: la página trae dos botones y la forma va dentro
+                de cada uno, así que el título salía dos veces entre los
+                encabezados que leen Google y la IA. El diálogo se nombra con
+                aria-labelledby. */}
+            <p id={tituloId} className="text-left text-2xl font-bold leading-tight">
               {t("formTitle")}
-            </h2>
+            </p>
             <button
               type="button"
               onClick={cerrar}
@@ -123,7 +127,7 @@ export default function BotonDiagnostico({ precio, className = "" }: { precio: s
                   required={!sinWeb}
                   disabled={sinWeb || cargando}
                   maxLength={200}
-                  placeholder={sinWeb ? "" : "tunegocio.com"}
+                  placeholder={sinWeb ? "" : t("formWebsitePlaceholder")}
                   autoComplete="url"
                   className={campo}
                 />

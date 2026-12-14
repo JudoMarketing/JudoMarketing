@@ -3,21 +3,33 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { IconoRed, PERFIL_GOOGLE, REDES } from "./SocialLinks";
 import { LANDINGS, RUTA_LANDING, sinPalabraSola } from "@/content/landings";
+import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 
 /**
- * Pie de página en cinco bloques: marca, navegación, websites por tipo de
- * negocio (las páginas para buscadores), contacto y redes.
- * Antes era una sola columna con todo apilado y se leía amontonado; separado
- * así, cada cosa se encuentra de un vistazo.
+ * Pie de página en cinco bloques: marca, navegación, servicios (una página por
+ * búsqueda), páginas por tipo de negocio y contacto con las redes.
+ *
+ * Sitio nuevo (Junior, 14 dic 2026): el pie enlaza las seis páginas de
+ * servicio; «Diseño web en Miami» queda como una de las páginas locales, junto
+ * a las de cada rubro, y «Salud mental» pasa de la navegación a esa lista.
  */
 
 const NAVEGACION = [
   { href: "/", key: "home" },
   { href: "/services", key: "services" },
-  { href: "/mental-health", key: "mentalHealth" },
   { href: "/showcase", key: "showcase" },
   { href: "/about", key: "about" },
   { href: "/contact", key: "contact" },
+] as const;
+
+/** Las páginas de servicio, en el orden de /services. */
+const SERVICIOS = [
+  { href: "/seo", key: "seo" },
+  { href: "/google-ads", key: "googleAds" },
+  { href: "/social-media-ads", key: "socialAds" },
+  { href: "/growth-strategy", key: "growth" },
+  { href: "/website-design", key: "websiteDesign" },
+  { href: "/app-development", key: "appDevelopment" },
 ] as const;
 
 export default function Footer() {
@@ -27,8 +39,7 @@ export default function Footer() {
   const tWebs = useTranslations("landings.nav");
   const year = new Date().getFullYear();
 
-  const titulo =
-    "mb-3 text-xs font-semibold tracking-wider text-judo-fog/60 uppercase";
+  const titulo = "mb-3 text-xs font-semibold tracking-wider text-judo-fog/60 uppercase";
   const enlace = "text-judo-fog/60 transition hover:text-judo-lilac";
 
   return (
@@ -44,13 +55,12 @@ export default function Footer() {
               height={96}
               className="h-12 w-12 object-contain"
             />
-            <p className="mt-4 max-w-xs leading-relaxed font-semibold text-judo-fog">
-              {t("tagline")}
-            </p>
+            <p className="mt-4 max-w-xs leading-relaxed font-semibold text-judo-fog">{t("tagline")}</p>
+            <p className="mt-2 max-w-xs leading-relaxed text-judo-fog/60">{t("desde")}</p>
           </div>
 
           {/* Navegación */}
-          <nav>
+          <nav aria-label={t("navTitle")}>
             <p className={titulo}>{t("navTitle")}</p>
             <ul className="flex flex-col gap-2.5">
               {NAVEGACION.map((item) => (
@@ -60,12 +70,32 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/diagnostic" className={enlace}>
+                  {tNav("diagnostic", { price: usd(PRECIO_DIAGNOSTICO) })}
+                </Link>
+              </li>
             </ul>
           </nav>
 
-          {/* Websites por tipo de negocio: las páginas para buscadores */}
-          <nav>
-            <p className={titulo}>{tWebs("footerTitle")}</p>
+          {/* Servicios: una página por búsqueda */}
+          <nav aria-label={t("servicesTitle")}>
+            <p className={titulo}>{t("servicesTitle")}</p>
+            <ul className="flex flex-col gap-2.5">
+              {SERVICIOS.map((s) => (
+                <li key={s.key}>
+                  <Link href={s.href} className={enlace}>
+                    {t(`servicios.${s.key}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Por tipo de negocio: la página local de Miami, las de cada rubro
+              y la de salud mental */}
+          <nav aria-label={tWebs("byIndustry")}>
+            <p className={titulo}>{tWebs("byIndustry")}</p>
             <ul className="flex flex-col gap-2.5">
               {LANDINGS.map((l) => (
                 <li key={l}>
@@ -74,10 +104,15 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/mental-health" className={enlace}>
+                  {tNav("mentalHealth")}
+                </Link>
+              </li>
             </ul>
           </nav>
 
-          {/* Contacto */}
+          {/* Contacto y redes */}
           <div>
             <p className={titulo}>{t("contactTitle")}</p>
             <ul className="flex flex-col gap-2.5">
@@ -102,11 +137,7 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
-          </div>
-
-          {/* Redes */}
-          <div>
-            <p className={titulo}>{t("socialTitle")}</p>
+            <p className={`${titulo} mt-6`}>{t("socialTitle")}</p>
             <ul className="flex flex-col gap-2.5">
               {REDES.map((red) => (
                 <li key={red.id}>

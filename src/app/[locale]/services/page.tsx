@@ -3,7 +3,6 @@ import { useTranslations } from "next-intl";
 import { use } from "react";
 import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
-import EleccionContacto from "@/components/EleccionContacto";
 import { ArteAnuncios, ArteApps, ArteWebsites } from "@/components/ServiceArt";
 import Icono, { type IconName } from "@/components/Icono";
 import { pageMetadata } from "@/lib/seo";
@@ -25,25 +24,28 @@ import {
 } from "@/lib/pricing";
 
 /**
- * Los servicios de Judo, en el orden en que Junior los nombró (7 de diciembre
- * de 2026): «Websites, App development & Automations, Full Diagnostic, Paid
- * ADS (set your budget)». Cada uno con su color (clases .svc-* en
- * globals.css), su sección y poco texto.
+ * Los servicios de Judo (Junior, 14 de diciembre de 2026; antes, el orden del
+ * 7 de diciembre). Estrategias para escalar negocios en internet y ganarle a
+ * la competencia, en este orden:
  *
- * - Websites: Esencial (precio) y Complejo (se cotiza).
+ * - SEO (posicionamiento en buscadores): solo lo que Judo hace de verdad en
+ *   cada sitio (CEREBRO, sección 11): una página por búsqueda, títulos y datos
+ *   que leen Google, Bing y la IA, Perfil de Google, Search Console y Bing, y
+ *   la medición de cada mes. Sin precio publicado: va en el plan mensual que
+ *   sale del diagnóstico. No se prometen posiciones.
+ * - Anuncios pagados (Google, Facebook e Instagram): el cliente pone el
+ *   presupuesto, desde $5 al día, y lo paga directo a Meta o Google.
+ * - Websites: Esencial (precio de pricing.json) y Complejo (se cotiza).
  * - Apps y automatizaciones: Apps de teléfono (precio) y Automatizaciones (se
- *   cotizan). Solo se promete lo que Judo ya hace en su propio sitio: el chat
- *   que contesta y agenda, los correos y recordatorios, los formularios que
- *   llegan al panel, Google Calendar y Meet, los reportes por correo.
- * - Full Diagnostic: $99, con su página.
- * - Paid Ads: el cliente pone el presupuesto y lo paga directo a Meta o
- *   Google; Judo arma, mide y ajusta las campañas dentro del plan mensual que
- *   sale del Full Diagnostic (decisión del 4 de diciembre). Sin precio de
- *   manejo: Junior no lo ha fijado. No se prometen resultados.
+ *   cotizan; solo lo que Judo ya hace en su propio sitio).
+ *
+ * Arriba, «Empieza aquí: diagnóstico $99», y cada sección cierra con el
+ * diagnóstico: es la acción principal del sitio. «Iniciar» (pagar el plan)
+ * sigue en las tarjetas con precio, pero como enlace secundario. Cada sección
+ * enlaza a su página de servicio (una por búsqueda).
  *
  * JuditoADS y Juditos son negocios aparte que Judo Marketing administra
- * (Junior, 25 de noviembre de 2026): viven solo en el menú de arriba, que
- * enlaza a sus apps. Aquí no se ofrecen ni se ponen sus precios.
+ * (Junior, 25 de noviembre de 2026): viven solo en el menú de arriba.
  */
 export const revalidate = 3600;
 
@@ -59,21 +61,12 @@ export async function generateMetadata({
 type DiffItem = { title: string; description: string };
 type FaqItem = { q: string; a: string };
 
-/** La entrada: lo que hace Judo, de un vistazo y con su color. */
-const FAMILIAS: readonly {
-  id: string;
-  clase: string;
-  icono: IconName;
-  kicker: string;
-  titulo: string;
-  /** Lo que va entre paréntesis después del nombre, en el color de la familia. */
-  extra?: string;
-  sub: string;
-}[] = [
-  { id: "websites", clase: "svc-websites", icono: "navegador", kicker: "kicker.websites", titulo: "sections.websitesTitle", sub: "sections.websitesSub" },
-  { id: "apps", clase: "svc-ai", icono: "chispa", kicker: "kicker.apps", titulo: "sections.appsTitle", sub: "sections.appsCardSub" },
-  { id: "diagnostic", clase: "svc-diag", icono: "brujula", kicker: "kicker.diagnostic", titulo: "diagnostic.title", sub: "sections.diagnosticSub" },
-  { id: "ads", clase: "svc-ads", icono: "crecer", kicker: "kicker.ads", titulo: "sections.adsTitle", extra: "sections.adsBudget", sub: "sections.adsCardSub" },
+/** El índice de la página: un salto a cada sección, con su color. */
+const INDICE: readonly { id: string; clase: string; icono: IconName; titulo: string }[] = [
+  { id: "seo", clase: "svc-websites", icono: "buscar", titulo: "sections.seoTitle" },
+  { id: "ads", clase: "svc-ads", icono: "crecer", titulo: "sections.adsTitle" },
+  { id: "websites", clase: "svc-websites", icono: "navegador", titulo: "sections.websitesTitle" },
+  { id: "apps", clase: "svc-ai", icono: "chispa", titulo: "sections.appsTitle" },
 ];
 
 /**
@@ -84,6 +77,10 @@ const POR_NEGOCIO = [
   ...LANDINGS.map((l) => ({ href: RUTA_LANDING[l], etiqueta: l })),
   { href: "/mental-health" as const, etiqueta: "mentalHealth" as const },
 ];
+
+/** El enlace discreto (la acción secundaria). */
+const DISCRETO =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-judo-fog/75 underline decoration-[var(--svc-luz)]/40 underline-offset-4 transition hover:text-judo-fog";
 
 export default function ServicesPage({
   params,
@@ -96,7 +93,10 @@ export default function ServicesPage({
   const tWebs = useTranslations("landings.nav");
   const tNav = useTranslations("nav");
 
+  const precio = usd(PRECIO_DIAGNOSTICO);
   const presupuesto = usd(PRESUPUESTO_MINIMO_ANUNCIOS);
+  const conDatos = (texto: string) =>
+    texto.replace("{price}", precio).replace("{days}", String(DIAS_DIAGNOSTICO));
   const diffs = t.raw("diff.items") as DiffItem[];
   const faqs = (t.raw("faq.items") as FaqItem[]).map((faq) => ({
     q: faq.q,
@@ -106,7 +106,7 @@ export default function ServicesPage({
       .replace("{oneTime}", pagoUnicoTexto("essential") ?? "")
       .replace("{complex}", t("complex.customShort"))
       .replace("{apps}", precioTexto("apps"))
-      .replace("{diagnostic}", usd(PRECIO_DIAGNOSTICO))
+      .replace("{diagnostic}", precio)
       .replace("{budget}", presupuesto),
   }));
 
@@ -147,8 +147,9 @@ export default function ServicesPage({
   /**
    * Una tarjeta de plan. `clave` es el grupo de textos (essential, complex,
    * apps, automations). Lo que no tiene precio publicado se cotiza: en vez
-   * del precio dice «Precio a la medida» y el botón abre los dos caminos de
-   * contacto (EleccionContacto).
+   * del precio dice «Precio a la medida». El enlace de abajo es secundario
+   * (pagar el plan, o agendar la llamada para cotizar): la acción principal
+   * de la sección es el diagnóstico.
    */
   const tarjeta = (clave: "essential" | "complex" | "apps" | "automations", i: number) => {
     const features = t.raw(`${clave}.features`) as string[];
@@ -175,13 +176,17 @@ export default function ServicesPage({
               </li>
             ))}
           </ul>
-          {conPrecio ? (
-            <Link href={{ pathname: "/pay", query: { plan: clave } }} className="svc-btn mt-7">
-              {t("start")}&nbsp;→
-            </Link>
-          ) : (
-            <EleccionContacto className="mt-7" />
-          )}
+          <div className="mt-6">
+            {conPrecio ? (
+              <Link href={{ pathname: "/pay", query: { plan: clave } }} className={DISCRETO}>
+                {t("start")} →
+              </Link>
+            ) : (
+              <Link href={{ pathname: "/contact", hash: "agendar" }} className={DISCRETO}>
+                {t("chooser.book")} →
+              </Link>
+            )}
+          </div>
         </div>
       </Reveal>
     );
@@ -211,6 +216,21 @@ export default function ServicesPage({
     </Reveal>
   );
 
+  /**
+   * El cierre de cada sección: el diagnóstico (la acción principal) y la
+   * página de ese servicio, para quien quiere leer más.
+   */
+  const cierre = (enlaces: React.ReactNode) => (
+    <Reveal className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-8">
+      <div className="w-full sm:w-auto">
+        <Link href="/diagnostic" className="svc-btn whitespace-nowrap">
+          {t("cierre.cta")}&nbsp;→
+        </Link>
+      </div>
+      <span className="flex flex-col items-center sm:flex-row sm:gap-6">{enlaces}</span>
+    </Reveal>
+  );
+
   const tituloAnuncios = (
     <>
       {t("sections.adsTitle")}{" "}
@@ -222,7 +242,7 @@ export default function ServicesPage({
 
   return (
     <div className="judo-glow">
-      {/* ── ENTRADA: los cuatro servicios, de un vistazo y con su color ── */}
+      {/* ── ENTRADA: qué hacemos y por dónde empezar ───────────────────── */}
       <section className="mx-auto max-w-6xl px-6 pt-20 pb-4 text-center">
         <h1 className="hero-in text-4xl font-bold sm:text-6xl">{t("title")}</h1>
         <p
@@ -232,49 +252,156 @@ export default function ServicesPage({
           {t("subtitle")}
         </p>
 
+        {/* Empieza aquí: el diagnóstico de $99 */}
         <div
-          className="hero-in mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="svc svc-diag hero-in mx-auto mt-10 max-w-4xl"
           style={{ animationDelay: "calc(var(--tiempo) * 2)" }}
         >
-          {FAMILIAS.map((f) => (
-            <a
-              key={f.id}
-              href={`#${f.id}`}
-              className={`svc ${f.clase} svc-card flex flex-col p-6 text-left`}
+          <div className="svc-card flex flex-col items-center gap-5 p-6 text-center sm:p-7 md:flex-row md:text-left">
+            <span
+              className="flex h-12 w-12 flex-none items-center justify-center rounded-xl"
+              style={{
+                color: "var(--svc-luz)",
+                background: "color-mix(in srgb, var(--svc) 16%, transparent)",
+                border: "1px solid color-mix(in srgb, var(--svc) 35%, transparent)",
+              }}
             >
-              <span style={{ color: "var(--svc-luz)" }}>
-                <Icono nombre={f.icono} tamano={26} />
-              </span>
-              <p
-                className="mt-3 text-xs font-bold tracking-wide uppercase"
-                style={{ color: "var(--svc-luz)" }}
-              >
-                {t(f.kicker)}
+              <Icono nombre="brujula" tamano={26} />
+            </span>
+            <div className="flex-1">
+              <p className="text-xs font-bold tracking-wide uppercase" style={{ color: "var(--svc-luz)" }}>
+                {t("empieza.kicker")}
               </p>
-              <p className="mt-1 text-xl font-bold text-balance">
-                {t(f.titulo)}
-                {f.extra && (
-                  <>
-                    {" "}
-                    <span className="text-base font-semibold" style={{ color: "var(--svc-luz)" }}>
-                      {t(f.extra)}
-                    </span>
-                  </>
-                )}
-              </p>
-              <p className="mt-1.5 text-sm text-pretty text-judo-fog/60">
-                {t(f.sub, { budget: presupuesto })}
-              </p>
-            </a>
-          ))}
+              <p className="mt-1 text-2xl font-bold">{conDatos(t.raw("empieza.title") as string)}</p>
+              <p className="mt-1 text-sm text-pretty text-judo-fog/65">{conDatos(t.raw("empieza.text") as string)}</p>
+            </div>
+            {/* .svc-btn mide el 100 % (CSS sin capa, le gana a w-auto): el ancho lo pone esta caja */}
+            <div className="w-full flex-none md:w-auto">
+              <Link href="/diagnostic" className="svc-btn whitespace-nowrap">
+                {t("empieza.cta")}&nbsp;→
+              </Link>
+            </div>
+          </div>
         </div>
+
+        {/* Índice: un salto a cada servicio */}
+        <nav
+          aria-label={t("indice")}
+          className="hero-in mt-8"
+          style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
+        >
+          <ul className="flex flex-wrap justify-center gap-2">
+            {INDICE.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  className={`svc ${s.clase} inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-judo-fog/85 transition hover:text-judo-fog`}
+                  style={{ borderColor: "color-mix(in srgb, var(--svc) 45%, transparent)" }}
+                >
+                  <span style={{ color: "var(--svc-luz)" }}>
+                    <Icono nombre={s.icono} tamano={16} />
+                  </span>
+                  {t(s.titulo)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      {/* ── SEO ──────────────────────────────────────────────────────── */}
+      <section id="seo" className="svc svc-websites mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12">
+        {cabecera(
+          "buscar",
+          t("kicker.seo"),
+          t("sections.seoTitle"),
+          t("sections.seoSub"),
+          <ArteSeo
+            consulta={t("seoArte.consulta")}
+            negocio={t("seoArte.negocio")}
+            dominio={t("seoArte.dominio")}
+            className="w-full max-w-md justify-self-center lg:justify-self-end"
+          />,
+        )}
+        <Reveal>
+          <div className="svc-card mt-12 p-7 sm:p-9">
+            <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+              <div>
+                <h3 className="text-2xl font-bold text-balance sm:text-3xl">{t("seo.title")}</h3>
+                <ul className="mt-6 space-y-2.5">
+                  {(t.raw("seo.features") as string[]).map((feature) => (
+                    <li key={feature} className="svc-check text-sm text-judo-fog/80">
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-sm text-pretty text-judo-fog/55">{t("seo.honest")}</p>
+              </div>
+              <div className="text-center md:text-left">
+                <p className="display text-2xl font-bold text-balance sm:text-3xl">{t("seo.price")}</p>
+                <p className="mt-2 text-sm text-pretty text-judo-fog/60">{t("seo.priceNote")}</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+        {cierre(
+          <Link href="/seo" className={DISCRETO}>
+            {t("cierre.seo")} →
+          </Link>,
+        )}
+      </section>
+
+      {/* ── ANUNCIOS PAGADOS (TÚ PONES EL PRESUPUESTO) ───────────────────
+          El presupuesto es del cliente y va directo a Meta o Google. Lo de
+          Judo va dentro del plan mensual que sale del diagnóstico, por eso el
+          botón lleva al diagnóstico y no a un pago. */}
+      <section id="ads" className="svc svc-ads mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12">
+        {cabecera(
+          "crecer",
+          t("kicker.ads"),
+          tituloAnuncios,
+          t("sections.adsSub"),
+          <ArteAnuncios className="w-full max-w-xl justify-self-center lg:justify-self-end" />,
+        )}
+        <Reveal>
+          <div className="svc-card mt-12 p-7 sm:p-9">
+            <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+              <div>
+                <h3 className="text-2xl font-bold text-balance sm:text-3xl">{t("ads.title")}</h3>
+                <ul className="mt-6 space-y-2.5">
+                  {(t.raw("ads.features") as string[]).map((feature) => (
+                    <li key={feature} className="svc-check text-sm text-judo-fog/80">
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-sm text-pretty text-judo-fog/55">{t("ads.honest")}</p>
+              </div>
+              <div className="text-center md:text-left">
+                <p>
+                  <span className="align-top text-sm text-judo-fog/50">{t("from")} </span>
+                  <span className="display-num text-5xl font-bold">{presupuesto}</span>
+                  <span style={{ color: "var(--svc-luz)" }}>{t("ads.perDay")}</span>
+                </p>
+                <p className="mt-2 text-sm text-pretty text-judo-fog/60">{t("ads.budgetNote")}</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+        {cierre(
+          <>
+            <Link href="/google-ads" className={DISCRETO}>
+              {t("cierre.google")} →
+            </Link>
+            <Link href="/social-media-ads" className={DISCRETO}>
+              {t("cierre.social")} →
+            </Link>
+          </>,
+        )}
       </section>
 
       {/* ── WEBSITES ─────────────────────────────────────────────────── */}
-      <section
-        id="websites"
-        className="svc svc-websites mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12"
-      >
+      <section id="websites" className="svc svc-websites mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12">
         {cabecera(
           "navegador",
           t("kicker.websites"),
@@ -304,13 +431,15 @@ export default function ServicesPage({
             ))}
           </ul>
         </nav>
+        {cierre(
+          <Link href="/website-design" className={DISCRETO}>
+            {t("cierre.websites")} →
+          </Link>,
+        )}
       </section>
 
-      {/* ── APP DEVELOPMENT & AUTOMATIONS ───────────────────────────── */}
-      <section
-        id="apps"
-        className="svc svc-ai mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12"
-      >
+      {/* ── APPS Y AUTOMATIZACIONES ──────────────────────────────────── */}
+      <section id="apps" className="svc svc-ai mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-20">
         {cabecera(
           "chispa",
           t("kicker.apps"),
@@ -324,84 +453,11 @@ export default function ServicesPage({
         <p className="mt-6 text-center text-xs text-pretty text-judo-fog/45">
           {t("appsNote", { setup: cuotaInicioTexto("apps") })}
         </p>
-      </section>
-
-      {/* ── FULL DIAGNOSTIC ──────────────────────────────────────────────
-          El primer paso para quien no sabe qué necesita. Tiene su propia
-          página con lo que incluye y el pago. */}
-      <section
-        id="diagnostic"
-        className="svc svc-diag mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-12"
-      >
-        <Reveal>
-          <div className="svc-card p-7 sm:p-9">
-            <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
-              <div>
-                <span className="svc-tag"><Icono nombre="brujula" tamano={14} /> {t("diagnostic.kicker")}</span>
-                <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t("diagnostic.title")}</h2>
-                <p className="mt-3 text-pretty text-judo-fog/70">{t("diagnostic.body")}</p>
-              </div>
-              <div className="text-center md:text-left">
-                <p className="display-num text-5xl font-bold">{usd(PRECIO_DIAGNOSTICO)}</p>
-                <p className="mt-2 text-sm text-judo-fog/60">{t("diagnostic.note", { days: DIAS_DIAGNOSTICO })}</p>
-                <Link href="/diagnostic" className="svc-btn mt-5">
-                  {t("diagnostic.cta")}&nbsp;→
-                </Link>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── PAID ADS (SET YOUR BUDGET) ───────────────────────────────────
-          El presupuesto es del cliente y va directo a Meta o Google. Lo de
-          Judo va dentro del plan mensual que sale del Full Diagnostic, por
-          eso el botón lleva al diagnóstico y no a un pago. */}
-      <section
-        id="ads"
-        className="svc svc-ads mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-20"
-      >
-        {cabecera(
-          "crecer",
-          t("kicker.ads"),
-          tituloAnuncios,
-          t("sections.adsSub"),
-          <ArteAnuncios className="w-full max-w-xl justify-self-center lg:justify-self-end" />,
+        {cierre(
+          <Link href="/app-development" className={DISCRETO}>
+            {t("cierre.apps")} →
+          </Link>,
         )}
-        <Reveal>
-          <div className="svc-card mt-12 p-7 sm:p-9">
-            <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
-              <div>
-                <h3 className="text-2xl font-bold text-balance sm:text-3xl">{t("ads.title")}</h3>
-                <ul className="mt-6 space-y-2.5">
-                  {(t.raw("ads.features") as string[]).map((feature) => (
-                    <li key={feature} className="svc-check text-sm text-judo-fog/80">
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 text-sm text-pretty text-judo-fog/55">{t("ads.honest")}</p>
-              </div>
-              <div className="text-center md:text-left">
-                <p>
-                  <span className="align-top text-sm text-judo-fog/50">{t("from")} </span>
-                  <span className="display-num text-5xl font-bold">{presupuesto}</span>
-                  <span style={{ color: "var(--svc-luz)" }}>{t("ads.perDay")}</span>
-                </p>
-                <p className="mt-2 text-sm text-pretty text-judo-fog/60">{t("ads.budgetNote")}</p>
-                <Link href="/diagnostic" className="svc-btn mt-5">
-                  {t("ads.cta")}&nbsp;→
-                </Link>
-                <Link
-                  href="/contact"
-                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold text-judo-fog/75 underline decoration-[var(--svc-luz)]/40 underline-offset-4 transition hover:text-judo-fog"
-                >
-                  {t("ads.talk")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </section>
 
       {/* ── POR QUÉ CON NOSOTROS ─────────────────────────────────────── */}
@@ -413,15 +469,10 @@ export default function ServicesPage({
           {diffs.map((diff, i) => (
             <Reveal key={diff.title} paso={i}>
               <div className="svc svc-card h-full p-5 text-center">
-                <h3
-                  className="text-sm font-bold"
-                  style={{ color: "var(--svc-luz)" }}
-                >
+                <h3 className="text-sm font-bold" style={{ color: "var(--svc-luz)" }}>
                   {diff.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-judo-fog/60">
-                  {diff.description}
-                </p>
+                <p className="mt-2 text-xs leading-relaxed text-judo-fog/60">{diff.description}</p>
               </div>
             </Reveal>
           ))}
@@ -462,6 +513,64 @@ export default function ServicesPage({
           }}
         />
       </section>
+    </div>
+  );
+}
+
+/**
+ * El dibujo del SEO: una búsqueda y tu negocio arriba en los resultados. Es
+ * una ilustración (no hay render en public/servicios para el SEO), hecha con
+ * los mismos colores de la familia; no muestra una posición real de nadie.
+ */
+function ArteSeo({
+  consulta,
+  negocio,
+  dominio,
+  className = "",
+}: {
+  consulta: string;
+  negocio: string;
+  dominio: string;
+  className?: string;
+}) {
+  const linea = "block h-2 rounded-full bg-white/10";
+  return (
+    <div aria-hidden className={`relative isolate ${className}`}>
+      <div className="svc-halo absolute inset-0 -z-10 scale-110 rounded-full blur-2xl" />
+      <div className="svc-card p-5 sm:p-6">
+        {/* La barra de búsqueda */}
+        <div className="flex items-center gap-3 rounded-full border border-white/15 bg-judo-black/60 px-4 py-2.5">
+          <span style={{ color: "var(--svc-luz)" }}>
+            <Icono nombre="buscar" tamano={18} />
+          </span>
+          <span className="truncate text-sm text-judo-fog/80">{consulta}</span>
+        </div>
+        {/* Tu negocio, arriba */}
+        <div
+          className="mt-5 rounded-xl p-4"
+          style={{
+            background: "color-mix(in srgb, var(--svc) 14%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--svc) 45%, transparent)",
+          }}
+        >
+          <span className="block text-xs text-judo-fog/55">{dominio}</span>
+          <span className="mt-1 block font-semibold" style={{ color: "var(--svc-luz)" }}>
+            {negocio}
+          </span>
+          <span className="mt-2 flex items-center gap-1.5 text-judo-fog/45">
+            <Icono nombre="pin" tamano={14} />
+            <span className={`${linea} w-2/3`} />
+          </span>
+        </div>
+        {/* Los demás, más abajo */}
+        {[0, 1].map((i) => (
+          <div key={i} className="mt-4 space-y-2 px-4 opacity-70">
+            <span className={`${linea} w-1/3`} />
+            <span className={`${linea} w-3/4`} />
+            <span className={`${linea} w-1/2`} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

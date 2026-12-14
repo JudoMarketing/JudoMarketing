@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Web Design, Apps & AI Marketing in Miami | Judo Marketing",
-    "description": "Miami agency: subscription websites from {price} a month, online stores, booking pages, and mobile apps for small and medium businesses. Serving the US and Latin America in English and Spanish."
+    "title": "Judo Marketing | Digital Marketing Agency, SEO and Ads",
+    "description": "Bilingual digital marketing agency for the US and Latin America: SEO, Google, Facebook and Instagram ads, and websites and apps that sell."
   },
   "nav": {
     "home": "Home",
@@ -10,42 +10,21 @@
     "about": "About Us",
     "contact": "Contact",
     "login": "Juditos",
-    "loginTitle": "Go to",
+    "loginTitle": "Our other apps",
     "loginAds": "JuditoADS",
-    "loginAdsWhat": "Your Facebook and Instagram ads",
-    "loginAi": "AI Assistants",
-    "loginAiWhat": "Your assistant that answers on its own",
-    "mentalHealth": "Mental health"
+    "loginAdsWhat": "Platform to launch your own ads",
+    "loginAi": "Juditos",
+    "loginAiWhat": "AI assistants that answer your customers",
+    "mentalHealth": "Mental health",
+    "diagnostic": "{price} Diagnostic",
+    "menu": "Menu"
   },
   "hero": {
-    "title": "Build Trust,",
-    "titleAccent": "Create Value",
-    "subtitle": "We build websites that make customers trust you, then help you grow online with fast strategies and clear business advice.",
-    "ctaPrimary": "Let's talk about your project",
-    "ctaSecondary": "See our work",
-    "ctaShowcase": "See our work"
-  },
-  "onboarding": {
-    "title": "From first call to live website, in four steps.",
-    "subtitle": "Four steps, no surprises.",
-    "steps": [
-      {
-        "title": "Initial interview",
-        "description": "We get to know your project and tell you honestly whether we can deliver it."
-      },
-      {
-        "title": "Protected subscription",
-        "description": "You pay your subscription, refundable if we don't finish your project in under a month."
-      },
-      {
-        "title": "Your portal, your way",
-        "description": "Once everything is approved, we build your personalized admin portal."
-      },
-      {
-        "title": "Your website is live!",
-        "description": "We launch your website or app, with support and maintenance included."
-      }
-    ]
+    "title": "Outrank your",
+    "titleAccent": "competition online.",
+    "subtitle": "SEO, Google and social media ads, and websites and apps that sell. Start with a {price} diagnostic: we study your business and your competitors and hand you the strategy.",
+    "ctaPrimary": "Get my {price} diagnostic",
+    "ctaCall": "Or book a video call"
   },
   "plans": {
     "title": "Three services",
@@ -119,29 +98,28 @@
   },
   "services": {
     "title": "Services",
-    "subtitle": "We build your website and your apps, automate the repetitive work, tell you what to fix first, and run your ads.",
+    "subtitle": "Strategies to grow your business online and outrank your competition.",
     "note": "Essential Website: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12‑month agreement.",
     "cta": "Let's talk about your project",
     "perMonth": "/mo",
     "from": "from",
     "start": "Get started",
     "sections": {
-      "websitesTitle": "Websites",
-      "websitesSub": "Your business online, with your own admin panel.",
-      "appsTitle": "App development & Automations",
-      "appsSub": "Your app on your customers' phones, and the repetitive work on autopilot.",
-      "appsCardSub": "Your app, and the work that runs on its own.",
-      "diagnosticSub": "We tell you what to fix first, with dates.",
+      "seoTitle": "SEO",
+      "seoSub": "Show up when your customers search on Google, Bing and AI.",
       "adsTitle": "Paid Ads",
       "adsBudget": "(set your budget)",
-      "adsSub": "Campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust.",
-      "adsCardSub": "You set the budget, from {budget} a day."
+      "adsSub": "Google, Facebook and Instagram campaigns that we build, measure and adjust.",
+      "websitesTitle": "Websites",
+      "websitesSub": "Your business online, with your own admin panel.",
+      "appsTitle": "Apps & Automations",
+      "appsSub": "Your app on your customers' phones, and the repetitive work on autopilot."
     },
     "kicker": {
-      "websites": "They find you",
-      "apps": "Less work by hand",
-      "diagnostic": "Where to start",
-      "ads": "More people see you"
+      "seo": "They find you",
+      "ads": "More people see you",
+      "websites": "They buy from you",
+      "apps": "Less work by hand"
     },
     "essential": {
       "name": "Essential",
@@ -192,16 +170,14 @@
     "ads": {
       "title": "You set the budget. We do the work.",
       "features": [
-        "We build your campaigns on Meta and Google",
+        "We build your campaigns on Google, Facebook and Instagram",
         "We measure what each customer costs you",
         "We adjust them with you every month",
-        "Part of the monthly plan that comes out of your Full Diagnostic"
+        "Part of the monthly plan that comes out of your diagnostic"
       ],
       "honest": "We don't promise numbers: we keep what works and turn off what doesn't.",
       "perDay": "/day",
-      "budgetNote": "Your ad budget, paid directly to Meta or Google.",
-      "cta": "Start with the diagnostic",
-      "talk": "Or let's talk first"
+      "budgetNote": "Your ad budget, paid directly to Meta or Google."
     },
     "diffTitle": "Why us",
     "diff": {
@@ -233,16 +209,24 @@
       "title": "Frequently asked questions",
       "items": [
         {
+          "q": "What does your SEO include?",
+          "a": "A page for each search your customers make, titles and data that Google, Bing and AI can read, your Google Business Profile, Search Console and Bing set up, and a monthly check of clicks and position for each search. It's part of the monthly plan that comes out of your diagnostic. We don't promise positions: we measure them."
+        },
+        {
+          "q": "Do you work outside Miami?",
+          "a": "Yes. We're based in Miami and work with businesses across the United States and Latin America, in English and Spanish. Everything can happen online, including a Google Meet video call."
+        },
+        {
+          "q": "How do paid ads work, and how much do I need?",
+          "a": "You set the budget, from {budget} a day, and pay it directly to Meta or Google. We build the campaigns on Google, Facebook and Instagram, measure them and adjust them as part of the monthly plan that comes out of your diagnostic. We don't promise numbers: we keep what works and turn off what doesn't."
+        },
+        {
           "q": "How much does a website cost with Judo Marketing?",
           "a": "Our websites and apps work as a subscription with a 12-month agreement: Essential Websites from {essential} a month (online stores, bookings, services) and Phone Apps from {apps} a month, plus a one-time {setup} setup fee. Pay the full year at once and you pay 10 months instead of 12, with no setup fee: {oneTime} for the Essential Website. Complex Websites (delivery, logistics, integrations) and automations have {complex}: they are quoted on a call. Not sure what you need? The Full Diagnostic reviews your website and your online presence for {diagnostic}. Everything includes design, support, maintenance, and your own admin panel."
         },
         {
           "q": "What can you automate in my business?",
           "a": "The same things we run in our own business: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, emails and reminders that go out on their own, forms that land in your admin panel, and reports sent to your email. Each automation is quoted on a call."
-        },
-        {
-          "q": "How do paid ads work, and how much do I need?",
-          "a": "You set the budget, from {budget} a day, and pay it directly to Meta or Google. We build the campaigns, measure them and adjust them as part of the monthly plan that comes out of your Full Diagnostic strategy. We don't promise numbers: we keep what works and turn off what doesn't."
         },
         {
           "q": "How long does it take to deliver my website?",
@@ -255,14 +239,6 @@
         {
           "q": "What payment methods do you accept?",
           "a": "Credit or debit card and every method Stripe offers, PayPal, Zelle transfer, and USDT crypto (Ethereum network). All payments are in US dollars."
-        },
-        {
-          "q": "Do you only serve Miami?",
-          "a": "From Miami we serve clients across the United States and Latin America, in Spanish and English. The whole process can happen online, including a Google Meet call."
-        },
-        {
-          "q": "What does the monthly fee include?",
-          "a": "Hosting, maintenance, security and daily backups, support, and your admin portal to control your content, users, and sales from one place."
         }
       ]
     },
@@ -277,17 +253,42 @@
     "was": "Was",
     "oneTime": "or the full year at once: {total}, with {free} months free and no setup fee",
     "off": "{pct}% off",
-    "diagnostic": {
-      "kicker": "Not sure where to start?",
-      "title": "Full Diagnostic",
-      "body": "We review your website and your online presence (Google, Maps, AI, your social media and your competitors) and send you a PDF with what we found and what to fix first.",
-      "note": "One payment · PDF in {days} business days · No commitment",
-      "cta": "See the diagnostic"
+    "empieza": {
+      "kicker": "Start here",
+      "title": "{price} diagnostic",
+      "text": "We study your business and your competitors and give you the strategy, with dates. PDF in {days} business days.",
+      "cta": "Get my diagnostic"
+    },
+    "indice": "On this page",
+    "seo": {
+      "title": "We put you where your customers search.",
+      "features": [
+        "A page for each search your customers make",
+        "Titles, descriptions and data Google, Bing and AI can read",
+        "Google Business Profile, Search Console and Bing set up",
+        "Every month we measure clicks and position for each search"
+      ],
+      "honest": "We don't promise positions: we measure them every month and show you the numbers.",
+      "price": "Part of your monthly plan",
+      "priceNote": "Quoted after your diagnostic, based on your business and your competitors."
+    },
+    "cierre": {
+      "cta": "Start with the diagnostic",
+      "seo": "More about SEO",
+      "google": "Google Ads",
+      "social": "Facebook and Instagram ads",
+      "websites": "More about websites",
+      "apps": "More about apps"
+    },
+    "seoArte": {
+      "consulta": "plumber near me",
+      "negocio": "Your business",
+      "dominio": "yourbusiness.com"
     }
   },
   "mascot": {
-    "greeting": "Want more customers? Start with a $99 diagnostic: we compare your business with your competitors.",
-    "chatSoon": "Very soon you'll be able to chat with me right here 💜",
+    "greeting": "Want to outrank your competition? Start with a {price} diagnostic: we compare your business with your competitors.",
+    "chatSoon": "Very soon you'll be able to chat with me right here.",
     "chatTitle": "Chat with me",
     "chatIntro": "Hi! I'm the Judo Marketing mascot. Tell me about your business: what do you do, and what's costing you the most right now? I can also book you a video call right here.",
     "chatPlaceholder": "Write your message…",
@@ -298,8 +299,9 @@
     "juditoYes": "See the diagnostic",
     "juditoNo": "Not now",
     "chatChips": [
-      "I want more customers",
-      "How much is a website?",
+      "I want to show up on Google",
+      "I want ads",
+      "The {price} diagnostic",
       "Book a video call"
     ],
     "chatClose": "Close chat",
@@ -307,12 +309,22 @@
     "chatMiamiTime": "Miami time"
   },
   "footer": {
-    "tagline": "Your business deserves a platform that matches its ambition.",
+    "tagline": "Build Trust, Create Value.",
     "address": "66 W Flagler St Suite 900, Miami, FL 33130",
     "rights": "All rights reserved.",
     "navTitle": "Navigation",
     "contactTitle": "Contact",
-    "socialTitle": "Follow us"
+    "socialTitle": "Follow us",
+    "desde": "From Miami to the US and Latin America, in English and Spanish.",
+    "servicesTitle": "Services",
+    "servicios": {
+      "seo": "SEO services",
+      "googleAds": "Google Ads management",
+      "socialAds": "Facebook and Instagram ads",
+      "growth": "Growth strategy",
+      "websiteDesign": "Website design",
+      "appDevelopment": "App development"
+    }
   },
   "about": {
     "title": "About Us",
@@ -357,7 +369,7 @@
     "emailDesc": "admin@judomarketing.net",
     "addressTitle": "Visit us",
     "maps": "View Google profile",
-    "chatSoon": "Rather type? Chat with our little robot 👾, bottom right.",
+    "chatSoon": "Rather type? Chat with our robot, bottom right.",
     "booking": {
       "title": "Rather jump on a call?",
       "subtitle": "Book your Google Meet call in under a minute.",
@@ -384,7 +396,13 @@
       "smsPolicy": "Privacy Policy"
     },
     "instagramDesc": "See our day-to-day work",
-    "facebookDesc": "Updates and new clients"
+    "facebookDesc": "Updates and new clients",
+    "diag": {
+      "kicker": "Start here",
+      "title": "Not sure what you need? Start with the {price} diagnostic.",
+      "text": "We study your business and your competitors. PDF in {days} business days.",
+      "cta": "Get my diagnostic"
+    }
   },
   "legal": {
     "title": "Service Policy & Terms",
@@ -471,10 +489,11 @@
     "all": "All",
     "visit": "Visit the site",
     "ctaTitle": "Is yours next?",
-    "ctaText": "Tell us what your business needs and we'll tell you honestly whether we can build it, what it costs, and how long it takes.",
-    "ctaButton": "Let's talk about your project",
+    "ctaText": "Start with the diagnostic: we study your business and your competitors and tell you what to build first.",
+    "ctaButton": "Get my {price} diagnostic",
     "empty": "No published work yet.",
-    "wip": "in progress"
+    "wip": "in progress",
+    "ctaCall": "Or book a video call"
   },
   "intake": {
     "title": "Tell us about your business",
@@ -656,8 +675,8 @@
   },
   "diagnostic": {
     "kicker": "Full Diagnostic",
-    "title": "Your website and your online presence, reviewed end to end.",
-    "subtitle": "Before we sell you anything, we measure. You get a PDF report with what we found and what to fix first.",
+    "title": "A full audit of your website, your SEO and your online presence.",
+    "subtitle": "Before we sell you anything, we measure. We compare you with your competitors and send you a PDF with what to fix first.",
     "priceNote": "One payment · PDF in {days} business days · No commitment to hire us",
     "buy": "Get my diagnostic · {price}",
     "opening": "Opening secure payment…",
@@ -706,7 +725,7 @@
       }
     ],
     "getTitle": "What you get",
-    "getText": "A PDF with what we found, what to fix first, and what it costs.",
+    "getText": "A PDF with your website audit, SEO audit and online presence audit: what we found, what to fix first, by when and what it costs.",
     "stepsTitle": "How it works",
     "steps": [
       {
@@ -721,53 +740,67 @@
     ],
     "doneTitle": "Payment received. Thank you!",
     "doneText": "Your Full Diagnostic arrives in your email within {days} business days. If you want to add something (a competitor, another web address), message us on WhatsApp.",
-    "back": "See all services"
+    "back": "See all services",
+    "formWebsitePlaceholder": "yourbusiness.com"
   },
   "home": {
-    "kicker": "Miami, Florida · English & Spanish · A real person answers",
-    "ctaDiagnostic": "Or start with a {price} diagnostic",
-    "ancla": "Websites and apps we've built. Tap one to see it live.",
-    "verTodo": "See all our work",
+    "kicker": "US & Latin America · English & Spanish · A real person answers",
+    "necesitasKicker": "What we do",
+    "necesitasTitle": "What do you need?",
+    "seo": {
+      "kicker": "SEO",
+      "name": "Show up on Google",
+      "text": "Get found when people search for what you sell, on Google, Bing and AI.",
+      "cta": "See SEO"
+    },
+    "ads": {
+      "kicker": "Paid ads",
+      "name": "Ads on Google, Facebook and Instagram",
+      "text": "You set the budget, from {budget} a day. We build, measure and adjust.",
+      "google": "Google Ads",
+      "social": "Facebook and Instagram"
+    },
+    "website": {
+      "kicker": "Websites",
+      "name": "A website that sells",
+      "text": "Store, bookings or services, with your own admin panel. From {price} a month.",
+      "cta": "See websites"
+    },
+    "apps": {
+      "kicker": "Apps",
+      "name": "Apps and automations",
+      "text": "Your custom app, and the repetitive work running on its own.",
+      "cta": "See apps"
+    },
     "pasosKicker": "How it works",
-    "ofertaKicker": "What we do",
-    "ofertaTitle": "We build it, we grow it, and we tell you what to fix.",
-    "ofertaSub": "Build trust: a website that makes customers believe you. Create value: strategies and advice that bring them in and keep them coming back.",
-    "websites": {
-      "kicker": "Build trust",
-      "name": "Websites and apps",
-      "puntos": [
-        "Change prices and products yourself, from your panel",
-        "Built to be found on Google, Bing and AI",
-        "Checked every day: online, secure and with no signs of attack"
-      ],
-      "cta": "See plans and prices"
-    },
-    "growth": {
-      "kicker": "Create value",
-      "name": "Fast growth strategies",
-      "price": "Quoted for your business",
-      "puntos": [
-        "A plan with priorities and deadlines",
-        "Your social media and Facebook and Instagram ads, with a budget you choose from $5 a day",
-        "We review the numbers with you every month and adjust"
-      ],
-      "cta": "Ask for a quote"
-    },
-    "advice": {
-      "kicker": "Start here",
-      "name": "Business advice",
-      "price": "{price} · Full Diagnostic",
-      "puntos": [
-        "We compare your business with your competition",
-        "A clear strategy for each problem, with deadlines",
-        "Your plan as a PDF in {days} business days"
-      ],
-      "cta": "Get my diagnostic"
-    },
-    "resenasKicker": "Reviews",
+    "pasosTitle": "Three steps, starting with the diagnostic.",
+    "pasos": [
+      {
+        "title": "{price} diagnostic",
+        "text": "We study your business and your competitors. PDF in {days} business days."
+      },
+      {
+        "title": "Strategy with dates",
+        "text": "What to do first, what it costs and by when."
+      },
+      {
+        "title": "We run it and measure it",
+        "text": "Every month we review the numbers with you and adjust."
+      }
+    ],
+    "pruebaKicker": "Our work",
+    "pruebaTitle": "Websites we built for our clients, live today.",
+    "ancla": "Swipe or drag to see more. Tap one to open our showcase.",
+    "verTodo": "See all our work",
+    "resenasTitle": "What our clients say",
     "cincoEstrellas": "5 out of 5 stars",
+    "diagKicker": "Start here",
+    "diagTitle": "The {price} diagnostic",
+    "diagSub": "What we review",
+    "diagNote": "One payment · PDF in {days} business days · No commitment",
     "cierreTitle": "Tell us what's holding your business back.",
     "cierreSub": "A real person answers, in English or Spanish. If we can't help, we'll tell you.",
+    "desde": "From Miami to the US and Latin America",
     "showAlt": "{nombre} home page"
   },
   "landings": {

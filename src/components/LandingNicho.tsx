@@ -4,7 +4,17 @@ import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
 import PortfolioGrid from "@/components/PortfolioGrid";
 import Icono, { type IconName } from "@/components/Icono";
-import { ejemplosDe, LANDINGS, RUTA_LANDING, sinPalabraSola as j, type Landing } from "@/content/landings";
+import {
+  AREA_INTERNACIONAL,
+  AREA_LANDING,
+  AREA_MIAMI,
+  ejemplosDe,
+  LANDINGS,
+  RUTA_LANDING,
+  sinPalabraSola as j,
+  type Landing,
+} from "@/content/landings";
+import { COMUN, llenar, paginaDe, RUTA_SERVICIO } from "@/content/servicios";
 import { SITE_URL, urlDe } from "@/lib/seo";
 import {
   cuotaInicio,
@@ -32,6 +42,11 @@ import {
  * - preguntas frecuentes con FAQPage, y un Service con la entidad de Judo
  *   Marketing (`/#business`, la de JsonLd.tsx) como proveedor;
  * - el cierre con el Full Diagnostic y el contacto.
+ *
+ * Desde el 14 de diciembre de 2026 (docs/POSICIONAMIENTO-JUDO.md): la acción
+ * de arriba es el diagnóstico de $99 y la videollamada va de segunda (textos de
+ * src/content/servicios.ts); solo la de Miami declara Miami y el sur de
+ * Florida como área, las otras dos EE. UU. y Latinoamérica.
  *
  * Solo se afirma lo que se puede probar: nada de cifras de resultados ni de
  * reseñas, y cada ejemplo dice lo que se ve en su sitio en vivo.
@@ -69,6 +84,7 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
   const ejemplos = ejemplosDe(landing);
   const otras = LANDINGS.filter((l) => l !== landing);
   const url = urlDe(landing, locale);
+  const comun = COMUN[es ? "es" : "en"];
 
   // Service + FAQPage + migas. El proveedor es la misma entidad que pone el
   // layout (JsonLd.tsx), por su @id: así Google no ve un negocio nuevo.
@@ -85,10 +101,7 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
         inLanguage: es ? "es" : "en",
         availableLanguage: ["en", "es"],
         provider: { "@id": `${SITE_URL}/#business` },
-        areaServed: [
-          { "@type": "City", name: "Miami", containedInPlace: { "@type": "State", name: "Florida" } },
-          { "@type": "AdministrativeArea", name: "South Florida" },
-        ],
+        areaServed: AREA_LANDING[landing] === "miami" ? AREA_MIAMI : AREA_INTERNACIONAL,
         offers: {
           "@type": "Offer",
           name: planes("essential.name"),
@@ -149,14 +162,14 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
           className="hero-in mx-auto mt-8 flex max-w-md flex-col items-center gap-2 sm:max-w-none sm:flex-row sm:justify-center sm:gap-6"
           style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
         >
-          <div className="w-full sm:w-72">
-            <Link href={{ pathname: "/contact", hash: "agendar" }} className="svc-btn">
-              {t("cta")}&nbsp;→
+          <div className="w-full sm:w-80">
+            <Link href="/diagnostic" className="svc-btn">
+              {llenar(comun.diagnosticCta)}&nbsp;→
             </Link>
           </div>
-          <a href="#ejemplos" className={enlaceDiscreto}>
-            {c("seeExamples")}
-          </a>
+          <Link href={{ pathname: "/contact", hash: "agendar" }} className={enlaceDiscreto}>
+            {comun.callCta}
+          </Link>
         </div>
         <ul
           className="hero-in mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-judo-fog/65"
@@ -224,7 +237,7 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
       <section className="svc svc-websites mx-auto max-w-6xl px-6 py-14">
         <Reveal>
           <div className="svc-card p-7 sm:p-9">
-            <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-center">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.3fr_1fr] md:items-center">
               <div>
                 <span className="svc-tag">
                   <Icono nombre="navegador" tamano={14} /> {c("priceKicker")}
@@ -279,12 +292,12 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
           {faq.map((f) => (
             <details
               key={f.q}
-              className="group rounded-2xl border border-judo-lilac/20 bg-judo-surface/80 px-5 py-4"
+              className="group rounded-2xl border border-judo-lilac/20 bg-judo-surface/80 px-5 py-1.5"
             >
-              <summary className="cursor-pointer list-none font-semibold text-pretty text-judo-fog transition group-open:text-judo-lilac">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center py-1.5 font-semibold text-pretty text-judo-fog transition group-open:text-judo-lilac">
                 {j(f.q)}
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-pretty text-judo-fog/75">{j(f.a)}</p>
+              <p className="mt-1 pb-3 text-sm leading-relaxed text-pretty text-judo-fog/75">{j(f.a)}</p>
             </details>
           ))}
         </div>
@@ -294,7 +307,7 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
       <section className="svc svc-diag mx-auto max-w-6xl px-6 pt-6 pb-14">
         <Reveal>
           <div className="svc-card p-7 sm:p-9">
-            <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
               <div>
                 <span className="svc-tag">
                   <Icono nombre="brujula" tamano={14} /> {c("diagnosticKicker")}
@@ -344,6 +357,14 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href={RUTA_SERVICIO.websiteDesign}
+              className="inline-flex min-h-11 items-center rounded-full border border-judo-lilac/25 px-5 text-sm font-medium text-judo-fog/80 transition hover:border-judo-lilac/60 hover:text-judo-fog"
+            >
+              {paginaDe("websiteDesign", locale).nav}
+            </Link>
+          </li>
         </ul>
       </nav>
 

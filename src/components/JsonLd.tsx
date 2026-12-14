@@ -1,13 +1,17 @@
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, urlDe } from "@/lib/seo";
 import { PERFIL_GOOGLE } from "./SocialLinks";
 import { DIAS_DIAGNOSTICO, precio, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
 
 /**
  * Datos estructurados (schema.org) para Google.
- * Le dicen a Google que "Judo Marketing" es un NEGOCIO real de Miami con
- * dirección, teléfono, precios y servicios, la ventaja decisiva sobre los
+ * Le dicen a Google que "Judo Marketing" es un NEGOCIO real con dirección en
+ * Miami, teléfono, precios y servicios, la ventaja decisiva sobre los
  * artículos genéricos de "estrategia judo en marketing" que hoy dominan
  * la búsqueda de marca.
+ *
+ * Desde el 14 de diciembre de 2026 (docs/POSICIONAMIENTO-JUDO.md): atiende EE.
+ * UU. y Latinoamérica, no solo Miami, y el catálogo va en el orden aprobado
+ * (SEO, anuncios, websites, apps), con la URL de la página de cada servicio.
  */
 
 export default function JsonLd({ locale }: { locale: string }) {
@@ -25,8 +29,8 @@ export default function JsonLd({ locale }: { locale: string }) {
       email: "admin@judomarketing.net",
       slogan: "Build Trust, Create Value",
       description: es
-        ? `Agencia de Miami para negocios pequeños y medianos: websites por suscripción desde ${precioDesde()} al mes, desarrollo de apps y automatizaciones, el Full Diagnostic de la presencia en internet y anuncios pagados en Meta y Google con el presupuesto que pone el cliente.`
-        : `Miami agency for small and medium businesses: subscription websites from ${precioDesde()} a month, app development and automations, a Full Diagnostic of your online presence, and paid ads on Meta and Google with the budget you set.`,
+        ? `Agencia de marketing digital en español y en inglés: estrategias para escalar negocios en internet y ganarle a la competencia. Posicionamiento web (SEO), anuncios en Google, Facebook e Instagram, páginas web por suscripción desde ${precioDesde()} al mes, y apps y automatizaciones. Empieza con un diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}. Desde Miami para Estados Unidos y Latinoamérica.`
+        : `Bilingual digital marketing agency: strategies to scale businesses online and beat the competition. SEO, Google, Facebook and Instagram ads, subscription websites from ${precioDesde()} a month, and apps and automations. It starts with a ${usd(PRECIO_DIAGNOSTICO)} diagnostic. From Miami to the United States and Latin America.`,
       address: {
         "@type": "PostalAddress",
         streetAddress: "66 W Flagler St Suite 900",
@@ -46,24 +50,59 @@ export default function JsonLd({ locale }: { locale: string }) {
         "https://github.com/JudoMarketing",
       ],
       knowsLanguage: ["es", "en"],
-      areaServed: ["Miami", "Florida", "United States", "Latin America"],
+      // EE. UU. y Latinoamérica (Junior, 14 dic 2026: «no te limites solamente
+      // a Miami»). España no va: ninguna
+      // decisión ni página dice que atendemos allá; se suma si Junior lo decide.
+      areaServed: [
+        { "@type": "Country", name: "United States" },
+        { "@type": "Place", name: "Latin America" },
+      ],
       makesOffer: [
         {
           "@type": "Offer",
-          name: es ? "Websites Esenciales" : "Essential Websites",
+          name: es ? "Posicionamiento web (SEO)" : "SEO services",
+          description: es
+            ? "Páginas que Google, Bing y la IA pueden leer, Perfil de Empresa de Google, reseñas y directorios, medido cada mes con Search Console y Bing Webmaster Tools. Sin promesas de posiciones."
+            : "Pages that Google, Bing and AI can read, Google Business Profile, reviews and directories, measured every month with Search Console and Bing Webmaster Tools. No ranking promises.",
+          url: urlDe("seo", locale),
+          // Sin precio: va dentro del plan mensual que sale del diagnóstico.
+        },
+        {
+          "@type": "Offer",
+          name: es ? "Publicidad en Google (Google Ads)" : "Google Ads management",
+          description: es
+            ? `Campañas en Google que armamos, medimos y ajustamos. El presupuesto lo pones tú, desde ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} al día, y se paga directo a Google.`
+            : `Google campaigns we build, measure and adjust. You set the budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, paid directly to Google.`,
+          url: urlDe("googleAds", locale),
+          // Sin precio: el manejo va en el plan mensual y el presupuesto de
+          // anuncios no es un precio de Judo.
+        },
+        {
+          "@type": "Offer",
+          name: es ? "Anuncios en Facebook e Instagram" : "Facebook and Instagram ads management",
+          description: es
+            ? `Anuncios en Facebook e Instagram hechos por nosotros: videos, carruseles y campañas que medimos y ajustamos. El presupuesto lo pones tú, desde ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} al día, y se paga directo a Meta.`
+            : `Facebook and Instagram ads done for you: videos, carousels and campaigns we measure and adjust. You set the budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, paid directly to Meta.`,
+          url: urlDe("socialAds", locale),
+        },
+        {
+          "@type": "Offer",
+          name: es ? "Páginas web Esenciales" : "Essential Websites",
           description: es
             ? "Tiendas online, páginas de citas y venta de servicios con diseño moderno y panel propio."
             : "Online stores, booking pages, and service sales with modern design and your own panel.",
           price: String(precio("essential")),
           priceCurrency: "USD",
+          url: urlDe("websiteDesign", locale),
         },
         {
           "@type": "Offer",
-          name: es ? "Websites Complejos" : "Complex Websites",
+          name: es ? "Páginas web complejas" : "Complex Websites",
           description: es
             ? "Delivery, logística, clases virtuales e integraciones personalizadas. Precio a la medida."
             : "Delivery, logistics, virtual classes, and custom integrations. Custom pricing.",
           // Sin precio a propósito: cada uno se cotiza aparte.
+          url: urlDe("websiteDesign", locale),
         },
         {
           "@type": "Offer",
@@ -73,6 +112,7 @@ export default function JsonLd({ locale }: { locale: string }) {
             : "Native iOS and Android apps with push notifications.",
           price: String(precio("apps")),
           priceCurrency: "USD",
+          url: urlDe("appDevelopment", locale),
         },
         {
           "@type": "Offer",
@@ -81,26 +121,17 @@ export default function JsonLd({ locale }: { locale: string }) {
             ? "Chat con IA que contesta y agenda citas, correos, recordatorios y reportes automáticos, formularios que llegan al panel y conexión con Google Calendar y Meet. Se cotiza aparte."
             : "AI chat that answers and books appointments, automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected. Quoted per project.",
           // Sin precio a propósito: cada una se cotiza aparte.
+          url: urlDe("appDevelopment", locale),
         },
         {
           "@type": "Offer",
-          name: "Full Diagnostic",
+          name: es ? "Diagnóstico de marketing digital" : "Full Diagnostic",
           description: es
             ? `Diagnóstico completo del website y la presencia en internet (Google, Maps, IA, redes y competencia), en PDF en ${DIAS_DIAGNOSTICO} días hábiles. Un solo pago.`
             : `A full diagnostic of your website and online presence (Google, Maps, AI, social media and competitors), as a PDF in ${DIAS_DIAGNOSTICO} business days. One payment.`,
           price: String(PRECIO_DIAGNOSTICO),
           priceCurrency: "USD",
-          url: es ? "https://www.judomarketing.net/es/diagnostico" : "https://www.judomarketing.net/diagnostic",
-        },
-        {
-          "@type": "Offer",
-          name: es ? "Anuncios pagados" : "Paid Ads",
-          description: es
-            ? `Campañas en Meta (Facebook e Instagram) y Google que armamos, medimos y ajustamos dentro del plan mensual que sale del Full Diagnostic. El presupuesto lo pones tú, desde ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} al día, y se paga directo a Meta o Google.`
-            : `Campaigns on Meta (Facebook and Instagram) and Google that we build, measure and adjust as part of the monthly plan from your Full Diagnostic. You set the budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, paid directly to Meta or Google.`,
-          url: es ? "https://www.judomarketing.net/es/servicios#ads" : "https://www.judomarketing.net/services#ads",
-          // Sin precio: el manejo va dentro del plan mensual y el presupuesto
-          // de anuncios no es un precio de Judo.
+          url: urlDe("diagnostic", locale),
         },
         // JuditoADS y Juditos no van en el catálogo de Judo: son negocios
         // aparte que Judo administra (Junior, 25 nov 2026). JuditoADS sigue
@@ -118,12 +149,19 @@ export default function JsonLd({ locale }: { locale: string }) {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: es
-        ? "Administrador de anuncios para pequeños negocios: conecta tu cuenta de Meta, sube tus fotos y lanza tu publicidad en Facebook e Instagram tú mismo, con estrategia guiada, métricas en tiempo real y reportes PDF."
-        : "Ads manager for small businesses: connect your Meta account, upload your photos, and run your own Facebook and Instagram ads with guided strategy, real-time metrics, and PDF reports.",
+        ? "Administrador de anuncios para pequeños negocios: conecta tu cuenta de Meta, sube tus fotos y lanza tu publicidad en Facebook e Instagram tú mismo, con estrategia guiada, métricas y reportes PDF."
+        : "Ads manager for small businesses: connect your Meta account, upload your photos, and run your own Facebook and Instagram ads with guided strategy, metrics, and PDF reports.",
+      // $40 al mes (pricing.json, extras.juditoads; Junior, 25 nov y 14 dic 2026).
       offers: {
         "@type": "Offer",
         price: String(PRECIO_JUDITOADS),
         priceCurrency: "USD",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: String(PRECIO_JUDITOADS),
+          priceCurrency: "USD",
+          unitCode: "MON",
+        },
         description: es ? "Pruébalo gratis" : "Try for free",
       },
       publisher: { "@id": `${SITE_URL}/#business` },

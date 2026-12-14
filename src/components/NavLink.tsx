@@ -8,9 +8,11 @@ type Href = ComponentProps<typeof Link>["href"];
 export default function NavLink({
   href,
   children,
+  className = "",
 }: {
   href: Href;
   children: React.ReactNode;
+  className?: string;
 }) {
   const pathname = usePathname();
   const active = pathname === href;
@@ -18,7 +20,7 @@ export default function NavLink({
   return (
     <Link
       href={href}
-      className={`nav-link transition hover:text-judo-lilac ${active ? "nav-link-active" : ""}`}
+      className={`nav-link transition hover:text-judo-lilac ${active ? "nav-link-active" : ""} ${className}`}
     >
       {children}
     </Link>
