@@ -382,7 +382,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       honest: HONESTO_ANUNCIOS.en,
       price: {
         title: "You set the budget",
-        sub: "From {budget} a day, paid directly to Google. Start small, measure for a month and decide with data.",
+        sub: "Start small, measure for a month and decide with data.",
       },
       serviceType: "Google Ads management",
       faq: [
@@ -424,7 +424,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       honest: HONESTO_ANUNCIOS.es,
       price: {
         title: "Tú pones el presupuesto",
-        sub: "Desde {budget} al día, y se lo pagas directo a Google. Empieza con poco, mide un mes y decide con datos.",
+        sub: "Empieza con poco, mide un mes y decide con datos.",
       },
       serviceType: "Gestión de Google Ads",
       faq: [
@@ -474,7 +474,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       honest: HONESTO_ANUNCIOS.en,
       price: {
         title: "You set the budget",
-        sub: "From {budget} a day, paid directly to Meta. Start small, measure for a month and decide with data.",
+        sub: "Start small, measure for a month and decide with data.",
       },
       serviceType: "Facebook and Instagram ads management",
       faq: [
@@ -516,7 +516,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       honest: HONESTO_ANUNCIOS.es,
       price: {
         title: "Tú pones el presupuesto",
-        sub: "Desde {budget} al día, y se lo pagas directo a Meta. Empieza con poco, mide un mes y decide con datos.",
+        sub: "Empieza con poco, mide un mes y decide con datos.",
       },
       serviceType: "Manejo de anuncios en Facebook e Instagram",
       faq: [

@@ -818,10 +818,10 @@
       "includedKicker": "Qué incluye",
       "priceKicker": "Precio",
       "priceNote": "Contrato de 12 meses. Lista en menos de un mes, o te devolvemos tu primer pago.",
-      "complexNote": "El delivery con logística, las clases virtuales o las integraciones a la medida van en el Website Complejo, que se cotiza en una llamada.",
+      "complexNote": "Las entregas con logística, las clases virtuales o las integraciones a la medida van en el Website Complejo, que se cotiza en una llamada.",
       "diagnosticKicker": "¿Por dónde empiezo?",
       "diagnosticTitle": "Empieza con el Diagnóstico completo",
-      "diagnosticBody": "Revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y te mandamos un PDF con lo que conviene arreglar primero y para cuándo.",
+      "diagnosticBody": "Revisamos tu página web, Google, Maps, la IA, tus redes y tu competencia, y te mandamos un PDF con lo que conviene arreglar primero y para cuándo.",
       "diagnosticNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
       "diagnosticCta": "Quiero el Diagnóstico completo",
       "contactCta": "O háblanos primero",
@@ -895,18 +895,18 @@
         },
         {
           "q": "¿Y si no sé qué necesita mi negocio?",
-          "a": "Empieza por el Diagnóstico completo: por {diagnostic} revisamos tu website, Google, Maps, la IA, tus redes y tu competencia, y en {days} días hábiles te mandamos un PDF con lo que conviene arreglar primero."
+          "a": "Empieza por el Diagnóstico completo: por {diagnostic} revisamos tu página web, Google, Maps, la IA, tus redes y tu competencia, y en {days} días hábiles te mandamos un PDF con lo que conviene arreglar primero."
         }
       ]
     },
     "restaurantWebsites": {
-      "kicker": "Restaurantes · Pickup y delivery",
+      "kicker": "Restaurantes · Para recoger y a domicilio",
       "title": "Páginas web para restaurantes donde el cliente te pide directo a ti",
       "intro": "Tu menú, tus pedidos y tus clientes en tu propia web, sin apps de terceros en el medio. Nosotros la hacemos, la alojamos y la mantenemos por un precio al mes.",
       "cta": "Hablemos de tu restaurante",
       "trust": [
         "Pedidos en tu propia web",
-        "Pickup o delivery",
+        "Para recoger o a domicilio",
         "En español y en inglés"
       ],
       "examplesTitle": "Negocios de comida que ya reciben pedidos en su propia web",
@@ -918,7 +918,7 @@
           "items": [
             "Tu menú con fotos y precios",
             "Pedidos en tu propia web",
-            "Pickup, delivery o los dos"
+            "Para recoger, a domicilio o los dos"
           ]
         },
         {
@@ -948,7 +948,7 @@
         },
         {
           "q": "¿El cliente puede pedir directo en mi página web?",
-          "a": "Sí. Así funciona Pachy Pinchos: el cliente escoge del menú, elige pickup o delivery y la orden llega directo a la cocina, sin apps de terceros. Hasta puede rastrear su pedido."
+          "a": "Sí. Así funciona Pachy Pinchos: el cliente escoge del menú, elige si lo recoge o se lo llevan, y la orden llega directo a la cocina, sin apps de terceros. Hasta puede rastrear su pedido."
         },
         {
           "q": "¿Cobran comisión por cada pedido?",
