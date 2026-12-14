@@ -35,8 +35,9 @@ export async function generateMetadata({
  * videollamada. JuditoADS y Juditos son negocios aparte: viven solo en el
  * header, nunca en el cuerpo de esta página.
  *
- * Seis secciones: hero → ¿qué necesitas? (4 servicios) → cómo funciona (3
- * pasos) → prueba (el show de websites y las reseñas) → el diagnóstico → cierre.
+ * Siete secciones. Junior, 14 dic 2026: «la lista de websites y el diagnóstico
+ * sea lo primero que salga»: hero corto → el show de websites → el diagnóstico
+ * → ¿qué necesitas? (4 servicios) → cómo funciona (3 pasos) → reseñas → cierre.
  * Mismos visuales de siempre: .svc-*, Reveal, iconos de Icono.tsx, nunca
  * emoji. Espacios de una sola serie (4, 8, 12, 16, 24, 32, 48, 64, 96).
  */
@@ -95,7 +96,7 @@ export default function HomePage({
       </Suspense>
 
       {/* ── 1. HERO ──────────────────────────────────────────────────── */}
-      <section className="relative mx-auto max-w-6xl px-6 pt-16 pb-12 sm:pt-24">
+      <section className="relative mx-auto max-w-6xl px-6 pt-12 pb-6 sm:pt-20">
         {/* Trazo de fondo, solo en pantallas grandes */}
         <svg
           aria-hidden
@@ -162,7 +163,60 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ── 2. ¿QUÉ NECESITAS? ───────────────────────────────────────── */}
+      {/* ── 2. LOS WEBSITES: el show, lo primero después del título (Junior, 14 dic 2026) ──
+          Sitios de nuestros clientes, en línea hoy, rondando; se pueden
+          apurar de lado (components/ShowPista.tsx). Cada ficha abre el
+          Portafolio, que es donde se abre cada sitio en vivo. */}
+      <section className="pt-6 pb-10 sm:pt-8 sm:pb-12">
+        <Reveal className="mx-auto max-w-2xl px-6 text-center">
+          <p className="kicker">{t("home.pruebaKicker")}</p>
+          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("home.pruebaTitle")}</h2>
+        </Reveal>
+        <div className="mt-10">
+          <ShowDeWebsites locale={locale} />
+        </div>
+        <p className="mx-auto mt-4 max-w-6xl px-6 text-balance text-center text-sm text-judo-fog/55">
+          {t("home.ancla")}
+        </p>
+      </section>
+
+      {/* ── 3. EL DIAGNÓSTICO: qué revisamos, $99 y el botón ─────────────
+          Solo los títulos, cada uno con su icono (Junior, 25 nov 2026). */}
+      <section className="svc svc-diag mx-auto max-w-6xl px-6 py-12 sm:py-16">
+        <Reveal>
+          <div className="svc-card p-7 sm:p-10">
+            <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+              <div>
+                <span className="svc-tag">
+                  <Icono nombre="brujula" tamano={14} /> {t("home.diagKicker")}
+                </span>
+                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{conDatos(t.raw("home.diagTitle") as string)}</h2>
+                <p className="mt-6 text-xs font-bold tracking-wide text-judo-fog/55 uppercase">{t("home.diagSub")}</p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                  {revisamos.map((item) => (
+                    <li key={item.title} className="flex items-center gap-2.5 text-sm font-semibold leading-snug">
+                      <span className="flex-none" style={{ color: "var(--svc-luz)" }}>
+                        <Icono nombre={item.icono} tamano={18} />
+                      </span>
+                      {item.title}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="text-center lg:text-left">
+                <p className="display-num text-6xl font-bold">{precio}</p>
+                <p className="mt-2 text-sm text-judo-fog/65">{conDatos(t.raw("home.diagNote") as string)}</p>
+                <Link href="/diagnostic" className="svc-btn mt-6">
+                  {conDatos(t.raw("hero.ctaPrimary") as string)}
+                  <Icono nombre="flecha" tamano={18} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── 4. ¿QUÉ NECESITAS? ───────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="kicker">{t("home.necesitasKicker")}</p>
@@ -225,7 +279,7 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ── 3. CÓMO FUNCIONA: 3 pasos ────────────────────────────────── */}
+      {/* ── 5. CÓMO FUNCIONA: 3 pasos ────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="kicker">{t("home.pasosKicker")}</p>
@@ -253,23 +307,9 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ── 4. PRUEBA: el show de websites y las reseñas ─────────────────
-          Sitios de nuestros clientes, en línea hoy, rondando; se pueden
-          apurar de lado (components/ShowPista.tsx). Cada ficha abre el
-          Portafolio, que es donde se abre cada sitio en vivo. */}
+      {/* ── 6. RESEÑAS ─────────────────────────────────────────────── */}
       <section className="py-12 sm:py-16">
-        <Reveal className="mx-auto max-w-2xl px-6 text-center">
-          <p className="kicker">{t("home.pruebaKicker")}</p>
-          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("home.pruebaTitle")}</h2>
-        </Reveal>
-        <div className="mt-10">
-          <ShowDeWebsites locale={locale} />
-        </div>
-        <p className="mx-auto mt-4 max-w-6xl px-6 text-balance text-center text-sm text-judo-fog/55">
-          {t("home.ancla")}
-        </p>
-
-        <div className="mx-auto mt-12 max-w-6xl px-6">
+        <div className="mx-auto max-w-6xl px-6">
           <h3 className="text-center text-xl font-semibold">{t("home.resenasTitle")}</h3>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {reviews.map((review, i) => (
@@ -307,43 +347,7 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ── 5. EL DIAGNÓSTICO: qué revisamos, $99 y el botón ─────────────
-          Solo los títulos, cada uno con su icono (Junior, 25 nov 2026). */}
-      <section className="svc svc-diag mx-auto max-w-6xl px-6 py-12 sm:py-16">
-        <Reveal>
-          <div className="svc-card p-7 sm:p-10">
-            <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-center">
-              <div>
-                <span className="svc-tag">
-                  <Icono nombre="brujula" tamano={14} /> {t("home.diagKicker")}
-                </span>
-                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{conDatos(t.raw("home.diagTitle") as string)}</h2>
-                <p className="mt-6 text-xs font-bold tracking-wide text-judo-fog/55 uppercase">{t("home.diagSub")}</p>
-                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-                  {revisamos.map((item) => (
-                    <li key={item.title} className="flex items-center gap-2.5 text-sm font-semibold leading-snug">
-                      <span className="flex-none" style={{ color: "var(--svc-luz)" }}>
-                        <Icono nombre={item.icono} tamano={18} />
-                      </span>
-                      {item.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="text-center lg:text-left">
-                <p className="display-num text-6xl font-bold">{precio}</p>
-                <p className="mt-2 text-sm text-judo-fog/65">{conDatos(t.raw("home.diagNote") as string)}</p>
-                <Link href="/diagnostic" className="svc-btn mt-6">
-                  {conDatos(t.raw("hero.ctaPrimary") as string)}
-                  <Icono nombre="flecha" tamano={18} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── 6. CIERRE: la acción otra vez y de dónde somos ────────────── */}
+      {/* ── 7. CIERRE: la acción otra vez y de dónde somos ────────────── */}
       <section className="mx-auto max-w-4xl px-6 pt-12 pb-24 sm:pt-16">
         <Reveal>
           <div className="relative overflow-hidden rounded-[1.25rem] border border-judo-purple/30 bg-[linear-gradient(160deg,#262338_0%,#1b1928_60%,#171522_100%)] px-5 py-12 text-center sm:px-12">
