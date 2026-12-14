@@ -99,134 +99,111 @@
   "services": {
     "title": "Services",
     "subtitle": "Strategies to grow your business online and outrank your competition.",
-    "note": "Essential Website: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12‑month agreement.",
-    "cta": "Let's talk about your project",
-    "perMonth": "/mo",
-    "from": "from",
-    "start": "Get started",
-    "sections": {
-      "seoTitle": "SEO",
-      "seoSub": "Show up when your customers search on Google, Bing and AI.",
-      "adsTitle": "Paid Ads",
-      "adsBudget": "(set your budget)",
-      "adsSub": "Google, Facebook and Instagram campaigns that we build, measure and adjust.",
-      "websitesTitle": "Websites",
-      "websitesSub": "Your business online, with your own admin panel.",
-      "appsTitle": "Apps & Automations",
-      "appsSub": "Your app on your customers' phones, and the repetitive work on autopilot."
+    "cajas": {
+      "diag": {
+        "name": "{price} Diagnostic",
+        "tagline": "Strategy included.",
+        "priceNote": "One-time payment",
+        "features": [
+          "We check Google, Google Maps and what AI says about your business",
+          "Your website, your social media and your WhatsApp",
+          "Your competitors, your security and your reputation",
+          "Your strategy with dates, in a PDF, in {days} business days"
+        ],
+        "cta": "Get my diagnostic"
+      },
+      "ads": {
+        "name": "JuditoADS",
+        "tagline": "Facebook and Instagram ads for your business.",
+        "priceNote": "14-day free trial",
+        "features": [
+          "Builds your campaign with the right objective, audience and placements",
+          "Connect your Facebook and Instagram in one click",
+          "You set the budget and pause or resume whenever you want",
+          "See who messages you or buys, what each one costs, and PDF reports"
+        ],
+        "note": "Ad spend is paid directly to Meta, separately from the subscription.",
+        "cta": "See JuditoADS"
+      },
+      "webs": {
+        "name": "Websites and phone apps",
+        "tagline": "Your business online, with your own admin panel.",
+        "essential": "Essential Website",
+        "apps": "Phone apps",
+        "complex": "Complex websites",
+        "monthly": "{price}/mo + {fee} setup",
+        "year": "or {total} for the full year, no setup fee",
+        "quoted": "Quoted per project",
+        "features": [
+          "Online store, bookings or orders",
+          "Built to be found on Google, Bing and AI",
+          "Support and maintenance included"
+        ],
+        "note": "12-month agreement.",
+        "start": "Get started",
+        "quote": "Get a quote",
+        "diag": "Not sure? Start with the diagnostic"
+      },
+      "agents": {
+        "name": "Automations and live virtual agents",
+        "tagline": "For businesses that want to answer every customer.",
+        "price": "Contact us for an estimate",
+        "features": [
+          "An agent on your website that answers and books appointments, like the chat on this site",
+          "Assistants on WhatsApp, Instagram and Messenger",
+          "Hands the conversation to a person when needed",
+          "Automatic alerts by email and text"
+        ],
+        "cta": "Ask for an estimate"
+      }
     },
-    "kicker": {
-      "seo": "They find you",
-      "ads": "More people see you",
-      "websites": "They buy from you",
-      "apps": "Less work by hand"
-    },
-    "essential": {
-      "name": "Essential",
-      "tagline": "To sell and take bookings.",
-      "features": [
-        "Online store",
-        "Booking page",
-        "Admin panel",
-        "Support included"
-      ]
-    },
-    "complex": {
-      "name": "Complex",
-      "tagline": "For operations with moving parts.",
-      "features": [
-        "Delivery and logistics",
-        "Virtual classes",
-        "Custom integrations",
-        "Scalable and secure"
-      ],
-      "custom": "Custom pricing",
-      "customNote": "Every project is quoted on its own, with no setup fee: everything goes into the monthly price. Let's talk.",
-      "customShort": "custom pricing"
-    },
-    "apps": {
-      "name": "Phone apps",
-      "tagline": "Your business in your customer's pocket.",
-      "features": [
-        "iOS and Android",
-        "Push notifications",
-        "Native design",
-        "Updates included"
-      ]
-    },
-    "appsNote": "Phone apps: a one-time {setup} setup fee, waived when you pay the full year at once (12 months for the price of 10). 12‑month agreement.",
-    "automations": {
-      "name": "Automations",
-      "tagline": "The work you do by hand, done on its own.",
-      "custom": "Custom pricing",
-      "customNote": "Quoted per project. Try it here: the chat on this site answers questions and books calls on its own.",
-      "features": [
-        "AI chat that answers and books appointments",
-        "Emails, reminders and reports that go out on their own",
-        "Forms that land in your admin panel",
-        "Connected to Google Calendar and Meet"
-      ]
-    },
-    "ads": {
-      "title": "You set the budget. We do the work.",
-      "features": [
-        "We build your campaigns on Google, Facebook and Instagram",
-        "We measure what each customer costs you",
-        "We adjust them with you every month",
-        "Part of the monthly plan that comes out of your diagnostic"
-      ],
-      "honest": "We don't promise numbers: we keep what works and turn off what doesn't.",
-      "perDay": "/day",
-      "budgetNote": "Your ad budget, paid directly to Meta or Google."
-    },
-    "diffTitle": "Why us",
-    "diff": {
-      "title": "What makes us different",
-      "items": [
-        {
-          "title": "AI-integrated applications",
-          "description": "Automate, analyze, and scale your business with artificial intelligence."
-        },
-        {
-          "title": "Mother-code applications",
-          "description": "We build with clean, scalable code that evolves with your business."
-        },
-        {
-          "title": "Your code, your property",
-          "description": "Complete 1 year under contract with us and the code is completely yours."
-        },
-        {
-          "title": "Total control",
-          "description": "Manage your content, users, products, and everything from one place."
-        },
-        {
-          "title": "Security & backups",
-          "description": "We protect your information and your clients' information every day."
-        }
-      ]
+    "crecer": {
+      "title": "How we grow your business",
+      "sub": "SEO and ads are part of the strategy from your diagnostic.",
+      "seo": {
+        "name": "SEO",
+        "text": "Get found on Google, Bing, Maps and AI answers."
+      },
+      "google": {
+        "name": "Google Ads",
+        "text": "Show up when they search, from {budget} a day."
+      },
+      "social": {
+        "name": "Facebook and Instagram ads",
+        "text": "Campaigns we measure and adjust with you every month."
+      },
+      "more": "Learn more"
     },
     "faq": {
       "title": "Frequently asked questions",
       "items": [
         {
+          "q": "What does the {diagnostic} diagnostic include?",
+          "a": "We check how your business shows up on Google, Google Maps and AI (ChatGPT, Gemini, Claude and Perplexity), your website, your social media and WhatsApp, your security and your reputation, and we compare you with your competitors. You get the strategy in a PDF, with what to fix first, how much it costs and deadlines, in {days} business days. One-time payment, with no commitment to hire anything else."
+        },
+        {
+          "q": "What is JuditoADS and how much does it cost?",
+          "a": "A portal to run your own ads on Facebook and Instagram: it builds the campaign with the right objective, audience and placements, and shows you what each customer costs. {juditoads} a month, and the first 14 days are free. What you spend on the ads is paid directly to Meta, separately."
+        },
+        {
+          "q": "JuditoADS or do you run my ads?",
+          "a": "With JuditoADS you run your Facebook and Instagram ads yourself. If you'd rather we do it, Google, Facebook and Instagram campaigns are part of the strategy from your diagnostic: you set the budget, from {budget} a day, and pay it directly to Meta or Google. We don't promise numbers: we keep what works and turn off what doesn't."
+        },
+        {
+          "q": "What can your virtual agents and automations do?",
+          "a": "The same things we run in our own business: an agent on your website that answers your customers and books appointments in your Google Calendar with a Meet link, assistants on WhatsApp, Instagram and Messenger that hand the conversation to a person when needed, and automatic alerts by email and text. Each project is quoted on a call."
+        },
+        {
+          "q": "How much does a website or an app cost?",
+          "a": "They work as a subscription with a 12-month agreement. Essential Website: {essential} a month plus a one-time {setup} setup fee, or {oneTime} for the full year with no setup fee. Phone apps: {apps} a month plus {setup}, or {appsOneTime} for the full year. Complex websites (delivery, logistics, integrations) are quoted on a call. Everything includes design, support, maintenance and your own admin panel."
+        },
+        {
           "q": "What does your SEO include?",
-          "a": "A page for each search your customers make, titles and data that Google, Bing and AI can read, your Google Business Profile, Search Console and Bing set up, and a monthly check of clicks and position for each search. It's part of the monthly plan that comes out of your diagnostic. We don't promise positions: we measure them."
+          "a": "A page for each search your customers make, titles and data that Google, Bing and AI can read, your Google Business Profile, Search Console and Bing set up, and a monthly check of clicks and position for each search. It's part of the strategy from your diagnostic. We don't promise positions: we measure them."
         },
         {
           "q": "Do you work outside Miami?",
           "a": "Yes. We're based in Miami and work with businesses across the United States and Latin America, in English and Spanish. Everything can happen online, including a Google Meet video call."
-        },
-        {
-          "q": "How do paid ads work, and how much do I need?",
-          "a": "You set the budget, from {budget} a day, and pay it directly to Meta or Google. We build the campaigns on Google, Facebook and Instagram, measure them and adjust them as part of the monthly plan that comes out of your diagnostic. We don't promise numbers: we keep what works and turn off what doesn't."
-        },
-        {
-          "q": "How much does a website cost with Judo Marketing?",
-          "a": "Our websites and apps work as a subscription with a 12-month agreement: Essential Websites from {essential} a month (online stores, bookings, services) and Phone Apps from {apps} a month, plus a one-time {setup} setup fee. Pay the full year at once and you pay 10 months instead of 12, with no setup fee: {oneTime} for the Essential Website. Complex Websites (delivery, logistics, integrations) and automations have {complex}: they are quoted on a call. Not sure what you need? The Full Diagnostic reviews your website and your online presence for {diagnostic}. Everything includes design, support, maintenance, and your own admin panel."
-        },
-        {
-          "q": "What can you automate in my business?",
-          "a": "The same things we run in our own business: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, emails and reminders that go out on their own, forms that land in your admin panel, and reports sent to your email. Each automation is quoted on a call."
         },
         {
           "q": "How long does it take to deliver my website?",
@@ -242,48 +219,27 @@
         }
       ]
     },
+    "perMonth": "/mo",
+    "from": "from",
+    "start": "Get started",
+    "setupFee": "+ {fee} one-time setup",
+    "noSetupFee": "No setup fee",
+    "oneTime": "or the full year at once: {total}, with {free} months free and no setup fee",
     "chooser": {
       "cta": "Contact us",
       "title": "How would you like to start?",
       "book": "Book a call",
       "form": "Tell us about your project"
     },
-    "setupFee": "+ {fee} one-time setup",
-    "noSetupFee": "No setup fee",
-    "was": "Was",
-    "oneTime": "or the full year at once: {total}, with {free} months free and no setup fee",
-    "off": "{pct}% off",
-    "empieza": {
-      "kicker": "Start here",
-      "title": "{price} diagnostic",
-      "text": "We study your business and your competitors and give you the strategy, with dates. PDF in {days} business days.",
-      "cta": "Get my diagnostic"
-    },
-    "indice": "On this page",
-    "seo": {
-      "title": "We put you where your customers search.",
+    "essential": {
+      "name": "Essential",
+      "tagline": "To sell and take bookings.",
       "features": [
-        "A page for each search your customers make",
-        "Titles, descriptions and data Google, Bing and AI can read",
-        "Google Business Profile, Search Console and Bing set up",
-        "Every month we measure clicks and position for each search"
-      ],
-      "honest": "We don't promise positions: we measure them every month and show you the numbers.",
-      "price": "Part of your monthly plan",
-      "priceNote": "Quoted after your diagnostic, based on your business and your competitors."
-    },
-    "cierre": {
-      "cta": "Start with the diagnostic",
-      "seo": "More about SEO",
-      "google": "Google Ads",
-      "social": "Facebook and Instagram ads",
-      "websites": "More about websites",
-      "apps": "More about apps"
-    },
-    "seoArte": {
-      "consulta": "plumber near me",
-      "negocio": "Your business",
-      "dominio": "yourbusiness.com"
+        "Online store",
+        "Booking page",
+        "Admin panel",
+        "Support included"
+      ]
     }
   },
   "mascot": {

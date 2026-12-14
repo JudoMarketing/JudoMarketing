@@ -99,134 +99,111 @@
   "services": {
     "title": "Servicios",
     "subtitle": "Estrategias para escalar tu negocio en internet y ganarle a tu competencia.",
-    "note": "Website Esencial: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
-    "cta": "Hablemos de tu proyecto",
-    "perMonth": "/mes",
-    "from": "desde",
-    "start": "Iniciar",
-    "sections": {
-      "seoTitle": "Posicionamiento web (SEO)",
-      "seoSub": "Que te encuentren cuando buscan lo que vendes, en Google, Bing y la IA.",
-      "adsTitle": "Anuncios pagados",
-      "adsBudget": "(tú pones el presupuesto)",
-      "adsSub": "Campañas en Google, Facebook e Instagram que armamos, medimos y ajustamos.",
-      "websitesTitle": "Páginas web",
-      "websitesSub": "Tu negocio en línea, con tu propio panel de control.",
-      "appsTitle": "Apps y automatizaciones",
-      "appsSub": "Tu app en el teléfono de tus clientes, y lo repetitivo en automático."
+    "cajas": {
+      "diag": {
+        "name": "Diagnóstico de {price}",
+        "tagline": "Con la estrategia incluida.",
+        "priceNote": "Un solo pago",
+        "features": [
+          "Revisamos Google, Google Maps y lo que dice la IA de tu negocio",
+          "Tu página web, tus redes y tu WhatsApp",
+          "Tu competencia, tu seguridad y tu reputación",
+          "Tu estrategia con fechas, en PDF, en {days} días hábiles"
+        ],
+        "cta": "Quiero mi diagnóstico"
+      },
+      "ads": {
+        "name": "JuditoADS",
+        "tagline": "Anuncios en Facebook e Instagram para tu negocio.",
+        "priceNote": "14 días de prueba gratis",
+        "features": [
+          "Arma tu campaña con el objetivo, el público y las ubicaciones correctos",
+          "Conecta tu Facebook e Instagram con un clic",
+          "Tú decides el presupuesto, y pausas o reanudas cuando quieras",
+          "Mira quién te escribe o te compra, a qué costo, y descarga reportes en PDF"
+        ],
+        "note": "Lo que inviertes en los anuncios se lo pagas directo a Meta, aparte de la suscripción.",
+        "cta": "Conocer JuditoADS"
+      },
+      "webs": {
+        "name": "Websites y apps de teléfono",
+        "tagline": "Tu negocio en internet, con tu propio panel de control.",
+        "essential": "Website Esencial",
+        "apps": "Apps de teléfono",
+        "complex": "Websites complejos",
+        "monthly": "{price}/mes + {fee} de inicio",
+        "year": "o {total} el año completo, sin cuota de inicio",
+        "quoted": "Se cotizan según el proyecto",
+        "features": [
+          "Tienda, citas o pedidos en línea",
+          "Hecho para que te encuentren Google, Bing y la IA",
+          "Soporte y mantenimiento incluidos"
+        ],
+        "note": "Contrato de 12 meses.",
+        "start": "Empezar",
+        "quote": "Cotizar",
+        "diag": "¿No sabes cuál? Empieza con el diagnóstico"
+      },
+      "agents": {
+        "name": "Automatizaciones y agentes virtuales",
+        "tagline": "Para negocios que quieren contestarle a cada cliente.",
+        "price": "Contáctanos para un estimado",
+        "features": [
+          "Un agente en tu página web que responde y agenda citas, como el chat de este sitio",
+          "Asistentes en WhatsApp, Instagram y Messenger",
+          "Le pasa la conversación a una persona cuando hace falta",
+          "Avisos automáticos por correo y por texto"
+        ],
+        "cta": "Pedir un estimado"
+      }
     },
-    "kicker": {
-      "seo": "Te encuentran",
-      "ads": "Más gente te ve",
-      "websites": "Te compran",
-      "apps": "Menos trabajo a mano"
-    },
-    "essential": {
-      "name": "Esenciales",
-      "tagline": "Para vender y que te reserven.",
-      "features": [
-        "Tienda online",
-        "Página de citas",
-        "Panel de control",
-        "Soporte incluido"
-      ]
-    },
-    "complex": {
-      "name": "Complejos",
-      "tagline": "Para operaciones con muchas partes.",
-      "features": [
-        "Delivery y logística",
-        "Clases virtuales",
-        "Integraciones a tu medida",
-        "Escalable y seguro"
-      ],
-      "custom": "Precio a la medida",
-      "customNote": "Cada proyecto se cotiza aparte y sin cuota de inicio: todo va dentro de la mensualidad. Hablemos.",
-      "customShort": "precio a la medida"
-    },
-    "apps": {
-      "name": "Apps de teléfono",
-      "tagline": "Tu negocio en el bolsillo del cliente.",
-      "features": [
-        "iOS y Android",
-        "Notificaciones push",
-        "Diseño nativo",
-        "Actualizaciones incluidas"
-      ]
-    },
-    "appsNote": "Apps de teléfono: cuota de inicio de {setup}, una sola vez, que no se cobra si pagas el año completo de una vez (12 meses por el precio de 10). Contrato de 12 meses.",
-    "automations": {
-      "name": "Automatizaciones",
-      "tagline": "Lo que haces a mano, hecho solo.",
-      "custom": "Precio a la medida",
-      "customNote": "Se cotiza aparte. Pruébalo aquí: el chat de este website contesta preguntas y agenda citas solo.",
-      "features": [
-        "Chat con IA que contesta y agenda citas",
-        "Correos, recordatorios y reportes que salen solos",
-        "Formularios que llegan a tu panel",
-        "Conectado a Google Calendar y Meet"
-      ]
-    },
-    "ads": {
-      "title": "Tú pones el presupuesto. Nosotros hacemos el trabajo.",
-      "features": [
-        "Armamos tus campañas en Google, Facebook e Instagram",
-        "Medimos cuánto te cuesta cada cliente",
-        "Las ajustamos contigo cada mes",
-        "Va dentro del plan mensual que sale de tu diagnóstico"
-      ],
-      "honest": "No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no.",
-      "perDay": "/día",
-      "budgetNote": "Tu presupuesto de anuncios, que pagas directo a Meta o Google."
-    },
-    "diffTitle": "Por qué con nosotros",
-    "diff": {
-      "title": "Lo que nos hace diferentes",
-      "items": [
-        {
-          "title": "Aplicaciones con IA integrada",
-          "description": "Automatiza, analiza y escala tu negocio con inteligencia artificial."
-        },
-        {
-          "title": "Aplicaciones de código madre",
-          "description": "Desarrollamos con código limpio y escalable que evoluciona junto a tu negocio."
-        },
-        {
-          "title": "Tu código, tu propiedad",
-          "description": "Cumple 1 año en contrato con nosotros y el código es completamente tuyo."
-        },
-        {
-          "title": "Control total",
-          "description": "Gestiona tu contenido, usuarios, productos y todo desde un solo lugar."
-        },
-        {
-          "title": "Seguridad y respaldos",
-          "description": "Protegemos tu información y la de tus clientes todos los días."
-        }
-      ]
+    "crecer": {
+      "title": "Así hacemos crecer tu negocio",
+      "sub": "El SEO y los anuncios van dentro de la estrategia de tu diagnóstico.",
+      "seo": {
+        "name": "Posicionamiento web (SEO)",
+        "text": "Que te encuentren en Google, Bing, Maps y la IA."
+      },
+      "google": {
+        "name": "Anuncios en Google",
+        "text": "Aparece cuando te buscan, desde {budget} al día."
+      },
+      "social": {
+        "name": "Anuncios en Facebook e Instagram",
+        "text": "Campañas que medimos y ajustamos contigo cada mes."
+      },
+      "more": "Ver más"
     },
     "faq": {
       "title": "Preguntas frecuentes",
       "items": [
         {
+          "q": "¿Qué incluye el diagnóstico de {diagnostic}?",
+          "a": "Revisamos cómo sale tu negocio en Google, Google Maps y la IA (ChatGPT, Gemini, Claude y Perplexity), tu página web, tus redes y tu WhatsApp, tu seguridad y tu reputación, y te comparamos con tu competencia. Recibes la estrategia en PDF, con qué arreglar primero, cuánto cuesta y fechas límite, en {days} días hábiles. Un solo pago, sin compromiso de contratar nada más."
+        },
+        {
+          "q": "¿Qué es JuditoADS y cuánto cuesta?",
+          "a": "Un portal para lanzar tus propios anuncios en Facebook e Instagram: arma la campaña con el objetivo, el público y las ubicaciones correctos, y te muestra a qué costo te llega cada cliente. Cuesta {juditoads} al mes, y los primeros 14 días son gratis. Lo que inviertes en los anuncios se lo pagas directo a Meta, aparte."
+        },
+        {
+          "q": "¿JuditoADS o ustedes manejan mis anuncios?",
+          "a": "Con JuditoADS los manejas tú. Si prefieres que lo hagamos nosotros, las campañas en Google, Facebook e Instagram van dentro de la estrategia de tu diagnóstico: tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
+        },
+        {
+          "q": "¿Qué pueden hacer sus agentes virtuales y automatizaciones?",
+          "a": "Lo mismo que usamos en nuestro propio negocio: un agente en tu página web que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, asistentes en WhatsApp, Instagram y Messenger que le pasan la conversación a una persona cuando hace falta, y avisos automáticos por correo y por texto. Cada proyecto se cotiza en una videollamada."
+        },
+        {
+          "q": "¿Cuánto cuesta una página web o una app?",
+          "a": "Funcionan por suscripción, con contrato de 12 meses. Website Esencial: {essential} al mes más {setup} de inicio, una sola vez, o {oneTime} el año completo sin cuota de inicio. Apps de teléfono: {apps} al mes más {setup}, o {appsOneTime} el año completo. Los websites complejos (delivery, logística, integraciones) se cotizan en una videollamada. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
+        },
+        {
           "q": "¿Qué incluye su posicionamiento web (SEO)?",
-          "a": "Una página para cada búsqueda de tus clientes, títulos y datos que Google, Bing y la IA pueden leer, tu Perfil de Google, Search Console y Bing configurados, y una revisión cada mes de los clics y la posición de cada búsqueda. Va dentro del plan mensual que sale de tu diagnóstico. No prometemos posiciones: las medimos."
+          "a": "Una página para cada búsqueda de tus clientes, títulos y datos que Google, Bing y la IA pueden leer, tu Perfil de Google, Search Console y Bing configurados, y una revisión cada mes de los clics y la posición de cada búsqueda. Va dentro de la estrategia de tu diagnóstico. No prometemos posiciones: las medimos."
         },
         {
           "q": "¿Trabajan fuera de Miami?",
           "a": "Sí. Somos de Miami y trabajamos con negocios de todo Estados Unidos y Latinoamérica, en español y en inglés. Todo se puede hacer en línea, incluida la videollamada por Google Meet."
-        },
-        {
-          "q": "¿Cómo funcionan los anuncios pagados y cuánto necesito?",
-          "a": "Tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. Nosotros armamos las campañas en Google, Facebook e Instagram, las medimos y las ajustamos como parte del plan mensual que sale de tu diagnóstico. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
-        },
-        {
-          "q": "¿Cuánto cuesta una página web con Judo Marketing?",
-          "a": "Nuestros websites y apps funcionan por suscripción, con contrato de 12 meses: Websites Esenciales desde {essential} al mes (tiendas online, citas, servicios) y Apps para Teléfonos desde {apps} al mes, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, pagas 10 meses en vez de 12 y no hay cuota de inicio: {oneTime} el Website Esencial. Los Websites Complejos (delivery, logística, integraciones) y las automatizaciones tienen {complex}: se cotizan en una cita. ¿No sabes qué necesitas? El Diagnóstico completo revisa tu website y tu presencia en internet por {diagnostic}. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
-        },
-        {
-          "q": "¿Qué pueden automatizar en mi negocio?",
-          "a": "Lo mismo que usamos en nuestro propio negocio: un chat con IA que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, correos y recordatorios que salen solos, formularios que llegan a tu panel de control y reportes que te llegan al correo. Cada automatización se cotiza en una cita."
         },
         {
           "q": "¿Cuánto tardan en entregar mi website?",
@@ -242,48 +219,27 @@
         }
       ]
     },
+    "perMonth": "/mes",
+    "from": "desde",
+    "start": "Iniciar",
+    "setupFee": "+ {fee} de inicio, una sola vez",
+    "noSetupFee": "Sin cuota de inicio",
+    "oneTime": "o el año completo de una vez: {total}, con {free} meses gratis y sin cuota de inicio",
     "chooser": {
       "cta": "Contáctanos",
       "title": "¿Cómo prefieres empezar?",
       "book": "Agendar una cita",
       "form": "Contarnos tu proyecto"
     },
-    "setupFee": "+ {fee} de inicio, una sola vez",
-    "noSetupFee": "Sin cuota de inicio",
-    "was": "Antes",
-    "oneTime": "o el año completo de una vez: {total}, con {free} meses gratis y sin cuota de inicio",
-    "off": "{pct}% de descuento",
-    "empieza": {
-      "kicker": "Empieza aquí",
-      "title": "Diagnóstico {price}",
-      "text": "Estudiamos tu negocio y tu competencia y te entregamos la estrategia con fechas. PDF en {days} días hábiles.",
-      "cta": "Quiero mi diagnóstico"
-    },
-    "indice": "En esta página",
-    "seo": {
-      "title": "Te ponemos donde tus clientes buscan.",
+    "essential": {
+      "name": "Esenciales",
+      "tagline": "Para vender y que te reserven.",
       "features": [
-        "Una página para cada búsqueda de tus clientes",
-        "Títulos, descripciones y datos que Google, Bing y la IA pueden leer",
-        "Perfil de Google, Search Console y Bing configurados",
-        "Cada mes medimos clics y posición de cada búsqueda"
-      ],
-      "honest": "No prometemos posiciones: las medimos cada mes y te mostramos los números.",
-      "price": "Dentro de tu plan mensual",
-      "priceNote": "Se cotiza después de tu diagnóstico, según tu negocio y tu competencia."
-    },
-    "cierre": {
-      "cta": "Empieza con el diagnóstico",
-      "seo": "Más sobre posicionamiento web",
-      "google": "Publicidad en Google",
-      "social": "Anuncios en Facebook e Instagram",
-      "websites": "Más sobre diseño de páginas web",
-      "apps": "Más sobre desarrollo de apps"
-    },
-    "seoArte": {
-      "consulta": "plomero cerca de mí",
-      "negocio": "Tu negocio",
-      "dominio": "tunegocio.com"
+        "Tienda online",
+        "Página de citas",
+        "Panel de control",
+        "Soporte incluido"
+      ]
     }
   },
   "mascot": {

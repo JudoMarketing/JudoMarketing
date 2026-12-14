@@ -1,4 +1,4 @@
-import { DIAS_DIAGNOSTICO, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
+import { DIAS_DIAGNOSTICO, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
 import type { Metadata } from "next";
 
 /**
@@ -169,12 +169,12 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
     es: {
       title: "SEO, Anuncios, Páginas Web y Apps | Judo Marketing",
       description:
-        `Posicionamiento web (SEO), anuncios en Google, Facebook e Instagram, páginas web desde ${precioDesde()} al mes y apps, para EE. UU. y Latinoamérica.`,
+        `Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)} con estrategia, JuditoADS a ${usd(PRECIO_JUDITOADS)} al mes, páginas web desde ${precioDesde()} al mes, apps, y agentes virtuales para negocios.`,
     },
     en: {
       title: "SEO, Paid Ads, Websites and Apps | Judo Marketing",
       description:
-        `SEO, Google, Facebook and Instagram ads, websites from ${precioDesde()} a month and custom apps, for businesses in the US and Latin America.`,
+        `A ${usd(PRECIO_DIAGNOSTICO)} diagnostic with your strategy, JuditoADS at ${usd(PRECIO_JUDITOADS)} a month, websites from ${precioDesde()} a month, apps, and virtual agents for businesses.`,
     },
   },
   // El diagnóstico se busca como «website audit», «SEO audit», «auditoría

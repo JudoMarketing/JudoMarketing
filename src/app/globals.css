@@ -614,6 +614,58 @@ h1,
   color: var(--svc-luz);
 }
 
+/* Caja de servicio con fondo negro (Junior, 14 de diciembre de 2026: «haz
+   los fondos de las cajas negros para que sea fácil de leer»). Va sobre
+   .svc-card: se queda el filo de color de arriba y el borde fino de su
+   familia, pero el fondo es casi negro y el texto, blanco y gris claro.
+   El gris de los textos chicos (#c9c7d6) da 11:1 sobre #0b0a12. */
+.svc-caja {
+  background: #0b0a12;
+  border-color: color-mix(in srgb, var(--svc) 55%, transparent);
+  color: #f5f5f7;
+}
+.svc-caja:hover {
+  transform: none;
+  border-color: var(--svc);
+}
+.svc-caja .svc-gris {
+  color: #c9c7d6;
+}
+/* El icono de la caja, en su cuadrito del color de la familia */
+.svc-icono {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  color: var(--svc-luz);
+  background: color-mix(in srgb, var(--svc) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--svc) 40%, transparent);
+}
+/* Botón secundario de las cajas: contorno del color de la familia */
+.svc-btn-borde {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--svc) 70%, transparent);
+  background: color-mix(in srgb, var(--svc) 14%, transparent);
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.svc-btn-borde:hover {
+  border-color: var(--svc-luz);
+  background: color-mix(in srgb, var(--svc) 30%, transparent);
+}
+
 /* Resplandor detrás del dibujo de cada servicio */
 .svc-halo {
   background: radial-gradient(
