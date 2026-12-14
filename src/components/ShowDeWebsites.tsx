@@ -10,8 +10,8 @@ import ShowPista from "./ShowPista";
  * diciembre: «que las personas le puedan dar scroll hacia los lados para
  * apurarlo»).
  *
- * Son los mismos trabajos del showcase (src/lib/portfolio.ts), sin los que
- * todavía están en desarrollo, con su portada. La fila va dos veces seguida y
+ * Son los mismos trabajos del showcase (src/lib/portfolio.ts), todos, con su
+ * portada; los que siguen en desarrollo llevan su marca. La fila va dos veces seguida y
  * se desliza la mitad, así el giro no tiene costura. El movimiento y el
  * arrastre los maneja ShowPista (dedo, mouse, rueda o trackpad de lado; al
  * soltar sigue rondando sola).
@@ -24,14 +24,18 @@ import ShowPista from "./ShowPista";
  * nuestros clientes, no Judo Marketing.
  */
 export default async function ShowDeWebsites({ locale }: { locale: string }) {
-  const trabajos = (await trabajosPublicados()).filter((t) => !t.enDesarrollo);
+  // Todos los del Portafolio, también los que siguen en desarrollo, con su
+  // marca «en desarrollo» (Junior, 14 dic 2026: «que se vean todos en el live»).
+  const trabajos = await trabajosPublicados();
   if (trabajos.length === 0) return null;
   const t = await getTranslations({ locale, namespace: "home" });
+  const tp = await getTranslations({ locale, namespace: "portfolio" });
 
   const base = trabajos.map((trabajo) => ({
     nombre: trabajo.nombre,
     dominio: trabajo.dominio.replace(/^www\./, ""),
     imagen: trabajo.video?.poster ?? trabajo.imagen,
+    enDesarrollo: trabajo.enDesarrollo,
   }));
   // Con pocos sitios la fila no llenaría la pantalla: se repite hasta tener
   // al menos ocho, para que el show siempre se vea lleno.
@@ -71,7 +75,10 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
                 className="block aspect-[16/10] h-auto w-full object-cover object-top"
               />
             </span>
-            <span className="mt-2 block truncate text-sm font-semibold text-judo-fog/85">{ficha.nombre}</span>
+            <span className="mt-2 block truncate text-sm font-semibold text-judo-fog/85">
+              {ficha.nombre}
+              {ficha.enDesarrollo && <span className="ml-1.5 text-xs font-medium text-judo-lilac">· {tp("wip")}</span>}
+            </span>
           </Link>
         ))
       )}
