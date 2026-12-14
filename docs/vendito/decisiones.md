@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **14 dic · HR Gutters terminado:** «HR Gutters no está in progress anymore,
+  is finalized». En el Portafolio y el carrusel sale con su dominio
+  www.guttershr.com y sin la marca «en desarrollo» (`DOMINIO_PUBLICO` en
+  `src/content/portfolio.ts`).
 - **14 dic · Sitio nuevo publicado:** «muy bien el preview […] me gusta el nuevo
   cambio, hagámoslo». En vivo en judomarketing.net: portada con los websites y
   el diagnóstico primero, Servicios en 4 cajas, las 6 páginas nuevas y el
