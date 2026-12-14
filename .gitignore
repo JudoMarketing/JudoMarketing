@@ -30,3 +30,6 @@ yarn-error.log*
 
 # python
 __pycache__/
+
+# Lo escribe `next dev` solo (reglas para agentes); no es nuestro.
+AGENTS.md
