@@ -59,6 +59,9 @@ export default function Mascot() {
   // header (Junior).
   useEffect(() => {
     if (safeGet(VISTO_KEY)) return;
+    // En el teléfono el globo tapaba el botón principal del hero (14 dic 2026);
+    // ahí el diagnóstico ya está siempre visible en el header, así que no sale.
+    if (window.matchMedia("(max-width: 640px)").matches) return;
     const id = setTimeout(() => setBubble("judito"), 8000);
     return () => clearTimeout(id);
   }, []);
