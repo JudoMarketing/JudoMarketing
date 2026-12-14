@@ -74,7 +74,7 @@ otros, y `llms.txt` en Zanoah, Delivery Rush y HR Gutters.
     vendemos («agencia de marketing en Miami», «website para negocio
     pequeño»). Lo que mueve esto son las páginas y fichas con esas palabras
     (sección siguiente) y las reseñas.
-- **Solicitar la indexación de las 16 páginas** en Search Console.
+- **Solicitar la indexación de las 24 páginas** en Search Console.
   https://search.google.com/search-console
 - **Área de servicio y reseñas** en el Perfil de Google.
 
@@ -241,7 +241,7 @@ ningún cortafuegos los bloquea.
 
 | Sitio | Palabras sin JS | Datos estructurados | Sitemap | Lo que falta |
 | --- | --- | --- | --- | --- |
-| judomarketing.net | 399 | Negocio, WebSite, App | 18, con hreflang (/diagnostic desde el 16 de nov) | Bing Webmaster y la indexación en Search Console (Junior). `llms.txt` desde hoy. |
+| judomarketing.net | 606 | Negocio, WebSite, App | 24, con hreflang (seis páginas para buscadores desde el 7 de dic) | La indexación en Search Console (Junior). Medido el 14 de dic; tiene `llms.txt`. |
 | abaforhappiness.com | 1.048 | **ninguno** | 14, sin hreflang | El JSON-LD del negocio y el hreflang en el sitemap. |
 | accustomsmiami.com | — | — | — | El dominio da 404: no está conectado. |
 | dameunamano.org | 755 | Organización, WebSite | 20, con hreflang | Nada. |

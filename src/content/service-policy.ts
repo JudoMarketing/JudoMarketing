@@ -14,7 +14,7 @@ export const policyContent: Record<
   { effective: string; sections: PolicySection[] }
 > = {
   en: {
-    effective: "Effective Date: 11/14/2026",
+    effective: "Effective Date: 12/10/2026",
     sections: [
       {
         title: "1. Agreement",
@@ -97,9 +97,9 @@ export const policyContent: Record<
       {
         title: "13. Communications, SMS Program, and Opt-Out",
         body: [
-          'By contacting Judo Marketing or providing contact information, you agree that Judo Marketing may contact you by email, phone, text, or social media about inquiries, services, and related business matters, including occasional promotional messages. You may opt out of promotional communications at any time by replying "unsubscribe" or "STOP," or by contacting admin@judomarketing.net. Service-related and transactional communications (billing, security, legal notices, appointment reminders) continue after a promotional opt-out.',
-          'SMS / text messaging program. Judo Marketing sends text messages under the program name "Judo Marketing" to people who have opted in. Messages may include appointment confirmations and reminders, replies to your inquiries, service and billing notices, and, only if you agreed to them, occasional offers.',
-          "Consent. You opt in by checking the SMS consent box on one of our web forms, by texting us first, or by giving us your mobile number and asking us to text you. Consent to receive text messages is not a condition of purchasing any service.",
+          'By contacting Judo Marketing or providing contact information, you agree that Judo Marketing may contact you by email, phone, or social media about inquiries, services, and related business matters, including occasional promotional messages. Text messages (SMS) are sent only to people who opted in, as described below. You may opt out of promotional communications at any time by replying "unsubscribe" or "STOP," or by contacting admin@judomarketing.net. Service-related and transactional communications (billing, security, legal notices, appointment reminders) continue after a promotional opt-out.',
+          'SMS / text messaging program. Judo Marketing sends text messages under the program name "Judo Marketing" to people who have opted in. Messages may include appointment confirmations and reminders, replies to your inquiries, notices of new orders, bookings, or leads from a client\'s website, service status notices, billing reminders, and, only if you agreed to them, occasional offers.',
+          "Consent. Account messages for clients (notices of new orders, bookings, or leads from the client's website, service status notices, and billing reminders) are sent only to clients who checked the separate, optional SMS consent box (\"Text me about my account\") on our contract acceptance page, client intake form, or SMS consent page (www.judomarketing.net/sms); nothing else counts as consent for these messages. For appointment confirmations and reminders and for replies to your inquiry, you opt in by checking the SMS consent box on our booking or contact form; if you text us first, we reply only in that conversation. Consent to receive text messages is not a condition of purchasing or using any service.",
           "Frequency and rates. Message frequency varies depending on your inquiries and services. Message and data rates may apply. Carriers are not liable for delayed or undelivered messages.",
           "Opt-out and help. Reply STOP to any message to stop receiving texts; you will receive one final confirmation message. Reply HELP for help, or contact admin@judomarketing.net or +1 305 934 9981.",
           "Your data. Mobile numbers and opt-in consent are not shared with third parties for marketing (see Section 12). This Policy is our privacy policy for the program.",
@@ -173,7 +173,7 @@ export const policyContent: Record<
     ],
   },
   es: {
-    effective: "Fecha efectiva: 11/14/2026",
+    effective: "Fecha efectiva: 12/10/2026",
     sections: [
       {
         title: "1. Acuerdo",
@@ -256,9 +256,9 @@ export const policyContent: Record<
       {
         title: "13. Comunicaciones, programa de SMS y opt-out",
         body: [
-          'Al contactar a Judo Marketing o dar tu información de contacto, aceptas que Judo Marketing pueda contactarte por email, teléfono, mensaje de texto o redes sociales sobre consultas, servicios y asuntos de negocio relacionados, incluidos mensajes promocionales ocasionales. Puedes salir de las comunicaciones promocionales en cualquier momento respondiendo "unsubscribe" o "STOP", o escribiendo a admin@judomarketing.net. Las comunicaciones de servicio y transaccionales (facturación, seguridad, avisos legales, recordatorios de citas) continúan después del opt-out promocional.',
-          'Programa de mensajes de texto (SMS). Judo Marketing envía mensajes de texto bajo el nombre de programa "Judo Marketing" a quienes dieron su consentimiento. Los mensajes pueden ser confirmaciones y recordatorios de citas, respuestas a tus consultas, avisos de servicio y facturación y, solo si lo aceptaste, ofertas ocasionales.',
-          "Consentimiento. Das tu consentimiento marcando la casilla de SMS en uno de nuestros formularios web, escribiéndonos primero por texto, o dándonos tu número móvil y pidiéndonos que te escribamos. Aceptar mensajes de texto no es condición para contratar ningún servicio.",
+          'Al contactar a Judo Marketing o dar tu información de contacto, aceptas que Judo Marketing pueda contactarte por email, teléfono o redes sociales sobre consultas, servicios y asuntos de negocio relacionados, incluidos mensajes promocionales ocasionales. Los mensajes de texto (SMS) se envían solo a quienes dieron su consentimiento, como se explica abajo. Puedes salir de las comunicaciones promocionales en cualquier momento respondiendo "unsubscribe" o "STOP", o escribiendo a admin@judomarketing.net. Las comunicaciones de servicio y transaccionales (facturación, seguridad, avisos legales, recordatorios de citas) continúan después del opt-out promocional.',
+          'Programa de mensajes de texto (SMS). Judo Marketing envía mensajes de texto bajo el nombre de programa "Judo Marketing" a quienes dieron su consentimiento. Los mensajes pueden ser confirmaciones y recordatorios de citas, respuestas a tus consultas, avisos de pedidos, citas o contactos nuevos del sitio de un cliente, avisos del estado del servicio, recordatorios de facturación y, solo si lo aceptaste, ofertas ocasionales.',
+          "Consentimiento. Los mensajes de cuenta para clientes (avisos de pedidos, citas o contactos nuevos del sitio del cliente, avisos del estado del servicio y recordatorios de facturación) se envían solo a los clientes que marcaron la casilla de SMS, aparte y opcional («Envíenme mensajes de texto sobre mi cuenta»), en nuestra página de aceptación de contrato, en el formulario de arranque o en la página de consentimiento de SMS (www.judomarketing.net/es/sms); nada más cuenta como consentimiento para estos mensajes. Para confirmaciones y recordatorios de citas y respuestas a tu consulta, das tu consentimiento marcando la casilla de SMS de nuestro formulario de citas o de contacto; si nos escribes primero por texto, te respondemos solo en esa conversación. Aceptar mensajes de texto no es condición para contratar ni usar ningún servicio.",
           "Frecuencia y tarifas. La frecuencia de los mensajes varía según tus consultas y servicios. Pueden aplicar tarifas de mensajes y datos de tu operador. Los operadores no son responsables por mensajes demorados o no entregados.",
           "Opt-out y ayuda. Responde STOP a cualquier mensaje para dejar de recibir textos; recibirás un último mensaje de confirmación. Responde HELP para ayuda, o escribe a admin@judomarketing.net o llama al +1 305 934 9981.",
           "Tus datos. Los números móviles y el consentimiento no se comparten con terceros para marketing (ver sección 12). Esta Política es nuestra política de privacidad para el programa.",

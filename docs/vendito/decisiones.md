@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **14 dic · Sitio nuevo aprobado:** «Sí, haz el sitio nuevo, manteniendo mis
+  visuales». Se queda el carrusel de websites que ya hicimos rondando en el
+  home, y «que las personas le puedan dar scroll hacia los lados para
+  apurarlo». Cambian dos decisiones: el diagnóstico de $99 pasa a ser la
+  acción principal (antes, la del 25 nov: «hablar del proyecto») y los
+  servicios van SEO, Anuncios, Websites y Apps (antes, el orden del 7 dic).
+  **JuditoADS queda en $40 al mes.** También pidió su artifact con lo que le
+  toca hacer, por orden de urgencia, y la estrategia.
 - **14 dic · El rumbo de Judo en buscadores y en el sitio:** «la estrategia
   principal [es] que los dueños de negocios hagan un chequeo inicial con
   nosotros de $99 para crearle su estrategia». «No te limites solamente a
@@ -17,8 +25,7 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   negocios en internet y competir, pero que también hacemos websites,
   aplicaciones complejas y paid ads.» Contenido «muy conciso y preciso», fácil
   de navegar. La revisión, la propuesta y el prompt están en
-  `docs/POSICIONAMIENTO-JUDO.md`. Los cambios al sitio esperan su
-  aprobación.
+  `docs/POSICIONAMIENTO-JUDO.md`.
 - **11 dic · VanVenture MIA 3D, versión para anuncios pagados:** «3 different
   rideshares» (en la voz, el subtítulo y el titular, en vez de «3 Ubers») y
   «Hazlos taxis, si voy a hacer paid ads»: los tres autos del gancho son

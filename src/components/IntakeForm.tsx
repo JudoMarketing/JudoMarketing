@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { getSupabase } from "@/lib/supabase";
+import CasillaSms, { casillaSmsValida } from "@/components/CasillaSms";
 
 /**
  * Formulario de arranque: el cliente llena de una sola vez todo lo que hace
@@ -114,6 +115,11 @@ export default function IntakeForm() {
   const [listo, setListo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [datos, setDatos] = useState<Datos>({ needs: [] });
+  // Consentimiento de SMS: casilla aparte, desmarcada y opcional. La guarda
+  // /api/consentimiento-sms después del insert (el navegador no escribe en
+  // sms_consents).
+  const [sms, setSms] = useState(false);
+  const [smsNoGuardado, setSmsNoGuardado] = useState(false);
 
   const texto = (campo: string) => String(datos[campo] ?? "");
   const marca = (campo: string) => Boolean(datos[campo]);
@@ -163,6 +169,20 @@ export default function IntakeForm() {
       });
       if (err) throw err;
 
+      // El consentimiento de SMS (sí o no), con el correo del formulario.
+      const r = await fetch("/api/consentimiento-sms", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          source: "intake",
+          email: texto("contact_email").trim().toLowerCase(),
+          phone: texto("contact_phone").trim(),
+          consent: sms,
+          locale,
+        }),
+      }).catch(() => null);
+      if (sms && !r?.ok) setSmsNoGuardado(true);
+
       // Aviso a Administración: que no dependa de entrar al portal a mirar
       void fetch("/api/notify", {
         method: "POST",
@@ -188,11 +208,13 @@ export default function IntakeForm() {
         <span className="text-5xl">🥋</span>
         <h2 className="text-2xl font-bold">{t("okTitle")}</h2>
         <p className="max-w-md text-judo-fog/65">{t("okBody")}</p>
+        {smsNoGuardado && <p className="max-w-md text-sm text-amber-300">{t("smsNotSaved")}</p>}
       </div>
     );
   }
 
   const puedeSeguir =
+    casillaSmsValida(sms, texto("contact_phone")) &&
     texto("business_name").trim().length >= 2 &&
     texto("contact_name").trim().length >= 2 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto("contact_email"));
@@ -233,6 +255,13 @@ export default function IntakeForm() {
             <Texto etiqueta={t("contactEmail")} valor={texto("contact_email")} onChange={set("contact_email")} tipo="email" />
             <Texto etiqueta={t("contactWhatsapp")} valor={texto("contact_whatsapp")} onChange={set("contact_whatsapp")} />
           </div>
+          <CasillaSms
+            locale={locale}
+            telefono={texto("contact_phone")}
+            onTelefono={set("contact_phone")}
+            marcada={sms}
+            onMarcada={setSms}
+          />
           {!puedeSeguir && <p className="text-xs text-judo-fog/45">{t("requiredHint")}</p>}
         </div>
       )}

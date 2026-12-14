@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import CasillaSms, { casillaSmsValida } from "@/components/CasillaSms";
 
 const TEXTOS = {
   es: {
@@ -26,6 +27,11 @@ const TEXTOS = {
 export default function AceptarContrato({ code, locale }: { code: string; locale: "es" | "en" }) {
   const t = TEXTOS[locale];
   const [nombre, setNombre] = useState("");
+  // Consentimiento de SMS: aparte, desmarcado y opcional. El contrato se
+  // acepta igual sin marcarlo.
+  const [telefono, setTelefono] = useState("");
+  const [sms, setSms] = useState(false);
+  const smsBien = casillaSmsValida(sms, telefono);
   const [estado, setEstado] = useState<"quieto" | "enviando" | "listo">("quieto");
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -37,7 +43,7 @@ export default function AceptarContrato({ code, locale }: { code: string; locale
       const res = await fetch("/api/acepto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, nombre }),
+        body: JSON.stringify({ code, nombre, telefono, sms, locale }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; copia?: string | null };
       if (!res.ok || !body.ok) {
@@ -53,9 +59,17 @@ export default function AceptarContrato({ code, locale }: { code: string; locale
     }
   };
 
+  // En el teléfono el formulario es largo: al guardar, la confirmación ocupa
+  // menos y quedaría fuera de la pantalla. Se lleva a la vista.
+  const confirmacion = useRef<HTMLDivElement>(null);
+  const hecho = Boolean(estado === "listo");
+  useEffect(() => {
+    if (hecho) confirmacion.current?.scrollIntoView({ block: "center" });
+  }, [hecho]);
+
   if (estado === "listo") {
     return (
-      <div className="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+      <div ref={confirmacion} role="status" className="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
         <p className="font-semibold">✓ {t.listo}</p>
         {aviso && <p className="mt-1 opacity-80">{aviso}</p>}
       </div>
@@ -67,7 +81,7 @@ export default function AceptarContrato({ code, locale }: { code: string; locale
       className="mt-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (nombre.trim().length >= 3 && estado === "quieto") void aceptar();
+        if (nombre.trim().length >= 3 && smsBien && estado === "quieto") void aceptar();
       }}
     >
       <input
@@ -77,9 +91,12 @@ export default function AceptarContrato({ code, locale }: { code: string; locale
         autoComplete="name"
         required
         minLength={3}
-        className="w-full rounded-xl border border-judo-lilac/25 bg-judo-black/60 px-4 py-3 text-sm text-judo-fog placeholder:text-judo-fog/35 outline-none transition focus:border-judo-lilac focus:ring-1 focus:ring-judo-lilac"
+        className="w-full rounded-xl border border-judo-lilac/25 bg-judo-black/60 px-4 py-3 text-base text-judo-fog placeholder:text-judo-fog/35 outline-none transition focus:border-judo-lilac focus:ring-1 focus:ring-judo-lilac"
       />
       <p className="mt-3 text-xs leading-relaxed text-judo-fog/55">{t.declaro}</p>
+      <div className="mt-5">
+        <CasillaSms locale={locale} telefono={telefono} onTelefono={setTelefono} marcada={sms} onMarcada={setSms} />
+      </div>
       {error && (
         <p className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-300">
           {error}
@@ -87,7 +104,7 @@ export default function AceptarContrato({ code, locale }: { code: string; locale
       )}
       <button
         type="submit"
-        disabled={estado !== "quieto" || nombre.trim().length < 3}
+        disabled={estado !== "quieto" || nombre.trim().length < 3 || !smsBien}
         className="btn-3d mt-4 w-full text-sm disabled:opacity-50"
       >
         {estado === "enviando" ? t.enviando : t.boton}
