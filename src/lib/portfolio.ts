@@ -120,7 +120,8 @@ async function fijosYPortal(): Promise<Trabajo[]> {
     ...p,
     imagen: portadaFija(p.dominio) ?? capturaDelHome(p.url.replace(/^https?:\/\//, "")),
     video: videoDePortada(p.dominio),
-    enDesarrollo: (p.enDesarrollo ?? false) || sinDominioPropio(p.dominio),
+    // Si ya tiene su dominio público (DOMINIO_PUBLICO), ya no está en desarrollo.
+    enDesarrollo: (p.enDesarrollo ?? false) || sinDominioPropio(DOMINIO_PUBLICO[sinWww(p.dominio)] ?? p.dominio),
   }));
   return [...fijos, ...delPortal];
 }

@@ -134,7 +134,7 @@ export const PROYECTOS_FIJOS: {
   {
     nombre: "HR Gutters",
     dominio: "hr-gutters.vercel.app",
-    url: "https://hr-gutters.vercel.app",
+    url: "https://www.guttershr.com",
     categoria: "construccion",
     descripcion: {
       es: "Canaletas sin costuras, protectores, fascia y sofito en Orlando y el centro de Florida. Equipo bilingüe: el cliente llama, escribe por WhatsApp o agenda su estimado gratis en línea en dos minutos.",
@@ -182,6 +182,8 @@ export const DESCRIPCIONES_SHOWCASE: Record<string, { es: string; en: string }> 
  */
 export const DOMINIO_PUBLICO: Record<string, string> = {
   "pachy-pinchos.vercel.app": "pachypinchos.com",
+  // Junior, 14 dic 2026: «HR Gutters no está in progress anymore, is finalized».
+  "hr-gutters.vercel.app": "www.guttershr.com",
 };
 
 /**
