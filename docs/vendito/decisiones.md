@@ -8,6 +8,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **14 dic · El rumbo de Judo en buscadores y en el sitio:** «la estrategia
+  principal [es] que los dueños de negocios hagan un chequeo inicial con
+  nosotros de $99 para crearle su estrategia». «No te limites solamente a
+  Miami. El servicio de marketing se puede prestar internacionalmente.»
+  «Nuestro fuerte son posicionar páginas en internet y paid ads, tanto en
+  Google como en redes sociales.» «Enfoquemos todo en estrategias para escalar
+  negocios en internet y competir, pero que también hacemos websites,
+  aplicaciones complejas y paid ads.» Contenido «muy conciso y preciso», fácil
+  de navegar. La revisión, la propuesta y el prompt están en
+  `docs/POSICIONAMIENTO-JUDO.md`. Los cambios al sitio esperan su
+  aprobación.
 - **11 dic · VanVenture MIA 3D, versión para anuncios pagados:** «3 different
   rideshares» (en la voz, el subtítulo y el titular, en vez de «3 Ubers») y
   «Hazlos taxis, si voy a hacer paid ads»: los tres autos del gancho son
