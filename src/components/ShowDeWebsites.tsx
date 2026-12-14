@@ -33,7 +33,8 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
 
   const base = trabajos.map((trabajo) => ({
     nombre: trabajo.nombre,
-    dominio: trabajo.dominio.replace(/^www\./, ""),
+    // La dirección pública (HR Gutters vive en su dominio, no en el de Vercel).
+    dominio: trabajo.url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, ""),
     imagen: trabajo.video?.poster ?? trabajo.imagen,
     enDesarrollo: trabajo.enDesarrollo,
   }));
