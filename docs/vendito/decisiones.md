@@ -16,6 +16,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   estimados)». «Hazlos como servicios separados.» Las cajas con fondo negro
   para que se lean fácil, y la vista del teléfono ajustada. Cambia la del
   25 nov: JuditoADS vuelve a ofrecerse en /services.
+- **14 dic · Portada: los websites y el diagnóstico primero:** «en el home, me
+  gustaría que la lista de websites y el diagnóstico sea lo primero que
+  salga». Orden: título corto, el show de websites, el diagnóstico de $99,
+  ¿qué necesitas?, cómo funciona, reseñas y cierre. (Lo de las cajas era
+  para la pestaña de Servicios.)
 - **14 dic · Sitio nuevo aprobado:** «Sí, haz el sitio nuevo, manteniendo mis
   visuales». Se queda el carrusel de websites que ya hicimos rondando en el
   home, y «que las personas le puedan dar scroll hacia los lados para
