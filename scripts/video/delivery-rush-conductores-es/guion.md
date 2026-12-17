@@ -1,4 +1,10 @@
-# Delivery Rush: conductores (guion 2, después del auditor viral, 17 dic 2026)
+# Delivery Rush: conductores (guion 3, aprobado por Junior con cambios, 17 dic 2026)
+
+Cambios de Junior al guion 2: confirma «aplica hoy y puedes estar activo mañana»;
+con los dos teléfonos va «¿Y lo mejor? No necesitas dejar tu trabajo de delivery
+actual. Como Delivery Rush es basada en ofertas, solo tomas las que te sirvan:
+cerca de ti, o con el pago que te conviene.» Voz final y segundos en `tiempos.json`;
+escenas en `hf/assets/js/escenas.js`. La tabla de abajo es la del guion 2.
 
 Anuncio pagado vertical de ~30 s, en español, con la voz de Junior («Junior v2»,
 ElevenLabs, informativa y ágil). 3D de juguete con vectores que explican; pocos

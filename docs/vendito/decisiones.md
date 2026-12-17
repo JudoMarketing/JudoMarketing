@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **17 dic · Delivery Rush conductores: guion aprobado con cambios.** Confirmó
+  «si aplican hoy, están activos mañana» (el cierre dice «Aplica hoy y puedes
+  estar activo mañana»). Con los dos teléfonos: «lo mejor es que no necesitas
+  dejar tu trabajo de delivery actual»; como es basada en ofertas, «solo tomas
+  las ofertas que te sirvan, que estén cerca de ti o que te convenga el pago».
+  Dura unos 35 s (voz al 110 %).
 - **17 dic · Delivery Rush: video para conseguir conductores** (le faltan
   conductores): anuncio de ~30 s en 3D, con su voz en español de ElevenLabs,
   «que no muestres tanto los muñequitos, sino vectores explicativos». Mensaje:
