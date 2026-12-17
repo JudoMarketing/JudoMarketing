@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subtítulos de «Delivery Rush Florida 3D»: tiempos de cada frase en el video.
+"""Subtítulos de «Delivery Rush: conductores»: tiempos de cada frase en el video.
 
 Lee tiempos.json (lo escribe voz.py con los tiempos por palabra de
 ElevenLabs, ya en segundos del video). Cada frase entra cuando se dice su
@@ -18,18 +18,15 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 FRASES = {
-    1: ["¿Necesitas enviar algo", "*hoy* en *Miami?*"],
-    2: ["*Delivery Rush Florida.*", "Mensajería *urgente*", "en *moto, auto y van.*"],
-    3: ["Así funciona.", "Tú pones *tu oferta.*"],
-    4: ["Nuestros conductores", "evalúan el *tráfico,*", "el *tiempo* y la *distancia,*", "y *aceptan tu precio*", "o te hacen", "una *contraoferta.*"],
-    5: ["Así tienes un conductor", "*motivado,* listo", "para cumplir *la misión.*"],
-    6: ["Trabajamos con *confianza.*", "Pagas en *efectivo*", "al momento de la *recogida,*", "o con *tarjeta*", "solo cuando ya", "*acordaste el precio*", "con tu conductor."],
-    7: ["Hablas *directo*", "con tu conductor,", "*sin intermediarios.*"],
-    8: ["Y lo mejor,", "somos un *negocio local.*", "Tu dinero se queda", "en *nuestra comunidad,*", "no en los bolsillos", "de *grandes corporaciones.*"],
-    9: ["¿Eres *conductor?*", ("Te quedas con el *85 %*", 9), "de la tarifa", "de cada viaje,", ("y el *100 %*", 5), "de tus *propinas.*"],
-    10: ["Tú eliges *tus entregas,*", "y *tu tiempo*", "*te pertenece.*"],
-    11: ["¿Buscas una nueva forma", "de *entregar tus paquetes?*", "¿O una nueva forma", "de *ganar dinero,*", "donde *tu tiempo se paga,*", "y *no se explota?*"],
-    12: ["*Regístrate* como cliente,", "o *aplica* como conductor,", ("en *deliveryrushflorida.com*", 6)],
+    1: ["La app no pone tu *precio.*", "Lo *negocias tú.*"],
+    2: ["*Delivery Rush,* en *Miami-Dade.*", "No solo paquetes: *misiones.*"],
+    3: ["El cliente pone *su oferta.*", "La *aceptas,*", "o mandas tu *contraoferta,*", "y el cliente *elige.*"],
+    4: ["¿Y cuánto *te queda?*"],
+    5: [("Tuyo, el *85 %*", 7), "de la *tarifa.*", "Y todas tus *propinas.*"],
+    6: ["¿Y *lo mejor?*", "No necesitas dejar", "tu trabajo de *delivery actual.*"],
+    7: ["Como Delivery Rush", "es *basada en ofertas,*", "solo tomas las que *te sirvan:*", "*cerca de ti,*", "o con el *pago que te conviene.*"],
+    # La dirección no va en subtítulo: desde 30.7 la tarjeta de cierre la muestra (index.html salta este).
+    8: ["*Aplica hoy* y puedes estar *activo mañana.*", ("*deliveryrushflorida.com*", 5)],
 }
 MIN = 0.8  # regla de video-3d.md: ningún subtítulo dura menos de 0.8 s
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Mezcla de «Delivery Rush Florida 3D»: voz + música + efectos, en su segundo.
+"""Mezcla de «Delivery Rush: conductores»: voz + música + efectos, en su segundo.
 
-- La voz: los 13 clips de «Junior v2» en su lugar (offsets de tiempos.json,
+- La voz: los 8 clips de «Junior v2» en su lugar (offsets de tiempos.json,
   que escribe voz.py).
-- La música (propia, ElevenLabs, 9 dic) baja sola mientras hay voz
+- La música (propia, ElevenLabs, 17 dic, 36 s) baja sola mientras hay voz
   (sidechain) y sube en los huecos.
-- Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3, todos nuevos: ninguno es
-  de Behind) entra en su segundo (CUES). Los efectos bajan solos bajo la voz.
+- Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3, todos nuevos de este
+  video) entra en su segundo (CUES). Los efectos bajan solos bajo la voz.
 - Con voz sale a -16 LUFS (pico -1.5) y la voz 2 dB arriba; con --sin-voz,
   la cama a -20 LUFS (pico -3) para la Biblioteca.
 
@@ -22,45 +22,32 @@ DUR = _T["duracion"]
 OFFSETS = _T["offsets"]
 
 # (segundo, efecto, variante, dB, duración máxima o None). Los segundos salen
-# de lo que pasa en cada escena (informes de los agentes de escenas).
+# de lo que pasa en cada escena (informes de los agentes de escenas, 17 dic).
 CUES = [
-    # 1 · calle: el reloj crece sobre la caja y suena
-    (1.43, "pop", 1, -20, None), (1.98, "reloj", 1, -22, 1.2),
-    # corte y 2 · vehículos: cartel, «FLORIDA», moto, auto y van frenan en su palabra
-    (3.15, "swoosh", 1, -16, None), (3.64, "pop", 2, -20, None), (4.55, "pop", 1, -22, None),
-    (5.0, "moto", 1, -20, None), (6.08, "auto", 1, -21, None), (6.12, "van", 1, -22, None),
-    # 3 · oferta: el cartel se clava
-    (11.42, "estaca", 1, -16, None),
-    # 4 · evalúan: ruta, fichas, cámara, palomita y contraoferta
-    (12.6, "swoosh", 2, -24, None), (14.58, "pop", 1, -21, None), (15.7, "reloj", 2, -23, 0.9), (16.5, "pop", 2, -21, None),
-    (17.05, "swoosh", 1, -22, None), (18.42, "check", 1, -18, None), (19.56, "pop", 1, -20, None),
-    # 5 · motivado: visor y arranque
-    (22.8, "pop", 2, -20, None), (24.9, "moto", 2, -14, None),
-    # 6 · pago: caja, billetes, tarjeta, candado, clic y palomita
-    (26.62, "swoosh", 2, -24, None), (29.0, "billetes", 1, -16, None), (31.3, "pop", 1, -20, None),
-    (31.75, "estaca", 2, -22, None), (33.92, "candado", 1, -16, None), (34.5, "check", 2, -18, None),
-    # 7 · chat: globos y el muro que baja
-    (36.2, "chat", 1, -18, None), (37.35, "chat", 2, -18, None), (38.12, "cortina", 2, -24, 1.0), (38.95, "chat", 1, -20, None),
-    # 8 · local: el local se enciende, monedas y la torre cierra
-    (41.75, "pop", 2, -20, None), (44.2, "monedas", 1, -18, None), (45.4, "monedas", 2, -20, None), (46.55, "cortina", 1, -20, None),
-    # 9 · ganancia: moneda gira, se parte, 85 %, frasco, propinas y 100 %
-    (49.25, "swoosh", 1, -20, None), (50.45, "pop", 1, -20, None), (51.6, "pop", 2, -21, None),
-    (53.95, "pop", 1, -21, None), (54.5, "monedas", 2, -18, None), (55.0, "monedas", 1, -20, None), (55.5, "check", 1, -18, None),
-    # 10 · eliges: toca la tarjeta, las demás se apartan, el reloj llega a sus manos
-    (57.88, "pop", 2, -20, None), (58.15, "swoosh", 2, -23, None), (59.3, "swoosh", 1, -23, None), (60.2, "reloj", 1, -24, 0.8),
-    # 11 · caminos: la cámara cruza, monedas, palomita y se abre
-    (65.85, "swoosh", 1, -18, None), (67.1, "monedas", 1, -19, None), (67.8, "monedas", 2, -21, None), (69.25, "check", 2, -18, None), (69.85, "swoosh", 2, -22, None),
-    # 12 · llamado: botones, pancarta, empuje al logo, cierre y la web
-    (72.06, "pop", 1, -18, None), (73.98, "pop", 2, -18, None), (75.75, "swoosh", 2, -20, None), (77.5, "swoosh", 1, -22, None),
-    (78.4, "moto", 1, -18, None), (81.9, "pop", 1, -16, None),
+    # gancho: el teléfono vibra, el dedo toca «Contraofertar» y la barra sube en «Lo negocias»
+    (0.0, "vibra", 1, -22, 1.1), (1.2, "tap", 1, -18, None), (1.71, "zum", 1, -22, None),
+    # misión: corte, el pin cae en Miami, la ruta, la tarjeta y sus tres marcas
+    (2.86, "zum", 2, -22, None), (2.99, "pin", 1, -18, None), (4.04, "zum", 1, -26, None),
+    (5.0, "tap", 2, -22, None), (5.24, "tap", 1, -22, None), (5.58, "tap", 1, -22, None), (6.2, "ding", 1, -22, 1.0),
+    # oferta: el cliente envía, llega la oferta, acepta, contraoferta, el cliente elige
+    (7.81, "tap", 1, -20, None), (8.3, "ping", 1, -20, 1.0), (9.0, "tap", 2, -21, None),
+    (9.92, "tap", 1, -20, None), (10.36, "zum", 2, -22, None), (11.85, "ding", 2, -19, 1.0),
+    # bucle y ganancia: el «?», la barra se parte, 85 %, el frasco y 100 %
+    (12.42, "pin", 2, -20, None), (15.22, "zum", 1, -22, None), (15.28, "ding", 1, -20, 1.0),
+    (16.45, "frasco", 1, -19, None), (17.35, "ding", 2, -18, 1.0),
+    # otra app: corte, las pinzas agarran el teléfono, la cámara se aleja
+    (18.1, "zum", 2, -22, None), (18.3, "tap", 2, -18, None), (19.11, "zum", 1, -26, None),
+    # eliges: «Disponible» se prende, llegan ofertas, descarta, «Cerca», toma la oferta
+    (22.0, "tap", 1, -18, None), (22.2, "ping", 2, -20, 1.0), (24.15, "zum", 2, -24, None),
+    (25.75, "ping", 1, -22, 1.0), (26.95, "tap", 2, -19, None), (27.1, "ding", 1, -18, 1.0),
+    # cierre: los vehículos saltan, la paleta cambia, «Disponible», el velo y la tarjeta
+    (28.3, "arranque", 1, -16, None), (29.9, "tap", 1, -18, None), (30.2, "ding", 2, -19, 1.0),
+    (30.7, "zum", 1, -20, None), (30.95, "pin", 1, -18, None),
 ]
 
 
-# Auditor v3 (10 dic): estos efectos cuentan algo (el cartel se clava, la moto
-# arranca, los billetes, el candado, el muro que baja) y caen sobre una palabra
-# a propósito. Con la compresión fuerte bajaban a -60 dB y no se oían. Van por
-# un bus aparte que baja poco bajo la voz (ratio 2) y suben 3 dB.
-CLAVE = {11.42, 24.9, 29.0, 33.92, 38.12}
+# Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
+CLAVE = {2.99, 16.45, 28.3}
 
 
 def inicio(f):
@@ -98,7 +85,7 @@ def main():
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
-    # La música dura 90 s: se corta en DUR con un fundido de salida de 2.2 s.
+    # La música dura 36 s: se corta en DUR con un fundido de salida de 2.2 s.
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.6,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=700:makeup=1[mus]")
     # Efectos
