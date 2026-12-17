@@ -8,6 +8,16 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **17 dic · Delivery Rush: video para conseguir conductores** (le faltan
+  conductores): anuncio de ~30 s en 3D, con su voz en español de ElevenLabs,
+  «que no muestres tanto los muñequitos, sino vectores explicativos». Mensaje:
+  si ya haces entregas o trabajas en tu vehículo, aplica; entregas privadas y
+  rápidas, «no solo entregamos paquetes, cumplimos misiones»; basada en
+  oferta (el cliente ofrece, tú aceptas o contraofertas); te quedas con el
+  85 % y la app muestra lo cobrado, la comisión y lo tuyo; se puede tener
+  activa mientras trabajas en otra app; compañía local. **Nuevo auditor:**
+  «crea un auditor que hace videos virales» que revise el guion y el
+  escenario antes de producir (`.claude/agents/auditor-viral.md`).
 - **14 dic · HR Gutters terminado:** «HR Gutters no está in progress anymore,
   is finalized». En el Portafolio y el carrusel sale con su dominio
   www.guttershr.com y sin la marca «en desarrollo» (`DOMINIO_PUBLICO` en
