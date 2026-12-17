@@ -76,7 +76,9 @@ def main():
     for i, o in enumerate(OFFSETS):
         inputs += ["-i", str(A / f"voz-{i + 1:02d}.mp3")]
         ms = int(round(o * 1000))
-        filt.append(f"[{len(inputs)//2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{i}]")
+        # Auditor 1 (17 dic): «todas» (clip 5, 3.0 a 3.2 s) salía ~8 dB más fuerte.
+        baja = ",volume=enable='between(t,2.98,3.22)':volume=0.5" if i == 4 else ""
+        filt.append(f"[{len(inputs)//2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo{baja},adelay={ms}|{ms}[v{i}]")
     # Ancla de silencio desde 0 en cada amix (4 dic, 4.ª pasada): sin ella amix
     # empieza a contar desde el primer sonido y corría toda la pista. Los efectos
     # sonaban 0.93 s antes de tiempo (el primero está en 0.93) y la voz 0.3 s antes.

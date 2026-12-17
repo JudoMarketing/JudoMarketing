@@ -19,12 +19,14 @@
       #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; font-family: "Poppins", sans-serif; }
       #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
       /* Subtítulos: franja de y 1390 a 1500 (la acción vive en y 560 a 1370). */
-      .cap { position: absolute; left: 90px; right: 90px; top: 1392px; text-align: center; color: var(--white); font-weight: 700; font-size: 58px; line-height: 1.12; letter-spacing: -0.5px; opacity: 0;
+      .cap { position: absolute; left: 80px; right: 80px; top: 1378px; text-align: center; color: var(--white); font-weight: 700; font-size: 52px; line-height: 1.56; letter-spacing: -0.5px; opacity: 0;
         text-shadow: 0 4px 0 rgba(8, 8, 10, .55), 0 0 28px rgba(8, 8, 10, .85), 0 0 4px rgba(8, 8, 10, .9); }
-      .cap .pl { background: rgba(14, 14, 16, .82); padding: 4px 20px 8px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .cap .pl { background: rgba(14, 14, 16, .82); padding: 2px 18px 4px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
       .cap b { color: var(--orange); font-weight: 700; white-space: nowrap; }
       /* Titulares: stickers de la marca arriba (y 240 a 540), uno o varios por escena. */
       .hl { position: absolute; left: 70px; right: 70px; top: 246px; display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+      .hl.tres { gap: 10px; }
+      .hl.tres .st { font-size: 54px !important; padding: 12px 28px 15px; }
       .hl .st { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 70px; line-height: 1.0; letter-spacing: 0.5px; padding: 16px 34px 20px; border-radius: 26px; color: #0b0b0c; background: var(--orange); box-shadow: 0 10px 0 #7a2a0b, 0 18px 40px rgba(0, 0, 0, .45); transform: rotate(-1.5deg); }
       .hl .st.w { background: var(--white); color: #0b0b0c; box-shadow: 0 10px 0 #9a9aa2, 0 18px 40px rgba(0, 0, 0, .45); }
       .hl .st.k { background: #17171a; color: var(--white); border: 4px solid var(--orange); box-shadow: 0 10px 0 #000, 0 18px 40px rgba(0, 0, 0, .45); }
@@ -79,7 +81,7 @@
       const hls = document.getElementById("hls");
       HL.forEach(([a, z, html]) => {
         const el = document.createElement("div");
-        el.className = "hl"; el.innerHTML = html; hls.appendChild(el);
+        el.className = "hl" + ((html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
         // El gancho ya está en pantalla en el cuadro 0.
         if (a === 0) el.style.opacity = 1;
         else tl.fromTo(el, { opacity: 0, scale: 0.85, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(1.6)" }, a + 0.05);
@@ -92,8 +94,9 @@
       // La línea de tiempo se registra al final, ya con la letra medida (lint de HyperFrames).
       document.fonts.ready.then(() => {
         document.querySelectorAll(".hl .st").forEach((st) => {
-          const w = st.getBoundingClientRect().width;
-          if (w > 940) st.style.fontSize = Math.floor(70 * 940 / w) + "px";
+          const w = st.offsetWidth;
+          const fs = parseFloat(getComputedStyle(st).fontSize);
+          if (w > 900) st.style.setProperty("font-size", Math.floor(fs * 900 / w) + "px", "important");
         });
         window.__timelines["main"] = tl;
         if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
@@ -106,13 +109,13 @@
         for (const c of CORTES_S) {
           if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
           else if (t0 < c && c - t0 <= 0.6) continue;
-          if (t0 < c && end > c + 0.05) end = Math.max(c, s.t1);
+          if (t0 < c && end > c + 0.05) end = c;
         }
         return { s, t0, end };
       });
       T.forEach((a, i) => {
         const b = T[i + 1];
-        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c > a.end && c < b.t0)) a.end = b.t0;
+        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c >= a.end - 0.01 && c <= b.t0)) a.end = b.t0;
       });
       // Misma frase seguida: corte limpio, sin cuadro vacío ni mezcla.
       const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06;

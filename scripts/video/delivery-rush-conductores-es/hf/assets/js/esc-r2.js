@@ -3,7 +3,8 @@
 //                         borrosas y un «?» que late; el fondo se apaga.
 //  ganancia 13.7 a 18.1   «Tuyo, el ochenta y cinco por ciento de la tarifa.
 //                         Y todas tus propinas.»: la barra de la tarifa se parte
-//                         (85 naranja hacia «Tú recibes», 15 gris se queda), un
+//                         (85 naranja hacia «Tú recibes»; el trozo gris del 15 se
+//                         apaga y se encoge en su sitio), un
 //                         frasco de propinas se llena con «100 %» y el recibo se
 //                         aclara línea por línea (Cliente pagó · Comisión · Tú recibes).
 // Las dos escenas son la MISMA animación continua (armar): el fundido de 13.7
@@ -240,7 +241,7 @@ async function armar(ctx) {
     return { m, t0: 16.85 + i * 0.1, dx: (rr() - 0.5) * 1.0, dz: (rr() - 0.5) * 0.5, giro: 4 + rr() * 3 };
   });
   // Destellos al llenarse.
-  const destellos = [[wx(112), wy(768), 0.32], [wx(455), wy(800), 0.24], [wx(400), wy(700), 0.22]].map(([x, y, r], i) => {
+  const destellos = [[wx(136), wy(768), 0.3], [wx(455), wy(800), 0.24], [wx(400), wy(700), 0.22]].map(([x, y, r], i) => {
     const m = new THREE.Mesh(estrella(r), new THREE.MeshBasicMaterial({ color: i === 1 ? "#ffffff" : DRC.naranja, toneMapped: false, transparent: true }));
     m.position.set(x, y, 1.2); scene.add(m); return m;
   });
@@ -252,7 +253,7 @@ async function armar(ctx) {
 
   api.update = (t) => {
     // Luces: se apagan en «¿Y cuánto te queda?» y vuelven con la respuesta.
-    const luz = clamp(1 - seg(t, 12.6, 13.3) + seg(t, 13.72, 14.12));
+    const luz = clamp(1 - seg(t, 12.6, 13.3) + seg(t, 13.7, 14.02));
     for (const l of luces) { if (l.userData.base == null) l.userData.base = l.intensity; l.intensity = l.userData.base * lerp(0.3, 1, luz); }
     tablero.material.color.setScalar(lerp(0.3, 1, luz));
     brillo.material.opacity = lerp(0.12, 0.6, luz);
@@ -265,14 +266,14 @@ async function armar(ctx) {
     camera.lookAt(0, 0, 0);
 
     // Recibo: entra girando, se queda al centro y luego pasa a la columna derecha.
-    const kin = seg(t, 12.23, 12.7, E.outBack), km = seg(t, 13.8, 14.35);
+    const kin = seg(t, 12.23, 12.7, E.outBack), km = seg(t, 13.72, 14.22);
     rec.scale.setScalar(lerp(1.35, 1.0, km) * lerp(0.86, 1, kin));
     rec.position.set(lerp(wx(440), wx(700), km), lerp(wy(965), wy(1080), km) + lerp(-0.35, 0, kin) + 0.03 * Math.sin(t * 2.1) * (1 - 0.7 * km), 0.15);
     rec.rotation.set(0.03 * Math.sin(t * 1.3) * (1 - 0.6 * km), lerp(-0.32, 0, kin) + 0.05 * Math.sin(t * 1.1) * (1 - km), 0.015 * Math.sin(t * 1.7));
-    recibo({ c: [seg(t, 14.05, 14.45), seg(t, 15.45, 15.85), seg(t, 16.44, 16.62)], sh: t < 14.4 ? 3 * Math.sin(t * 11) : 0 });
+    recibo({ c: [seg(t, 13.9, 14.3), seg(t, 15.45, 15.85), seg(t, 16.44, 16.62)], sh: t < 14.4 ? 3 * Math.sin(t * 11) : 0 });
 
     // «?»: crece en «¿Y», late en «cuánto» y en «queda», y se va con la respuesta.
-    const kb = seg(t, 12.42, 12.8, E.outBack) * (1 - seg(t, 13.72, 14.06, E.in));
+    const kb = seg(t, 12.42, 12.8, E.outBack) * (1 - seg(t, 13.7, 13.98, E.in));
     const late = 1 + 0.16 * bump(t, 12.66, 0.3) + 0.16 * bump(t, 13.17, 0.3) + 0.035 * Math.sin(t * 12);
     insignia.visible = kb > 0.001;
     insignia.scale.setScalar(Math.max(1e-4, kb * late));
@@ -286,7 +287,7 @@ async function armar(ctx) {
 
     // Barra: crece (14.3), se pinta de naranja hasta el 85 % (14.78) y se parte (15.22).
     const g1 = seg(t, 14.3, 14.62, E.out), g2 = seg(t, 14.46, 14.78, E.out);
-    const barre = seg(t, 14.78, 15.22), parte = seg(t, 15.22, 15.55, E.outBack);
+    const barre = seg(t, 14.78, 15.22);
     barrido.offset.x = 0.5 - barre;
     // Vuelo del 85 hacia «Tú recibes» (a: se encoge, b: baja por la columna izquierda, c: entra al recibo).
     const a = seg(t, 15.7, 15.98), b = seg(t, 15.95, 16.25), c = seg(t, 16.2, 16.48), ch = seg(t, 16.2, 16.3);
@@ -306,15 +307,15 @@ async function armar(ctx) {
     tarMat.opacity = seg(t, 14.4, 14.72) * (1 - seg(t, 14.78, 14.98));
     tarifa.visible = tarMat.opacity > 0.002;
     tarifa.position.set(BX0 + 0.3 + 1.2, BY, BZ + BD / 2 + 0.01);
-    // Parte gris: se separa, se queda y se va al final.
-    const sale = seg(t, 16.55, 16.9, E.in);
-    const rsx = Math.max(1e-4, g2) * (1 - sale), rsy = 1 - sale;
+    // Parte gris (el 15): se vuelve gris con el barrido y, al partirse la barra
+    // (15.22), se apaga y se encoge en su sitio en 0.3 s. No se mueve ni vuela.
+    const sale = seg(t, 15.22, 15.52, E.in);
+    const rsx = Math.max(1e-4, g2) * (1 - sale);
     R.visible = g2 > 0.002 && sale < 0.999;
-    const rLeft = BX0 + LW + GAP + 0.22 * parte;
-    R.position.set(rLeft + (RW2 * Math.max(1e-4, g2)) / 2, BY - 0.12 * parte, BZ);
-    R.scale.set(rsx, Math.max(1e-4, rsy * lerp(0.7, 1, g2)), Math.max(1e-4, rsy));
-    R.rotation.z = -0.08 * parte;
-    matR.color.set(mezcla("#f5f5f7", COL.gris, seg(t, 15.1, 15.35)));
+    const rLeft = BX0 + LW + GAP;
+    R.position.set(rLeft + (RW2 * Math.max(1e-4, g2)) / 2, BY, BZ);
+    R.scale.set(Math.max(1e-4, rsx), Math.max(1e-4, lerp(0.7, 1, g2) * (1 - sale)), Math.max(1e-4, 1 - sale));
+    matR.color.set(mezcla(mezcla("#f5f5f7", COL.gris, seg(t, 14.95, 15.22)), "#3a3c43", sale));
     // «85 %»
     const kt = seg(t, 15.28, 15.62, E.outBack);
     const s85 = kt * lerp(lerp(lerp(1, 0.85, a), 0.5, b), 0.41 * rs, c);

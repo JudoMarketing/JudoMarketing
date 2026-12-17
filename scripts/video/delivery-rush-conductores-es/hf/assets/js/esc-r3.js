@@ -2,15 +2,18 @@
 // tiempos.json). Motion graphics que explican, en 3D de juguete; casi sin
 // personas (solo una mano que toca).
 //   6 otraapp 18.1–21.8   «¿Y lo mejor? No necesitas dejar tu trabajo de delivery actual.»
-//     Cabina del carro estacionado (la «P» encendida en la consola). El teléfono
-//     de Delivery Rush en su soporte; en «¿Y lo mejor?» (18.23) entra un segundo
-//     teléfono gris, sin marca, y las pinzas lo agarran. En «No necesitas» la
-//     cámara se aleja: el tablero, el volante y la «P» encendida. En «trabajo de
-//     delivery» el gris muestra su entrega en curso (la ruta avanza).
+//     Cabina del carro estacionado, cámara fija: la «P» encendida en la consola
+//     desde el primer cuadro (y 1200–1350). El teléfono de Delivery Rush en su
+//     soporte; en «¿Y lo mejor?» (18.23) el teléfono gris, sin marca, crece en su
+//     cuna y las pinzas lo agarran. En «No necesitas» la P late una vez; en
+//     «trabajo de delivery» un marco blanco señala el gris («Esperando oferta»,
+//     nada se mueve en su mapa: no se maneja con el teléfono en uso).
+//     Ronda 2 (auditoría): sin moldura naranja, sin acercamientos, el paso al
+//     mapa es un fundido corto (22.79–23.11), no la cámara atravesando el teléfono.
 //   7 eliges 21.8–28.14   «Como Delivery Rush es basada en ofertas, solo tomas las que te
 //     sirvan: cerca de ti, o con el pago que te conviene.»
-//     Interruptor «Disponible» encendido (22.0); la cámara entra al mapa del
-//     teléfono y el mapa se vuelve un diorama con el carro estacionado y cuatro
+//     Interruptor «Disponible» encendido (22.0); fundido al mapa: un diorama con
+//     el carro estacionado y cuatro
 //     ofertas (tarjetas con barra de pago, sin cifras). «solo tomas» (24.15): la
 //     mano descarta una (se pone gris y se va). «cerca de ti» (25.75): un anillo
 //     sale del carro y la oferta de adentro se ilumina. «pago que te conviene»
@@ -141,45 +144,24 @@ function pantallaDR(L, s, logo) {
     interruptor(c, w / 2, 1090, 250, 120, s.on);
   });
 }
-// Pantalla del teléfono gris (otra app, sin marca): entrega en curso.
-// s = { k: avance de la ruta 0..1 }.
-const RUTA = [[0.12, 0.86], [0.24, 0.86], [0.24, 0.5], [0.5, 0.5], [0.5, 0.22], [0.86, 0.22]];
-function puntoRuta(k) {
-  const seg = []; let tot = 0;
-  for (let i = 1; i < RUTA.length; i++) { const l = Math.hypot(RUTA[i][0] - RUTA[i - 1][0], RUTA[i][1] - RUTA[i - 1][1]); seg.push(l); tot += l; }
-  let d = clamp(k) * tot;
-  for (let i = 0; i < seg.length; i++) {
-    if (d <= seg[i] || i === seg.length - 1) { const f = clamp(d / seg[i]); return { x: lerp(RUTA[i][0], RUTA[i + 1][0], f), y: lerp(RUTA[i][1], RUTA[i + 1][1], f), i, f }; }
-    d -= seg[i];
-  }
-}
+// Pantalla del teléfono gris (otra app, sin marca): esperando oferta, con el
+// carro quieto en el mapa (solo late su punto). s = { pulso 0..1 }.
 function pantallaGris(L, s) {
-  pintar(L, String(q2(s.k)), (c, w, h) => {
+  pintar(L, String(q2(s.pulso)), (c, w, h) => {
     c.fillStyle = "#eceef1"; c.fillRect(0, 0, w, h);
     c.fillStyle = "#b9bec6"; c.fillRect(0, 0, w, 250);
     fuente(c, 80); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#33363d";
-    c.fillText("Entrega", w / 2, 92); c.fillText("en curso", w / 2, 182);
+    c.fillText("Esperando", w / 2, 92); c.fillText("oferta", w / 2, 182);
     const mx = 22, my = 272, mw = w - 44, mh = 600;
     mapa2D(c, mx, my, mw, mh, TEMA_GRIS);
-    const P = (p) => [mx + mw * p[0], my + mh * p[1]];
-    c.lineJoin = "round"; c.lineCap = "round";
-    c.strokeStyle = "#9aa3b1"; c.lineWidth = 16; c.beginPath(); RUTA.forEach((p, i) => (i ? c.lineTo(...P(p)) : c.moveTo(...P(p)))); c.stroke();
-    const pr = puntoRuta(s.k);
-    c.strokeStyle = "#4f5d73"; c.lineWidth = 16; c.beginPath(); c.moveTo(...P(RUTA[0]));
-    for (let i = 1; i <= pr.i; i++) c.lineTo(...P(RUTA[i]));
-    c.lineTo(...P([pr.x, pr.y])); c.stroke();
-    // Destino (bandera gris) y el vehículo (punto oscuro).
-    const [dx, dy] = P(RUTA[RUTA.length - 1]);
-    c.fillStyle = "#4f5d73"; c.fillRect(dx - 3, dy - 54, 7, 54); c.beginPath(); c.moveTo(dx + 4, dy - 54); c.lineTo(dx + 44, dy - 42); c.lineTo(dx + 4, dy - 30); c.closePath(); c.fill();
-    const [vx, vy] = P([pr.x, pr.y]);
-    c.fillStyle = "#ffffff"; c.beginPath(); c.arc(vx, vy, 30, 0, PI * 2); c.fill();
-    c.fillStyle = "#3b4558"; c.beginPath(); c.arc(vx, vy, 22, 0, PI * 2); c.fill();
-    // Avance: caja y barra.
+    const vx = mx + mw * 0.5, vy = my + mh * 0.5, pr = 34 + 60 * s.pulso;
+    c.strokeStyle = `rgba(79,93,115,${(1 - s.pulso) * 0.7})`; c.lineWidth = 8; c.beginPath(); c.arc(vx, vy, pr, 0, PI * 2); c.stroke();
+    c.fillStyle = "#ffffff"; c.beginPath(); c.arc(vx, vy, 32, 0, PI * 2); c.fill();
+    c.fillStyle = "#3b4558"; c.beginPath(); c.arc(vx, vy, 23, 0, PI * 2); c.fill();
     c.fillStyle = "#dfe2e7"; roundRect(c, 22, 900, w - 44, h - 900 - 26, 34); c.fill();
-    c.fillStyle = "#8a7a62"; roundRect(c, 60, 980, 92, 80, 12); c.fill();
-    c.fillStyle = "#b39c7a"; c.fillRect(60, 1004, 92, 12); c.fillStyle = "#6e6150"; c.fillRect(100, 980, 12, 80);
-    c.fillStyle = "#c4c8cf"; roundRect(c, 180, 1002, w - 240, 36, 18); c.fill();
-    c.fillStyle = "#4f5d73"; roundRect(c, 180, 1002, Math.max(36, (w - 240) * (0.15 + 0.85 * clamp(s.k))), 36, 18); c.fill();
+    fuente(c, 76); c.fillStyle = "#4a4f58"; c.fillText("En línea", w / 2, 990);
+    c.fillStyle = "#6b7280"; roundRect(c, w / 2 - 110, 1060, 220, 100, 50); c.fill();
+    c.fillStyle = "#ffffff"; c.beginPath(); c.arc(w / 2 + 60, 1110, 41, 0, PI * 2); c.fill();
   });
 }
 
@@ -211,7 +193,7 @@ function mano() {
   for (let i = 0; i < 3; i++) { const d = cap(0.05, 0.14, piel2); d.rotation.z = PI / 2; d.position.set(0.15, -0.34 - i * 0.075, 0.095); g.add(d); }
   const pulgar = cap(0.052, 0.14, piel); pulgar.rotation.z = -1.15; pulgar.position.set(0.04, -0.47, 0.13); g.add(pulgar);
   g.add(at(mesh(G.cyl(0.155, 0.16, 0.12, 24), mat(DRC.naranja, { r: 0.55 })), 0.11, -0.64, -0.01));
-  g.add(at(mesh(G.cyl(0.15, 0.15, 0.2, 24), mat(DRC.carbon, { r: 0.6 })), 0.11, -0.79, -0.01));
+  g.add(at(mesh(G.cyl(0.15, 0.15, 0.1, 24), mat(DRC.carbon, { r: 0.6 })), 0.11, -0.74, -0.01));
   return sombras(g);
 }
 
@@ -245,7 +227,6 @@ function cabina(ctx, scene) {
   const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.0), new THREE.MeshBasicMaterial({ map: Lv.tex, transparent: true, depthWrite: false }));
   vidrio.position.set(0, 1.4, -2.2); vidrio.rotation.x = -0.4; g.add(vidrio);
   g.add(at(mesh(G.box(10, 4.0, 2.2, 0.1), plast2), 0, Y_TAB - 2.0, Z_TAB - 1.1));
-  g.add(at(mesh(G.box(10.02, 0.05, 0.05, 0.02), mat(DRC.naranja, { r: 0.6 })), 0, Y_TAB - 0.56, Z_TAB + 0.005));
   // Volante (abajo a la izquierda, al frente).
   const vol = new THREE.Group(); vol.position.set(-2.05, -1.95, 1.7); vol.rotation.set(-0.42, 0.22, 0); g.add(vol);
   vol.add(mesh(new THREE.TorusGeometry(1.0, 0.1, 16, 64), mat("#141519", { r: 0.6 })));
@@ -257,7 +238,7 @@ function cabina(ctx, scene) {
   consola.add(at(mesh(G.box(1.12, 0.31, 0.06, 0.04), mat("#0c0c0e", { r: 0.5 })), 0, 0, 0.01));
   const pP = new THREE.Mesh(geoPlaca(1.04, 0.29, 0.05), basica(Lp.tex, 1.15)); pP.position.z = 0.045; consola.add(pP);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: haloTex(), color: new THREE.Color(2.2, 1.0, 0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-  halo.position.set(-0.36, 0, 0.05); halo.scale.setScalar(0.62); consola.add(halo);
+  halo.position.set(-0.36, 0, 0.05); halo.scale.setScalar(0.42); consola.add(halo);
   const pintarP = (k) => pintar(Lp, String(q2(k)), (c, w, h) => {
     c.fillStyle = "#0c0c0e"; c.fillRect(0, 0, w, h);
     const L = ["P", "R", "N", "D"];
@@ -293,21 +274,23 @@ function cabina(ctx, scene) {
 
   const actualizar = (t) => {
     // Gris: entra desde arriba a la derecha en «¿Y lo mejor?» y se asienta.
-    const kE = seg(t, T_MEJOR - 0.05, T_MEJOR + 0.55, E.out);
-    gr.position.set(lerp(2.9, FX, kE), lerp(1.75, FY, kE) + 0.02 * Math.sin(clamp((t - T_MEJOR - 0.55) / 0.25) * PI), 0);
-    gr.rotation.z = lerp(-0.45, 0, kE);
-    gr.visible = t > T_MEJOR - 0.1;
+    // (nace dentro del cuadro: crece en su cuna y baja 0.3 hasta el labio)
+    const kE = seg(t, T_MEJOR - 0.05, T_MEJOR + 0.45, E.out);
+    gr.position.set(FX, FY + 0.3 * (1 - kE), 0);
+    gr.scale.setScalar(Math.max(0.001, E.outBack(clamp((t - T_MEJOR + 0.05) / 0.4))));
+    gr.rotation.z = 0;
+    gr.visible = t > T_MEJOR - 0.05;
     // Pinzas del gris: abiertas hasta que el teléfono llega; se cierran.
-    const kP = seg(t, T_MEJOR + 0.5, T_MEJOR + 0.78, E.inOut);
+    const kP = seg(t, T_MEJOR + 0.42, T_MEJOR + 0.7, E.inOut);
     for (const pz of pinzas[1]) pz.p.position.x = pz.x + pz.l * 0.09 * (1 - kP);
     // P encendida (se nota en «No necesitas», cuando se ve el tablero).
-    const kLuz = seg(t, T_NO + 0.25, T_NO + 0.6);
-    pintarP(kLuz);
-    halo.material.opacity = kLuz * (0.55 + 0.12 * Math.sin(t * 5));
+    // P encendida desde el primer cuadro; en «No necesitas» late una vez.
+    pintarP(1);
+    halo.material.opacity = 0.45 + 0.35 * Math.sin(clamp((t - T_NO) / 0.6) * PI);
     // Pantallas vivas.
     const on = seg(t, T_ON, T_ON + 0.32);
     pantallaDR(dr.userData.L, { on, pulso: ((t * 0.8) % 1), pines: seg(t, T_ON + 0.25, T_ON + 0.75, E.lin) }, logo);
-    pantallaGris(gr.userData.L, { k: 0.1 + 0.8 * seg(t, 18.4, 22.6, E.lin) });
+    pantallaGris(gr.userData.L, { pulso: ((t * 0.7 + 0.4) % 1) });
   };
   return { g, actualizar, dr, gr };
 }
@@ -322,19 +305,10 @@ const LUZ_CABINA = {
   top: "#6f9fd6", bottom: "#f3cfae", fov: 30, fog: "#c9d6e6", fogNear: 14, fogFar: 34, keyColor: "#ffe6cc", key: 2.4, keyPos: [3.5, 8, 7],
   rimColor: "#ffc8a0", rim: 1.0, rimPos: [-5, 6, -6], hemiTop: "#e8efff", hemiBottom: "#4a3a30", hemi: 0.85, shadowSize: 5,
 };
-// Cámara de la cabina (las dos escenas la comparten: el fundido de 21.8 no salta).
-const CAM_CABINA = [
-  [18.0, [-FX, 0.48, 7.3], [-FX, 0.27, 0]],
-  [18.3, [-FX, 0.48, 7.25], [-FX, 0.27, 0]],
-  [18.95, [0, 0.55, 8.3], [0, 0.22, 0]],
-  [19.12, [0, 0.57, 8.4], [0, 0.2, 0]],
-  [19.95, [0, 0.95, 9.65], [0, 0.0, 0]],
-  [21.25, [0, 0.93, 9.5], [0, 0.01, 0], E.lin],
-  [21.9, [-0.42, 0.55, 7.7], [-0.44, 0.25, 0]],
-  [22.15, [-FX, 0.5, 7.2], [-FX, 0.27, 0]],
-  [22.55, [-FX, 0.48, 6.95], [-FX, 0.29, 0], E.lin],
-  [T_SW, [-FX, 0.33, 1.25], [-FX, 0.33, 0], E.in],
-];
+// Cámara de la cabina: fija (las dos escenas la comparten; el fundido de 21.8
+// no salta). Teléfonos de y ≈565 a 1140 y la consola «P R N D» entre y 1200 y
+// 1350, todo en x 60–960.
+const CAM_CABINA = [[18.0, [0, 0.95, 9.9], [0, -0.03, 0]], [T_SW, [0, 0.95, 9.9], [0, -0.03, 0]]];
 
 // ======================================================================
 // 6. OTRA APP (18.1–21.8)
@@ -410,17 +384,18 @@ function insignia() {
 // la cámara del mapa a mitad de su recorrido), pago y su papel. El lugar en el
 // mapa (x, z) se calcula al armar (ubicar()).
 const OFERTAS = [
-  { id: "A", px: 262, py: 650, pago: 0.92, t0: 0 }, // pago alto: se toma
+  { id: "A", px: 262, py: 722, pago: 0.92, t0: 0 }, // pago alto: se toma
   { id: "B", px: 768, py: 768, pago: 0.5, t0: 1 },  // cerca: dentro del anillo
   { id: "D", px: 272, py: 1232, pago: 0.58, t0: 2 }, // otra
-  { id: "C", px: 796, py: 1272, pago: 0.2, t0: 3 },  // paga poco: se descarta
+  { id: "C", px: 796, py: 1200, pago: 0.2, t0: 3 },  // paga poco: se descarta
 ];
-const PALMAS = [[955, 1010, 9]];
+const PALMAS = []; // (ronda 2: la palmera rozaba la mano de 27.3; el mapa queda limpio)
 const PC = V(); // lugar del carro en el mapa (centro de la pantalla, y 985)
 const ALTO_T = 1.0; // altura del centro de la tarjeta sobre su punto
 let R_CERCA = 2.5;
 // Cámara del mapa: [posición, mira] al llegar y al final (empuje lento).
 const CAM_M1 = [[0, 15.2, 9.2], [0, 0, 0.55]], CAM_M2 = [[0.1, 14.5, 8.75], [0.05, 0, 0.5]];
+const CAM_M0 = [[0, 13.4, 8.1], [0, 0, 0.55]]; // al salir del fundido, un poco más cerca
 const _ray = new THREE.Raycaster();
 function ubicar() {
   const cam = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.05, 200);
@@ -544,18 +519,18 @@ export async function eliges(ctx) {
     cab.actualizar(t);
     if (!enMapa) camara(camera, t, CAM_CABINA);
     else camara(camera, t, [
-      [T_SW, [PC.x, 6.5, PC.z + 1.2], [PC.x, 0, PC.z]],
-      [T_SW + 0.75, CAM_M1[0], CAM_M1[1], E.out],
+      [T_SW, CAM_M0[0], CAM_M0[1]],
+      [T_SW + 0.6, CAM_M1[0], CAM_M1[1], E.out],
       [28.3, CAM_M2[0], CAM_M2[1], E.lin],
     ]);
     camera.updateMatrixWorld(true);
-    velo.material.opacity = clamp(1 - Math.abs(t - T_SW) / 0.14);
+    velo.material.opacity = clamp(1 - Math.abs(t - T_SW) / 0.16);
     velo.visible = velo.material.opacity > 0;
     // Ofertas.
     for (const o of of) {
       const vis = enMapa;
-      const tIn = T_SW + 0.18 + o.t0 * 0.18;
-      const kPalo = seg(t, tIn, tIn + 0.3, E.out), kT = seg(t, tIn + 0.15, tIn + 0.55, E.outBack);
+      const tIn = T_SW + 0.02 + o.t0 * 0.14;
+      const kPalo = seg(t, tIn, tIn + 0.35, E.out), kT = seg(t, tIn, tIn + 0.42, E.outBack);
       let gris = 0, bordeK = 0, brillo = 0, titulo = "Oferta", escala = 1, sale = 0, atenua = 0;
       if (o.id === "C") { gris = seg(t, T_SOLO + 0.3, T_SOLO + 0.6); sale = seg(t, T_SOLO + 0.75, T_SOLO + 1.2, E.in); }
       if (o.id === "B") { bordeK = seg(t, T_CERCA + 0.25, T_CERCA + 0.55); escala += 0.06 * bordeK; if (bordeK > 0.5) titulo = "Cerca"; atenua = seg(t, T_O + 0.05, T_O + 0.4) * 0.2; }
@@ -603,8 +578,8 @@ export async function eliges(ctx) {
     // Mano: descarta la C en «solo tomas»; toma la A en «pago».
     const pC = centro(ofId.C).clone(), pA = centro(ofId.A).clone();
     _r.set(1, 0, 0).applyQuaternion(camera.quaternion); _u.set(0, 1, 0).applyQuaternion(camera.quaternion);
-    pC.addScaledVector(_r, 0.12).addScaledVector(_u, -0.04);
-    pA.addScaledVector(_r, -0.2).addScaledVector(_u, -0.08);
+    pC.addScaledVector(_r, 0.12).addScaledVector(_u, 0.12);
+    pA.addScaledVector(_r, -0.38).addScaledVector(_u, -0.2);
     const T_TC = T_SOLO + 0.28, T_TA = T_PAGO + 0.3;
     if (!(enMapa && mov(t, T_TC, pC)) && !(enMapa && mov(t, T_TA, pA, -1))) mn.visible = false;
     // Onda del toque.
@@ -667,18 +642,15 @@ function calendario() {
   g.userData = { eje, frente, dorso, pintarI, W, HP };
   return sombras(g);
 }
-// Pastilla «18+ · licencia válida».
+// Pastilla «18+ · licencia válida»: naranja sólido con letra casi negra.
 function pastilla() {
-  const L = lienzo(1024, 150);
+  const L = lienzo(1024, 176);
   const c = L.c;
-  c.fillStyle = "rgba(255,255,255,0.1)"; roundRect(c, 4, 4, 1016, 142, 71); c.fill();
-  c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 4; c.stroke();
-  fuente(c, 78); c.textAlign = "center"; c.textBaseline = "middle";
-  const a = "18+", b = "  ·  licencia válida";
-  const wa = c.measureText(a).width, wb = c.measureText(b).width, x0 = 512 - (wa + wb) / 2;
-  c.textAlign = "left"; c.fillStyle = DRC.naranja; c.fillText(a, x0, 80); c.fillStyle = "#f5f5f7"; c.fillText(b, x0 + wa, 80);
+  c.fillStyle = DRC.naranja; roundRect(c, 4, 4, 1016, 168, 84); c.fill();
+  fuente(c, 100); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#0b0b0c";
+  c.fillText("18+ · licencia válida", 512, 96);
   L.tex.needsUpdate = true;
-  return new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6 * 150 / 1024), basica(L.tex, 1.08, { transparent: true }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(4.6, (4.6 * 176) / 1024), basica(L.tex, 1.04, { transparent: true }));
 }
 
 export async function cierre(ctx) {

@@ -24,6 +24,8 @@ const { chromium } = require("playwright");
   const b = await chromium.launch({ args: ["--use-gl=angle", "--ignore-gpu-blocklist"] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.goto(url, { waitUntil: "load" });
+  // Portada con un solo mensaje: sin los titulares ni subtítulos del video.
+  await p.addStyleTag({ content: ".hl, #caps { display: none !important; }" });
   for (let i = 0; i < 180 && (await p.title()) !== "listo"; i++) await p.waitForTimeout(1000);
   await p.screenshot({ path: out });
   await b.close();
@@ -52,11 +54,11 @@ img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
    Auditor DRF v2: centrada en x=540 (queda entre ~170 y ~910), letra casi
    negra sobre el naranja (el blanco no llegaba a 4.5:1) y una línea que dice
    qué hace la marca. */
-.t {{ position: absolute; left: 540px; top: 1345px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
+.t {{ position: absolute; left: 540px; top: 250px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
   font: 700 56px P; color: #0b0b0c; padding: 24px 42px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
-.s {{ position: absolute; left: 540px; top: 1560px; transform: translateX(-50%); white-space: nowrap;
+.s {{ position: absolute; left: 540px; top: 470px; transform: translateX(-50%); white-space: nowrap;
   font: 600 44px P; color: #fff; padding: 14px 32px; border-radius: 999px; background: rgba(11, 11, 12, .82); }}
 </style><img src="{base.as_uri()}"><div class="t">{TITULO}</div><div class="s">{BAJADA}</div>
 <script>Promise.all([document.fonts.ready, document.images[0].decode()]).then(() => document.title = "listo");</script>""")
