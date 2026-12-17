@@ -19,7 +19,7 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 FRASES = {
     1: ["La app no pone tu *precio.*", "Lo *negocias tú.*"],
-    2: ["*Delivery Rush,* en *Miami-Dade.*", "No solo paquetes: *misiones.*"],
+    2: ["*Delivery Rush,* en\u00a0*Miami-Dade.*", "No solo paquetes: *misiones.*"],
     3: ["El cliente pone *su oferta.*", "La *aceptas,*", "o mandas tu *contraoferta,*", "y el cliente *elige.*"],
     4: ["¿Y cuánto *te queda?*"],
     5: [("Tuyo, el *85 %*", 7), "de la *tarifa.*", "Y todas tus *propinas.*"],

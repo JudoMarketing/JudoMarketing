@@ -15,7 +15,7 @@ window.SUBS = [
 {
 "t0": 2.974,
 "t1": 5.01,
-"txt": "*Delivery Rush,* en *Miami-Dade.*",
+"txt": "*Delivery Rush,* en *Miami-Dade.*",
 "clip": 2
 },
 {
