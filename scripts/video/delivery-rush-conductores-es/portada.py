@@ -58,7 +58,7 @@ img {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
   font: 700 56px P; color: #0b0b0c; padding: 24px 42px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
-.s {{ position: absolute; left: 540px; top: 525px; transform: translateX(-50%); white-space: nowrap;
+.s {{ position: absolute; left: 540px; top: 548px; transform: translateX(-50%); white-space: nowrap;
   font: 600 44px P; color: #fff; padding: 14px 32px; border-radius: 999px; background: rgba(11, 11, 12, .82); }}
 </style><img src="{base.as_uri()}"><div class="t">{TITULO}</div><div class="s">{BAJADA}</div>
 <script>Promise.all([document.fonts.ready, document.images[0].decode()]).then(() => document.title = "listo");</script>""")

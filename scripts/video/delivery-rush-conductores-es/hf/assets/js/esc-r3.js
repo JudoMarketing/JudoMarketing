@@ -215,15 +215,12 @@ function cabina(ctx, scene) {
   for (const [x, sd] of [[-5.2, 3], [-1.6, 8], [2.4, 13], [6.0, 21]]) { const p = palmera({ alto: 3.6, semilla: sd, inclinacion: 0.25, dir: 1.0 }); p.position.set(x, -2.2, -10.5); fuera.add(p); }
   // Marco del parabrisas (postes y techo) y el tablero.
   const plast = mat("#1c1d22", { r: 0.75 }), plast2 = mat("#26272e", { r: 0.7 });
-  for (const s of [-1, 1]) {
-    const poste = mesh(G.box(0.5, 6.0, 0.4, 0.16), plast); poste.position.set(s * 2.05, 1.7, -2.0); poste.rotation.z = s * 0.16; poste.rotation.x = -0.4; g.add(poste);
-  }
-  g.add(at(mesh(G.box(7.0, 0.7, 1.4, 0.25), plast), 0, 3.75, -3.0));
+  // (ronda 3: sin postes ni techo; se leían como cuñas negras en las esquinas)
   // Parabrisas: vidrio apenas azul con dos reflejos en diagonal.
   const Lv = lienzo(256, 512);
-  { const c = Lv.c; c.clearRect(0, 0, 256, 512); c.fillStyle = "rgba(40,64,94,0.22)"; c.fillRect(0, 0, 256, 512);
-    c.fillStyle = "rgba(255,255,255,0.16)"; c.beginPath(); c.moveTo(150, 0); c.lineTo(200, 0); c.lineTo(80, 512); c.lineTo(30, 512); c.closePath(); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.09)"; c.beginPath(); c.moveTo(215, 0); c.lineTo(232, 0); c.lineTo(112, 512); c.lineTo(95, 512); c.closePath(); c.fill(); Lv.tex.needsUpdate = true; }
+  { const c = Lv.c; c.clearRect(0, 0, 256, 512); c.fillStyle = "rgba(30,60,100,0.08)"; c.fillRect(0, 0, 256, 512);
+    c.fillStyle = "rgba(255,255,255,0.10)"; c.beginPath(); c.moveTo(150, 0); c.lineTo(200, 0); c.lineTo(80, 512); c.lineTo(30, 512); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.06)"; c.beginPath(); c.moveTo(215, 0); c.lineTo(232, 0); c.lineTo(112, 512); c.lineTo(95, 512); c.closePath(); c.fill(); Lv.tex.needsUpdate = true; }
   const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.0), new THREE.MeshBasicMaterial({ map: Lv.tex, transparent: true, depthWrite: false }));
   vidrio.position.set(0, 1.4, -2.2); vidrio.rotation.x = -0.4; g.add(vidrio);
   g.add(at(mesh(G.box(10, 4.0, 2.2, 0.1), plast2), 0, Y_TAB - 2.0, Z_TAB - 1.1));
@@ -263,8 +260,9 @@ function cabina(ctx, scene) {
     const x0 = s * FX;
     g.add(at(mesh(G.box(FW + 0.1, 0.07, 0.17, 0.03), sop), x0, BASE - 0.035, 0));
     g.add(at(mesh(G.box(FW + 0.1, 0.05, 0.03, 0.012), sop2), x0, BASE - 0.005, 0.085));
-    g.add(at(mesh(G.box(0.3, 0.62, 0.04, 0.03), sop), x0, BASE + 0.4, -0.06));
+    const placa = at(mesh(G.box(0.3, 0.62, 0.04, 0.03), sop), x0, BASE + 0.4, -0.06); g.add(placa);
     pinzas[s] = [-1, 1].map((l) => { const p = at(mesh(G.box(0.06, 0.32, 0.12, 0.025), sop2), x0 + l * (FW / 2 + 0.03), BASE + 0.55, 0); g.add(p); return { p, x: x0 + l * (FW / 2 + 0.03), l }; });
+    pinzas[s].placa = placa;
   }
   // Los dos teléfonos.
   const dr = fono({ w: FW, h: FH, color: "#18191d" }); dr.position.set(-FX, FY, 0); g.add(dr);
@@ -273,16 +271,16 @@ function cabina(ctx, scene) {
   sombras(g);
 
   const actualizar = (t) => {
-    // Gris: entra desde arriba a la derecha en «¿Y lo mejor?» y se asienta.
-    // (nace dentro del cuadro: crece en su cuna y baja 0.3 hasta el labio)
-    const kE = seg(t, T_MEJOR - 0.05, T_MEJOR + 0.45, E.out);
-    gr.position.set(FX, FY + 0.3 * (1 - kE), 0);
-    gr.scale.setScalar(Math.max(0.001, E.outBack(clamp((t - T_MEJOR + 0.05) / 0.4))));
-    gr.rotation.z = 0;
-    gr.visible = t > T_MEJOR - 0.05;
-    // Pinzas del gris: abiertas hasta que el teléfono llega; se cierran.
-    const kP = seg(t, T_MEJOR + 0.42, T_MEJOR + 0.7, E.inOut);
-    for (const pz of pinzas[1]) pz.p.position.x = pz.x + pz.l * 0.09 * (1 - kP);
+    // Gris (ronda 3): entra de lado, ya a escala 1, desde fuera del cuadro por
+    // la derecha, deslizándose sobre el labio de su cuna. La placa de atrás y
+    // las pinzas no existen hasta que el teléfono las tapa / llega: nada de
+    // bloques negros sueltos en la cuna vacía.
+    const kE = seg(t, T_MEJOR - 0.15, T_MEJOR + 0.35, E.out);
+    gr.position.set(lerp(2.5, FX, kE), FY, 0);
+    gr.visible = kE > 0;
+    pinzas[1].placa.visible = gr.position.x <= FX + 0.25;
+    const kG = seg(t, T_MEJOR + 0.3, T_MEJOR + 0.6, E.out), kP = seg(t, T_MEJOR + 0.45, T_MEJOR + 0.75, E.inOut);
+    for (const pz of pinzas[1]) { pz.p.visible = kG > 0; pz.p.scale.set(1, Math.max(0.001, kG), 1); pz.p.position.x = pz.x + pz.l * 0.09 * (1 - kP); }
     // P encendida (se nota en «No necesitas», cuando se ve el tablero).
     // P encendida desde el primer cuadro; en «No necesitas» late una vez.
     pintarP(1);
@@ -302,7 +300,7 @@ function haloTex() {
   return L.tex;
 }
 const LUZ_CABINA = {
-  top: "#6f9fd6", bottom: "#f3cfae", fov: 30, fog: "#c9d6e6", fogNear: 14, fogFar: 34, keyColor: "#ffe6cc", key: 2.4, keyPos: [3.5, 8, 7],
+  top: "#2f78d6", bottom: "#ffc58f", fov: 30, keyColor: "#fff0dd", key: 2.9, keyPos: [3.5, 8, 7],
   rimColor: "#ffc8a0", rim: 1.0, rimPos: [-5, 6, -6], hemiTop: "#e8efff", hemiBottom: "#4a3a30", hemi: 0.85, shadowSize: 5,
 };
 // Cámara de la cabina: fija (las dos escenas la comparten; el fundido de 21.8
@@ -318,8 +316,11 @@ export async function otraapp(ctx) {
   sol.target.position.set(0, 0, 0);
   const cab = cabina(ctx, scene);
   // Aro suave alrededor del gris en «trabajo de delivery actual».
-  const aro = new THREE.Mesh(geoMarco(FW + 0.16, FH + 0.16, 0.14, 0.03), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 1.15, 1.2), transparent: true, opacity: 0, depthWrite: false }));
-  aro.position.set(FX, FY, 0.05); scene.add(aro);
+  // (ronda 3: el mismo margen en los 4 lados de lo que se ve del teléfono,
+  // que abajo termina en el borde del labio de la cuna, BASE + 0.02)
+  const M_ARO = 0.055, VIS = FH - 0.02;
+  const aro = new THREE.Mesh(geoMarco(FW + 2 * M_ARO, VIS + 2 * M_ARO, 0.12, 0.028), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 1.15, 1.2), transparent: true, opacity: 0, depthWrite: false }));
+  aro.position.set(FX, FY + 0.02, 0.1); scene.add(aro);
   const update = (t) => {
     cab.actualizar(t);
     const kA = seg(t, T_TRABAJO, T_TRABAJO + 0.35) * (1 - seg(t, T_ACTUAL + 0.05, T_ACTUAL + 0.4));
@@ -327,7 +328,7 @@ export async function otraapp(ctx) {
     camara(camera, t, CAM_CABINA);
   };
   update(18.1);
-  return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.22 };
+  return { scene, camera, update, bloom: 0.15, envI: 0.6, vig: 0.22 };
 }
 // Marco (anillo rectangular redondeado) plano.
 function geoMarco(w, h, r, grosor) {
@@ -380,6 +381,15 @@ function insignia() {
   L.tex.needsUpdate = true;
   return new THREE.Mesh(new THREE.CircleGeometry(0.21, 40), basica(L.tex, 1.1, { transparent: true }));
 }
+// Insignia de descarte: «X» blanca en un círculo rojo apagado.
+function cruz() {
+  const L = lienzo(256, 256);
+  L.c.fillStyle = "#8e4b46"; L.c.beginPath(); L.c.arc(128, 128, 120, 0, PI * 2); L.c.fill();
+  L.c.strokeStyle = "#ffffff"; L.c.lineWidth = 9; L.c.beginPath(); L.c.arc(128, 128, 112, 0, PI * 2); L.c.stroke();
+  L.c.lineWidth = 30; L.c.lineCap = "round"; L.c.beginPath(); L.c.moveTo(84, 84); L.c.lineTo(172, 172); L.c.moveTo(172, 84); L.c.lineTo(84, 172); L.c.stroke();
+  L.tex.needsUpdate = true;
+  return new THREE.Mesh(new THREE.CircleGeometry(0.21, 40), basica(L.tex, 1.08, { transparent: true }));
+}
 // Las cuatro ofertas: dónde cae el centro de cada tarjeta en pantalla (px, con
 // la cámara del mapa a mitad de su recorrido), pago y su papel. El lugar en el
 // mapa (x, z) se calcula al armar (ubicar()).
@@ -387,7 +397,7 @@ const OFERTAS = [
   { id: "A", px: 262, py: 722, pago: 0.92, t0: 0 }, // pago alto: se toma
   { id: "B", px: 768, py: 768, pago: 0.5, t0: 1 },  // cerca: dentro del anillo
   { id: "D", px: 272, py: 1232, pago: 0.58, t0: 2 }, // otra
-  { id: "C", px: 796, py: 1200, pago: 0.2, t0: 3 },  // paga poco: se descarta
+  { id: "C", px: 756, py: 1200, pago: 0.2, t0: 3 },  // paga poco: se descarta
 ];
 const PALMAS = []; // (ronda 2: la palmera rozaba la mano de 27.3; el mapa queda limpio)
 const PC = V(); // lugar del carro en el mapa (centro de la pantalla, y 985)
@@ -483,6 +493,7 @@ export async function eliges(ctx) {
   const onda = new THREE.Mesh(new THREE.RingGeometry(R_CERCA - 0.04, R_CERCA, 120).rotateX(-PI / 2), anM.clone()); anillo.add(onda);
   // Check de la tomada, mano y onda del toque.
   const chk = insignia(); scene.add(chk);
+  const cx = cruz(); scene.add(cx);
   const mn = mano(); scene.add(mn);
   const toqueM = new THREE.MeshBasicMaterial({ color: DRC.naranja, transparent: true, opacity: 0, depthWrite: false });
   const toque = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.13, 40), toqueM); scene.add(toque);
@@ -595,9 +606,15 @@ export async function eliges(ctx) {
     const sA = ofId.A.t.scale.x;
     chk.position.copy(centro(ofId.A)).addScaledVector(_r, (ofId.A.t.userData.w / 2 - 0.08) * sA).addScaledVector(_u, (ofId.A.t.userData.h / 2 - 0.06) * sA).addScaledVector(_f, 0.05);
     chk.quaternion.copy(camera.quaternion);
+    // «X» de la descartada: sale al tocarla y se va con la tarjeta.
+    const kX = seg(t, T_TC + 0.05, T_TC + 0.35, E.outBack), sC = ofId.C.t.scale.x;
+    cx.visible = enMapa && kX > 0.001 && ofId.C.t.visible;
+    cx.scale.setScalar(Math.max(0.001, kX * Math.min(1, sC)));
+    cx.position.copy(ofId.C.t.position).addScaledVector(_r, (ofId.C.t.userData.w / 2 - 0.2) * sC).addScaledVector(_u, (ofId.C.t.userData.h / 2 - 0.08) * sC).addScaledVector(_f, 0.05);
+    cx.quaternion.copy(camera.quaternion);
   };
   update(21.8);
-  return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.22 };
+  return { scene, camera, update, bloom: 0.2, envI: 0.6, vig: 0.22 };
 }
 
 // ======================================================================

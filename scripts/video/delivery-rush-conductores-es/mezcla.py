@@ -34,7 +34,7 @@ CUES = [
     (9.92, "tap", 1, -20, None), (10.36, "zum", 2, -22, None), (11.85, "ding", 2, -19, 1.0),
     # bucle y ganancia: el «?», la barra se parte, 85 %, el frasco y 100 %
     (12.42, "pin", 2, -20, None), (15.22, "zum", 1, -22, None), (15.28, "ding", 1, -20, 1.0),
-    (16.45, "frasco", 1, -19, None), (17.35, "ding", 2, -18, 1.0),
+    (16.98, "frasco", 1, -19, None), (17.35, "ding", 2, -18, 1.0),
     # otra app: corte, las pinzas agarran el teléfono, la cámara se aleja
     (18.1, "zum", 2, -22, None), (18.3, "tap", 2, -18, None), (19.11, "zum", 1, -26, None),
     # eliges: «Disponible» se prende, llegan ofertas, descarta, «Cerca», toma la oferta
@@ -47,7 +47,7 @@ CUES = [
 
 
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
-CLAVE = {2.99, 16.45, 28.3}
+CLAVE = {2.99, 16.98, 28.3}
 
 
 def inicio(f):

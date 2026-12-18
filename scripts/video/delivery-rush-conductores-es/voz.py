@@ -26,7 +26,7 @@ OBJ = -24.0
 INICIO = 0.08          # la primera palabra entra aquí
 HUECO = 0.14           # silencio entre clips (fin de la última palabra -> primera del siguiente)
 HUECO_ESP = {}
-COLA = 0.74
+COLA = 1.54  # auditor 3: la tarjeta final queda quieta 2.5 s
 ATEMPO = 1.1
 # Auditor v1: el «Tú eliges» del clip 10 sonaba 5 dB más fuerte que el resto.
 # clip: (ganancia lineal al principio, hasta qué segundo, segundos de rampa)

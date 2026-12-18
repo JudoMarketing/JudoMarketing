@@ -4,7 +4,8 @@
 //  ganancia 13.7 a 18.1   «Tuyo, el ochenta y cinco por ciento de la tarifa.
 //                         Y todas tus propinas.»: la barra de la tarifa se parte
 //                         (85 naranja hacia «Tú recibes»; el trozo gris del 15 se
-//                         apaga y se encoge en su sitio), un
+//                         queda 1 s con su etiqueta «Comisión» y vuela a la línea
+//                         «Comisión» del recibo), un
 //                         frasco de propinas se llena con «100 %» y el recibo se
 //                         aclara línea por línea (Cliente pagó · Comisión · Tú recibes).
 // Las dos escenas son la MISMA animación continua (armar): el fundido de 13.7
@@ -91,8 +92,8 @@ function dibujarRecibo(g, st) {
     if (blur > 0.4) g.filter = `blur(${blur.toFixed(1)}px)`;
     g.fillStyle = mezcla(COL.textoB, COL.tinta, c); g.font = "700 92px Poppins"; g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(txt, 64, ly);
-    // La barra de «Tú recibes» ya tiene su largo cuando la tapa la barra que llega.
-    const w = (i === 2 && c > 0 ? wf : lerp(wp, wf, E.inOut(c))) * BW;
+    // «Comisión» y «Tú recibes» ya tienen su largo cuando las tapa la barra que llega.
+    const w = (i >= 1 && c > 0 ? wf : lerp(wp, wf, E.inOut(c))) * BW;
     g.fillStyle = mezcla(COL.borroso, col, c); roundRect(g, 64, by, w, 60, 30); g.fill();
     if (i === 2 && c > 0.01) { g.globalAlpha = c; g.fillStyle = DRC.naranja2; g.font = "700 92px Poppins"; g.fillText("85 %", 64 + w + 30, by + 36); }
     g.restore();
@@ -102,6 +103,8 @@ function dibujarRecibo(g, st) {
 // Centro de la barra de «Tú recibes» y de su «85 %», en unidades del recibo.
 const L3 = { x0: -2.18 + 64 * U, w: 0.85 * BW * U, y: 4.6 / 2 + 0.125 - 875 * U, h: 60 * U };
 L3.txt = -2.18 + (64 + 0.85 * BW + 30 + 120) * U;
+// Barra y texto de «Comisión» en unidades del recibo.
+const L2 = { x0: -2.18 + 64 * U, w: 0.15 * BW * U, y: 4.6 / 2 + 0.125 - 640 * U, h: 60 * U, tx: -2.18 + (64 + 215) * U, ty: 4.6 / 2 + 0.125 - 555 * U };
 
 // ---------- etiqueta del frasco ----------
 function dibujarEtiqueta(g, W, H, p) {
@@ -190,13 +193,22 @@ async function armar(ctx) {
   barrido.wrapS = barrido.wrapT = THREE.ClampToEdgeWrapping;
   const matL = uMat("#ffffff", { map: barrido, tr: true, r: 0.55 });
   const L = mesh(barraGeo(LW, BH, BD, 0.16), matL); scene.add(L);
-  const matR = uMat("#f5f5f7", { r: 0.6 });
+  const matR = uMat("#f5f5f7", { r: 0.6, tr: true });
   const geoR = barraGeo(RW2, BH, BD, 0.16); geoR.translate(-RW2 / 2, 0, 0);
   const R = mesh(geoR, matR); scene.add(R);
   // «Tarifa» escrita sobre la barra blanca antes del barrido.
-  const tarTex = canvasTex(512, 160, (g, W, H) => { g.fillStyle = "#2a2c33"; g.font = "700 104px Poppins"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("Tarifa", 6, H / 2 + 6); });
-  const tarMat = new THREE.MeshBasicMaterial({ map: tarTex, transparent: true, depthWrite: false, opacity: 0 });
-  const tarifa = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.75), tarMat); scene.add(tarifa);
+  // Oscura desde el primer cuadro: se descubre con la barra que crece (no se funde).
+  const tarTex = canvasTex(512, 160, (g, W, H) => { g.fillStyle = COL.tinta; g.font = "700 104px Poppins"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("Tarifa", 6, H / 2 + 6); });
+  const tarMat = new THREE.MeshBasicMaterial({ map: tarTex, transparent: true, depthWrite: false, toneMapped: false });
+  const tarGeo = new THREE.PlaneGeometry(2.4, 0.75); tarGeo.translate(1.2, 0, 0);
+  const tarifa = new THREE.Mesh(tarGeo, tarMat); scene.add(tarifa);
+  // Etiqueta «Comisión» del trozo gris (sin cifra).
+  const comTex = canvasTex(512, 160, (g, W, H) => {
+    g.fillStyle = COL.gris; roundRect(g, 4, 4, W - 8, H - 8, (H - 8) / 2); g.fill();
+    g.fillStyle = COL.tinta; g.font = "700 84px Poppins"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Comisión", W / 2, H / 2 + 6);
+  });
+  const comMat = new THREE.MeshBasicMaterial({ map: comTex, transparent: true, depthWrite: false, toneMapped: false });
+  const comision = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.6875), comMat); scene.add(comision);
   // «85 %» en 3D sobre la parte naranja.
   const mat85 = uMat("#ffffff", { r: 0.45, tr: true });
   const t85 = text3d(ctx.font, "85 %", { size: 0.9, depth: 0.12, mat: mat85, side: mat85 }); scene.add(t85);
@@ -238,7 +250,7 @@ async function armar(ctx) {
   // Monedas que caen al frasco (coordenadas del mundo).
   const cayendo = [...Array(7)].map((_, i) => {
     const m = mesh(monedaGeo, monedaM); m.rotation.x = PI / 2; scene.add(m);
-    return { m, t0: 16.85 + i * 0.1, dx: (rr() - 0.5) * 1.0, dz: (rr() - 0.5) * 0.5, giro: 4 + rr() * 3 };
+    return { m, t0: 16.98 + i * 0.09, dx: (rr() - 0.5) * 1.0, dz: (rr() - 0.5) * 0.5, giro: 4 + rr() * 3 };
   });
   // Destellos al llenarse.
   const destellos = [[wx(136), wy(768), 0.3], [wx(455), wy(800), 0.24], [wx(400), wy(700), 0.22]].map(([x, y, r], i) => {
@@ -248,7 +260,7 @@ async function armar(ctx) {
 
   // Prueba de encuadre: ?sinfondo quita el tablero y el brillo (medir lo que ocupa cada cuadro).
   if (new URLSearchParams(location.search).has("sinfondo")) { tablero.visible = false; brillo.visible = false; }
-  const nivel = (t) => seg(t, 16.98, 17.8, E.inOut);
+  const nivel = (t) => seg(t, 17.05, 17.85, E.inOut);
   const api = { scene, camera, bloom: 0.55, envI: 0.5, vig: 0.32 };
 
   api.update = (t) => {
@@ -270,7 +282,7 @@ async function armar(ctx) {
     rec.scale.setScalar(lerp(1.35, 1.0, km) * lerp(0.86, 1, kin));
     rec.position.set(lerp(wx(440), wx(700), km), lerp(wy(965), wy(1080), km) + lerp(-0.35, 0, kin) + 0.03 * Math.sin(t * 2.1) * (1 - 0.7 * km), 0.15);
     rec.rotation.set(0.03 * Math.sin(t * 1.3) * (1 - 0.6 * km), lerp(-0.32, 0, kin) + 0.05 * Math.sin(t * 1.1) * (1 - km), 0.015 * Math.sin(t * 1.7));
-    recibo({ c: [seg(t, 13.9, 14.3), seg(t, 15.45, 15.85), seg(t, 16.44, 16.62)], sh: t < 14.4 ? 3 * Math.sin(t * 11) : 0 });
+    recibo({ c: [seg(t, 13.9, 14.3), seg(t, 16.44, 16.6), seg(t, 16.66, 16.84)], sh: t < 14.4 ? 3 * Math.sin(t * 11) : 0 });
 
     // «?»: crece en «¿Y», late en «cuánto» y en «queda», y se va con la respuesta.
     const kb = seg(t, 12.42, 12.8, E.outBack) * (1 - seg(t, 13.7, 13.98, E.in));
@@ -285,49 +297,62 @@ async function armar(ctx) {
       m.scale.setScalar(1 + 0.28 * k); m.material.opacity = 0.75 * Math.min(1, kl / 0.3) * (1 - kl);
     }
 
-    // Barra: crece (14.3), se pinta de naranja hasta el 85 % (14.78) y se parte (15.22).
-    const g1 = seg(t, 14.3, 14.62, E.out), g2 = seg(t, 14.46, 14.78, E.out);
+    // Barra: crece (14.0), se pinta de naranja hasta el 85 % (14.78) y se parte (15.22).
+    const g1 = seg(t, 14.0, 14.32, E.out), g2 = seg(t, 14.16, 14.48, E.out);
     const barre = seg(t, 14.78, 15.22);
     barrido.offset.x = 0.5 - barre;
     // Vuelo del 85 hacia «Tú recibes» (a: se encoge, b: baja por la columna izquierda, c: entra al recibo).
-    const a = seg(t, 15.7, 15.98), b = seg(t, 15.95, 16.25), c = seg(t, 16.2, 16.48), ch = seg(t, 16.2, 16.3);
+    const a = seg(t, 15.98, 16.22), b = seg(t, 16.18, 16.46), c = seg(t, 16.42, 16.7), ch = seg(t, 16.42, 16.52);
     const rs = rec.scale.x, rx = rec.position.x, ry = rec.position.y;
     const dX0 = rx + L3.x0 * rs, dY = ry + L3.y * rs, dW = L3.w * rs, dH = L3.h * rs;
-    let w = t < 15.7 ? LW * g1 : lerp(LW, 3.4, a);
+    let w = t < 15.98 ? LW * g1 : lerp(LW, 3.4, a);
     let h = lerp(BH * lerp(0.7, 1, g1), 0.36, b) * (1 + 0.07 * bump(t, 15.22, 0.3));
     let y = lerp(BY, dY, b);
     const left = lerp(BX0, dX0, c);
     w = lerp(w, dW, c); h = lerp(h, dH, ch);
     const z = lerp(BZ, 0.32, c), dz = lerp(1, 0.25, c);
-    const opL = 1 - seg(t, 16.48, 16.62, E.lin);
+    const opL = 1 - seg(t, 16.7, 16.84, E.lin);
     L.visible = g1 > 0.002 && opL > 0.002;
     L.position.set(left, y, z); L.scale.set(Math.max(1e-4, w / LW), h / BH, dz);
     matL.opacity = opL;
     // «Tarifa»
-    tarMat.opacity = seg(t, 14.4, 14.72) * (1 - seg(t, 14.78, 14.98));
-    tarifa.visible = tarMat.opacity > 0.002;
-    tarifa.position.set(BX0 + 0.3 + 1.2, BY, BZ + BD / 2 + 0.01);
-    // Parte gris (el 15): se vuelve gris con el barrido y, al partirse la barra
-    // (15.22), se apaga y se encoge en su sitio en 0.3 s. No se mueve ni vuela.
-    const sale = seg(t, 15.22, 15.52, E.in);
-    const rsx = Math.max(1e-4, g2) * (1 - sale);
-    R.visible = g2 > 0.002 && sale < 0.999;
-    const rLeft = BX0 + LW + GAP;
-    R.position.set(rLeft + (RW2 * Math.max(1e-4, g2)) / 2, BY, BZ);
-    R.scale.set(Math.max(1e-4, rsx), Math.max(1e-4, lerp(0.7, 1, g2) * (1 - sale)), Math.max(1e-4, 1 - sale));
-    matR.color.set(mezcla(mezcla("#f5f5f7", COL.gris, seg(t, 14.95, 15.22)), "#3a3c43", sale));
+    const tarVis = clamp(BX0 + LW * g1 - 0.1 - (BX0 + 0.3), 0, 2.4) / 2.4;
+    tarMat.opacity = 1 - seg(t, 14.78, 14.98);
+    tarifa.visible = tarVis > 0.004 && tarMat.opacity > 0.002;
+    tarTex.repeat.x = Math.max(1e-3, tarVis);
+    tarifa.scale.x = Math.max(1e-4, tarVis);
+    tarifa.position.set(BX0 + 0.3, BY, BZ + BD / 2 + 0.01);
+    // Parte gris (el 15): se vuelve gris con el barrido, al partirse (15.22) se
+    // separa un poco y muestra «Comisión» (15.3), se queda 1 s y vuela a la línea
+    // «Comisión» del recibo (16.22 a 16.52), que se aclara cuando llega.
+    const parte = seg(t, 15.22, 15.5, E.outBack), f = seg(t, 16.22, 16.52), fs = seg(t, 16.22, 16.38);
+    const r0x = BX0 + LW + GAP + 0.15 * parte + (RW2 * Math.max(1e-4, g2)) / 2;
+    const r1x = rx + (L2.x0 + L2.w / 2) * rs, r1y = ry + L2.y * rs;
+    const opR = 1 - seg(t, 16.5, 16.62, E.lin);
+    R.visible = g2 > 0.002 && opR > 0.002;
+    R.position.set(lerp(r0x, r1x, f), lerp(BY, r1y, f), lerp(BZ, 0.32, f));
+    R.scale.set(Math.max(1e-4, lerp(g2, (L2.w * rs) / RW2, fs)), Math.max(1e-4, lerp(lerp(0.7, 1, g2), (L2.h * rs) / BH, fs)), lerp(1, 0.25, fs));
+    matR.color.set(mezcla("#f5f5f7", COL.gris, seg(t, 14.95, 15.22)));
+    matR.opacity = opR;
+    // Etiqueta «Comisión»: aparece debajo del trozo gris y se apaga en su sitio
+    // cuando el trozo sale (no cruza el recibo: ahí se aclara su propia línea).
+    const kc = seg(t, 15.3, 15.68, E.outBack), opC = 1 - seg(t, 16.08, 16.28, E.lin);
+    comision.visible = kc > 0.002 && opC > 0.002;
+    comMat.opacity = Math.min(1, kc * 3) * opC;
+    comision.scale.setScalar(Math.max(1e-4, kc * lerp(0.85, 1, opC)));
+    comision.position.set(wx(825), 1.9, BZ + 0.05);
     // «85 %»
     const kt = seg(t, 15.28, 15.62, E.outBack);
     const s85 = kt * lerp(lerp(lerp(1, 0.85, a), 0.5, b), 0.41 * rs, c);
     const cx = left + w / 2, tx = lerp(cx, rx + L3.txt * rs, c);
-    t85.visible = kt > 0.002 && t < 16.62;
+    t85.visible = kt > 0.002 && t < 16.84;
     t85.scale.setScalar(Math.max(1e-4, s85));
     t85.position.set(tx, y, z + (BD / 2) * dz + 0.02 + 0.13 * s85);
     mat85.color.set(mezcla("#ffffff", DRC.naranja2, c));
-    mat85.opacity = 1 - seg(t, 16.48, 16.62, E.lin);
+    mat85.opacity = 1 - seg(t, 16.7, 16.84, E.lin);
 
-    // Frasco: entra (16.4), se llena de monedas (16.85 a 17.8) y muestra «100 %» (17.35).
-    const kj = seg(t, 16.4, 16.82, E.outBack) * (1 + 0.05 * bump(t, 17.78, 0.3));
+    // Frasco: entra (16.6), se llena de monedas (16.98 a 17.85) y muestra «100 %» (17.35).
+    const kj = seg(t, 16.6, 17.0, E.outBack) * (1 + 0.05 * bump(t, 17.78, 0.3));
     frasco.visible = kj > 0.001;
     frasco.scale.setScalar(Math.max(1e-4, kj));
     frasco.rotation.set(0.1, 0, 0.02 * Math.sin(t * 2.4));

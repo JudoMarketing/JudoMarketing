@@ -254,7 +254,9 @@ const FILAS_V = [0.74, 0.58, 0.66], FILAS_C = [NAR, "#5a8dee", "#3fb68b"];
 function pintarCliente(c, W, H, st) {
   const f = clamp(st.f ?? 0);
   if (f < 1) {
-    c.save(); c.globalAlpha = 1 - f; c.translate(0, -60 * E.inOut(f));
+    // Lo viejo se funde rápido (se va en el primer 40 % de f) para no encimarse con «Contraofertas».
+    const fo = clamp(f * 2.5);
+    c.save(); c.globalAlpha = 1 - fo; c.translate(0, -60 * E.inOut(fo));
     c.shadowColor = "rgba(0,0,0,0.13)"; c.shadowBlur = 20; c.shadowOffsetY = 6;
     c.fillStyle = "#ffffff"; roundRect(c, 18, 140, W - 36, 300, 28); c.fill();
     c.shadowColor = "transparent";
@@ -262,10 +264,10 @@ function pintarCliente(c, W, H, st) {
     rutaMini(c, 56, W - 56, 264);
     barraPrecio(c, 34, 330, W - 68, st.v ?? 0.42, {});
     const env = clamp(st.enviada ?? 0);
-    c.globalAlpha = (1 - f) * (1 - env);
+    c.globalAlpha = (1 - fo) * (1 - env);
     boton(c, 18, 480, W - 36, 94, "Enviar", "naranja", st.presE ?? 0);
     if (env > 0) {
-      c.globalAlpha = (1 - f) * env;
+      c.globalAlpha = (1 - fo) * env;
       c.fillStyle = "#e9e4db"; roundRect(c, 18, 480, W - 36, 94, 47); c.fill();
       c.fillStyle = "#3fb68b"; c.beginPath(); c.arc(80, 527, 24, 0, 2 * PI); c.fill();
       palomita(c, 80, 527, 26, env, "#fff", 6);
@@ -273,8 +275,8 @@ function pintarCliente(c, W, H, st) {
     }
     c.restore();
   }
-  if (f > 0) {
-    c.save(); c.globalAlpha = f;
+  if (f > 0.4) {
+    c.save(); c.globalAlpha = clamp((f - 0.4) / 0.6);
     c.fillStyle = TINTA; c.textAlign = "left"; c.textBaseline = "middle"; fuente(c, "Contraofertas", 40, W - 60); c.fillText("Contraofertas", 26, 176);
     c.restore();
     const el = clamp(st.elige ?? 0);
@@ -687,26 +689,27 @@ export async function oferta() {
   const puntos = new THREE.Group(); scene.add(puntos);
   const dm = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false, transparent: true });
   for (let i = 5; i < 14; i++) { const d = mesh(G.sph(0.045, 12), dm, false); d.position.copy(ida.getPointAt(i / 16)); d.userData.u = i / 16; puntos.add(d); }
-  const vuelta = arco(pBarCon.clone().add(V3(-0.3, 0.25, 0)), cli.userData.px(180, 300, 0.35), 1.9, 1.1);
+  // Auditoría: la flecha de vuelta nace en el botón «Contraofertar», no en el aire.
+  const vuelta = arco(con.userData.px(170, 630, 0.3), cli.userData.px(180, 300, 0.35), 2.4, 1.1);
   const flecha = trazo(vuelta, 0.05, NAR, { n: 120, punta: true, basic: true }); scene.add(flecha);
 
   // Tiempos: cliente 7.38, pone 7.81, oferta 8.18, aceptas 9.09, mandas 9.92, contraoferta 10.36, cliente 11.38, elige 11.85.
   function update(t) {
     // ---- Teléfonos: entran (7.0 a 7.45); en 11.0 el del conductor sale y el del cliente va al centro.
     const ke = E.out(tramo(t, 6.98, 7.45));
-    const ks = E.inOut(tramo(t, 10.98, 11.5)), kcen = E.inOut(tramo(t, 11.06, 11.6));
+    const ks = E.inOut(tramo(t, 10.95, 11.35)), kcen = E.inOut(tramo(t, 11.06, 11.6));
     const lc = { x: lerp(LC.x, 540, kcen), y: lerp(LC.y, 962, kcen) + 50 * (1 - ke), s: lerp(LC.s, 1.07, kcen) };
-    const ld = { x: lerp(LD.x, 1360, ks), y: LD.y + 50 * (1 - ke), s: LD.s };
+    const ld = { x: lerp(LD.x, 1600, ks), y: LD.y + 50 * (1 - ke), s: LD.s };
     ponerTel(cli, lc); ponerTel(con, ld);
     cli.rotation.y = 0.06 * (1 - kcen) + 0.02 * Math.sin(t * 0.9); con.rotation.y = -0.06 - 0.3 * ks;
     con.position.z = -0.8 * ks; con.visible = ks < 0.999;
     // ---- Pantalla del cliente.
     const presE = Math.sin(tramo(t, 7.84, 8.04) * PI);
     const f = tramo(t, 10.95, 11.25);
-    const el = E.inOut(tramo(t, 11.85, 12.2));
+    const el = E.inOut(tramo(t, 11.4, 11.66)); // auditoría: se lee 0.6 s o más antes del corte
     cli.userData.set({
       v: lerp(0.08, 0.42, E.out(tramo(t, 7.3, 7.8))), presE, enviada: E.out(tramo(t, 8.0, 8.35)), f,
-      filas: [tramo(t, 10.98, 11.3), tramo(t, 11.2, 11.52), tramo(t, 11.36, 11.68)], elige: el,
+      filas: [tramo(t, 11.06, 11.36), tramo(t, 11.18, 11.48), tramo(t, 11.3, 11.58)], elige: el,
     });
     // ---- Pantalla del conductor.
     const card = tramo(t, 8.5, 8.88);
@@ -739,8 +742,8 @@ export async function oferta() {
     // ---- (2) Contraoferta: burbuja naranja por la flecha (10.36 a 10.95).
     const kf = E.inOut(tramo(t, 10.38, 10.92));
     flecha.userData.set(kf);
-    flecha.visible = t < 11.4;
-    flecha.children.forEach((o) => { if (o.material) { o.material.transparent = true; o.material.opacity = 1 - tramo(t, 11.0, 11.3); } });
+    flecha.visible = t < 11.12;
+    flecha.children.forEach((o) => { if (o.material) { o.material.transparent = true; o.material.opacity = 1 - tramo(t, 10.92, 11.12); } });
     const kb2 = tramo(t, 10.36, 10.5), entra2 = tramo(t, 10.92, 11.06);
     b2.position.copy(vuelta.getPointAt(Math.max(0.0001, Math.min(0.999, kf * 0.97)))).add(V3(0, 0.25, 0.1));
     b2.scale.setScalar(Math.max(0.001, crece(kb2, 1.6) * 0.95 * (1 - E.in(entra2))));
@@ -748,7 +751,7 @@ export async function oferta() {
     b2.visible = t > 10.34 && entra2 < 1;
     // ---- (3) Elige: chispas sobre la fila elegida.
     ch.position.copy(cli.userData.px(300, 270, 0.3));
-    ch.userData.set(tramo(t, 11.9, 12.4));
+    ch.userData.set(tramo(t, 11.48, 11.98));
     camara(camera, t, { k: lerp(1.02, 0.975, E.inOutSine(tramo(t, T0, 12.4))), f: 2.1 });
   }
   update(T0);
