@@ -7,7 +7,7 @@ import { gancho, mision, oferta } from "./esc-r1.js";
 import { bucle, ganancia } from "./esc-r2.js";
 import { otraapp, eliges, cierre } from "./esc-r3.js";
 
-export const DURACION = 35.46;
+export const DURACION = 33.6;
 export const ESCENAS = [
   { id: "gancho", t0: 0, t1: 2.86, build: gancho, dolly: 1 },        // clip 01 La app no pone tu precio. Lo negocias tú.
   { id: "mision", t0: 2.86, t1: 7.13, build: mision, dolly: 1 },     // clip 02 Delivery Rush, en Miami-Dade. No solo paquetes: misiones.
@@ -16,7 +16,7 @@ export const ESCENAS = [
   { id: "ganancia", t0: 13.7, t1: 18.1, build: ganancia, dolly: 1 }, // clip 05 85 % de la tarifa y todas tus propinas
   { id: "otraapp", t0: 18.1, t1: 21.8, build: otraapp, dolly: 1 },   // clip 06 ¿Y lo mejor? No necesitas dejar tu trabajo de delivery actual.
   { id: "eliges", t0: 21.8, t1: 28.14, build: eliges, dolly: 1 },    // clip 07 basada en ofertas: tomas las que te sirvan, cerca o con buen pago
-  { id: "cierre", t0: 28.14, t1: 35.46, build: cierre, dolly: 1 },   // clip 08 Aplica hoy, activo mañana. (la tarjeta HTML tapa desde 30.7)
+  { id: "cierre", t0: 28.14, t1: 33.6, build: cierre, dolly: 1 },   // clip 08 Aplica hoy, activo mañana. (la tarjeta HTML tapa desde 30.7)
 ];
 // mode: 1 fundido, 4 zoom con desenfoque, 5 destello. Cortes cortos: el video va rápido.
 export const CORTES = [

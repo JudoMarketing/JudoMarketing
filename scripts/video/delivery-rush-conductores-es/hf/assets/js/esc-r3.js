@@ -463,7 +463,7 @@ export async function eliges(ctx) {
   const mapa = diorama(scene, palmas); mapa.visible = false;
   // Velo pegado a la cámara: el paso de la pantalla al diorama (fundido al color del mapa).
   scene.add(camera);
-  const velo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: "#1f2026", transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+  const velo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: "#4b4e57", transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
   velo.position.z = -0.2; velo.renderOrder = 50; camera.add(velo);
   // Ofertas: tarjeta, palito y punto en el suelo.
   const pin = mat(DRC.naranja, { r: 0.5 }), pinGris = mat("#6f727a", { r: 0.6 });
@@ -524,7 +524,7 @@ export async function eliges(ctx) {
       [28.3, CAM_M2[0], CAM_M2[1], E.lin],
     ]);
     camera.updateMatrixWorld(true);
-    velo.material.opacity = clamp(1 - Math.abs(t - T_SW) / 0.16);
+    velo.material.opacity = 0.9 * clamp(1 - Math.abs(t - T_SW) / 0.16); // auditor 2: sin bajón a negro
     velo.visible = velo.material.opacity > 0;
     // Ofertas.
     for (const o of of) {
@@ -647,7 +647,7 @@ function pastilla() {
   const L = lienzo(1024, 176);
   const c = L.c;
   c.fillStyle = DRC.naranja; roundRect(c, 4, 4, 1016, 168, 84); c.fill();
-  fuente(c, 100); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#0b0b0c";
+  fuente(c, 86); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#0b0b0c";
   c.fillText("18+ · licencia válida", 512, 96);
   L.tex.needsUpdate = true;
   return new THREE.Mesh(new THREE.PlaneGeometry(4.6, (4.6 * 176) / 1024), basica(L.tex, 1.04, { transparent: true }));

@@ -42,7 +42,7 @@ CUES = [
     (25.75, "ping", 1, -22, 1.0), (26.95, "tap", 2, -19, None), (27.1, "ding", 1, -18, 1.0),
     # cierre: los vehículos saltan, la paleta cambia, «Disponible», el velo y la tarjeta
     (28.3, "arranque", 1, -16, None), (29.9, "tap", 1, -18, None), (30.2, "ding", 2, -19, 1.0),
-    (30.7, "zum", 1, -20, None), (30.95, "pin", 1, -18, None),
+    (30.55, "zum", 1, -20, None), (30.75, "pin", 1, -18, None),
 ]
 
 
