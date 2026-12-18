@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **18 dic · Delivery Rush: video para atraer clientes.** «Ahora necesito
+  otro video para atraer clientes». Es para personas y negocios, en español
+  y con su voz, en el mismo estilo del de conductores (unos 30 s, 3D y con
+  vectores). Se puede decir «desde $2 por milla». El llamado, en sus
+  palabras: «si no necesita una entrega, que nos sigan, algún día
+  necesitarán nuestro servicio» (Instagram @deliveryrushfl). Brief:
+  `docs/vendito/briefs/2026-12-18-delivery-rush-clientes.md`.
 - **18 dic · Delivery Rush conductores: video aprobado y ya publicado.**
   «Aprobado, ya lo usé de hecho». Queda la versión de 34 s con el cierre
   «Aplica hoy. Puedes estar activo mañana.» y deliveryrushflorida.com/apply.
