@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voz de «Delivery Rush: conductores»: elige la toma de cada escena, la recorta y la pone en su segundo.
+"""Voz de «Delivery Rush: clientes»: elige la toma de cada escena, la recorta y la pone en su segundo.
 
 Voz «Junior v2» de ElevenLabs (eleven_v4, español, [friendly, clear, brisk pace]), un clip por escena,
 dos tomas (hf/assets/audio/voz-tomas/NN-a.mp3 y NN-b.mp3; la voz no va a git).
@@ -25,8 +25,8 @@ A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 INICIO = 0.08          # la primera palabra entra aquí
 HUECO = 0.14           # silencio entre clips (fin de la última palabra -> primera del siguiente)
-HUECO_ESP = {}
-COLA = 1.54  # auditor 3: la tarjeta final queda quieta 2.5 s
+HUECO_ESP = {3: 0.7, 4: 0.6, 8: 0.7}   # más aire para la acción (paquete a la maleta, wheelie) y la pausa antes de «…o ella»
+COLA = 3.2   # la tarjeta final queda quieta unos 2.5 s
 ATEMPO = 1.1
 # Auditor v1: el «Tú eliges» del clip 10 sonaba 5 dB más fuerte que el resto.
 # clip: (ganancia lineal al principio, hasta qué segundo, segundos de rampa)

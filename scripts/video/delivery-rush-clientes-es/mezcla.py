@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mezcla de «Delivery Rush: conductores»: voz + música + efectos, en su segundo.
+"""Mezcla de «Delivery Rush: clientes»: voz + música + efectos, en su segundo.
 
-- La voz: los 8 clips de «Junior v2» en su lugar (offsets de tiempos.json,
+- La voz: los 13 clips de «Junior v2» en su lugar (offsets de tiempos.json,
   que escribe voz.py).
-- La música (propia, ElevenLabs, 17 dic, 36 s) baja sola mientras hay voz
+- La música (propia, ElevenLabs, 18 dic, latin funk de caricatura) baja sola mientras hay voz
   (sidechain) y sube en los huecos.
 - Cada efecto (hf/assets/audio/sfx/<nombre>-<n>.mp3, todos nuevos de este
   video) entra en su segundo (CUES). Los efectos bajan solos bajo la voz.
@@ -76,8 +76,7 @@ def main():
     for i, o in enumerate(OFFSETS):
         inputs += ["-i", str(A / f"voz-{i + 1:02d}.mp3")]
         ms = int(round(o * 1000))
-        # Auditor 1 (17 dic): «todas» (clip 5, 3.0 a 3.2 s) salía ~8 dB más fuerte.
-        baja = ",volume=enable='between(t,2.98,3.22)':volume=0.5" if i == 4 else ""
+        baja = ""
         filt.append(f"[{len(inputs)//2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo{baja},adelay={ms}|{ms}[v{i}]")
     # Ancla de silencio desde 0 en cada amix (4 dic, 4.ª pasada): sin ella amix
     # empieza a contar desde el primer sonido y corría toda la pista. Los efectos
@@ -87,7 +86,7 @@ def main():
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
-    # La música dura 36 s: se corta en DUR con un fundido de salida de 2.2 s.
+    # La música dura 74 s: se corta en DUR con un fundido de salida de 2.2 s.
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.6,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=700:makeup=1[mus]")
     # Efectos

@@ -1,135 +1,195 @@
 // Generado por subtitulos.py: no se edita a mano.
 window.SUBS = [
 {
-"t0": 0.088,
-"t1": 1.688,
-"txt": "La app no pone tu *precio.*",
+"t0": 0.111,
+"t1": 1.999,
+"txt": "¿*Flores* para esa *persona especial?*",
 "clip": 1
 },
 {
-"t0": 1.688,
-"t1": 2.974,
-"txt": "Lo *negocias tú.*",
-"clip": 1
-},
-{
-"t0": 2.974,
-"t1": 5.01,
-"txt": "*Delivery Rush,* en *Miami-Dade.*",
+"t0": 1.999,
+"t1": 4.043,
+"txt": "¿O recuperar ese *paquete perdido?*",
 "clip": 2
 },
 {
-"t0": 5.01,
-"t1": 7.211,
-"txt": "No solo paquetes: *misiones.*",
-"clip": 2
-},
-{
-"t0": 7.211,
-"t1": 8.884,
-"txt": "El cliente pone *su oferta.*",
+"t0": 4.64,
+"t1": 6.685,
+"txt": "En Delivery Rush no solo *entregamos:*",
 "clip": 3
 },
 {
-"t0": 8.884,
-"t1": 9.684,
-"txt": "La *aceptas,*",
+"t0": 6.685,
+"t1": 8.287,
+"txt": "*cumplimos la misión.*",
 "clip": 3
 },
 {
-"t0": 9.684,
-"t1": 11.139,
-"txt": "o mandas tu *contraoferta,*",
-"clip": 3
-},
-{
-"t0": 11.139,
-"t1": 12.368,
-"txt": "y el cliente *elige.*",
-"clip": 3
-},
-{
-"t0": 12.368,
-"t1": 13.829,
-"txt": "¿Y cuánto *te queda?*",
+"t0": 8.765,
+"t1": 10.875,
+"txt": "No dejamos tu paquete en *cualquier lugar:*",
 "clip": 4
 },
 {
-"t0": 13.989,
-"t1": 15.729,
-"txt": "Tuyo, el *85 %*",
+"t0": 10.875,
+"t1": 13.195,
+"txt": "intentamos *localizar* a quien lo recibe.",
+"clip": 4
+},
+{
+"t0": 13.195,
+"t1": 14.151,
+"txt": "Tu conductor se queda",
 "clip": 5
 },
 {
-"t0": 15.729,
-"t1": 16.565,
-"txt": "de la *tarifa.*",
+"t0": 14.151,
+"t1": 16.624,
+"txt": "con el *85 %* de la tarifa:",
 "clip": 5
 },
 {
-"t0": 16.565,
-"t1": 18.21,
-"txt": "Y todas tus *propinas.*",
+"t0": 16.624,
+"t1": 17.878,
+"txt": "*está motivado.*",
 "clip": 5
 },
 {
-"t0": 18.21,
-"t1": 19.087,
-"txt": "¿Y *lo mejor?*",
+"t0": 17.878,
+"t1": 18.969,
+"txt": "Foto de evidencia",
 "clip": 6
 },
 {
-"t0": 19.087,
-"t1": 20.105,
-"txt": "No necesitas dejar",
+"t0": 18.969,
+"t1": 20.852,
+"txt": "al *recoger* y al *entregar.*",
 "clip": 6
 },
 {
-"t0": 20.105,
-"t1": 21.925,
-"txt": "tu trabajo de *delivery actual.*",
-"clip": 6
-},
-{
-"t0": 21.942,
-"t1": 22.825,
-"txt": "Como Delivery Rush",
+"t0": 20.852,
+"t1": 22.67,
+"txt": "Y siempre estás en *contacto directo*",
 "clip": 7
 },
 {
-"t0": 22.825,
-"t1": 24.134,
-"txt": "es *basada en ofertas,*",
+"t0": 22.67,
+"t1": 23.472,
+"txt": "con *él…*",
 "clip": 7
 },
 {
-"t0": 24.134,
-"t1": 25.734,
-"txt": "solo tomas las que *te sirvan:*",
-"clip": 7
-},
-{
-"t0": 25.734,
-"t1": 26.607,
-"txt": "*cerca de ti,*",
-"clip": 7
-},
-{
-"t0": 26.607,
-"t1": 28.281,
-"txt": "o con el *pago que te conviene.*",
-"clip": 7
-},
-{
-"t0": 28.316,
-"t1": 30.872,
-"txt": "*Aplica hoy* y puedes estar *activo mañana.*",
+"t0": 24.291,
+"t1": 25.509,
+"txt": "*…o ella.*",
 "clip": 8
 },
 {
-"t0": 30.872,
-"t1": 33.056,
-"txt": "*deliveryrushflorida.com*",
-"clip": 8
+"t0": 25.509,
+"t1": 26.381,
+"txt": "Inicia *tu oferta*",
+"clip": 9
+},
+{
+"t0": 26.381,
+"t1": 28.249,
+"txt": "desde *$2 la milla.*",
+"clip": 9
+},
+{
+"t0": 28.249,
+"t1": 29.849,
+"txt": "Los conductores ven *tu oferta*",
+"clip": 10
+},
+{
+"t0": 29.849,
+"t1": 31.158,
+"txt": "y, según la tarea,",
+"clip": 10
+},
+{
+"t0": 31.158,
+"t1": 31.958,
+"txt": "la *aceptan*",
+"clip": 10
+},
+{
+"t0": 31.958,
+"t1": 33.725,
+"txt": "o te dan una *contraoferta.*",
+"clip": 10
+},
+{
+"t0": 33.725,
+"t1": 35.475,
+"txt": "Tú la *aceptas* o la *niegas.*",
+"clip": 11
+},
+{
+"t0": 35.475,
+"t1": 36.638,
+"txt": "Y si puedes *esperar,*",
+"clip": 11
+},
+{
+"t0": 36.638,
+"t1": 37.511,
+"txt": "haces tu entrega",
+"clip": 11
+},
+{
+"t0": 37.511,
+"t1": 39.031,
+"txt": "dentro de *tu presupuesto.*",
+"clip": 11
+},
+{
+"t0": 39.031,
+"t1": 40.049,
+"txt": "Pide tu *entrega hoy*",
+"clip": 12
+},
+{
+"t0": 40.049,
+"t1": 42.013,
+"txt": "en *deliveryrushflorida.com,*",
+"clip": 12
+},
+{
+"t0": 42.013,
+"t1": 43.613,
+"txt": "y apoya la *economía local,*",
+"clip": 12
+},
+{
+"t0": 43.613,
+"t1": 45.578,
+"txt": "no la de las *grandes corporaciones.*",
+"clip": 12
+},
+{
+"t0": 45.598,
+"t1": 47.198,
+"txt": "¿No necesitas *una entrega?*",
+"clip": 13
+},
+{
+"t0": 47.198,
+"t1": 49.089,
+"txt": "No pasa nada: *síguenos.*",
+"clip": 13
+},
+{
+"t0": 49.089,
+"t1": 50.326,
+"txt": "Algún día completaremos",
+"clip": 13
+},
+{
+"t0": 50.326,
+"t1": 51.564,
+"txt": "*una misión* para ti.",
+"clip": 13
 }
 ];
