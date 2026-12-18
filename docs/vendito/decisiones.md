@@ -15,6 +15,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   palabras: «si no necesita una entrega, que nos sigan, algún día
   necesitarán nuestro servicio» (Instagram @deliveryrushfl). Brief:
   `docs/vendito/briefs/2026-12-18-delivery-rush-clientes.md`.
+- **18 dic · Delivery Rush clientes: el mensaje es la misión, no «llaves y
+  papeles».** El principio son flores para esa persona especial, o
+  conseguir o recuperar ese paquete perdido. En sus palabras: «no solo somos
+  delivery, completamos la misión, o por lo menos lo intentamos hasta fallar
+  realmente; no dejamos tu paquete tirado en una esquina porque no
+  conseguimos a quién entregarlo; no trabajamos con cantidad, somos un
+  delivery privado, ofrecemos calidad».
 - **18 dic · Delivery Rush conductores: video aprobado y ya publicado.**
   «Aprobado, ya lo usé de hecho». Queda la versión de 34 s con el cierre
   «Aplica hoy. Puedes estar activo mañana.» y deliveryrushflorida.com/apply.

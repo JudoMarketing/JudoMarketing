@@ -1,30 +1,35 @@
-# Delivery Rush: clientes · guion v2 (18 dic 2026), para aprobar
+# Delivery Rush: clientes · guion v4 (18 dic 2026), para aprobar
 
-Es el borrador v1 (`guion-borrador.md`) mejorado con el auditor viral.
+**Qué es la v4.** La v3 (con la idea de Junior: flores, un paquete perdido,
+la misión, «no lo dejamos en una esquina» y «calidad, no cantidad») mejorada
+con el auditor viral.
 
-- **Formato:** 3D con vectores y la voz de Junior al 110 %. Dura unos 31 s.
-- **Público:** personas y negocios en Miami-Dade.
+**Formato.**
+- 3D con vectores y la voz de Junior al 110 %.
+- 75 palabras: unos 28 s de voz y 3.5 s de tarjeta, unos 31.5 s en total.
 
-## Escenas
+| Seg. | Voz | Titular | Lo que se ve |
+| --- | --- | --- | --- |
+| 0.0–1.9 | ¿Flores para esa persona especial? | ¿FLORES PARA ESA PERSONA? | En el primer cuadro el ramo ya va en camino, por una flecha naranja hacia una puerta con una tarjeta de corazón. |
+| 1.9–3.8 | ¿Recuperar ese paquete perdido? | ¿UN PAQUETE PERDIDO? | En un mapa vector, un paquete con «?» parpadea. Un círculo de búsqueda lo encuentra y sale un check. |
+| 3.8–6.4 | En Delivery Rush no solo entregamos: cumplimos la misión. | CUMPLIMOS LA MISIÓN | La tarjeta «MISIÓN» con el logo. Se marcan Recoger, Foto y Entregar. |
+| 6.4–10.6 | No dejamos tu paquete en una esquina: lo intentamos hasta el final. | ¿EN UNA ESQUINA? NO. → HASTA EL FINAL | Una caja gris sola en una esquina se tacha con una X roja. El conductor toca la puerta y pasa de «Intento 1» a «Intento 2». Al final, la entrega en mano y el check. |
+| 10.6–12.6 | Delivery privado: calidad, no cantidad. | CALIDAD, NO CANTIDAD | Pantalla partida: a un lado, una cinta de cajas grises que pasan rápido; al otro, una sola caja naranja con su conductor y un globo de chat. |
+| 12.6–16.4 | Lo sigues en vivo. Foto al entregar. ¿Y el precio? | EN VIVO · FOTO AL ENTREGAR | Un punto avanza por la ruta. Aparece la tarjeta «Entregado» con la foto y «Recibió: Ana». Todo se apaga y queda «¿Y EL PRECIO?». |
+| 16.4–18.4 | Desde dos dólares la milla. | DESDE $2 POR MILLA | La ruta se vuelve una regla con «$2 / milla» y, en pequeño, «desde · medido en la ruta real». Sin totales. |
+| 18.4–20.8 | Con cuenta, tú haces la oferta. | TÚ HACES LA OFERTA | «Tu oferta» sale del teléfono hacia las fichas de auto, van y moto. Vuelven «Aceptada» y «Contraoferta», y el dedo elige. |
+| 20.8–24.7 | Pide tu entrega hoy en deliveryrushflorida.com. | PÍDELA HOY | La dirección web en grande y el sello «URGENTES 24/7». |
+| 24.7–28.2 | ¿Hoy no? Síguenos: algún día nos vas a necesitar. | ¿HOY NO? SÍGUENOS | La ficha @deliveryrushfl: se toca «Seguir» y cambia a «Siguiendo». |
+| 28.2–31.7 | (silencio) | (tarjeta) | El logo, deliveryrushflorida.com, @deliveryrushfl, el WhatsApp (305) 934-9981 y «Cumplimos la misión». |
 
-| # | Seg. | Voz | Titular | Lo que se ve |
-| --- | --- | --- | --- | --- |
-| 1 | 0–4.2 | ¿Llaves, papeles, un pedido? Delivery Rush te lo lleva en Miami-Dade. | ¿LLAVES? ¿PAPELES? ¿UN PEDIDO? → DELIVERY RUSH TE LO LLEVA | Desde el primer cuadro cae un llavero, luego un sobre y luego una caja. Los tres entran en una caja naranja. Después se dibuja el mapa de Miami-Dade con un pin, la ruta y tres fichas: auto, van y moto. |
-| 2 | 4.2–5.6 | ¿Y cuánto cuesta? | ¿Y CUÁNTO CUESTA? | Un recibo con un «$?» que late. |
-| 3 | 5.6–7.8 | Desde dos dólares la milla. | DESDE $2 POR MILLA («medido en tu ruta real») | La ruta se vuelve una regla y un contador de millas sube con la etiqueta «$2 / milla». No se muestra ningún total. |
-| 4 | 7.8–13.6 | Con tu cuenta, haces tu oferta: la aceptan, o te ofrecen otro precio y eliges. | TU OFERTA → TÚ ELIGES | El teléfono manda «Tu oferta». Vuelven «Aceptada» y «Otro precio», el dedo elige una y aparece «Elegida». |
-| 5 | 13.6–15.1 | ¿Cómo sabes que llegó? | ¿CÓMO SABES QUE LLEGÓ? | Una puerta cerrada con la caja y un signo de pregunta. |
-| 6 | 15.1–20.1 | Lo sigues en vivo, le escribes al conductor y recibes foto al entregar. | EN VIVO → FOTO AL ENTREGAR | Un punto avanza por la ruta, sale un globo de chat y aparece la tarjeta «Entregado», con la foto en la puerta y «Recibió: Ana». |
-| 7 | 20.1–25.1 | Pide tu primer envío en deliveryrushflorida.com. Urgentes, 24/7. | PIDE TU PRIMER ENVÍO | La dirección web en grande y el sello «URGENTES 24/7». |
-| 8 | 25.1–28.6 | ¿Hoy no? Síguenos: algún día lo vas a necesitar. | ¿HOY NO? SÍGUENOS | Una ficha de perfil @deliveryrushfl: se toca «Seguir» y cambia a «Siguiendo». |
-| 9 | 28.6–31 | (silencio) | (tarjeta) | Tarjeta quieta con el logo, deliveryrushflorida.com, @deliveryrushfl y «Urgentes 24/7». |
+## Lo que cambió el auditor sobre la v3
 
-## Lo que cambió del borrador (auditor viral)
+- **El gancho** queda en dos planos cortos, uno con las flores y otro con el paquete perdido. La misión responde a los dos.
+- **«Calidad, no cantidad»** va seguido de su prueba: seguimiento en vivo y foto con el nombre de quien recibió.
+- **Una pregunta abierta,** «¿Y el precio?», lleva al precio y a la oferta, que ahora van en dos planos.
+- **El llamado** dice «Pide tu entrega hoy».
+- **Lo que quitamos:** la caja «con ruta propia», porque daba a entender un conductor solo para tu paquete y eso no está comprobado (un pedido puede tener hasta 3 entregas).
 
-- **El gancho** ya no es «el precio lo pones tú»: no es exacto, porque la oferta es con cuenta y el conductor puede contraofertar. Ahora abre con lo que la gente manda: llaves, papeles o un pedido.
-- **Dos preguntas que enganchan:** «¿Y cuánto cuesta?» y «¿Cómo sabes que llegó?».
-- **El llamado:** primero «Pide tu primer envío» y después tu «¿Hoy no? Síguenos».
-- **Lo que salió:**
-  - la medicina, porque Meta revisa con lupa los anuncios con medicinas;
-  - la barra de precio que el cliente subía, porque inventaba una función;
-  - «en todo Miami-Dade», porque «todo» no está comprobado.
+## Por confirmar
+
+- **¿Qué cubre «recuperar un paquete perdido»?** Por ejemplo, ir a buscar a una tienda u oficina un paquete que no llegó. El anuncio no muestra cajas ni logos de otras empresas.
