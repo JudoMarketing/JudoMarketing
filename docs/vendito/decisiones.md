@@ -523,6 +523,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Siempre
 
+- **Ver cada versión junto con el auditor (18 dic 2026).** «Cada vez que el
+  auditor lo vaya a ver muéstramelo también». Cada render que va al
+  auditor-video se le manda también a Junior en ese momento (el MP4 de la
+  Biblioteca, de menos de 20 MB, con SendUserFile), con una línea de qué
+  versión es y qué cambió.
 - **Los videos son divertidos, no aburridos (18 dic 2026).** «Quiero que veas
   lo creativo / chistoso que estoy siendo, adopta estos conocimientos, estos
   son videos divertidos, no lo aburrido que siempre sugieres». Cada video se
