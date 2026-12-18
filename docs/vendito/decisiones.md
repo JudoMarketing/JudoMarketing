@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **18 dic · Delivery Rush conductores: video aprobado y ya publicado.**
+  «Aprobado, ya lo usé de hecho». Queda la versión de 34 s con el cierre
+  «Aplica hoy. Puedes estar activo mañana.» y deliveryrushflorida.com/apply.
+  En la Biblioteca: «Delivery Rush: conductores».
 - **17 dic · Delivery Rush conductores: guion aprobado con cambios.** Confirmó
   «si aplican hoy, están activos mañana» (el cierre dice «Aplica hoy y puedes
   estar activo mañana»). Con los dos teléfonos: «lo mejor es que no necesitas
