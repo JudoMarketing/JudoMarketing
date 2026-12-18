@@ -15,6 +15,20 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   palabras: «si no necesita una entrega, que nos sigan, algún día
   necesitarán nuestro servicio» (Instagram @deliveryrushfl). Brief:
   `docs/vendito/briefs/2026-12-18-delivery-rush-clientes.md`.
+- **18 dic · Delivery Rush clientes: guion de Junior, animado y chistoso.**
+  Cambió la v4 por su propia historia: flores que caen en una caja en la
+  parte de atrás de una moto; un radar encuentra el paquete perdido de noche
+  bajo una sola luz y salta a la maleta de un auto; un delivery aburrido con
+  cara larga y un ninja de Delivery Rush que lo patea, agarra la caja, cae en
+  su moto y se va en wheelie; el aburrido deja el paquete en una casa
+  abandonada (tachado) y el nuestro llama para localizar a quien lo recibe;
+  «tu conductor se queda con el 85 %: está motivado», foto al recoger y al
+  entregar, «en contacto directo con él… o ella» (se voltea una mujer de pelo
+  corto que sonríe: «que la gente vea que también hay mujeres en nuestro
+  staff»); la oferta desde $2 la milla, el conductor contraoferta $4 y
+  sonríe, «si estás dispuesto a esperar, haces la entrega dentro de tu
+  presupuesto»; apoya la economía local; «no pasa nada, síguenos, algún día
+  completaremos una misión para ti». Se quita «lo sigues en vivo».
 - **18 dic · Delivery Rush clientes: el mensaje es la misión, no «llaves y
   papeles».** El principio son flores para esa persona especial, o
   conseguir o recuperar ese paquete perdido. En sus palabras: «no solo somos
@@ -509,6 +523,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Siempre
 
+- **Los videos son divertidos, no aburridos (18 dic 2026).** «Quiero que veas
+  lo creativo / chistoso que estoy siendo, adopta estos conocimientos, estos
+  son videos divertidos, no lo aburrido que siempre sugieres». Cada video se
+  cuenta como una historia animada con los personajes 3D que ya hicimos:
+  gags, contraste (el delivery aburrido contra el ninja de Delivery Rush),
+  acción (wheelie, saltos), sorpresa (se voltea y es ella) y escenas de cine
+  (el paquete perdido de noche bajo una sola luz). Los vectores y las
+  tarjetas solo apoyan; nunca son el video. El auditor viral pule el ritmo y
+  la verdad, pero no le quita la gracia.
 - **Formato de respuesta:** «Te toca a ti» (con enlaces), «Listo» (una línea
   por cambio) y «Ojo» (solo riesgos). En español.
 - **Solo se afirma lo que se puede probar.** Sin rayas largas en el texto que

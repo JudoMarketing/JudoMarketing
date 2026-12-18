@@ -1,35 +1,46 @@
-# Delivery Rush: clientes · guion v4 (18 dic 2026), para aprobar
+# Delivery Rush: clientes · guion v5 (18 dic 2026)
 
-**Qué es la v4.** La v3 (con la idea de Junior: flores, un paquete perdido,
-la misión, «no lo dejamos en una esquina» y «calidad, no cantidad») mejorada
-con el auditor viral.
+**De dónde sale:** la historia y los chistes son de Junior (18 dic): «estos
+son videos divertidos». Es una animación 3D con los personajes de
+Delivery Rush (`drf-kit.js`: conductor con casco, clienta, moto, auto y van),
+y los vectores solo apoyan. La voz es «Junior v2» al 110 %, un clip por
+escena.
 
-**Formato.**
-- 3D con vectores y la voz de Junior al 110 %.
-- 75 palabras: unos 28 s de voz y 3.5 s de tarjeta, unos 31.5 s en total.
+**Duración:** unas 120 palabras, alrededor de 45 s de voz más la tarjeta
+final, unos 48 s en total. Es más largo que los 30 s del inicio porque Junior
+sumó escenas.
 
-| Seg. | Voz | Titular | Lo que se ve |
+| # | Voz (clip) | Titular | Lo que se ve |
 | --- | --- | --- | --- |
-| 0.0–1.9 | ¿Flores para esa persona especial? | ¿FLORES PARA ESA PERSONA? | En el primer cuadro el ramo ya va en camino, por una flecha naranja hacia una puerta con una tarjeta de corazón. |
-| 1.9–3.8 | ¿Recuperar ese paquete perdido? | ¿UN PAQUETE PERDIDO? | En un mapa vector, un paquete con «?» parpadea. Un círculo de búsqueda lo encuentra y sale un check. |
-| 3.8–6.4 | En Delivery Rush no solo entregamos: cumplimos la misión. | CUMPLIMOS LA MISIÓN | La tarjeta «MISIÓN» con el logo. Se marcan Recoger, Foto y Entregar. |
-| 6.4–10.6 | No dejamos tu paquete en una esquina: lo intentamos hasta el final. | ¿EN UNA ESQUINA? NO. → HASTA EL FINAL | Una caja gris sola en una esquina se tacha con una X roja. El conductor toca la puerta y pasa de «Intento 1» a «Intento 2». Al final, la entrega en mano y el check. |
-| 10.6–12.6 | Delivery privado: calidad, no cantidad. | CALIDAD, NO CANTIDAD | Pantalla partida: a un lado, una cinta de cajas grises que pasan rápido; al otro, una sola caja naranja con su conductor y un globo de chat. |
-| 12.6–16.4 | Lo sigues en vivo. Foto al entregar. ¿Y el precio? | EN VIVO · FOTO AL ENTREGAR | Un punto avanza por la ruta. Aparece la tarjeta «Entregado» con la foto y «Recibió: Ana». Todo se apaga y queda «¿Y EL PRECIO?». |
-| 16.4–18.4 | Desde dos dólares la milla. | DESDE $2 POR MILLA | La ruta se vuelve una regla con «$2 / milla» y, en pequeño, «desde · medido en la ruta real». Sin totales. |
-| 18.4–20.8 | Con cuenta, tú haces la oferta. | TÚ HACES LA OFERTA | «Tu oferta» sale del teléfono hacia las fichas de auto, van y moto. Vuelven «Aceptada» y «Contraoferta», y el dedo elige. |
-| 20.8–24.7 | Pide tu entrega hoy en deliveryrushflorida.com. | PÍDELA HOY | La dirección web en grande y el sello «URGENTES 24/7». |
-| 24.7–28.2 | ¿Hoy no? Síguenos: algún día nos vas a necesitar. | ¿HOY NO? SÍGUENOS | La ficha @deliveryrushfl: se toca «Seguir» y cambia a «Siguiendo». |
-| 28.2–31.7 | (silencio) | (tarjeta) | El logo, deliveryrushflorida.com, @deliveryrushfl, el WhatsApp (305) 934-9981 y «Cumplimos la misión». |
+| 1 | ¿Flores para esa persona especial? | ¿FLORES PARA ESA PERSONA? | Primer cuadro: una caja abierta de cerca y un ramo de flores que cae dentro, con pétalos que llueven sobre ella. La cámara se aleja y se ve que la caja va en la parte de atrás de una moto Delivery Rush, que avanza por Miami. |
+| 2 | ¿O recuperar ese paquete perdido? | ¿UN PAQUETE PERDIDO? | Un radar verde gira y marca un punto. Zoom a ese punto: de noche, un lugar desolado (un lote vacío y una cerca), una caja sola bajo una única luz. Llega un auto Delivery Rush, se abre la maleta y el paquete salta adentro. La maleta se cierra. |
+| 3 | En Delivery Rush no solo entregamos: cumplimos la misión. | NO SOLO ENTREGAMOS. CUMPLIMOS LA MISIÓN. | Un delivery común, gris y aburrido, camina lento con cara larga y una caja en la mano. Aparece un ninja con el uniforme de Delivery Rush y lo patea (cómico). La caja vuela y cae en manos del ninja, que salta a su moto. El paquete cae atrás y se va haciendo wheelie. |
+| 4 | No dejamos tu paquete en cualquier lugar: intentamos localizar a quien lo recibe. | ¿EN UNA CASA ABANDONADA? NO. | El aburrido deja el paquete en una casa claramente abandonada (tablas en las ventanas, maleza, telarañas) y se va. Una X roja tacha todo. Luego, en la misma casa, nuestro conductor con el paquete en la mano hace una llamada: «Llamando…» y unas ondas salen del teléfono. |
+| 5 | Tu conductor se queda con el 85 % de la tarifa: está motivado. | 85 % PARA TU CONDUCTOR | El conductor ve en su teléfono «85 %», se le iluminan los ojos, hace un gesto de fuerza y sale con energía. |
+| 6 | Foto de evidencia al recoger y al entregar. | FOTO AL RECOGER Y AL ENTREGAR | Flash de cámara al recoger (una foto tipo polaroid con la caja en la tienda) y flash al entregar (polaroid con la caja en la puerta). Las dos fotos quedan en pantalla. |
+| 7 | Y siempre estás en contacto directo con él… | SIEMPRE EN CONTACTO | Un personaje de espaldas, con el uniforme de Delivery Rush y el teléfono en la oreja. Un globo de chat va y viene. |
+| 8 | …o ella. | …O ELLA | Pausa. Se voltea y es una mujer de pelo corto, maquillada y de buena apariencia, que sonríe (y guiña). |
+| 9 | Inicia tu oferta desde dos dólares la milla. | DESDE $2 LA MILLA | El teléfono de la clienta manda «$2 / milla». |
+| 10 | Los conductores ven tu oferta y, según la tarea, la aceptan o te dan una contraoferta. | TU OFERTA → SU CONTRAOFERTA | Un conductor mira su teléfono con «$2 / milla», piensa, escribe «$4 / milla» y sonríe con picardía. |
+| 11 | Tú la aceptas o la niegas. Y si puedes esperar, haces tu entrega dentro de tu presupuesto. | TÚ DECIDES | La clienta toca «Aceptar» o «No». Un reloj de arena da la vuelta y llega otra oferta que cabe en su presupuesto; ella sonríe. |
+| 12 | Pide tu entrega hoy en deliveryrushflorida.com, y apoya la economía local, no la de las grandes corporaciones. | PIDE HOY · APOYA LO LOCAL | Un barrio de Miami que se enciende con negocios locales. Al fondo, una torre gris de corporación cierra su puerta y se apaga. La dirección web en grande. |
+| 13 | ¿No necesitas una entrega? No pasa nada: síguenos. Algún día completaremos una misión para ti. | ¿HOY NO? SÍGUENOS | El ninja de Delivery Rush aparece sentado en su moto, saluda a cámara y toca un botón «Seguir @deliveryrushfl» que cambia a «Siguiendo». |
+| 14 | (silencio) | (tarjeta) | El logo, «Cumplimos la misión», deliveryrushflorida.com y @deliveryrushfl. |
 
-## Lo que cambió el auditor sobre la v3
+## Datos que se afirman (comprobados o palabra del dueño)
 
-- **El gancho** queda en dos planos cortos, uno con las flores y otro con el paquete perdido. La misión responde a los dos.
-- **«Calidad, no cantidad»** va seguido de su prueba: seguimiento en vivo y foto con el nombre de quien recibió.
-- **Una pregunta abierta,** «¿Y el precio?», lleva al precio y a la oferta, que ahora van en dos planos.
-- **El llamado** dice «Pide tu entrega hoy».
-- **Lo que quitamos:** la caja «con ruta propia», porque daba a entender un conductor solo para tu paquete y eso no está comprobado (un pedido puede tener hasta 3 entregas).
-
-## Por confirmar
-
-- **¿Qué cubre «recuperar un paquete perdido»?** Por ejemplo, ir a buscar a una tienda u oficina un paquete que no llegó. El anuncio no muestra cajas ni logos de otras empresas.
+- **Comprobados en la web:**
+  - desde $2 por milla;
+  - la oferta y la contraoferta;
+  - foto al recoger y al entregar;
+  - contacto directo con el conductor;
+  - 85 % de la tarifa para el conductor;
+  - Instagram @deliveryrushfl.
+- **Palabra del dueño:**
+  - flores y paquete perdido;
+  - cumplimos la misión;
+  - intentar localizar a quien recibe;
+  - entregar dentro de tu presupuesto si puedes esperar;
+  - apoyar la economía local;
+  - mujeres en el staff.
+- **El ejemplo de $4 / milla** es solo una contraoferta de muestra.

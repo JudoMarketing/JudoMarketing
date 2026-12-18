@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Delivery Rush: conductores</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/js/subs.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three.module.js", "three/addons/": "./assets/lib/jsm/" } }
+    </script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
+      /* Marca de Delivery Rush: carbón, naranja y blanco. */
+      :root { --orange: #ff7a3d; --orange2: #e4571f; --ink: #0b0b0c; --white: #f5f5f7; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; font-family: "Poppins", sans-serif; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      /* Subtítulos: franja de y 1390 a 1500 (la acción vive en y 560 a 1370). */
+      .cap { position: absolute; left: 80px; right: 80px; top: 1378px; text-align: center; color: var(--white); font-weight: 700; font-size: 52px; line-height: 1.56; letter-spacing: -0.5px; opacity: 0;
+        text-shadow: 0 4px 0 rgba(8, 8, 10, .55), 0 0 28px rgba(8, 8, 10, .85), 0 0 4px rgba(8, 8, 10, .9); }
+      .cap .pl { background: rgba(14, 14, 16, .82); padding: 2px 18px 4px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .cap b { color: var(--orange); font-weight: 700; white-space: nowrap; }
+      /* Titulares: stickers de la marca arriba (y 240 a 540), uno o varios por escena. */
+      .hl { position: absolute; left: 70px; right: 70px; top: 246px; display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+      .hl.tres { gap: 10px; }
+      .hl.tres .st { font-size: 54px !important; padding: 12px 28px 15px; }
+      .hl .st { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 70px; line-height: 1.0; letter-spacing: 0.5px; padding: 16px 34px 20px; border-radius: 26px; color: #0b0b0c; background: var(--orange); box-shadow: 0 10px 0 #7a2a0b, 0 18px 40px rgba(0, 0, 0, .45); transform: rotate(-1.5deg); }
+      .hl .st.w { background: var(--white); color: #0b0b0c; box-shadow: 0 10px 0 #9a9aa2, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.k { background: #17171a; color: var(--white); border: 4px solid var(--orange); box-shadow: 0 10px 0 #000, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.r { transform: rotate(1.5deg); }
+      /* Cierre: fondo carbón con un brillo naranja detrás del logo. */
+      #velo { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 26% at 50% 38%, rgba(255, 122, 61, .30), rgba(255, 122, 61, 0) 100%), linear-gradient(180deg, #17171a 0%, #0f0f11 50%, #0b0b0c 100%); opacity: 0; }
+      #cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; padding-bottom: 90px; opacity: 0; }
+      #cierre img { width: 880px; height: auto; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
+      #cierre .fl { color: var(--orange); font-weight: 700; font-size: 64px; letter-spacing: 22px; margin: -52px 0 0 22px; }
+      #cierre .lema { color: #fff; font-weight: 700; font-size: 70px; letter-spacing: -0.5px; text-align: center; line-height: 1.12; }
+      #cierre .lema b { color: var(--orange); }
+      #cierre .llama { color: rgba(255,255,255,.92); font-weight: 600; font-size: 44px; margin-bottom: -18px; text-align: center; }
+      /* Auditor v2: blanco sobre naranja daba 3.42:1; letra casi negra sobre el naranja da más de 7:1. */
+      #cierre .web { background: linear-gradient(135deg, #ff7a3d, #e4571f); color: #0b0b0c; font-weight: 700; font-size: 44px; padding: 22px 38px; border-radius: 999px; white-space: nowrap; box-shadow: 0 18px 50px rgba(228, 87, 31, .45), inset 0 2px 0 rgba(255,255,255,.3); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="34.4" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div id="hls"></div>
+      <div id="caps"></div>
+      <div id="velo"></div>
+      <div id="cierre">
+        <img src="assets/img/logo-drf-alfa.png" alt="Delivery Rush Florida" />
+        <div class="fl">FLORIDA</div>
+        <div class="lema">Aplica hoy.<br /><b>Puedes estar<br />activo mañana.</b></div>
+        <div class="llama">Auto, van o moto · 18+ con licencia</div>
+        <div class="web">deliveryrushflorida.com/apply</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const caps = document.getElementById("caps");
+      // Cortes de escena (iguales a CORTES en escenas.js).
+      const CORTES_S = [2.86, 7.13, 12.31, 13.7, 18.1, 21.8, 28.14];
+      window.CORTES_X = CORTES_S;
+      // Escenas en las que la acción cae en la franja de subtítulos: ahí el
+      // subtítulo baja (sin pasar de y 1540). [desde, hasta, top]
+      const BAJAR = [];
+      // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo (palabra de la voz).
+      const HL = [
+        [0, 2.86, `<span class="st w">LA APP NO PONE TU PRECIO</span><span class="st r" data-t="1.71">LO NEGOCIAS TÚ</span>`],
+        [2.86, 7.13, `<span class="st k">DELIVERY RUSH · MIAMI-DADE</span><span class="st r" data-t="5.03">NO SOLO PAQUETES. MISIONES.</span>`],
+        [7.13, 12.31, `<span class="st w">SU OFERTA</span><span class="st r" data-t="9.9">TU CONTRAOFERTA</span><span class="st k" data-t="11.16">EL CLIENTE ELIGE</span>`],
+        [12.31, 13.7, `<span class="st">¿Y CUÁNTO TE QUEDA?</span>`],
+        [13.7, 18.1, `<span class="st">85 % DE LA TARIFA</span><span class="st w r" data-t="16.59">100 % DE TUS PROPINAS</span>`],
+        [18.1, 21.8, `<span class="st k">¿Y LO MEJOR?</span><span class="st r" data-t="19.11">SIGUE CON TU APP DE SIEMPRE</span>`],
+        [21.8, 28.14, `<span class="st w">TÚ ELIGES QUÉ TOMAS</span><span class="st r" data-t="25.75">CERCA DE TI</span><span class="st k" data-t="26.63">O CON BUEN PAGO</span>`],
+        [28.14, 30.7, `<span class="st">APLICA HOY</span><span class="st w r" data-t="29.18">PUEDES ESTAR ACTIVO MAÑANA</span>`],
+      ];
+      const hls = document.getElementById("hls");
+      HL.forEach(([a, z, html]) => {
+        const el = document.createElement("div");
+        el.className = "hl" + ((html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
+        // El gancho ya está en pantalla en el cuadro 0.
+        if (a === 0) el.style.opacity = 1;
+        else tl.fromTo(el, { opacity: 0, scale: 0.85, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(1.6)" }, a + 0.05);
+        el.querySelectorAll("[data-t]").forEach((p) => {
+          tl.fromTo(p, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.4)" }, parseFloat(p.dataset.t));
+        });
+        tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+      });
+      // Ningún titular más ancho que 940 px: se achica la letra si hace falta (después de cargar Poppins).
+      // La línea de tiempo se registra al final, ya con la letra medida (lint de HyperFrames).
+      document.fonts.ready.then(() => {
+        document.querySelectorAll(".hl .st").forEach((st) => {
+          const w = st.offsetWidth;
+          const cs = getComputedStyle(st), fs = parseFloat(cs.fontSize);
+          const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+          // Ancho total (con el relleno) de 860 px como máximo: queda entre x 110 y 970 menos la rotación.
+          if (w > 860) st.style.setProperty("font-size", Math.floor(fs * (860 - pad) / (w - pad)) + "px", "important");
+        });
+        window.__timelines["main"] = tl;
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      });
+
+      const T = (window.SUBS || []).filter((s) => s.t0 < 30.7).map((s, i, all) => {
+        const next = all[i + 1];
+        let t0 = s.t0;
+        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.6, next.t0);
+        for (const c of CORTES_S) {
+          if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
+          else if (t0 < c && c - t0 <= 0.6) continue;
+          if (t0 < c && end > c + 0.05) end = c;
+        }
+        return { s, t0, end };
+      });
+      T.forEach((a, i) => {
+        const b = T[i + 1];
+        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c >= a.end - 0.01 && c <= b.t0)) a.end = b.t0;
+      });
+      // Misma frase seguida: corte limpio, sin cuadro vacío ni mezcla.
+      const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06;
+      T.forEach(({ s, t0, end }, i) => {
+        const el = document.createElement("div");
+        el.className = "cap";
+        const b = BAJAR.find(([a, z]) => t0 >= a && t0 < z);
+        if (b) el.style.top = b[2] + "px";
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b>${w}</b>`)}</span>`;
+        caps.appendChild(el);
+        if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1, y: 0, scale: 1 }, t0);
+        else tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
+        if (pegado(i)) tl.set(el, { opacity: 0 }, T[i + 1].t0);
+        else tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
+      });
+      // Cierre: entra antes de «Delivery Rush Florida punto com» (30.89) y se queda hasta el final.
+      // Auditor v1: con el velo a medias, el recuadro oscuro del logo se veía
+      // como un halo negro sobre la escena. Ahora el logo entra con el velo ya opaco.
+      // Auditor v2: 0.4 s de negro vacío; el logo entra justo cuando el velo ya tapa la escena.
+      tl.to("#velo", { opacity: 1, duration: 0.25, ease: "sine.inOut" }, 30.55);
+      tl.to("#cierre", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 30.75);
+      tl.fromTo("#cierre img", { scale: 0.75, y: 40 }, { scale: 1, y: 0, duration: 0.75, ease: "back.out(1.4)" }, 30.75);
+      tl.fromTo("#cierre .fl", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "sine.out" }, 30.9);
+      tl.fromTo("#cierre .lema", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "sine.out" }, 31.05);
+      tl.fromTo("#cierre .llama", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "sine.out" }, 31.2);
+      tl.fromTo("#cierre .web", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 31.3);
+      tl.set({}, {}, 34.4);
+    </script>
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>

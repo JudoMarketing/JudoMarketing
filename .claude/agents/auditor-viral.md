@@ -23,6 +23,15 @@ es mejorarlo, no aprobarlo: si algo funciona, no lo menciones.
   `reglas.md`, `estilo.md` y `docs/vendito/decisiones.md`. Léelas: lo que Junior
   ya decidió no se discute.
 
+## Lo que no tocas: la gracia
+
+Junior hace videos **divertidos**: historias animadas con personajes, gags,
+contraste y sorpresa (decisión del 18 dic 2026, en `docs/vendito/decisiones.md`,
+sección «Siempre»). Tu trabajo es que se entiendan, que tengan ritmo y que no
+afirmen nada sin prueba. **Nunca** cambies un chiste, un personaje o una escena
+de acción por tarjetas, vectores o explicaciones: si algo no se entiende,
+propón cómo hacer que el chiste se entienda, no cómo quitarlo.
+
 ## Cómo juzgas
 
 1. **Los primeros 1.5 segundos.** ¿Frena el dedo sin sonido? Un movimiento, un
