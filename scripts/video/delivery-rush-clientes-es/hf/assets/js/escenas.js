@@ -9,7 +9,7 @@ import { abandonada, motivado, foto } from "./esc-c2.js";
 import { contacto, oferta, contra, decides } from "./esc-c3.js";
 import { local, siguenos } from "./esc-c4.js";
 
-export const DURACION = 54.56;
+export const DURACION = 55.36;
 export const ESCENAS = [
   { id: "flores", t0: 0, t1: 1.95, build: flores, dolly: 1 },         // 01 ¿Flores para esa persona especial?
   { id: "perdido", t0: 1.95, t1: 4.6, build: perdido, dolly: 1 },     // 02 ¿O recuperar ese paquete perdido?
@@ -22,7 +22,7 @@ export const ESCENAS = [
   { id: "contra", t0: 28.2, t1: 33.7, build: contra, dolly: 1 },      // 10 Los conductores ven tu oferta y… la aceptan o te dan una contraoferta.
   { id: "decides", t0: 33.7, t1: 38.98, build: decides, dolly: 1 },   // 11 Tú la aceptas o la niegas. Y si puedes esperar… dentro de tu presupuesto.
   { id: "local", t0: 38.98, t1: 45.55, build: local, dolly: 1 },      // 12 Pide tu entrega hoy… apoya la economía local, no la de las grandes corporaciones.
-  { id: "siguenos", t0: 45.55, t1: 54.56, build: siguenos, dolly: 1 }, // 13 ¿No necesitas una entrega? Síguenos… (la tarjeta HTML tapa desde 51.5)
+  { id: "siguenos", t0: 45.55, t1: 55.36, build: siguenos, dolly: 1 }, // 13 ¿No necesitas una entrega? Síguenos… (la tarjeta HTML tapa desde 51.5)
 ];
 // mode: 1 fundido, 4 zoom con desenfoque, 5 destello. Cortes cortos: el video va rápido.
 export const CORTES = [

@@ -20,8 +20,8 @@ AQUI = Path(__file__).parent
 FRASES = {
     1: ["¿*Flores* para esa *persona especial?*"],
     2: ["¿O recuperar ese *paquete perdido?*"],
-    3: ["En Delivery Rush no solo *entregamos:*", "*cumplimos la misión.*"],
-    4: ["No dejamos tu paquete en *cualquier lugar:*", "intentamos *localizar* a quien lo recibe."],
+    3: ["En Delivery Rush", "no solo *entregamos:*", "*cumplimos la misión.*"],
+    4: ["No dejamos tu paquete en *cualquier lugar:*", "intentamos *localizar*", "a quien lo recibe."],
     5: ["Tu conductor se queda", ("con el *85 %* de la tarifa:", 10), "*está motivado.*"],
     6: ["Foto de evidencia", "al *recoger* y al *entregar.*"],
     7: ["Y siempre estás en *contacto directo*", "con *él…*"],

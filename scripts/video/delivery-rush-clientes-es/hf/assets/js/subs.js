@@ -14,8 +14,14 @@ window.SUBS = [
 },
 {
 "t0": 4.64,
+"t1": 5.448,
+"txt": "En Delivery Rush",
+"clip": 3
+},
+{
+"t0": 5.448,
 "t1": 6.685,
-"txt": "En Delivery Rush no solo *entregamos:*",
+"txt": "no solo *entregamos:*",
 "clip": 3
 },
 {
@@ -32,8 +38,14 @@ window.SUBS = [
 },
 {
 "t0": 10.875,
+"t1": 12.002,
+"txt": "intentamos *localizar*",
+"clip": 4
+},
+{
+"t0": 12.002,
 "t1": 13.195,
-"txt": "intentamos *localizar* a quien lo recibe.",
+"txt": "a quien lo recibe.",
 "clip": 4
 },
 {
