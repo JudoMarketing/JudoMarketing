@@ -296,6 +296,108 @@ export function pegarPlano(m, cx, cy, sobre, sx = 1, sy = 1) {
   return m;
 }
 
+// ---------- ojos: párpado y parpadeo ----------
+// Auditoría (19 dic): al parpadear o guiñar se aplastaba el grupo del ojo y el
+// ojo negro quedaba como una raya partida con la astilla blanca del brillo
+// asomando (parecía una grieta), y la ceja caía sobre el ojo (cara de sueño).
+// La API no cambia: pose({ blink }) y las escenas siguen aplastando
+// `eye.scale.y` (1 abierto, ~0.1 cerrado). Ahora ese aplastado se lee como
+// «cuánto se cerró»: el ojo y su brillo no se aplastan; la piel del cráneo
+// los tapa desde arriba como un párpado y, cerrado del todo, queda un solo
+// arco negro continuo (curva de pestaña, más gruesa al centro) a media altura
+// del ojo, donde caen también los adornos que las escenas cuelgan del ojo
+// (delineado, pestañas) cuando se aplastan. Todo depende de la pose (de t).
+const OJO_AX = 0.062 * 0.85, OJO_AY = 0.062 * 1.15; // semiejes del ojo en su plano
+// Coordenadas del ojo normalizadas (u, v): la parte visible (lo que sale del
+// cráneo) es la elipse |u| < 0.75, |v| < 0.84. k: 0 abierto … 1 cerrado.
+const GLSL_PARPADO = `
+  if (uCierre > 0.0) {
+    float u = vOjo.x, v = vOjo.y, q = u / 0.76;
+    float bordeOjo = 0.9 * sqrt(max(0.0, 1.0 - u * u / 0.64)) + 0.04; // un poco por fuera de lo visible
+    float arco = 0.08 + 0.1 * u * u;                       // borde de arriba del arco cerrado
+    float grosor = 0.18 * max(0.15, 1.0 - 0.85 * q * q);    // más fino en las puntas
+    float arriba = mix(bordeOjo, arco, uCierre);            // párpado de arriba
+    float abajo = mix(-bordeOjo, arco - grosor, smoothstep(0.45, 1.0, uCierre)); // el de abajo sube al final
+    float d = min(arriba - v, v - abajo);
+    float a = clamp(d / max(fwidth(v), 1e-4) + 0.5, 0.0, 1.0); // borde suave (alpha to coverage, MSAA)
+    if (a < 0.02) discard;
+    gl_FragColor.a = a;
+  }`;
+function materialOjo(m, U, mapa) {
+  m.alphaToCoverage = true;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uCierre = U; sh.uniforms.uMapa = { value: mapa };
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform vec4 uMapa;\nvarying vec2 vOjo;")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvOjo = (position.xy * uMapa.xy + uMapa.zw) / vec2(${OJO_AX.toFixed(5)}, ${OJO_AY.toFixed(5)});`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uCierre;\nvarying vec2 vOjo;")
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n" + GLSL_PARPADO);
+  };
+  m.customProgramCacheKey = () => "ojo-parpado-1";
+  return m;
+}
+// Grupo hijo del ojo que deshace su aplastado (solo el que cierra: scale.y < 1)
+// y convierte ese aplastado en el cierre del párpado. Trae los materiales del
+// ojo y del brillo (uno por ojo: el guiño cierra solo uno).
+function parpado(eye) {
+  const vis = new THREE.Group(); eye.add(vis);
+  const U = { value: 0 };
+  vis.ojo = materialOjo(mat("#0d0b10", { r: 0.15, unique: true }), U, new THREE.Vector4(0.85, 1.15, 0, 0));
+  vis.brillo = materialOjo(mat("#ffffff", { emissive: "#ffffff", ei: 0.6, unique: true }), U, new THREE.Vector4(1, 1, 0.02, 0.03));
+  vis.updateMatrix = function () {
+    const sy = eye.scale.y;
+    this.scale.y = sy < 1 ? 1 / Math.max(sy, 1e-3) : 1;
+    U.value = cierreOjo(sy);
+    THREE.Object3D.prototype.updateMatrix.call(this);
+    // Adornos oscuros que la escena cuelga del ojo (delineado, pestañas).
+    for (const ch of eye.children) if (!ch.userData.adornoOjo) adornoOjo(eye, ch);
+  };
+  return vis;
+}
+// blink 1 → scale.y 0.1; desde 0.85 ya se ve cerrado del todo.
+const cierreOjo = (sy) => clamp((1 - sy) / 0.9 / 0.85);
+// Delineado y pestañas (mallas oscuras del medio ojo de arriba, p. ej. la
+// conductora de esc-c3): aplastados al centro quedaban de un hilo de 1 px que
+// se partía en rayitas. Ahora bajan con el párpado y, cerrado el ojo, quedan
+// volteados sobre el arco (curva hacia abajo, pestañas colgando), a 30 % de
+// su alto. Los demás adornos (párpados de piel, ojeras) siguen como antes.
+const _mAd = new THREE.Matrix4(), _mAd2 = new THREE.Matrix4();
+function adornoOjo(eye, ch) {
+  ch.userData.adornoOjo = true;
+  const c = ch.isMesh && ch.material && ch.material.color;
+  const oscuro = c && 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.03;
+  if (!oscuro || ch.position.y < -0.005) return;
+  ch.updateMatrix = function () {
+    THREE.Object3D.prototype.updateMatrix.call(this);
+    const sy = eye.scale.y;
+    if (sy >= 1) return;
+    // En el plano del ojo (sin su aplastado): baja con el párpado hasta 30 %
+    // de su alto y, casi cerrado, salta a volteado (sin pasar por un hilo).
+    const c = cierreOjo(sy), k = Math.min(1, c / 0.75);
+    _mAd.makeScale(1, 1 / Math.max(sy, 1e-3), 1)
+      .multiply(_mAd2.makeTranslation(0, 0.021 * k, 0))
+      .multiply(_mAd2.makeScale(1, c < 0.75 ? 1 - 0.7 * k : -0.3, 1));
+    this.matrix.premultiply(_mAd);
+  };
+}
+// La ceja es hija del ojo: con el aplastado bajaba hasta el ojo cerrado. Ahora
+// solo baja un poco (20 % de lo que se cierra). Si la escena ya compensa el
+// aplastado (guinar() de esc-c3 guarda la escala original en userData.sx y
+// pone scale.x = sx / w), solo se suaviza lo que falta por compensar.
+const _mCeja = new THREE.Matrix4();
+function cejaQueNoCae(eye, brow) {
+  brow.userData.adornoOjo = true; // la ceja no es un adorno del ojo
+  brow.updateMatrix = function () {
+    THREE.Object3D.prototype.updateMatrix.call(this);
+    const sy = eye.scale.y;
+    if (sy >= 1) return;
+    const wc = clamp((this.userData.sx ?? this.scale.x) / this.scale.x, 1e-3, 1);
+    const su = Math.min(1, sy / wc);
+    if (su < 1) this.matrix.premultiply(_mCeja.makeScale(1, (1 - 0.2 * (1 - su)) / Math.max(su, 1e-3), 1));
+  };
+}
+
 export function toy(o = {}) {
   // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
   const skinKey = "skin" + (o.skin ?? C.skin);
@@ -377,8 +479,6 @@ export function toy(o = {}) {
     const concha = mesh(G.sph(0.085, 20), skin); concha.scale.set(0.42, 1, 0.78); concha.position.x = 0.012 * s; ear.add(concha);
     const borde = mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 24, Math.PI * 1.55).rotateZ(Math.PI * 1.225), skin); borde.scale.set(1, 1.3, 1); borde.rotation.y = Math.PI / 2; borde.position.x = 0.03 * s; ear.add(borde);
   }
-  const eyeMat = mat("#0d0b10", { r: 0.15 });
-  const shine = mat("#ffffff", { emissive: "#ffffff", ei: 0.6 });
   const eyes = [];
   // Ojos pegados a la superficie de la cabeza (auditor, 5 dic: de perfil el ojo
   // y su brillo salían de la silueta). Cada ojo se apoya en el cráneo
@@ -391,8 +491,11 @@ export function toy(o = {}) {
     const eye = at(new THREE.Group(), ex * s - nrm.x * 0.012, ey - nrm.y * 0.012, ez - nrm.z * 0.012); head.add(eye);
     eye.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
     // Casi al ras: sale 3 mm de la piel (de perfil ya no asoma de la silueta).
-    const e = mesh(G.sph(0.062, 24), eyeMat, false); e.scale.set(0.85, 1.15, 0.25); eye.add(e);
-    const br = at(mesh(G.sph(0.017, 10), shine, false), 0.02, 0.03, 0.011); br.scale.z = 0.3; eye.add(br);
+    // El ojo y su brillo van en `vis`, que deshace el aplastado del grupo y
+    // cierra el ojo con un párpado (ver parpado()).
+    const vis = parpado(eye);
+    const e = mesh(G.sph(0.062, 24), vis.ojo, false); e.scale.set(0.85, 1.15, 0.25); vis.add(e);
+    const br = at(mesh(G.sph(0.017, 10), vis.brillo, false), 0.02, 0.03, 0.011); br.scale.z = 0.3; vis.add(br);
     // Ceja apoyada en la frente: busca la profundidad (z del ojo) en la que
     // queda 6 mm sobre la piel.
     const browG = G.cap(0.022, 0.11, 8), bp = browG.attributes.position;
@@ -405,6 +508,7 @@ export function toy(o = {}) {
       v.set(0, 0.13, zl).applyMatrix4(eye.matrix);
       if (Math.hypot(v.x / SK[0], v.y / SK[1], v.z / SK[2]) < 1 + 0.006 / 0.45) { brow.position.z = zl; break; }
     }
+    cejaQueNoCae(eye, brow);
     eyes.push({ eye, brow, s });
   }
   const nose = at(mesh(G.sph(0.07, 16), mat(o.skin2 ?? C.skin2, { r: 0.6 })), 0, -0.05, 0.45); nose.scale.set(1, 0.85, 0.8); head.add(nose);

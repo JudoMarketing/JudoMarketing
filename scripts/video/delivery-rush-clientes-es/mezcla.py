@@ -30,21 +30,21 @@ CUES = [
     # ninja: aterriza con humo (5.12), patada «¡PAF!» (5.92), wheelie (6.8), el aburrido cae en el seto (8.24)
     (5.12, "humo", 2, -18, None), (5.92, "patada", 1, -14, None), (6.8, "wheelie", 1, -14, None), (8.24, "patada", 2, -22, 0.6),
     # abandonada: la caja rebota, la X, nuestro conductor llama
-    (9.95, "maleta", 2, -20, None), (10.2, "equis", 1, -16, None), (11.6, "llamada", 1, -24, 1.4),
+    (9.95, "maleta", 2, -20, None), (10.2, "equis", 1, -16, None), (11.6, "llamada", 1, -24, 0.7), (12.45, "burbuja", 2, -20, None), (12.72, "guino", 1, -20, None),
     # motivado: el 85 %, los puños y arranca
     (14.39, "burbuja", 1, -22, None), (16.93, "guino", 2, -20, None), (17.58, "wheelie", 1, -16, None),
     # foto: dos flashes y el check
-    (19.24, "flash", 1, -16, None), (20.01, "flash", 2, -16, None), (20.44, "guino", 1, -22, None),
+    (19.24, "flash", 1, -16, None), (20.18, "flash", 2, -16, None), (20.54, "guino", 1, -22, None),
     # contacto: globos, pausa, se voltea y guiña
-    (21.0, "burbuja", 1, -24, None), (21.9, "burbuja", 2, -24, None), (23.1, "burbuja", 1, -22, None), (24.62, "guino", 1, -16, None),
+    (21.0, "burbuja", 1, -24, None), (21.9, "burbuja", 2, -24, None), (22.56, "burbuja", 1, -24, None), (23.1, "burbuja", 1, -22, None), (24.62, "guino", 1, -16, None),
     # oferta: $2 / milla y enviar
     (26.77, "burbuja", 2, -20, None), (27.45, "burbuja", 1, -22, None),
     # contra: llega la oferta, la caja pesada cae, $4 / milla y la sonrisa
-    (28.95, "burbuja", 1, -22, None), (30.98, "maleta", 1, -16, None), (32.38, "burbuja", 2, -20, None), (32.78, "guino", 2, -22, None),
+    (28.95, "burbuja", 1, -22, None), (30.98, "maleta", 1, -16, None), (31.3, "guino", 2, -20, None), (32.38, "burbuja", 2, -20, None), (32.78, "guino", 2, -22, None),
     # decides: llega, «No», la oferta aceptada y el pulgar
     (33.72, "burbuja", 1, -22, None), (34.84, "equis", 2, -22, None), (37.92, "burbuja", 2, -20, None), (38.1, "guino", 1, -20, None),
     # local: pedir, frenazo, caballito, el barrio se enciende y la torre se apaga
-    (39.36, "burbuja", 1, -20, None), (39.5, "wheelie", 2, -18, None), (40.42, "wheelie", 1, -16, None),
+    (39.36, "burbuja", 1, -20, None), (39.5, "wheelie", 2, -18, None), (40.36, "maleta", 1, -22, None), (40.42, "wheelie", 1, -16, None),
     (42.6, "petalos", 2, -22, None), (43.9, "humo", 2, -20, 0.8), (44.16, "torre", 1, -16, None),
     # síguenos: aterriza, toca «Seguir», «Siguiendo» y el humo
     (45.55, "maleta", 2, -18, None), (48.33, "burbuja", 2, -18, None), (48.43, "guino", 2, -20, None), (50.78, "humo", 1, -14, None),
