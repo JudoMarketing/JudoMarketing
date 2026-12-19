@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **19 dic · Delivery Rush clientes: v2 aprobado y versión en inglés.**
+  «Aprobado, me encanta. Hazlo en inglés también», con su voz en inglés de
+  ElevenLabs («Junior English», `LIk5CvjmkhfLaqKF2DZt`), no la «Junior v2».
+  Antes de publicar: «audita las caras y los personajes [...] más que todo en
+  el de la muchacha que se voltea, cosas flotando». Primero se arreglan los
+  personajes del video en español, después el inglés sale de ese mismo video.
+
 - **19 dic · Delivery Rush: la zona se dice «Florida», nunca «Miami-Dade».**
   «Deja de decir miami-dade. solo deja south florida», y enseguida
   «florida mejor dicho». En pantalla, portada, pies de video y hashtags va
@@ -530,6 +537,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   (en español, $2).
 
 ## Siempre
+
+- **Voz de Junior en inglés (19 dic 2026):** «Junior English»
+  (`LIk5CvjmkhfLaqKF2DZt`). En español, «Junior v2».
+- **Auditar caras y personajes antes de publicar (19 dic 2026).** Cada video
+  con personajes 3D pasa una revisión aparte de caras, manos y objetos que
+  llevan (nada flotando, nada que atraviese, pelo igual de frente y de
+  espaldas).
 
 - **Delivery Rush se ubica en «Florida» (19 dic 2026).** Nunca «Miami-Dade» en
   textos, voz, pantalla ni hashtags de Delivery Rush.

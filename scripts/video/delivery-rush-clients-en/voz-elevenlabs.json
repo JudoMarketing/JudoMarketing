@@ -1,0 +1,19 @@
+{
+ "nota": "Voz del 18 dic 2026: eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, etiquetas por escena, un clip por escena, dos tomas (a, b en el orden de session_ids). Flujo compartido con Delivery Rush 3D.",
+ "flow_id": "JZUDQIsa1o23cCopMreo",
+ "sesiones": {
+  "01": ["etBcbeCKaemfxzsK5oEI", "OEYu1ehkVhSVjQ5j18Ch"],
+  "02": ["BVsuI06nbHcdN5ZeTEbj", "pEEuKvTKOZaZ5zjTgGwH"],
+  "03": ["KbV3wnvj9UtlzoGWzC8h", "OPCAadPPRHi9ZIUldQdd"],
+  "04": ["91UDigDxeexAuMDpXFx6", "PjToChRgPLGnNxeQCsei"],
+  "05": ["dGxixrBmvto42Xz6uZHt", "ZMhmP9958cQqugM80q6Z"],
+  "06": ["3dshfOg428WPYairqKXP", "FZhV2XXn4cQwHsE5Zrpz"],
+  "07": ["P2tvAPSGIcuFT6SxjNbu", "BxJxFUDPI1P65UjumXgR"],
+  "08": ["3I0XHlOI28I5pmutb32X", "jnzgvzYAZC7zDkq1SbU7"],
+  "09": ["nc38gAY8geFnfAZSbSkC", "Cc1wF26OAha8Tc6ZuqPc"],
+  "10": ["BxHncsaODll1jfH8tJWp", "N2Bt6UHBydMx0WLbFBEY"],
+  "11": ["EuXOkWvWmXPCPDpO7SQC", "um4oYXNYurnkMoUd70WD"],
+  "12": ["Zf9hCaoKYSbwyf8SNiZ6", "tQuL9KZapsKsyHHu9PUd"],
+  "13": ["kW0YWUiLiwzO9o7bdVxl", "FQR1czqfmi6x6sJSBlrn"]
+ }
+}

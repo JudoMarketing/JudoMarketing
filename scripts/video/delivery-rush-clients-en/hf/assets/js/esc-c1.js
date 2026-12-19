@@ -1,0 +1,1257 @@
+// Escenas 1 a 3 de «Delivery Rush: clientes» (guion v5 de Junior, 18 dic 2026).
+// 1 · flores (0 a 1.95 s): «¿Flores para esa persona especial?». Cuadro 0: de
+//     cerca, una caja abierta y un ramo que cae dentro con pétalos que llueven.
+//     Cae en «para» (0.42), rebota, y la cámara se aleja rápido: la caja va en
+//     la parte de atrás de una moto Delivery Rush que acelera por una calle de
+//     Miami con palmeras. El conductor lleva casco (visor arriba) y sonríe; en
+//     «especial» (1.3) salen corazones del ramo.
+// 2 · perdido (1.95 a 4.6 s): «¿O recuperar ese paquete perdido?». Un radar
+//     verde barre y hace ping en «recuperar» (2.42); zoom al punto (2.7 a 3.0)
+//     y se ve de noche un lote vacío (cerca de malla, hierbas) con una caja sola
+//     bajo un único poste de luz. Llega el auto Delivery Rush y frena en
+//     «perdido» (3.36) con la maleta al lado de la caja; cámara a tres cuartos
+//     desde atrás. Se abre la maleta (luz cálida adentro), la caja salta en
+//     3.56, pasa alta por encima y baja derecha al hueco (3.86) y la maleta se
+//     cierra en 4.04. El auto se va.
+// 3 · ninja (4.6 a 8.72 s): «En Delivery Rush no solo entregamos: cumplimos
+//     la misión.». Un delivery común (gris, encorvado, ojos medio cerrados)
+//     camina lento con una caja. En «Rush» (5.14) cae del cielo el ninja de
+//     Delivery Rush y se acerca en puntitas. El aburrido frena y, con los ojos
+//     cerrados, tira la caja por encima del hombro (5.68). Patada cómica en
+//     «entregamos» (5.92) con congelado y «¡PAF!» hasta 6.09; el aburrido sale
+//     volando en un arco a la derecha que se ve en el cuadro. La caja cae en
+//     las manos del ninja (6.32), que salta de espaldas a su moto (6.7); la
+//     caja cae en la parrilla (6.82) y se va haciendo wheelie en «cumplimos la
+//     misión» (6.8 a 7.9) con polvo y estelas. Remate: el aburrido cae de
+//     cabeza en un seto (8.2) y patalea.
+// update(t) recibe los segundos del video y es determinista (nada de azar sin
+// semilla ni reloj). Exporta también ninjaDR(o) y deliveryAburrido(o) para las
+// otras escenas (se copian, no se importan).
+import * as THREE from "three";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, walk, blinkAt, cloud, dustPuff, shake, roundRect, toy } from "./kit.js";
+import { DRC, moto, montar, conductor, caja, cargar, auto, palmera, edificioDeco, calle as tramoCalle } from "./drf-kit.js";
+
+const PI = Math.PI;
+// Segundos de la voz (tiempos.json).
+const V = {
+  flores: 0.131, para: 0.572, esa: 0.754, persona: 0.935, especial: 1.299, especialFin: 1.881,
+  o: 2.019, recuperar: 2.17, ese: 2.679, paquete: 2.897, perdido: 3.261, perdidoFin: 3.843,
+  en: 4.66, delivery: 4.887, rush: 5.141, no: 5.468, solo: 5.65, entregamos: 5.905, cumplimos: 6.705, la: 7.359, mision: 7.432, misionFin: 8.087,
+};
+
+// ---------------------------------------------------------------- personajes vivos
+// Respirar: el pecho crece 1.5 % de ancho y fondo y vuelve (copiado de las
+// escenas viejas). Los hombros y las manos no se mueven.
+function pechoDe(m) {
+  const sp = m.userData.spine, torso = sp.children[0];
+  const franja = sp.children.filter((o) => o.isMesh && o !== torso && o.geometry.type === "CylinderGeometry" && Math.abs((o.geometry.parameters.radiusTop ?? 0) - 0.366) < 1e-3);
+  return [torso, ...franja].map((o) => ({ o, s: o.scale.clone() }));
+}
+function respirar(pecho, t, T = 2.8, A = 0.015, fase = 0) {
+  const b = A * (0.5 - 0.5 * Math.cos((2 * PI * t) / T + fase));
+  for (const { o, s } of pecho) o.scale.set(s.x * (1 + b), s.y * (1 + 0.5 * b), s.z * (1 + b));
+}
+// Foto y restauración de las manos (dedos y pulgar): cargar() y montar()
+// cierran los dedos distinto; cada fase de la escena restaura los suyos.
+function fotoManos(m) {
+  const out = [];
+  for (const s of [-1, 1]) m.userData.arms[s].hand.traverse((o) => { if (o !== m.userData.arms[s].hand) out.push([o, o.position.clone(), o.quaternion.clone()]); });
+  return out;
+}
+function ponerManos(f) { for (const [o, p, q] of f) { o.position.copy(p); o.quaternion.copy(q); } }
+// Esconde las piezas de la cara que tapa una máscara.
+function buscar(head, fn) { return head.children.filter(fn); }
+
+// Calcomanía plana con textura (de frente, +z).
+function calcoA(tex, w, h) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.receiveShadow = true; return m;
+}
+const texDR = (fondo, letra = "#ffffff", w = 256, h = 160, size = 120) => canvasTex(w, h, (c, W, H) => {
+  if (fondo) { c.fillStyle = fondo; roundRect(c, 4, 4, W - 8, H - 8, 26); c.fill(); }
+  c.fillStyle = letra; c.font = `700 ${size}px Poppins`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("DR", W / 2, H / 2 + 6);
+});
+
+// ---------------------------------------------------------------- el ninja de Delivery Rush
+// Muñeco de toy() con traje negro y detalles naranjas: capucha negra con la
+// abertura de los ojos, máscara que tapa nariz y boca, cinta naranja en la
+// frente con la placa «DR» y dos colas que vuelan, cinturón naranja, «DR» en
+// el pecho y muñequeras naranjas. Pies en y = 0, frente +z, como toy().
+// userData extra: cintas [2] (grupos; rotation.x hacia atrás con el viento),
+// viento(k 0..1, t) mueve las colas, ojosFelices(k 0..1) sube el párpado de
+// abajo (sonrisa con los ojos: la boca está tapada).
+export function ninjaDR(o = {}) {
+  const negro = o.traje ?? "#17171c", naranja = mat(DRC.naranja, { r: 0.55 });
+  const m = toy({ shirt: negro, pants: negro, shoes: "#0d0d0f", belt: DRC.naranja, hairColor: "#141418", skin: o.piel ?? "#c98b5c", skin2: "#b8794c" });
+  const head = m.userData.head, sp = m.userData.spine;
+  const tela = mat(negro, { r: 0.75, side: THREE.DoubleSide });
+  // Orejas, nariz, boca y mejillas quedan bajo la tela.
+  for (const g of buscar(head, (c) => c.isGroup && Math.abs(Math.abs(c.position.x) - 0.43) < 0.01)) g.visible = false;
+  for (const c of buscar(head, (c) => c.isMesh && Math.abs(c.position.y + 0.05) < 1e-3 && Math.abs(c.position.z - 0.45) < 1e-3)) c.visible = false;
+  m.userData.mouth.visible = false;
+  for (const c of buscar(head, (c) => c.isMesh && c.material.transparent && Math.abs(Math.abs(c.position.x) - 0.26) < 1e-3)) c.visible = false;
+  // Capucha: casquete arriba, máscara abajo y la banda de atrás; la abertura
+  // de los ojos va de y -0.035 a 0.245 y ±1.0 rad del frente.
+  const R = 0.478, S = [1, 1.02, 0.96];
+  const th = (y) => Math.acos(y / (R * S[1]));
+  const tA = th(0.245), tB = th(-0.035);
+  const capa = (g) => { const c = mesh(g, tela); c.scale.set(...S); head.add(c); return c; };
+  capa(new THREE.SphereGeometry(R, 40, 16, 0, PI * 2, 0, tA));
+  capa(new THREE.SphereGeometry(R, 40, 18, 0, PI * 2, tB, PI - tB));
+  capa(new THREE.SphereGeometry(R, 30, 8, PI / 2 + 1.0, PI * 2 - 2.0, tA - 0.01, tB - tA + 0.02));
+  // Bulto de la nariz bajo la máscara.
+  const nariz = at(mesh(G.sph(0.075, 16), tela), 0, -0.06, 0.445); nariz.scale.set(1, 0.8, 0.75); head.add(nariz);
+  // Borde de la abertura (ribete fino de la tela).
+  const borde = [];
+  const P = (phi, theta) => new THREE.Vector3(-Math.cos(phi) * Math.sin(theta) * R * S[0], Math.cos(theta) * R * S[1], Math.sin(phi) * Math.sin(theta) * R * S[2]);
+  for (let i = 0; i <= 24; i++) borde.push(P(PI / 2 + 1.0 - (2.0 * i) / 24, tA));
+  for (let i = 1; i <= 6; i++) borde.push(P(PI / 2 - 1.0, tA + ((tB - tA) * i) / 6));
+  for (let i = 1; i <= 24; i++) borde.push(P(PI / 2 - 1.0 + (2.0 * i) / 24, tB));
+  for (let i = 1; i < 6; i++) borde.push(P(PI / 2 + 1.0, tB - ((tB - tA) * i) / 6));
+  head.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(borde, true), 120, 0.012, 6, true), mat("#0e0e12", { r: 0.7 }), false));
+  // Cinta naranja en la frente (tronco de cono pegado a la capucha), placa «DR»
+  // al frente y nudo con dos colas atrás.
+  const yc = 0.3, hb = 0.085;
+  const rAt = (y) => Math.sqrt(Math.max(0, (R + 0.012) ** 2 - (y / S[1]) ** 2));
+  const banda = mesh(new THREE.CylinderGeometry(rAt(yc + hb / 2), rAt(yc - hb / 2), hb, 48, 1, true), mat(DRC.naranja, { r: 0.55, side: THREE.DoubleSide }));
+  banda.position.y = yc; banda.scale.z = S[2]; head.add(banda);
+  const pend = Math.atan2(rAt(yc - hb / 2) - rAt(yc + hb / 2), hb);
+  const placa = at(new THREE.Group(), 0, yc, rAt(yc) * S[2] + 0.012); placa.rotation.x = -pend; head.add(placa);
+  placa.add(mesh(G.box(0.24, 0.12, 0.022, 0.01), mat("#2a2b31", { r: 0.4, m: 0.5 })));
+  const dr = calcoA(texDR(null, DRC.naranja, 256, 128, 104), 0.21, 0.105); dr.position.z = 0.0125; placa.add(dr);
+  const nudo = at(mesh(G.sph(0.05, 14), naranja), 0, yc - 0.01, -rAt(yc) * S[2] - 0.02); nudo.scale.set(1.2, 0.8, 0.7); head.add(nudo);
+  const cintas = [];
+  for (const s of [-1, 1]) {
+    const piv = at(new THREE.Group(), s * 0.035, yc - 0.01, -rAt(yc) * S[2] - 0.04); piv.rotation.z = s * 0.25; head.add(piv);
+    // Cola de tres tramos (se ondula).
+    let pad = piv; const tramos = [];
+    for (let i = 0; i < 3; i++) {
+      const L = 0.16 - i * 0.02;
+      const seg3 = new THREE.Group(); pad.add(seg3); if (i) seg3.position.y = -(0.16 - (i - 1) * 0.02);
+      seg3.add(at(mesh(G.box(0.075 - i * 0.012, L, 0.014, 0.006), naranja), 0, -L / 2, 0));
+      tramos.push(seg3); pad = seg3;
+    }
+    piv.userData.tramos = tramos; cintas.push(piv);
+  }
+  // Traje: «DR» en el pecho, muñequeras naranjas, antebrazos negros y franjas en las mangas.
+  const pecho = calcoA(texDR(DRC.naranja, "#ffffff", 256, 160, 104), 0.2, 0.125);
+  pecho.position.set(0.13, 0.5, 0.298); pecho.rotation.y = 0.33; sp.add(pecho);
+  const cruz = at(mesh(G.box(0.07, 0.62, 0.02, 0.01), mat("#2a2b31", { r: 0.7 })), -0.05, 0.36, 0.296); cruz.rotation.z = 0.62; sp.add(cruz);
+  for (const s of [-1, 1]) {
+    const A = m.userData.arms[s];
+    A.el.children[0].material = mat(negro, { r: 0.75 });
+    A.el.add(at(mesh(G.cyl(0.107, 0.107, 0.06, 18), naranja), 0, -0.24, 0));
+    A.sh.add(at(mesh(G.cyl(0.117, 0.117, 0.04, 20), naranja), 0, -0.2, 0));
+    m.userData.legs[s].knee.add(at(mesh(G.cyl(0.137, 0.137, 0.05, 18), naranja), 0, -0.16, 0));
+  }
+  // Ojos que sonríen: párpado de abajo del color de la piel que sube.
+  const piel = mat(o.piel ?? "#c98b5c", { r: 0.62 });
+  const parpados = m.userData.eyes.map((e) => { const p = mesh(G.sph(1, 16), piel, false); p.scale.set(0.072, 0.06, 0.016); p.position.set(0, -0.135, 0.004); e.eye.add(p); return p; });
+  m.userData.ojosFelices = (k) => { for (const p of parpados) p.position.y = -0.135 + 0.055 * clamp(k); };
+  // Cejas firmes y un poco gruesas (se ven sobre la piel de la abertura).
+  for (const e of m.userData.eyes) e.brow.scale.set(1.15, 1.1, 0.6);
+  m.userData.cintas = cintas;
+  // Viento en las colas: k 0 cuelgan, 1 vuelan horizontales hacia atrás.
+  m.userData.viento = (k, t) => cintas.forEach((c, i) => {
+    c.rotation.x = 0.35 + k * 1.05 + Math.sin(t * 9 + i) * 0.08 * (0.3 + k);
+    c.userData.tramos.forEach((s3, j) => { if (j) s3.rotation.x = Math.sin(t * (12 + k * 10) + j * 1.3 + i) * (0.18 + 0.25 * k); });
+  });
+  m.userData.viento(0, 0); m.userData.ojosFelices(0);
+  return m;
+}
+
+// ---------------------------------------------------------------- el delivery común (aburrido)
+// Uniforme gris oliva apagado, sin marcas, gorra gris lisa. La cara se arma en
+// pose(): blink 0.45 (ojos medio cerrados), brow -0.02 y smile negativo (boca
+// hacia abajo). userData.gorra.
+export function deliveryAburrido(o = {}) {
+  const m = toy({ shirt: o.camisa ?? "#8b8d7c", pants: o.pantalon ?? "#5f625c", shoes: "#3c3b38", belt: "#3a3a35", hairColor: "#4a382c", skin: o.piel ?? "#d7a57d", skin2: "#c08b63" });
+  const head = m.userData.head, gris = mat(o.gorra ?? "#7b7e76", { r: 0.8 }), gris2 = mat("#686b64", { r: 0.8 });
+  const gorra = new THREE.Group(); head.add(gorra);
+  const domo = at(mesh(new THREE.SphereGeometry(0.5, 32, 14, 0, PI * 2, 0, PI / 2), gris), 0, 0.13, -0.01); domo.scale.set(1.0, 0.86, 1.03); gorra.add(domo);
+  const visera = at(mesh(G.box(0.46, 0.028, 0.3, 0.012), gris2), 0, 0.15, 0.55); visera.rotation.x = 0.12; gorra.add(visera);
+  gorra.add(at(mesh(G.sph(0.03, 10), gris2), 0, 0.565, 0));
+  // Patillas cortas bajo la gorra.
+  for (const s of [-1, 1]) { const pt = at(mesh(G.box(0.05, 0.14, 0.12, 0.02), mat("#4a382c", { r: 0.8 })), s * 0.445, 0.07, 0.05); pt.rotation.z = -s * 0.15; head.add(pt); }
+  // Bolsillo y botones apagados en la camisa (sin logo).
+  const sp = m.userData.spine;
+  sp.add(at(mesh(G.box(0.14, 0.12, 0.02, 0.01), mat("#7d7f6f", { r: 0.8 })), -0.15, 0.48, 0.288)).children.at(-1).rotation.y = -0.38;
+  for (let i = 0; i < 3; i++) sp.add(at(mesh(G.sph(0.014, 8), mat("#5e6055", { r: 0.6 }), false), 0, 0.22 + i * 0.13, 0.302));
+  // Ojeras: medias lunas un poco más oscuras bajo los ojos (cansado).
+  for (const e of m.userData.eyes) { const oj = mesh(G.sph(1, 12), mat("#b98a66", { r: 0.7 }), false); oj.scale.set(0.06, 0.022, 0.008); oj.position.set(0, -0.09, -0.002); e.eye.add(oj); }
+  m.userData.gorra = gorra;
+  return m;
+}
+
+// ---------------------------------------------------------------- utilería
+// Caja de cartón abierta con las solapas hacia arriba y afuera (base y = 0).
+function cajaAbierta(o = {}) {
+  const w = o.ancho ?? 0.5, h = o.alto ?? 0.34, d = o.fondo ?? 0.42, e = 0.022;
+  const g = new THREE.Group();
+  const fuera = mat("#c99560", { r: 0.85 }), dentro = mat("#94653a", { r: 0.9 }), cinta = mat("#e2bd84", { r: 0.5 });
+  g.add(at(mesh(G.box(w, e, d, 0.008), dentro), 0, e / 2, 0));
+  for (const s of [-1, 1]) {
+    g.add(at(mesh(G.box(w, h, e, 0.008), fuera), 0, h / 2, s * (d / 2 - e / 2)));
+    g.add(at(mesh(G.box(e, h, d - 2 * e, 0.008), fuera), s * (w / 2 - e / 2), h / 2, 0));
+    g.add(at(mesh(new THREE.BoxGeometry(w - 2 * e, h - e, 0.004), dentro), 0, h / 2 + e / 2, s * (d / 2 - e - 0.002)));
+    g.add(at(mesh(new THREE.BoxGeometry(0.004, h - e, d - 2 * e - 0.01), dentro), s * (w / 2 - e - 0.002), h / 2 + e / 2, 0));
+  }
+  const solapas = [];
+  for (const s of [-1, 1]) {
+    const pz = at(new THREE.Group(), 0, h, s * (d / 2 - 0.004)); g.add(pz);
+    pz.add(at(mesh(G.box(w - 0.012, 0.014, d / 2 - 0.012, 0.006), fuera), 0, 0, s * (d / 4)));
+    pz.add(at(mesh(new THREE.BoxGeometry(0.09, 0.004, d / 2 - 0.05), cinta), 0, 0.009, s * (d / 4 + 0.01)));
+    pz.rotation.x = -s * 0.62; solapas.push(pz);
+    const px = at(new THREE.Group(), s * (w / 2 - 0.004), h, 0); g.add(px);
+    px.add(at(mesh(G.box(w * 0.42, 0.014, d - 0.014, 0.006), fuera), s * (w * 0.21), 0, 0));
+    px.rotation.z = s * 0.7; solapas.push(px);
+  }
+  // Etiqueta blanca con franja naranja y «DR» en los dos lados largos (±x).
+  const et = canvasTex(256, 192, (c, W, H) => {
+    c.fillStyle = "#fbfaf6"; roundRect(c, 0, 0, W, H, 18); c.fill();
+    c.fillStyle = DRC.naranja; c.fillRect(0, 0, W, 60);
+    c.fillStyle = "#fff"; c.font = "700 46px Poppins"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText("DR", 16, 32);
+    c.fillStyle = "#2a2a2e"; c.fillRect(16, 78, 150, 13); c.fillRect(16, 100, 110, 13);
+    let x = 16; const r = prng(9);
+    while (x < 230) { const bw = 3 + Math.floor(r() * 7); c.fillRect(x, 128, bw, 50); x += bw + 3 + Math.floor(r() * 5); }
+  });
+  for (const s of [-1, 1]) { const c = calcoA(et, 0.2, 0.15); c.position.set(s * (w / 2 + 0.003), h * 0.48, 0); c.rotation.y = s * PI / 2; g.add(c); }
+  g.userData = { medidas: { w, h, d }, solapas };
+  return g;
+}
+// Ramo de flores: base de los tallos en y = 0, flores arriba (unos 0.8 de alto).
+function ramo(sem = 7) {
+  const r = prng(sem), g = new THREE.Group();
+  const verde = mat("#3f8a3a", { r: 0.8 });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * PI * 2, rr = 0.012 + r() * 0.02;
+    const st = at(mesh(G.cyl(0.011, 0.011, 0.62, 6), verde), Math.cos(a) * rr, 0.31, Math.sin(a) * rr); st.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); g.add(st);
+  }
+  // Papel en cono (rosado por fuera, crema por dentro) y moño naranja.
+  const papel = mesh(new THREE.CylinderGeometry(0.22, 0.045, 0.46, 30, 1, true), mat("#ff9fbe", { r: 0.75, side: THREE.FrontSide })); papel.position.y = 0.36; g.add(papel);
+  const papel2 = mesh(new THREE.CylinderGeometry(0.215, 0.042, 0.455, 30, 1, true), mat("#fff1e6", { r: 0.8, side: THREE.BackSide })); papel2.position.y = 0.362; g.add(papel2);
+  const lazo = mat(DRC.naranja, { r: 0.5 });
+  g.add(at(mesh(new THREE.TorusGeometry(0.068, 0.02, 10, 24), lazo), 0, 0.2, 0)).children.at(-1).rotation.x = PI / 2;
+  for (const s of [-1, 1]) {
+    const l = at(mesh(new THREE.TorusGeometry(0.045, 0.016, 8, 18), lazo), s * 0.05, 0.215, 0.07); l.rotation.set(0.2, s * 0.5, 0); l.scale.set(1.25, 0.8, 1); g.add(l);
+    const c = at(mesh(G.box(0.03, 0.12, 0.012, 0.005), lazo), s * 0.03, 0.14, 0.075); c.rotation.z = s * 0.35; g.add(c);
+  }
+  // Flores: rosas en cúpula, hojas en el borde y velo de novia (puntitos blancos).
+  const cols = ["#e5304a", "#ff6f9e", "#ffd23f", "#e5304a", "#fff4ec", "#ff6f9e", "#e5304a", "#ff8a5c", "#ff6f9e"];
+  const pos = [[0, 0.72, 0], [0.1, 0.68, 0.07], [-0.1, 0.69, 0.06], [0.08, 0.67, -0.09], [-0.09, 0.66, -0.08], [0.15, 0.62, -0.01], [-0.15, 0.62, 0.0], [0.02, 0.65, 0.14], [0.0, 0.64, -0.15]];
+  const flores = [];
+  pos.forEach(([x, y, z], i) => {
+    const f = at(new THREE.Group(), x, y, z); g.add(f);
+    const c = new THREE.Color(cols[i]);
+    f.add(at(mesh(G.sph(0.062, 18), mat(cols[i], { r: 0.65 })), 0, 0, 0)).children[0].scale.set(1, 0.82, 1);
+    const osc = "#" + c.clone().multiplyScalar(0.72).getHexString();
+    f.add(at(mesh(new THREE.TorusGeometry(0.032, 0.013, 8, 18), mat(osc, { r: 0.7 })), 0, 0.045, 0)).children[1].rotation.x = PI / 2;
+    f.add(at(mesh(G.sph(0.02, 10), mat(osc, { r: 0.7 })), 0, 0.05, 0));
+    f.rotation.set(x * 2.2, 0, -x * 2.2 + z * 0.3); flores.push(f);
+  });
+  const hoja = mat("#4f9a45", { r: 0.8 });
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * PI * 2 + 0.3, l = at(mesh(G.sph(1, 12), hoja), Math.cos(a) * 0.17, 0.58, Math.sin(a) * 0.17);
+    l.scale.set(0.035, 0.012, 0.085); l.rotation.set(0, -a, 0); l.rotateX(-0.6); g.add(l);
+  }
+  const blanco = mat("#ffffff", { r: 0.6 });
+  for (let i = 0; i < 26; i++) { const a = r() * PI * 2, rr = 0.06 + r() * 0.14; g.add(at(mesh(G.sph(0.012, 6), blanco, false), Math.cos(a) * rr, 0.66 + r() * 0.1 - rr * 0.3, Math.sin(a) * rr)); }
+  g.userData.flores = flores;
+  return g;
+}
+// Corazón extruido (frente +z, centro en el origen, ancho 1).
+let _corazonGeo;
+function corazonGeo() {
+  if (_corazonGeo) return _corazonGeo;
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.25);
+  s.bezierCurveTo(0, 0.5, -0.5, 0.5, -0.5, 0.15);
+  s.bezierCurveTo(-0.5, -0.15, -0.15, -0.3, 0, -0.5);
+  s.bezierCurveTo(0.15, -0.3, 0.5, -0.15, 0.5, 0.15);
+  s.bezierCurveTo(0.5, 0.5, 0, 0.5, 0, 0.25);
+  _corazonGeo = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 16 });
+  _corazonGeo.translate(0, 0, -0.08);
+  return _corazonGeo;
+}
+// Estrella de golpe (plana, de frente +z) con n puntas.
+function estrellaGeo(n = 9, r0 = 0.5, r1 = 1, sem = 3) {
+  const s = new THREE.Shape(), r = prng(sem);
+  for (let i = 0; i <= 2 * n; i++) {
+    const a = (i / (2 * n)) * PI * 2, rr = i % 2 ? r0 : r1 * (0.8 + r() * 0.35);
+    i === 0 ? s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  return new THREE.ShapeGeometry(s);
+}
+const basico = (color, o = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, depthWrite: false, ...o });
+// Pone un objeto con base en y = 0 de modo que su base (sin girar) quede en p
+// y el giro sea alrededor de su centro (a media altura h/2).
+const _ec = new THREE.Vector3();
+function enCentro(o, p, h) { o.updateMatrix(); _ec.set(0, h / 2, 0).applyQuaternion(o.quaternion); o.position.set(p.x, p.y + h / 2, p.z).sub(_ec); }
+// Billboard: el objeto mira a la cámara.
+const mirarCam = (o, cam) => o.quaternion.copy(cam.quaternion);
+
+// ======================================================================
+// 1 · FLORES (0 a 1.95 s)
+// ======================================================================
+export async function flores(ctx) {
+  const { scene, camera, key: sol } = stage({
+    top: "#78b2ea", bottom: "#ffd9b5", fog: "#ffdcb8", fogNear: 30, fogFar: 95,
+    keyColor: "#ffe0b8", key: 2.8, keyPos: [-6, 10, 9], rimColor: "#ffe7c8", rim: 1.0, rimPos: [6, 6, -8],
+    hemiTop: "#dbe8ff", hemiBottom: "#b08a6a", hemi: 0.85, shadowSize: 6, fov: 40,
+  });
+  camera.near = 0.03; camera.updateProjectionMatrix();
+  scene.add(camera);
+  const r = prng(3101);
+  // ---- Calle de Miami a lo largo de x: la moto va por el carril de adelante (z = 0).
+  const ZC = -0.95;
+  const tramo = tramoCalle({ largo: 120, ancho: 3.6, acera: 2.4, baldosa: "#f1e3cc" }); tramo.position.set(20, 0, ZC); scene.add(tramo);
+  scene.add(at(mesh(new THREE.PlaneGeometry(400, 200).rotateX(-PI / 2), mat("#e9d6b6", { r: 0.95 }), false), 0, -0.02, 0));
+  const zAtras = ZC - 1.8 - 0.14 - 2.4;
+  const colores = ["rosa", "menta", "crema", "celeste"];
+  const letreros = { 2: "HOTEL", 6: "CAFE", 9: "HOTEL" };
+  for (let i = 0; i < 14; i++) {
+    const e = edificioDeco({ color: colores[i % 4], ancho: 3.0, alto: 2.4 + (i % 3) * 0.3, pisos: 2, fondo: 1.8, letrero: letreros[i], neon: !!letreros[i], puerta: i % 2 === 0 });
+    e.scale.setScalar(2.0); e.position.set(-14 + i * 6.3, 0, zAtras - 0.3 - 1.8); scene.add(e);
+  }
+  const atrasCol = ["#f6e6c6", "#f4b9c4", "#a9d8f1", "#ade6cf", "#f3cfa8"];
+  for (let i = 0; i < 14; i++) {
+    const w = 5 + r() * 3, h = 10 + r() * 5;
+    const b = at(mesh(G.box(w, h, 4, 0.2), mat(atrasCol[i % 5], { r: 0.9 })), -24 + i * 6.8 + r(), h / 2, -17 - r() * 3); scene.add(b);
+  }
+  for (let i = 0; i < 8; i++) { const c = cloud(3130 + i, 1.6 + r() * 0.8); c.position.set(-20 + i * 9, 15 + r() * 4, -34); scene.add(c); }
+  const palmas = [];
+  for (let i = 0; i < 12; i++) {
+    const p = palmera({ alto: 5.0 + r() * 1.0, semilla: 3150 + i, inclinacion: 0.3 + r() * 0.15, dir: r() * PI * 2, largoHoja: 1.9, hojas: 9 });
+    p.position.set(-10 + i * 4.7 + r() * 0.8, 0.1, ZC - 1.8 - 0.14 - 1.0); scene.add(p); palmas.push(p);
+  }
+
+  // ---- La moto con el conductor (casco, visor arriba) y la caja abierta atrás.
+  const mv = new THREE.Group(); scene.add(mv); mv.rotation.y = PI / 2; // hacia +x
+  const mi = new THREE.Group(); mv.add(mi);
+  const mt = moto({ caja: false }); mi.add(mt);
+  const cd = conductor({ casco: true, visorAbierto: 1 });
+  montar(mt, cd);
+  const pechoCd = pechoDe(cd);
+  // La caja va sobre la parrilla (dentro del grupo con escala de la moto).
+  const gM = mt.children[0];
+  const carga = at(new THREE.Group(), 0, 0.923, -0.985); gM.add(carga);
+  const cjA = cajaAbierta({ ancho: 0.5, alto: 0.34, fondo: 0.42 }); carga.add(cjA);
+  const rm = ramo(31); carga.add(rm);
+  // Pétalos: caen sobre la caja y después se quedan atrás con el viento.
+  const petCol = ["#ff6f9e", "#e5304a", "#fff4ec", "#ffb3c8", "#ffd23f"];
+  const petGeo = G.sph(1, 10);
+  const petalos = [];
+  for (let i = 0; i < 70; i++) {
+    const p = mesh(petGeo, mat(petCol[i % 5], { r: 0.7, side: THREE.DoubleSide }), false);
+    p.scale.set(0.034, 0.009, 0.026);
+    p.userData.d = { t0: -1.6 + r() * 2.6, x: (r() - 0.5) * 0.9, z: (r() - 0.5) * 0.9, y0: 1.5 + r() * 0.5, vy: 0.75 + r() * 0.35, w: 3 + r() * 4, f: r() * 6, sp: [r() * 6, r() * 6, r() * 6] };
+    carga.add(p); petalos.push(p);
+  }
+  // Corazones en «especial».
+  const corazones = [];
+  for (let i = 0; i < 3; i++) {
+    const h = mesh(corazonGeo(), new THREE.MeshStandardMaterial({ color: ["#ff3d6e", "#ff7aa0", "#ff3d6e"][i], roughness: 0.45, emissive: "#ff2d5a", emissiveIntensity: 0.25 }), false);
+    h.userData.d = [[-0.12, 0.92, 0.05], [0.12, 1.02, -0.06], [0.0, 1.12, 0.1]][i];
+    scene.add(h); corazones.push(h);
+  }
+  const brillo = dustPuff(8, "#fff3c4", 3107); carga.add(brillo); brillo.position.y = 0.4;
+
+  // ---- Movimiento de la moto: rueda despacio en el primer cuadro y acelera.
+  const vel = (t) => 2.2 + 5.2 * seg(t, 0.45, 1.25, E.inOut);
+  const posX = (t) => { // integral de vel (paso fino, determinista)
+    let x = 0; const n = Math.max(1, Math.ceil(Math.abs(t) / 0.01)), dt = t / n;
+    for (let i = 0; i < n; i++) x += vel((i + 0.5) * dt) * dt;
+    return x;
+  };
+  // El ramo ya cae en el cuadro 0 (la base entrando por el borde de la caja) y toca el fondo de la caja en «Flores» (0.24).
+  const TL = 0.24, YR = 0.03, GR = 6.0, Y0 = 0.3;
+  const VL = (Y0 - YR + 0.5 * GR * TL * TL) / TL; // velocidad al tocar fondo
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  function update(t) {
+    const x = posX(t);
+    mv.position.set(x, 0, 0);
+    mt.userData.rodar(x);
+    // Vibración del camino y un tirón atrás al acelerar.
+    const acel = seg(t, 0.45, 0.8, E.out) * (1 - seg(t, 0.9, 1.4));
+    mi.rotation.x = -0.035 * acel + 0.006 * Math.sin(t * 37);
+    mi.position.y = 0.004 * Math.sin(t * 29 + 1);
+    // ---- El ramo cae, toca fondo con squash, rebota y se acomoda.
+    let yR, sq = 0;
+    if (t < TL) yR = YR + (TL - t) * VL - 0.5 * GR * (TL - t) ** 2;
+    else {
+      const a = t - TL;
+      yR = YR + Math.max(0, Math.sin(Math.min(a / 0.26, 1) * PI)) * 0.07 * Math.exp(-a * 3) ;
+      sq = Math.exp(-a * 9) * Math.cos(a * 30);
+    }
+    rm.position.set(0.0, yR, -0.02);
+    rm.scale.set(1 + 0.12 * sq, 1 - 0.16 * sq, 1 + 0.12 * sq);
+    const vaiven = t < TL ? Math.sin(t * 7) * 0.12 : 0.1 * Math.exp(-(t - TL) * 2.5) * Math.sin((t - TL) * 13);
+    rm.rotation.set(-0.12 + vaiven * 0.6 + acel * 0.12, 0.4 + t * 0.3 * (t < TL ? 1 : 0), 0.1 + vaiven);
+    // La caja se aplasta al recibir el ramo y las solapas aletean.
+    const sqC = t > TL ? Math.exp(-(t - TL) * 10) * Math.cos((t - TL) * 32) : 0;
+    cjA.scale.set(1 + 0.07 * sqC, 1 - 0.1 * sqC, 1 + 0.07 * sqC);
+    cjA.userData.solapas.forEach((s3, i) => { const b = 0.12 * sqC + 0.05 * Math.sin(t * 17 + i) * seg(t, 0.6, 1.0); if (i % 2) s3.rotation.z = (i === 1 ? -1 : 1) * 0.7 + (i === 1 ? -b : b); else s3.rotation.x = (i === 0 ? 1 : -1) * 0.62 + (i === 0 ? b : -b); });
+    // Las flores se mecen con la velocidad.
+    rm.userData.flores.forEach((f, i) => { f.children[0].rotation.z = Math.sin(t * 9 + i) * 0.08 * (1 + seg(t, 0.6, 1.2)); });
+    brillo.update(seg(t, TL, TL + 0.6, E.lin), 0.5);
+    // ---- Pétalos: caen (con aleteo); los que llegan a la caja se quedan en las
+    // flores; desde 0.6 s el viento se los lleva hacia atrás.
+    for (const p of petalos) {
+      const d = p.userData.d, a = t - d.t0;
+      if (a < 0) { p.visible = false; continue; }
+      p.visible = true;
+      let y = d.y0 - d.vy * a;
+      let px = d.x + Math.sin(a * d.w + d.f) * 0.07, pz = d.z + Math.cos(a * d.w * 0.8 + d.f) * 0.07;
+      const dentro = Math.abs(px) < 0.24 && Math.abs(pz) < 0.2;
+      const tope = dentro ? 0.62 + yR * 0.6 : -0.95;
+      // Viento relativo (la moto acelera): empuja hacia atrás (-z local) y un poco arriba.
+      const tv = Math.max(d.t0, 0.55);
+      const w = Math.max(0, t - tv);
+      if (y < tope) { y = tope; if (!dentro) p.visible = false; }
+      if (t > tv && (!dentro || d.f > 3.2)) { pz -= 2.6 * w * w * (1 + d.vy); y += 0.25 * w; }
+      p.position.set(px, y, pz);
+      p.rotation.set(a * d.sp[0], a * d.sp[1], a * d.sp[2]);
+    }
+    // ---- Corazones que salen del ramo en «especial».
+    gM.updateMatrixWorld(true);
+    corazones.forEach((h, i) => {
+      const t0 = V.especial - 0.1 + i * 0.13, k = seg(t, t0, t0 + 0.35, E.lin);
+      const [dx, dy, dz] = h.userData.d;
+      carga.localToWorld(tmp.set(dx * 0.6, 0.85, dz * 0.6));
+      const up = seg(t, t0, t0 + 0.9, E.out);
+      h.position.set(tmp.x - up * 0.35, tmp.y + up * (dy - 0.6) * 1.0, tmp.z + dz);
+      const s = 0.3 * Math.max(0.001, E.outBack(k)) * (1 + 0.08 * Math.sin((t - t0) * 14));
+      h.scale.setScalar(s); h.visible = k > 0;
+      mirarCam(h, camera); h.rotateZ(Math.sin((t - t0) * 6 + i) * 0.25);
+    });
+    // ---- Conductor: respira, parpadea, sonríe; en «persona especial» mira a
+    // la cámara de reojo con las cejas arriba y una sonrisa grande.
+    const pm = cd.userData.poseMoto;
+    const mira = key(t, [[0, 0], [V.persona, 0.0], [V.persona + 0.3, -0.32, E.inOut], [1.95, -0.28]]);
+    cd.pose({ ...pm, look: mira + 0.03 * Math.sin(t * 2.2), cock: 0.04 * Math.sin(t * 2.9 + 1) + 0.06 * seg(t, V.persona, V.persona + 0.3), nod: (pm.nod ?? 0) + 0.02 * Math.sin(t * 13),
+      blink: blinkAt(t + 1.4, 3), brow: key(t, [[0, 0.01], [V.persona, 0.01], [V.persona + 0.25, 0.045, E.out], [1.95, 0.04]]),
+      smile: key(t, [[0, 1.05], [V.persona, 1.1], [V.persona + 0.25, 1.4, E.out]]), smileW: key(t, [[0, 1.0], [V.persona, 1.0], [V.persona + 0.25, 1.2, E.out]]) });
+    respirar(pechoCd, t, 2.2, 0.018, 0.6);
+    // ---- Palmeras y cámara: de cerca sobre la caja y se aleja rápido.
+    palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.012; });
+    // Primero se aleja (y, z) y después gira al costado (x): el casco no tapa el cuadro.
+    const kz = seg(t, 0.28, 1.0, E.out), kc = seg(t, 0.34, 1.15, E.inOut);
+    const kd = seg(t, 1.15, 2.1, E.lin);
+    // Relativos a la moto (x hacia adelante): empieza detrás y arriba de la
+    // caja (lejos del conductor) y se abre a tres cuartos de costado.
+    const c0 = [-2.45, 4.1, 2.75], l0 = [-1.1, 1.56, 0.0];
+    const c1 = [1.0, 2.6, 8.9], l1 = [-0.35, 1.42, 0.0];
+    const c2 = [1.35, 2.55, 8.6], l2 = [-0.25, 1.4, 0.0];
+    const cc = (i) => lerp(lerp(c0[i], c1[i], i ? kz : kc), c2[i], kd), ll = (i) => lerp(lerp(l0[i], l1[i], i === 1 ? kz : kc), l2[i], kd);
+    camera.position.set(x + cc(0), cc(1), cc(2));
+    camera.lookAt(x + ll(0), ll(1), ll(2));
+    camera.updateProjectionMatrix();
+    sol.position.set(x - 6, 10, 9); sol.target.position.set(x, 0, 0); sol.target.updateMatrixWorld();
+  }
+  if (globalThis.__dbgA) globalThis.__dbgA.flores = { THREE, scene, camera, mt, cd, carga, rm, cjA };
+  return { scene, camera, update, bloom: 0.4, envI: 0.6, vig: 0.26 };
+}
+
+// ======================================================================
+// 2 · PERDIDO (1.95 a 4.6 s)
+// ======================================================================
+export async function perdido(ctx) {
+  const { scene, camera, key: luna, hemi } = stage({
+    top: "#0a1230", bottom: "#1f2a52", fog: "#151c3a", fogNear: 16, fogFar: 48,
+    keyColor: "#a9bcff", key: 0.75, keyPos: [-7, 10, -5], rimColor: "#6c7fd0", rim: 0.6, rimPos: [6, 5, -8],
+    hemiTop: "#40518f", hemiBottom: "#1c1712", hemi: 0.55, shadowSize: 9, fov: 38,
+  });
+  scene.add(camera);
+  const r = prng(3201);
+  // ---- Lote vacío: tierra, grietas, piedras, hierbas, una llanta vieja.
+  scene.add(at(mesh(new THREE.PlaneGeometry(200, 200).rotateX(-PI / 2), mat("#2e2a26", { r: 0.95 }), false), 0, 0, 0)).children.at(-1).receiveShadow = true;
+  const tierra = canvasTex(512, 512, (c, W, H) => {
+    c.fillStyle = "#3a342d"; c.fillRect(0, 0, W, H);
+    const rr = prng(77);
+    for (let i = 0; i < 900; i++) { c.fillStyle = rr() > 0.5 ? "rgba(70,62,52,0.5)" : "rgba(30,27,24,0.5)"; c.fillRect(rr() * W, rr() * H, 2 + rr() * 6, 2 + rr() * 6); }
+    c.strokeStyle = "rgba(20,18,16,0.8)"; c.lineWidth = 3;
+    for (let i = 0; i < 9; i++) { c.beginPath(); let x = rr() * W, y = rr() * H; c.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (rr() - 0.5) * 80; y += (rr() - 0.5) * 80; c.lineTo(x, y); } c.stroke(); }
+  }, { repeat: [5, 5] });
+  const suelo = at(mesh(new THREE.PlaneGeometry(26, 18).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tierra, roughness: 0.95 }), false), 0, 0.003, -1); suelo.receiveShadow = true; scene.add(suelo);
+  // Camino de asfalto viejo por donde entra el auto (detrás de la caja).
+  const ZA = -1.3;
+  scene.add(at(mesh(new THREE.PlaneGeometry(60, 2.6).rotateX(-PI / 2), mat("#26262b", { r: 0.92 }), false), 0, 0.006, ZA)).children.at(-1).receiveShadow = true;
+  for (let x = -14; x < 14; x += 2.2) scene.add(at(mesh(new THREE.BoxGeometry(1.0, 0.004, 0.08), mat("#8a7f5a", { r: 0.8 }), false), x, 0.009, ZA));
+  const piedra = mat("#4b463f", { r: 0.9 }), hierbaM = [mat("#2f4a2b", { r: 0.85 }), mat("#3c5a33", { r: 0.85 }), mat("#4d5a2c", { r: 0.85 })];
+  for (let i = 0; i < 26; i++) { const s = 0.05 + r() * 0.1; const p = at(mesh(G.sph(s, 8), piedra), (r() - 0.5) * 12, s * 0.4, 0.3 + r() * 4.5); p.scale.y = 0.6; scene.add(p); }
+  const hierbas = [];
+  const mata = (x, z, n, alto) => {
+    const g = at(new THREE.Group(), x, 0, z); scene.add(g); hierbas.push(g);
+    for (let i = 0; i < n; i++) {
+      const h = alto * (0.6 + r() * 0.6), b = mesh(new THREE.ConeGeometry(0.03, h, 4), hierbaM[i % 3]);
+      b.position.set((r() - 0.5) * 0.35, h / 2, (r() - 0.5) * 0.35); b.rotation.set((r() - 0.5) * 0.7, r() * PI, (r() - 0.5) * 0.7); g.add(b);
+    }
+  };
+  for (const [x, z, n, a] of [[-1.6, 0.6, 14, 0.55], [1.4, 0.9, 12, 0.5], [-3.2, 1.8, 16, 0.6], [2.8, 2.2, 14, 0.55], [-0.9, 2.6, 10, 0.4], [3.6, -0.2, 12, 0.6], [-4.2, -0.3, 14, 0.7], [0.7, -0.35, 8, 0.4], [-2.4, -2.9, 18, 0.8], [2.0, -3.0, 18, 0.8], [5.2, 1.0, 12, 0.6], [-5.4, 1.2, 14, 0.6]]) mata(x, z, n, a);
+  const llanta = at(mesh(new THREE.TorusGeometry(0.28, 0.12, 12, 28), mat("#161619", { r: 0.9 })), 2.3, 0.12, 1.6); llanta.rotation.x = PI / 2 - 0.1; scene.add(llanta);
+  // ---- Cerca de malla al fondo (z = -3.3), con una sección caída.
+  const malla = canvasTex(256, 256, (c, W) => {
+    c.clearRect(0, 0, W, W); c.strokeStyle = "#9aa3ad"; c.lineWidth = 7;
+    for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 256, 256); c.stroke(); c.beginPath(); c.moveTo(i * 64 + 256, 0); c.lineTo(i * 64, 256); c.stroke(); }
+  }, { repeat: [10, 3] });
+  const mallaM = new THREE.MeshStandardMaterial({ map: malla, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 });
+  const ZF = -3.3, postM = mat("#7f8894", { r: 0.45, m: 0.5 });
+  const paño = at(mesh(new THREE.PlaneGeometry(16, 2.4), mallaM, false), -2, 1.2, ZF); scene.add(paño);
+  const caido = at(mesh(new THREE.PlaneGeometry(4, 2.4), mallaM.clone(), false), 8.0, 1.0, ZF + 0.4); caido.rotation.set(-0.35, 0.2, 0.08); caido.material.map = malla.clone(); caido.material.map.repeat.set(2.5, 3); caido.material.map.needsUpdate = true; scene.add(caido);
+  for (let x = -10; x <= 6; x += 2) scene.add(at(mesh(G.cyl(0.04, 0.04, 2.6, 10), postM), x, 1.3, ZF));
+  scene.add(at(mesh(G.cyl(0.03, 0.03, 16, 8), postM), -2, 2.4, ZF)).children.at(-1).rotation.z = PI / 2;
+  // Bodegas oscuras y ciudad lejana con ventanitas.
+  const bodegaM = mat("#1a1f33", { r: 0.9 });
+  for (let i = 0; i < 6; i++) {
+    const w = 4 + r() * 3, h = 2.5 + r() * 2.5;
+    const b = at(mesh(G.box(w, h, 3, 0.1), bodegaM), -14 + i * 5.6, h / 2, -7.5 - r() * 2); scene.add(b);
+    b.add(at(mesh(new THREE.ConeGeometry(w * 0.72, 0.8, 4), bodegaM), 0, h / 2 + 0.4, 0)).children.at(-1).rotation.y = PI / 4;
+    if (i % 2 === 0) b.add(at(mesh(G.box(0.5, 0.35, 0.02, 0.01), new THREE.MeshStandardMaterial({ color: "#ffcf86", emissive: "#ffb347", emissiveIntensity: 1.2 }), false), (r() - 0.5) * w * 0.5, h * 0.2, 1.51));
+  }
+  const ciudad = canvasTex(1024, 256, (c, W, H) => {
+    c.clearRect(0, 0, W, H); const rr = prng(81);
+    let x = 0;
+    while (x < W) { const w = 30 + rr() * 60, h = 60 + rr() * 170; c.fillStyle = "#121835"; c.fillRect(x, H - h, w, h);
+      for (let yy = H - h + 8; yy < H - 6; yy += 12) for (let xx = x + 5; xx < x + w - 5; xx += 10) if (rr() < 0.18) { c.fillStyle = rr() < 0.5 ? "#ffd58a" : "#cfe3ff"; c.fillRect(xx, yy, 4, 5); }
+      x += w + 2; }
+  });
+  const cdd = at(mesh(new THREE.PlaneGeometry(90, 22), new THREE.MeshBasicMaterial({ map: ciudad, transparent: true, fog: true }), false), 0, 10, -40); scene.add(cdd);
+  // Estrellas y luna.
+  const est = new THREE.BufferGeometry(), ep = [];
+  for (let i = 0; i < 260; i++) { const a = r() * PI * 2, e2 = 0.15 + r() * 1.2; ep.push(Math.cos(a) * 70 * Math.cos(e2), 70 * Math.sin(e2), -Math.abs(Math.sin(a)) * 70 * Math.cos(e2) - 5); }
+  est.setAttribute("position", new THREE.Float32BufferAttribute(ep, 3));
+  scene.add(new THREE.Points(est, new THREE.PointsMaterial({ color: "#dfe7ff", size: 0.35, sizeAttenuation: true, fog: false })));
+  scene.add(at(mesh(G.sph(2.2, 24), new THREE.MeshBasicMaterial({ color: "#f4f1dc", fog: false }), false), 16, 24, -60));
+  // ---- El poste: una sola luz con su cono.
+  const PX = 0.0, PZ = -0.05, HL = 4.4;
+  const poste = new THREE.Group(); scene.add(poste);
+  const gris = mat("#4a4f59", { r: 0.5, m: 0.4 });
+  // El poste va detrás del camino del auto (z -2.75) y el brazo llega sobre la caja.
+  const XP = -1.0, ZP = -2.75;
+  poste.add(at(mesh(G.cyl(0.07, 0.1, HL, 12), gris), XP, HL / 2, ZP));
+  const brazo = [new THREE.Vector3(XP, HL - 0.05, ZP), new THREE.Vector3(XP + 0.1, HL + 0.4, ZP + 0.35), new THREE.Vector3(-0.4, HL + 0.5, -1.2), new THREE.Vector3(PX, HL + 0.22, PZ)];
+  poste.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(brazo), 30, 0.045, 8, false), gris));
+  const lampara = at(new THREE.Group(), PX, HL + 0.12, PZ); poste.add(lampara);
+  lampara.add(mesh(new THREE.ConeGeometry(0.32, 0.22, 20, 1, true), mat("#3a3e47", { r: 0.5, m: 0.4, side: THREE.DoubleSide })));
+  lampara.add(at(mesh(G.sph(0.12, 16), new THREE.MeshBasicMaterial({ color: "#fff1c9" }), false), 0, -0.1, 0));
+  const foco = new THREE.SpotLight("#ffd690", 26, 0, 0.44, 0.6, 2);
+  foco.position.set(PX, HL - 0.02, PZ); foco.target.position.set(PX, 0, PZ + 0.05);
+  foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); foco.shadow.bias = -0.0005; foco.shadow.radius = 4;
+  scene.add(foco, foco.target);
+  // Cono de luz visible (aditivo, se apaga hacia abajo) y charco de luz en el piso.
+  const gradV = canvasTex(8, 256, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(255,220,150,0.0)"); gr.addColorStop(0.05, "rgba(255,220,150,0.9)"); gr.addColorStop(0.55, "rgba(255,220,150,0.35)"); gr.addColorStop(1, "rgba(255,220,150,0.0)"); c.fillStyle = gr; c.fillRect(0, 0, W, H); });
+  gradV.colorSpace = THREE.SRGBColorSpace;
+  const conoM = new THREE.MeshBasicMaterial({ map: gradV, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  const cono = mesh(new THREE.CylinderGeometry(0.14, 1.75, HL - 0.05, 40, 1, true), conoM, false); cono.position.set(PX, (HL - 0.05) / 2, PZ); scene.add(cono);
+  const charcoT = canvasTex(256, 256, (c, W) => { const gr = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, "rgba(255,214,140,0.3)"); gr.addColorStop(0.6, "rgba(255,200,120,0.12)"); gr.addColorStop(1, "rgba(255,200,120,0)"); c.fillStyle = gr; c.fillRect(0, 0, W, W); });
+  const charco = at(mesh(new THREE.PlaneGeometry(3.8, 3.8).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: charcoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), false), PX, 0.012, PZ); scene.add(charco);
+  // Polillas que dan vueltas a la lámpara.
+  const polillas = [0, 1, 2, 3].map(() => { const p = mesh(G.sph(0.025, 6), new THREE.MeshBasicMaterial({ color: "#fff0c8" }), false); scene.add(p); return p; });
+  // ---- La caja perdida.
+  const CJ = { w: 0.5, h: 0.34, d: 0.3 };
+  const cj = caja({ ancho: CJ.w, alto: CJ.h, fondo: CJ.d, color: "#b98a58" }); scene.add(cj);
+  const cjBase = new THREE.Vector3(PX, 0.0, PZ + 0.05);
+  // ---- El auto Delivery Rush con maleta (tapa con bisagra) y luces.
+  const SA = 1.45;
+  const av = new THREE.Group(); scene.add(av); av.rotation.y = PI / 2; // hacia +x
+  const ai = new THREE.Group(); av.add(ai);
+  const car = auto(); car.scale.setScalar(SA); ai.add(car);
+  const yB = 0.58, top = yB + 0.38;
+  // Maleta: la bisagra va al pie del vidrio de atrás (z -0.88) y la tapa llega
+  // al borde de atrás. Un bloque plano rellena la curva de la carrocería para
+  // que el hueco quede sobre una superficie lisa y la caja (0.3 de fondo) quepa
+  // entera: entra por arriba sin cruzar nada.
+  const negroAuto = mat(DRC.cuerpo, { r: 0.42 });
+  const ZH = -0.88, LT = 0.27, ZM = ZH - LT / 2;
+  car.add(at(mesh(G.box(1.08, 0.16, 0.3, 0.03), negroAuto), 0, top - 0.08, -1.0));
+  // Hueco: paredes oscuras y piso de cartón con luz cálida de maleta.
+  const huecoT = canvasTex(256, 128, (c, W, H) => {
+    c.fillStyle = "#120c08"; c.fillRect(0, 0, W, H);
+    const gr = c.createRadialGradient(W / 2, H / 2, 6, W / 2, H / 2, W * 0.5); gr.addColorStop(0, "#a8743f"); gr.addColorStop(0.55, "#5a3a1e"); gr.addColorStop(1, "rgba(18,12,8,0)");
+    c.fillStyle = gr; c.fillRect(10, 10, W - 20, H - 20);
+    c.strokeStyle = "#060404"; c.lineWidth = 12; c.strokeRect(6, 6, W - 12, H - 12);
+  });
+  const hueco = at(mesh(new THREE.PlaneGeometry(0.98, LT - 0.03).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: huecoT, emissive: "#ffb066", emissiveMap: huecoT, emissiveIntensity: 0.0, roughness: 0.9 }), false), 0, top + 0.004, ZM); car.add(hueco);
+  const bisagra = at(new THREE.Group(), 0, top + 0.002, ZH); car.add(bisagra);
+  const tapa = at(mesh(G.box(1.04, 0.045, LT, 0.018), negroAuto), 0, 0.0225, -LT / 2); bisagra.add(tapa);
+  // Forro gris claro por dentro de la tapa (se ve cuando está abierta) y franja naranja en el borde.
+  bisagra.add(at(mesh(new THREE.BoxGeometry(0.9, 0.006, LT - 0.06), mat("#5b606b", { r: 0.75 }), false), 0, -0.002, -LT / 2));
+  bisagra.add(at(mesh(new THREE.BoxGeometry(1.05, 0.024, 0.04), mat(DRC.naranja, { r: 0.5 })), 0, 0.024, -LT + 0.022));
+  // «DR» blanco encima de la tapa (se lee cuando se cierra).
+  const drTapa = calcoA(texDR(null, "#ffffff", 256, 160, 120), 0.26, 0.16); drTapa.rotation.set(-PI / 2, 0, PI); drTapa.position.set(0, 0.047, -LT / 2 + 0.01); bisagra.add(drTapa);
+  // «DR» naranja en las puertas del lado de la cámara (el auto se reconoce de costado).
+  const drPuerta = calcoA(texDR(DRC.naranja, "#ffffff", 256, 160, 110), 0.36, 0.225); drPuerta.position.set(-0.556, yB + 0.1, -0.12); drPuerta.rotation.y = -PI / 2; car.add(drPuerta);
+  // Luz de maleta (cálida, sale del hueco cuando se abre).
+  const luzMaleta = new THREE.PointLight("#ffb46a", 0, 1.6, 2); luzMaleta.position.set(0, top + 0.12, ZM); car.add(luzMaleta);
+  // Luces de la escena para leer el auto negro de noche: relleno frío desde
+  // el lado de la cámara, contraluz que dibuja el borde del techo y la maleta.
+  const relleno = new THREE.DirectionalLight("#9fb4ff", 3.0); relleno.position.set(-7, 6, 7); scene.add(relleno);
+  const contra = new THREE.DirectionalLight("#b9c8ff", 2.2); contra.position.set(5, 6, -7); scene.add(contra);
+  // Haces de los faros (aditivos) y una luz que alumbra adelante.
+  const hazT = canvasTex(8, 256, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(255,244,210,0)"); gr.addColorStop(0.85, "rgba(255,244,210,0.55)"); gr.addColorStop(1, "rgba(255,244,210,0.0)"); c.fillStyle = gr; c.fillRect(0, 0, W, H); });
+  const hazM = new THREE.MeshBasicMaterial({ map: hazT, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  for (const s of [-1, 1]) { const hz = mesh(new THREE.CylinderGeometry(0.06, 0.7, 3.2, 20, 1, true), hazM, false); hz.rotation.x = PI / 2 + 0.06; hz.position.set(s * 0.36, yB + 0.15, 1.15 + 1.6); car.add(hz); }
+  const faros = new THREE.SpotLight("#fff1d0", 40, 12, 0.5, 0.6, 2); faros.position.set(0, yB + 0.2, 1.2); car.add(faros); const fT = new THREE.Object3D(); fT.position.set(0, 0, 5); car.add(fT); faros.target = fT;
+  const polvo = [0, 1].map((i) => { const d = dustPuff(10, "#6d6355", 3230 + i); scene.add(d); return d; });
+  // ---- Radar: consola a pantalla completa pegada a la cámara.
+  const radar = new THREE.Group(); camera.add(radar);
+  const D = 2.0, hV = 2 * D * Math.tan((camera.fov * PI) / 360), wV = hV * camera.aspect;
+  radar.position.z = -D;
+  const zoom = new THREE.Group(); radar.add(zoom);
+  const panelT = canvasTex(540, 960, (c, W, H) => {
+    const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#04150d"); gr.addColorStop(1, "#020a06"); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(60,255,140,0.07)"; c.lineWidth = 1;
+    for (let y = 0; y < H; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    for (let x = 0; x < W; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  });
+  const panelM = new THREE.MeshBasicMaterial({ map: panelT, transparent: true, toneMapped: false, depthTest: false, depthWrite: false, fog: false });
+  const panel = mesh(new THREE.PlaneGeometry(wV * 1.04, hV * 1.04), panelM, false); panel.renderOrder = 50; zoom.add(panel);
+  const RR = 0.268, YR = 0.0; // radio del disco (unos 800 px: de y 560 a 1360) y centro en el cuadro
+  const radC = document.createElement("canvas"); radC.width = radC.height = 1024;
+  const radT = new THREE.CanvasTexture(radC); radT.colorSpace = THREE.SRGBColorSpace;
+  const discoM = new THREE.MeshBasicMaterial({ map: radT, transparent: true, toneMapped: false, depthTest: false, depthWrite: false, fog: false });
+  const disco = at(mesh(new THREE.CircleGeometry(RR, 96), discoM, false), 0, YR, 0.001); disco.renderOrder = 51; zoom.add(disco);
+  const aroM = new THREE.MeshBasicMaterial({ color: "#1f5a3a", transparent: true, toneMapped: false, depthTest: false, depthWrite: false, fog: false });
+  const aro = at(mesh(new THREE.RingGeometry(RR, RR + 0.022, 96), aroM, false), 0, YR, 0.002); aro.renderOrder = 52; zoom.add(aro);
+  const aro2M = aroM.clone(); aro2M.color.set("#3cff8c"); aro2M.opacity = 0.6;
+  const aro2 = at(mesh(new THREE.RingGeometry(RR - 0.004, RR + 0.002, 96), aro2M, false), 0, YR, 0.003); aro2.renderOrder = 53; zoom.add(aro2);
+  // Barrido: una vuelta cada 1.2 s; el punto queda donde pasa la línea en «recuperar» (2.42).
+  const T_PING = 2.42, VUELTA = 1.2;
+  const angBarrido = (t) => -PI / 2 + ((t - 1.5) / VUELTA) * PI * 2;
+  const angPunto = angBarrido(T_PING), radPunto = 0.52;
+  const blipXY = [Math.cos(angPunto) * radPunto, -Math.sin(angPunto) * radPunto]; // en unidades del disco (−1..1, y arriba)
+  const ruido = Array.from({ length: 22 }, () => [r() * PI * 2, 0.15 + r() * 0.8, 0.3 + r() * 0.7]);
+  function dibujarRadar(t) {
+    const c = radC.getContext("2d"), W = 1024, C = 512, Rr = 500;
+    c.clearRect(0, 0, W, W);
+    const fondo = c.createRadialGradient(C, C, 0, C, C, Rr); fondo.addColorStop(0, "#0a3a20"); fondo.addColorStop(1, "#03190d");
+    c.fillStyle = fondo; c.beginPath(); c.arc(C, C, Rr, 0, PI * 2); c.fill();
+    c.strokeStyle = "rgba(80,255,150,0.35)"; c.lineWidth = 3;
+    for (const k of [0.25, 0.5, 0.75]) { c.beginPath(); c.arc(C, C, Rr * k, 0, PI * 2); c.stroke(); }
+    c.beginPath(); c.moveTo(C - Rr, C); c.lineTo(C + Rr, C); c.moveTo(C, C - Rr); c.lineTo(C, C + Rr); c.stroke();
+    for (let i = 0; i < 72; i++) { const a = (i / 72) * PI * 2, l = i % 6 ? 14 : 30; c.beginPath(); c.moveTo(C + Math.cos(a) * (Rr - l), C + Math.sin(a) * (Rr - l)); c.lineTo(C + Math.cos(a) * Rr, C + Math.sin(a) * Rr); c.stroke(); }
+    // Estela del barrido (degradado cónico) y la línea.
+    const a = angBarrido(t);
+    c.save(); c.beginPath(); c.arc(C, C, Rr, 0, PI * 2); c.clip();
+    const cg = c.createConicGradient(a - 1.6, C, C);
+    cg.addColorStop(0, "rgba(60,255,140,0)"); cg.addColorStop(0.2546, "rgba(60,255,140,0.55)"); cg.addColorStop(0.2547, "rgba(60,255,140,0)"); cg.addColorStop(1, "rgba(60,255,140,0)");
+    c.fillStyle = cg; c.fillRect(0, 0, W, W); c.restore();
+    c.strokeStyle = "rgba(170,255,200,0.95)"; c.lineWidth = 6; c.beginPath(); c.moveTo(C, C); c.lineTo(C + Math.cos(a) * Rr, C + Math.sin(a) * Rr); c.stroke();
+    // Ecos de ruido que brillan cuando pasa la línea.
+    const pasado = (ang) => (((a - ang) % (PI * 2)) + PI * 2) % (PI * 2);
+    for (const [ang, rr, s] of ruido) {
+      const k = Math.exp(-pasado(ang) * 1.6) * s;
+      c.fillStyle = `rgba(120,255,170,${0.15 + 0.6 * k})`; c.beginPath(); c.arc(C + Math.cos(ang) * rr * Rr, C + Math.sin(ang) * rr * Rr, 7, 0, PI * 2); c.fill();
+    }
+    // El paquete: antes del ping es un eco débil; en el ping se enciende y late.
+    const bx = C + blipXY[0] * Rr, by = C - blipXY[1] * Rr;
+    const kp = seg(t, T_PING - 0.02, T_PING + 0.12, E.out);
+    const late = 1 + 0.15 * Math.sin((t - T_PING) * 18) * kp;
+    c.fillStyle = kp > 0 ? `rgba(255,255,255,${0.6 + 0.4 * kp})` : `rgba(120,255,170,${0.25 + 0.6 * Math.exp(-pasado(-angPunto) * 1.6)})`;
+    c.beginPath(); c.arc(bx, by, (12 + 14 * kp) * late, 0, PI * 2); c.fill();
+    if (kp > 0) {
+      c.fillStyle = "rgba(255,122,61,0.95)"; c.beginPath(); c.arc(bx, by, 11 * late, 0, PI * 2); c.fill();
+      for (let i = 0; i < 3; i++) {
+        const f = ((t - T_PING) * 1.8 + i / 3) % 1;
+        if (t - T_PING < i / 3 / 1.8) continue;
+        c.strokeStyle = `rgba(120,255,170,${0.9 * (1 - f)})`; c.lineWidth = 6; c.beginPath(); c.arc(bx, by, 20 + f * 110, 0, PI * 2); c.stroke();
+      }
+      // Mira que se cierra sobre el punto.
+      const km = seg(t, T_PING + 0.05, T_PING + 0.3, E.out), L = 70 - 30 * km, G2 = 34 - 12 * km;
+      c.strokeStyle = `rgba(255,255,255,${km})`; c.lineWidth = 5;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(bx + sx * G2, by + sy * (G2 + L * 0.4)); c.lineTo(bx + sx * G2, by + sy * G2); c.lineTo(bx + sx * (G2 + L * 0.4), by + sy * G2); c.stroke(); }
+    }
+    radT.needsUpdate = true;
+  }
+  // ---- Tiempos.
+  const TZ0 = 2.72, TZ1 = 3.02; // zoom al punto
+  const TA0 = 3.02, TFR = 3.36; // el auto entra y frena en «perdido»
+  const XF = 1.4 - ZM * SA; // centro del auto al frenar: la caja queda atrás y al lado de la maleta (lejos de la rueda)
+  const XA0 = -11;
+  const TAB = 3.38, TS0 = 3.56, TS1 = 3.86, TCI = 3.92, TCI1 = 4.04, TSAL = 4.16;
+  function posAuto(t) {
+    if (t < TFR) { const k = clamp((t - TA0) / (TFR - TA0)); return lerp(XA0, XF, 1 - (1 - k) * (1 - k)); }
+    if (t < TSAL) return XF;
+    const a = t - TSAL; return XF + 0.5 * 40 * a * a;
+  }
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  function update(t) {
+    // ---- Radar.
+    dibujarRadar(t);
+    const kz = seg(t, TZ0, TZ1, E.in);
+    const esc = 1 + 9 * kz;
+    zoom.scale.setScalar(esc);
+    const mz = seg(t, TZ0 - 0.1, TZ1, E.inOut);
+    zoom.position.set(-blipXY[0] * RR * esc * mz, -(YR + blipXY[1] * RR) * esc * mz, 0);
+    const op = 1 - seg(t, TZ0 + 0.12, TZ1, E.lin);
+    for (const m of [panelM, discoM, aroM, aro2M]) m.opacity = op * (m === aro2M ? 0.6 : 1);
+    radar.visible = op > 0.001;
+    // ---- Cámara del lote: desde arriba (como el radar) baja a tres cuartos.
+    // Desde arriba (como el radar) baja de cerca sobre la caja sola (3.15) y
+    // se abre hacia atrás y arriba cuando llega el auto: el auto queda arriba
+    // de la caja en el cuadro vertical.
+    const CAM = [
+      [2.78, [PX, 9.0, PZ + 0.6], [PX, 0.0, PZ]],
+      [3.15, [-0.8, 1.95, 3.1], [0.0, 0.3, -0.25], E.out],
+      // Se abre a tres cuartos desde atrás y a la izquierda del auto: se ven la
+      // maleta abierta de frente, el costado con «DR» y la caja que entra.
+      [3.5, [-2.5, 3.4, 6.3], [1.4, 1.4, -0.9], E.inOut],
+      [4.7, [-2.3, 3.35, 6.15], [1.6, 1.4, -0.95], E.inOutSine],
+    ];
+    const cc = (i) => key(t, CAM.map(([tt, c, , ez]) => [tt, c[i], ez])), ll = (i) => key(t, CAM.map(([tt, , l, ez]) => [tt, l[i], ez]));
+    const [sx, sy] = shake(t, TCI1 - 0.02, 0.05, 0.3);
+    camera.position.set(cc(0) + sx, cc(1) + sy, cc(2));
+    camera.lookAt(ll(0), ll(1), ll(2));
+    camera.updateProjectionMatrix();
+    // ---- Lámpara que titila un poco; polillas.
+    const tit = 1 - 0.12 * (Math.sin(t * 31) > 0.93 ? 1 : 0) - 0.04 * Math.sin(t * 7);
+    foco.intensity = 26 * tit; conoM.opacity = 0.06 * tit;
+    polillas.forEach((p, i) => { const a = t * (5 + i) + i * 1.7; p.position.set(PX + Math.cos(a) * (0.35 + 0.1 * i), HL - 0.1 + Math.sin(a * 1.7) * 0.15, PZ + Math.sin(a) * (0.35 + 0.1 * i)); });
+    hierbas.forEach((h, i) => { h.rotation.z = Math.sin(t * 1.8 + i) * 0.05; });
+    // ---- Auto: entra, frena con cabeceo, abre la maleta, la cierra y se va.
+    const xa = posAuto(t);
+    av.position.set(xa, 0, ZA);
+    car.userData.rodar(xa / SA);
+    av.visible = t > TA0 - 0.05;
+    const tras = t - TFR;
+    let cab = 0;
+    if (t > TFR - 0.12 && t < TFR) cab = 0.05 * seg(t, TFR - 0.12, TFR, E.out);
+    else if (t >= TFR) cab = 0.05 * Math.cos(tras * 16) * Math.exp(-tras * 7);
+    const golpe = t > TCI1 ? 0.025 * Math.sin((t - TCI1) * 40) * Math.exp(-(t - TCI1) * 12) : 0;
+    const arranca = t > TSAL ? -0.05 * seg(t, TSAL, TSAL + 0.12, E.out) * (1 - seg(t, TSAL + 0.25, TSAL + 0.5)) : 0;
+    const th = cab + arranca, zp = th >= 0 ? 1.12 * SA : -1.12 * SA;
+    ai.rotation.x = th; ai.position.set(0, zp * Math.sin(th) + golpe * 0.4, zp - zp * Math.cos(th));
+    // Tapa: se abre con rebote y se cierra de golpe.
+    const ab = t < TAB ? 0 : t < TCI ? E.outBack(seg(t, TAB, TAB + 0.18, E.lin)) : 1 - seg(t, TCI, TCI1, E.in);
+    bisagra.rotation.x = 1.45 * ab;
+    hueco.material.emissiveIntensity = 0.55 * clamp(ab * 3);
+    luzMaleta.intensity = 1.4 * clamp(ab * 3) * (1 - seg(t, TCI1 - 0.04, TCI1));
+    polvo[0].position.set(XF - 1.0 * SA, 0.05, ZA + 0.5); polvo[0].update(seg(t, TFR - 0.12, TFR + 0.6, E.lin), 1.0);
+    polvo[1].position.set(XF - 1.0 * SA, 0.05, ZA + 0.3); polvo[1].update(seg(t, TSAL, TSAL + 0.6, E.lin), 1.2);
+    // ---- La caja: tiembla sola, se agacha, salta en arco con una vuelta y cae en la maleta.
+    av.updateMatrixWorld(true);
+    car.localToWorld(tmp.set(0, top, ZM));
+    const meta = tmp.clone();
+    if (t < TS0) {
+      const tiembla = 0.012 * Math.sin(t * 40) * seg(t, 3.0, 3.2) * (1 - seg(t, 3.35, 3.45));
+      const ag = seg(t, TS0 - 0.16, TS0, E.out); // anticipación (squash)
+      cj.position.copy(cjBase); cj.rotation.set(0, tiembla * 4, tiembla);
+      cj.scale.set(1 + 0.16 * ag, 1 - 0.24 * ag, 1 + 0.16 * ag);
+    } else if (t < TS1) {
+      // Sube casi recta, cruza alta por encima del costado del auto (el piso de
+      // la caja siempre sobre el techo de la carrocería), termina la vuelta en
+      // el aire y baja derecha al hueco de la maleta abierta.
+      const k = (t - TS0) / (TS1 - TS0);
+      const p0 = cjBase, p1 = meta, kl = E.inOut(k);
+      const kg = E.out(clamp(k / 0.8));
+      cj.rotation.set(-PI * 2 * kg, PI / 2 * kg, 0);
+      enCentro(cj, tmp2.set(lerp(p0.x, p1.x, kl), lerp(p0.y, p1.y + 0.02, k) + 4 * 1.6 * k * (1 - k), lerp(p0.z, p1.z, kl)), CJ.h);
+      const st = Math.sin(k * PI); // estira en el aire
+      cj.scale.set(1 - 0.12 * st, 1 + 0.2 * st, 1 - 0.12 * st);
+    } else {
+      // Rebote adentro de la maleta y se hunde.
+      const a = t - TS1;
+      const rb = Math.abs(Math.sin(Math.min(a / 0.14, 1) * PI)) * 0.08 * (a < 0.14 ? 1 : 0);
+      const hunde = seg(t, TS1 + 0.05, TCI, E.in) * (CJ.h + 0.02);
+      cj.position.set(meta.x, meta.y + rb - hunde, meta.z);
+      cj.rotation.set(0, PI / 2, 0);
+      const sq = Math.exp(-a * 14);
+      cj.scale.set(1 + 0.18 * sq, 1 - 0.25 * sq, 1 + 0.18 * sq);
+      cj.visible = t < TCI1 + 0.02;
+    }
+    if (t < TS1) cj.visible = true;
+  }
+  if (globalThis.__dbgA) globalThis.__dbgA.perdido = { THREE, scene, camera, car, cj, radar };
+  return { scene, camera, update, bloom: 0.85, envI: 0.25, vig: 0.38 };
+}
+
+// ======================================================================
+// 3 · NINJA (4.6 a 8.72 s)
+// ======================================================================
+// Mural de Miami (atardecer con sol a rayas, palmeras, olas y un flamenco).
+function muralTex() {
+  return canvasTex(2048, 512, (c, W, H) => {
+    const gr = c.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, "#ff8a5c"); gr.addColorStop(0.45, "#ff6f9e"); gr.addColorStop(0.75, "#a76bd6"); gr.addColorStop(1, "#4f5fc4");
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    for (const [cx, rs] of [[520, 170], [1500, 140]]) {
+      c.fillStyle = "#ffd23f"; c.beginPath(); c.arc(cx, H * 0.62, rs, PI, 0); c.fill();
+      c.fillStyle = "#ff6f9e"; for (let i = 0; i < 4; i++) c.fillRect(cx - rs, H * 0.62 - 24 - i * 34, rs * 2, 10 + i * 2);
+    }
+    c.fillStyle = "#3fae9f";
+    for (let x = 0; x < W; x += 120) { c.beginPath(); c.moveTo(x, H * 0.78); c.quadraticCurveTo(x + 30, H * 0.72, x + 60, H * 0.78); c.quadraticCurveTo(x + 90, H * 0.84, x + 120, H * 0.78); c.lineTo(x + 120, H); c.lineTo(x, H); c.fill(); }
+    c.fillStyle = "#2a8f86"; c.fillRect(0, H * 0.88, W, H * 0.12);
+    const palma = (x, h, s) => {
+      c.strokeStyle = "#2b1f3a"; c.lineWidth = 16 * s; c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x + 40 * s, H - h * 0.5, x + 20 * s, H - h); c.stroke();
+      c.fillStyle = "#2b1f3a";
+      for (let i = 0; i < 7; i++) { const a = -PI + (i / 6) * PI; c.beginPath(); c.ellipse(x + 20 * s + Math.cos(a) * 70 * s, H - h + Math.sin(a) * 30 * s + 18 * s, 80 * s, 16 * s, a * 0.6, 0, PI * 2); c.fill(); }
+    };
+    palma(180, 380, 1); palma(980, 330, 0.85); palma(1260, 400, 1.05); palma(1900, 350, 0.9);
+    c.fillStyle = "#ff4f8b";
+    c.beginPath(); c.ellipse(760, H * 0.6, 46, 30, 0.2, 0, PI * 2); c.fill();
+    c.strokeStyle = "#ff4f8b"; c.lineWidth = 9; c.beginPath(); c.moveTo(790, H * 0.57); c.quadraticCurveTo(830, H * 0.4, 800, H * 0.36); c.stroke();
+    c.beginPath(); c.moveTo(752, H * 0.66); c.lineTo(752, H * 0.86); c.moveTo(770, H * 0.66); c.lineTo(778, H * 0.86); c.stroke();
+  });
+}
+// Seto en macetero (base y = 0, ancho w). userData.hojas (para sacudirlo).
+function seto(w = 1.6, sem = 5) {
+  const g = new THREE.Group(), r = prng(sem);
+  g.add(at(mesh(G.box(w, 0.5, 0.9, 0.06), mat("#fbf6ee", { r: 0.8 })), 0, 0.25, 0));
+  g.add(at(mesh(G.box(w + 0.06, 0.07, 0.96, 0.03), mat("#3fae9f", { r: 0.75 })), 0, 0.5, 0));
+  const hojas = new THREE.Group(); hojas.position.y = 0.5; g.add(hojas);
+  const verdes = [mat("#3f8f3d", { r: 0.85 }), mat("#4fa548", { r: 0.85 }), mat("#367f36", { r: 0.85 })];
+  const n = Math.round(w * 9);
+  for (let i = 0; i < n; i++) {
+    const rr = 0.2 + r() * 0.12, b = at(mesh(G.sph(rr, 14), verdes[i % 3]), -w / 2 + 0.15 + (w - 0.3) * r(), 0.12 + r() * 0.42, (r() - 0.5) * 0.55);
+    b.scale.y = 0.9; hojas.add(b);
+  }
+  const flor = ["#ff6fa8", "#ffd23f", "#ffffff"];
+  for (let i = 0; i < n * 2; i++) hojas.add(at(mesh(G.sph(0.035, 6), mat(flor[i % 3], { r: 0.6 }), false), -w / 2 + 0.15 + (w - 0.3) * r(), 0.35 + r() * 0.35, -0.3 + r() * 0.6));
+  g.userData.hojas = hojas;
+  return g;
+}
+// Cartel cómico «¡PAF!» (estrella amarilla con borde rojo), frente +z, ancho 1.
+function pafTex() {
+  return canvasTex(512, 512, (c, W) => {
+    const C = W / 2, n = 12;
+    c.beginPath();
+    for (let i = 0; i <= 2 * n; i++) { const a = (i / (2 * n)) * PI * 2 - PI / 2, rr = i % 2 ? 150 : 240 - (i % 4 === 0 ? 20 : 0); const x = C + Math.cos(a) * rr, y = C + Math.sin(a) * rr * 0.9; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.closePath(); c.fillStyle = "#ffe14d"; c.fill(); c.lineWidth = 16; c.strokeStyle = "#e4401f"; c.stroke();
+    c.font = "700 128px Poppins"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 14; c.strokeStyle = "#ffffff"; c.strokeText("¡PAF!", C, C + 10);
+    c.fillStyle = "#0b0b0c"; c.fillText("¡PAF!", C, C + 10);
+  });
+}
+
+export async function ninja(ctx) {
+  const { scene, camera, key: sol } = stage({
+    top: "#74b0ea", bottom: "#ffd6ae", fog: "#ffd9b3", fogNear: 26, fogFar: 80,
+    keyColor: "#ffdfb4", key: 2.7, keyPos: [-5, 10, 8], rimColor: "#ffe7c8", rim: 1.0, rimPos: [6, 6, -7],
+    hemiTop: "#dbe8ff", hemiBottom: "#b8906a", hemi: 0.85, shadowSize: 7, fov: 40,
+  });
+  scene.add(camera);
+  const r = prng(3301);
+  // ---- Plaza con baldosas, muro con mural, maceteros y palmeras.
+  const bald = canvasTex(256, 256, (c, W) => {
+    const cols = ["#f3d9bd", "#eccdac"];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = cols[(i + j) % 2]; c.fillRect(i * 64, j * 64, 64, 64); }
+    c.strokeStyle = "#d9b994"; c.lineWidth = 3;
+    for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, W); c.stroke(); c.beginPath(); c.moveTo(0, i * 64); c.lineTo(W, i * 64); c.stroke(); }
+  }, { repeat: [20, 6] });
+  const piso = at(mesh(new THREE.PlaneGeometry(60, 18).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: bald, roughness: 0.92 }), false), 4, 0, 2); piso.receiveShadow = true; scene.add(piso);
+  scene.add(at(mesh(new THREE.PlaneGeometry(300, 200).rotateX(-PI / 2), mat("#e6cfae", { r: 0.95 }), false), 0, -0.02, 0));
+  const ZM = -3.4, HM = 3.6;
+  const mural = muralTex();
+  const muro = at(mesh(G.box(30, HM, 0.4, 0.06), mat("#f6e6c6", { r: 0.9 })), 4, HM / 2, ZM - 0.2); scene.add(muro);
+  const pintura = at(mesh(new THREE.PlaneGeometry(26, 26 * 512 / 2048 * 0.98), new THREE.MeshStandardMaterial({ map: mural, roughness: 0.85 }), false), 4, 0.15 + (26 * 512 / 2048 * 0.98) / 2, ZM + 0.005); pintura.receiveShadow = true; scene.add(pintura);
+  scene.add(at(mesh(G.box(30.2, 0.16, 0.6, 0.05), mat("#fbf6ee", { r: 0.8 })), 4, HM + 0.05, ZM - 0.2));
+  scene.add(at(mesh(G.box(30, 0.22, 0.46, 0.04), mat("#3fae9f", { r: 0.75 })), 4, 0.11, ZM - 0.15));
+  // Edificios y palmeras detrás del muro.
+  const tras = ["#f4b9c4", "#a9d8f1", "#f6e6c6", "#ade6cf"];
+  for (let i = 0; i < 9; i++) { const h = 6 + r() * 5, w = 4 + r() * 2; scene.add(at(mesh(G.box(w, h, 3, 0.15), mat(tras[i % 4], { r: 0.9 })), -12 + i * 4.6, h / 2, -9 - r() * 2)); }
+  const palmas = [];
+  for (const [x, z, alto, sem] of [[-4.6, -4.4, 5.6, 1], [-0.6, -4.6, 6.2, 2], [3.4, -4.5, 5.4, 3], [7.4, -4.4, 6.0, 4]]) {
+    const p = palmera({ alto, semilla: 3340 + sem, inclinacion: 0.3, dir: r() * PI * 2, largoHoja: 2.0, hojas: 9 }); p.position.set(x, 0, z); scene.add(p); palmas.push(p);
+  }
+  for (let i = 0; i < 6; i++) { const c = cloud(3360 + i, 1.5 + r() * 0.8); c.position.set(-14 + i * 8, 14 + r() * 3, -30); scene.add(c); }
+  // Seto donde cae el aburrido (a la derecha) y otro a la izquierda.
+  const XS = 1.75, ZS = -2.35;
+  const setoA = seto(1.7, 11); setoA.position.set(XS, 0, ZS); scene.add(setoA);
+  const setoB = seto(1.3, 12); setoB.position.set(-4.4, 0, -2.6); scene.add(setoB);
+  // Bolardos y un banco a la izquierda.
+  for (const x of [-5.6, 4.0, 5.4]) scene.add(at(mesh(G.cyl(0.1, 0.12, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), x, 0.3, 1.1));
+
+  // ---- Personajes.
+  const ab = deliveryAburrido(); scene.add(ab);
+  const pechoAb = pechoDe(ab);
+  const CJ = { ancho: 0.5, alto: 0.34, fondo: 0.38 };
+  const cj = caja(CJ); // la caja del cliente
+  const pAbCarga = cargar(ab, cj, { y: 0.98, pose: { bend: 0.2 } });
+  const manosAbCarga = fotoManos(ab);
+  // La caja pasa a ser hija de la espalda (los brazos también lo son): así el
+  // latigazo de la espalda mueve caja y manos juntas.
+  ab.pose(pAbCarga); ab.updateMatrixWorld(true); ab.userData.spine.attach(cj);
+  const cjEnAb = { p: cj.position.clone(), q: cj.quaternion.clone() };
+  const nj = ninjaDR(); // ninja
+  const pechoNj = pechoDe(nj);
+  const manosNjLibre = fotoManos(nj);
+  const cjTmp = caja(CJ);
+  const pNjCarga = cargar(nj, cjTmp, { y: 1.0 });
+  const cjEnNinja = { p: cjTmp.position.clone(), q: cjTmp.quaternion.clone() };
+  nj.userData.body.remove(cjTmp);
+  const manosNjCarga = fotoManos(nj);
+  // Moto del ninja (sin caja de reparto: la caja cae en el portabultos).
+  const MX = -2.05, MZ = -1.45;
+  const mo = new THREE.Group(); scene.add(mo); mo.rotation.y = PI / 2; // hacia +x
+  const mp = at(new THREE.Group(), 0, 0, -0.7 * 1.12); mo.add(mp); // pivote del wheelie (contacto de la rueda de atrás)
+  const mq = at(new THREE.Group(), 0, 0, 0.7 * 1.12); mp.add(mq);
+  const mt = moto({ caja: false }); mq.add(mt);
+  const pNjMoto = montar(mt, nj);
+  const njMontadoPos = nj.position.clone();
+  mt.remove(nj);
+  const manosNjMoto = fotoManos(nj);
+  ponerManos(manosNjLibre);
+  // Grupo de vuelo del ninja (para el salto mortal): el muñeco cuelga 0.9 bajo su centro.
+  const vuelo = new THREE.Group(); scene.add(vuelo);
+  // Centro de la parrilla de la moto (placa de 0.4 x 0.42 en y 0.905, z -0.96,
+  // escala 1.12): la caja queda apoyada encima, centrada, sin colgar atrás.
+  const RACK = new THREE.Vector3(0, (0.905 + 0.0175) * 1.12 - 0.004, -0.96 * 1.12);
+  // Barandita baja alrededor de la parrilla: la caja cae adentro y se lee apoyada y sujeta.
+  const cesta = at(new THREE.Group(), RACK.x, RACK.y, RACK.z); mq.add(cesta);
+  const metalC = mat("#8d929c", { r: 0.35, m: 0.6 });
+  for (const s of [-1, 1]) {
+    cesta.add(at(mesh(G.box(0.028, 0.075, 0.47, 0.012), metalC), s * 0.276, 0.03, 0));
+    cesta.add(at(mesh(G.box(0.58, 0.075, 0.028, 0.012), metalC), 0, 0.03, s * 0.222));
+    for (const z of [-1, 1]) cesta.add(at(mesh(G.cyl(0.016, 0.016, 0.1, 8), metalC), s * 0.276, 0.0, z * 0.222));
+  }
+  // Efectos.
+  const humo = dustPuff(14, "#f3efe8", 3311); scene.add(humo);
+  const polvoAt = dustPuff(10, "#d8c4a8", 3312); scene.add(polvoAt);
+  const golpe = new THREE.Group(); scene.add(golpe);
+  const estrella = mesh(estrellaGeo(10, 0.45, 1, 4), basico("#fff6c2"), false); estrella.renderOrder = 30; golpe.add(estrella);
+  const paf = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pafTex(), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }), false); paf.renderOrder = 31; scene.add(paf);
+  const polvos = [6.8, 6.95, 7.1, 7.25, 7.4].map((tp, i) => { const d = dustPuff(9, "#dcc7a8", 3320 + i); scene.add(d); d.userData.tp = tp; return d; });
+  const hojasSeto = dustPuff(10, "#4fa548", 3330); scene.add(hojasSeto);
+  const estelaM = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false });
+  const estelaN = new THREE.MeshBasicMaterial({ color: DRC.naranja, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+  const estelas = [];
+  for (let i = 0; i < 7; i++) { const e = mesh(new THREE.PlaneGeometry(1, i < 2 ? 0.05 : 0.03), i < 2 ? estelaN : estelaM, false); scene.add(e); e.userData.d = [0.25 + i * 0.22, (i % 3) * 0.12, 0.5 + r()]; estelas.push(e); }
+  const lineasVuelo = [];
+  for (let i = 0; i < 4; i++) { const e = mesh(new THREE.PlaneGeometry(1, 0.035), estelaM, false); scene.add(e); lineasVuelo.push(e); }
+
+  // ---- Tiempos (voz).
+  const TN0 = 4.88, TN1 = 5.12;          // el ninja cae del cielo y aterriza (antes de «Rush»)
+  const TSN0 = 5.3, TSN1 = 5.62;         // se acerca en puntitas
+  const TK0 = 5.66, TK = 5.92;           // carga la pierna y patea en «entregamos»
+  const HOLD = 0.17, TKF = TK + HOLD;    // congelado cómico del impacto (¡PAF!): todo se queda quieto
+  const TST0 = 5.3, TST1 = 5.5;          // el aburrido deja de caminar
+  const TDIP = 5.44, TWH = 5.6, TT = 5.68; // se agacha, da un latigazo atrás y suelta la caja por encima del hombro (sin mirar)
+  const TC = 6.32;                       // atrapa la caja
+  const TJ0 = 6.4, TJ1 = 6.7;            // salto mortal hasta la moto
+  const TBX = 6.43, TBR = 6.82;         // al saltar lanza la caja en un arco propio (más cerca de la cámara) al portabultos
+  const TW0 = 6.8, TW1 = 7.9;            // wheelie
+  const TFALL = 8.06, TSETO = 8.24;      // el aburrido cae en el seto
+  // ---- Trayectos.
+  // Aburrido: camina lento hacia +x y frena entre TST0 y TST1 (queda en x -0.108).
+  const VG = 0.62, XG0 = -0.108 - VG * (TST0 + (TST1 - TST0) / 2 - 4.4);
+  const sAb = (t) => t < TST0 ? t : t < TST1 ? TST0 + (t - TST0) - (t - TST0) ** 2 / (2 * (TST1 - TST0)) : TST0 + (TST1 - TST0) / 2;
+  const xAb = (t) => XG0 + VG * (sAb(t) - 4.4);
+  const NJ0 = -2.0, NJK = -1.12;         // ninja: aterriza y patea
+  const xNj = (t) => t < TSN0 ? NJ0 : lerp(NJ0, NJK, seg(t, TSN0, TK0 - 0.02, E.inOut)) + 0.1 * seg(t, TK - 0.06, TK, E.out) * (1 - seg(t, TKF + 0.1, TKF + 0.35));
+  // Vuelo del aburrido después del congelado: el centro del cuerpo hace un
+  // arco a la derecha y hacia el fondo (se achica) y sale por el costado del
+  // cuadro, dentro de la franja de la acción (no por arriba).
+  const XAB0 = -0.108 + 0.1, YAB0 = 1.15, TILT0 = 0.15;
+  const vueloAb = (a) => [XAB0 + 3.9 * a, YAB0 + 2.7 * a - 3.0 * a * a, 0.15 - 3.0 * a];
+  const giroAb = (a) => TILT0 + 11 * a;
+  const FIN_VUELO = 0.62;
+  const xMoto = (t) => t < TW0 ? MX : MX + 0.5 * 7.2 * (t - TW0) ** 2 + 0.6 * (t - TW0);
+  const wheelie = (t) => {
+    if (t < TW0) return 0;
+    const up = E.outBack(seg(t, TW0, TW0 + 0.28, E.lin)) * 0.5;
+    return up + 0.04 * Math.sin((t - TW0) * 9) * seg(t, TW0 + 0.3, TW0 + 0.5);
+  };
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), qtmp = new THREE.Quaternion();
+  // Coloca el árbol completo para un segundo t (personajes, moto, caja).
+  const pies = new THREE.Box3();
+  function apoyar(m, y = 0.0) {
+    m.updateMatrixWorld(true);
+    let ymin = Infinity;
+    for (const s of [-1, 1]) { pies.setFromObject(m.userData.legs[s].knee.children[1], true); ymin = Math.min(ymin, pies.min.y); }
+    m.position.y += y + 0.003 - ymin;
+  }
+  function ponerAburrido(t) {
+    ab.visible = true;
+    if (t < TK) {
+      // Camina lento, encorvado, con la caja; suspira (hombros y cabeza). Frena,
+      // se agacha un poco y, con los ojos cerrados y sin mirar, tira la caja
+      // del cliente por encima del hombro (latigazo de la espalda hacia atrás).
+      // Después se queda con los brazos arriba y los baja con desgano.
+      const ph = (xAb(t) - XG0) / 0.62;
+      const w = walk(ph + 0.1, 0.55 * (1 - seg(t, TST0, TST1 + 0.05, E.lin)));
+      ab.position.set(xAb(t), 0, 0.15); ab.rotation.set(0, PI / 2, 0); ab.scale.setScalar(1);
+      const suspiro = Math.max(0, Math.sin((t - 4.5) * 2.2)) ** 2;
+      const kd = seg(t, TDIP, TWH, E.inOut), kw = seg(t, TWH, TT, E.in);
+      const relaja = seg(t, TT + 0.06, TT + 0.24, E.inOut);
+      const bend = t < TT ? (pAbCarga.bend ?? 0) + 0.25 * kd * (1 - kw) - 0.6 * kw : lerp(-0.4, 0.12, relaja);
+      // Brazos: con la caja hasta soltarla; después arriba (lanzaron) y abajo.
+      const arriba = { shLx: -2.5, shRx: -2.6, shLy: 0, shRy: 0, shLz: 0.35, shRz: 0.35, elL: -0.35, elR: -0.3 };
+      const abajo = { shLx: 0.08, shRx: 0.12, shLy: 0, shRy: 0, shLz: 0.16, shRz: 0.16, elL: -0.25, elR: -0.3 };
+      const brazos = {};
+      if (t >= TT) {
+        const k1 = seg(t, TT, TT + 0.07, E.out), k2 = seg(t, TT + 0.12, TK - 0.02, E.inOut);
+        for (const n of Object.keys(arriba)) brazos[n] = lerp(lerp(pAbCarga[n] ?? (n.startsWith("el") ? -0.15 : n.endsWith("z") ? 0.12 : 0), arriba[n], k1), abajo[n], k2);
+      }
+      ponerManos(manosAbCarga);
+      const cierra = seg(t, TDIP, TWH) * (1 - seg(t, TT + 0.12, TT + 0.2)); // ojos cerrados al tirarla (ni mira)
+      ab.pose({ ...pAbCarga, ...brazos, bend, hipL: w.hipL, hipR: w.hipR, knL: w.knL, knR: w.knR, y: w.y * 0.6,
+        nod: 0.14 + 0.05 * suspiro + 0.03 * Math.sin(ph * PI * 2) - 0.25 * kw * (1 - relaja), look: -0.5 + 0.05 * Math.sin(t * 1.3), cock: 0.08 + 0.1 * relaja,
+        lean: Math.sin(ph * PI * 2) * 0.03 * (1 - seg(t, TST0, TST1)), blink: Math.max(0.5 + 0.08 * suspiro + 0.45 * cierra, blinkAt(t + 0.7, 1)), brow: -0.022 - 0.01 * suspiro,
+        smile: -0.75 - 0.2 * relaja, smileW: 0.85 + 0.2 * relaja });
+      respirar(pechoAb, t, 2.6, 0.02 + 0.015 * suspiro);
+      apoyar(ab, 0);
+    } else if (t < TKF) {
+      // ¡PAF! Congelado cómico: queda en el aire con los pies despegados,
+      // arqueado (el trasero adelante), brazos atrás, ojos enormes; vibra.
+      const k = (t - TK) / HOLD, vib = 0.012 * Math.sin((t - TK) * 120) * (1 - 0.5 * k);
+      const th = TILT0;
+      ab.rotation.set(0, PI / 2, 0);
+      ab.position.set(XAB0 + 0.06 * k + vib - 1.1 * Math.sin(th), YAB0 - 1.1 * Math.cos(th) + 0.02 * k, 0.15);
+      const sq = seg(t, TK, TK + 0.05, E.out);
+      ab.scale.set(1 + 0.08 * sq, 1 + 0.04 * sq, 1 - 0.16 * sq);
+      ponerManos(manosAbCarga);
+      ab.pose({ tilt: th, bend: -0.5 * sq, hipL: 0.35, hipR: 0.55, knL: 0.5, knR: 0.75, shLx: 0.9 * sq, shRx: 1.1 * sq, shLz: 0.5, shRz: 0.5, elL: -0.4, elR: -0.4,
+        nod: -0.35 * sq, look: -0.55, blink: 0, brow: 0.07, smile: 1.5, smileW: 0.5 });
+    } else if (t < TFALL) {
+      // ¡Vuela! Gira como rueda alrededor del centro del cuerpo (1.1 sobre los
+      // pies), de cabeza hacia adelante (la patada fue en el trasero), en un
+      // arco a la derecha que se ve entero y sale por el costado del cuadro.
+      const a = t - TKF, th = giroAb(a), [cx, cy, cz] = vueloAb(a);
+      ab.position.set(cx - 1.1 * Math.sin(th), cy - 1.1 * Math.cos(th), cz);
+      ab.rotation.set(0, PI / 2, 0);
+      const st = Math.exp(-a * 9);
+      ab.scale.set(1 - 0.12 * st, 1 + 0.2 * st, 1 - 0.12 * st);
+      ponerManos(manosAbCarga);
+      const fl = Math.sin(a * 30);
+      ab.pose({ tilt: th, lean: 0.2 * Math.sin(a * 7), hipL: -0.9 + 0.5 * fl, hipR: 0.4 - 0.5 * fl, knL: 0.9, knR: 0.6,
+        shLx: -2.6 + 0.4 * fl, shRx: -2.4 - 0.4 * fl, shLz: 0.9, shRz: 0.9, elL: -0.3, elR: -0.3, nod: -0.25, look: -0.5,
+        blink: 0, brow: 0.05, smile: 1.6, smileW: 0.55 });
+      ab.visible = a < FIN_VUELO;
+    } else {
+      // Cae de cabeza en el seto y patalea (sin dolor).
+      const a = t - TFALL, kf = clamp(a / (TSETO - TFALL));
+      const y0 = 5.0, y1 = 2.02;
+      const sacude = t > TSETO ? 0.05 * Math.sin((t - TSETO) * 30) * Math.exp(-(t - TSETO) * 5) : 0;
+      ab.position.set(XS + 0.1, lerp(y0, y1, kf * kf) + sacude, ZS - 0.32);
+      ab.rotation.set(0, 0, PI);
+      ab.scale.setScalar(1);
+      const pat = t > TSETO ? Math.sin((t - TSETO) * 16) : 0;
+      ab.pose({ hipL: 0.35 * pat, hipR: -0.35 * pat, knL: 0.6 + 0.4 * pat, knR: 0.6 - 0.4 * pat, hipzL: 0.25, hipzR: 0.25, shLz: 0.1, shRz: 0.1, shLx: -3.0, shRx: -3.0, elL: -0.1, elR: -0.1, blink: 0, smile: 1.4, smileW: 0.6 });
+    }
+  }
+  function ponerNinja(t) {
+    const brillo = blinkAt(t + 2.3, 4);
+    nj.visible = t > TN0 - 0.02;
+    if (t < TJ0) {
+      // En el piso (o cayendo del cielo) mirando hacia +x.
+      if (nj.parent !== scene) scene.add(nj);
+      nj.rotation.set(0, PI / 2, 0); nj.scale.setScalar(1);
+      let y = 0, p;
+      const aterr = seg(t, TN1, TN1 + 0.2, E.lin);
+      const agach = Math.sin(aterr * PI * 0.5) * (1 - seg(t, TN1 + 0.14, TSN0 - 0.02, E.inOut));
+      if (t < TN1) {
+        const k = clamp((t - TN0) / (TN1 - TN0));
+        y = lerp(6.5, 0, k * k);
+        p = { hipL: -1.3, hipR: -0.3, knL: 1.8, knR: 0.7, shLx: -2.7, shRx: -2.7, shLz: 0.5, shRz: 0.5, elL: -0.2, elR: -0.2, nod: -0.3, brow: 0.02 };
+        nj.scale.set(1 - 0.08, 1 + 0.14, 1 - 0.08);
+      } else if (t < TSN0) {
+        // Aterrizaje de superhéroe: rodilla abajo y un puño al piso.
+        p = { y: -0.42 * agach, bend: 0.55 * agach, hipL: -1.2 * agach, knL: 2.0 * agach, hipR: 0.4 * agach, knR: 1.3 * agach, shRx: -0.6 * agach, shRz: 0.15, elR: -0.3, shLx: 0.5 * agach, shLz: 0.9 * agach, elL: -0.6 * agach,
+          nod: -0.25 * agach + 0.1, look: -0.85 * seg(t, TN1 + 0.1, TSN0, E.out), brow: 0.03 - 0.06 * seg(t, TN1 + 0.1, TSN0, E.out), twist: -0.2 * seg(t, TN1 + 0.1, TSN0, E.out) };
+        const sq = Math.exp(-(t - TN1) * 18) * (t > TN1 ? 1 : 0);
+        nj.scale.set(1 + 0.12 * sq, 1 - 0.2 * sq, 1 + 0.12 * sq);
+      } else if (t < TK0) {
+        // En puntitas: rodillas altas, manos arriba como garras, mirada pícara a la cámara.
+        const k = (t - TSN0) / (TSN1 - TSN0), ph = clamp(k) * 2;
+        const L = Math.max(0, Math.sin(ph * PI)), Rg = Math.max(0, -Math.sin(ph * PI));
+        p = { y: 0.04 + 0.08 * Math.abs(Math.sin(ph * PI)), bend: 0.25, hipL: -1.3 * L + 0.2 * Rg, knL: 1.7 * L, hipR: -1.3 * Rg + 0.2 * L, knR: 1.7 * Rg,
+          shLx: -1.6, shRx: -1.5, shLz: 0.5, shRz: 0.5, elL: -1.6, elR: -1.5, nod: 0.05, look: -0.7 + 0.25 * seg(t, TSN1, TK0), twist: -0.15, brow: -0.04, cock: 0.12 };
+      } else if (t < TKF + 0.12) {
+        // Carga la pierna (rodilla al pecho, inclinado atrás), suelta la patada,
+        // la aguanta estirada durante el congelado y vuelve.
+        const kw = seg(t, TK0, TK - 0.07, E.inOut), kk = seg(t, TK - 0.07, TK, E.out);
+        const vuelve = seg(t, TKF, TKF + 0.12, E.inOut);
+        p = { tilt: -0.25 * kw - 0.25 * kk * (1 - vuelve), bend: 0.1 - 0.1 * kk, hipR: lerp(-1.4 * kw, -1.75, kk) * (1 - vuelve), knR: lerp(2.0 * kw, 0.05, kk) * (1 - vuelve) + 0.2 * vuelve,
+          hipL: 0.1, knL: 0.25, shLx: -0.6 - 0.8 * kk, shRx: 0.6 * kk, shLz: 0.9, shRz: 0.6 + 0.4 * kk, elL: -1.2, elR: -0.4, nod: 0.05, look: -0.15 * (1 - kk), brow: -0.07, cock: 0 };
+      } else {
+        // Listo para atrapar: brazos adelante, mira la caja arriba; la atrapa y flexiona.
+        const kc = seg(t, TC - 0.04, TC + 0.02, E.out), fl = Math.exp(-Math.max(0, t - TC) * 10) * (t > TC ? 1 : 0);
+        const lev = seg(t, TKF + 0.04, TKF + 0.14, E.out) * (1 - kc);
+        const listo = { y: -0.08 * fl, bend: 0.1 + 0.15 * fl, hipL: -0.25 - 0.3 * fl, knL: 0.45 + 0.6 * fl, hipR: 0.15 - 0.3 * fl, knR: 0.35 + 0.6 * fl,
+          shLx: -1.9 * lev - 0.9 * (1 - lev), shRx: -1.9 * lev - 0.9 * (1 - lev), shLz: 0.25, shRz: 0.25, elL: -0.5, elR: -0.5,
+          nod: -0.45 * lev + 0.05, look: 0.0, brow: 0.04 * lev };
+        if (t >= TC) {
+          p = { ...pNjCarga, y: listo.y, bend: (pNjCarga.bend ?? 0), hipL: listo.hipL, knL: listo.knL, hipR: listo.hipR, knR: listo.knR, nod: 0.05, look: -0.55 * seg(t, TC + 0.02, TJ0), brow: 0.04 };
+        } else p = listo;
+      }
+      if (t >= TC) ponerManos(manosNjCarga); else ponerManos(manosNjLibre);
+      nj.position.set(xNj(t), y, 0.0);
+      const feliz = t < TN1 ? 0 : t < TSN0 ? seg(t, TN1 + 0.1, TSN0) : t < TK0 ? 0.85 : t < TKF + 0.12 ? 0.3 : t < TC ? 0.2 : seg(t, TC, TC + 0.1) * 0.95;
+      nj.userData.ojosFelices(feliz);
+      nj.pose({ ...p, blink: Math.max(brillo, feliz > 0.5 ? 0.08 : 0) });
+      if (t >= TN1) apoyar(nj, 0);
+      nj.userData.viento(t < TN1 ? 1 : t < TSN0 ? 0.6 * (1 - seg(t, TN1, TN1 + 0.25)) : t < TK0 ? 0.35 : 0.5 * seg(t, TK - 0.05, TK + 0.1) * (1 - seg(t, TKF + 0.15, TKF + 0.45)), t);
+    } else if (t < TJ1) {
+      // Salto mortal hacia atrás hasta el asiento.
+      if (nj.parent !== vuelo) vuelo.add(nj);
+      const k = (t - TJ0) / (TJ1 - TJ0);
+      mo.updateMatrixWorld(true);
+      mt.localToWorld(tmp.copy(njMontadoPos));
+      const ini = tmp2.set(xNj(TJ0), 0, 0);
+      const ke = E.inOut(k);
+      vuelo.position.set(lerp(ini.x, tmp.x, ke), lerp(0.9, tmp.y + 0.9, ke) + 4 * 1.1 * k * (1 - k), lerp(ini.z, tmp.z, ke));
+      vuelo.rotation.set(0, 0, PI * 2 * E.inOut(k));
+      nj.position.set(0, -0.9, 0); nj.rotation.set(0, PI / 2, 0); nj.scale.setScalar(1);
+      const tuck = Math.sin(k * PI);
+      const pm = pNjMoto;
+      const mez = (a, b) => lerp(a ?? 0, b ?? 0, seg(t, TJ0 + 0.18, TJ1, E.inOut));
+      nj.pose({ y: 0, bend: mez(0.5 * tuck, pm.bend), hipL: mez(-1.9 * tuck, pm.hipL), hipR: mez(-1.9 * tuck, pm.hipR), knL: mez(2.2 * tuck, pm.knL), knR: mez(2.2 * tuck, pm.knR),
+        hipzL: mez(0, pm.hipzL), hipzR: mez(0, pm.hipzR),
+        // Brazos: abrazan la caja durante el mortal y van al manubrio al soltarla.
+        ...Object.fromEntries(["shLx", "shRx", "shLy", "shRy", "shLz", "shRz", "elL", "elR"].map((n) => [n, lerp(pNjCarga[n] ?? (n.startsWith("el") ? -0.15 : n.endsWith("z") ? 0.12 : 0), pm[n] ?? 0, seg(t, TBX, TJ1, E.inOut))])),
+        nod: mez(-0.2, pm.nod), look: 0, blink: brillo, brow: 0.05 });
+      if (t < TBX) ponerManos(manosNjCarga); else ponerManos(manosNjMoto);
+      nj.userData.ojosFelices(0.9);
+      nj.userData.viento(0.9, t);
+    } else {
+      // Montado: se sacude al caer en el asiento y arranca en wheelie.
+      if (nj.parent !== mt) mt.add(nj);
+      nj.position.copy(njMontadoPos); nj.rotation.set(0, 0, 0); nj.scale.setScalar(1);
+      ponerManos(manosNjMoto);
+      const a = t - TJ1, rebote = 0.04 * Math.sin(a * 22) * Math.exp(-a * 9);
+      nj.position.y -= rebote;
+      const pm = pNjMoto;
+      nj.pose({ ...pm, nod: (pm.nod ?? 0) + 0.04 * Math.sin(t * 3) - 0.08 * seg(t, TW0, TW0 + 0.3) * (1 - seg(t, 7.5, 7.8)), look: -0.35 * seg(t, TJ1, TJ1 + 0.15) * (1 - seg(t, TW0 + 0.4, TW0 + 0.7)) - 0.15,
+        blink: brillo, brow: 0.05 - 0.07 * seg(t, TW0 - 0.1, TW0 + 0.1), cock: 0.06 });
+      nj.userData.ojosFelices(0.95);
+      nj.userData.viento(0.4 + 0.6 * seg(t, TW0, TW0 + 0.5), t);
+    }
+    respirar(pechoNj, t, 2.3, 0.018, 0.3);
+  }
+  function ponerMoto(t) {
+    mo.position.set(xMoto(t), 0, MZ);
+    mt.userData.rodar(xMoto(t) - MX);
+    mp.rotation.x = -wheelie(t);
+    // Se hunde al recibir al ninja.
+    const a = t - TJ1, carga = t > TJ1 ? 0.035 * Math.sin(Math.min(a * 14, PI)) * Math.exp(-a * 3) : 0;
+    mq.position.y = -carga;
+  }
+  function ponerCaja(t) {
+    if (t < TT) {
+      // En las manos del aburrido (hija de la espalda: se mueve con el latigazo y los brazos).
+      if (cj.parent !== ab.userData.spine) ab.userData.spine.add(cj);
+      cj.position.copy(cjEnAb.p); cj.quaternion.copy(cjEnAb.q); cj.scale.setScalar(1);
+      return;
+    }
+    if (t < TC) {
+      // La tiró por encima del hombro: sube dando una vuelta hacia atrás, se
+      // queda quieta en el aire durante el congelado y cae en las manos del ninja.
+      if (cj.parent !== scene) scene.add(cj);
+      const k = clamp(tVuelo(t) / tVuelo(TC));
+      cj.rotation.set(0, PI / 2, lerp(giroIni, PI * 2, k), "ZYX");
+      // Avanza rápido hacia el ninja al principio: en el congelado ya está arriba, entre los dos.
+      const kx = 1 - (1 - k) ** 2;
+      tmp.set(lerp(cIni.x, cFin.x, kx), lerp(cIni.y, cFin.y, k) + 4 * 1.6 * k * (1 - k) - CJ.alto / 2, lerp(cIni.z, cFin.z, kx));
+      enCentro(cj, tmp, CJ.alto);
+      cj.scale.setScalar(1);
+      return;
+    }
+    if (t < TBX) {
+      if (cj.parent !== nj.userData.body) nj.userData.body.add(cj);
+      cj.position.copy(cjEnNinja.p); cj.quaternion.copy(cjEnNinja.q); cj.scale.setScalar(1);
+      return;
+    }
+    if (t < TBR) {
+      if (cj.parent !== scene) scene.add(cj);
+      const k = (t - TBX) / (TBR - TBX);
+      mo.updateMatrixWorld(true);
+      const p1 = mq.localToWorld(tmp2.copy(RACK));
+      const p0 = cajaTiro;
+      cj.rotation.set(0, PI / 2, PI * 2 * E.inOut(k), "ZYX");
+      enCentro(cj, tmp.set(lerp(p0.x, p1.x, k), lerp(p0.y, p1.y, k) + 4 * 1.5 * k * (1 - k), lerp(p0.z, p1.z, k) + 1.15 * Math.sin(PI * k) ** 0.6), CJ.alto);
+      cj.scale.setScalar(1);
+      return;
+    }
+    if (cj.parent !== mq) mq.add(cj);
+    const a = t - TBR, sq = Math.exp(-a * 12);
+    cj.position.copy(RACK); cj.position.y += Math.abs(Math.sin(Math.min(a / 0.16, 1) * PI)) * 0.06 * (a < 0.16 ? 1 : 0);
+    cj.rotation.set(0, 0, 0);
+    cj.scale.set(1 + 0.14 * sq, 1 - 0.2 * sq, 1 + 0.14 * sq);
+  }
+  // Puntos de la caja fijados al armar (deterministas): salida, llegada y tiro.
+  // Tiempo de vuelo de la caja (casi quieta durante el congelado del impacto).
+  const tVuelo = (t) => t < TK ? t - TT : t < TKF ? TK - TT + 0.08 * (t - TK) : t - TT - HOLD * 0.92;
+  ponerAburrido(TT - 1e-4); ponerNinja(TT - 1e-4); ponerCaja(TT - 1e-4);
+  scene.updateMatrixWorld(true);
+  const cIni = cj.localToWorld(new THREE.Vector3(0, CJ.alto / 2, 0));
+  const giroIni = new THREE.Euler().setFromQuaternion(cj.getWorldQuaternion(new THREE.Quaternion()), "ZYX").z;
+  ponerNinja(TC + 1e-4); ponerMoto(TC); ponerCaja(TC + 1e-4);
+  scene.updateMatrixWorld(true);
+  const cFin = cj.localToWorld(new THREE.Vector3(0, CJ.alto / 2, 0));
+  ponerNinja(TBX - 1e-4); scene.updateMatrixWorld(true);
+  const cajaTiro = nj.userData.body.localToWorld(cjEnNinja.p.clone());
+
+  function update(t) {
+    ponerMoto(t);
+    ponerAburrido(t);
+    ponerNinja(t);
+    ponerCaja(t);
+    scene.updateMatrixWorld(true);
+    // ---- Humo y polvo al aterrizar el ninja.
+    humo.position.set(NJ0, 0.15, 0.0); humo.update(seg(t, TN1 - 0.02, TN1 + 0.7, E.lin), 1.6);
+    polvoAt.position.set(NJ0, 0.05, 0.2); polvoAt.update(seg(t, TN1, TN1 + 0.5, E.lin), 1.1);
+    // ---- Golpe: estrella blanca y «¡PAF!».
+    // Dura todo el congelado (TK a TKF) y se apaga cuando el aburrido sale volando.
+    const kg = seg(t, TK - 0.01, TK + 0.04, E.out), fg = 1 - seg(t, TKF, TKF + 0.1, E.lin);
+    golpe.position.set(xAb(TK) - 0.36, 0.95, 0.6);
+    golpe.scale.setScalar(Math.max(0.001, 0.5 * kg * (1 + 0.1 * Math.sin((t - TK) * 60) * (t < TKF ? 1 : 0) + 0.15 * (1 - fg))));
+    golpe.visible = t > TK - 0.01 && fg > 0; estrella.material.opacity = fg;
+    mirarCam(golpe, camera);
+    const kp = seg(t, TK, TK + 0.1, E.lin), fp = 1 - seg(t, TKF + 0.03, TKF + 0.1, E.lin);
+    paf.position.set(xAb(TK) + 0.72, 0.8, 0.8);
+    paf.scale.setScalar(Math.max(0.001, 1.05 * E.outBack(kp) * (1 + 0.04 * Math.sin((t - TK) * 26))));
+    paf.visible = t > TK && fp > 0; paf.material.opacity = fp;
+    mirarCam(paf, camera); paf.rotateZ(-0.12);
+    // Líneas de velocidad detrás del aburrido mientras vuela.
+    ab.updateMatrixWorld(true);
+    const aV = t - TKF;
+    lineasVuelo.forEach((l, i) => {
+      l.visible = aV > 0.03 && aV < FIN_VUELO && t < TFALL;
+      if (!l.visible) return;
+      const [cx0, cy0, cz0] = vueloAb(aV);
+      tmp.set(cx0, cy0, cz0);
+      const vy = 2.7 - 6.0 * aV;
+      const dir = tmp2.set(3.9, vy, -3.0).normalize();
+      const L = 0.5 + 0.15 * i;
+      l.position.copy(tmp).addScaledVector(dir, -L / 2 - 0.75).add(new THREE.Vector3(0, (i - 1.5) * 0.2, 0));
+      l.scale.set(L, 1, 1);
+      mirarCam(l, camera); l.rotateZ(Math.atan2(vy, 3.9));
+    });
+    // ---- Wheelie: polvo y estelas.
+    mt.updateMatrixWorld(true);
+    polvos.forEach((d) => {
+      const tp = d.userData.tp; d.position.set(xMoto(tp) - 0.75, 0.05, MZ + 0.1); d.update(seg(t, tp, tp + 0.6, E.lin), 1.2);
+    });
+    const vel = t > TW0 ? 7.2 * (t - TW0) + 0.6 : 0;
+    estelas.forEach((e, i) => {
+      const [dy, dz, f] = e.userData.d;
+      e.visible = t > TW0 + 0.1 && t < TW1 + 0.04;
+      if (!e.visible) return;
+      const L = Math.min(2.6, vel * 0.32) * (0.7 + 0.3 * Math.sin(t * 13 * f + i));
+      mt.localToWorld(tmp.set(0, i < 2 ? 0.82 : 0.4 + dy, -1.3));
+      e.position.set(tmp.x - L / 2, tmp.y, MZ + (i < 2 ? (i ? 0.12 : -0.12) : dz - 0.1));
+      e.scale.set(L, 1, 1); e.quaternion.set(0, 0, 0, 1);
+      e.material.opacity = i < 2 ? 0.75 : 0.5;
+    });
+    // ---- Seto: se sacude cuando cae el aburrido; hojas que saltan.
+    const ks = t > TSETO ? Math.exp(-(t - TSETO) * 4) : 0;
+    setoA.userData.hojas.scale.set(1 + 0.08 * ks * Math.sin((t - TSETO) * 30), 1 - 0.1 * ks, 1);
+    hojasSeto.position.set(XS, 1.0, ZS + 0.2); hojasSeto.update(seg(t, TSETO, TSETO + 0.55, E.lin), 1.3);
+    // ---- Ambiente.
+    palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.4) * 0.012; });
+    // ---- Cámara: sigue la acción (aburrido → patada → salto → wheelie → seto).
+    // En la patada la cámara se abre: se ven la caja en el aire, el congelado
+    // y el arco entero del aburrido volando a la derecha.
+    const cx = key(t, [[4.5, -0.95], [5.2, -1.05], [5.55, -0.85], [5.85, -0.6], [TKF, -0.5], [6.35, -0.85], [6.75, -1.55], [7.0, -1.3], [7.6, 0.2], [7.95, 0.9], [8.25, 1.45], [8.9, 1.55]]);
+    const cd = key(t, [[4.5, 7.0], [5.1, 7.6], [5.5, 8.4], [5.85, 10.4], [TKF, 10.7], [6.45, 10.2], [6.75, 9.3], [7.6, 9.6], [7.95, 9.0], [8.25, 7.0], [8.9, 6.7]]);
+    const cy = key(t, [[4.5, 1.2], [5.5, 1.3], [5.85, 1.6], [TKF, 1.6], [6.45, 1.35], [6.75, 1.15], [7.9, 1.15], [8.25, 1.05], [8.9, 1.05]]);
+    const [sx, sy] = shake(t, TKF - 0.02, 0.1, 0.3);
+    const [sx2, sy2] = shake(t, TSETO, 0.06, 0.3);
+    camera.position.set(cx + 0.55 + sx + sx2, cy + 1.55 + sy + sy2, cd);
+    camera.lookAt(cx, cy, -0.6);
+    camera.updateProjectionMatrix();
+    sol.position.set(cx - 5, 10, 8); sol.target.position.set(cx, 0, 0); sol.target.updateMatrixWorld();
+  }
+  if (globalThis.__dbgA) globalThis.__dbgA.ninja = { THREE, scene, camera, ab, nj, mt, cj };
+  return { scene, camera, update, bloom: 0.4, envI: 0.6, vig: 0.26 };
+}
