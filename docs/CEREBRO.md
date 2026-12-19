@@ -2081,6 +2081,29 @@ las trampas técnicas.
     Biblioteca el mismo día que Junior lo aprueba. La Biblioteca es
     privada; el repo, no. Nunca queda solo en el scratchpad.
 
+- **Personajes 3D revisados con un solo cuadro de la vista previa**
+  (2026-12-19, Delivery Rush: clientes).
+  - Qué pasó: Junior vio cosas flotando («la muchacha que se voltea»).
+    Los agentes de escenas daban fallas por arregladas mirando un cuadro
+    suelto de la vista previa (`foto.cjs`). En el MP4 seguían ahí: giros y
+    objetos que saltan en 1–2 cuadros, cambios de modelo en un giro,
+    teléfonos y vasos que no se agarran. Además `foto.cjs` a veces hacía el
+    seek antes de que la escena estuviera armada y daba cuadros viejos o
+    negros.
+  - Costó: cinco rondas de arreglos con render de 40 minutos y dos
+    auditores cada una.
+  - Regla:
+    - todo video con personajes pasa por una auditoría aparte de caras y
+      personajes (decisión de Junior), además de la general;
+    - todo movimiento o cambio dura al menos 6 cuadros (0.2 s); nada
+      aparece ni desaparece de golpe;
+    - lo que un personaje lleva es hijo de su mano y los dedos lo rodean;
+    - el arreglo se comprueba con un render real corto del tramo (hyperframes
+      render --start --end) mirado a 30 fps, no con un cuadro suelto;
+    - un mismo personaje es un solo modelo en todos los cuadros;
+    - antes de pedirle a un auditor que cambie algo de la historia, se
+      relee lo que Junior pidió (el «mismo aburrido» se cambió por error).
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

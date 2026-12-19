@@ -8,6 +8,78 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **19 dic · Delivery Rush clientes terminado en la versión 6.** «El de
+  Delivery Rush ya está terminado». Se paró la ronda 7 de arreglos de
+  personajes y quedó la v6 (55.4 s). Biblioteca: ficha
+  `delivery-rush-clientes`. Sigue la versión en inglés con «Junior English».
+
+- **19 dic · Oferta nueva: plan «Citas», diseño $0 y hosting $60/mes.**
+  Pedido: video de 30 s para redes («nuestra compañía de marketing está en
+  Miami, ha tenido que sobrevivir en uno de los mercados más agresivos de
+  Estados Unidos y hemos agilizado nuestros procesos a tal punto que te podemos
+  dar un website gratis para citas») y página en el website con cuestionario y
+  Stripe. Decisiones:
+  - Es un **plan nuevo «Citas»** de alcance fijo (servicios, reservas en el
+    calendario del negocio y del cliente, recordatorio por texto 1 hora
+    antes). **Esencial ($250/mes + $500) sigue** para sitios más grandes.
+  - **$60/mes de hosting**; **$20 una sola vez si no tiene dominio**. La
+    renovación anual del dominio va **incluida en los $60**; el dominio queda
+    a nombre del cliente.
+  - **Sin plazo mínimo:** «el website está activo hasta que dejen de pagar,
+    esos $60 es de hosting». Si deja de pagar, se apaga con el interruptor
+    (kit de apagado, portal pestaña Websites).
+  - Borrador por correo en **menos de 1 día**; hasta **3 cambios sin costo**;
+    la mensualidad empieza **cuando aprueba el borrador**.
+  - **SMS incluidos con tope** (300 recordatorios al mes). Twilio lo lleva
+    otro chat: aquí solo se deja el punto de conexión.
+  - Todo sitio nuevo sale con el kit de apagado instalado.
+  - En los anuncios se dice «diseño $0» y «solo pagas $60/mes de hosting»,
+    nunca «website gratis» solo.
+  Brief: `docs/vendito/briefs/2026-12-19-web-citas-60.md`.
+
+- **19 dic · Delivery Rush clientes: v2 aprobado y versión en inglés.**
+  «Aprobado, me encanta. Hazlo en inglés también», con su voz en inglés de
+  ElevenLabs («Junior English», `LIk5CvjmkhfLaqKF2DZt`), no la «Junior v2».
+  Antes de publicar: «audita las caras y los personajes [...] más que todo en
+  el de la muchacha que se voltea, cosas flotando». Primero se arreglan los
+  personajes del video en español, después el inglés sale de ese mismo video.
+
+- **19 dic · Delivery Rush: la zona se dice «Florida», nunca «Miami-Dade».**
+  «Deja de decir miami-dade. solo deja south florida», y enseguida
+  «florida mejor dicho». En pantalla, portada, pies de video y hashtags va
+  «Florida» (#Florida, #TrabajoEnFlorida). Ya cambiado en el video de
+  clientes (tarjeta final y portada) y en los pies de clientes y conductores.
+  El video de conductores ya publicado dice Miami-Dade en la voz y en
+  pantalla: Junior decidió «Dejarlo así» (no se rehace).
+
+- **18 dic · Delivery Rush: video para atraer clientes.** «Ahora necesito
+  otro video para atraer clientes». Es para personas y negocios, en español
+  y con su voz, en el mismo estilo del de conductores (unos 30 s, 3D y con
+  vectores). Se puede decir «desde $2 por milla». El llamado, en sus
+  palabras: «si no necesita una entrega, que nos sigan, algún día
+  necesitarán nuestro servicio» (Instagram @deliveryrushfl). Brief:
+  `docs/vendito/briefs/2026-12-18-delivery-rush-clientes.md`.
+- **18 dic · Delivery Rush clientes: guion de Junior, animado y chistoso.**
+  Cambió la v4 por su propia historia: flores que caen en una caja en la
+  parte de atrás de una moto; un radar encuentra el paquete perdido de noche
+  bajo una sola luz y salta a la maleta de un auto; un delivery aburrido con
+  cara larga y un ninja de Delivery Rush que lo patea, agarra la caja, cae en
+  su moto y se va en wheelie; el aburrido deja el paquete en una casa
+  abandonada (tachado) y el nuestro llama para localizar a quien lo recibe;
+  «tu conductor se queda con el 85 %: está motivado», foto al recoger y al
+  entregar, «en contacto directo con él… o ella» (se voltea una mujer de pelo
+  corto que sonríe: «que la gente vea que también hay mujeres en nuestro
+  staff»); la oferta desde $2 la milla, el conductor contraoferta $4 y
+  sonríe, «si estás dispuesto a esperar, haces la entrega dentro de tu
+  presupuesto»; apoya la economía local; «no pasa nada, síguenos, algún día
+  completaremos una misión para ti». Se quita «lo sigues en vivo».
+- **18 dic · Delivery Rush clientes: el mensaje es la misión, no «llaves y
+  papeles».** El principio son flores para esa persona especial, o
+  conseguir o recuperar ese paquete perdido. En sus palabras: «no solo somos
+  delivery, completamos la misión, o por lo menos lo intentamos hasta fallar
+  realmente; no dejamos tu paquete tirado en una esquina porque no
+  conseguimos a quién entregarlo; no trabajamos con cantidad, somos un
+  delivery privado, ofrecemos calidad».
 - **18 dic · Delivery Rush conductores: video aprobado y ya publicado.**
   «Aprobado, ya lo usé de hecho». Queda la versión de 34 s con el cierre
   «Aplica hoy. Puedes estar activo mañana.» y deliveryrushflorida.com/apply.
@@ -495,6 +567,30 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Siempre
 
+- **Voz de Junior en inglés (19 dic 2026):** «Junior English»
+  (`LIk5CvjmkhfLaqKF2DZt`). En español, «Junior v2».
+- **Auditar caras y personajes antes de publicar (19 dic 2026).** Cada video
+  con personajes 3D pasa una revisión aparte de caras, manos y objetos que
+  llevan (nada flotando, nada que atraviese, pelo igual de frente y de
+  espaldas).
+
+- **Delivery Rush se ubica en «Florida» (19 dic 2026).** Nunca «Miami-Dade» en
+  textos, voz, pantalla ni hashtags de Delivery Rush.
+
+- **Ver cada versión junto con el auditor (18 dic 2026).** «Cada vez que el
+  auditor lo vaya a ver muéstramelo también». Cada render que va al
+  auditor-video se le manda también a Junior en ese momento (el MP4 de la
+  Biblioteca, de menos de 20 MB, con SendUserFile), con una línea de qué
+  versión es y qué cambió.
+- **Los videos son divertidos, no aburridos (18 dic 2026).** «Quiero que veas
+  lo creativo / chistoso que estoy siendo, adopta estos conocimientos, estos
+  son videos divertidos, no lo aburrido que siempre sugieres». Cada video se
+  cuenta como una historia animada con los personajes 3D que ya hicimos:
+  gags, contraste (el delivery aburrido contra el ninja de Delivery Rush),
+  acción (wheelie, saltos), sorpresa (se voltea y es ella) y escenas de cine
+  (el paquete perdido de noche bajo una sola luz). Los vectores y las
+  tarjetas solo apoyan; nunca son el video. El auditor viral pule el ritmo y
+  la verdad, pero no le quita la gracia.
 - **Formato de respuesta:** «Te toca a ti» (con enlaces), «Listo» (una línea
   por cambio) y «Ojo» (solo riesgos). En español.
 - **Solo se afirma lo que se puede probar.** Sin rayas largas en el texto que
