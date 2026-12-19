@@ -16,7 +16,7 @@
 //  decides  33.7 a 38.98  «Tú la aceptas o la niegas. Y si puedes esperar, haces
 //           tu entrega dentro de tu presupuesto.» Ve «Aceptar» y «No»; en
 //           «niegas» (34.84) toca «No» con un gesto de «nah»; en «esperar»
-//           (36.15) gira el reloj de arena y ella toma café; en «presupuesto»
+//           (36.15) gira el reloj de arena y ella toma café frío con pajita; en «presupuesto»
 //           (38.1) llega «$2 / milla · Aceptada» y levanta el pulgar.
 // Todo es función de t (segundos del video): determinista, sin azar ni reloj.
 // Las posturas con manos que sostienen o tocan algo se resuelven una vez al
@@ -920,13 +920,47 @@ export async function contacto(ctx) {
   const oreja = (p) => { const P = { ...p }; m.pose(P); m.updateMatrixWorld(true); return sostener(m, -1, m.userData.head.matrixWorld.clone().multiply(MTC), LT, P); };
   const KA = oreja({});
   // Después del giro la cabeza se inclina hacia el teléfono: el brazo la acompaña.
+  // Ronda 5 (auditor caras v5, 24.37 a 25.37: de frente el teléfono quedaba de
+  // canto, una barra negra fina junto a la mano, y entre él y la cabeza se veían
+  // la oreja y el arete: parecía flotar). De frente el teléfono va apoyado en la
+  // oreja y girado unos 35° más: el canto de adelante junto a la mejilla y el de
+  // atrás afuera, así que se ve su dorso negro, que tapa la oreja y el arete. La
+  // cara de la pantalla se pone justo sobre lo que haya debajo (oreja, arete,
+  // pelo, cráneo): se mide en los vértices de la cabeza (sin atravesarlos).
   const CAB_G = { cock: 0.08, nod: 0.03 };
-  const KB = oreja({ ...CAB_G });
+  const telEnOreja = () => {
+    const nS = V(0.8, -0.12, -0.58).normalize(); // de la pantalla hacia la cabeza
+    const yP = V(-0.27, 0.66, -0.7); yP.addScaledVector(nS, -yP.dot(nS)).normalize(); // hacia arriba del teléfono
+    const xP = new THREE.Vector3().crossVectors(yP, nS);
+    const C0 = V(-0.5, -0.045, 0.01); // centro deseado (sobre la oreja)
+    const H = m.userData.head; m.updateMatrixWorld(true);
+    const inv = H.matrixWorld.clone().invert(), v = V(), w2 = tel.userData.w / 2 + 0.01, h2 = tel.userData.h / 2 + 0.01;
+    let c = Infinity;
+    H.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      const pa = o.geometry.attributes.position, M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      for (let i = 0; i < pa.count; i++) {
+        v.fromBufferAttribute(pa, i).applyMatrix4(M).sub(C0);
+        if (Math.abs(v.dot(xP)) < w2 && Math.abs(v.dot(yP)) < h2) c = Math.min(c, v.dot(nS));
+      }
+    });
+    const ctr = C0.clone().addScaledVector(nS, c - 0.003 - tel.userData.d / 2);
+    return new THREE.Matrix4().makeBasis(xP, yP, nS).setPosition(ctr);
+  };
+  m.pose({ ...CAB_G }); m.updateMatrixWorld(true);
+  const MTC2 = telEnOreja();
+  const KB = (() => { const P = { ...CAB_G }; m.pose(P); m.updateMatrixWorld(true); return sostener(m, -1, m.userData.head.matrixWorld.clone().multiply(MTC2), LT, P); })();
   // Dedos alrededor del teléfono (la relación mano-teléfono no cambia).
   m.pose(KA.p); manoT.quaternion.copy(KA.wq); m.userData.dedos[-1](0.15); pulgarCanto(m, -1, tel.userData.d, DYT, tel.userData.w, AIRE_T); cerrarSobrePlano(m, -1, tel.userData.cuerpo, 1);
   // Mano libre (+x): en la cadera durante la pausa y saludo de frente al final.
   // Muñeca de la mano que saluda: la palma un poco más gruesa y más metida en el antebrazo (no parece separada).
   hand[1].hand.position.y = -0.285; hand[1].hand.children[0].scale.set(0.86, 0.9, 0.92);
+  // Muñequera negra con raya naranja (como los puños de la manga) sobre la
+  // unión de la palma y el antebrazo (auditor caras v5, 24.55 a 25.37: en el
+  // saludo se veía una costura ondulada en la muñeca, como un guante pegado).
+  { const mu = new THREE.Group(); mu.position.y = -0.218; hand[1].el.add(mu);
+    mu.add(mesh(G.cyl(0.112, 0.108, 0.078, 28), mat("#1b1c21", { r: 0.7 })));
+    mu.add(mesh(G.cyl(0.1145, 0.1145, 0.016, 28), mat(NAR, { r: 0.6 }))); sombras(mu); }
   const KHIP = manoEn(m, 1, V(0.47, PISO + 0.9, 0.04), V(-1, 0.1, 0).normalize(), V(0, -0.55, 0.85).normalize(), { ...KA.p }, { wN: 1.5, wD: 1.0 });
   const KW = manoEn(m, 1, V(0.64, PISO + 1.78, 0.24), V(0, 0, 1), V(0.1, 1, 0.05).normalize(), { ...KB.p });
   // Ronda 4 (auditor caras v4): al voltearse la mano libre salía del costado
@@ -977,7 +1011,7 @@ export async function contacto(ctx) {
     const giroL = (x) => TB * (1 - seg(x, 24.0, T.gira[1], suave)); // cadera y pies
     const giroU = TB * (1 - seg(t, T.gira[0], 24.5, suave)); // torso, brazos y cabeza
     const turn = giroL(t) + 0.05 * Math.sin(t * 1.3) * vida;
-    const kB = seg(t, 24.5, 24.85);
+    const kB = seg(t, 24.3, 24.64);
     const pT = mezcla(KA.p, KB.p, kB);
     // Mano libre: gestos al hablar → a la cadera en «él» → saludo al final.
     const habla = { ...HABLA, shRx: HABLA.shRx + 0.25 * Math.sin(t * 4.1) + 0.1 * Math.sin(t * 7.3 + 1), shRz: HABLA.shRz + 0.16 * Math.sin(t * 3.2 + 0.5), elR: HABLA.elR + 0.35 * Math.sin(t * 5.1 + 0.4) };
@@ -987,10 +1021,18 @@ export async function contacto(ctx) {
     const w = 0.045 * Math.sin((t * 2 * PI) / 2.6);
     const p = { ...pT, ...pR, turn, lean: w * 0.5 * vida, side: -w * 0.9 * vida, twist: giroU - giroL(t) + 0.05 * Math.sin(t * 2.1) * vida };
     // Pasitos: cada pie se levanta (cadera y rodilla) mientras el cuerpo gira.
+    // Ronda 5 (auditor caras v5, 24.23 a 24.30: de perfil los zapatos rotaban en
+    // el sitio y uno se montaba sobre el otro): mientras gira abre un paso
+    // (un pie adelante y el otro atrás, 11 cm cada uno) y las piernas se separan
+    // a los lados; los pasitos levantan menos el pie; de perfil los pies quedan uno delante del otro, no encima.
+    // El paso es más ancho justo de perfil (24.25) y de tres cuartos los pies se separan a los lados.
+    const abre = pulso(t, 24.15, 24.47), ancho = pulso(t, 23.98, 24.6);
+    p.hipL = (p.hipL ?? 0) + 0.17 * abre; p.hipR = (p.hipR ?? 0) - 0.2 * abre;
+    p.hipzL = (p.hipzL ?? 0) + 0.11 * ancho; p.hipzR = (p.hipzR ?? 0) + 0.11 * ancho;
     const pieYaw = { [-1]: TB, [1]: TB };
     for (const [s, a, b] of PASOS) {
       const n = s < 0 ? "L" : "R", k = pulso(t, a, b);
-      p["hip" + n] = (p["hip" + n] ?? 0) - 0.3 * k; p["kn" + n] = (p["kn" + n] ?? 0) + 0.62 * k;
+      p["hip" + n] = (p["hip" + n] ?? 0) - 0.12 * k; p["kn" + n] = (p["kn" + n] ?? 0) + 0.32 * k;
       if (t > a) pieYaw[s] = lerp(pieYaw[s], giroL(b), suave(clamp((t - a) / (b - a))));
     }
     // Cabeza: asiente al hablar; en la pausa escucha («ajá»: dos cabeceos) y se inclina.
@@ -1005,7 +1047,7 @@ export async function contacto(ctx) {
     respira(m, t);
     apoyar(m, PISO);
     // El pie apoyado no gira con el cuerpo (hasta 0.35 rad); al final se acomoda.
-    for (const s of [-1, 1]) m.userData.legs[s].hip.rotation.y = clamp(pieYaw[s] - turn, -0.35, 0.35) * (1 - seg(t, 24.54, 24.7));
+    for (const s of [-1, 1]) m.userData.legs[s].hip.rotation.y = clamp(pieYaw[s] - turn, -0.22, 0.22) * (1 - seg(t, 24.54, 24.74));
     manoT.quaternion.copy(_q.copy(KA.wq).slerp(KB.wq, kB));
     // Mano libre: muñeca y dedos (abiertos al hablar, en la cadera, abiertos al saludar).
     const mR = hand[1].hand;
@@ -1036,12 +1078,15 @@ export async function contacto(ctx) {
     });
     // Cámara: de espaldas, a la izquierda del cuadro (lugar para los globos);
     // en la pausa se acerca y la centra para el giro; al final, casi quieta.
+    // Ronda 5: se acerca más y antes (los zapatos salen por abajo del cuadro
+    // en 23.85, antes de que empiece el giro): la vuelta se cuenta con el
+    // torso, la cara y las rodillas, y la cara queda más grande para el guiño.
     camKeys(camera, t, [
       [20.6, [0.62, PISO + 1.62, 0, 8.3, 0.04, 0.09]],
       [22.95, [0.58, PISO + 1.64, 0, 7.95, 0.03, 0.09]],
       [23.1, [0.58, PISO + 1.64, 0, 7.95, 0.03, 0.09]],
-      [24.3, [0.08, PISO + 1.88, 0, 6.3, 0.0, 0.07], E.inOut],
-      [25.6, [0.08, PISO + 1.9, 0, 6.0, -0.03, 0.07]],
+      [24.15, [0.06, PISO + 1.9, 0, 5.5, 0.0, 0.07], E.inOut],
+      [25.6, [0.05, PISO + 1.92, 0, 5.35, -0.03, 0.07]],
     ]);
   };
   update(20.9);
@@ -1072,10 +1117,12 @@ export async function oferta(ctx) {
   const DYT = -0.08, AIRE_T = 0.003;
   const LT = enPalma(1, tel.userData.d, { dy: DYT, cara: CARA_AGARRE, aire: AIRE_T });
   cl.userData.arms[1].hand.add(tel); ponerMatriz(tel, LT);
-  // Teléfono en la mano derecha del cuadro (+x), a la altura del pecho: la
-  // pantalla mira arriba y algo a la cámara (ella la lee desde arriba, al
-  // derecho: la punta de arriba del teléfono va hacia la cámara).
-  const nT = V(-0.06, 0.95, 0.3).normalize(), yT0 = V(0.12, -0.3, 0.95), yT = yT0.addScaledVector(nT, -yT0.dot(nT)).normalize(), xT = new THREE.Vector3().crossVectors(yT, nT);
+  // Teléfono en la mano derecha del cuadro (+x), a la altura del pecho, con
+  // la pantalla hacia su cara (ella la lee al derecho: la punta de arriba del
+  // teléfono va hacia adelante). Ronda 5 (auditor v5, 26.3 a 27.7: la pantalla
+  // miraba a la cámara con el texto al revés y ella tecleaba en algo que no
+  // veía): desde la cámara se ve el dorso del teléfono y el dedo que teclea.
+  const nT = V(-0.08, 0.72, -0.69).normalize(), yT0 = V(0.12, 0.5, 0.85), yT = yT0.addScaledVector(nT, -yT0.dot(nT)).normalize(), xT = new THREE.Vector3().crossVectors(yT, nT);
   const MT = new THREE.Matrix4().makeBasis(xT, yT, nT); MT.setPosition(V(0.06, 1.22, 0.42));
   const CU = { nod: 0.26, look: 0.04, shLz: 0.1 };
   // Codos abajo, cerca del cuerpo (los antebrazos suben al teléfono; no se cruzan en bloque).
@@ -1422,14 +1469,43 @@ function relojArena() {
   g.userData.arena(0);
   return sombras(g);
 }
-// Vaso de café para llevar (tapa y faja naranja). Origen en el centro.
+// Café frío para llevar con pajita (ronda 5; auditor v5, 36.4 a 37.6: el vaso
+// de tapa iba pegado a los dedos abiertos, subía a la barbilla en 3 cuadros con
+// el brazo recto y nunca llegaba a la boca). Con los brazos cortos del muñeco y
+// la boca 42 cm delante del cuello, el borde de un vaso no llega a los labios
+// sin estirar el brazo del todo; con pajita el vaso se queda bajo la barbilla,
+// el codo doblado, y la punta de la pajita toca el labio. Vaso más delgado (los
+// dedos lo rodean): café con leche abajo, hielo arriba, faja naranja, tapa
+// de cúpula y pajita naranja. Origen en el centro; eje +y.
+// userData.agarre: cilindro invisible del radio del vaso donde lo agarra la mano.
+// userData.pajita(dir): orienta la pajita (dir en el marco del vaso); userData.punta: su punta.
 function vasoCafe() {
-  const g = new THREE.Group(), h = 0.2;
-  const cuerpo = mesh(G.cyl(0.068, 0.055, h, 24), mat("#fbf6ee", { r: 0.6 })); g.add(cuerpo);
-  g.add(at(mesh(G.cyl(0.07, 0.064, 0.07, 24), mat(NAR, { r: 0.6 })), 0, -0.005, 0));
-  g.add(at(mesh(G.cyl(0.074, 0.074, 0.025, 24), mat("#2e3038", { r: 0.5 })), 0, h / 2 + 0.008, 0));
-  g.add(at(mesh(G.cyl(0.06, 0.07, 0.02, 24), mat("#2e3038", { r: 0.5 })), 0, h / 2 + 0.028, 0));
-  g.userData = { cuerpo, h };
+  const g = new THREE.Group(), h = 0.19, rt = 0.062, rb = 0.05;
+  const rAt = (y) => lerp(rb, rt, (y + h / 2) / h);
+  const yL = h * 0.2; // borde del café
+  const cuerpo = mesh(G.cyl(rAt(yL), rb, yL + h / 2, 28), mat("#b9875a", { r: 0.35 }));
+  cuerpo.position.y = (yL - h / 2) / 2; g.add(cuerpo);
+  g.add(at(mesh(G.cyl(rt, rAt(yL), h / 2 - yL, 28), mat("#efe7dc", { r: 0.25 })), 0, (yL + h / 2) / 2, 0));
+  g.add(at(mesh(G.cyl(rAt(0.03) + 0.004, rAt(-0.04) + 0.004, 0.07, 28), mat(NAR, { r: 0.6 })), 0, -0.005, 0));
+  g.add(at(mesh(G.cyl(rt + 0.005, rt + 0.005, 0.012, 28), mat("#f7f4ef", { r: 0.3 })), 0, h / 2 + 0.004, 0));
+  const domo = mesh(new THREE.SphereGeometry(rt - 0.004, 24, 10, 0, 2 * PI, 0, PI / 2), mat("#f7f4ef", { r: 0.3 }));
+  domo.scale.y = 0.45; domo.position.y = h / 2 + 0.01; g.add(domo);
+  const agarre = new THREE.Mesh(new THREE.CylinderGeometry(rAt(0), rAt(0), 0.12, 12), new THREE.MeshBasicMaterial());
+  agarre.visible = false; g.add(agarre);
+  const LP = 0.2, SOBRE = 0.125, base = V(0, h / 2 + 0.012, 0);
+  const paj = mesh(G.cyl(0.0075, 0.0075, LP, 12), mat(NAR, { r: 0.45 })); g.add(paj);
+  const punta = new THREE.Object3D(); g.add(punta);
+  g.userData = {
+    cuerpo, agarre, h,
+    pajita: (dir) => {
+      const d = dir.clone().normalize();
+      paj.quaternion.setFromUnitVectors(V(0, 1, 0), d);
+      paj.position.copy(base).addScaledVector(d, SOBRE - LP / 2);
+      punta.position.copy(base).addScaledVector(d, SOBRE + 0.0075);
+    },
+    punta,
+  };
+  g.userData.pajita(V(0, 1, 0));
   return sombras(g);
 }
 // Teléfono grande flotante (la app): cuerpo, pantalla de lienzo y un aro de luz.
@@ -1508,34 +1584,66 @@ export async function decides(ctx) {
   // rodean por delante (se ven desde la cámara).
   const vaso = vasoCafe();
   manoDeAgarre(cl, -1);
-  const LV = enPalma(-1, 0.136, { dy: -0.095, dz: -0.02, cara: CARA_AGARRE, aire: 0.004 });
+  // El vaso contra la base de los dedos (no contra la palma gruesa): su
+  // costado queda tangente a los dedos estirados, 1 cm por debajo de donde
+  // nacen, y así se pueden doblar alrededor de él (antes el centro del vaso
+  // quedaba a la altura de los nudillos y los dedos se quedaban rectos al lado).
+  const RV = vaso.userData.agarre.geometry.parameters.radiusTop;
+  const LV = enPalma(-1, 2 * RV, { dy: -0.074, dz: 0, cara: 0.034, aire: 0.004 });
   cl.userData.arms[-1].hand.add(vaso); ponerMatriz(vaso, LV);
   const enCl = (x, y, z) => cl.localToWorld(V(x, y, z));
   // Matriz del vaso: eje «arriba» y la palma hacia n.
   const MVc = (pos, up, n) => { const y = up.clone().normalize(), z = n.clone().addScaledVector(y, -n.dot(y)).normalize(), x = new THREE.Vector3().crossVectors(y, z); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(pos); };
   const BASE = { ...SENT, nod: 0.02 };
-  // La palma por detrás y a la izquierda del vaso: los dedos cruzan por delante (se ven).
-  const KV0 = sostener(cl, -1, MVc(V(-0.36, 0.6 + SENT.y + 0.34, 0.3), V(0, 1, 0), V(0.75, 0, 0.66)), LV, BASE);
+  // La palma por delante y a la izquierda del vaso (el dorso de la mano hacia
+  // la cámara): los dedos cruzan el frente del vaso y se ven.
+  const N_V = V(0.8, 0, -0.6).normalize();
+  const MV0 = MVc(V(-0.34, 0.6 + SENT.y + 0.34, 0.32), V(0, 1, 0), N_V);
+  const KV0 = sostener(cl, -1, MV0, LV, BASE);
   cl.pose(KV0.p); cl.userData.arms[-1].hand.quaternion.copy(KV0.wq); cl.updateMatrixWorld(true);
-  cl.userData.dedos[-1](0.2); cerrarSobre(cl, -1, vaso.userData.cuerpo);
-  // Pulgar acostado sobre el costado del vaso, debajo de la tapa (antes asomaba por encima de ella).
-  { const th = cl.userData.arms[-1].hand.children[1]; th.position.set(0.085, 0.008, -0.005); th.quaternion.setFromUnitVectors(V(0, 1, 0), V(0, 0.1, -1).normalize()); }
-  // Sorbo (ronda 4; auditor caras v4, 36.5 a 37.3: el vaso se metía en la
-  // barbilla y la boca quedaba al lado). El borde de atrás de la tapa toca el
-  // labio de abajo, 1.2 cm sobre la piel, con el vaso inclinado hacia la boca:
-  // desde ahí hacia abajo el vaso se aleja de la cara (no entra en ella). Para
-  // llegar pasa por una llave intermedia 9 cm delante de la boca.
-  const PRe = { ...BASE, bend: -0.04, nod: 0.1 };
+  cl.userData.dedos[-1](0.2); cerrarSobre(cl, -1, vaso.userData.agarre);
+  // Pulgar acostado sobre el costado del vaso, debajo de la tapa.
+  { const th = cl.userData.arms[-1].hand.children[1]; th.position.set(0.07, 0.0, 0.035); th.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.1, 0.25, -1).normalize()); }
+  // Sorbo con pajita. Cabeza fija (PRe) mientras la pajita está en la boca:
+  // la punta queda entre los labios (fruncidos), 4 mm delante de la piel. El vaso,
+  // casi derecho, queda bajo la barbilla y un poco a su derecha (-x).
+  const PRe = { ...BASE, bend: -0.02, nod: 0.06, look: 0, cock: 0, twist: 0, lean: 0, side: 0 };
+  const P0s = { ...BASE, bend: -0.04, nod: 0.02, look: 0, cock: 0, twist: 0, lean: 0, side: 0 };
   cl.pose(PRe); cl.updateMatrixWorld(true);
-  const Hm = cl.userData.head.matrixWorld, aMundo = (v) => v.clone().applyMatrix4(Hm), dirMundo = (v) => v.clone().transformDirection(Hm);
-  const vasoEnBoca = (eje, labio, delante) => {
-    const e = eje.clone().normalize(), atras = V(0, 0, -1).addScaledVector(e, -e.z * -1).normalize();
-    const tapa = labio.clone().addScaledVector(atras, -0.07).add(delante); // centro de arriba de la tapa
-    return MVc(aMundo(tapa.addScaledVector(e, -0.138)), dirMundo(e), dirMundo(V(1, 0, 0.2)));
+  const Hm = cl.userData.head.matrixWorld.clone(), aMundo = (v) => v.clone().applyMatrix4(Hm), dirMundo = (v) => v.clone().transformDirection(Hm);
+  const BY = cl.userData.mouth.position.y - 0.008;
+  const LABIO = aMundo(V(0, BY, pielZ(0, BY) + 0.004));
+  const EJE1 = dirMundo(V(0.08, 1, -0.06)).normalize();
+  const DPAJ = dirMundo(V(0.3, 1, -0.22)).normalize(); // de la tapa hacia la boca (mundo)
+  const Q1 = new THREE.Quaternion().setFromRotationMatrix(MVc(V(), EJE1, dirMundo(N_V)));
+  // La pajita, en el marco del vaso, apunta a la boca cuando el vaso está en Q1.
+  vaso.userData.pajita(DPAJ.clone().applyQuaternion(Q1.clone().invert()));
+  vaso.updateMatrixWorld(true);
+  const PUNTA_L = vaso.userData.punta.position.clone();
+  const MV1 = new THREE.Matrix4().makeRotationFromQuaternion(Q1);
+  MV1.setPosition(LABIO.clone().sub(PUNTA_L.clone().applyQuaternion(Q1)));
+  // Camino del vaso (mundo): del regazo sube por delante del pecho (curva hacia
+  // adelante, no roza la camisa) hasta la boca; el giro se reparte en todo el
+  // camino. Llaves densas (cada IK parte de la anterior): entre dos llaves el
+  // brazo se mezcla poco y el vaso no se sale del camino.
+  const Q0 = new THREE.Quaternion().setFromRotationMatrix(MV0), P0 = V().setFromMatrixPosition(MV0), P1 = V().setFromMatrixPosition(MV1);
+  const PC = P0.clone().lerp(P1, 0.5).add(V(0.02, 0.0, 0.12));
+  const curvaV = new THREE.QuadraticBezierCurve3(P0, PC, P1);
+  const pesoS = (u) => E.inOutSine(clamp(u / 0.85)); // cuánto manda la postura del sorbo (1 desde u = 0.85)
+  const poseS = (u) => mezcla(P0s, PRe, pesoS(u));
+  const NS = 8, KS = [KV0];
+  for (let i = 1; i <= NS; i++) {
+    const u = i / NS, M = new THREE.Matrix4().makeRotationFromQuaternion(Q0.clone().slerp(Q1, u)).setPosition(curvaV.getPoint(u));
+    const prev = KS[i - 1].p;
+    KS.push(sostener(cl, -1, M, LV, poseS(u), { wN: 1.2, wD: 1.2, ik: { inicios: [[prev.shLx ?? -0.9, prev.shLy ?? 0, prev.shLz ?? 0.12, prev.elL ?? -0.6]] } }));
+  }
+  // Brazo izquierdo en el punto u (0 = regazo, 1 = pajita en la boca) del sorbo.
+  const brazoSorbo = (u, outQ) => {
+    const x = clamp(u) * NS, i = Math.min(NS - 1, Math.floor(x)), k = x - i;
+    outQ.copy(KS[i].wq).slerp(KS[i + 1].wq, k);
+    return mezcla(brazo(KS[i].p, "L"), brazo(KS[i + 1].p, "L"), k);
   };
-  const LABIO = V(0.02, -0.2, pielZ(0.02, -0.2) + 0.012);
-  const KV1 = sostener(cl, -1, vasoEnBoca(V(0.12, 0.8, -0.58), LABIO, V()), LV, PRe, { wN: 0.6, wD: 0.6 });
-  const KVa = sostener(cl, -1, vasoEnBoca(V(0.12, 0.92, -0.35), LABIO, V(-0.02, -0.04, 0.09)), LV, PRe, { wN: 0.6, wD: 0.6 });
+  const KV1 = KS[NS];
   // Toque de «No» con el índice derecho (+x) y el pulgar arriba.
   dedoIndice(cl, 1); const DI = leerDedos(cl, 1);
   tg.position.copy(TGP); tg.rotation.y = TGR; tg.scale.setScalar(TGS); tg.updateMatrixWorld(true);
@@ -1594,7 +1702,7 @@ export async function decides(ctx) {
   { const r = prng(77), cols = [NAR, "#2fb36b", "#ffcf7a", "#ff9fb8", "#36b6c9"]; for (let i = 0; i < 18; i++) { const c = mesh(G.box(0.05, 0.022, 0.006, 0.004), mat(cols[i % 5], { r: 0.6, unique: true }), false); c.material.transparent = true; c.userData.d = [r() * 2 - 1, r() * 0.8 + 0.4, r() * 0.6 - 0.3, r() * 8]; confeti.add(c); } }
   const qI = new THREE.Quaternion(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
   const BOCA_Z = cl.userData.mouth.position.z;
-  const T = { llega: [33.72, 34.05], botones: 34.0, acepta: 34.0, nah: 34.84, gira: 36.15, sorbo: [36.3, 36.8], baja: [37.28, 37.74], ok: 37.92, pulgar: 38.1 };
+  const T = { llega: [33.72, 34.05], botones: 34.0, acepta: 34.0, nah: 34.84, gira: 36.15, sorbo: [36.3, 36.75], baja: [37.2, 37.66], ok: 37.92, pulgar: 38.1 };
   const update = (t) => {
     // Brazo derecho: reposo → «No» (toque y sacudida) → reposo → pulgar arriba.
     const qR = _q2;
@@ -1604,25 +1712,29 @@ export async function decides(ctx) {
     ], qR);
     const kI = seg(t, 34.4, 34.64) * (1 - seg(t, 35.04, 35.24)), kP = seg(t, 37.88, 38.1);
     if (kP > 0) ponDedos(cl, 1, DL, DP, kP); else ponDedos(cl, 1, DL, DI, kI);
-    // Brazo izquierdo: vaso en el regazo; sorbo en «esperar» (sube por KVa).
-    const kS = seg(t, T.sorbo[0], T.sorbo[1]) * (1 - seg(t, T.baja[0], T.baja[1]));
+    // Brazo izquierdo: vaso en el regazo; sorbo en «esperar»: sube en 14
+    // cuadros por el camino del vaso, la pajita en la boca 0.45 s y baja en 14.
+    const uS = seg(t, T.sorbo[0], T.sorbo[1], E.inOutSine) * (1 - seg(t, T.baja[0], T.baja[1], E.inOutSine));
+    const kS = clamp(uS * 4); // la postura del sorbo manda desde u = 0.25
     const qV = _q;
-    const pV = llaves(t, [[T.sorbo[0], KV0], [36.56, KVa], [T.sorbo[1], KV1], [T.baja[0], KV1], [37.5, KVa], [T.baja[1], KV0]], qV);
+    const pV = brazoSorbo(uS, qV);
     // Cabeza y cuerpo.
-    const look = kv(t, [[33.7, 0.3], [34.3, 0.32], [34.55, 0.38], [34.84, 0.18], [35.1, -0.1], [35.5, 0.0], [35.75, 0.3], [36.2, 0.2], [36.4, 0.0], [37.6, 0.0], [37.8, 0.32], [38.1, 0.1], [38.4, -0.02]]);
+    const look = kv(t, [[33.7, 0.3], [34.3, 0.32], [34.55, 0.38], [34.84, 0.18], [35.1, -0.1], [35.5, 0.0], [35.75, 0.3], [36.1, 0.2], [36.35, 0.0], [37.6, 0.0], [37.8, 0.32], [38.1, 0.1], [38.4, -0.02]]);
     const p = { ...BASE, ...brazo(pV, "L"), ...brazo(pR, "R"), look };
-    p.bend = lerp(0, -0.04, kS) - 0.04 * seg(t, 36.15, 36.4) * (1 - seg(t, 37.6, 37.9));
-    // (Durante el sorbo la cabeza queda quieta: el borde del vaso no se mete en la cara.)
-    p.nod = kv(t, [[33.7, 0.05], [34.6, 0.05], [34.84, -0.06], [35.3, 0.02], [36.3, 0.02], [36.6, 0.1], [37.3, 0.1], [37.6, 0.04], [38.1, -0.02]]) + 0.015 * Math.sin(t * 2.2) * (1 - kS);
+    p.bend = -0.04 * seg(t, 35.9, 36.25) * (1 - seg(t, 37.6, 37.9));
+    p.nod = kv(t, [[33.7, 0.05], [34.6, 0.05], [34.84, -0.06], [35.3, 0.02], [37.6, 0.02], [38.1, -0.02]]) + 0.015 * Math.sin(t * 2.2);
     p.cock = -0.12 * seg(t, 34.55, 34.84) * (1 - seg(t, 35.2, 35.5)) + 0.08 * seg(t, 38.05, 38.3);
     p.twist = 0.06 * seg(t, 34.5, 34.8) * (1 - seg(t, 35.3, 35.6));
+    // Durante el sorbo el cuerpo y la cabeza van a la postura con la que se
+    // calcularon las llaves del brazo (con la pajita en la boca, exacta).
+    if (kS > 0) { const PS = poseS(uS); for (const k of ["bend", "nod", "look", "cock", "twist", "lean", "side"]) p[k] = lerp(p[k] ?? 0, PS[k], kS); }
     p.blink = (t > 34.5 && t < 35.4) || (t > 36.3 && t < 37.5) ? 0 : blinkAt(t, 3);
     // «Nah»: ojos a media asta y boca fruncida de lado; sorbo con ojos cerrados; feliz al final.
     const nah = seg(t, 34.5, 34.75) * (1 - seg(t, 35.25, 35.5));
-    const gusto = seg(t, 36.4, 36.6) * (1 - seg(t, 37.3, 37.5));
+    const gusto = seg(t, 36.55, 36.78) * (1 - seg(t, 37.2, 37.42));
     const feliz = seg(t, 37.95, 38.2, E.out);
-    p.smile = 1 - 0.55 * nah + 0.15 * gusto + 0.45 * feliz;
-    p.smileW = 1 - 0.4 * nah + 0.15 * feliz;
+    p.smile = 1 - 0.55 * nah - 0.4 * gusto + 0.45 * feliz;
+    p.smileW = 1 - 0.4 * nah - 0.45 * gusto + 0.15 * feliz;
     p.brow = 0.025 * seg(t, 33.8, 34.1) * (1 - nah) - 0.02 * nah + 0.02 * feliz;
     cl.pose(p); respira(cl, t, 0.3);
     cl.userData.spine.scale.y = 1 + (cl.userData.spine.scale.y - 1) * (1 - kS);
@@ -1700,7 +1812,7 @@ export async function decides(ctx) {
     camKeys(camera, t, [[33.6, [0.52, 1.37, 0.1, 6.6, 0.06, 0.07]], [36.0, [0.53, 1.37, 0.1, 6.5, 0.03, 0.07]], [38.0, [0.55, 1.39, 0.1, 6.42, 0.0, 0.07]], [39.1, [0.56, 1.4, 0.1, 6.38, -0.01, 0.07]]]);
   };
   update(33.8);
-  if (globalThis.__dbgC3) console.log("DBG decides err", KV0.err.toFixed(3), KV1.err.toFixed(3), KVa.err.toFixed(3), KN0.err.toFixed(3), KN1.err.toFixed(3));
-  if (globalThis.__dbgC3) globalThis.__dbgC3.decides = { THREE, scene, camera, cl, tg, vaso, KV0, KV1, KN0, KN1, KP, bu, SENT };
+  if (globalThis.__dbgC3) console.log("DBG decides err", KS.map((k) => k.err.toFixed(3) + "/" + (k.p.elL ?? 0).toFixed(2)).join(" "), KN0.err.toFixed(3), KN1.err.toFixed(3));
+  if (globalThis.__dbgC3) globalThis.__dbgC3.decides = { THREE, scene, camera, cl, tg, vaso, KV0, KV1, LABIO, PRe, KS, KN0, KN1, KP, bu, SENT };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
 }
