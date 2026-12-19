@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **19 dic · Delivery Rush clientes terminado en la versión 6.** «El de
+  Delivery Rush ya está terminado». Se paró la ronda 7 de arreglos de
+  personajes y quedó la v6 (55.4 s). Biblioteca: ficha
+  `delivery-rush-clientes`. Sigue la versión en inglés con «Junior English».
+
 - **19 dic · Oferta nueva: plan «Citas», diseño $0 y hosting $60/mes.**
   Pedido: video de 30 s para redes («nuestra compañía de marketing está en
   Miami, ha tenido que sobrevivir en uno de los mercados más agresivos de
