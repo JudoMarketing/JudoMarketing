@@ -24,30 +24,35 @@ OFFSETS = _T["offsets"]
 # (segundo, efecto, variante, dB, duración máxima o None). Los segundos salen
 # de lo que pasa en cada escena (informes de los agentes de escenas, 17 dic).
 CUES = [
-    # gancho: el teléfono vibra, el dedo toca «Contraofertar» y la barra sube en «Lo negocias»
-    (0.0, "vibra", 1, -22, 1.1), (1.2, "tap", 1, -18, None), (1.71, "zum", 1, -22, None),
-    # misión: corte, el pin cae en Miami, la ruta, la tarjeta y sus tres marcas
-    (2.86, "zum", 2, -22, None), (2.99, "pin", 1, -18, None), (4.04, "zum", 1, -26, None),
-    (5.0, "tap", 2, -22, None), (5.24, "tap", 1, -22, None), (5.58, "tap", 1, -22, None), (6.2, "ding", 1, -22, 1.0),
-    # oferta: el cliente envía, llega la oferta, acepta, contraoferta, el cliente elige
-    (7.81, "tap", 1, -20, None), (8.3, "ping", 1, -20, 1.0), (9.0, "tap", 2, -21, None),
-    (9.92, "tap", 1, -20, None), (10.36, "zum", 2, -22, None), (11.85, "ding", 2, -19, 1.0),
-    # bucle y ganancia: el «?», la barra se parte, 85 %, el frasco y 100 %
-    (12.42, "pin", 2, -20, None), (15.22, "zum", 1, -22, None), (15.28, "ding", 1, -20, 1.0),
-    (16.98, "frasco", 1, -19, None), (17.35, "ding", 2, -18, 1.0),
-    # otra app: corte, las pinzas agarran el teléfono, la cámara se aleja
-    (18.1, "zum", 2, -22, None), (18.3, "tap", 2, -18, None), (19.11, "zum", 1, -26, None),
-    # eliges: «Disponible» se prende, llegan ofertas, descarta, «Cerca», toma la oferta
-    (22.0, "tap", 1, -18, None), (22.2, "ping", 2, -20, 1.0), (24.15, "zum", 2, -24, None),
-    (25.75, "ping", 1, -22, 1.0), (26.95, "tap", 2, -19, None), (27.1, "ding", 1, -18, 1.0),
-    # cierre: los vehículos saltan, la paleta cambia, «Disponible», el velo y la tarjeta
-    (28.3, "arranque", 1, -16, None), (29.9, "tap", 1, -18, None), (30.2, "ding", 2, -19, 1.0),
-    (30.55, "zum", 1, -20, None), (30.75, "pin", 1, -18, None),
+    # flores: el ramo cae (0.24) y la moto acelera; perdido: radar con ping (2.42), la caja salta (3.56) y la maleta se cierra (4.04)
+    (0.0, "petalos", 1, -20, 1.6), (0.4, "wheelie", 2, -26, None),
+    (1.95, "radar", 1, -18, 1.2), (3.56, "burbuja", 2, -22, None), (4.04, "maleta", 1, -16, None),
+    # ninja: aterriza con humo (5.12), patada «¡PAF!» (5.92), wheelie (6.8), el aburrido cae en el seto (8.24)
+    (5.12, "humo", 2, -18, None), (5.92, "patada", 1, -14, None), (6.8, "wheelie", 1, -14, None), (8.24, "patada", 2, -22, 0.6),
+    # abandonada: la caja rebota, la X, nuestro conductor llama
+    (9.95, "maleta", 2, -20, None), (10.2, "equis", 1, -16, None), (11.6, "llamada", 1, -24, 1.4),
+    # motivado: el 85 %, los puños y arranca
+    (14.39, "burbuja", 1, -22, None), (16.93, "guino", 2, -20, None), (17.58, "wheelie", 1, -16, None),
+    # foto: dos flashes y el check
+    (19.24, "flash", 1, -16, None), (20.01, "flash", 2, -16, None), (20.44, "guino", 1, -22, None),
+    # contacto: globos, pausa, se voltea y guiña
+    (21.0, "burbuja", 1, -24, None), (21.9, "burbuja", 2, -24, None), (23.1, "burbuja", 1, -22, None), (24.62, "guino", 1, -16, None),
+    # oferta: $2 / milla y enviar
+    (26.77, "burbuja", 2, -20, None), (27.45, "burbuja", 1, -22, None),
+    # contra: llega la oferta, la caja pesada cae, $4 / milla y la sonrisa
+    (28.95, "burbuja", 1, -22, None), (30.98, "maleta", 1, -16, None), (32.38, "burbuja", 2, -20, None), (32.78, "guino", 2, -22, None),
+    # decides: llega, «No», la oferta aceptada y el pulgar
+    (33.72, "burbuja", 1, -22, None), (34.84, "equis", 2, -22, None), (37.92, "burbuja", 2, -20, None), (38.1, "guino", 1, -20, None),
+    # local: pedir, frenazo, caballito, el barrio se enciende y la torre se apaga
+    (39.36, "burbuja", 1, -20, None), (39.5, "wheelie", 2, -18, None), (40.42, "wheelie", 1, -16, None),
+    (42.6, "petalos", 2, -22, None), (44.16, "torre", 1, -16, None),
+    # síguenos: aterriza, toca «Seguir», «Siguiendo» y el humo
+    (45.55, "maleta", 2, -18, None), (48.33, "burbuja", 2, -18, None), (48.43, "guino", 2, -20, None), (50.78, "humo", 1, -14, None),
 ]
 
 
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
-CLAVE = {2.99, 16.98, 28.3}
+CLAVE = {4.04, 5.92, 6.8, 10.2, 17.58, 24.62, 30.98, 44.16, 50.78}
 
 
 def inicio(f):
