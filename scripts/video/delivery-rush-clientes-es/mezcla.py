@@ -93,7 +93,7 @@ def main():
     m = len(inputs) // 2 - 1
     # La música dura 74 s: se corta en DUR con un fundido de salida de 2.2 s.
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.6,afade=t=out:st={DUR - 2.2}:d=2.2,volume=-15dB[mus0]")
-    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=700:makeup=1[mus]")
+    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
     # Efectos
     labels, claves = [], []
     for k, (t, name, var, db, dmax) in enumerate(CUES):

@@ -34,7 +34,7 @@ export const CORTES = [
   { at: 20.82, dur: 0.2, from: 5, to: 6, mode: 1 },
   { at: 25.45, dur: 0.2, from: 6, to: 7, mode: 4 },
   { at: 28.2, dur: 0.2, from: 7, to: 8, mode: 1 },
-  { at: 33.7, dur: 0.2, from: 8, to: 9, mode: 1 },
+  { at: 33.7, dur: 0.2, from: 8, to: 9, mode: 5 }, // auditor v4: era el único fundido (fantasma de la clienta)
   { at: 38.98, dur: 0.2, from: 9, to: 10, mode: 4 },
   { at: 45.55, dur: 0.2, from: 10, to: 11, mode: 1 },
 ];

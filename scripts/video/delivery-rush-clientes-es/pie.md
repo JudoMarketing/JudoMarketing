@@ -16,5 +16,5 @@ Pide tu entrega 👉 deliveryrushflorida.com
 
 ¿Hoy no necesitas nada? No pasa nada: síguenos en @deliveryrushfl. Algún día completaremos una misión para ti. 🥷
 
-#Florida #Delivery #NegocioLocal #Mensajeria
+#Florida #Delivery #NegocioLocal #Mensajería
 ```
