@@ -1,7 +1,7 @@
 """Portada del video: un cuadro limpio (sin subtítulo) con un título propio.
 
 El auditor (5 dic) marcó que la portada era un cuadro del video con el subtítulo
-cortado a media frase. Sale de la vista previa (la oferta «Tomada» en 27.3 s, sin titulares) y lleva el título en una pastilla.
+cortado a media frase. Sale de la vista previa (el ninja en wheelie en 7.3 s, sin titulares) y lleva el título en una pastilla.
 
 Uso (con el servidor de vista previa corriendo en hf/, puerto 8790):
     python3 portada.py <salida.jpg>
@@ -13,9 +13,9 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
-URL = "http://localhost:8790/index.html?solo=eliges&t=27.3"
-TITULO = "¿Haces delivery<br>en Miami?"
-BAJADA = "Tú eliges qué ofertas tomas"
+URL = "http://localhost:8790/index.html?solo=ninja&t=7.3"
+TITULO = "No solo entregamos."
+BAJADA = "Cumplimos la misión · Miami-Dade"
 # Foto con Playwright: espera a que la página ponga document.title = "listo".
 FOTO = """
 const { chromium } = require("playwright");
