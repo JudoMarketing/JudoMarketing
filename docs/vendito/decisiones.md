@@ -13,8 +13,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   «florida mejor dicho». En pantalla, portada, pies de video y hashtags va
   «Florida» (#Florida, #TrabajoEnFlorida). Ya cambiado en el video de
   clientes (tarjeta final y portada) y en los pies de clientes y conductores.
-  El video de conductores ya publicado todavía dice Miami-Dade en la voz y en
-  pantalla.
+  El video de conductores ya publicado dice Miami-Dade en la voz y en
+  pantalla: Junior decidió «Dejarlo así» (no se rehace).
 
 - **18 dic · Delivery Rush: video para atraer clientes.** «Ahora necesito
   otro video para atraer clientes». Es para personas y negocios, en español
