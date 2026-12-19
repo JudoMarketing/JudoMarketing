@@ -8,6 +8,30 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **19 dic · Oferta nueva: plan «Citas», diseño $0 y hosting $60/mes.**
+  Pedido: video de 30 s para redes («nuestra compañía de marketing está en
+  Miami, ha tenido que sobrevivir en uno de los mercados más agresivos de
+  Estados Unidos y hemos agilizado nuestros procesos a tal punto que te podemos
+  dar un website gratis para citas») y página en el website con cuestionario y
+  Stripe. Decisiones:
+  - Es un **plan nuevo «Citas»** de alcance fijo (servicios, reservas en el
+    calendario del negocio y del cliente, recordatorio por texto 1 hora
+    antes). **Esencial ($250/mes + $500) sigue** para sitios más grandes.
+  - **$60/mes de hosting**; **$20 una sola vez si no tiene dominio**. La
+    renovación anual del dominio va **incluida en los $60**; el dominio queda
+    a nombre del cliente.
+  - **Sin plazo mínimo:** «el website está activo hasta que dejen de pagar,
+    esos $60 es de hosting». Si deja de pagar, se apaga con el interruptor
+    (kit de apagado, portal pestaña Websites).
+  - Borrador por correo en **menos de 1 día**; hasta **3 cambios sin costo**;
+    la mensualidad empieza **cuando aprueba el borrador**.
+  - **SMS incluidos con tope** (300 recordatorios al mes). Twilio lo lleva
+    otro chat: aquí solo se deja el punto de conexión.
+  - Todo sitio nuevo sale con el kit de apagado instalado.
+  - En los anuncios se dice «diseño $0» y «solo pagas $60/mes de hosting»,
+    nunca «website gratis» solo.
+  Brief: `docs/vendito/briefs/2026-12-19-web-citas-60.md`.
+
 - **19 dic · Delivery Rush clientes: v2 aprobado y versión en inglés.**
   «Aprobado, me encanta. Hazlo en inglés también», con su voz en inglés de
   ElevenLabs («Junior English», `LIk5CvjmkhfLaqKF2DZt`), no la «Junior v2».
