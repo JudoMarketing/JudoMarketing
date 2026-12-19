@@ -14,13 +14,15 @@
 //                            despierta: suben las persianas, salen los letreros,
 //                            se encienden las guirnaldas y los vecinos saludan
 //                            (confeti en «economía local», 42.6). Al fondo, el
-//                            ejecutivo gris aparece en un «puf» de humo frente a
-//                            su torre (43.9, con la cámara ya quieta: vuela de la
-//                            calle a la torre de 43.3 a 43.92 en un solo
-//                            movimiento); en «grandes» (44.14) la torre gris
-//                            baja su cortina de un golpe, en «corporaciones»
-//                            (44.5) se apaga piso por piso y el ejecutivo gris
-//                            se cruza de brazos con su nube de lluvia encima.
+//                            ejecutivo de MEGACORP (traje oscuro, corbata roja,
+//                            maletín) aparece en un «puf» de humo frente a su
+//                            torre de vidrio y acero (43.9, con la cámara ya
+//                            quieta: vuela de la calle a la torre de 43.3 a
+//                            43.92 en un solo movimiento); en «grandes» (44.16)
+//                            da un pisotón de berrinche que hace temblar la
+//                            torre, en «corporaciones» (44.5) la torre se apaga
+//                            piso por piso mientras él sacude el puño, echa
+//                            vapor por las orejas y termina con un «¡hmpf!».
 // 13 siguenos 45.55 a 55.36  «¿No necesitas una entrega? No pasa nada: síguenos.
 //                            Algún día completaremos una misión para ti.» El
 //                            ninja de Delivery Rush cae con su moto en una azotea
@@ -33,8 +35,8 @@
 //                            del logo sobre sus patas. Desde 51.45 la tapa la
 //                            tarjeta HTML.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, dustPuff, toy, cloud, shake } from "./kit.js";
-import { DRC, moto, montar, conductor, clienta, caja, palmera, edificioDeco, calle, alcanzar, pulgar, cerrarSobrePlano } from "./drf-kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, toy, cloud, shake, mechonGeo } from "./kit.js";
+import { DRC, moto, montar, conductor, clienta, caja, palmera, edificioDeco, calle, alcanzar, pulgar, cerrarSobre, cerrarSobrePlano } from "./drf-kit.js";
 
 const PI = Math.PI;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -129,6 +131,109 @@ function sombraTex() {
 function blob(r = 0.5, op = 0.5) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sombraTex(), transparent: true, depthWrite: false, opacity: op, toneMapped: false }));
   m.position.y = 0.004; m.renderOrder = 1; return m;
+}
+
+// (ronda 5) Polvo suave (el dustPuff del kit eran bolitas beige sólidas que
+// quedaban flotando): manchitas chicas y transparentes que nacen en el piso
+// junto a la rueda (o el pie), se abren un poco a ras del suelo, suben como
+// mucho «alto» y se desvanecen. Cada mancha entra en 0.2 s (6 cuadros) y se
+// va en 0.3 s (9 cuadros). o: { t0, t1 (las manchas nacen repartidas entre
+// los dos), pos(tb) → Vector3 en el piso (coordenadas del padre), spread,
+// alto, vida, op, tam: [inicio, final] }.
+let _polvoTex;
+const polvoTex = () => (_polvoTex ??= canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,0.85)"); gr.addColorStop(0.45, "rgba(255,255,255,0.4)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }));
+function polvoSuave(n, color, seed, o) {
+  const { t0, t1 = t0, pos, spread = 0.55, alto = 0.12, vida = 0.75, op = 0.3, tam = [0.07, 0.2], atras = null } = o;
+  const g = new THREE.Group(); const r = prng(seed);
+  const ps = [];
+  for (let i = 0; i < n; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: polvoTex(), color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    sp.renderOrder = 2; g.add(sp);
+    const a = r() * PI * 2;
+    let dx = Math.cos(a), dz = Math.sin(a);
+    if (atras) { dx = dx * 0.5 + atras[0]; dz = dz * 0.5 + atras[1]; }
+    const tb = t0 + (t1 - t0) * ((i + r() * 0.8) / n);
+    ps.push({ sp, tb, base: pos(tb).clone(), dx, dz, d: 0.4 + r() * 0.6, h: 0.4 + r() * 0.6, s: 0.75 + r() * 0.5 });
+  }
+  g.update = (t) => {
+    for (const p of ps) {
+      const a = (t - p.tb) / vida;
+      p.sp.visible = a > 0 && a < 1;
+      if (!p.sp.visible) continue;
+      const fade = E.inOut(clamp(a / (0.2 / vida))) * (1 - E.inOut(clamp((a - (1 - 0.3 / vida)) / (0.3 / vida))));
+      const e = E.out(a), sz = lerp(tam[0], tam[1], e) * p.s;
+      p.sp.position.set(p.base.x + p.dx * spread * p.d * e, p.base.y + sz * 0.35 + alto * p.h * Math.sin(a * PI * 0.5), p.base.z + p.dz * spread * p.d * e);
+      p.sp.scale.set(sz, sz, 1);
+      p.sp.material.opacity = op * fade;
+    }
+  };
+  g.update(-1e9);
+  return g;
+}
+
+// (ronda 5) Mechones en el borde de un pelo liso (el pelo «short» y la capa
+// de la clienta se leían como un casco: cúpula lisa con el borde duro). Hojas
+// de mechonGeo acostadas sobre el cuero cabelludo, cada una con su largo,
+// que cruzan el borde y lo dejan irregular; y unas cuantas arriba, peinadas
+// hacia atrás, para que la cúpula tenga textura. o: { r (radio de la capa),
+// c (centro de la capa, Vector3), borde (ángulo desde arriba, rad), frente
+// (ángulo del borde al frente, rad, si es más alto), mats [2-3], n, arriba,
+// semilla, largo, sinFrente (azimut desde el frente, rad, donde no cae ningún
+// mechón hacia abajo: ahí corren de lado, sobre la frente no) }.
+function mechonesBorde(head, o) {
+  const rnd = prng(o.semilla ?? 5), C0 = o.c ?? V3(0, 0, 0), R0 = o.r ?? 0.48;
+  const n = o.n ?? 34, mats = o.mats, largo = o.largo ?? 1;
+  const dirDe = (az, lat) => V3(Math.sin(az) * Math.sin(lat), Math.cos(lat), Math.cos(az) * Math.sin(lat));
+  // Con o.sup (mallas del pelo) el mechón se apoya en la superficie de verdad
+  // (rayo desde afuera hacia el centro); sin eso, en la esfera de radio R0.
+  const rc = new THREE.Raycaster();
+  // Padres e hijos a la vez (worldToLocal solo actualiza los padres: con
+  // updateMatrixWorld la cabeza y el pelo quedaban desfasados).
+  head.updateWorldMatrix(true, true);
+  const punto = (az, lat, rr) => {
+    const d = dirDe(az, lat);
+    if (o.sup) {
+      const a = head.localToWorld(C0.clone().addScaledVector(d, 1.5)), b = head.localToWorld(C0.clone());
+      rc.set(a, b.sub(a).normalize());
+      const hit = rc.intersectObjects(o.sup, false)[0];
+      if (hit) return head.worldToLocal(hit.point.clone());
+      return null;
+    }
+    return C0.clone().addScaledVector(d, rr);
+  };
+  const hoja = (az, lat, flow, sx, sy, sz, alto, m) => {
+    const p = punto(az, lat, R0);
+    // Sin pelo debajo (el rayo no lo encontró) o al frente por debajo de
+    // «yMin» (la frente y la cara): ese mechón no va.
+    if (!p || (o.yMin != null && Math.cos(az) > -0.3 && p.y < o.yMin)) return null;
+    const nrm = p.clone().sub(C0).normalize();
+    flow.addScaledVector(nrm, -flow.dot(nrm)).normalize();
+    const side = V3().crossVectors(nrm, flow).normalize();
+    const t = mesh(mechonGeo(), m);
+    t.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, nrm, flow));
+    t.scale.set(sx, sy, sz);
+    t.position.copy(p).addScaledVector(nrm, alto).addScaledVector(flow, sz * 0.45);
+    head.add(t); return t;
+  };
+  for (let i = 0; i < n; i++) {
+    const az = (i / n) * PI * 2 + (rnd() - 0.5) * 0.25;
+    const fr = Math.cos(az);
+    const edge = o.frente != null ? lerp(o.borde, o.frente, Math.max(0, fr)) : o.borde;
+    const lat = edge - 0.1 - rnd() * 0.12;
+    // Al frente corren de lado (hacia la oreja), en los lados y atrás bajan.
+    const ladoS = Math.sin(az) >= 0 ? 1 : -1;
+    const tanAz = V3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(ladoS);
+    const abajo = V3(Math.sin(az) * Math.cos(lat), -Math.sin(lat), Math.cos(az) * Math.cos(lat));
+    const enFrente = Math.abs(Math.atan2(Math.sin(az), Math.cos(az))) < (o.sinFrente ?? 0.9);
+    const flow = enFrente ? tanAz.multiplyScalar(1).addScaledVector(abajo, 0.25) : abajo.addScaledVector(tanAz, (rnd() - 0.5) * 0.8);
+    const L = (enFrente ? 0.07 + rnd() * 0.02 : 0.08 + rnd() * 0.04) * largo;
+    hoja(az, lat, flow, 0.04 + rnd() * 0.014, 0.03 + rnd() * 0.01, L, 0.006, mats[i % 3 === 0 ? 1 : i % 5 === 0 && mats[2] ? 2 : 0]);
+  }
+  for (let i = 0; i < (o.arriba ?? 12); i++) {
+    const az = (rnd() - 0.5) * PI * 1.6 + (i % 2 ? PI : 0) * 0.15, lat = 0.25 + rnd() * (o.borde - 0.6);
+    const flow = V3(Math.sin(az) * 0.4 + (rnd() - 0.5) * 0.3, 0.2, -1);
+    hoja(az, lat, flow, 0.045 + rnd() * 0.012, 0.028 + rnd() * 0.008, (0.12 + rnd() * 0.05) * largo, 0.004, mats[i % 2]);
+  }
 }
 
 // ---------------------------------------------------------------- el ninja de Delivery Rush
@@ -353,26 +458,87 @@ function celular(o = {}) {
 function vecino(o) {
   return toy({ shirt: o.camisa, pants: o.pantalon, shoes: o.zapatos ?? "#3a2f2a", belt: o.cinto ?? "#5a3b24", hair: o.pelo, hairColor: o.colorPelo, skin: o.piel, skin2: o.piel2, beard: o.barba, beardColor: o.colorBarba, glasses: o.lentes, sleeve: o.manga, apron: o.delantal, mustache: o.bigote });
 }
-// Ventanas de la torre (filas apagadas desde arriba: nOff).
+// (ronda 5) Fachada de vidrio azul con montantes de acero (filas apagadas
+// desde arriba: nOff). Cada vidrio con un reflejo de cielo en diagonal.
 function torreTex() {
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 1024;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const COLS = 7, FILAS = 26;
+  const COLS = 7, FILAS = 30;
   let clave = -1;
   const dibujar = (nOff) => {
     if (nOff === clave) return; clave = nOff;
     const c = cv.getContext("2d");
-    c.fillStyle = "#7d828b"; c.fillRect(0, 0, 256, 1024);
+    c.fillStyle = "#aeb7c2"; c.fillRect(0, 0, 256, 1024);
     const pw = 256 / COLS, ph = 1024 / FILAS;
     for (let r = 0; r < FILAS; r++) for (let k = 0; k < COLS; k++) {
-      const off = r < nOff;
-      c.fillStyle = off ? "#3b3f47" : (k + r) % 5 === 0 ? "#c9d6e2" : "#e8f0f7";
-      c.fillRect(k * pw + 5, r * ph + 7, pw - 10, ph - 14);
+      const off = r < nOff, x = k * pw + 3, y = r * ph + 4, w = pw - 6, h = ph - 8;
+      if (off) { c.fillStyle = "#222a35"; c.fillRect(x, y, w, h); continue; }
+      const gr = c.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, (k + r) % 4 === 0 ? "#cfe8f8" : "#a9d3f0"); gr.addColorStop(0.55, "#7fb6e0"); gr.addColorStop(1, "#5d97c8");
+      c.fillStyle = gr; c.fillRect(x, y, w, h);
+      c.fillStyle = "rgba(255,255,255,0.28)"; c.beginPath(); c.moveTo(x + w * 0.15, y + h); c.lineTo(x + w * 0.45, y + h); c.lineTo(x + w * 0.85, y); c.lineTo(x + w * 0.55, y); c.closePath(); c.fill();
     }
     tex.needsUpdate = true;
   };
   dibujar(0);
   return { tex, dibujar, FILAS };
+}
+// (ronda 5) Ejecutivo de MEGACORP: traje azul oscuro de manga larga con puños
+// blancos, camisa blanca en V con solapas, corbata roja, dos botones, pelo
+// peinado hacia atrás con mechones y canas en el borde, y un maletín de cuero
+// en la mano derecha (el asa pasa por adentro del puño cerrado; el maletín es
+// hijo de la mano: no puede flotar ni resbalar). userData.rojo(k) enciende
+// los cachetes rojos de rabia (0 a 1).
+function ejecutivo() {
+  const traje = "#222a38";
+  const m = toy({ shirt: traje, pants: traje, shoes: "#0f1014", belt: "#14171d", hair: "short", hairColor: "#3a3530", skin: "#e0b294", skin2: "#cc9b7c" });
+  const sp = m.userData.spine, head = m.userData.head;
+  const trajeM = mat(traje, { r: 0.65 });
+  for (const s of [-1, 1]) {
+    const A = m.userData.arms[s];
+    A.el.children[0].material = trajeM;
+    A.el.add(at(mesh(G.cyl(0.103, 0.103, 0.05, 18), mat("#f4f4f2", { r: 0.6 })), 0, -0.238, 0));
+  }
+  // Calcomanías que siguen la curva del torso (cápsula r 0.36, z × 0.82, centro y 0.33).
+  const zT = (x, y) => { const dy = Math.max(0, Math.abs(y - 0.33) - 0.17); const r2 = 0.1296 - dy * dy - x * x; return r2 > 0 ? 0.82 * Math.sqrt(r2) : 0; };
+  const calco = (y0, y1, xs, off, color, filas = 12, cols = 6) => {
+    const pos = [], idx = [];
+    for (let i = 0; i <= filas; i++) {
+      const y = lerp(y0, y1, i / filas), [xl, xr] = xs(y);
+      for (let j = 0; j <= cols; j++) { const x = lerp(xl, xr, j / cols); pos.push(x, y, zT(x, y) + off); }
+    }
+    for (let i = 0; i < filas; i++) for (let j = 0; j < cols; j++) { const a = i * (cols + 1) + j, b = a + cols + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const c = new THREE.Mesh(g, mat(color, { r: 0.6, side: THREE.DoubleSide })); sp.add(c); return c;
+  };
+  const vx = (y) => 0.135 * clamp((y - 0.3) / 0.44);
+  calco(0.3, 0.76, (y) => [-vx(y), vx(y)], 0.006, "#f5f5f2");
+  for (const s of [-1, 1]) calco(0.34, 0.75, (y) => (s > 0 ? [vx(y) - 0.004, vx(y) + 0.05 + 0.03 * clamp((y - 0.34) / 0.41)] : [-vx(y) - 0.05 - 0.03 * clamp((y - 0.34) / 0.41), -vx(y) + 0.004]), 0.011, "#161c27", 10, 3);
+  // Corbata: nudo y hoja (termina en punta, se mete en el saco).
+  calco(0.62, 0.71, (y) => { const w = lerp(0.03, 0.045, (y - 0.62) / 0.09); return [-w, w]; }, 0.016, "#b81f2c", 4, 3);
+  calco(0.34, 0.63, (y) => { const w = y < 0.39 ? 0.055 * (y - 0.34) / 0.05 : lerp(0.055, 0.028, (y - 0.39) / 0.24); return [-w, w]; }, 0.014, "#c62a35", 12, 3);
+  for (const y of [0.25, 0.14]) sp.add(at(mesh(G.sph(0.022, 12), mat("#0c0f15", { r: 0.4 })), 0, y, zT(0, y) + 0.008));
+  // Pelo: mechones peinados hacia atrás y el borde con canas.
+  const cap = head.children.find((c) => c.isMesh && c.geometry.type === "SphereGeometry" && Math.abs(c.geometry.parameters.radius - 0.48) < 1e-3);
+  mechonesBorde(head, { c: V3(0, 0.03, -0.02), r: 0.48, borde: PI * 0.4, mats: [cap.material, mat("#45403b", { r: 0.75 }), mat("#2e2a26", { r: 0.8 })], n: 38, arriba: 9, semilla: 41, sup: [cap], sinFrente: 1.3 });
+  // Cachetes de rabia (encima de los rosados del muñeco).
+  const rojoM = new THREE.MeshStandardMaterial({ color: "#e0392b", transparent: true, opacity: 0, roughness: 0.7, depthWrite: false });
+  for (const s of [-1, 1]) { const r = at(mesh(G.sph(1, 16), rojoM, false), 0.26 * s, -0.1, 0.364); r.scale.set(0.085, 0.052, 0.02); head.add(r); }
+  m.userData.rojo = (k) => { rojoM.opacity = clamp(k); };
+  // Maletín en la mano derecha: asa (cilindro a lo ancho de la mano, dentro
+  // del puño), dos patitas y el cuerpo de cuero con cantos y broches dorados.
+  const hand = m.userData.arms[1].hand;
+  const mal = new THREE.Group(); hand.add(mal);
+  const asa = mesh(G.cyl(0.022, 0.022, 0.17, 14), mat("#2a1a10", { r: 0.5 })); asa.rotation.x = PI / 2; asa.position.set(-0.045, -0.115, 0); mal.add(asa);
+  const cuero = mat("#4a2e1c", { r: 0.55 }), oro = mat("#d9b048", { r: 0.3, m: 0.8 });
+  for (const z of [-0.07, 0.07]) mal.add(at(mesh(G.box(0.03, 0.08, 0.03, 0.01), cuero), -0.045, -0.165, z));
+  const YC = -0.2 - 0.18;
+  mal.add(at(mesh(G.box(0.12, 0.36, 0.54, 0.03), cuero), -0.045, YC, 0));
+  mal.add(at(mesh(G.box(0.128, 0.025, 0.545, 0.01), mat("#3a2316", { r: 0.5 })), -0.045, YC + 0.1, 0));
+  for (const z of [-0.16, 0.16]) for (const sx of [-1, 1]) mal.add(at(mesh(G.box(0.012, 0.05, 0.05, 0.006), oro), -0.045 + sx * 0.064, YC + 0.12, z));
+  m.updateMatrixWorld(true);
+  m.userData.dedos[1](1); cerrarSobre(m, 1, asa);
+  return m;
 }
 
 // =====================================================================
@@ -446,6 +612,15 @@ export async function local(ctx) {
     [3, 0.95, 0.25, { camisa: "#4fb3bf", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#5a3a22", piel: "#e0b08c", piel2: "#c99470" }],
   ]) {
     const v = vecino(o); v.position.set(XS[ti] + dx, 0.1, z); v.rotation.y = ry; scene.add(v); v.add(blob(0.5, 0.28));
+    // (ronda 5) El pelo corto liso se leía como casco (cúpula con el borde
+    // duro): mechones que cruzan el borde y unos cuantos arriba.
+    if (o.pelo === "short") {
+      const head = v.userData.head;
+      const cap = head.children.find((c) => c.isMesh && c.geometry.type === "SphereGeometry" && Math.abs(c.geometry.parameters.radius - 0.48) < 1e-3);
+      const col = new THREE.Color(o.colorPelo);
+      const mats = [cap.material, mat("#" + col.clone().lerp(new THREE.Color("#6a4a33"), 0.12).getHexString(), { r: 0.72 }), mat("#" + col.clone().multiplyScalar(0.7).getHexString(), { r: 0.8 })];
+      mechonesBorde(head, { c: V3(0, 0.03, -0.02), r: 0.48, borde: PI * 0.4, mats, n: 40, arriba: 16, semilla: 11 + ti, sup: [cap], sinFrente: 1.3 });
+    }
     vecinos.push({ v, ti, ry });
   }
   // ---- la clienta con su teléfono y la caja a su lado
@@ -474,6 +649,15 @@ export async function local(ctx) {
       const l = mesh(G.cap(0.1, 0.22, 16), hmL ?? mat("#20140f", { r: 0.75 }));
       l.scale.set(0.75, 1, 1.45); l.position.set(s * 0.39, -0.27, -0.12); l.rotation.set(-0.06, 0, s * 0.03);
       head.add(l);
+    }
+    // (ronda 5) La cúpula del pelo tenía el borde duro (casco): mechones
+    // apoyados en la superficie del pelo que cruzan la línea de la frente
+    // (peinados de lado, nunca sobre la cara) y el borde de los lados.
+    if (hmL) {
+      const sup = head.children.filter((c) => c.isMesh && c.material === hmL);
+      const col = new THREE.Color(hmL.color);
+      const mats = [hmL, mat("#" + col.clone().lerp(new THREE.Color("#6a4126"), 0.1).getHexString(), { r: 0.75 }), mat("#" + col.clone().multiplyScalar(0.75).getHexString(), { r: 0.8 })];
+      mechonesBorde(head, { c: V3(0, 0.02, -0.02), r: 0.5, borde: PI * 0.6, frente: PI * 0.27, mats, n: 30, arriba: 0, semilla: 21, sup, largo: 1.2, sinFrente: 1.65, yMin: 0.3 });
     }
   }
   const cel = celular({ ancho: 0.44 }); cl.userData.body.add(cel);
@@ -518,6 +702,30 @@ export async function local(ctx) {
   // ---- moto con el conductor (casco con visera cerrada)
   const mt = moto(); const cd = conductor({ casco: true, visorAbierto: 0 }); montar(mt, cd);
   const pCd = { ...cd.userData.poseMoto };
+  // (ronda 5) Desde la cámara del video (alta y por detrás) la mano tapaba el
+  // puño entero (la palma mide 21 cm de ancho y el puño 20 cm) y quedaba 3 cm
+  // por encima: se leía apoyada en el tanque. En esta escena los puños son
+  // más largos (asoman 5 cm a cada lado de la mano, la punta naranja afuera),
+  // gris grafito para que se vean contra la moto negra, y la palma baja hasta
+  // apoyarse en el puño; los dedos se vuelven a cerrar alrededor.
+  {
+    mt.updateMatrixWorld(true);
+    const gm = mat("#4b4f58", { r: 0.75 });
+    for (const s of [-1, 1]) {
+      const pu = mt.userData.punos[s], grip = pu.getObjectByName("puno");
+      grip.scale.y = 1.5; grip.position.x = s * 0.02; grip.material = gm;
+      for (const c of pu.children) if (c !== grip && c.isMesh && c.geometry.type === "CylinderGeometry" && Math.abs(c.geometry.parameters.radiusTop - 0.054) < 1e-3) c.position.x = s * 0.18;
+    }
+    mt.updateMatrixWorld(true);
+    const arriba = V3(0, 1, 0).transformDirection(mt.matrixWorld), frente = V3(0, 0, 1).transformDirection(mt.matrixWorld);
+    for (const s of [-1, 1]) {
+      const c = mt.userData.punos[s].localToWorld(V3(s * 0.02, 0, 0));
+      const obj = c.clone().addScaledVector(arriba, 0.146).addScaledVector(frente, -0.035);
+      alcanzar(cd, s, obj, arriba.clone().negate(), pCd, { wN: 0.8, dedosDir: frente.clone().addScaledVector(arriba, -0.45).normalize(), wD: 0.6 });
+    }
+    cd.pose(pCd); cd.userData.poseMoto = pCd;
+    for (const s of [-1, 1]) { cd.userData.dedos[s](1); cerrarSobre(cd, s, mt.userData.punos[s].getObjectByName("puno")); }
+  }
   const piv = new THREE.Group(); piv.rotation.y = -PI / 2; scene.add(piv); // avanza hacia -x
   const inner = new THREE.Group(); piv.add(inner);
   const ESC = mt.userData.escala, ZR = -0.7 * ESC; // rueda trasera (local)
@@ -537,6 +745,11 @@ export async function local(ctx) {
   // queda enfrente) y se queda 0.85 s: el paquete se ve adentro de la caja
   // antes de salir. Antes paraba medio segundo, a 1.75 m, y se iba.
   const XS_STOP = XC - 1.5;
+  // (ronda 5) Para de tres cuartos de frente a la cámara (antes de tres
+  // cuartos por detrás, -0.5): desde la cámara alta del video la mano tapaba
+  // el puño y parecía apoyada en el tanque; de frente se ven los dedos
+  // envolviendo cada puño, y la caja de reparto, atrás, queda hacia ella.
+  const YAW_PARA = 0.45;
   const T_LL0 = 39.48, T_LL1 = 39.9, T_TAPA = 40.66, T_SAL = 40.75;
   // Posición del centro de la moto (x) y velocidad.
   function motoX(t) {
@@ -549,8 +762,12 @@ export async function local(ctx) {
   // Las tiendas se despiertan cuando pasa la moto (y la última, en «economía»).
   const abre = XS.map((x) => { let t = T_SAL; while (t < 46 && motoX(t) > x + 0.9) t += 0.01; return Math.min(t, W.economia + 0.05); });
   // Polvo al frenar y al arrancar, y marcas de goma.
-  const polvo1 = dustPuff(8, "#e3cfb0", 31); scene.add(polvo1); polvo1.position.set(XS_STOP + 1.0, 0.06, LANE);
-  const polvo2 = dustPuff(10, "#e3cfb0", 37); scene.add(polvo2); polvo2.position.set(XS_STOP + 0.85, 0.06, LANE);
+  // (ronda 5) Polvo suave desde la rueda de atrás (antes bolitas sólidas que
+  // flotaban): al frenar, en el piso donde para; al salir, detrás de la rueda
+  // que se va (cada mancha nace donde está la rueda en ese momento).
+  const ruedaAtras = (tb) => V3(motoX(tb) - ZR, 0.01, LANE + 0.1);
+  const polvo1 = polvoSuave(14, "#d9c3a0", 31, { t0: T_LL1 - 0.16, t1: T_LL1 + 0.12, pos: ruedaAtras, spread: 0.45, alto: 0.1, atras: [0.7, 0.15] }); scene.add(polvo1);
+  const polvo2 = polvoSuave(16, "#d9c3a0", 37, { t0: T_SAL, t1: T_SAL + 0.36, pos: ruedaAtras, spread: 0.5, alto: 0.12, atras: [0.8, 0.15] }); scene.add(polvo2);
   const marcas = new THREE.Group(); scene.add(marcas);
   for (const dz of [-0.07, 0.07]) { const mk = mesh(new THREE.PlaneGeometry(1, 0.07).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: "#1d1e22", transparent: true, opacity: 0.45, depthWrite: false }), false); mk.position.set(0.5, 0.004, dz); marcas.add(mk); }
   marcas.position.set(XS_STOP + 0.78, 0, LANE);
@@ -564,43 +781,63 @@ export async function local(ctx) {
       const m = mesh(new THREE.PlaneGeometry(0.16, 0.09), new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }), false);
       m.userData.s = [rc() * 7 - 4.3, rc(), rc() * 3.0 - 0.4, rc(), rc() * PI * 2, 0.5 + rc() * 0.5]; scene.add(m); confeti.push(m);
     } }
-  // ---- la torre gris de la corporación, al fondo
+  // ---- (ronda 5) MEGACORP, la gran corporación, al fondo
+  // (Antes: un señor mayor de gris frente a una cortina metálica que se
+  // cerraba, con una nube de lluvia: se leía como un negocio chico que cierra,
+  // lo contrario de lo que dice la voz.) Ahora una torre alta de vidrio azul
+  // y acero, con el letrero grande «MEGACORP» (marca inventada) sobre el
+  // podio, y delante un ejecutivo de traje oscuro, camisa blanca, corbata roja
+  // y maletín, haciendo un berrinche porque la gente compra en lo local:
+  // pisotón (44.16, el golpe que hace temblar la torre), puño en alto, vapor
+  // por las orejas, cachetes rojos y al final «¡hmpf!» con la nariz arriba y
+  // la cara hacia el otro lado.
   const TX = -8.6, TZ = -24;
   const torreG = new THREE.Group(); torreG.position.set(TX, 0, TZ); torreG.rotation.y = 0.32; scene.add(torreG);
-  const TW = 7.5, TH = 30, TD = 6, YP = 0.3;
-  torreG.add(at(mesh(G.box(16, YP, 12, 0.04), mat("#8b9098", { r: 0.85 })), 0, YP / 2, 2.4));
+  const TW = 7.5, TH = 34, TD = 6, YP = 0.3, HP = 3.4;
+  torreG.add(at(mesh(G.box(16, YP, 12, 0.04), mat("#9aa0a8", { r: 0.8 })), 0, YP / 2, 2.4));
   const ventanas = torreTex();
-  const vidrioM = new THREE.MeshStandardMaterial({ map: ventanas.tex, emissive: "#ffffff", emissiveMap: ventanas.tex, emissiveIntensity: 0.45, roughness: 0.6 });
-  torreG.add(at(mesh(new THREE.BoxGeometry(TW, TH, TD), vidrioM), 0, YP + 3.4 + TH / 2, 0));
-  const piedra = mat("#5d636c", { r: 0.75 });
-  torreG.add(at(mesh(G.box(TW + 1.2, 3.4, TD + 0.8, 0.06), piedra), 0, YP + 1.7, 0.2));
-  for (const sx of [-1, 1]) torreG.add(at(mesh(G.box(0.35, TH, TD + 0.2, 0.04), mat("#9aa1ab", { r: 0.5 })), sx * (TW / 2 + 0.1), YP + 3.4 + TH / 2, 0));
-  // Puerta grande con el vestíbulo iluminado y la cortina metálica que cae.
+  const vidrioM = new THREE.MeshStandardMaterial({ map: ventanas.tex, emissive: "#ffffff", emissiveMap: ventanas.tex, emissiveIntensity: 0.38, roughness: 0.25, metalness: 0.35 });
+  torreG.add(at(mesh(new THREE.BoxGeometry(TW, TH, TD), vidrioM), 0, YP + HP + TH / 2, 0));
+  const acero = mat("#c3cad3", { r: 0.3, m: 0.75 }), aceroOsc = mat("#7d8692", { r: 0.35, m: 0.7 });
+  // Podio de acero oscuro con un filo de acero brillante arriba.
   const fz = 0.2 + (TD + 0.8) / 2;
-  const lobbyM = new THREE.MeshStandardMaterial({ color: "#d6e8f7", emissive: "#c6def3", emissiveIntensity: 0.7, roughness: 0.4 });
+  torreG.add(at(mesh(G.box(TW + 1.2, HP, TD + 0.8, 0.06), mat("#353c47", { r: 0.45, m: 0.5 })), 0, YP + HP / 2, 0.2));
+  torreG.add(at(mesh(G.box(TW + 1.35, 0.2, TD + 0.95, 0.05), acero), 0, YP + HP - 0.05, 0.2));
+  // Columnas de acero en las esquinas y aletas verticales en la fachada.
+  for (const sx of [-1, 1]) torreG.add(at(mesh(G.box(0.4, TH, TD + 0.25, 0.05), acero), sx * (TW / 2 + 0.1), YP + HP + TH / 2, 0));
+  for (let i = 1; i < 7; i++) torreG.add(at(mesh(G.box(0.09, TH, 0.22, 0.02), aceroOsc), -TW / 2 + (i * TW) / 7, YP + HP + TH / 2, TD / 2 + 0.08));
+  // Vestíbulo de vidrio con marcos de acero y marquesina.
+  const lobbyM = new THREE.MeshStandardMaterial({ color: "#d6e8f7", emissive: "#c6def3", emissiveIntensity: 0.7, roughness: 0.3 });
   torreG.add(at(mesh(new THREE.BoxGeometry(3.4, 2.6, 0.05), lobbyM), 0, YP + 1.3, fz + 0.01));
-  for (const x of [-0.85, 0, 0.85]) torreG.add(at(mesh(G.box(0.08, 2.6, 0.08, 0.02), mat("#9aa1ab", { r: 0.5 })), x, YP + 1.3, fz + 0.05));
-  torreG.add(at(mesh(G.box(4.0, 0.3, 0.3, 0.05), mat("#9aa1ab", { r: 0.5 })), 0, YP + 2.75, fz + 0.1));
-  const cortina = persiana(3.5, 2.62); cortina.scale.set(1, 1, 1); cortina.position.set(0, YP + 2.62, fz + 0.16); torreG.add(cortina);
-  cortina.userData.lam.scale.y = 0.001;
-  // Placa gris sin nombre sobre la puerta.
-  torreG.add(at(mesh(G.box(5.2, 0.6, 0.12, 0.05), mat("#c7ccd3", { r: 0.5 })), 0, YP + 3.05, fz + 0.12));
-  const polvoT = dustPuff(12, "#b9bec6", 51); torreG.add(polvoT); polvoT.position.set(0, YP + 0.05, fz + 0.4);
-  // Ejecutivo gris (traje gris, corbata gris, lentes): grande, delante de la puerta.
-  const ej = toy({ shirt: "#6d7179", pants: "#5a5e66", shoes: "#2a2b30", belt: "#3a3c42", hair: "short", hairColor: "#9ea1a6", skin: "#d8b69a", skin2: "#c49d80", glasses: true, mustache: true, beardColor: "#9ea1a6" });
-  const corbata = at(mesh(G.box(0.1, 0.42, 0.04, 0.02), mat("#3f4249", { r: 0.6 })), 0, 0.38, 0.3); ej.userData.spine.add(corbata);
+  for (const x of [-1.7, -0.85, 0, 0.85, 1.7]) torreG.add(at(mesh(G.box(0.08, 2.6, 0.08, 0.02), acero), x, YP + 1.3, fz + 0.05));
+  torreG.add(at(mesh(G.box(4.2, 0.22, 0.9, 0.05), acero), 0, YP + 2.75, fz + 0.4));
+  // Letrero «MEGACORP» parado sobre el podio, en dos postes de acero.
+  const letrero = new THREE.Group(); letrero.position.set(0, YP + HP, fz - 0.22); torreG.add(letrero);
+  const LW = 6.4, LHh = 1.15, LY = 0.62 + LHh / 2;
+  for (const sx of [-1, 1]) letrero.add(at(mesh(G.box(0.16, 0.7, 0.16, 0.03), acero), sx * 2.2, 0.35, -0.02));
+  letrero.add(at(mesh(G.box(LW + 0.16, LHh + 0.16, 0.2, 0.05), acero), 0, LY, -0.06));
+  letrero.add(at(mesh(G.box(LW, LHh, 0.12, 0.04), mat("#121a2b", { r: 0.5 })), 0, LY, 0.0));
+  const megaTex = canvasTex(1536, 276, (c, Wd, H) => {
+    c.clearRect(0, 0, Wd, H);
+    // Logo: una «M» dentro de un rombo dorado, y el nombre en letras de acero.
+    c.save(); c.translate(150, H / 2); c.rotate(PI / 4); c.fillStyle = "#e9b949"; c.fillRect(-78, -78, 156, 156); c.restore();
+    c.fillStyle = "#121a2b"; c.font = "800 120px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("M", 150, H / 2 + 8);
+    c.fillStyle = "#f3f6fb"; c.font = "800 176px Poppins"; c.textAlign = "left";
+    let fs = 176; while (c.measureText("MEGACORP").width > Wd - 330 && fs > 80) { fs -= 4; c.font = `800 ${fs}px Poppins`; }
+    c.fillText("MEGACORP", 290, H / 2 + 12);
+  });
+  const megaM = new THREE.MeshStandardMaterial({ map: megaTex, transparent: true, emissive: "#ffffff", emissiveMap: megaTex, emissiveIntensity: 0.55, roughness: 0.4 });
+  const cartelMega = new THREE.Mesh(new THREE.PlaneGeometry(LW - 0.1, (LW - 0.1) * 276 / 1536), megaM);
+  cartelMega.position.set(0, LY, 0.065); letrero.add(cartelMega);
+  // ---- el ejecutivo
+  const ej = ejecutivo();
   const EJS = 1.55;
   ej.scale.setScalar(EJS); ej.position.set(0.6, YP, fz + 1.2); torreG.add(ej); ej.add(blob(0.55, 0.35));
   torreG.updateMatrixWorld(true);
   const EJW = ej.getWorldPosition(V3());
-  // (ronda 2) el ejecutivo aparece de un salto («¡boing!», con polvo) cuando la
-  // cámara ya llega a la torre (43.9): en el plano del barrio su cabeza
-  // quedaba arriba, bajo los stickers.
-  const T_EJ = 43.9;
-  const polvoEj = dustPuff(10, "#b9bec6", 53); torreG.add(polvoEj); polvoEj.position.set(0.6, YP + 0.05, fz + 1.2);
-  // (ronda 4) «Puf» de humo de verdad (antes solo granos de polvo y se le veía
-  // crecer de la nada): una nube de bolas blancas lo tapa mientras aparece y
-  // se deshace cuando ya está entero.
+  // (ronda 2) aparece cuando la cámara ya llega a la torre (43.9).
+  const T_EJ = 43.9, T_PISA = W.grandes + 0.018; // el pisotón cae con el golpe (44.16)
+  // (ronda 4) «Puf» de humo: una nube de bolas blancas lo tapa mientras aparece.
   const humoEj = new THREE.Group(); humoEj.position.set(0.6, YP + 2.3, fz + 1.6); torreG.add(humoEj);
   const bolasEj = [];
   { const rh = prng(97);
@@ -608,25 +845,24 @@ export async function local(ctx) {
       const b = mesh(G.sph(1, 16), new THREE.MeshStandardMaterial({ color: i % 3 ? "#f2f0ee" : "#d9d7d6", roughness: 0.95, transparent: true, opacity: 1 }), false);
       b.userData.s = [rh() * 2 - 1, rh(), rh() * 2 - 1, 0.5 + rh() * 0.45]; humoEj.add(b); bolasEj.push(b);
     } }
-  // Poses del ejecutivo: manos en la cintura (presumido) y brazos cruzados.
-  const pEjA = { brow: 0.01, smile: 0.7, smileW: 1.1 };
-  for (const s of [-1, 1]) alcanzar(ej, s, ej.userData.body.localToWorld(V3(s * 0.5, 0.78, 0.04)), ej.userData.body.localToWorld(V3(-s, 0, 0)).sub(ej.userData.body.localToWorld(V3())).normalize(), pEjA, { wN: 0.3 });
-  const pEjB = { brow: -0.035, smile: 0.45, smileW: 0.7 };
-  // (ronda 3) Brazos cruzados por delante de la corbata (antes la corbata
-  // pasaba entre las manos): los antebrazos más adelante y más abajo, bajo
-  // el nudo, con cada mano junto al codo contrario.
-  // (ronda 4) Los brazos no llegan al codo contrario (la mano se quedaba a 8
-  // cm del centro) y los dos puños se fundían delante del pecho: ahora un
-  // antebrazo encima del otro, el de arriba más atrás, con 25 cm de alto y
-  // 10 cm de fondo entre los puños.
-  alcanzar(ej, -1, ej.userData.body.localToWorld(V3(0.06, 1.14, 0.42)), null, pEjB);
-  alcanzar(ej, 1, ej.userData.body.localToWorld(V3(-0.06, 0.85, 0.52)), null, pEjB);
-  const dEjPuno = [manoPuno(ej, -1), manoPuno(ej, 1)];
-  // Nube de lluvia gris sobre su cabeza.
-  const nube = cloud(1299, 0.55); nube.traverse((x) => { if (x.isMesh) x.material = mat("#7f858e", { r: 0.9 }); });
-  nube.position.set(0.6, YP + 2.45 * EJS + 0.9, fz + 1.2); torreG.add(nube);
-  const gotas = [];
-  for (let i = 0; i < 14; i++) { const gt = mesh(G.cap(0.018, 0.09, 6), mat("#8fb6dc", { r: 0.4 }), false); torreG.add(gt); gotas.push(gt); }
+  // Polvo suave en el piso donde cae el pie (pie izquierdo).
+  const piePisa = V3(0.6 - 0.17 * EJS, YP + 0.01, fz + 1.2 + 0.15);
+  const polvoPisa = polvoSuave(14, "#cfd2d8", 53, { t0: T_PISA - 0.02, t1: T_PISA + 0.06, pos: () => piePisa, spread: 1.1, alto: 0.2, tam: [0.2, 0.5], op: 0.32 }); torreG.add(polvoPisa);
+  // Poses: el brazo del maletín cuelga; el otro, con el puño apretado al
+  // costado. Al rabiar, los dos brazos se ponen tiesos y un poco abiertos
+  // (puños apretados). (Un puño en alto o delante se leía como «pulgar
+  // arriba» o como una mano que da algo.)
+  const pEjBase = { shRz: 0.2, shRx: 0.04, elR: -0.12, shLz: 0.2, shLx: 0.0, elL: -0.25 };
+  const dEj = [manoPuno(ej, -1), dedosDe(ej, 1)];
+  ponDedos(ej, 1, dEj[1], dEj[1]); ponDedos(ej, -1, dEj[0], dEj[0]);
+  // Vapor por las orejas (manchas blancas suaves que suben y se van).
+  const vapor = [];
+  { const rv = prng(131);
+    for (let i = 0; i < 16; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: polvoTex(), color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      sp.renderOrder = 3; torreG.add(sp);
+      vapor.push({ sp, s: i % 2 ? 1 : -1, tb: (i < 8 ? T_PISA + 0.05 : 45.02) + (Math.floor(i / 2) % 4) * 0.06, r: rv() });
+    } }
 
   // ---- cámara (ronda 4)
   const CAM_W0 = [XC + 2.0, 7.2, 14.4], TGT_W0 = [XC - 1.0, 1.15, -1.6];
@@ -649,23 +885,26 @@ export async function local(ctx) {
     // Derrape al frenar (gira y se ladea) y caballito al salir.
     const kD = clamp((t - (T_LL1 - 0.12)) / 0.5);
     const yawD = t > T_LL1 - 0.12 ? 0.32 * Math.sin(kD * PI * 2.2) * (1 - kD) ** 1.5 : 0;
-    // (ronda 3) Para de lado, con la cola hacia la cámara (de tres cuartos por
-    // detrás): así cada mano se ve en su puño del manubrio. De perfil, la mano
-    // de atrás asomaba junto a la de adelante y parecían juntas sobre el
-    // tanque. Al arrancar vuelve recta al carril.
-    const yawR = -0.5 * seg(t, T_LL1 - 0.12, T_LL1 + 0.2) * (1 - seg(t, T_SAL, T_SAL + 0.35));
+    // Para girada YAW_PARA (ronda 5: de tres cuartos de frente; ver arriba).
+    // De perfil, la mano de atrás asomaba junto a la de adelante y parecían
+    // juntas sobre el tanque. Al arrancar vuelve recta al carril.
+    const yawR = YAW_PARA * seg(t, T_LL1 - 0.12, T_LL1 + 0.2) * (1 - seg(t, T_SAL, T_SAL + 0.35));
     piv.rotation.set(0, -PI / 2 + yawD + yawR, 0);
     const kW = clamp((t - T_SAL) / 0.75);
     inner.rotation.x = -0.34 * Math.sin(kW * PI) * (t > T_SAL ? 1 : 0);
     inner.rotation.z = (t < T_LL1 ? -0.08 * ent : 0) + 0.05 * Math.sin(kD * PI) * (1 - kD);
     mt.userData.rodar(XS_STOP + 13 - mx);
-    mt.userData.girar(-yawD * 0.8);
+    // (ronda 5) El manubrio ya no gira en el derrape: al girar, los puños se
+    // iban 5 cm y las manos quedaban sueltas sobre el tanque (39.8 a 40.2).
+    mt.userData.girar(0);
     sombraMt.position.set(mx, 0.006, LANE); sombraMt.visible = piv.visible;
     // Conductor: respira, saluda con la cabeza a la clienta al parar.
-    cd.pose({ ...pCd, nod: pCd.nod + key(t, [[39.95, 0], [40.12, 0.25], [40.3, 0], [40.42, 0], [40.52, 0.2], [40.64, 0]]) - 0.12 * Math.sin(kW * PI), look: key(t, [[39.9, 0], [40.0, -0.7], [40.6, -0.7], [40.74, 0]]), bend: pCd.bend + 0.08 * ent });
-    respira(cd, t, 0.5);
-    polvo1.update(seg(t, T_LL1 - 0.1, T_LL1 + 0.6, E.lin), 1.2);
-    polvo2.update(seg(t, T_SAL, T_SAL + 0.75, E.lin), 1.6);
+    cd.pose({ ...pCd, nod: pCd.nod + key(t, [[39.95, 0], [40.15, 0.22], [40.35, 0], [40.37, 0], [40.56, 0.17], [40.76, 0]]) - 0.12 * Math.sin(kW * PI), look: key(t, [[39.86, 0], [40.1, -0.7], [40.5, -0.7], [40.74, 0]]) });
+    // (ronda 5) Sin inclinarse al llegar ni respirar fuerte: las manos no se
+    // mueven del puño.
+    respira(cd, t, 0.5, 0.25);
+    polvo1.update(t);
+    polvo2.update(t);
     const kM = seg(t, T_LL1 - 0.25, T_LL1, E.out);
     marcas.visible = t > T_LL1 - 0.25; marcas.scale.x = Math.max(0.001, 2.6 * kM);
     marcas.children.forEach((mk) => (mk.material.opacity = 0.42 * (1 - seg(t, 41.5, 42.5))));
@@ -677,22 +916,24 @@ export async function local(ctx) {
       // (ronda 2) a la altura de las ruedas (0.2 a 0.6 m) y del lado de la cámara:
       // en pantalla quedan por debajo de los pies de los vecinos, nunca encima.
       ry.position.set(mx + 1.9 + i * 0.35 + ((t * 7 + i * 0.37) % 1) * 0.6, 0.2 + i * 0.1, LANE + 0.15 + (i % 2 ? 0.2 : 0));
-      ry.scale.x = 0.4 + vel; ry.material.opacity = 0.65 * vel;
+      ry.scale.x = 0.4 + vel; ry.material.opacity = 0.65 * vel * (t < T_LL1 ? seg(t, T_LL0, T_LL0 + 0.2) : 1);
     });
     // ---------------- la tapa se abre, el paquete asoma y la tapa lo mete de un golpe
     // (ronda 3) La base del paquete (y 0.06 a 0.36, con el rebote 0.39; la
     // caja mide 0.48) nunca sale de la caja: solo asoma la parte de arriba.
     // (ronda 4) Asoma medio segundo (40.16 a 40.56) y la tapa cierra en T_TAPA.
-    const kTa = seg(t, 40.0, 40.12, E.out) - seg(t, T_TAPA - 0.08, T_TAPA + 0.02, E.outBounce);
+    // (ronda 5) Cada movimiento dura 6 cuadros o más: la tapa abre en 0.2 s y
+    // cierra en 0.2 s acelerando hasta el golpe (T_TAPA, el sonido).
+    const kTa = seg(t, 40.0, 40.2, E.out) - seg(t, T_TAPA - 0.2, T_TAPA, E.in);
     tapa.rotation.x = -1.7 * kTa;
-    const kAs = seg(t, 40.04, 40.16, E.outBack) * (1 - seg(t, T_TAPA - 0.12, T_TAPA - 0.04, E.in));
+    const kAs = seg(t, 40.06, 40.28, E.outBack) * (1 - seg(t, T_TAPA - 0.3, T_TAPA - 0.08));
     cj.position.set(0, 0.06 + 0.3 * kAs, 0.02);
     cj.visible = kTa > 0.02 || kAs > 0.02;
     const golpe = Math.sin(clamp((t - T_TAPA) / 0.2) * PI) * (t > T_TAPA ? 1 : 0);
     cajaMoto.scale.set(1 + 0.1 * golpe, 1 - 0.08 * golpe, 1 + 0.1 * golpe);
     // ---------------- la clienta
     const tTap = 39.36;
-    const kPre = seg(t, 38.98, 39.2), kTap = seg(t, 39.2, tTap, E.in) - seg(t, tTap + 0.05, tTap + 0.32);
+    const kPre = seg(t, 38.98, 39.18), kTap = seg(t, 39.16, tTap, E.in) - seg(t, tTap + 0.05, tTap + 0.32);
     cel.userData.dibujar(t < tTap ? 0 : t < tTap + 0.18 ? clamp((t - tTap) / 0.18) * 0.999 : 1);
     const pBase = { ...pCl };
     let p = mezcla(pBase, pPre, kPre * (1 - seg(t, tTap + 0.32, tTap + 0.6)));
@@ -703,17 +944,23 @@ export async function local(ctx) {
     // la deja fuera de cuadro a los 40.9 s: ahora da media vuelta con gracia
     // (unos 85°, en 0.5 s, suave al empezar y al terminar) para seguir con la
     // mirada a la moto que se va, y la despide con la mano.
-    const T_V0 = T_SAL + 0.03, T_V1 = T_SAL + 0.53;
+    // (ronda 5) El auditor veía el giro en 2 cuadros (41.10 a 41.16: la cara
+    // desaparecía tras el pelo de golpe): ahora el giro dura 0.95 s (28
+    // cuadros, como mucho 5° por cuadro) y la cabeza va un poco por delante
+    // del cuerpo (mira a la moto antes de girar el cuerpo), así la cara se
+    // pierde de a poco.
+    const T_V0 = T_SAL - 0.05, T_V1 = T_SAL + 0.9;
     const kV = seg(t, T_V0, T_V1, E.inOutSine);
-    const kAb = Math.sin(clamp((t - T_V0) / 0.55) * PI);
+    const kVc = seg(t, T_V0 - 0.1, T_V1 - 0.25, E.inOutSine);
+    const kAb = Math.sin(clamp((t - T_V0) / 0.8) * PI);
     p = mezcla(p, pVuelta, kAb * 0.7);
-    const kSal = seg(t, T_V0 + 0.3, T_V0 + 0.55);
+    const kSal = seg(t, T_V0 + 0.5, T_V0 + 0.85);
     p = mezcla(p, pSaluda, kSal);
-    if (kSal > 0) p.elR = pSaluda.elR + 0.35 * Math.sin((t - T_V0 - 0.3) * 2 * PI * 2.6) * kSal;
+    if (kSal > 0) p.elR = pSaluda.elR + 0.35 * Math.sin((t - T_V0 - 0.5) * 2 * PI * 2.3) * kSal;
     const happy = seg(t, 40.1, 40.3);
     cl.pose({
       ...p, turn: -1.5 * kV, tilt: -0.1 * kSor - 0.05 * kAb, lean: 0.04 * kAb,
-      nod: lerp(pCl.nod, -0.05, Math.max(kSor, happy)) + 0.04 * Math.sin(t * 2.2), look: -0.55 * kSor + 0.06 * Math.sin(t * 1.7) + -0.35 * happy * (1 - kV) - 0.25 * kV + 0.1 * kSal,
+      nod: lerp(pCl.nod, -0.05, Math.max(kSor, happy)) + 0.04 * Math.sin(t * 2.2), look: -0.55 * kSor + 0.06 * Math.sin(t * 1.7) + -0.35 * happy * (1 - kVc) - 0.25 * kVc - 0.3 * (kVc - kV) + 0.1 * kSal,
       cock: 0.06 * kSal, brow: 0.05 * kSor + 0.02 * happy + 0.015 * seg(t, tTap, tTap + 0.2) * (1 - kSor),
       smile: lerp(lerp(1.05, 1.5, kSor), 1.35, happy), smileW: lerp(lerp(1, 0.55, kSor), 1.15, happy),
       blink: blinkAt(t, 4) * (1 - kSor),
@@ -742,7 +989,8 @@ export async function local(ctx) {
         shLz: 0.12, shRz: 0.12, elL: -0.3, elR: -0.3,
         ["sh" + n + "z"]: lerp(0.12, 2.55, kS) + 0.18 * ola, ["sh" + n + "x"]: -0.15 * kS, ["el" + n]: lerp(-0.3, -0.5, kS) + 0.3 * ola,
         brow: 0.035 * kE - 0.01 * (1 - kE), blink: Math.max(0.55 * (1 - kE), blinkAt(t, 7 + j)), smile: lerp(0.7, 1.35, kE), smileW: lerp(0.8, 1.1, kE),
-        y: 0.12 * Math.sin(clamp((t - t0) / 0.3) * PI) * (t > t0 ? 1 : 0),
+        // (ronda 5) Sin saltito al abrir su tienda (nada salta): se
+        // enderezan y saludan.
       };
       v.pose(pv); respira(v, t, j * 1.3);
     });
@@ -757,44 +1005,70 @@ export async function local(ctx) {
     });
     // Palmeras que se mecen.
     palmas.forEach((pp, i) => { pp.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.012; });
-    // ---------------- la torre: cortina, apagón, ejecutivo y nube
-    const tC = W.grandes + 0.02;
-    cortina.userData.lam.scale.y = Math.max(0.001, seg(t, tC, tC + 0.32, E.outBounce));
-    polvoT.update(seg(t, tC + 0.12, tC + 0.9, E.lin), 2.2);
+    // ---------------- MEGACORP: pisotón, apagón y berrinche del ejecutivo
     const nOff = Math.floor(clamp((t - (W.corporaciones - 0.05)) / 0.55) * (ventanas.FILAS + 0.99));
     ventanas.dibujar(Math.min(ventanas.FILAS, nOff));
     const kAp = seg(t, W.corporaciones, W.corporaciones + 0.6);
-    vidrioM.emissiveIntensity = lerp(0.45, 0.06, kAp);
-    lobbyM.emissiveIntensity = lerp(0.7, 0.0, seg(t, tC + 0.05, tC + 0.3));
-    const kCr = seg(t, W.corporaciones + 0.05, W.corporaciones + 0.45);
-    const brinco = Math.sin(clamp((t - tC - 0.2) / 0.3) * PI) * (t > tC + 0.2 ? 1 : 0);
-    const pe = mezcla(pEjA, pEjB, kCr);
+    vidrioM.emissiveIntensity = lerp(0.38, 0.05, kAp);
+    lobbyM.emissiveIntensity = lerp(0.7, 0.05, kAp);
+    // El letrero tiembla con el pisotón (se mece 2 veces, 0.6 s, sin saltar).
+    const kT = clamp((t - T_PISA) / 0.6);
+    letrero.rotation.x = t > T_PISA ? 0.035 * Math.sin(kT * PI * 3) * (1 - kT) ** 2 : 0;
+    // Las letras se encienden cuando el letrero entra en cuadro en el vuelo
+    // hacia la torre (43.6 a 43.82, 7 cuadros): en el plano del barrio queda
+    // detrás de los titulares y ahí es solo un panel oscuro, sin letras que
+    // asomen entre ellos.
+    const kLe = seg(t, 43.6, 43.82);
+    megaM.opacity = kLe; cartelMega.visible = kLe > 0.001;
+    megaM.emissiveIntensity = (0.55 - 0.2 * kAp) * kLe;
+    // Aparece en el puf (43.9), ya con la rodilla arriba, y pisa en 44.16.
     const kEj = seg(t, T_EJ, T_EJ + 0.22, E.outBack);
     ej.visible = kEj > 0.001;
-    ej.scale.set(EJS * Math.max(0.001, kEj), EJS * Math.max(0.001, kEj) * (1 + 0.12 * Math.sin(clamp((t - T_EJ) / 0.3) * PI)), EJS * Math.max(0.001, kEj));
-    polvoEj.update(seg(t, T_EJ, T_EJ + 0.6, E.lin), 1.6);
-    const kHp = clamp((t - (T_EJ - 0.03)) / 0.12), kHf = clamp((t - T_EJ - 0.1) / 0.28);
+    ej.scale.set(EJS * Math.max(0.001, kEj), EJS * Math.max(0.001, kEj) * (1 + 0.08 * Math.sin(clamp((t - T_EJ) / 0.3) * PI)), EJS * Math.max(0.001, kEj));
+    const kHp = clamp((t - (T_EJ - 0.03)) / 0.12), kHf = clamp((t - T_EJ - 0.06) / 0.22);
     humoEj.visible = t > T_EJ - 0.03 && kHf < 1;
     bolasEj.forEach((b) => {
       const [dx, dy, dz, rs] = b.userData.s, e = E.out(kHp);
-      b.position.set(dx * 1.1 * e * (1 + 0.8 * kHf), (dy - 0.4) * 1.3 * e + kHf * 0.5, dz * 0.4 * e);
+      b.position.set(dx * 1.1 * e * (1 + 0.9 * kHf), (dy - 0.4) * 1.3 * e + kHf * 0.6, dz * 0.4 * e);
       b.scale.setScalar(Math.max(0.001, rs * 0.6 * (0.3 + 0.9 * e) * (1 - 0.6 * kHf)));
       b.material.opacity = 1 - E.in(kHf);
     });
-    ej.pose({ ...pe, y: 0.12 * brinco, turn: -0.35 * kCr, look: -0.35 * kCr + 0.08 * Math.sin(t * 1.3), nod: -0.12 * kCr + 0.03 * Math.sin(t * 1.7) - 0.1 * brinco,
-      brow: lerp(0.01, -0.035, kCr) + 0.05 * brinco, blink: blinkAt(t, 9), cock: 0.05 * Math.sin(t * 1.1), smile: lerp(pe.smile, 1.35, brinco * 0), smileW: pe.smileW });
-    respira(ej, t, 2.0, 1.4);
-    for (const e of ej.userData.eyes) e.brow.rotation.z = PI / 2 + (0.12 - 0.42 * kCr) * e.s;
-    for (const s of [-1, 1]) ponDedos(ej, s, dEjPuno[s < 0 ? 0 : 1], dEjPuno[s < 0 ? 0 : 1], 1);
-    const kN = seg(t, W.corporaciones + 0.35, W.corporaciones + 0.75, E.outBack);
-    nube.scale.setScalar(Math.max(0.001, 0.8 * kN)); nube.visible = kN > 0.01;
-    nube.position.x = 0.6 + 0.05 * Math.sin(t * 2);
-    gotas.forEach((gt, i) => {
-      const ph = ((t * 1.6 + i * 0.37) % 1);
-      gt.visible = kN > 0.6;
-      gt.position.set(0.6 + ((i * 0.618) % 1 - 0.5) * 1.3, YP + 2.45 * EJS + 0.75 - ph * 2.3, fz + 1.2 + ((i * 0.37) % 1 - 0.5) * 0.6);
-      gt.scale.setScalar(gt.position.y > YP + 2.45 * EJS - 0.3 ? 1 : 0.001);
+    polvoPisa.update(t);
+    // Pierna izquierda: arriba hasta T_PISA - 0.22 y baja acelerando 0.22 s
+    // (7 cuadros) hasta el golpe; al pisar, el cuerpo se agacha un poco.
+    const kPie = 1 - seg(t, T_PISA - 0.22, T_PISA, E.in);
+    const kAg = Math.sin(clamp((t - T_PISA) / 0.35) * PI) * (t > T_PISA ? 1 : 0);
+    // Brazos tiesos y abiertos de rabia (44.3 a 44.55) hasta el «¡hmpf!».
+    const kPu = seg(t, 44.3, 44.55) * (1 - seg(t, 45.0, 45.25));
+    const bL = { shLx: 0.1 * kPu, shLz: 0.2 + 0.16 * kPu, elL: -0.25 + 0.15 * kPu, shRx: 0.04 + 0.06 * kPu, shRz: 0.2 + 0.1 * kPu };
+    // Enojo: cejas abajo, boca hacia abajo, cachetes rojos; «¡hmpf!»: nariz
+    // arriba, ojos cerrados y la cara hacia el otro lado.
+    const kEn = seg(t, T_EJ + 0.05, T_PISA + 0.05);
+    const kHm = seg(t, 45.0, 45.25);
+    ej.pose({
+      ...pEjBase, ...bL,
+      hipL: -1.1 * kPie, knL: 1.5 * kPie, hipzL: 0.06 * kPie, lean: -0.04 * kPie,
+      bend: 0.07 * kAg + 0.03 * kPu,
+      turn: lerp(0.05, -0.22, kHm), look: lerp(0.06 * Math.sin(t * 1.3), 0.6, kHm), nod: lerp(0.04 + 0.08 * kAg, -0.2, kHm), cock: lerp(0.0, -0.08, kHm),
+      brow: lerp(0.0, -0.035, kEn), blink: Math.max(kHm * 0.92, blinkAt(t, 9) * (1 - kHm)),
+      smile: lerp(lerp(0.4, -0.8, kEn), -0.55, kHm), smileW: lerp(lerp(0.9, 1.05, kEn), 0.62, kHm),
     });
+    apoyar(ej, YP);
+    respira(ej, t, 2.0, 1.4);
+    for (const e of ej.userData.eyes) e.brow.rotation.z = PI / 2 + (0.12 - 0.5 * kEn) * e.s;
+    ej.userData.rojo(0.5 * seg(t, T_PISA, T_PISA + 0.3));
+    // Vapor: sale de las orejas en el pisotón y en el «¡hmpf!».
+    for (const v of vapor) {
+      const a = (t - v.tb) / 0.7;
+      v.sp.visible = a > 0 && a < 1 && ej.visible;
+      if (!v.sp.visible) continue;
+      const o = ej.userData.head.localToWorld(_v.set(v.s * 0.62, 0.02, -0.02));
+      torreG.worldToLocal(o);
+      const sz = lerp(0.4, 1.05, E.out(a)) * (0.8 + 0.4 * v.r);
+      v.sp.position.set(o.x + v.s * 0.9 * E.out(a) * Math.cos(0.32), o.y + 0.7 * E.out(a) + 0.15 * v.r, o.z - v.s * 0.9 * E.out(a) * Math.sin(0.32));
+      v.sp.scale.set(sz, sz, 1);
+      v.sp.material.opacity = 0.85 * E.inOut(clamp(a / 0.29)) * (1 - E.inOut(clamp((a - 0.57) / 0.43)));
+    }
     // ---------------- cámara
     // 38.98 de cerca (clienta y teléfono); 39.6 se abre para la moto y la deja
     // entera con la clienta mientras espera; desde 40.9 sigue la moto y sube
@@ -828,11 +1102,12 @@ export async function local(ctx) {
       cp = bez(CAM_P, CAM_T0, k); ct = bez(TGT_P, TGT_T0, k);
       if (t > T_CT1) { const k2 = E.inOut(clamp((t - T_CT1) / (45.6 - T_CT1))); cp = CAM_T0.map((v, j) => lerp(v, CAM_T1[j], k2)); }
     }
-    const sa = shake(t, T_LL1, 0.05, 0.35), sb = shake(t, tC + 0.3, 0.06, 0.4);
+    // (ronda 5) Temblor más corto y suave: al parar la moto y con el pisotón.
+    const sa = shake(t, T_LL1, 0.035, 0.3), sb = shake(t, T_PISA, 0.035, 0.3);
     camera.position.set(cp[0] + sa[0] + sb[0], cp[1] + sa[1] + sb[1], cp[2]);
     camera.lookAt(ct[0], ct[1], ct[2]);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, cl, cel, mt, cd, cj, tiendas, vecinos, ej, torreG, cajaMoto, tapa, corbata };
+  if (globalThis.__dbgD) globalThis.__dbgD.local = { THREE, scene, camera, cl, cel, mt, cd, cj, tiendas, vecinos, ej, torreG, cajaMoto, tapa, letrero };
   return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.26 };
 }
 
@@ -1028,7 +1303,14 @@ export async function siguenos(ctx) {
     cartel.add(at(mesh(G.box(0.2, 0.04, 0.26, 0.015), metalP), sx * 0.66, 0.02, -0.03));
   }
   const sombraCartel = blob(0.9, 0.35); sombraCartel.scale.set(1.25, 1, 0.45); cartel.add(sombraCartel);
-  const polvo = dustPuff(10, "#cdbca3", 61); scene.add(polvo); polvo.position.set(0, 0.05, 0);
+  // (ronda 5) Polvo suave desde las dos ruedas al caer (antes bolitas
+  // sólidas que flotaban): nace en el piso donde tocan las ruedas.
+  raiz.updateMatrixWorld(true);
+  const polvo = new THREE.Group(); scene.add(polvo);
+  mt.userData.ruedas.forEach((rd, i) => {
+    const pw = rd.getWorldPosition(V3()); pw.y = 0.01;
+    polvo.add(polvoSuave(9, "#cdbca3", 61 + i, { t0: 45.74 - 0.02, t1: 45.74 + 0.08, pos: () => pw, spread: 0.5, alto: 0.12, tam: [0.08, 0.22], op: 0.3 }));
+  });
   const chispas = [];
   { const rc = prng(55);
     for (let i = 0; i < 16; i++) { const c = mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshBasicMaterial({ color: i % 2 ? "#ffd166" : DRC.naranja }), false); c.userData.s = [(rc() * 2 - 1) * PI * 0.55, 0.45 + rc() * 0.45, rc()]; scene.add(c); chispas.push(c); } }
@@ -1044,20 +1326,24 @@ export async function siguenos(ctx) {
     mt.scale.set(1 + 0.06 * reb, 1 - 0.1 * reb, 1 + 0.06 * reb);
     raiz.rotation.x = t < T_ATERRIZA ? -0.12 * (1 - kc) : 0;
     sombra.position.set(raiz.position.x, 0.006, 0); sombra.material.opacity = 0.45 * (1 - yCae / 2.2);
-    polvo.update(seg(t, T_ATERRIZA - 0.02, T_ATERRIZA + 0.7, E.lin), 1.8);
+    polvo.children.forEach((p) => p.update(t));
     // ---- poses en el tiempo
     const ks = [
       [45.55, { ...P0, bend: P0.bend + 0.05 }], [T_ATERRIZA + 0.1, { ...P0, bend: P0.bend + 0.2, nod: P0.nod + 0.12 }], [46.05, erguido],
-      [46.25, pSen], [46.85, pSen], [47.1, erguido], [47.35, pHom], [47.95, pHom], [48.07, erguido], [48.23, pPreT], [48.33, pToca], [48.43, pHunde], [48.48, pHunde], [48.62, pPreT], [48.85, erguido],
+      [46.25, pSen], [46.85, pSen], [47.1, erguido], [47.35, pHom], [47.85, pHom], [48.13, pPreT], [48.33, pToca], [48.53, pHunde], [48.58, pHunde], [48.8, pPreT], [49.05, erguido],
       [49.75, erguido], [50.15, pSal], [50.4, pSal], [50.62, { ...pSal, bend: SAL.bend, nod: SAL.nod }], [51.0, { ...pSal, bend: SAL.bend, nod: SAL.nod }],
     ];
     const p = poseTL(t, ks);
     // Mirada: a la cámara (gira la cabeza); en el hombro, cabeza de lado.
     const kH = seg(t, 47.2, 47.45) * (1 - seg(t, 47.85, 48.05));
-    const kB = seg(t, 48.05, 48.25) * (1 - seg(t, 48.55, 48.75));
+    // (ronda 5) Cada tramo dura 6 cuadros o más: del hombro va directo a
+    // 15 cm del botón (47.85 a 48.13), toca en 48.33 (clic), lo hunde hasta
+    // 48.53 (cambia a «Siguiendo» en 48.43, a mitad del recorrido) y se
+    // retira de 48.58 a 49.05.
+    const kB = seg(t, 47.9, 48.12) * (1 - seg(t, 48.7, 48.95));
     const feliz = Math.max(seg(t, 47.25, 47.45) * (1 - seg(t, 47.9, 48.05)), seg(t, 48.4, 48.6) * (1 - seg(t, 49.8, 50.0)), seg(t, 50.4, 50.6));
     nj.pose({
-      ...p, look: key(t, [[45.55, 0.1], [45.95, 0.55], [48.0, 0.55], [48.2, 0.75], [48.6, 0.75], [48.85, 0.55]]) + 0.05 * Math.sin(t * 1.3),
+      ...p, look: key(t, [[45.55, 0.1], [45.95, 0.55], [47.95, 0.55], [48.15, 0.75], [48.75, 0.75], [49.0, 0.55]]) + 0.05 * Math.sin(t * 1.3),
       twist: 0.15 * seg(t, 45.9, 46.2) + 0.1 * kB,
       cock: 0.22 * kH + key(t, [[45.9, 0], [46.25, -0.12], [46.85, -0.12], [47.05, 0]]) + 0.03 * Math.sin(t * 1.7),
       brow: 0.05 * kH + key(t, [[45.9, 0], [46.25, 0.05], [46.85, 0.04], [47.05, 0]]) - 0.015 * seg(t, 50.0, 50.3),
@@ -1070,17 +1356,20 @@ export async function siguenos(ctx) {
     respira(nj, t, 0.7);
     nj.userData.viento(t < T_ATERRIZA ? 1 : Math.max(0, 1 - (t - T_ATERRIZA) * 2), t);
     // Dedos.
-    dedosTL(nj, 1, t, [[47.1, dAg[1]], [47.35, dAb[1]], [47.95, dAb[1]], [48.12, dSe], [48.66, dSe], [48.85, dAg[1]], [49.75, dAg[1]], [50.1, dPu[1]]]);
+    dedosTL(nj, 1, t, [[47.1, dAg[1]], [47.35, dAb[1]], [47.85, dAb[1]], [48.1, dSe], [48.8, dSe], [49.05, dAg[1]], [49.75, dAg[1]], [50.1, dPu[1]]]);
     dedosTL(nj, -1, t, [[46.05, dAg[0]], [46.25, dSeL], [46.85, dSeL], [47.1, dAg[0]], [47.35, dAb[0]], [47.95, dAb[0]], [48.15, dAg[0]], [49.75, dAg[0]], [50.1, dAb[0]]]);
     // ---- botón: aparece, se hunde con el dedo y cambia a «Siguiendo ✓»
     // (ronda 3) Sube del piso con su poste cuando la mano ya dejó el hombro
     // (antes subía a través de la mano).
-    const kA = seg(t, 48.02, 48.2, E.outBack);
+    const kA = seg(t, 47.93, 48.23, E.out); // (ronda 5) sube en 9 cuadros, sin rebote
     const tP = 48.43; // cambia a «Siguiendo» con el botón hundido
-    // (ronda 4) El «pop» empieza cuando el dedo ya se fue (48.62).
-    const pop = Math.sin(clamp((t - 48.62) / 0.3) * PI) * (t > 48.62 ? 1 : 0);
+    // (ronda 4) El «pop» empieza cuando el dedo ya se fue (ronda 5: 48.82).
+    const pop = Math.sin(clamp((t - 48.82) / 0.3) * PI) * (t > 48.82 ? 1 : 0);
     bt.visible = poste.visible = kA > 0.01;
-    bt.scale.setScalar(1 + 0.06 * pop);
+    // (ronda 5) Crece mientras sube (0.2 s): ya no aparece entero de golpe.
+    const kCre = Math.max(0.001, seg(t, 47.93, 48.13, E.out));
+    bt.scale.setScalar((1 + 0.06 * pop) * kCre);
+    basePoste.scale.setScalar(kCre); sombraPoste.scale.setScalar(kCre); palo.scale.x = palo.scale.z = kCre;
     const yBt = lerp(BH0 / 2 + 0.09, BT.y, kA);
     bt.position.set(BT.x, yBt, BT.z);
     poste.position.set(BT.x, 0, BT.z); poste.rotation.y = BRY;
@@ -1089,7 +1378,7 @@ export async function siguenos(ctx) {
     bt.rotation.set(0, BRY, 0.06 * pop);
     bt.userData.cara.position.z = 0;
     // La cara del botón va donde la empuja la punta del dedo (hasta 3 cm).
-    if (t > 48.25 && t < 48.7) { nj.updateMatrixWorld(true); bt.userData.cara.position.z = -clamp(hundido(), 0, HUNDE); }
+    if (t > 48.25 && t < 48.95) { nj.updateMatrixWorld(true); bt.userData.cara.position.z = -clamp(hundido(), 0, HUNDE); }
     const listo = t >= tP;
     bt.userData.plano.material = listo ? bt.userData.mB : bt.userData.mA;
     bt.userData.frente.material = listo ? bt.userData.matB : bt.userData.matA;
@@ -1097,7 +1386,8 @@ export async function siguenos(ctx) {
       const [a, v, f] = c.userData.s; const k = clamp((t - tP - 0.02) / 0.55);
       c.visible = k > 0 && k < 1;
       c.position.set(BT.x + Math.cos(a) * v * E.out(k) * 1.1, BT.y + Math.sin(a) * v * E.out(k) * 0.7, BT.z + 0.15 + f * 0.2);
-      c.scale.setScalar(Math.max(0.001, 1.4 * (1 - k))); c.rotation.set(k * 6, k * 4, 0);
+      // (ronda 5) Crecen en 0.2 s en vez de salir de golpe.
+      c.scale.setScalar(Math.max(0.001, 1.4 * E.out(clamp(k / 0.36)) * (1 - k))); c.rotation.set(k * 6, k * 4, 0);
     });
     // ---- puf: humo, el ninja y la moto desaparecen, queda el logo
     const kP = clamp((t - T_POOF) / 0.16), kF = clamp((t - T_POOF - 0.14) / 0.32);

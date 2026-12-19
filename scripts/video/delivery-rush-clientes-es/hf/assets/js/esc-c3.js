@@ -22,7 +22,7 @@
 // Las posturas con manos que sostienen o tocan algo se resuelven una vez al
 // armar (alcanzar de drf-kit) y en update solo se mezclan.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, dustPuff, mechonGeo, pielZ } from "./kit.js";
+import { prng, clamp, lerp, E, seg, mat, G, mesh, at, canvasTex, roundRect, stage, blinkAt, mechonGeo, pielZ, PALMA, dotTex } from "./kit.js";
 import { DRC, conductor, clienta, moto, casco, palmera, edificioDeco, calle, alcanzar, cerrarSobre, cerrarSobrePlano, pulgar } from "./drf-kit.js";
 
 const PI = Math.PI;
@@ -106,8 +106,31 @@ function quatMano(s, n, f) {
 function enPalma(s, grosor, o = {}) {
   const z = V(-s, 0, 0), y = V(0, 0, 1), x = new THREE.Vector3().crossVectors(y, z);
   const M = new THREE.Matrix4().makeBasis(x, y, z);
-  M.setPosition(V(-s * (0.083 + grosor / 2 + (o.aire ?? 0.006)), o.dy ?? -0.02, o.dz ?? 0));
+  M.setPosition(V(-s * ((o.cara ?? 0.083) + grosor / 2 + (o.aire ?? 0.006)), o.dy ?? -0.02, o.dz ?? 0));
   return M;
+}
+// Mano que agarra (ronda 4; auditor caras v4: el teléfono y el vaso quedaban
+// apoyados sobre el puño, sin dedos alrededor). La palma de toy() es gruesa
+// (16 cm) y los dedos nacen en el medio de su grosor: un objeto apoyado en la
+// cara de la palma quedaba 7 cm por delante de los dedos y estos se cerraban en
+// un puño detrás de él. Aquí, solo para esta mano, la palma es más delgada y
+// va corrida hacia el dorso, y los dedos nacen un poco más hacia la palma: el
+// objeto apoyado en la palma queda contra los dedos y estos lo rodean.
+const CARA_AGARRE = 0.0465; // del centro de la mano a la cara de la palma (antes 0.083)
+function manoDeAgarre(m, s) {
+  const h = m.userData.arms[s].hand, palma = h.children[0];
+  palma.position.x = s * 0.025; palma.scale.x = PALMA[0] * 0.62;
+  h.children.slice(2, 6).forEach((f) => { f.position.x = -s * 0.015; });
+}
+// Pulgar pegado al canto largo de un objeto plano (teléfono) en la palma
+// (enPalma con cara CARA_AGARRE, grosor d, corrimiento dy y ancho w): nace junto
+// a la palma, del lado del pulgar, y corre a lo largo del canto (no lo atraviesa).
+function pulgarCanto(m, s, d, dy, w, aire) {
+  const th = m.userData.arms[s].hand.children[1];
+  const x = -s * (CARA_AGARRE + aire + d * 0.5), y = dy + w / 2 + 0.036 + 0.002;
+  const raiz = V(x * 0.8, y, 0.055), punta = V(x, y - 0.004, 0.155);
+  const dir = punta.clone().sub(raiz).normalize();
+  th.position.copy(raiz).addScaledVector(dir, 0.0375); th.quaternion.setFromUnitVectors(V(0, 1, 0), dir.negate());
 }
 function ponerMatriz(o, M) { M.decompose(o.position, o.quaternion, o.scale); }
 // Resuelve el brazo s para que el objeto (hijo de la mano, con matriz local
@@ -299,6 +322,99 @@ function globo(texto, o = {}) {
   g.userData = { W, H, mt, pl };
   return sombras(g);
 }
+// Mensaje de chat (estilo app de mensajería) que sale del teléfono (ronda 4;
+// auditor caras v4: los globos flotaban junto a la palmera sin nadie que
+// hablara). El origen del grupo es la punta de la colita, que se pone en el
+// teléfono: el cuerpo queda arriba a la derecha (esquina de abajo a la
+// izquierda en (dx, dy)) y el globo crece desde la punta, como si saliera de él.
+function globoChat(texto, o = {}) {
+  const mio = !!o.mio, W = o.W ?? 0.8, H = o.H ?? 0.34, r = H * 0.42, dep = 0.05, cx = o.dx ?? 0.12, cy = o.dy ?? 0.14;
+  const g = new THREE.Group();
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 0);
+  sh.quadraticCurveTo(cx + r * 0.35, cy + r * 0.05, cx + r * 1.35, cy);
+  sh.lineTo(cx + W - r, cy); sh.quadraticCurveTo(cx + W, cy, cx + W, cy + r);
+  sh.lineTo(cx + W, cy + H - r); sh.quadraticCurveTo(cx + W, cy + H, cx + W - r, cy + H);
+  sh.lineTo(cx + r, cy + H); sh.quadraticCurveTo(cx, cy + H, cx, cy + H - r);
+  sh.lineTo(cx, cy + r * 1.25);
+  sh.quadraticCurveTo(cx - r * 0.02, cy + r * 0.35, 0, 0);
+  const bev = 0.016;
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 10 });
+  geo.translate(0, 0, -dep / 2);
+  const mt = mat(mio ? NAR : "#ffffff", { r: 0.6, unique: true });
+  g.add(mesh(geo, mt));
+  const tex = canvasTex(1024, Math.round((1024 * H) / W), (c, w, h) => {
+    c.fillStyle = mio ? TINTA : "#1b1c21"; c.textAlign = "center"; c.textBaseline = "middle";
+    const s = ajustar(c, texto, Math.round(h * (o.alto ?? 0.62)), w * (o.fill ?? 0.86));
+    c.fillText(texto, w / 2, h / 2 + s * 0.06);
+  });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.7 }));
+  pl.position.set(cx + W / 2, cy + H / 2, dep / 2 + bev + 0.003); g.add(pl);
+  g.userData = { W, H, mt, pl };
+  return sombras(g);
+}
+// Polvo que levanta un golpe (ronda 4; auditor caras v4: bolitas beige sólidas
+// que quedaban pegadas a la caja). Motas chicas, suaves y transparentes que
+// nacen en el piso a lo largo de una base (ancho w, centrada en el origen del
+// grupo y de fondo d, frente hacia +z), salen rasantes hacia afuera y se desvanecen. Nunca
+// suben más de 12 cm. update(u): u = segundos desde el golpe.
+function polvoPiso(n, color, w, d, semilla = 41) {
+  const g = new THREE.Group(), r = prng(semilla), tex = dotTex();
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, transparent: true, depthWrite: false, opacity: 0 }));
+    const lado = i % 3; // 0 frente, 1 y 2 los costados
+    const x0 = lado ? (lado === 1 ? -1 : 1) * (w / 2 + 0.02) : (r() - 0.5) * w;
+    const dir = lado ? V((lado === 1 ? -1 : 1), 0, (r() - 0.3) * 0.8) : V((r() - 0.5) * 0.7, 0, 1);
+    m.userData.d = { x0, z0: lado ? (r() - 0.45) * d * 0.9 : d / 2 + 0.02, dir: dir.normalize(), lejos: 0.18 + r() * 0.3, alto: 0.03 + r() * 0.08, tam: 0.07 + r() * 0.07, demora: r() * 0.05 };
+    m.visible = false; g.add(m);
+  }
+  g.update = (u) => {
+    g.children.forEach((m) => {
+      const D = m.userData.d, k = clamp((u - D.demora) / 0.5);
+      m.visible = k > 0 && k < 1;
+      if (!m.visible) return;
+      const e = E.out(k);
+      m.position.set(D.x0 + D.dir.x * D.lejos * e, 0.02 + D.alto * Math.sin(k * PI * 0.8), D.z0 + D.dir.z * D.lejos * e);
+      m.scale.setScalar(D.tam * (0.5 + 0.7 * e));
+      // Entra en 6 cuadros y se va en 9 (sin aparecer ni desaparecer de golpe).
+      m.material.opacity = 0.5 * clamp(k / 0.4) * (1 - clamp((k - 0.4) / 0.6));
+    });
+  };
+  g.update(-1);
+  return g;
+}
+// Boca y labios pegados a la piel también con la escala de la sonrisa (ronda 4;
+// auditor caras v4, 24.22: de perfil los labios salían del contorno). toy()
+// pega la boca a la piel sin escala y la sonrisa la estira en x e y: el borde
+// de abajo quedaba hasta 2 cm por fuera de la barbilla. Cada cuadro se vuelve a
+// poner la z de cada vértice sobre la piel en su lugar ya escalado.
+function bocaPegada(m) {
+  const mouth = m.userData.mouth, cx = mouth.position.x, cy = mouth.position.y, z0 = pielZ(cx, cy);
+  const piezas = [mouth, ...mouth.children].filter((o) => o.isMesh).map((o) => {
+    const p = o.geometry.attributes.position, dz = new Float32Array(p.count);
+    for (let i = 0; i < p.count; i++) dz[i] = p.getZ(i) - (pielZ(cx + p.getX(i), cy + p.getY(i)) - z0);
+    return { o, dz };
+  });
+  let clave = "";
+  return () => {
+    const sx = mouth.scale.x, sy = mouth.scale.y, k = sx.toFixed(3) + "," + sy.toFixed(3);
+    if (k === clave) return; clave = k;
+    for (const { o, dz } of piezas) {
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, pielZ(cx + p.getX(i) * sx, cy + p.getY(i) * sy) - z0 + dz[i]);
+      p.needsUpdate = true; o.geometry.computeVertexNormals();
+    }
+  };
+}
+// Hombro de la manga corta de clienta() (ronda 4; auditor caras v4, 34.0, 37.0,
+// 38.3: la punta de arriba del brazo, de piel, asomaba por encima de la manga):
+// una media esfera del color de la camisa tapa la punta del brazo en el hombro.
+function mangaHombro(cl, color = "#ff6f61") {
+  for (const s of [-1, 1]) {
+    const c = mesh(new THREE.SphereGeometry(0.132, 24, 12, 0, PI * 2, 0, PI * 0.55), mat(color, { r: 0.65 }));
+    c.position.y = -0.045; c.scale.set(1, 0.95, 1); cl.userData.arms[s].sh.add(c);
+  }
+}
 // Estela de velocidad: tres rayas detrás de algo que vuela.
 function estela(color = "#ffffff") {
   const g = new THREE.Group();
@@ -321,6 +437,8 @@ function estela(color = "#ffffff") {
   g.visible = false;
   return g;
 }
+// Fuerza de la estela según el avance del vuelo b (0..1): entra y se va suave (no de golpe).
+const fuerzaEstela = (b) => (b <= 0 || b >= 1 ? 0 : clamp(b / 0.3) * (1 - b * 0.5) * (1 - clamp((b - 0.8) / 0.2)));
 // Estrellita de brillo (cuatro puntas), frente +z.
 function chispa(r = 0.12, color = "#fff4c2") {
   const sh = new THREE.Shape();
@@ -551,7 +669,9 @@ function conductora() {
       const P0 = sobreC(az, LC(az), 0.022), h = V(P0.x, 0, P0.z).normalize();
       const largo = 0.25 * Math.pow(Math.max(0, Math.cos((az / AZV) * PI * 0.5)), 0.55);
       const g = 0.016 * Math.min(1, largo / 0.06);
-      return P0.addScaledVector(h, s * largo).add(V(0, -s * largo * 0.12 - 0.07 * (az / AZV) ** 2 * s - (abajo ? g : 0), 0));
+      // Ronda 4 (auditor caras v4, 24.15 a 24.22: de tres cuartos la visera
+      // cortaba la ceja): cae menos al frente y se curva menos a los lados.
+      return P0.addScaledVector(h, s * largo).add(V(0, -s * largo * 0.04 - 0.035 * (az / AZV) ** 2 * s - (abajo ? g : 0), 0));
     };
     for (const abajo of [0, 1]) for (let i = 0; i <= NAv; i++) for (let j = 0; j <= NR; j++) { const p = pv(-AZV + (2 * AZV * i) / NAv, j / NR, abajo); pos.push(p.x, p.y, p.z); }
     const id = (k, i, j) => k * (NAv + 1) * (NR + 1) + i * (NR + 1) + j;
@@ -772,9 +892,16 @@ export async function contacto(ctx) {
   // costado del puño): más chico, corrido hacia los dedos (que lo rodean por el
   // canto) y con la pantalla contra la oreja, un poco hacia atrás: desde la
   // cámara se ve el dorso negro del teléfono, no la pantalla.
+  // Ronda 4 (auditor caras v4, 21.0 a 25.4: el teléfono iba pegado al frente
+  // del puño): mano de agarre (palma delgada) y el teléfono corrido hacia los
+  // dedos, que se apoyan en su dorso y doblan la punta sobre el canto de
+  // adelante; el pulgar corre por el canto de atrás. Desde la cámara se ven los
+  // dedos encima del teléfono.
   const tel = celu({ w: 0.16, h: 0.32 });
   const hand = m.userData.arms, manoT = hand[-1].hand;
-  const LT = enPalma(-1, tel.userData.d, { dy: -0.055, aire: 0.004 });
+  manoDeAgarre(m, -1);
+  const DYT = -0.075, AIRE_T = 0.003;
+  const LT = enPalma(-1, tel.userData.d, { dy: DYT, cara: CARA_AGARRE, aire: AIRE_T });
   manoT.add(tel); ponerMatriz(tel, LT);
   tel.userData.dibujar("llamada", (c, W, H) => {
     c.fillStyle = "#1f2128"; c.fillRect(0, 0, W, H);
@@ -796,30 +923,44 @@ export async function contacto(ctx) {
   const CAB_G = { cock: 0.08, nod: 0.03 };
   const KB = oreja({ ...CAB_G });
   // Dedos alrededor del teléfono (la relación mano-teléfono no cambia).
-  m.pose(KA.p); manoT.quaternion.copy(KA.wq); m.userData.dedos[-1](0.4); pulgar(m, -1, "plano"); cerrarSobrePlano(m, -1, tel.userData.cuerpo, 1);
-  // Pulgar: metido entre la palma y el teléfono (no se para como «pulgar arriba» ni apunta a la oreja).
-  pulgarDentro(m, -1);
+  m.pose(KA.p); manoT.quaternion.copy(KA.wq); m.userData.dedos[-1](0.15); pulgarCanto(m, -1, tel.userData.d, DYT, tel.userData.w, AIRE_T); cerrarSobrePlano(m, -1, tel.userData.cuerpo, 1);
   // Mano libre (+x): en la cadera durante la pausa y saludo de frente al final.
   // Muñeca de la mano que saluda: la palma un poco más gruesa y más metida en el antebrazo (no parece separada).
   hand[1].hand.position.y = -0.285; hand[1].hand.children[0].scale.set(0.86, 0.9, 0.92);
   const KHIP = manoEn(m, 1, V(0.47, PISO + 0.9, 0.04), V(-1, 0.1, 0).normalize(), V(0, -0.55, 0.85).normalize(), { ...KA.p }, { wN: 1.5, wD: 1.0 });
   const KW = manoEn(m, 1, V(0.64, PISO + 1.78, 0.24), V(0, 0, 1), V(0.1, 1, 0.05).normalize(), { ...KB.p });
+  // Ronda 4 (auditor caras v4): al voltearse la mano libre salía del costado
+  // del torso sin brazo (24.25), subía al saludo en 2 cuadros (24.5) y el
+  // antebrazo quedaba de frente a la cámara, como una cápsula (24.4). Ahora:
+  // de la cadera baja a colgar al costado mientras gira (de perfil queda detrás
+  // del cuerpo, entero), y de frente sube por el costado, en el plano del
+  // cuerpo (codo afuera, antebrazo parado, palma a la cámara) en 10 cuadros.
+  const CUELGA = { p: { shRx: 0.2, shRy: 0, shRz: 0.1, elR: -0.12 }, wq: new THREE.Quaternion() };
+  // Codo en el plano del cuerpo (z del mundo cerca de 0, con el cuerpo de frente).
+  const frontal = { reg: () => 60 * hand[1].el.getWorldPosition(V()).z ** 2, inicios: [[KW.p.shRx, KW.p.shRy, KW.p.shRz, KW.p.elR], [-0.4, -0.3, 0.6, -0.6]] };
+  const KLOW = manoEn(m, 1, V(0.68, PISO + 1.0, 0.05), V(0.2, 0, 1).normalize(), V(0.5, -1, 0).normalize(), { ...KB.p }, { wN: 0.6, wD: 0.6, ik: frontal });
+  const KMID = manoEn(m, 1, V(0.8, PISO + 1.4, 0.07), V(-0.1, 0, 1).normalize(), V(0.45, 1, 0).normalize(), { ...KB.p }, { wN: 0.8, wD: 0.8, ik: frontal });
   m.userData.dedos[1](0.08); const DW = leerDedos(m, 1);
   m.userData.dedos[1](0.3); const DH = leerDedos(m, 1);
   const HABLA = { shRx: -0.35, shRy: 0.2, shRz: 0.85, elR: -1.5 };
-  if (globalThis.__dbgC3) console.log("DBG contacto err", KA.err.toFixed(3), KB.err.toFixed(3), KHIP.err.toFixed(3), KW.err.toFixed(3));
-  // Globos de chat: cada uno aparece de golpe en su lugar (entero, a la derecha
-  // de la cabeza) y se va antes de que llegue el siguiente.
+  if (globalThis.__dbgC3) console.log("DBG contacto err", KA.err.toFixed(3), KB.err.toFixed(3), KHIP.err.toFixed(3), KW.err.toFixed(3), KMID.err.toFixed(3), KLOW.err.toFixed(3), JSON.stringify(brazo(KLOW.p, "R")), JSON.stringify(brazo(KMID.p, "R")), JSON.stringify(brazo(KW.p, "R")));
+  // De 24.28 a 24.64 (11 cuadros) el tiempo se curva una sola vez (seno): la
+  // mano sube a velocidad pareja por las tres llaves, sin tirones.
+  const KR = [[23.92, KHIP], [24.2, CUELGA], [24.28, CUELGA], [24.4, KLOW, E.lin], [24.52, KMID, E.lin], [24.64, KW, E.lin]];
+  const tSube = (t) => (t <= 24.28 ? t : 24.28 + 0.36 * E.inOutSine(clamp((t - 24.28) / 0.36)));
+  const qR = new THREE.Quaternion();
+  // Mensajes de chat que salen de su teléfono (la colita apunta a él), uno
+  // a la vez: crecen desde el teléfono en 7 cuadros y vuelven a él en 6.
   const B = [
-    globo("¿Ya vienes?", { W: 0.9, H: 0.38, fill: 0.9, alto: 0.66 }),
-    globo("¡Ya voy!", { mio: true, W: 0.78, H: 0.38, fill: 0.9, alto: 0.66 }),
-    globo("¡Genial!", { W: 0.8, H: 0.38, fill: 0.9, alto: 0.66 }),
+    globoChat("¿Ya vienes?", { W: 0.86, H: 0.36, fill: 0.9, alto: 0.66 }),
+    globoChat("¡Ya voy!", { mio: true, W: 0.74, H: 0.36, fill: 0.9, alto: 0.66 }),
+    globoChat("¡Genial!", { W: 0.76, H: 0.36, fill: 0.9, alto: 0.66 }),
   ];
   for (const g of B) scene.add(g);
-  const SITIO = [V(1.2, 2.42, 0.45), V(1.18, 2.42, 0.45), V(1.2, 2.42, 0.45)];
-  const VIDA = [[21.0, 21.72, 21.84], [21.9, 22.4, 22.5], [22.56, 23.08, 23.24]]; // aparece, empieza a irse, ya no está
-  const puff = dustPuff(4, "#ffffff", 21); puff.scale.setScalar(0.22); scene.add(puff);
-  const brillo = chispa(0.1); m.userData.head.add(brillo); brillo.position.set(0.5, 0.18, 0.28);
+  const VIDA = [[21.0, 21.7, 21.9], [21.9, 22.36, 22.56], [22.56, 23.1, 23.3]]; // aparece, empieza a volver, ya no está
+  // Destello del guiño junto al ojo que guiña (antes quedaba pegado a la visera).
+  const brillo = chispa(0.055); m.userData.head.add(brillo); brillo.position.set(0.33, 0.115, 0.3);
+  const boca = bocaPegada(m);
   const _q = new THREE.Quaternion(), _qw = new THREE.Quaternion(), qWave = new THREE.Quaternion();
   // Giro (ronda 3; auditor: daba 180° en 5 cuadros con los pies fijos): dura
   // 0.66 s, empieza en la pausa (23.92) y la cara queda de frente en 24.5,
@@ -840,12 +981,8 @@ export async function contacto(ctx) {
     const pT = mezcla(KA.p, KB.p, kB);
     // Mano libre: gestos al hablar → a la cadera en «él» → saludo al final.
     const habla = { ...HABLA, shRx: HABLA.shRx + 0.25 * Math.sin(t * 4.1) + 0.1 * Math.sin(t * 7.3 + 1), shRz: HABLA.shRz + 0.16 * Math.sin(t * 3.2 + 0.5), elR: HABLA.elR + 0.35 * Math.sin(t * 5.1 + 0.4) };
-    const kH = seg(t, 22.85, 23.2), kW = seg(t, 24.44, 24.74, E.out);
-    let pR = mezcla(brazo(habla, "R"), brazo(KHIP.p, "R"), kH);
-    pR = mezcla(pR, brazo(KW.p, "R"), kW);
-    // Al girar, el brazo libre se despega de la cadera y acompaña el giro.
-    const kAc = pulso(t, 23.95, 24.6);
-    pR.shRz += 0.4 * kAc; pR.shRx -= 0.25 * kAc; pR.elR -= 0.35 * kAc;
+    const kH = seg(t, 22.85, 23.2), kW = seg(t, 24.28, 24.64);
+    const pR = t < KR[0][0] ? mezcla(brazo(habla, "R"), brazo(KHIP.p, "R"), kH) : brazo(llaves(tSube(t), KR, qR), "R");
     // Peso de una pierna a la otra y la cadera que se mueve al hablar.
     const w = 0.045 * Math.sin((t * 2 * PI) / 2.6);
     const p = { ...pT, ...pR, turn, lean: w * 0.5 * vida, side: -w * 0.9 * vida, twist: giroU - giroL(t) + 0.05 * Math.sin(t * 2.1) * vida };
@@ -862,8 +999,9 @@ export async function contacto(ctx) {
     p.blink = t > 24.45 && t < 25.2 ? 0 : blinkAt(t, 4);
     p.smile = 1 + 0.3 * seg(t, 24.45, 24.75, E.out);
     p.smileW = 1 + 0.12 * seg(t, 24.45, 24.75, E.out);
-    p.brow = 0.012 * seg(t, 24.5, 24.7);
-    m.pose(p);
+    // Cejas 6 mm más abajo (lejos del borde de la visera, ronda 4).
+    p.brow = -0.006 + 0.012 * seg(t, 24.5, 24.7);
+    m.pose(p); boca();
     respira(m, t);
     apoyar(m, PISO);
     // El pie apoyado no gira con el cuerpo (hasta 0.35 rad); al final se acomoda.
@@ -871,31 +1009,31 @@ export async function contacto(ctx) {
     manoT.quaternion.copy(_q.copy(KA.wq).slerp(KB.wq, kB));
     // Mano libre: muñeca y dedos (abiertos al hablar, en la cadera, abiertos al saludar).
     const mR = hand[1].hand;
-    qWave.setFromAxisAngle(V(1, 0, 0), 0.22 * Math.sin((t - 24.75) * 13) * seg(t, 24.75, 24.9) * (1 - seg(t, 25.25, 25.45)));
-    mR.quaternion.copy(_qw.identity().slerp(KHIP.wq, kH)).slerp(KW.wq, kW).multiply(qWave);
-    if (kW > 0) ponDedos(m, 1, DH, DW, kW); else ponDedos(m, 1, DW, DH, kH);
-    // Guiño en «ella» con el ojo del lado libre (+x).
-    const kGu = seg(t, 24.62, 24.74) * (1 - seg(t, 25.0, 25.14));
+    qWave.setFromAxisAngle(V(1, 0, 0), 0.22 * Math.sin((t - 24.75) * 13) * seg(t, 24.75, 24.95) * (1 - seg(t, 25.25, 25.45)));
+    if (t < KR[0][0]) mR.quaternion.copy(_qw.identity().slerp(KHIP.wq, kH)); else mR.quaternion.copy(qR);
+    mR.quaternion.multiply(qWave);
+    if (t >= KR[0][0]) ponDedos(m, 1, DH, DW, kW); else ponDedos(m, 1, DW, DH, kH);
+    // Guiño en «ella» con el ojo del lado libre (+x): se cierra y se abre en 6 cuadros.
+    const kGu = seg(t, 24.62, 24.82) * (1 - seg(t, 25.0, 25.2));
     guinar(m, 1, kGu);
-    for (const e of m.userData.eyes) if (e.s === -1) e.eye.scale.y *= 1 - 0.12 * seg(t, 24.6, 24.75);
-    // Brillo del guiño.
+    for (const e of m.userData.eyes) if (e.s === -1) e.eye.scale.y *= 1 - 0.12 * seg(t, 24.6, 24.82);
+    // Brillo del guiño, junto al ojo: crece en 7 cuadros y se apaga en 6.
     const kb = clamp((t - 24.7) / 0.55);
     brillo.visible = kb > 0 && kb < 1;
-    brillo.scale.setScalar(crece(kb * 3) * (1 - kb * 0.5));
-    brillo.rotation.z = kb * 2.2; brillo.material.opacity = 1 - seg(t, 25.05, 25.25);
-    // Globos: aparecen de golpe (0.1 s), flotan un poco y se van encogiéndose; el último revienta.
+    brillo.scale.setScalar(crece(kb * 2.4) * (1 - kb * 0.4));
+    brillo.rotation.z = kb * 1.6; brillo.material.opacity = 1 - seg(t, 25.05, 25.25);
+    // Mensajes: la punta de la colita sigue al teléfono (sale de él y vuelve a él).
+    m.updateMatrixWorld(true);
+    const telW = tel.getWorldPosition(V());
     B.forEach((g, i) => {
       const [a, b, c] = VIDA[i];
-      g.visible = t >= a && t < c;
+      g.visible = t > a && t < c;
       if (!g.visible) return;
-      const kIn = clamp((t - a) / 0.1), kOut = clamp((t - b) / (c - b));
-      g.position.copy(SITIO[i]).add(V(0, 0.02 * Math.sin(t * 3 + i), 0));
-      const sc = i === 2 ? (kOut < 0.5 ? 1 + 0.25 * kOut : 1.125 * (1 - (kOut - 0.5) * 2)) : 1 - kOut;
-      g.scale.setScalar(Math.max(0.001, crece(kIn, 1.4) * sc));
-      g.rotation.z = 0.04 * Math.sin(t * 2.3 + i);
+      const kIn = clamp((t - a) / 0.24), kOut = seg(t, b, c, E.in);
+      g.position.copy(telW).add(V(0.07, 0.05, 0.1));
+      g.scale.setScalar(Math.max(0.001, crece(kIn, 1.2) * (1 - kOut)));
+      g.rotation.set(0, 0, 0.03 * Math.sin(t * 2.3 + i));
     });
-    puff.position.copy(SITIO[2]);
-    puff.update(clamp((t - 23.16) / 0.5), 1.4);
     // Cámara: de espaldas, a la izquierda del cuadro (lugar para los globos);
     // en la pausa se acerca y la centra para el giro; al final, casi quieta.
     camKeys(camera, t, [
@@ -922,31 +1060,39 @@ export async function oferta(ctx) {
   });
   sol.target.position.set(0.3, 1.0, -0.3);
   fondoPasteleria(scene);
-  const cl = clienta(); scene.add(cl); cl.add(blob(0.45, 0.35));
-  // Ronda 3: más angosto y corrido hacia los dedos, que rodean el canto; el pulgar en la pantalla.
+  const cl = clienta(); scene.add(cl); cl.add(blob(0.45, 0.35)); mangaHombro(cl);
+  // Ronda 4 (auditor caras v4, 25.6 a 28.2: el teléfono seguía apoyado sobre el
+  // puño y la otra mano no lo tocaba). Mano de agarre (palma delgada): el
+  // teléfono acostado en la palma, con la pantalla hacia arriba (un poco hacia la
+  // cámara); los dedos lo rodean por el canto de adentro y doblan la punta sobre
+  // la pantalla, y el pulgar corre por el canto de afuera. El índice de la otra
+  // mano queda sobre la pantalla toda la escena (escribe, se apoya y toca «enviar»).
   const tel = celu({ w: 0.18, h: 0.4 });
-  const LT = enPalma(1, tel.userData.d, { dy: -0.05 });
+  manoDeAgarre(cl, 1);
+  const DYT = -0.08, AIRE_T = 0.003;
+  const LT = enPalma(1, tel.userData.d, { dy: DYT, cara: CARA_AGARRE, aire: AIRE_T });
   cl.userData.arms[1].hand.add(tel); ponerMatriz(tel, LT);
-  // Teléfono en la mano derecha del cuadro (+x), a la altura del pecho e
-  // inclinado hacia su cara: la palma lo sostiene por detrás y los dedos rodean
-  // el canto de adentro (se ve el agarre desde la cámara).
-  const nT = V(-0.1, 0.88, -0.46).normalize(), yT0 = V(0.05, 0.46, 0.88), yT = yT0.addScaledVector(nT, -yT0.dot(nT)).normalize(), xT = new THREE.Vector3().crossVectors(yT, nT);
-  const MT = new THREE.Matrix4().makeBasis(xT, yT, nT); MT.setPosition(V(0.04, 1.3, 0.42));
-  const CU = { nod: 0.24, look: 0.04, shLz: 0.1 };
+  // Teléfono en la mano derecha del cuadro (+x), a la altura del pecho: la
+  // pantalla mira arriba y algo a la cámara (ella la lee desde arriba, al
+  // derecho: la punta de arriba del teléfono va hacia la cámara).
+  const nT = V(-0.06, 0.95, 0.3).normalize(), yT0 = V(0.12, -0.3, 0.95), yT = yT0.addScaledVector(nT, -yT0.dot(nT)).normalize(), xT = new THREE.Vector3().crossVectors(yT, nT);
+  const MT = new THREE.Matrix4().makeBasis(xT, yT, nT); MT.setPosition(V(0.06, 1.22, 0.42));
+  const CU = { nod: 0.26, look: 0.04, shLz: 0.1 };
   // Codos abajo, cerca del cuerpo (los antebrazos suben al teléfono; no se cruzan en bloque).
   const CODO = { reg: (v) => 0.6 * Math.max(0, v[2] - 0.15) ** 2 };
   const KH = sostener(cl, 1, MT, LT, CU, { ik: CODO });
-  cl.userData.dedos[1](0.4); pulgarPantalla(cl, 1, tel.userData.d, -0.05, 0.18); cerrarSobrePlano(cl, 1, tel.userData.cuerpo, 1);
-  // Puntos de la pantalla que toca el índice izquierdo (teclado y «enviar»).
-  // En reposo los dedos se relajan (el índice estirado colgaba por delante del canto).
+  cl.userData.dedos[1](0.15); pulgarCanto(cl, 1, tel.userData.d, DYT, tel.userData.w, AIRE_T); cerrarSobrePlano(cl, 1, tel.userData.cuerpo, 1);
+  // Puntos de la pantalla que toca el índice izquierdo: dos teclas, el lugar
+  // donde apoya el dedo mientras mira el globo y «enviar».
   cl.userData.dedos[-1](0.6); const DREL = leerDedos(cl, -1);
   dedoIndice(cl, -1); const DIND = leerDedos(cl, -1);
   const enPant = (u, v, h) => { const p = V(u, v, tel.userData.d / 2 + h); return p.applyMatrix4(MT); };
-  const dirT = nT.clone().multiplyScalar(-1).add(V(0.3, 0, 0)).normalize();
-  const PTS = [[0.03, -0.06], [-0.005, -0.1], [0.045, -0.12], [0.065, -0.155]]; // el último es «enviar»
+  const dirT = V(0.35, -0.9, 0.3).normalize(); // de arriba, desde su lado: hacia abajo, a la derecha y adelante
+  const PTS = [[0.025, -0.08], [0.01, -0.115], [0.03, -0.045], [0.045, -0.15]]; // tecla, tecla, apoyo, «enviar»
   const KUP = [], KDN = [];
-  for (const [u, v] of PTS) { KUP.push(tocar(cl, -1, enPant(u, v, 0.055), dirT, KH.p, { ik: CODO })); KDN.push(tocar(cl, -1, enPant(u, v, 0.01), dirT, KH.p, { ik: CODO })); }
-  const REPOSO = { p: { ...KUP[2].p, shLx: KUP[2].p.shLx * 0.75, elL: KUP[2].p.elL * 0.85 }, wq: KUP[2].wq };
+  const OT = { palma: V(0.2, -1, -0.1), ik: { reg: (v) => 0.2 * Math.max(0, v[2] - 0.5) ** 2 } };
+  for (const [u, v] of PTS) { KUP.push(tocar(cl, -1, enPant(u, v, 0.04), dirT, KH.p, OT)); KDN.push(tocar(cl, -1, enPant(u, v, 0.009), dirT, KH.p, OT)); }
+  const REPOSO = KDN[2];
   const qH = KH.wq, qL = new THREE.Quaternion();
   // Pantalla: chat con «Conductores» y lo que escribe.
   const pintar = (n, enviado) => (c, W, H) => {
@@ -965,14 +1111,15 @@ export async function oferta(ctx) {
   const HOV = V(0.84, 2.1, 0.8), FUERA = V(1.55, 4.1, 1.1);
   const T = { dos: 26.77, envia: 27.45 };
   const update = (t) => {
-    // Escribe: cuatro toques, descansa y toca «enviar» en «milla».
+    // Escribe con dos toques, apoya el dedo en la pantalla mientras mira el
+    // globo y toca «enviar» en «milla» (cada movimiento dura 6 cuadros o más).
     const pL = llaves(t, [
-      [25.4, KUP[0]], [25.58, KUP[0]], [25.66, KDN[0], E.out], [25.76, KUP[1]], [25.86, KDN[1], E.out], [25.96, KUP[2]], [26.06, KDN[2], E.out],
-      [26.16, KUP[0]], [26.26, KDN[0], E.out], [26.42, KUP[2]], [26.7, REPOSO], [27.18, REPOSO], [27.32, KUP[3]], [T.envia, KDN[3], E.in], [27.6, KUP[3], E.out], [27.95, REPOSO],
+      [25.4, KUP[0]], [25.6, KDN[0]], [25.8, KUP[1]], [26.0, KDN[1]], [26.2, KUP[1]], [26.45, REPOSO],
+      [27.05, REPOSO], [27.25, KUP[3]], [T.envia, KDN[3], E.in], [27.65, KUP[3], E.out], [27.95, REPOSO],
     ], qL);
     const n = Math.min(10, Math.floor(clamp((t - 25.6) / 0.75) * 10.99));
     tel.userData.dibujar(n + "|" + (t > T.envia), pintar(n, t > T.envia));
-    const mira = kv(t, [[25.4, 0], [26.6, 0], [26.85, 1], [27.22, 1], [27.32, 0], [27.5, 0], [27.62, 1.4], [27.95, 1.4], [28.15, 0.6]]);
+    const mira = kv(t, [[25.4, 0], [26.6, 0], [26.85, 1], [27.05, 1], [27.25, 0], [27.5, 0], [27.72, 1.4], [27.95, 1.4], [28.15, 0.6]]);
     const p = { ...KH.p, ...brazo(pL, "L") };
     // Mira el teléfono; luego el globo (arriba a la derecha) y al final la cámara.
     p.nod = lerp(KH.p.nod, -0.08, clamp(mira)) + 0.03 * Math.sin(t * 2.1) - 0.08 * clamp(mira - 1);
@@ -980,22 +1127,23 @@ export async function oferta(ctx) {
     p.cock = 0.04 * Math.sin(t * 1.7) + 0.05 * seg(t, 26.8, 27.0);
     p.blink = blinkAt(t, 2);
     p.smile = 1 + 0.25 * seg(t, 26.75, 27.0) + 0.1 * seg(t, 27.6, 27.9);
-    p.brow = 0.03 * seg(t, 26.75, 26.95) - 0.015 * seg(t, 27.25, 27.4) + 0.02 * seg(t, 27.6, 27.8);
+    p.brow = 0.03 * seg(t, 26.75, 26.95) - 0.015 * seg(t, 27.2, 27.4) + 0.02 * seg(t, 27.6, 27.8);
     const w = peso(t, 0.5); p.lean = w * 0.4; p.side = -w * 0.6;
     cl.pose(p); respira(cl, t, 0.6); apoyar(cl, 0);
     cl.userData.arms[1].hand.quaternion.copy(qH);
     cl.userData.arms[-1].hand.quaternion.copy(qL);
-    ponDedos(cl, -1, DIND, DREL, seg(t, 26.45, 26.68) * (1 - seg(t, 27.1, 27.28)) + seg(t, 27.66, 27.9));
+    ponDedos(cl, -1, DIND, DREL, 0);
     // Globo: sale del teléfono en «dos», flota y vuela fuera en «milla».
     const telP = tel.getWorldPosition(V()).add(V(0, 0.08, 0));
     const a = seg(t, T.dos - 0.04, T.dos + 0.22, E.out), b = seg(t, T.envia + 0.03, T.envia + 0.5, E.in);
     gb.visible = t > T.dos - 0.04 && b < 1;
     const hov = HOV.clone().add(V(0, 0.02 * Math.sin(t * 3.1), 0));
-    const sube = new THREE.QuadraticBezierCurve3(telP, V(lerp(telP.x, hov.x, 0.3), hov.y + 0.1, lerp(telP.z, hov.z, 0.5)), hov);
+    // Sale hacia la derecha y después sube (no pasa por delante de la cara).
+    const sube = new THREE.QuadraticBezierCurve3(telP, V(hov.x + 0.05, telP.y + 0.12, lerp(telP.z, hov.z, 0.6)), hov);
     gb.position.copy(sube.getPoint(a)).lerp(FUERA, b);
-    gb.scale.setScalar(crece(a, 1.4) * (1 - 0.25 * b) * (1 + 0.06 * pulso(t, T.envia - 0.08, T.envia + 0.08)));
+    gb.scale.setScalar(crece(a, 1.4) * (1 - 0.25 * b) * (1 + 0.06 * pulso(t, T.envia - 0.1, T.envia + 0.1)));
     gb.rotation.set(0, -0.1, 0.04 * Math.sin(t * 2.4) + 0.12 * b);
-    est.poner(gb.position.clone().add(V(0.0, -0.13, 0)), FUERA.clone().sub(HOV), 0.4, b > 0.05 && b < 1 ? 1 - b * 0.5 : 0, 0.18);
+    est.poner(gb.position.clone().add(V(0.0, -0.13, 0)), FUERA.clone().sub(HOV), 0.4, fuerzaEstela(b), 0.18);
     camKeys(camera, t, [[25.35, [0.42, 1.66, 0, 6.15, 0.05, 0.06]], [28.3, [0.38, 1.68, 0, 5.85, -0.03, 0.06]]]);
   };
   update(25.5);
@@ -1019,8 +1167,9 @@ function cajaEnorme() {
   const tex = canvasTex(512, 512, (c, W, H) => {
     c.fillStyle = "#fbfaf6"; roundRect(c, 10, 10, W - 20, H - 20, 30); c.fill();
     c.strokeStyle = "#d8283f"; c.lineWidth = 18; roundRect(c, 26, 26, W - 52, H - 52, 22); c.stroke();
-    // Mancuerna (barra y dos discos por lado), «lb» grande y la palabra (en Florida se habla en libras).
-    const yM = H * 0.24;
+    // Mancuerna (barra y dos discos por lado) y la palabra (ronda 4: sin «lb»
+    // suelto, que sin número se veía raro).
+    const yM = H * 0.36;
     c.fillStyle = "#1b1c21";
     roundRect(c, 96, yM - 13, W - 192, 26, 10); c.fill();
     for (const s of [-1, 1]) {
@@ -1029,8 +1178,7 @@ function cajaEnorme() {
       roundRect(c, W / 2 + s * 200 - 12, yM - 20, 24, 40, 8); c.fill();
     }
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = "700 140px Poppins"; c.fillText("lb", W / 2, H * 0.54);
-    c.fillStyle = "#d8283f"; ajustar(c, "PESADO", 118, W - 80); c.fillText("PESADO", W / 2, H * 0.79);
+    c.fillStyle = "#d8283f"; ajustar(c, "PESADO", 124, W - 80); c.fillText("PESADO", W / 2, H * 0.72);
   });
   const et = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), matT(tex, { r: 0.7, transparent: true })); et.position.set(-0.2, h * 0.7, d / 2 + 0.014); et.castShadow = false; cuerpo.add(et);
   // Flechas «este lado arriba» en el costado.
@@ -1051,7 +1199,8 @@ export async function contra(ctx) {
   const mt = moto(); mt.position.set(-1.55, 0, -1.05); mt.rotation.set(0, PI / 2 + 0.3, 0.05); scene.add(mt); mt.add(blob(1.1, 0.3));
   { const c = casco({ abierto: 0.5 }); mt.add(c); c.position.copy(mt.userData.asiento).add(V(0, 0.52, 0.05)); c.rotation.set(-0.1, -1.2, 0); c.scale.setScalar(0.8); }
   const cj = cajaEnorme(); cj.position.set(1.18, 0, -0.4); cj.rotation.y = -0.28; scene.add(cj); cj.add(blob(1.05, 0.35));
-  const polvo = dustPuff(10, "#e9cdb2", 41); polvo.position.set(1.18, 0.05, 0.05); polvo.scale.setScalar(0.85); scene.add(polvo);
+  // Polvo del golpe: nace en el piso, junto a la base de la caja, y sale rasante.
+  const polvo = polvoPiso(24, "#e3c9ad", cj.userData.w, cj.userData.d); cj.add(polvo);
   const co = conductor({ casco: false }); co.rotation.y = -0.12; scene.add(co); co.add(blob(0.45, 0.4));
   // Peinado sin cuernos: fuera los mechones rebeldes largos (salían del contorno
   // como púas) y los del borde de la frente (tapaban la ceja al levantarla).
@@ -1129,20 +1278,24 @@ export async function contra(ctx) {
   const update = (t) => {
     // Brazo izquierdo: libre → barbilla → libre → toques → libre.
     const pL = llaves(t, [
-      [28.2, LIBRE], [30.0, LIBRE], [30.28, KM, E.out], [30.7, KM], [31.0, LIBRE], [31.12, LIBRE], [31.3, KTU, E.out], [31.56, KTU],
-      [31.76, KUP[0]], [31.84, KDN[0], E.out], [31.93, KUP[1]], [32.01, KDN[1], E.out], [32.1, KUP[2]], [32.2, KDN[2], E.out], [32.32, KUP[2]], [32.6, LIBRE],
+      // (Ronda 4: cada movimiento dura 6 cuadros o más; dos toques y el de «enviar» en 32.38.)
+      [28.2, LIBRE], [30.0, LIBRE], [30.28, KM, E.out], [30.7, KM], [31.0, LIBRE], [31.1, LIBRE], [31.3, KTU, E.out], [31.56, KTU],
+      [31.76, KUP[0]], [31.96, KDN[0]], [32.16, KUP[2]], [32.38, KDN[2]], [32.58, KUP[2], E.out], [32.82, LIBRE],
     ], qLc);
     // Dedos de esa mano: sueltos, en la barbilla, pulgar arriba o el índice para tocar.
-    const kM = seg(t, 30.0, 30.28) * (1 - seg(t, 30.7, 31.0)), kT = seg(t, 31.12, 31.26) * (1 - seg(t, 31.56, 31.7)), kI = seg(t, 31.6, 31.76) * (1 - seg(t, 32.3, 32.55));
-    if (kM > 0) ponDedos(co, -1, DR, DM, kM); else if (kT > 0) ponDedos(co, -1, DR, DT, kT); else ponDedos(co, -1, DR, DI, kI);
+    const kM = seg(t, 30.0, 30.28) * (1 - seg(t, 30.7, 31.0)), kT = seg(t, 31.1, 31.3) * (1 - seg(t, 31.56, 31.76)), kI = seg(t, 31.56, 31.76) * (1 - seg(t, 32.58, 32.82));
+    if (kM > 0) ponDedos(co, -1, DR, DM, kM);
+    else if (t < 31.56) ponDedos(co, -1, DR, DT, kT);
+    else if (t < 32.58) ponDedos(co, -1, DT, DI, seg(t, 31.56, 31.76));
+    else ponDedos(co, -1, DR, DI, kI);
     // Cabeza: lee; mira arriba pensando; mira la caja; vuelve; mira a cámara pícaro.
-    const look = kv(t, [[28.2, 0.05], [29.0, 0.05], [29.25, 0.2], [29.9, 0.2], [30.1, 0.05], [30.25, 0.24], [30.62, 0.24], [30.85, 0.62], [31.35, 0.6], [31.6, 0.06], [32.55, 0.06], [32.72, 0.14]]);
-    const nod = kv(t, [[28.2, 0.24], [28.4, 0.26], [29.0, 0.2], [29.25, -0.02], [29.9, -0.02], [30.1, 0.2], [30.25, -0.1], [30.62, -0.1], [30.85, 0.02], [31.35, 0.02], [31.6, 0.24], [32.55, 0.24], [32.72, -0.02]]);
+    const look = kv(t, [[28.2, 0.05], [29.0, 0.05], [29.25, 0.2], [29.85, 0.2], [30.05, 0.05], [30.25, 0.24], [30.62, 0.24], [30.85, 0.62], [31.35, 0.6], [31.6, 0.06], [32.52, 0.06], [32.72, 0.14]]);
+    const nod = kv(t, [[28.2, 0.24], [28.4, 0.26], [29.0, 0.2], [29.25, -0.02], [29.85, -0.02], [30.05, 0.2], [30.25, -0.1], [30.62, -0.1], [30.85, 0.02], [31.35, 0.02], [31.6, 0.24], [32.52, 0.24], [32.72, -0.02]]);
     const p = { ...KH.p, ...brazo(pL, "L"), look, nod: nod + 0.02 * Math.sin(t * 2.3) };
-    p.cock = 0.08 * seg(t, 30.1, 30.3) * (1 - seg(t, 30.65, 30.85)) - 0.07 * seg(t, 32.7, 32.85);
+    p.cock = 0.08 * seg(t, 30.1, 30.3) * (1 - seg(t, 30.65, 30.85)) - 0.07 * seg(t, 32.65, 32.85);
     p.blink = t > 30.85 && t < 31.4 ? 0 : blinkAt(t, 1);
     // Cara: lee (cejas arriba), piensa, asustado (ojos grandes, boca chica), pícaro.
-    const susto = seg(t, 30.9, 31.05) * (1 - seg(t, 31.12, 31.26)), acepta = seg(t, 31.15, 31.3) * (1 - seg(t, 31.55, 31.7));
+    const susto = seg(t, 30.88, 31.08) * (1 - seg(t, 31.12, 31.32)), acepta = seg(t, 31.12, 31.32) * (1 - seg(t, 31.55, 31.75));
     const picaro = seg(t, 32.6, 32.82, E.out);
     p.brow = 0.02 * pulso(t, 28.95, 29.7) + 0.045 * susto + 0.02 * picaro;
     p.smile = 1 - 0.45 * susto + 0.35 * picaro + 0.3 * acepta - 0.15 * seg(t, 30.1, 30.3) * (1 - seg(t, 30.65, 30.85));
@@ -1151,7 +1304,7 @@ export async function contra(ctx) {
     const w = peso(t, 1.1); p.lean = w * 0.5 + 0.1 * susto; p.side = -w * 0.7 - 0.06 * susto;
     co.pose(p); respira(co, t, 1.4); apoyar(co, 0);
     // Salto del susto (todo el cuerpo) en el golpe.
-    co.userData.body.position.y += 0.11 * pulso(t, T.golpe + 0.02, T.golpe + 0.3);
+    co.userData.body.position.y += 0.06 * pulso(t, T.golpe + 0.02, T.golpe + 0.32);
     co.updateMatrixWorld(true);
     sombraPie.forEach((b, i) => {
       const f = co.userData.legs[i ? 1 : -1].knee.children[1], pw = f.getWorldPosition(V());
@@ -1170,14 +1323,14 @@ export async function contra(ctx) {
     }
     co.userData.mouth.rotation.z = 0.14 * picaro;
     // Pantalla del teléfono.
-    const k2 = seg(t, T.llega[1], T.llega[1] + 0.15), k4 = seg(t, T.sale4 - 0.05, T.sale4 + 0.1);
+    const k2 = seg(t, T.llega[1], T.llega[1] + 0.2), k4 = seg(t, T.sale4 - 0.1, T.sale4 + 0.1);
     tel.userData.dibujar(Math.round(k2 * 10) + "|" + Math.round(k4 * 10), pintar(k2, k4));
     // Aviso: dos ondas naranjas desde el teléfono.
     const telP = tel.getWorldPosition(V());
     ondas.forEach((r, i) => {
       const k = clamp((t - T.ping - i * 0.14) / 0.5);
       r.visible = k > 0 && k < 1; r.position.copy(telP); r.lookAt(camera.position);
-      r.scale.setScalar(0.45 + 0.9 * E.out(k)); r.material.opacity = 0.85 * (1 - k);
+      r.scale.setScalar(0.45 + 0.9 * E.out(k)); r.material.opacity = 0.85 * clamp(k / 0.4) * (1 - k);
     });
     // «$2 / milla»: llega de la derecha, flota y entra al teléfono.
     {
@@ -1189,7 +1342,7 @@ export async function contra(ctx) {
     }
     // «?» al lado de la cabeza en «según».
     {
-      const k = clamp((t - T.segun) / 0.3), out = seg(t, 30.62, 30.78);
+      const k = clamp((t - T.segun) / 0.3), out = seg(t, 30.6, 30.8);
       preg.visible = t > T.segun && out < 1;
       preg.position.copy(PREG).add(V(0, 0.02 * Math.sin(t * 4), 0));
       preg.scale.setScalar(1.5 * crece(k, 2.2) * (1 - out));
@@ -1199,19 +1352,19 @@ export async function contra(ctx) {
     {
       const u = t - T.golpe, cu = cj.userData.cuerpo;
       // Sube despacio y cae de golpe (como un yunque).
-      const kS = clamp((t - (T.golpe - 0.24)) / 0.24);
-      const salto = kS > 0 && kS < 1 ? 0.17 * (kS < 0.6 ? E.out(kS / 0.6) : 1 - E.in((kS - 0.6) / 0.4)) : 0;
+      // (Ronda 4: sube en 7 cuadros y cae en 6, no en 3.)
+      const kS = clamp((t - (T.golpe - 0.42)) / 0.42);
+      const salto = kS > 0 && kS < 1 ? 0.15 * (kS < 0.52 ? E.out(kS / 0.52) : 1 - E.in((kS - 0.52) / 0.48)) : 0;
       const sq = u > 0 ? 0.11 * Math.exp(-u * 7) * Math.cos(u * 28) : 0;
       cu.position.y = salto; cu.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5);
-      polvo.update(clamp(u / 0.75), 2.2);
-      mt.position.y = u > 0 ? 0.03 * Math.exp(-u * 9) * Math.abs(Math.sin(u * 26)) : 0;
+      polvo.update(u);
     }
     // Gota de sudor en la sien (del lado que da a la cámara cuando mira la caja).
     {
       const k = clamp((t - 31.05) / 0.6);
       sudor.visible = k > 0 && k < 1;
       sudor.position.set(-0.4, 0.2 - 0.16 * E.inOut(k), 0.2);
-      sudor.scale.setScalar(1.8 * crece(clamp(k * 4), 1.6) * (1 - seg(t, 31.5, 31.65)));
+      sudor.scale.setScalar(1.8 * crece(clamp(k * 3), 1.6) * (1 - seg(t, 31.45, 31.65)));
     }
     // «$4 / milla»: sale del teléfono, flota y se va volando a la derecha.
     {
@@ -1224,7 +1377,7 @@ export async function contra(ctx) {
       g4.position.copy(sube.getPoint(a)).lerp(FUERA, b);
       g4.scale.setScalar(crece(a, 1.4) * (1 + 0.08 * pulso(t, T.picara - 0.05, T.picara + 0.2)));
       g4.rotation.z = 0.04 * Math.sin(t * 2.5) - 0.18 * b;
-      est.poner(g4.position.clone().add(V(-0.28, 0.04, 0)), FUERA.clone().sub(HOV4), 0.38, b > 0.05 && b < 1 ? 1 - b * 0.5 : 0, 0.14);
+      est.poner(g4.position.clone().add(V(-0.28, 0.04, 0)), FUERA.clone().sub(HOV4), 0.38, fuerzaEstela(b), 0.14);
     }
     // Cámara: plano medio; se abre para mostrar la caja; vuelve a medio-abierto.
     const sh = temblor(t, T.golpe, 0.06, 0.4);
@@ -1319,7 +1472,7 @@ export async function decides(ctx) {
   sol.target.position.set(0.3, 0.8, 0);
   fondoSala(scene);
   // Clienta sentada en una butaca baja: se busca la altura en la que los pies tocan el piso.
-  const cl = clienta(); scene.add(cl);
+  const cl = clienta(); scene.add(cl); mangaHombro(cl);
   const SENT = { hipL: -1.5, hipR: -1.5, knL: 1.5, knR: 1.5, hipzL: 0.1, hipzR: 0.1, shLz: 0.12, shRz: 0.12 };
   cl.pose(SENT); cl.updateMatrixWorld(true);
   const pie0 = Math.min(_bp.setFromObject(cl.userData.legs[-1].hip, true).min.y, _bp.setFromObject(cl.userData.legs[1].hip, true).min.y);
@@ -1350,22 +1503,39 @@ export async function decides(ctx) {
   const TGP = V(0.98, 1.4, 0.42), TGR = -0.2, TGS = 1.15;
   // Vaso de café en la mano izquierda del cuadro (-x): su eje va a lo largo
   // del pulgar y la palma lo rodea desde afuera (los dedos hacia adelante).
+  // Ronda 4 (auditor caras v4, 37.0 y 38.3: solo el pulgar tocaba la tapa):
+  // mano de agarre (palma delgada) y el vaso corrido hacia los dedos, que lo
+  // rodean por delante (se ven desde la cámara).
   const vaso = vasoCafe();
-  const LV = enPalma(-1, 0.136, { dy: -0.03, aire: 0.005 });
+  manoDeAgarre(cl, -1);
+  const LV = enPalma(-1, 0.136, { dy: -0.095, dz: -0.02, cara: CARA_AGARRE, aire: 0.004 });
   cl.userData.arms[-1].hand.add(vaso); ponerMatriz(vaso, LV);
   const enCl = (x, y, z) => cl.localToWorld(V(x, y, z));
   // Matriz del vaso: eje «arriba» y la palma hacia n.
   const MVc = (pos, up, n) => { const y = up.clone().normalize(), z = n.clone().addScaledVector(y, -n.dot(y)).normalize(), x = new THREE.Vector3().crossVectors(y, z); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(pos); };
   const BASE = { ...SENT, nod: 0.02 };
-  const KV0 = sostener(cl, -1, MVc(V(-0.36, 0.6 + SENT.y + 0.34, 0.3), V(0, 1, 0), V(1, 0, 0.15)), LV, BASE);
+  // La palma por detrás y a la izquierda del vaso: los dedos cruzan por delante (se ven).
+  const KV0 = sostener(cl, -1, MVc(V(-0.36, 0.6 + SENT.y + 0.34, 0.3), V(0, 1, 0), V(0.75, 0, 0.66)), LV, BASE);
   cl.pose(KV0.p); cl.userData.arms[-1].hand.quaternion.copy(KV0.wq); cl.updateMatrixWorld(true);
-  cl.userData.dedos[-1](0.4); pulgar(cl, -1, "normal"); cerrarSobre(cl, -1, vaso.userData.cuerpo);
-  // Sorbo: la tapa frente a la boca, el vaso inclinado hacia ella.
+  cl.userData.dedos[-1](0.2); cerrarSobre(cl, -1, vaso.userData.cuerpo);
+  // Pulgar acostado sobre el costado del vaso, debajo de la tapa (antes asomaba por encima de ella).
+  { const th = cl.userData.arms[-1].hand.children[1]; th.position.set(0.085, 0.008, -0.005); th.quaternion.setFromUnitVectors(V(0, 1, 0), V(0, 0.1, -1).normalize()); }
+  // Sorbo (ronda 4; auditor caras v4, 36.5 a 37.3: el vaso se metía en la
+  // barbilla y la boca quedaba al lado). El borde de atrás de la tapa toca el
+  // labio de abajo, 1.2 cm sobre la piel, con el vaso inclinado hacia la boca:
+  // desde ahí hacia abajo el vaso se aleja de la cara (no entra en ella). Para
+  // llegar pasa por una llave intermedia 9 cm delante de la boca.
   const PRe = { ...BASE, bend: -0.04, nod: 0.1 };
   cl.pose(PRe); cl.updateMatrixWorld(true);
-  const ejeS = V(0.15, 0.84, -0.5).normalize();
-  const boca = cl.userData.head.localToWorld(V(-0.03, -0.17, 0.47)); // la tapa toca los labios
-  const KV1 = sostener(cl, -1, MVc(boca.clone().addScaledVector(ejeS, -0.14), ejeS, V(0.55, 0, 0.83)), LV, PRe, { wN: 0.4, wD: 0.4 });
+  const Hm = cl.userData.head.matrixWorld, aMundo = (v) => v.clone().applyMatrix4(Hm), dirMundo = (v) => v.clone().transformDirection(Hm);
+  const vasoEnBoca = (eje, labio, delante) => {
+    const e = eje.clone().normalize(), atras = V(0, 0, -1).addScaledVector(e, -e.z * -1).normalize();
+    const tapa = labio.clone().addScaledVector(atras, -0.07).add(delante); // centro de arriba de la tapa
+    return MVc(aMundo(tapa.addScaledVector(e, -0.138)), dirMundo(e), dirMundo(V(1, 0, 0.2)));
+  };
+  const LABIO = V(0.02, -0.2, pielZ(0.02, -0.2) + 0.012);
+  const KV1 = sostener(cl, -1, vasoEnBoca(V(0.12, 0.8, -0.58), LABIO, V()), LV, PRe, { wN: 0.6, wD: 0.6 });
+  const KVa = sostener(cl, -1, vasoEnBoca(V(0.12, 0.92, -0.35), LABIO, V(-0.02, -0.04, 0.09)), LV, PRe, { wN: 0.6, wD: 0.6 });
   // Toque de «No» con el índice derecho (+x) y el pulgar arriba.
   dedoIndice(cl, 1); const DI = leerDedos(cl, 1);
   tg.position.copy(TGP); tg.rotation.y = TGR; tg.scale.setScalar(TGS); tg.updateMatrixWorld(true);
@@ -1421,27 +1591,29 @@ export async function decides(ctx) {
   const reloj = relojArena(); scene.add(reloj);
   const ok = palomita(0.11); scene.add(ok);
   const confeti = new THREE.Group(); scene.add(confeti);
-  { const r = prng(77), cols = [NAR, "#2fb36b", "#ffcf7a", "#ff9fb8", "#36b6c9"]; for (let i = 0; i < 18; i++) { const c = mesh(G.box(0.05, 0.022, 0.006, 0.004), mat(cols[i % 5], { r: 0.6 }), false); c.userData.d = [r() * 2 - 1, r() * 0.8 + 0.4, r() * 0.6 - 0.3, r() * 8]; confeti.add(c); } }
+  { const r = prng(77), cols = [NAR, "#2fb36b", "#ffcf7a", "#ff9fb8", "#36b6c9"]; for (let i = 0; i < 18; i++) { const c = mesh(G.box(0.05, 0.022, 0.006, 0.004), mat(cols[i % 5], { r: 0.6, unique: true }), false); c.material.transparent = true; c.userData.d = [r() * 2 - 1, r() * 0.8 + 0.4, r() * 0.6 - 0.3, r() * 8]; confeti.add(c); } }
   const qI = new THREE.Quaternion(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
   const BOCA_Z = cl.userData.mouth.position.z;
-  const T = { llega: [33.72, 34.05], botones: 34.0, acepta: 34.0, nah: 34.84, gira: 36.15, sorbo: [36.3, 36.75], baja: [37.3, 37.65], ok: 37.92, pulgar: 38.1 };
+  const T = { llega: [33.72, 34.05], botones: 34.0, acepta: 34.0, nah: 34.84, gira: 36.15, sorbo: [36.3, 36.8], baja: [37.28, 37.74], ok: 37.92, pulgar: 38.1 };
   const update = (t) => {
     // Brazo derecho: reposo → «No» (toque y sacudida) → reposo → pulgar arriba.
     const qR = _q2;
     const pR = llaves(t, [
-      [33.7, REPOSO], [34.45, REPOSO], [34.72, KN0, E.out], [T.nah, KN1, E.in], [34.98, KN0, E.out], [35.15, KN2, E.out], [35.6, REPOSO],
+      [33.7, REPOSO], [34.4, REPOSO], [34.64, KN0, E.out], [T.nah, KN1, E.in], [35.04, KN0, E.out], [35.24, KN2, E.out], [35.6, REPOSO],
       [37.85, REPOSO], [38.12, KP, E.out],
     ], qR);
-    const kI = seg(t, 34.45, 34.7) * (1 - seg(t, 35.0, 35.2)), kP = seg(t, 37.9, 38.08);
+    const kI = seg(t, 34.4, 34.64) * (1 - seg(t, 35.04, 35.24)), kP = seg(t, 37.88, 38.1);
     if (kP > 0) ponDedos(cl, 1, DL, DP, kP); else ponDedos(cl, 1, DL, DI, kI);
-    // Brazo izquierdo: vaso en el regazo; sorbo en «esperar».
-    const kS = seg(t, ...T.sorbo) * (1 - seg(t, ...T.baja));
-    const pV = mezcla(KV0.p, KV1.p, kS);
+    // Brazo izquierdo: vaso en el regazo; sorbo en «esperar» (sube por KVa).
+    const kS = seg(t, T.sorbo[0], T.sorbo[1]) * (1 - seg(t, T.baja[0], T.baja[1]));
+    const qV = _q;
+    const pV = llaves(t, [[T.sorbo[0], KV0], [36.56, KVa], [T.sorbo[1], KV1], [T.baja[0], KV1], [37.5, KVa], [T.baja[1], KV0]], qV);
     // Cabeza y cuerpo.
     const look = kv(t, [[33.7, 0.3], [34.3, 0.32], [34.55, 0.38], [34.84, 0.18], [35.1, -0.1], [35.5, 0.0], [35.75, 0.3], [36.2, 0.2], [36.4, 0.0], [37.6, 0.0], [37.8, 0.32], [38.1, 0.1], [38.4, -0.02]]);
     const p = { ...BASE, ...brazo(pV, "L"), ...brazo(pR, "R"), look };
     p.bend = lerp(0, -0.04, kS) - 0.04 * seg(t, 36.15, 36.4) * (1 - seg(t, 37.6, 37.9));
-    p.nod = kv(t, [[33.7, 0.05], [34.6, 0.05], [34.84, -0.06], [35.3, 0.02], [36.3, 0.02], [36.6, 0.1], [37.3, 0.1], [37.6, 0.04], [38.1, -0.02]]) + 0.015 * Math.sin(t * 2.2);
+    // (Durante el sorbo la cabeza queda quieta: el borde del vaso no se mete en la cara.)
+    p.nod = kv(t, [[33.7, 0.05], [34.6, 0.05], [34.84, -0.06], [35.3, 0.02], [36.3, 0.02], [36.6, 0.1], [37.3, 0.1], [37.6, 0.04], [38.1, -0.02]]) + 0.015 * Math.sin(t * 2.2) * (1 - kS);
     p.cock = -0.12 * seg(t, 34.55, 34.84) * (1 - seg(t, 35.2, 35.5)) + 0.08 * seg(t, 38.05, 38.3);
     p.twist = 0.06 * seg(t, 34.5, 34.8) * (1 - seg(t, 35.3, 35.6));
     p.blink = (t > 34.5 && t < 35.4) || (t > 36.3 && t < 37.5) ? 0 : blinkAt(t, 3);
@@ -1453,12 +1625,13 @@ export async function decides(ctx) {
     p.smileW = 1 - 0.4 * nah + 0.15 * feliz;
     p.brow = 0.025 * seg(t, 33.8, 34.1) * (1 - nah) - 0.02 * nah + 0.02 * feliz;
     cl.pose(p); respira(cl, t, 0.3);
+    cl.userData.spine.scale.y = 1 + (cl.userData.spine.scale.y - 1) * (1 - kS);
     // Boca: al achicarla (mueca) la media luna curvada se hundía en la piel
     // (un cuadro con muesca, 34.6): sale un poco hacia afuera mientras se achica.
     cl.userData.mouth.position.z = BOCA_Z + 0.016 * Math.max(0, 1 - p.smile) + 0.01 * nah;
     for (const e of cl.userData.eyes) e.eye.scale.y *= 1 - 0.5 * nah - 0.85 * gusto;
     cl.userData.mouth.rotation.z = -0.18 * nah;
-    cl.userData.arms[-1].hand.quaternion.copy(_q.copy(KV0.wq).slerp(KV1.wq, kS));
+    cl.userData.arms[-1].hand.quaternion.copy(qV);
     cl.userData.arms[1].hand.quaternion.copy(qR);
     // Teléfono grande: flota un poco.
     tg.position.copy(TGP).add(V(0, 0.02 * Math.sin(t * 1.6), 0)); tg.rotation.set(0, TGR, 0.01 * Math.sin(t * 1.2));
@@ -1468,8 +1641,8 @@ export async function decides(ctx) {
     // La contraoferta se va del todo (35.12) antes de que vuelva «Esperando…» (35.14).
     const kO = seg(t, 33.96, 34.16), kF = seg(t, 34.92, 35.12, E.in), kE = seg(t, 35.14, 35.36, E.out), kOk = seg(t, T.ok - 0.2, T.ok, E.out);
     const S = {
-      e: Math.max(1 - seg(t, 33.94, 34.1), kE * (1 - seg(t, T.ok - 0.22, T.ok - 0.06))),
-      ey: t < 34.5 ? -40 * seg(t, 33.94, 34.1) : 30 * (1 - kE),
+      e: Math.max(1 - seg(t, 33.92, 34.12), kE * (1 - seg(t, T.ok - 0.24, T.ok - 0.04))),
+      ey: t < 34.5 ? -40 * seg(t, 33.92, 34.12) : 30 * (1 - kE),
       o: kO * (1 - kF), ox: -420 * kF, os: kO < 1 ? 0.85 + 0.15 * outBack(kO, 2) : 1,
       k: kOk, ky: 90 * (1 - kOk),
       pill: seg(t, T.ok + 0.06, T.ok + 0.26) > 0 ? crece(seg(t, T.ok + 0.06, T.ok + 0.26), 2.2) : 0,
@@ -1489,7 +1662,7 @@ export async function decides(ctx) {
       g4.visible = t < T.llega[1];
       const dest = enTG(0, 0.2, 0.05);
       g4.position.copy(V(2.4, 2.5, 1.2)).lerp(dest, k);
-      g4.scale.setScalar(Math.max(0.001, 1 - 0.7 * k));
+      g4.scale.setScalar(Math.max(0.001, 1 - 0.97 * k));
       g4.rotation.set(0, TGR * k, 0.15 * (1 - k));
     }
     // Reloj de arena: aparece en «esperar», gira y deja caer la arena.
@@ -1518,7 +1691,8 @@ export async function decides(ctx) {
         const [dx, dy, dz, rr] = c.userData.d;
         const sx = Math.sign(dx || 1) * (0.5 + 0.45 * Math.abs(dx));
         c.position.set(c0.x + sx * E.out(kc), c0.y + dy * 0.75 * E.out(kc) - 0.7 * kc * kc, c0.z + dz * 0.3);
-        c.rotation.set(rr + kc * 9, rr * 2 + kc * 6, 0); c.material.opacity = 1;
+        // Entra en 6 cuadros y se desvanece en los últimos 8 (no desaparece de golpe).
+        c.rotation.set(rr + kc * 9, rr * 2 + kc * 6, 0); c.material.opacity = clamp(kc / 0.24) * (1 - clamp((kc - 0.7) / 0.3));
       });
     }
     // (Sin vapor: las esferas blancas sueltas se leían como bolitas flotando junto al brazo.)
@@ -1526,7 +1700,7 @@ export async function decides(ctx) {
     camKeys(camera, t, [[33.6, [0.52, 1.37, 0.1, 6.6, 0.06, 0.07]], [36.0, [0.53, 1.37, 0.1, 6.5, 0.03, 0.07]], [38.0, [0.55, 1.39, 0.1, 6.42, 0.0, 0.07]], [39.1, [0.56, 1.4, 0.1, 6.38, -0.01, 0.07]]]);
   };
   update(33.8);
-  if (globalThis.__dbgC3) console.log("DBG decides err", KV0.err.toFixed(3), KV1.err.toFixed(3), KN0.err.toFixed(3), KN1.err.toFixed(3));
+  if (globalThis.__dbgC3) console.log("DBG decides err", KV0.err.toFixed(3), KV1.err.toFixed(3), KVa.err.toFixed(3), KN0.err.toFixed(3), KN1.err.toFixed(3));
   if (globalThis.__dbgC3) globalThis.__dbgC3.decides = { THREE, scene, camera, cl, tg, vaso, KV0, KV1, KN0, KN1, KP, bu, SENT };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
 }

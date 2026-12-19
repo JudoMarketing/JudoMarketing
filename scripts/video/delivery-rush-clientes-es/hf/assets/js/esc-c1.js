@@ -15,27 +15,30 @@
 //     la mano lanza la caja en 3.56: pasa alta por encima y baja derecha al
 //     hueco (3.86) y la maleta se cierra en 4.04. El auto se va.
 // 3 · ninja (4.6 a 8.72 s): «En Delivery Rush no solo entregamos: cumplimos
-//     la misión.». Un delivery común (gris, encorvado, ojos medio cerrados)
-//     camina lento con una caja. En «Rush» (5.14) cae del cielo el ninja de
+//     la misión.». Un mensajero aburrido de otra empresa (uniforme gris,
+//     gorra «ENVÍOS», ojos medio cerrados) camina lento arrastrando los pies
+//     con una caja y bosteza grande con «zzz» (4.72 a 5.22, boca abierta en
+//     4.94). En «Rush» (5.14) cae del cielo el ninja de
 //     Delivery Rush y se acerca en puntitas (se queda atrás). El aburrido
 //     frena y, con los ojos cerrados y sin mirar, sube la caja con desgano y
 //     se prepara para tirarla atrás por encima del hombro (5.5 a 5.9).
 //     Patada con la pierna de adelante (del lado de la cámara, en silueta
 //     sobre el piso) en «entregamos» (5.92): lo interrumpe y la caja le salta
 //     de las manos por el golpe; congelado y «¡PAF!» hasta 6.09; la pierna
-//     sigue estirada hasta 6.2. El aburrido sale disparado a la derecha. La
-//     caja baja por delante del ninja a sus manos (6.32); la lanza fuerte
-//     hacia la moto y da un mortal alto por encima del manubrio hasta el
-//     asiento (6.4 a 6.7, sin tocar la moto); la caja cae en la parrilla
-//     (6.82); se va haciendo wheelie en «cumplimos la
-//     misión» (6.8 a 7.9) con polvo y estelas, cada mano en su puño. Remate:
-//     el aburrido vuelve cayendo por la derecha, de cabeza en un seto (8.24),
-//     y patalea con las suelas hacia arriba hasta el corte.
+//     sigue estirada hasta 6.18. El aburrido sale disparado a la derecha. La
+//     caja vuela en arco a las manos del ninja (6.32); él se da la vuelta con
+//     ella hacia la moto (6.33 a 6.53), la lanza (6.5: vuela con gravedad por
+//     encima del manubrio y cae en la parrilla en 6.74) y da un mortal con
+//     medio giro hasta el asiento (6.54 a 6.84, sin tocar la moto ni la caja);
+//     se va haciendo wheelie en «cumplimos la misión» (6.94 a 7.9) con polvo
+//     y estelas, cada mano en su puño. Remate: el aburrido vuelve cayendo por
+//     la derecha (7.9), de cabeza en un seto alto (8.24), y patalea con las
+//     suelas hacia arriba hasta el corte (solo asoman piernas y zapatos).
 // update(t) recibe los segundos del video y es determinista (nada de azar sin
-// semilla ni reloj). Exporta también ninjaDR(o) y deliveryAburrido(o) para las
-// otras escenas (se copian, no se importan).
+// semilla ni reloj). Exporta también ninjaDR(o) (esc-c4 tiene su copia) y
+// deliveryAburrido(o), que esc-c2 importa para la casa abandonada.
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, walk, blinkAt, cloud, dustPuff, shake, roundRect, toy } from "./kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, stage, blinkAt, cloud, shake, roundRect, toy, dotTex, pielZ } from "./kit.js";
 import { DRC, moto, montar, conductor, caja, cargar, auto, palmera, edificioDeco, calle as tramoCalle, CASCO } from "./drf-kit.js";
 
 const PI = Math.PI;
@@ -66,6 +69,13 @@ function fotoManos(m) {
   return out;
 }
 function ponerManos(f) { for (const [o, p, q] of f) { o.position.copy(p); o.quaternion.copy(q); } }
+// Pasa de una foto de manos a otra (del mismo muñeco) en k 0..1: los dedos se
+// cierran o se abren en varios cuadros, no de golpe.
+function mezclarManos(fa, fb, k) {
+  if (k <= 0) return ponerManos(fa);
+  if (k >= 1) return ponerManos(fb);
+  for (let i = 0; i < fa.length; i++) { const [o, pa, qa] = fa[i], [, pb, qb] = fb[i]; o.position.lerpVectors(pa, pb, k); o.quaternion.slerpQuaternions(qa, qb, k); }
+}
 // Esconde las piezas de la cara que tapa una máscara.
 function buscar(head, fn) { return head.children.filter(fn); }
 
@@ -161,7 +171,8 @@ export function ninjaDR(o = {}) {
   // Viento en las colas: k 0 cuelgan, 1 vuelan horizontales hacia atrás.
   m.userData.viento = (k, t) => cintas.forEach((c, i) => {
     c.rotation.set(0.35 + k * 1.05 + Math.sin(t * 9 + i) * 0.08 * (0.3 + k), 0, (i ? 1 : -1) * 0.25);
-    c.userData.tramos.forEach((s3, j) => { if (j) s3.rotation.x = Math.sin(t * (12 + k * 10) + j * 1.3 + i) * (0.18 + 0.25 * k); });
+    // (Frecuencia fija: con k cambiando, t·k hacía saltar la fase de un cuadro a otro.)
+    c.userData.tramos.forEach((s3, j) => { if (j) s3.rotation.x = Math.sin(t * 17 + j * 1.3 + i) * (0.18 + 0.25 * k); });
   });
   // Estela: las colas apuntan contra la velocidad de la cabeza (vW, mundo) con
   // un poco de gravedad; mezcla (0..1) hacia la pose de viento(kV). Se llama
@@ -188,25 +199,143 @@ export function ninjaDR(o = {}) {
   return m;
 }
 
-// ---------------------------------------------------------------- el delivery común (aburrido)
-// Uniforme gris oliva apagado, sin marcas, gorra gris lisa. La cara se arma en
-// pose(): blink 0.45 (ojos medio cerrados), brow -0.02 y smile negativo (boca
-// hacia abajo). userData.gorra.
+// ---------------------------------------------------------------- el delivery aburrido (mensajero de «ENVÍOS»)
+// deliveryAburrido(o): el mensajero lento de otra empresa, el mismo en la
+// patada del ninja (esc-c1, «ninja») y en la casa abandonada (esc-c2). Es un
+// muñeco de toy() (pies en y = 0, frente +z) con uniforme gris de mensajero:
+// camisa y pantalón grises, cuello de camisa, dos bolsillos con solapa,
+// botones, parche «ENVÍOS» en la manga de cada brazo, gorra gris con «ENVÍOS»
+// al frente, pelo corto canoso bajo la gorra (no se ve calvo), ojeras y
+// zapatos marrones con suela clara (de cabeza en el seto se leen como zapatos).
+// Uso:
+//   import { deliveryAburrido } from "./esc-c1.js";
+//   const ab = deliveryAburrido();            // o deliveryAburrido({ texto: "ENVÍOS" })
+//   scene.add(ab); const U = ab.userData;
+//   // en update(t), cada cuadro (todo depende solo de t: determinista):
+//   ab.pose({ ...U.cara, ...U.paso(fase, 1), nod: 0.12, look: -0.5 }); // fase en ciclos de paso
+//   U.bostezo(k);                // 0..1: boca abierta del bostezo (llamar DESPUÉS de pose())
+//   U.ponerZzz(t - t0, camera);  // «zzz» junto a la cabeza desde t0 (dura 0.62 s; antes y después no se ve)
+// Opciones (todas opcionales; colores CSS):
+//   camisa "#8f9399", pantalon "#6c7077", gorra "#80858c", piel "#d7a57d",
+//   piel2 "#c08b63" (nariz), pelo "#7a6a5c", zapatos "#5a3b28",
+//   texto "ENVÍOS" (lo que dicen la gorra y los parches de las mangas).
+// userData (además de los de toy(): body, spine, head, neck, arms, legs, eyes, mouth, dedos):
+//   gorra: grupo de la gorra (hijo de la cabeza).
+//   cara: { blink 0.5, brow -0.022, smile -0.75, smileW 0.85 } (cara larga, ojos a media asta).
+//   paso(fase, amp = 1): campos de pose (caderas, rodillas, y, lean) de un paso
+//     lento arrastrando los pies (los pies casi no se levantan). Sin brazos:
+//     los pone la escena (por ejemplo, cargando una caja con cargar()).
+//   bostezo(k): abre la boca grande (hueco oscuro con lengua, pegado a la cara)
+//     y esconde la boca normal; k 0 = sin bostezo.
+//   zzz: grupo con tres «z» (hijo del muñeco); ponerZzz(s, camera) las pone
+//     según los segundos s desde que empiezan: suben junto a la cabeza, del
+//     lado de la nuca, y aparecen y se apagan en 6 cuadros cada una.
 export function deliveryAburrido(o = {}) {
-  const m = toy({ shirt: o.camisa ?? "#8b8d7c", pants: o.pantalon ?? "#5f625c", shoes: "#3c3b38", belt: "#3a3a35", hairColor: "#4a382c", skin: o.piel ?? "#d7a57d", skin2: "#c08b63" });
-  const head = m.userData.head, gris = mat(o.gorra ?? "#7b7e76", { r: 0.8 }), gris2 = mat("#686b64", { r: 0.8 });
+  const m = toy({ shirt: o.camisa ?? "#8f9399", pants: o.pantalon ?? "#6c7077", shoes: o.zapatos ?? "#5a3b28", belt: "#3b3e43", hairColor: "#5c4d40", skin: o.piel ?? "#d7a57d", skin2: o.piel2 ?? "#c08b63" });
+  const U = m.userData, head = U.head, sp = U.spine, texto = o.texto ?? "ENVÍOS";
+  const gris = mat(o.gorra ?? "#80858c", { r: 0.8 }), gris2 = mat("#6a6e75", { r: 0.8 });
+  // ---- Gorra: domo, visera, botón y «ENVÍOS» al frente (parche oscuro con
+  // letras blancas, curvado con el domo: no sobresale).
   const gorra = new THREE.Group(); head.add(gorra);
   const domo = at(mesh(new THREE.SphereGeometry(0.5, 32, 14, 0, PI * 2, 0, PI / 2), gris), 0, 0.13, -0.01); domo.scale.set(1.0, 0.86, 1.03); gorra.add(domo);
   const visera = at(mesh(G.box(0.46, 0.028, 0.3, 0.012), gris2), 0, 0.15, 0.55); visera.rotation.x = 0.12; gorra.add(visera);
   gorra.add(at(mesh(G.sph(0.03, 10), gris2), 0, 0.565, 0));
-  // (Sin patillas: de perfil se leían como un cuadrado o como otro ojo.)
-  // Bolsillo y botones apagados en la camisa (sin logo).
-  const sp = m.userData.spine;
-  sp.add(at(mesh(G.box(0.14, 0.12, 0.02, 0.01), mat("#7d7f6f", { r: 0.8 })), -0.15, 0.48, 0.288)).children.at(-1).rotation.y = -0.38;
-  for (let i = 0; i < 3; i++) sp.add(at(mesh(G.sph(0.014, 8), mat("#5e6055", { r: 0.6 }), false), 0, 0.22 + i * 0.13, 0.302));
+  const texGorra = canvasTex(512, 240, (c, W, H) => {
+    c.fillStyle = "#3f434a"; roundRect(c, 6, 30, W - 12, H - 60, 34); c.fill();
+    c.strokeStyle = "#d9dce0"; c.lineWidth = 6; roundRect(c, 18, 42, W - 36, H - 84, 26); c.stroke();
+    c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+    let size = 118; c.font = `700 ${size}px Poppins`;
+    while (c.measureText(texto).width > W - 70 && size > 40) { size -= 4; c.font = `700 ${size}px Poppins`; }
+    c.fillText(texto, W / 2, H / 2 + 6);
+  });
+  const parcheGorra = mesh(new THREE.SphereGeometry(0.503, 28, 8, PI / 2 - 0.7, 1.4, 0.74, 0.62), new THREE.MeshStandardMaterial({ map: texGorra, transparent: true, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false);
+  parcheGorra.position.copy(domo.position); parcheGorra.scale.copy(domo.scale); gorra.add(parcheGorra);
+  // ---- Pelo corto canoso: banda sobre las orejas (todo menos la frente) y la
+  // nuca entre las orejas. (Sin patillas: de perfil se leían como un cuadrado.)
+  const pelo = mat(o.pelo ?? "#7a6a5c", { r: 0.92 });
+  const banda = mesh(new THREE.SphereGeometry(0.468, 44, 5, PI / 2 + 0.95, PI * 2 - 1.9, 1.08, 0.36), pelo); banda.scale.set(1, 1.02, 0.96); head.add(banda);
+  const nuca = mesh(new THREE.SphereGeometry(0.468, 26, 5, PI + 0.5, PI - 1.0, 1.43, 0.42), pelo); nuca.scale.set(1, 1.02, 0.96); head.add(nuca);
+  // ---- Uniforme: cuello de camisa, dos bolsillos con solapa, botones y
+  // parches «ENVÍOS» en las mangas.
+  const tela2 = mat("#7b7f86", { r: 0.8 }), tela3 = mat("#a5a9af", { r: 0.8 });
+  for (const s of [-1, 1]) {
+    const cu = at(mesh(G.box(0.15, 0.1, 0.022, 0.01), tela3), s * 0.085, 0.745, 0.218); cu.rotation.set(-0.55, s * 0.35, s * 0.55); sp.add(cu);
+    const bo = at(mesh(G.box(0.14, 0.13, 0.02, 0.01), tela2), s * 0.15, 0.45, 0.27); bo.rotation.y = s * 0.5; sp.add(bo);
+    const so = at(mesh(G.box(0.15, 0.04, 0.024, 0.01), tela2), s * 0.152, 0.525, 0.276); so.rotation.y = s * 0.5; sp.add(so);
+  }
+  for (let i = 0; i < 4; i++) sp.add(at(mesh(G.sph(0.014, 8), mat("#4c5056", { r: 0.6 }), false), 0, 0.12 + i * 0.13, 0.3 - (i === 3 ? 0.02 : 0)));
+  const texManga = canvasTex(256, 128, (c, W, H) => {
+    c.fillStyle = "#3f434a"; roundRect(c, 4, 4, W - 8, H - 8, 22); c.fill();
+    c.fillStyle = "#ffffff"; c.font = "700 58px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, W / 2, H / 2 + 4);
+  });
+  for (const s of [-1, 1]) {
+    // Del lado de afuera del brazo (x = s), curvado con la manga.
+    const pm = mesh(new THREE.CylinderGeometry(0.113, 0.113, 0.085, 16, 1, true, (s > 0 ? PI / 2 : -PI / 2) - 0.75, 1.5), new THREE.MeshStandardMaterial({ map: texManga, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false);
+    pm.position.set(0, -0.12, 0); U.arms[s].sh.add(pm);
+  }
+  // Zapatos marrones con suela clara.
+  for (const s of [-1, 1]) U.legs[s].knee.children[1].add(at(mesh(G.box(0.25, 0.035, 0.37, 0.012), mat("#efe7d8", { r: 0.7 })), 0, -0.065, 0));
   // Ojeras: medias lunas un poco más oscuras bajo los ojos (cansado).
-  for (const e of m.userData.eyes) { const oj = mesh(G.sph(1, 12), mat("#b98a66", { r: 0.7 }), false); oj.scale.set(0.06, 0.022, 0.008); oj.position.set(0, -0.09, -0.002); e.eye.add(oj); }
-  m.userData.gorra = gorra;
+  for (const e of U.eyes) { const oj = mesh(G.sph(1, 12), mat("#b98a66", { r: 0.7 }), false); oj.scale.set(0.06, 0.022, 0.008); oj.position.set(0, -0.09, -0.002); e.eye.add(oj); }
+  // ---- Bostezo: hueco oscuro con lengua que se pega a la cara (se recalcula
+  // con la abertura: sigue la curva de la piel, no sale de la silueta).
+  const BX = 0, BY = -0.2;
+  const discoPegado = (color, n, sobre) => {
+    const g = new THREE.CircleGeometry(1, n), base = g.attributes.position.array.slice();
+    const mm = mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false);
+    mm.userData.ajustar = (cx, cy, rx, ry) => {
+      const p = g.attributes.position, z0 = pielZ(cx, cy);
+      for (let i = 0; i < p.count; i++) { const x = base[i * 3] * rx, y = base[i * 3 + 1] * ry; p.setXYZ(i, x, y, pielZ(cx + x, cy + y) - z0); }
+      p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+      mm.position.set(cx, cy, z0 + sobre);
+    };
+    head.add(mm); return mm;
+  };
+  const hueco = discoPegado("#3a1013", 36, 0.006), lengua = discoPegado("#d9676a", 24, 0.009);
+  hueco.visible = lengua.visible = false;
+  U.bostezo = (k) => {
+    k = clamp(k);
+    hueco.visible = lengua.visible = k > 0.02;
+    U.mouth.visible = k < 0.6;
+    if (k > 0) U.mouth.scale.set(U.mouth.scale.x * (1 - 0.6 * k), U.mouth.scale.y * (1 - k), 1);
+    if (!hueco.visible) return;
+    const rx = 0.055 + 0.035 * k, ry = 0.13 * k;
+    hueco.userData.ajustar(BX, BY - 0.02 * k, rx, ry);
+    lengua.userData.ajustar(BX, BY - 0.02 * k - 0.55 * ry, 0.6 * rx, 0.28 * ry);
+  };
+  // ---- «zzz»: tres letras planas que miran a la cámara.
+  const texZ = canvasTex(128, 128, (c, W, H) => {
+    c.font = "700 112px Poppins"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 16; c.lineJoin = "round"; c.strokeStyle = "#ffffff"; c.strokeText("z", W / 2, H / 2 - 4);
+    c.fillStyle = "#3d5a99"; c.fillText("z", W / 2, H / 2 - 4);
+  });
+  const zzz = new THREE.Group(); m.add(zzz);
+  const zs = [0, 1, 2].map(() => { const z = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texZ, transparent: true, depthWrite: false, toneMapped: false }), false); z.renderOrder = 20; z.frustumCulled = false; z.visible = false; zzz.add(z); return z; });
+  const _h = new THREE.Vector3(), _r = new THREE.Vector3(), _q = new THREE.Quaternion();
+  U.ponerZzz = (s, camera) => {
+    head.updateWorldMatrix(true, false); head.getWorldPosition(_h);
+    _r.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    m.getWorldQuaternion(_q).invert();
+    zs.forEach((z, i) => {
+      const a = s - i * 0.1, L = 0.42;
+      z.visible = a > 0 && a < L;
+      if (!z.visible) return;
+      const k = a / L;
+      z.material.opacity = clamp(a / 0.2) * clamp((L - a) / 0.2);
+      const w = _h.clone().addScaledVector(_r, -0.5 - 0.17 * i - 0.12 * k).add(new THREE.Vector3(0, 0.05 + 0.12 * i + 0.3 * k, 0));
+      z.position.copy(m.worldToLocal(w));
+      z.quaternion.copy(_q).multiply(camera.quaternion);
+      z.scale.setScalar((0.17 + 0.06 * i) * (0.8 + 0.2 * k));
+    });
+  };
+  // ---- Paso lento arrastrando los pies: poca cadera, rodillas casi rectas.
+  U.paso = (ph, amp = 1) => {
+    const a = Math.sin(ph * PI * 2) * 0.3 * amp;
+    return { hipL: a, hipR: -a, knL: (0.06 + 0.12 * Math.max(0, -Math.sin(ph * PI * 2 - 0.6))) * amp, knR: (0.06 + 0.12 * Math.max(0, Math.sin(ph * PI * 2 + 0.6))) * amp,
+      y: Math.abs(Math.cos(ph * PI * 2)) * 0.012 * amp, lean: Math.sin(ph * PI * 2) * 0.035 * amp };
+  };
+  U.cara = { blink: 0.5, brow: -0.022, smile: -0.75, smileW: 0.85 };
+  U.gorra = gorra; U.zzz = zzz;
   return m;
 }
 
@@ -316,6 +445,74 @@ const _ec = new THREE.Vector3();
 function enCentro(o, p, h) { o.updateMatrix(); _ec.set(0, h / 2, 0).applyQuaternion(o.quaternion); o.position.set(p.x, p.y + h / 2, p.z).sub(_ec); }
 // Billboard: el objeto mira a la cámara.
 const mirarCam = (o, cam) => o.quaternion.copy(cam.quaternion);
+// Polvo del piso (auditor v4: las bolitas beige sólidas flotaban). Manchitas
+// chicas y transparentes de borde difuso (sprites) que nacen en el piso (el
+// grupo va donde la rueda o el pie toca el suelo), se abren a ras del suelo,
+// suben muy poco y se apagan. update(k): k 0..1 a lo largo de su vida (la
+// escena le da 6 a 10 cuadros); fuera de 0..1 no se ve.
+function polvoPiso(n = 10, color = "#d9c6a8", sem = 1, o = {}) {
+  const g = new THREE.Group(), r = prng(sem), tex = dotTex();
+  const alto = o.alto ?? 0.14, ancho = o.ancho ?? 0.45, tam = o.tam ?? 0.1, op = o.opacidad ?? 0.32, dir = o.dir ?? 0;
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, transparent: true, depthWrite: false, opacity: 0 }));
+    s.userData.d = [r() * 2 - 1 + dir, r(), (r() * 2 - 1) * 0.7, 0.6 + r() * 0.8];
+    g.add(s);
+  }
+  g.update = (k) => {
+    const vis = k > 0 && k < 1;
+    g.children.forEach((s) => {
+      s.visible = vis; if (!vis) return;
+      const [dx, dy, dz, sz] = s.userData.d, e = E.out(k);
+      s.position.set(dx * ancho * e, 0.03 + dy * alto * e, dz * ancho * e);
+      s.scale.setScalar(tam * sz * (0.55 + 0.9 * e));
+      s.material.opacity = op * Math.min(1, k / 0.2) * Math.pow(1 - k, 1.5);
+    });
+  };
+  g.update(0);
+  return g;
+}
+// Hojitas que saltan de un seto: salen hacia arriba y afuera, caen con
+// gravedad y se apagan (vida 0.4 s). update(a): segundos desde el golpe.
+function hojitas(n = 10, sem = 1) {
+  const g = new THREE.Group(), r = prng(sem);
+  for (let i = 0; i < n; i++) {
+    const h = mesh(G.sph(1, 8), new THREE.MeshStandardMaterial({ color: ["#3f8f3d", "#4fa548", "#367f36"][i % 3], roughness: 0.85, transparent: true }), false);
+    h.scale.set(0.045, 0.012, 0.03);
+    h.userData.d = { v: [(r() * 2 - 1) * 1.6, 1.4 + r() * 1.4, (r() * 2 - 1) * 0.6 + 0.5], p: [(r() * 2 - 1) * 0.4, r() * 0.2, (r() * 2 - 1) * 0.2], w: [r() * 12, r() * 12] };
+    g.add(h);
+  }
+  g.update = (a) => {
+    g.children.forEach((h) => {
+      h.visible = a > 0 && a < 0.4; if (!h.visible) return;
+      const { v, p, w } = h.userData.d;
+      h.position.set(p[0] + v[0] * a, p[1] + v[1] * a - 0.5 * 11 * a * a, p[2] + v[2] * a);
+      h.rotation.set(w[0] * a, 0, w[1] * a);
+      h.material.opacity = Math.min(1, (0.4 - a) / 0.2);
+    });
+  };
+  g.update(0);
+  return g;
+}
+// Sombra de contacto: mancha oscura difusa en el piso (plano en y = 0).
+let _sombraT;
+function sombraContacto(w, d, op = 0.45) {
+  _sombraT = _sombraT || canvasTex(128, 128, (c, W) => { const gr = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.55, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, W, W); });
+  const m = mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: _sombraT, color: "#000000", transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), false);
+  m.renderOrder = 2;
+  return m;
+}
+// Parche de esfera (mismo trazado que el casco de drf-kit): f de f0 a f1
+// (f = π/2 es el frente, +z), θ de t0 a t1 (t1 puede depender de f).
+function parcheEsf(R, f0, f1, t0, t1, nu = 48, nv = 10) {
+  const pos = [], idx = [];
+  for (let i = 0; i <= nu; i++) {
+    const f = f0 + ((f1 - f0) * i) / nu, tb = typeof t1 === "function" ? t1(f) : t1;
+    for (let j = 0; j <= nv; j++) { const th = t0 + ((tb - t0) * j) / nv; pos.push(-Math.cos(f) * Math.sin(th) * R, Math.cos(th) * R, Math.sin(f) * Math.sin(th) * R); }
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
 
 // ======================================================================
 // 1 · FLORES (0 a 1.95 s)
@@ -365,9 +562,16 @@ export async function flores(ctx) {
   {
     const cas = cd.userData.casco;
     for (const i of [2, 3, 4, 6, 7, 8]) cas.children[i].visible = false;
-    const cn = mat(DRC.naranja, { r: 0.42, side: THREE.DoubleSide }); cas.children[0].material = cn; cas.children[1].material = cn;
-    const pts = [], R = CASCO.R;
-    for (let i = 0; i <= 48; i++) { const f = PI / 2 + 1.0 + ((2 * PI - 2.0) * i) / 48, th = lerp(2.2, 2.42, Math.pow((Math.cos(f - PI / 2) + 1) / 2, 2.2)); pts.push(new THREE.Vector3(-Math.cos(f) * Math.sin(th) * R, Math.cos(th) * R, Math.sin(f) * Math.sin(th) * R)); }
+    const cn = mat(DRC.naranja, { r: 0.42, side: THREE.DoubleSide }); cas.children[0].material = cn;
+    // Auditor caras v4 (1.6 a 1.9): con la cabeza girada hacia la cámara, el
+    // borde de adelante de la cáscara (la ventana abría ±56°) le cortaba la
+    // boca abierta. Ahora los lados empiezan más atrás (±78°, detrás de la
+    // mejilla y delante de la oreja) y la cara entera queda en la ventana.
+    const A2 = 1.36, R = CASCO.R, tBajo = (f) => lerp(2.2, 2.42, Math.pow((Math.cos(f - PI / 2) + 1) / 2, 2.2));
+    cas.children[1].visible = false;
+    cas.add(mesh(parcheEsf(R, PI / 2 + A2, PI / 2 - A2 + PI * 2, CASCO.tt, tBajo, 64, 12), cn));
+    const pts = [];
+    for (let i = 0; i <= 48; i++) { const f = PI / 2 + A2 + ((2 * PI - 2 * A2) * i) / 48, th = tBajo(f); pts.push(new THREE.Vector3(-Math.cos(f) * Math.sin(th) * R, Math.cos(th) * R, Math.sin(f) * Math.sin(th) * R)); }
     cas.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, CASCO.T + 0.006, 8, false), mat("#101013", { r: 0.85 })));
   }
   // Cada mano cerrada en su puño: la palma baja casi al eje del puño (antes
@@ -397,7 +601,7 @@ export async function flores(ctx) {
     h.userData.d = [[-0.12, 0.92, 0.05], [0.12, 1.02, -0.06], [0.0, 1.12, 0.1]][i];
     scene.add(h); corazones.push(h);
   }
-  const brillo = dustPuff(8, "#fff3c4", 3107); carga.add(brillo); brillo.position.y = 0.4;
+  // (Sin el brillo de bolitas alrededor del ramo: el auditor las veía flotar.)
 
   // ---- Movimiento de la moto: rueda despacio en el primer cuadro y acelera.
   const vel = (t) => 2.2 + 5.2 * seg(t, 0.45, 1.25, E.inOut);
@@ -436,7 +640,6 @@ export async function flores(ctx) {
     cjA.userData.solapas.forEach((s3, i) => { const b = 0.12 * sqC + 0.05 * Math.sin(t * 17 + i) * seg(t, 0.6, 1.0); if (i % 2) s3.rotation.z = (i === 1 ? -1 : 1) * 0.7 + (i === 1 ? -b : b); else s3.rotation.x = (i === 0 ? 1 : -1) * 0.62 + (i === 0 ? b : -b); });
     // Las flores se mecen con la velocidad.
     rm.userData.flores.forEach((f, i) => { f.children[0].rotation.z = Math.sin(t * 9 + i) * 0.08 * (1 + seg(t, 0.6, 1.2)); });
-    brillo.update(seg(t, TL, TL + 0.6, E.lin), 0.5);
     // ---- Pétalos: caen (con aleteo); los que llegan a la caja se quedan en las
     // flores; desde 0.6 s el viento se los lleva hacia atrás.
     for (const p of petalos) {
@@ -601,7 +804,19 @@ export async function perdido(ctx) {
   // ---- La caja perdida.
   const CJ = { w: 0.5, h: 0.34, d: 0.3 };
   const cj = caja({ ancho: CJ.w, alto: CJ.h, fondo: CJ.d, color: "#b98a58" }); scene.add(cj);
+  // Etiqueta genérica (auditor v4: la naranja con «DR» decía que el paquete
+  // perdido era de Delivery Rush): blanca, con renglones y código de barras.
+  cj.children.at(-1).material.map = canvasTex(256, 192, (c, W, H) => {
+    c.fillStyle = "#fbfaf6"; roundRect(c, 0, 0, W, H, 18); c.fill();
+    c.strokeStyle = "#c9c6bd"; c.lineWidth = 4; roundRect(c, 8, 8, W - 16, H - 16, 12); c.stroke();
+    c.fillStyle = "#2a2a2e"; c.fillRect(20, 24, 120, 12); c.fillRect(20, 46, 170, 10); c.fillRect(20, 66, 96, 10);
+    let x = 20; const rr = prng(13);
+    while (x < 232) { const bw = 3 + Math.floor(rr() * 7); c.fillRect(x, 100, bw, 64); x += bw + 3 + Math.floor(rr() * 5); }
+  });
   const cjBase = new THREE.Vector3(PX, 0.0, PZ + 0.05);
+  // Sombra de contacto de la caja en el piso (con la luz del poste justo
+  // arriba, la sombra de verdad queda escondida debajo).
+  const sombraCj = sombraContacto(CJ.w * 1.9, CJ.d * 2.6, 0.8); sombraCj.position.set(cjBase.x, 0.014, cjBase.z); scene.add(sombraCj);
   // ---- El brazo de un repartidor de Delivery Rush (fuera de cuadro, a la
   // izquierda) que entra desde el borde, pone la mano en el costado de la
   // caja y la lanza a la maleta: la caja no vuela sola. Manga negra con
@@ -664,7 +879,7 @@ export async function perdido(ctx) {
   const hazM = new THREE.MeshBasicMaterial({ map: hazT, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
   for (const s of [-1, 1]) { const hz = mesh(new THREE.CylinderGeometry(0.06, 0.7, 3.2, 20, 1, true), hazM, false); hz.rotation.x = PI / 2 + 0.06; hz.position.set(s * 0.36, yB + 0.15, 1.15 + 1.6); car.add(hz); }
   const faros = new THREE.SpotLight("#fff1d0", 40, 12, 0.5, 0.6, 2); faros.position.set(0, yB + 0.2, 1.2); car.add(faros); const fT = new THREE.Object3D(); fT.position.set(0, 0, 5); car.add(fT); faros.target = fT;
-  const polvo = [0, 1].map((i) => { const d = dustPuff(10, "#6d6355", 3230 + i); scene.add(d); return d; });
+  const polvo = [0, 1].map((i) => { const d = polvoPiso(10, "#9a8c76", 3230 + i, { ancho: 0.5, alto: 0.12, tam: 0.18, opacidad: 0.45 }); scene.add(d); return d; });
   // ---- Radar: consola a pantalla completa pegada a la cámara.
   const radar = new THREE.Group(); camera.add(radar);
   const D = 2.0, hV = 2 * D * Math.tan((camera.fov * PI) / 360), wV = hV * camera.aspect;
@@ -743,7 +958,9 @@ export async function perdido(ctx) {
   const TAB = 3.38, TS0 = 3.56, TS1 = 3.86, TCI = 3.92, TCI1 = 4.04, TSAL = 4.16;
   // La mano del repartidor: entra (TBI0), toca la caja (TBC), la lanza desde
   // TS0 (el sonido del salto) y la suelta en TREL; sale del cuadro en TBO.
-  const TBI0 = 3.36, TBC = 3.46, TREL = 3.63, TBO = 3.88;
+  // (Auditor v4: en 3.75 la mano seguía en el borde; ahora suelta un poco
+  // antes y sale del cuadro de corrido, del todo antes de 3.75.)
+  const TBI0 = 3.36, TBC = 3.46, TREL = 3.6, TBO = 3.74;
   function posAuto(t) {
     if (t < TFR) { const k = clamp((t - TA0) / (TFR - TA0)); return lerp(XA0, XF, 1 - (1 - k) * (1 - k)); }
     if (t < TSAL) return XF;
@@ -801,8 +1018,9 @@ export async function perdido(ctx) {
     bisagra.rotation.x = 1.45 * ab;
     hueco.material.emissiveIntensity = 0.55 * clamp(ab * 3);
     luzMaleta.intensity = 1.4 * clamp(ab * 3) * (1 - seg(t, TCI1 - 0.04, TCI1));
-    polvo[0].position.set(XF - 1.0 * SA, 0.05, ZA + 0.5); polvo[0].update(seg(t, TFR - 0.12, TFR + 0.6, E.lin), 1.0);
-    polvo[1].position.set(XF - 1.0 * SA, 0.05, ZA + 0.3); polvo[1].update(seg(t, TSAL, TSAL + 0.6, E.lin), 1.2);
+    // Polvo de las ruedas de atrás al frenar y al arrancar (9 cuadros).
+    polvo[0].position.set(XF - 1.0 * SA, 0, ZA + 0.5); polvo[0].update(seg(t, TFR - 0.1, TFR + 0.2, E.lin));
+    polvo[1].position.set(XF - 1.0 * SA, 0, ZA + 0.3); polvo[1].update(seg(t, TSAL, TSAL + 0.3, E.lin));
     // ---- La caja: tiembla (impaciente), llega la mano del repartidor, la
     // empuja (se inclina un poco), la lanza en arco (con la mano pegada hasta
     // TREL, después da la vuelta en el aire) y cae en la maleta.
@@ -838,6 +1056,9 @@ export async function perdido(ctx) {
       cj.visible = t < TCI1 + 0.02;
     }
     if (t < TS1) cj.visible = true;
+    // La sombra se achica y se apaga cuando la caja deja el piso (6 cuadros).
+    const ks = 1 - seg(t, TS0, TS0 + 0.2, E.out);
+    sombraCj.visible = ks > 0.01; sombraCj.material.opacity = 0.8 * ks; sombraCj.scale.setScalar(0.7 + 0.3 * ks);
     ponerBrazo(t);
   }
   // Mano del repartidor: punto de contacto en la cara -x de la caja (arriba
@@ -861,7 +1082,7 @@ export async function perdido(ctx) {
     } else if (t < TREL) contacto(_c);
     else {
       if (!cRel) { const tg = cj.matrixWorld.clone(), pos = cj.position.clone(), rot = cj.rotation.clone(), sc = cj.scale.clone(); actualizarCajaEn(TREL); contacto(_w); cRel = _w.clone(); cj.position.copy(pos); cj.rotation.copy(rot); cj.scale.copy(sc); cj.updateMatrixWorld(true); }
-      const k1 = seg(t, TREL, TREL + 0.08, E.out), k2 = seg(t, TREL + 0.08, TBO, E.in);
+      const k1 = seg(t, TREL, TREL + 0.08, E.out), k2 = seg(t, TREL + 0.02, TBO - 0.01, E.inOut);
       _c.copy(cRel).add(_w.set(0.12 * k1, 0.22 * k1, -0.06 * k1));
       fuera(_a, _c); _c.lerp(_a, k2);
     }
@@ -914,21 +1135,29 @@ function muralTex() {
     c.beginPath(); c.moveTo(752, H * 0.66); c.lineTo(752, H * 0.86); c.moveTo(770, H * 0.66); c.lineTo(778, H * 0.86); c.stroke();
   });
 }
-// Seto en macetero (base y = 0, ancho w). userData.hojas (para sacudirlo).
-function seto(w = 1.6, sem = 5) {
-  const g = new THREE.Group(), r = prng(sem);
-  g.add(at(mesh(G.box(w, 0.5, 0.9, 0.06), mat("#fbf6ee", { r: 0.8 })), 0, 0.25, 0));
-  g.add(at(mesh(G.box(w + 0.06, 0.07, 0.96, 0.03), mat("#3fae9f", { r: 0.75 })), 0, 0.5, 0));
-  const hojas = new THREE.Group(); hojas.position.y = 0.5; g.add(hojas);
+// Seto en macetero (base y = 0, ancho w). o.maceta: alto del macetero (0.5),
+// o.follaje: alto de las hojas sobre el macetero (0.6). userData.hojas (para
+// sacudirlo) y userData.arriba (y de la copa). Con sombra de contacto.
+function seto(w = 1.6, sem = 5, o = {}) {
+  const g = new THREE.Group(), r = prng(sem), hm = o.maceta ?? 0.5, hf = o.follaje ?? 0.6;
+  g.add(at(mesh(G.box(w, hm, 0.9, 0.06), mat("#fbf6ee", { r: 0.8 })), 0, hm / 2, 0));
+  g.add(at(mesh(G.box(w + 0.06, 0.07, 0.96, 0.03), mat("#3fae9f", { r: 0.75 })), 0, hm, 0));
+  const sb = sombraContacto(w + 0.7, 1.6, 0.5); sb.position.y = 0.006; g.add(sb);
+  const hojas = new THREE.Group(); hojas.position.y = hm; g.add(hojas);
   const verdes = [mat("#3f8f3d", { r: 0.85 }), mat("#4fa548", { r: 0.85 }), mat("#367f36", { r: 0.85 })];
-  const n = Math.round(w * 9);
+  const n = Math.round(w * 9 * Math.max(1, hf / 0.6));
+  // Copa alta: además, filas parejas de matas adelante y atrás (sin huecos
+  // por donde se vea lo que cae adentro).
+  if (hf > 0.8) for (let y = 0.16; y < hf - 0.05; y += 0.26) for (let x = -w / 2 + 0.2; x <= w / 2 - 0.19; x += 0.27) for (const z of [-0.26, 0.26]) {
+    const b = at(mesh(G.sph(0.22 + r() * 0.09, 14), verdes[Math.floor(r() * 3)]), x + (r() - 0.5) * 0.12, y + (r() - 0.5) * 0.08, z + (r() - 0.5) * 0.1); b.scale.set(1 + (r() - 0.5) * 0.2, 0.85 + r() * 0.1, 1); hojas.add(b);
+  }
   for (let i = 0; i < n; i++) {
-    const rr = 0.2 + r() * 0.12, b = at(mesh(G.sph(rr, 14), verdes[i % 3]), -w / 2 + 0.15 + (w - 0.3) * r(), 0.12 + r() * 0.42, (r() - 0.5) * 0.55);
+    const rr = 0.2 + r() * 0.12, b = at(mesh(G.sph(rr, 14), verdes[i % 3]), -w / 2 + 0.15 + (w - 0.3) * r(), 0.12 + r() * (hf - 0.18), (r() - 0.5) * 0.55);
     b.scale.y = 0.9; hojas.add(b);
   }
   const flor = ["#ff6fa8", "#ffd23f", "#ffffff"];
-  for (let i = 0; i < n * 2; i++) hojas.add(at(mesh(G.sph(0.035, 6), mat(flor[i % 3], { r: 0.6 }), false), -w / 2 + 0.15 + (w - 0.3) * r(), 0.35 + r() * 0.35, -0.3 + r() * 0.6));
-  g.userData.hojas = hojas;
+  for (let i = 0; i < n * 2; i++) hojas.add(at(mesh(G.sph(0.035, 6), mat(flor[i % 3], { r: 0.6 }), false), -w / 2 + 0.15 + (w - 0.3) * r(), 0.35 + r() * (hf - 0.25), -0.3 + r() * 0.6));
+  g.userData.hojas = hojas; g.userData.arriba = hm + hf + 0.2;
   return g;
 }
 // Cartel cómico «¡PAF!» (estrella amarilla con borde rojo), frente +z, ancho 1.
@@ -976,8 +1205,12 @@ export async function ninja(ctx) {
   }
   for (let i = 0; i < 6; i++) { const c = cloud(3360 + i, 1.5 + r() * 0.8); c.position.set(-14 + i * 8, 14 + r() * 3, -30); scene.add(c); }
   // Seto donde cae el aburrido (a la derecha) y otro a la izquierda.
-  const XS = 1.75, ZS = -2.35, YPIES_SETO = 2.25; // y de las suelas del aburrido cuando queda de cabeza en el seto
-  const setoA = seto(1.7, 11); setoA.position.set(XS, 0, ZS); scene.add(setoA);
+  // Seto alto (auditor v4: el aburrido quedaba de cabeza en una maceta más
+  // baja que su torso y la atravesaba): macetero de 1.0 y copa hasta ~2.0;
+  // de cabeza solo asoman las piernas y los zapatos.
+  // (Macetero de 1.0: la cabeza y los hombros quedan adentro, tapados.)
+  const XS = 1.75, ZS = -2.35, YPIES_SETO = 2.58; // y de las suelas del aburrido cuando queda de cabeza en el seto
+  const setoA = seto(1.7, 11, { maceta: 1.0, follaje: 0.82 }); setoA.position.set(XS, 0, ZS); scene.add(setoA);
   const setoB = seto(1.3, 12); setoB.position.set(-4.4, 0, -2.6); scene.add(setoB);
   // Bolardos y un banco a la izquierda.
   for (const x of [-5.6, 4.0, 5.4]) scene.add(at(mesh(G.cyl(0.1, 0.12, 0.6, 14), mat("#fbf6ee", { r: 0.7 })), x, 0.3, 1.1));
@@ -985,13 +1218,8 @@ export async function ninja(ctx) {
   // ---- Personajes.
   const ab = deliveryAburrido(); scene.add(ab);
   const pechoAb = pechoDe(ab);
-  // Zapatos del aburrido marrones con suela clara: cuando queda de cabeza en el
-  // seto se leen como zapatos (antes eran grises como el pantalón).
-  for (const s of [-1, 1]) {
-    const pie = ab.userData.legs[s].knee.children[1];
-    pie.material = mat("#5a3b28", { r: 0.6 });
-    pie.add(at(mesh(G.box(0.25, 0.035, 0.37, 0.012), mat("#efe7d8", { r: 0.7 })), 0, -0.065, 0));
-  }
+  // (Zapatos marrones con suela clara, uniforme y gorra «ENVÍOS»: ya vienen en deliveryAburrido().)
+  const UA = ab.userData;
   const CJ = { ancho: 0.5, alto: 0.34, fondo: 0.38 };
   const cj = caja(CJ); // la caja del cliente
   const pAbCarga = cargar(ab, cj, { y: 0.98, pose: { bend: 0.2 } });
@@ -1026,23 +1254,28 @@ export async function ninja(ctx) {
   const vuelo = new THREE.Group(); scene.add(vuelo);
   // Centro de la parrilla de la moto (placa de 0.4 x 0.42 en y 0.905, z -0.96,
   // escala 1.12): la caja queda apoyada encima, centrada, sin colgar atrás.
-  const RACK = new THREE.Vector3(0, (0.905 + 0.0175) * 1.12 - 0.004, -0.96 * 1.12);
+  // Auditor v4 (7.2 a 7.6): la caja (0.5 de ancho) era más ancha que la placa
+  // de la moto (0.45) y en el caballito la esquina se salía por el borde.
+  // Ahora una placa más grande (0.62 x 0.5) tapa la de la moto y la barandita
+  // la rodea: la caja queda adentro, centrada, sin sobresalir.
+  const RACK = new THREE.Vector3(0, (0.905 + 0.0175) * 1.12 + 0.01, -0.96 * 1.12);
   // Barandita baja alrededor de la parrilla: la caja cae adentro y se lee apoyada y sujeta.
   const cesta = at(new THREE.Group(), RACK.x, RACK.y, RACK.z); mq.add(cesta);
   const metalC = mat("#8d929c", { r: 0.35, m: 0.6 });
+  cesta.add(at(mesh(G.box(0.62, 0.026, 0.5, 0.01), mat("#3a3d44", { r: 0.5, m: 0.3 })), 0, -0.013, 0));
   for (const s of [-1, 1]) {
-    cesta.add(at(mesh(G.box(0.028, 0.075, 0.47, 0.012), metalC), s * 0.276, 0.03, 0));
-    cesta.add(at(mesh(G.box(0.58, 0.075, 0.028, 0.012), metalC), 0, 0.03, s * 0.222));
-    for (const z of [-1, 1]) cesta.add(at(mesh(G.cyl(0.016, 0.016, 0.1, 8), metalC), s * 0.276, 0.0, z * 0.222));
+    cesta.add(at(mesh(G.box(0.028, 0.075, 0.5, 0.012), metalC), s * 0.296, 0.035, 0));
+    cesta.add(at(mesh(G.box(0.62, 0.075, 0.028, 0.012), metalC), 0, 0.035, s * 0.236));
+    for (const z of [-1, 1]) cesta.add(at(mesh(G.cyl(0.016, 0.016, 0.1, 8), metalC), s * 0.296, 0.01, z * 0.236));
   }
   // Efectos.
-  const humo = dustPuff(14, "#f3efe8", 3311); scene.add(humo);
-  const polvoAt = dustPuff(10, "#d8c4a8", 3312); scene.add(polvoAt);
+  // Polvo del piso (sprites chicos y transparentes que se apagan en 9 cuadros).
+  const polvoAt = polvoPiso(14, "#e9dcc8", 3312, { ancho: 0.75, alto: 0.12, tam: 0.2, opacidad: 0.55 }); scene.add(polvoAt);
   const golpe = new THREE.Group(); scene.add(golpe);
   const estrella = mesh(estrellaGeo(10, 0.45, 1, 4), basico("#fff6c2"), false); estrella.renderOrder = 30; golpe.add(estrella);
   const paf = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pafTex(), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }), false); paf.renderOrder = 31; scene.add(paf);
-  const polvos = [6.8, 6.95, 7.1, 7.25, 7.4].map((tp, i) => { const d = dustPuff(9, "#dcc7a8", 3320 + i); scene.add(d); d.userData.tp = tp; return d; });
-  const hojasSeto = dustPuff(10, "#4fa548", 3330); scene.add(hojasSeto);
+  const polvos = [6.94, 7.09, 7.24, 7.39, 7.54].map((tp, i) => { const d = polvoPiso(8, "#e2d0b4", 3320 + i, { ancho: 0.4, alto: 0.1, tam: 0.16, opacidad: 0.5, dir: -0.7 }); scene.add(d); d.userData.tp = tp; return d; });
+  const hojasSeto = hojitas(12, 3330); scene.add(hojasSeto);
   const estelaM = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false });
   const estelaN = new THREE.MeshBasicMaterial({ color: DRC.naranja, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
   const estelas = [];
@@ -1055,18 +1288,24 @@ export async function ninja(ctx) {
   const TSN0 = 5.28, TSN1 = 5.6;         // se acerca en puntitas (se queda atrás mientras el aburrido tira la caja)
   const TK0 = 5.6, TK = 5.92;            // carga la pierna (rodilla al pecho) y patea en «entregamos»
   const HOLD = 0.17, TKF = TK + HOLD;    // congelado cómico del impacto (¡PAF!): todo se queda quieto
-  const TKR0 = 6.2, TKR1 = 6.3;          // la pierna sigue estirada después del congelado y vuelve
+  const TKR0 = 6.18, TKR1 = 6.38;        // la pierna sigue estirada después del congelado y vuelve (6 cuadros)
+  const TY0 = 4.72, TY1 = 5.22;          // bostezo grande con «zzz» (boca abierta, ojos cerrados, brazo estirado)
   const TST0 = 5.3, TST1 = 5.5;          // el aburrido deja de caminar
   const TDIP = 5.26, TWH = 5.4, TPREP = 5.74; // se agacha, sube la caja con desgano y la echa atrás para tirarla por encima del hombro (sin mirar)
   const TT = TK;                          // la caja le salta de las manos por la patada
   const TC = 6.32;                       // atrapa la caja
-  const TJ0 = 6.4, TJ1 = 6.7;            // salto mortal hasta la moto
-  const TBX = 6.4, TBR = 6.82;           // al saltar lanza la caja: pasa alta por encima de él (antes de que suba la cabeza) y cae en el portabultos
-  const TW0 = 6.8, TW1 = 7.9;            // wheelie
-  const TFALL = 8.06, TSETO = 8.24;      // el aburrido vuelve por la derecha y cae de cabeza en el seto
+  // Auditor v4: después de atraparla, se da la vuelta (180°, 6 cuadros) con
+  // la caja en las manos para quedar de frente a la moto, la lanza hacia
+  // adelante (cae en la parrilla antes de que él llegue) y salta con un
+  // mortal adelante y medio giro hasta el asiento.
+  const TGI0 = TC + 0.01, TGI1 = TC + 0.21; // se da la vuelta (de mirar a +x a mirar a la moto, -x)
+  const TJ0 = 6.54, TJ1 = 6.84;          // mortal hasta la moto
+  const TBX = 6.5, TBR = 6.74;           // al terminar la vuelta lanza la caja hacia adelante: vuela con gravedad y cae en la parrilla
+  const TW0 = 6.94, TW1 = 7.9;           // wheelie
+  const TFALL = 7.9, TSETO = 8.24;       // el aburrido vuelve por la derecha y cae de cabeza en el seto (10 cuadros)
   // ---- Trayectos.
   // Aburrido: camina lento hacia +x y frena entre TST0 y TST1 (queda en x -0.108).
-  const VG = 0.62, XG0 = -0.108 - VG * (TST0 + (TST1 - TST0) / 2 - 4.4);
+  const VG = 0.5, XG0 = -0.108 - VG * (TST0 + (TST1 - TST0) / 2 - 4.4);
   const sAb = (t) => t < TST0 ? t : t < TST1 ? TST0 + (t - TST0) - (t - TST0) ** 2 / (2 * (TST1 - TST0)) : TST0 + (TST1 - TST0) / 2;
   const xAb = (t) => XG0 + VG * (sAb(t) - 4.4);
   // Ninja: aterriza, se acerca en puntitas hasta NJA y, al cargar la pierna, da
@@ -1083,8 +1322,8 @@ export async function ninja(ctx) {
   const giroAb = (a) => TILT0 + 22 * Math.pow(Math.max(0, a), 2.5);
   const FIN_VUELO = 0.62;
   // Moto: avanza en la dirección en que mira (x y un poco hacia la cámara).
-  // (Desde 7.6 acelera más: sale del cuadro antes de que vuelva el aburrido.)
-  const dMoto = (t) => t < TW0 ? 0 : 0.5 * 7.2 * (t - TW0) ** 2 + 0.6 * (t - TW0) + 5 * Math.max(0, t - 7.6) ** 2;
+  // (Desde 7.45 acelera más: sale del cuadro antes de que vuelva el aburrido.)
+  const dMoto = (t) => t < TW0 ? 0 : 0.5 * 7.2 * (t - TW0) ** 2 + 0.6 * (t - TW0) + 12 * Math.max(0, t - 7.45) ** 2;
   const xMoto = (t) => MX + dMoto(t) * Math.cos(YAW), zMoto = (t) => MZ + dMoto(t) * Math.sin(YAW);
   const wheelie = (t) => {
     if (t < TW0) return 0;
@@ -1092,7 +1331,7 @@ export async function ninja(ctx) {
     return up + 0.04 * Math.sin((t - TW0) * 9) * seg(t, TW0 + 0.3, TW0 + 0.5);
   };
   // Salto mortal: centro de la bola (PIV sobre los pies) por puntos con su
-  // segundo y vuelta entera (de cabeza en ~6.52, ya derecho en ~6.62). Los
+  // segundo y vuelta entera (de cabeza en ~6.66, ya derecho en ~6.76). Los
   // puntos se fijan con la moto quieta (no se mueve hasta TW0).
   const PIV = 1.15;
   let KV = null;
@@ -1102,12 +1341,13 @@ export async function ninja(ctx) {
       const S = mt.localToWorld(njMontadoPos.clone()); S.y += PIV;
       const x0 = xNj(TJ0), P = (x, y, z) => new THREE.Vector3(x, y, z);
       KV = [
-        { t: TJ0, p: P(x0, PIV, 0) },
-        { t: 6.46, p: P(x0 - 0.2, 2.0, S.z * 0.15) },
-        { t: 6.515, p: P(x0 - 0.55, 2.55, S.z * 0.4) },
-        { t: 6.565, p: P(S.x + 0.55, 2.55, S.z * 0.75) },
-        { t: 6.615, p: P(S.x + 0.08, 2.2, S.z) },
-        { t: 6.66, p: P(S.x, S.y + 0.25, S.z) },
+        { t: TJ0, p: P(x0, PIV, 0), quieto: true },
+        { t: TJ0 + 0.06, p: P(x0 - 0.2, 2.0, S.z * 0.15) },
+        { t: TJ0 + 0.115, p: P(x0 - 0.55, 2.55, S.z * 0.4) },
+        { t: TJ0 + 0.165, p: P(S.x + 0.55, 2.55, S.z * 0.75) },
+        { t: TJ0 + 0.215, p: P(S.x + 0.14, 2.22, S.z) },
+        // (Baja al asiento un poco desde adelante: la cadera no roza la caja que ya está en la parrilla.)
+        { t: TJ0 + 0.26, p: P(S.x + 0.06, S.y + 0.32, S.z) },
         { t: TJ1, p: S },
       ];
     }
@@ -1140,13 +1380,20 @@ export async function ninja(ctx) {
   let giroCajaAb = 0;
   function ponerAburrido(t) {
     ab.visible = true;
+    UA.bostezo(0);
     if (t < TK) {
       // Camina lento, encorvado, con la caja; suspira. Frena, se agacha un
       // poco, sube la caja con desgano y, con los ojos cerrados y sin mirar,
       // se prepara para tirarla atrás por encima del hombro (5.5 a 5.9): la
       // patada (TK) lo interrumpe y la caja le salta de las manos por el golpe.
-      const ph = (xAb(t) - XG0) / 0.62;
-      const w = walk(ph + 0.1, 0.55 * (1 - seg(t, TST0, TST1 + 0.05, E.lin)));
+      // Paso lento arrastrando los pies (un paso cada 0.39 m).
+      const ph = (xAb(t) - XG0) / 0.78;
+      const w = UA.paso(ph + 0.1, 1 - seg(t, TST0, TST1 + 0.05, E.lin));
+      // Bostezo grande (TY0 a TY1): echa la cabeza atrás, cierra los ojos,
+      // abre la boca y estira los brazos adelante con la caja (las dos manos
+      // siguen en la caja: brazos y caja giran juntos alrededor de los hombros).
+      const kY = key(t, [[TY0, 0], [TY0 + 0.22, 1], [TY1 - 0.2, 1], [TY1, 0]]);
+      const kBr = key(t, [[TY0 + 0.01, 0], [TY0 + 0.24, 1], [TY1 - 0.21, 1], [TY1 + 0.01, 0]]);
       ab.position.set(xAb(t), 0, 0.15); ab.rotation.set(0, PI / 2, 0); ab.scale.setScalar(1);
       const suspiro = Math.max(0, Math.sin((t - 4.5) * 2.2)) ** 2;
       const kd = seg(t, TDIP, TWH, E.inOut);   // se agacha un poco
@@ -1157,7 +1404,7 @@ export async function ninja(ctx) {
       // ni a la visera.
       // (Sin echar la espalda atrás: su cabeza no se acerca a la del ninja.)
       const bend = (pAbCarga.bend ?? 0) + 0.12 * kd * (1 - ku) - 0.06 * ku;
-      giroCajaAb = 0.22 * kd * (1 - ku) - 0.5 * ku - 0.18 * kb;
+      giroCajaAb = 0.22 * kd * (1 - ku) - 0.5 * ku - 0.18 * kb - 0.3 * kBr;
       // Gira el torso hacia su hombro izquierdo (el de la cámara): la caja va
       // al costado, a la altura del hombro, lista para tirarla atrás. La
       // cabeza no gira con el torso (mira igual, con los ojos cerrados).
@@ -1166,11 +1413,12 @@ export async function ninja(ctx) {
       ponerManos(manosAbCarga);
       const cierra = seg(t, TDIP, TWH); // ojos cerrados: ni mira dónde la tira
       const dob = 0.25 * kd * (1 - ku);
-      ab.pose({ ...pAbCarga, ...brazos, bend, hipL: w.hipL, hipR: w.hipR, knL: w.knL + dob, knR: w.knR + dob, y: w.y * 0.6 - 0.16 * dob,
-        twist, nod: 0.12 + 0.05 * suspiro + 0.03 * Math.sin(ph * PI * 2) - 0.1 * ku - 0.08 * kb, look: -0.5 + 0.05 * Math.sin(t * 1.3) - 0.85 * twist, cock: 0.08 + 0.06 * ku,
-        lean: Math.sin(ph * PI * 2) * 0.03 * (1 - seg(t, TST0, TST1)), blink: Math.max(0.5 + 0.08 * suspiro + 0.45 * cierra, blinkAt(t + 0.7, 1)), brow: -0.022 - 0.01 * suspiro,
-        smile: -0.75 - 0.15 * ku, smileW: 0.85 + 0.1 * ku });
-      respirar(pechoAb, t, 2.6, 0.02 + 0.015 * suspiro);
+      ab.pose({ ...pAbCarga, ...brazos, bend: bend - 0.07 * kY, hipL: w.hipL, hipR: w.hipR, knL: w.knL + dob, knR: w.knR + dob, y: w.y - 0.16 * dob,
+        twist, nod: 0.12 + 0.05 * suspiro + 0.02 * Math.sin(ph * PI * 2) - 0.1 * ku - 0.08 * kb - 0.36 * kY, look: -0.5 + 0.05 * Math.sin(t * 1.3) - 0.85 * twist - 0.22 * kY, cock: 0.08 + 0.06 * ku - 0.06 * kY,
+        lean: w.lean, blink: Math.max(UA.cara.blink + 0.08 * suspiro + 0.45 * cierra, kY, blinkAt(t + 0.7, 1) * (1 - kY)), brow: UA.cara.brow - 0.01 * suspiro + 0.05 * kY,
+        smile: UA.cara.smile - 0.15 * ku, smileW: UA.cara.smileW + 0.1 * ku });
+      UA.bostezo(kY);
+      respirar(pechoAb, t, 2.6, 0.02 + 0.015 * suspiro + 0.03 * kY);
       apoyar(ab, 0);
     } else if (t < TKF) {
       // ¡PAF! Congelado cómico: queda en el aire con los pies despegados,
@@ -1208,36 +1456,93 @@ export async function ninja(ctx) {
     } else {
       // Vuelve cayendo por la derecha (debajo de los titulares), de cabeza en
       // el seto en TSETO, y patalea con las suelas hacia arriba hasta el corte.
-      // El centro del cuerpo (1.1 sobre los pies) baja en diagonal; el cuerpo
-      // gira de acostado (cabeza a la izquierda) a cabeza abajo.
-      const a = clamp((t - TFALL) / (TSETO - TFALL));
-      const fin = new THREE.Vector3(XS + 0.08, YPIES_SETO - 1.1, ZS - 0.3);
-      const cx = lerp(XS + 2.7, fin.x, E.out(a)), cy = lerp(1.55, fin.y, a); // bajo: los pies no suben a los titulares
-      const phi = lerp(PI * 0.42, PI, E.inOut(a));
+      // Auditor v4: giraba 90° por cuadro. Ahora la caída dura 10 cuadros: el
+      // centro del cuerpo (1.1 sobre los pies) entra desde fuera del cuadro en
+      // un arco con gravedad que termina vertical sobre el seto, y el cuerpo
+      // gira parejo (unos 11° por cuadro) de acostado (cabeza a la izquierda)
+      // a cabeza abajo, ya derecho antes de entrar en la copa.
+      const a = clamp((t - TFALL) / (TSETO - TFALL)), sA = a * (TSETO - TFALL);
+      // (Un poco detrás del centro del macetero: la gorra y los brazos no
+      // asoman por la cara de adelante.)
+      const fin = new THREE.Vector3(XS, YPIES_SETO - 1.1, ZS - 0.24);
+      const X0 = XS + 3.6, Y0 = 2.15, GF = 12, TF = TSETO - TFALL;
+      const vyF = (fin.y - Y0 + 0.5 * GF * TF * TF) / TF;
+      const cx = lerp(X0, fin.x, 1 - (1 - a) * (1 - a)), cy = Y0 + vyF * sA - 0.5 * GF * sA * sA;
+      const phi = lerp(PI * 0.5, PI, seg(a, 0, 0.88, E.inOut));
       const tras = t - TSETO;
       const sacude = tras > 0 ? Math.exp(-tras * 5) : 0;
       // Al entrar se hunde un poco y rebota; después se mece mientras patalea.
-      const hunde = tras > 0 ? -0.09 * Math.sin(Math.min(tras / 0.18, 1) * PI) * (tras < 0.18 ? 1 : 0) : 0;
+      const hunde = tras > 0 ? -0.09 * Math.sin(Math.min(tras / 0.22, 1) * PI) : 0;
       const mece = tras > 0 ? 0.06 * Math.sin(tras * 14) * (0.4 + 0.6 * sacude) : 0;
-      ab.rotation.set(0, 0, phi + mece);
+      // De perfil (mira a +x y gira alrededor de z, de espaldas hacia el
+      // seto): la visera y la nariz quedan a lo ancho del macetero, adentro.
+      ab.rotation.set(0, PI / 2, phi + mece, "ZYX");
       ab.position.set(cx + 1.1 * Math.sin(phi + mece), cy + hunde - 1.1 * Math.cos(phi + mece), fin.z);
-      const sq = tras > 0 ? Math.exp(-tras * 12) : 0;
-      ab.scale.set(1 + 0.1 * sq, 1 - 0.14 * sq, 1 + 0.1 * sq);
+      // Aplastón suave al entrar (sube y baja en 6 cuadros, sin saltar).
+      const sq = tras > 0 ? Math.sin(Math.min(tras / 0.2, 1) * PI) : 0;
+      ab.scale.set(1 + 0.06 * sq, 1 - 0.08 * sq, 1 + 0.06 * sq);
       ponerManos(manosAbCarga);
-      const pat = tras > 0 ? Math.sin(tras * 19) : Math.sin(a * 20) * 0.6;
-      const pat2 = tras > 0 ? Math.sin(tras * 19 + 1.7) : 0;
+      // Patalea desde que cae (más fuerte después de entrar en el seto).
+      const ampP = 0.6 + 0.4 * clamp(tras / 0.2);
+      const pat = ampP * Math.sin(tras * 19), pat2 = ampP * Math.sin(tras * 19 + 1.7);
       ab.pose({ hipL: 0.55 * pat, hipR: -0.55 * pat2, knL: 0.55 + 0.45 * pat, knR: 0.55 - 0.45 * pat2, hipzL: 0.32, hipzR: 0.32,
-        shLx: -3.0, shRx: -3.0, shLz: 0.12, shRz: 0.12, elL: -0.1, elR: -0.1, blink: 0, smile: 1.4, smileW: 0.6 });
+        shLx: -3.0, shRx: -3.0, shLz: -0.04, shRz: -0.04, elL: -0.1, elR: -0.1, blink: 0, smile: 1.4, smileW: 0.6 });
       ab.visible = true;
     }
   }
+  // ---- Después del congelado (TKF a TJ0): pose del ninja por fotogramas
+  // clave (ningún cambio en menos de 6 cuadros). Parte de la patada aguantada.
+  const KICK = { tilt: -0.34, bend: 0, hipL: -1.38, knL: 0.04, hipR: 0.1, knR: 0.3, shLx: 0.55, shRx: -1.35, shLy: 0, shRy: 0, shLz: 0.7, shRz: 0.5, elL: -0.35, elR: -0.5 };
+  const BRAZOS = ["shLx", "shRx", "shLy", "shRy", "shLz", "shRz", "elL", "elR"];
+  const ABRE_TIRO = { shLx: -0.55, shRx: -0.55, shLz: 0.3, shRz: 0.3, elL: -1.1, elR: -1.1 };
+  const brazoDe = (p, n) => p[n] ?? (n.startsWith("el") ? -0.15 : n.endsWith("z") ? 0.12 : 0);
+  // Mirada: de perfil hasta que tiene la caja; después a la cámara (pícaro)
+  // durante el salto; en el asiento mira adelante.
+  const ryNj = (t) => lerp(PI / 2, -PI / 2, seg(t, TGI0, TGI1));
+  // (look negativo gira la cabeza hacia la cámara cuando mira a +x; mirando a
+  // -x es al revés: -0.22·ry la deja siempre un poco hacia la cámara.)
+  const lookNj = (t) => -0.22 * ryNj(t) * seg(t, TC + 0.02, TC + 0.22);
+  function poseAtrapa(t) {
+    const kb = seg(t, TKF + 0.01, TC - 0.02); // brazos de la guardia a la pose de cargar (7 cuadros)
+    const dip = seg(t, TJ0 - 0.2, TJ0);         // se agacha para el salto
+    // Dos pasitos mientras se da la vuelta (las rodillas suben por turno).
+    const ug = seg(t, TGI0, TGI1, E.lin), pasoL = Math.max(0, Math.sin(ug * PI * 2)), pasoR = Math.max(0, -Math.sin(ug * PI * 2));
+    // (Desde TBX lanza la caja: los brazos se abren igual que en el salto.)
+    const p = Object.fromEntries(BRAZOS.map((n) => [n, lerp(lerp(KICK[n], brazoDe(pNjCarga, n), kb), ABRE_TIRO[n] ?? brazoDe(pNjCarga, n), seg(t, TBX, TBX + 0.2, E.out))]));
+    // Las manos esperan un poco abiertas (la caja entra entre ellas sin
+    // rozar los antebrazos) y se cierran sobre la caja al atraparla.
+    const abre = key(t, [[TKF + 0.05, 0], [TKF + 0.2, 1], [TC - 0.03, 1], [TC + 0.15, 0]]);
+    p.shLz += 0.13 * abre; p.shRz += 0.13 * abre;
+    // (Sin doblar la espalda: la caja va con el cuerpo y el pecho la rozaba;
+    // para agacharse inclina el cuerpo entero.)
+    return { ...p,
+      y: -0.07 * dip,
+      tilt: key(t, [[TKF + 0.04, KICK.tilt], [TKR1 - 0.02, 0]]) + 0.08 * dip,
+      bend: 0,
+      hipL: key(t, [[TKR0, KICK.hipL], [TKR1, -0.25]]) - 0.3 * dip - 0.35 * pasoL,
+      knL: key(t, [[TKR0, KICK.knL], [TKR0 + 0.12, 0.8], [TKR1 + 0.04, 0.45]]) + 0.55 * dip + 0.5 * pasoL,
+      hipR: lerp(KICK.hipR, 0.15, seg(t, TKR0, TKR1)) - 0.3 * dip - 0.35 * pasoR,
+      knR: lerp(KICK.knR, 0.35, seg(t, TKR0, TKR1)) + 0.55 * dip + 0.5 * pasoR,
+      nod: key(t, [[TKF, 0.06], [TKF + 0.17, -0.28], [TC + 0.13, 0.12]]),
+      look: lookNj(t), brow: key(t, [[TKF, -0.07], [TKF + 0.2, 0.04]]), cock: 0 };
+  }
+  // Colas de la cinta: guarda la pose que dejó una función y mezcla hacia la
+  // que deja la siguiente (k 0 = la guardada, 1 = la nueva).
+  const _colQ = [], _colR = [];
+  const colasGuardar = () => nj.userData.cintas.forEach((c, i) => { _colQ[i] = c.quaternion.clone(); _colR[i] = c.userData.tramos.map((s3) => s3.rotation.x); });
+  const colasMezclar = (k) => nj.userData.cintas.forEach((c, i) => {
+    c.quaternion.slerpQuaternions(_colQ[i], c.quaternion.clone(), k);
+    c.userData.tramos.forEach((s3, j) => { s3.rotation.x = lerp(_colR[i][j], s3.rotation.x, k); });
+  });
+  let P0 = null, OFF0 = 0; // pose y altura del ninja justo antes de saltar (se fijan al armar)
   function ponerNinja(t) {
     const brillo = blinkAt(t + 2.3, 4);
     nj.visible = t > TN0 - 0.02;
     if (t < TJ0) {
-      // En el piso (o cayendo del cielo) mirando hacia +x.
+      // En el piso (o cayendo del cielo) mirando hacia +x; después de
+      // atrapar la caja se da la vuelta hacia la moto (pasando de frente a la cámara).
       if (nj.parent !== scene) scene.add(nj);
-      nj.rotation.set(0, PI / 2, 0); nj.scale.setScalar(1);
+      nj.rotation.set(0, ryNj(t), 0); nj.scale.setScalar(1);
       let y = 0, p;
       const aterr = seg(t, TN1, TN1 + 0.2, E.lin);
       const agach = Math.sin(aterr * PI * 0.5) * (1 - seg(t, TN1 + 0.14, TSN0 - 0.02, E.inOut));
@@ -1259,7 +1564,7 @@ export async function ninja(ctx) {
         const L = Math.max(0, Math.sin(ph * PI)), Rg = Math.max(0, -Math.sin(ph * PI));
         p = { y: 0.04 + 0.08 * Math.abs(Math.sin(ph * PI)), bend: 0.14, hipL: -1.3 * L + 0.2 * Rg, knL: 1.7 * L, hipR: -1.3 * Rg + 0.2 * L, knR: 1.7 * Rg,
           shLx: -1.3, shRx: -1.22, shLz: 0.42, shRz: 0.42, elL: -1.2, elR: -1.15, nod: 0.05, look: -0.7 + 0.25 * seg(t, TSN1 - 0.1, TK0), twist: -0.15, brow: -0.04, cock: 0.12 };
-      } else if (t < TKR1) {
+      } else if (t < TKF) {
         // Patada con la pierna de adelante (la izquierda, del lado de la
         // cámara): rodilla al pecho e inclinado atrás, la estira en el
         // trasero en TK, la aguanta estirada en el congelado y un poco más
@@ -1275,29 +1580,32 @@ export async function ninja(ctx) {
           elL: lerp(lerp(-1.25, -0.35, kk), -0.5, lev), elR: lerp(lerp(-1.2, -0.5, kk), -0.5, lev),
           nod: lerp(0.06, -0.4, lev), look: -0.2 * (1 - kk), brow: lerp(-0.07, 0.04, lev), cock: 0 };
       } else {
-        // Listo para atrapar: brazos adelante, mira la caja arriba; la atrapa y flexiona.
-        const kc = seg(t, TC - 0.04, TC + 0.02, E.out), fl = Math.exp(-Math.max(0, t - TC) * 10) * (t > TC ? 1 : 0);
-        const lev = 1 - kc;
-        const listo = { y: -0.08 * fl, bend: 0.1 + 0.15 * fl, hipL: -0.25 - 0.3 * fl, knL: 0.45 + 0.6 * fl, hipR: 0.15 - 0.3 * fl, knR: 0.35 + 0.6 * fl,
-          shLx: -1.9 * lev - 0.9 * (1 - lev), shRx: -1.9 * lev - 0.9 * (1 - lev), shLz: 0.25, shRz: 0.25, elL: -0.5, elR: -0.5,
-          nod: -0.4 * lev + 0.05, look: 0.0, brow: 0.04 * lev };
-        if (t >= TC) {
-          p = { ...pNjCarga, y: listo.y, bend: (pNjCarga.bend ?? 0), hipL: listo.hipL, knL: listo.knL, hipR: listo.hipR, knR: listo.knR, nod: 0.05, look: -0.55 * seg(t, TC + 0.02, TJ0), brow: 0.04 };
-        } else p = listo;
+        // Auditor v4 (6.21 a 6.25: «gira 180° en un cuadro y la caja pasa
+        // del aire a sus manos»). Después del congelado todo cambia por
+        // fotogramas clave de 6 cuadros o más (poseAtrapa): la pierna sigue
+        // estirada hasta 6.18 y vuelve, el cuerpo se endereza, los brazos
+        // pasan de la guardia a la pose de cargar y esperan, la cabeza sigue a
+        // la caja (arriba y después abajo), la caja baja a las manos en TC, los
+        // dedos se cierran sobre ella y se agacha para saltar.
+        p = poseAtrapa(t);
       }
-      if (t >= TC) ponerManos(manosNjCarga); else ponerManos(manosNjLibre);
+      if (t < TKF) ponerManos(manosNjLibre);
+      else if (t < TBX) mezclarManos(manosNjLibre, manosNjCarga, seg(t, TC - 0.06, TC + 0.04));
+      else mezclarManos(manosNjCarga, manosNjMoto, seg(t, TBX, TBX + 0.2));
       nj.position.set(xNj(t), y, 0.0);
-      const feliz = t < TN1 ? 0 : t < TSN0 ? seg(t, TN1 + 0.1, TSN0) : t < TK0 ? 0.85 : t < TKR1 ? 0.3 : t < TC ? 0.2 : seg(t, TC, TC + 0.1) * 0.95;
+      const feliz = key(t, [[TN1 + 0.1, 0], [TSN0, 1], [TSN0 + 0.08, 0.85], [TK0, 0.85], [TK0 + 0.2, 0.3], [TKF, 0.3], [TKF + 0.2, 0.2], [TC, 0.2], [TC + 0.2, 0.95]]);
       nj.userData.ojosFelices(feliz);
       nj.pose({ ...p, blink: Math.max(brillo, feliz > 0.5 ? 0.08 : 0) });
       if (t >= TN1) apoyar(nj, 0);
-      nj.userData.viento(t < TN1 ? 1 : t < TSN0 ? 0.6 * (1 - seg(t, TN1, TN1 + 0.25)) : t < TK0 ? 0.35 : 0.5 * seg(t, TK - 0.05, TK + 0.1) * (1 - seg(t, TKF + 0.15, TKF + 0.45)), t);
+      // Viento en las colas sin saltos (antes cambiaba de golpe en TSN0 y TK0).
+      nj.userData.viento(key(t, [[TN1 - 0.02, 1], [TN1 + 0.25, 0.1], [TSN0 + 0.12, 0.35], [TK - 0.1, 0.35], [TK + 0.1, 0.5], [TKF, 0.5]]), t);
       // Al mirar arriba para atrapar la caja, las colas cuelgan con la
-      // gravedad (con la cabeza inclinada, «atrás» quedaba hacia arriba).
-      if (t > 6.17) { nj.updateMatrixWorld(true); nj.userData.estela(tmp2.set(0, 0, 0), t, 1 - seg(t, 6.17, 6.3), 0.5 * (1 - seg(t, TKF + 0.15, TKF + 0.45))); }
+      // gravedad (con la cabeza inclinada, «atrás» quedaba hacia arriba):
+      // pasan de una pose a la otra en 8 cuadros.
+      if (t > TKF) { nj.updateMatrixWorld(true); colasGuardar(); nj.userData.estela(tmp2.set(0, 0, 0), t, 0, 0); colasMezclar(seg(t, TKF, TKF + 0.27)); }
     } else if (t < TJ1) {
-      // Salto mortal hacia atrás hasta el asiento (al despegar lanza la caja
-      // hacia arriba y atrás; los brazos van al manubrio).
+      // Mortal hacia la moto con medio giro hasta el asiento (la caja ya va
+      // volando delante de él; los brazos van al manubrio).
       // El centro de la bola (PIV sobre los pies) sigue una curva por puntos:
       // sube casi en su sitio, da la vuelta de cabeza alto y por delante de la
       // moto (encogido: la bola mide ~1.3), cruza por encima del manubrio ya
@@ -1310,28 +1618,35 @@ export async function ninja(ctx) {
       const ke = E.inOut(k);
       // Encogido desde el despegue hasta que está derecho sobre el asiento;
       // las rodillas se abren (a horcajadas) y estira las piernas al bajar.
-      const tuck = seg(k, 0, 0.2, E.out) * (1 - seg(k, 0.72, 0.97, E.inOut));
+      // Se encoge desde la pose agachada de antes del salto (P0) en 4 cuadros
+      // y se estira al llegar al asiento.
+      const tuckIn = seg(k, 0, 0.42, E.inOut), suelta = 1 - seg(k, 0.72, 0.97, E.inOut), tuck = tuckIn * suelta;
+      const enc = (n, v) => lerp(P0[n] ?? 0, v, tuckIn) * suelta;
       // Gira de a poco hacia donde mira la moto (llega al asiento sin salto de
       // giro); el giro es alrededor del centro de la bola (adelante y arriba
       // de la cadera cuando está encogido).
-      const ry = PI / 2 - YAW * ke;
-      nj.position.set(-0.39 * tuck * Math.sin(ry), -PIV - 0.13 * tuck, -0.39 * tuck * Math.cos(ry)); nj.rotation.set(0, ry, 0); nj.scale.setScalar(1);
+      // Medio giro en el aire: de mirar a la moto (-x) a mirar adelante con
+      // ella (+x), pasando de frente a la cámara.
+      const ry = lerp(-PI / 2, PI / 2 - YAW, seg(k, 0.2, 0.85, E.inOut));
+      nj.position.set(-0.39 * tuck * Math.sin(ry), -PIV - 0.13 * tuck + OFF0 * (1 - seg(k, 0, 0.35)), -0.39 * tuck * Math.cos(ry)); nj.rotation.set(0, ry, 0); nj.scale.setScalar(1);
       const pm = pNjMoto;
       const mez = (a, b) => lerp(a ?? 0, b ?? 0, seg(k, 0.72, 1, E.inOut));
       const abre = seg(k, 0.35, 0.6, E.inOut);
-      nj.pose({ y: 0, bend: mez(0.62 * tuck, pm.bend), hipL: mez(-2.15 * tuck, pm.hipL), hipR: mez(-2.15 * tuck, pm.hipR), knL: mez(2.45 * tuck, pm.knL), knR: mez(2.45 * tuck, pm.knR),
+      nj.pose({ y: enc("y", 0), tilt: enc("tilt", 0), bend: mez(enc("bend", 0.62), pm.bend), hipL: mez(enc("hipL", -2.15), pm.hipL), hipR: mez(enc("hipR", -2.15), pm.hipR), knL: mez(enc("knL", 2.45), pm.knL), knR: mez(enc("knR", 2.45), pm.knR),
         hipzL: mez(0.45 * abre, pm.hipzL), hipzR: mez(0.45 * abre, pm.hipzR),
         // Brazos: sueltan la caja y abrazan las rodillas; al final van al manubrio.
         ...Object.fromEntries(["shLx", "shRx", "shLy", "shRy", "shLz", "shRz", "elL", "elR"].map((n) => {
           const a0 = pNjCarga[n] ?? (n.startsWith("el") ? -0.15 : n.endsWith("z") ? 0.12 : 0);
-          const abr = { shLx: -0.55, shRx: -0.55, shLz: 0.3, shRz: 0.3, elL: -1.1, elR: -1.1 }[n] ?? a0;
-          return [n, lerp(lerp(a0, abr, seg(t, TBX, TBX + 0.07, E.out)), pm[n] ?? 0, seg(t, TJ0 + 0.19, TJ1, E.inOut))];
+          const abr = ABRE_TIRO[n] ?? a0;
+          // (Lanza la caja en 6 cuadros y va al manubrio en 9.)
+          return [n, lerp(lerp(a0, abr, seg(t, TBX, TBX + 0.2, E.out)), pm[n] ?? 0, seg(t, TJ0 + 0.1, TJ1, E.inOut))];
         })),
-        nod: mez(-0.3 * tuck, pm.nod), look: 0, blink: brillo, brow: 0.05 });
-      if (t < TBX) ponerManos(manosNjCarga); else ponerManos(manosNjMoto);
-      nj.userData.ojosFelices(0.9);
+        nod: mez(enc("nod", -0.3), (pm.nod ?? 0) + 0.04 * Math.sin(t * 3)), look: lerp(-0.22 * ry, -0.15, seg(k, 0.8, 1)), blink: brillo, brow: lerp(0.04, 0.05, k) });
+      mezclarManos(manosNjCarga, manosNjMoto, seg(t, TBX, TBX + 0.2));
+      nj.userData.ojosFelices(0.95 * seg(t, TC, TC + 0.2));
       nj.updateMatrixWorld(true);
-      nj.userData.estela(velCabezaNj(t, tmp2), t, seg(k, 0.8, 1), 0.4);
+      // Las colas pasan de colgar a ir detrás de la cabeza en 5 cuadros.
+      nj.userData.estela(velCabezaNj(t, tmp2).multiplyScalar(seg(t, TJ0, TJ0 + 0.16)), t, seg(k, 0.8, 1), 0.4);
     } else {
       // Montado: se sacude al caer en el asiento y arranca en wheelie.
       if (nj.parent !== mt) mt.add(nj);
@@ -1340,10 +1655,12 @@ export async function ninja(ctx) {
       const a = t - TJ1, rebote = 0.04 * Math.sin(a * 22) * Math.exp(-a * 9);
       nj.position.y -= rebote;
       const pm = pNjMoto;
-      nj.pose({ ...pm, nod: (pm.nod ?? 0) + 0.04 * Math.sin(t * 3) - 0.08 * seg(t, TW0, TW0 + 0.3) * (1 - seg(t, 7.5, 7.8)), look: -0.35 * seg(t, TJ1, TJ1 + 0.15) * (1 - seg(t, TW0 + 0.4, TW0 + 0.7)) - 0.15,
-        blink: brillo, brow: 0.05 - 0.07 * seg(t, TW0 - 0.1, TW0 + 0.1), cock: 0.06 });
+      nj.pose({ ...pm, nod: (pm.nod ?? 0) + 0.04 * Math.sin(t * 3) - 0.08 * seg(t, TW0, TW0 + 0.3) * (1 - seg(t, 7.5, 7.8)), look: -0.35 * seg(t, TJ1, TJ1 + 0.2) * (1 - seg(t, TW0 + 0.4, TW0 + 0.7)) - 0.15,
+        blink: brillo, brow: 0.05 - 0.07 * seg(t, TW0 - 0.1, TW0 + 0.1), cock: 0.06 * seg(t, TJ1, TJ1 + 0.2) });
       nj.userData.ojosFelices(0.95);
-      nj.userData.viento(0.4 + 0.6 * seg(t, TW0, TW0 + 0.5), t);
+      nj.updateMatrixWorld(true);
+      nj.userData.estela(tmp2.set(0, 0, 0), t, 1, 0.4); colasGuardar();
+      nj.userData.viento(0.4 + 0.6 * seg(t, TW0, TW0 + 0.5), t); colasMezclar(seg(t, TJ1, TJ1 + 0.2));
     }
     respirar(pechoNj, t, 2.3, 0.018, 0.3);
   }
@@ -1366,7 +1683,7 @@ export async function ninja(ctx) {
     const s2 = s * s, s3 = s2 * s;
     return out.copy(A.p).multiplyScalar(2 * s3 - 3 * s2 + 1).addScaledVector(mA, (s3 - 2 * s2 + s) * h).addScaledVector(B.p, -2 * s3 + 3 * s2).addScaledVector(mB, (s3 - s2) * h);
   }
-  let KAB = null, KNJ = null;
+  let KAB = null;
   function ponerCaja(t) {
     if (t < TT) {
       // En las manos del aburrido (hija de la espalda: se mueve con el latigazo
@@ -1382,9 +1699,13 @@ export async function ninja(ctx) {
       // después sube dando una vuelta hacia atrás por encima de donde estaba
       // su cabeza (él ya sale volando) y baja por delante del ninja a sus manos.
       if (cj.parent !== scene) scene.add(cj);
-      const k = clamp(tVuelo(t) / tVuelo(TC));
-      cj.rotation.set(0, PI / 2, lerp(giroIni, PI * 2, E.inOut(k)), "ZYX");
-      hermite(KAB, t, tmp);
+      // Da una vuelta en el plano de la pantalla y llega a las manos ya con la
+      // orientación con que el ninja la carga (sin girar de golpe en TC).
+      const k = clamp(tVuelo(t) / tVuelo(TC)), e = E.inOut(k);
+      cj.quaternion.slerpQuaternions(qIni, qFin, e).premultiply(qtmp.setFromAxisAngle(EJE_Z, -PI * 2 * (1 - e)));
+      // En el congelado apenas se despega (Hermite «quieto»); después vuela
+      // con gravedad en arco hasta las manos del ninja.
+      if (t < TKF) hermite(KAB, t, tmp); else atrapada(t, tmp);
       tmp.y -= CJ.alto / 2;
       enCentro(cj, tmp, CJ.alto);
       cj.scale.setScalar(1);
@@ -1396,68 +1717,75 @@ export async function ninja(ctx) {
       return;
     }
     if (t < TBR) {
-      // Al despegar la lanza: sube por delante de su cara, cruza alta por
-      // encima de él mientras gira de espaldas (con las piernas encogidas,
-      // antes de que vuelva a subir la cabeza), llega sobre el portabultos
-      // antes de que él se siente y cae derecha en la parrilla.
+      // Auditor v4: se quedaba quieta en el aire 0.3 s y bajaba despacio.
+      // Ahora, ya de frente a la moto, la lanza hacia adelante: vuela con
+      // gravedad (parábola) desde sus manos, pasa por encima del manubrio y
+      // del asiento por debajo de él (que va alto en el mortal) y cae en la
+      // parrilla en TBR, antes de que él se siente (sonda: sin tocarlo).
       if (cj.parent !== scene) scene.add(cj);
       const k = (t - TBX) / (TBR - TBX);
-      hermite(KNJ, t, tmp);
-      cj.rotation.set(0, PI / 2 - YAW * E.inOut(k), lerp(giroTiro, 0, E.inOut(k)) + 0.22 * Math.sin(PI * k), "ZYX");
+      tiro(t, tmp);
+      // De la orientación con que la tenía en las manos a la de la parrilla
+      // (con un pequeño vuelco en el aire).
+      cj.quaternion.slerpQuaternions(qTiro, qRack, E.inOut(k)).premultiply(qtmp.setFromAxisAngle(EJE_Z, 0.35 * Math.sin(PI * k)));
       enCentro(cj, tmp.setY(tmp.y - CJ.alto / 2), CJ.alto);
       cj.scale.setScalar(1);
       return;
     }
     if (cj.parent !== mq) mq.add(cj);
-    const a = t - TBR, sq = Math.exp(-a * 12);
-    cj.position.copy(RACK); cj.position.y += Math.abs(Math.sin(Math.min(a / 0.16, 1) * PI)) * 0.06 * (a < 0.16 ? 1 : 0);
-    cj.rotation.set(0, 0, 0);
-    cj.scale.set(1 + 0.14 * sq, 1 - 0.2 * sq, 1 + 0.14 * sq);
+    // En la parrilla: se aplasta un poco y vuelve (6 cuadros) y da un saltito.
+    const a = t - TBR, sq = Math.sin(Math.min(a / 0.2, 1) * PI) * Math.exp(-a * 4);
+    cj.position.copy(RACK); cj.position.y += Math.sin(Math.min(Math.max(0, a - 0.06) / 0.2, 1) * PI) * 0.035;
+    cj.rotation.set(0, PI, 0); // (la etiqueta mira atrás: así llega sin dar media vuelta)
+    cj.scale.set(1 + 0.07 * sq, 1 - 0.1 * sq, 1 + 0.07 * sq);
   }
   // Puntos de la caja fijados al armar (deterministas): salida, llegada y tiro.
   // Tiempo de vuelo de la caja (casi quieta durante el congelado del impacto).
   const tVuelo = (t) => t < TKF ? 0.08 * (t - TK) : 0.08 * HOLD + (t - TKF);
+  const EJE_Z = new THREE.Vector3(0, 0, 1);
   ponerMoto(TT);
   ponerAburrido(TT - 1e-4); ponerNinja(TT - 1e-4); ponerCaja(TT - 1e-4);
   scene.updateMatrixWorld(true);
   const cIni = cj.localToWorld(new THREE.Vector3(0, CJ.alto / 2, 0));
-  const giroIni = new THREE.Euler().setFromQuaternion(cj.getWorldQuaternion(new THREE.Quaternion()), "ZYX").z;
+  const qIni = cj.getWorldQuaternion(new THREE.Quaternion());
+  // Pose y altura del ninja justo antes del salto (el salto parte de ellas).
+  P0 = poseAtrapa(TJ0 - 1e-4); ponerNinja(TJ0 - 1e-4); OFF0 = nj.position.y;
   ponerNinja(TC + 1e-4); ponerMoto(TC); ponerCaja(TC + 1e-4);
   scene.updateMatrixWorld(true);
   const cFin = cj.localToWorld(new THREE.Vector3(0, CJ.alto / 2, 0));
+  const qFin = cj.getWorldQuaternion(new THREE.Quaternion());
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   // Por el golpe salta de las manos hacia la cámara (en el congelado apenas
   // se despega, lejos de su pecho); cuando él sale volando a la derecha, la
-  // caja cruza rápido por delante de su pecho (no de la cara) hacia el ninja,
-  // sube un poco y baja hasta sus manos.
+  // caja sube en arco por delante del ninja (lejos de su cara) y baja
+  // derecha a sus manos, que la esperan en la pose de cargar.
   KAB = [
     { t: TK, p: cIni.clone() },
     { t: TK + 0.035, p: V3(cIni.x + 0.14, cIni.y + 0.08, cIni.z + 0.4), quieto: true },
     { t: TKF, p: V3(cIni.x + 0.17, cIni.y + 0.16, cIni.z + 0.52), quieto: true },
-    { t: 6.14, p: V3(-0.3, cIni.y + 0.3, cIni.z + 0.6) },
-    { t: 6.2, p: V3(-0.6, 2.3, 0.45) },
-    { t: 6.265, p: V3(cFin.x + 0.05, cFin.y + 0.36, cFin.z) },
-    { t: TC, p: cFin.clone() },
+    { t: TKF + 0.05, p: V3(cIni.x + 0.1, cIni.y + 0.3, cIni.z + 0.5) },
   ];
+  // Arco con gravedad (g = 26) desde donde quedó en el congelado hasta las
+  // manos (llega en TC desde arriba y adelante).
+  const PKF = KAB[2].p, GA = 26, TA = TC - TKF, VYA = (cFin.y - PKF.y + 0.5 * GA * TA * TA) / TA;
+  function atrapada(t, out) {
+    const s2 = clamp(t - TKF, 0, TA), u = s2 / TA, ux = 1 - (1 - u) * (1 - u) * (1 - 0.6 * u);
+    return out.set(lerp(PKF.x, cFin.x, ux), PKF.y + VYA * s2 - 0.5 * GA * s2 * s2, lerp(PKF.z, cFin.z, ux));
+  }
   ponerNinja(TBX - 1e-4); ponerMoto(TBX); ponerCaja(TBX - 1e-4); scene.updateMatrixWorld(true);
   const cajaTiro = cj.localToWorld(new THREE.Vector3(0, CJ.alto / 2, 0));
-  const giroTiro = new THREE.Euler().setFromQuaternion(cj.getWorldQuaternion(new THREE.Quaternion()), "ZYX").z;
+  const qTiro = cj.getWorldQuaternion(new THREE.Quaternion());
   ponerMoto(TBR); mq.updateMatrixWorld(true);
+  const qRack = mq.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), PI));
   const rackW = mq.localToWorld(RACK.clone()).add(V3(0, CJ.alto / 2, 0));
-  // La lanza fuerte hacia la moto: pasa rápido por delante de él (del lado de
-  // la cámara), va siempre adelante del mortal, se frena alta detrás de la
-  // parrilla y cae en ella cuando él ya está sentado: nunca lo cruza.
-  KNJ = [
-    { t: TBX, p: cajaTiro.clone() },
-    { t: 6.425, p: V3(-0.5, 1.4, 0.85) },
-    { t: 6.45, p: V3(-1.35, 2.0, 0.85) },
-    { t: 6.48, p: V3(-2.15, 2.65, 0.6) },
-    { t: 6.53, p: V3(-3.0, 2.85, 0.2) },
-    { t: 6.6, p: V3(-3.75, 2.85, -0.6) },
-    { t: 6.68, p: V3(rackW.x - 0.15, 2.45, rackW.z) },
-    { t: 6.76, p: V3(rackW.x, rackW.y + 0.35, rackW.z) },
-    { t: TBR, p: rackW.clone() },
-  ];
+  // Tiro con gravedad hacia adelante (él ya mira a la moto): x pareja, y en
+  // parábola (g = 50: arco corto y rápido que pasa por encima del asiento) y
+  // z suave (sale derecho de entre las manos, sin rozarlas).
+  const GT = 50, TT2 = TBR - TBX, VYT = (rackW.y - cajaTiro.y + 0.5 * GT * TT2 * TT2) / TT2;
+  function tiro(t, out) {
+    const s2 = clamp(t - TBX, 0, TT2), u = s2 / TT2;
+    return out.set(lerp(cajaTiro.x, rackW.x, u), cajaTiro.y + VYT * s2 - 0.5 * GT * s2 * s2, lerp(cajaTiro.z, rackW.z, u * u * (3 - 2 * u)));
+  }
   // Punto del pie de la patada en el impacto (para la estrella del golpe).
   ponerAburrido(TK); ponerNinja(TK); scene.updateMatrixWorld(true);
   const PIE_K = nj.userData.legs[-1].knee.children[1].getWorldPosition(new THREE.Vector3());
@@ -1469,8 +1797,7 @@ export async function ninja(ctx) {
     ponerCaja(t);
     scene.updateMatrixWorld(true);
     // ---- Humo y polvo al aterrizar el ninja.
-    humo.position.set(NJ0, 0.15, 0.0); humo.update(seg(t, TN1 - 0.02, TN1 + 0.7, E.lin), 1.6);
-    polvoAt.position.set(NJ0, 0.05, 0.2); polvoAt.update(seg(t, TN1, TN1 + 0.5, E.lin), 1.1);
+    polvoAt.position.set(NJ0, 0, 0.1); polvoAt.update(seg(t, TN1 - 0.01, TN1 + 0.3, E.lin));
     // ---- Golpe: estrella blanca y «¡PAF!» donde el pie toca el trasero.
     // Dura todo el congelado (TK a TKF) y se apaga cuando el aburrido sale volando.
     const kg = seg(t, TK - 0.01, TK + 0.04, E.out), fg = 1 - seg(t, TKF, TKF + 0.1, E.lin);
@@ -1501,7 +1828,8 @@ export async function ninja(ctx) {
     // ---- Wheelie: polvo y estelas (detrás de la moto, en su dirección).
     mt.updateMatrixWorld(true);
     polvos.forEach((d) => {
-      const tp = d.userData.tp; d.position.set(xMoto(tp) - 0.75 * Math.cos(YAW), 0.05, zMoto(tp) - 0.75 * Math.sin(YAW) + 0.1); d.update(seg(t, tp, tp + 0.6, E.lin), 1.2);
+      // Nace donde la rueda de atrás toca el piso en su segundo y se queda ahí.
+      const tp = d.userData.tp; d.position.set(xMoto(tp) - 0.8 * Math.cos(YAW), 0, zMoto(tp) - 0.8 * Math.sin(YAW) + 0.1); d.update(seg(t, tp, tp + 0.3, E.lin));
     });
     const vel = t > TW0 ? 7.2 * (t - TW0) + 0.6 : 0;
     estelas.forEach((e, i) => {
@@ -1515,24 +1843,26 @@ export async function ninja(ctx) {
       e.material.opacity = i < 2 ? 0.75 : 0.5;
     });
     // ---- Seto: se sacude cuando cae el aburrido; hojas que saltan.
-    const ks = t > TSETO ? Math.exp(-(t - TSETO) * 4) : 0;
-    setoA.userData.hojas.scale.set(1 + 0.08 * ks * Math.sin((t - TSETO) * 30), 1 - 0.1 * ks, 1);
-    hojasSeto.position.set(XS, 1.0, ZS + 0.2); hojasSeto.update(seg(t, TSETO, TSETO + 0.55, E.lin), 1.3);
+    const ks = t > TSETO ? Math.exp(-(t - TSETO) * 4) * Math.min(1, (t - TSETO) / 0.12) : 0;
+    setoA.userData.hojas.scale.set(1 + 0.05 * ks * Math.sin((t - TSETO) * 22), 1 - 0.06 * ks, 1);
+    hojasSeto.position.set(XS, setoA.userData.arriba - 0.1, ZS + 0.2); hojasSeto.update(t - TSETO);
     // ---- Ambiente.
     palmas.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.2 + i * 1.4) * 0.012; });
     // ---- Cámara: sigue la acción (aburrido → patada → salto → wheelie → seto).
     // En la patada la cámara se abre: se ven la caja en el aire, el congelado
     // y el arco entero del aburrido volando a la derecha.
-    const cx = key(t, [[4.5, -0.95], [5.2, -1.05], [5.55, -0.85], [5.85, -0.6], [TKF, -0.5], [6.35, -0.95], [6.6, -2.05], [6.75, -2.35], [7.0, -2.0], [7.6, 0.2], [7.95, 0.9], [8.25, 1.45], [8.9, 1.55]]);
+    const cx = key(t, [[4.5, -0.95], [5.2, -1.05], [5.55, -0.85], [5.85, -0.6], [TKF, -0.5], [6.35, -0.95], [6.5, -1.05], [6.74, -2.05], [6.89, -2.35], [7.1, -2.0], [7.65, 0.2], [7.95, 0.9], [8.25, 1.45], [8.9, 1.55]]);
     // (En el mortal la cámara se abre y sube un poco: la vuelta va alta, por
     // encima del manubrio, y no llega a los titulares.)
-    const cd = key(t, [[4.5, 7.0], [5.1, 7.6], [5.5, 8.4], [5.85, 10.4], [TKF, 10.7], [6.45, 10.9], [6.62, 10.9], [6.85, 9.6], [7.6, 9.6], [7.95, 9.0], [8.25, 7.2], [8.9, 6.9]]);
-    const cy = key(t, [[4.5, 1.2], [5.5, 1.3], [5.85, 1.6], [TKF, 1.6], [6.45, 1.7], [6.62, 1.7], [6.9, 1.25], [7.9, 1.15], [8.1, 1.3], [8.25, 1.42], [8.9, 1.42]]);
+    const cd = key(t, [[4.5, 7.0], [5.1, 7.6], [5.5, 8.4], [5.85, 10.4], [TKF, 10.7], [6.45, 10.9], [6.76, 10.9], [6.99, 9.6], [7.6, 9.6], [7.95, 9.0], [8.25, 7.2], [8.9, 6.9]]);
+    const cy = key(t, [[4.5, 1.2], [5.5, 1.3], [5.85, 1.6], [TKF, 1.6], [6.45, 1.7], [6.76, 1.7], [7.02, 1.25], [7.9, 1.15], [8.1, 1.3], [8.25, 1.42], [8.9, 1.42]]);
     const [sx, sy] = shake(t, TKF - 0.02, 0.1, 0.3);
     const [sx2, sy2] = shake(t, TSETO, 0.06, 0.3);
     camera.position.set(cx + 0.55 + sx + sx2, cy + 1.55 + sy + sy2, cd);
     camera.lookAt(cx, cy, -0.6);
     camera.updateProjectionMatrix();
+    // «zzz» del bostezo (después de poner la cámara: miran a ella).
+    UA.ponerZzz(t - (TY0 + 0.1), camera);
     sol.position.set(cx - 5, 10, 8); sol.target.position.set(cx, 0, 0); sol.target.updateMatrixWorld();
   }
   if (globalThis.__dbgA) globalThis.__dbgA.ninja = { THREE, scene, camera, ab, nj, mt, cj, mo };
