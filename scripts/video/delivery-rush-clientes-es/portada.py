@@ -15,7 +15,7 @@ AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
 URL = "http://localhost:8790/index.html?solo=ninja&t=7.3"
 TITULO = "No solo entregamos."
-BAJADA = "Cumplimos la misión · Miami-Dade"
+BAJADA = "Cumplimos la misión · Florida"
 LOGO = AQUI / "hf" / "assets" / "img" / "logo-drf-alfa.png"
 # Acercamiento sobre el ninja (auditor DRC v1: piso vacío abajo).
 ZOOM = 1.1

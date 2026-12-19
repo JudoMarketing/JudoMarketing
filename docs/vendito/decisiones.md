@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **19 dic · Delivery Rush: la zona se dice «Florida», nunca «Miami-Dade».**
+  «Deja de decir miami-dade. solo deja south florida», y enseguida
+  «florida mejor dicho». En pantalla, portada, pies de video y hashtags va
+  «Florida» (#Florida, #TrabajoEnFlorida). Ya cambiado en el video de
+  clientes (tarjeta final y portada) y en los pies de clientes y conductores.
+  El video de conductores ya publicado todavía dice Miami-Dade en la voz y en
+  pantalla.
+
 - **18 dic · Delivery Rush: video para atraer clientes.** «Ahora necesito
   otro video para atraer clientes». Es para personas y negocios, en español
   y con su voz, en el mismo estilo del de conductores (unos 30 s, 3D y con
@@ -522,6 +530,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   (en español, $2).
 
 ## Siempre
+
+- **Delivery Rush se ubica en «Florida» (19 dic 2026).** Nunca «Miami-Dade» ni
+  «Miami» en textos, voz, pantalla ni hashtags de Delivery Rush.
 
 - **Ver cada versión junto con el auditor (18 dic 2026).** «Cada vez que el
   auditor lo vaya a ver muéstramelo también». Cada render que va al

@@ -3,7 +3,7 @@
 Para Reels, TikTok y el anuncio en Meta (categoría especial: Empleo).
 
 ```
-¿Ya haces delivery en Miami-Dade? 🚗🚐🛵
+¿Ya haces delivery en Florida? 🚗🚐🛵
 En Delivery Rush la app no pone tu precio: el cliente ofrece y tú aceptas o mandas tu contraoferta.
 
 ✅ Te quedas con el 85 % de la tarifa y el 100 % de tus propinas
@@ -13,5 +13,5 @@ En Delivery Rush la app no pone tu precio: el cliente ofrece y tú aceptas o man
 Auto, van o moto · 18+ con licencia válida.
 Aplica hoy y puedes estar activo mañana 👉 deliveryrushflorida.com/apply
 
-#Miami #MiamiDade #Delivery #TrabajoEnMiami #Repartidores
+#Florida #Delivery #TrabajoEnFlorida #Repartidores
 ```
