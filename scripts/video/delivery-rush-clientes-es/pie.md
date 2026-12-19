@@ -3,7 +3,7 @@
 Para Reels, TikTok y el anuncio en Meta.
 
 ```
-¿Flores para esa persona especial? ¿Un paquete que no puede perderse? 💐📦
+¿Flores para esa persona especial? ¿O recuperar ese paquete perdido? 💐📦
 En Delivery Rush no solo entregamos: cumplimos la misión.
 
 ✅ Tú pones tu oferta desde $2 la milla; los conductores la aceptan o te hacen una contraoferta
@@ -14,7 +14,7 @@ En Delivery Rush no solo entregamos: cumplimos la misión.
 Moto, auto o van · Florida · hoy o programado.
 Pide tu entrega 👉 deliveryrushflorida.com
 
-¿Hoy no necesitas nada? No pasa nada: síguenos en @deliveryrushfl. Algún día cumpliremos una misión para ti. 🥷
+¿Hoy no necesitas nada? No pasa nada: síguenos en @deliveryrushfl. Algún día completaremos una misión para ti. 🥷
 
 #Florida #Delivery #NegocioLocal #Mensajeria
 ```
