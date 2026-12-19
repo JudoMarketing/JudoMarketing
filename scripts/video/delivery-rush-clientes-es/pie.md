@@ -6,7 +6,7 @@ Para Reels, TikTok y el anuncio en Meta.
 ¿Flores para esa persona especial? ¿O recuperar ese paquete perdido? 💐📦
 En Delivery Rush no solo entregamos: cumplimos la misión.
 
-✅ Tú pones tu oferta desde $2 la milla; los conductores la aceptan o te hacen una contraoferta
+✅ Con tu cuenta, pones tu oferta desde $2 la milla; los conductores la aceptan o te hacen una contraoferta
 ✅ Foto de evidencia al recoger y al entregar
 ✅ Hablas directo con tu conductor
 ✅ Tu conductor se queda con el 85 % de la tarifa: está motivado

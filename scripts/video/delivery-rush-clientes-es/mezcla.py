@@ -28,7 +28,7 @@ CUES = [
     (0.0, "petalos", 1, -20, 1.6), (0.4, "wheelie", 2, -26, None),
     (1.95, "radar", 1, -18, 1.2), (3.56, "burbuja", 2, -22, None), (4.04, "maleta", 1, -16, None),
     # ninja: aterriza con humo (5.12), patada «¡PAF!» (5.92), wheelie (6.8), el aburrido cae en el seto (8.24)
-    (5.12, "humo", 2, -18, None), (5.92, "patada", 1, -14, None), (6.8, "wheelie", 1, -14, None), (8.24, "patada", 2, -22, 0.6),
+    (5.12, "humo", 2, -18, None), (5.92, "patada", 1, -18, None), (6.8, "wheelie", 1, -14, None), (8.24, "patada", 2, -22, 0.6),
     # abandonada: la caja rebota, la X, nuestro conductor llama
     (9.95, "maleta", 2, -20, None), (10.2, "equis", 1, -16, None), (11.6, "llamada", 1, -24, 0.7), (12.45, "burbuja", 2, -20, None), (12.72, "guino", 1, -20, None),
     # motivado: el 85 %, los puños y arranca
