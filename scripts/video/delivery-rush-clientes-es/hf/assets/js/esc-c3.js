@@ -275,7 +275,7 @@ function globo(texto, o = {}) {
   g.add(mesh(cg, mt));
   const tex = canvasTex(1024, Math.round((1024 * H) / W), (c, w, h) => {
     c.fillStyle = mio ? TINTA : "#1b1c21"; c.textAlign = "center"; c.textBaseline = "middle";
-    const s = ajustar(c, texto, Math.round(h * 0.62), w * 0.86);
+    const s = ajustar(c, texto, Math.round(h * (o.alto ?? 0.62)), w * (o.fill ?? 0.86));
     c.fillText(texto, w / 2, h / 2 + s * 0.06);
   });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.7 }));
@@ -727,9 +727,10 @@ export async function contacto(ctx) {
   const KS = { ...HABLA }; // mano que habla (de espaldas)
   // Globos de chat (a la derecha, lejos de la cabeza y del teléfono).
   const B = [
-    { g: globo("¿Ya vienes?", { W: 0.74, H: 0.32 }) },
-    { g: globo("¡Ya voy!", { mio: true, W: 0.6, H: 0.32 }) },
-    { g: globo("¡Genial!", { W: 0.62, H: 0.32 }) },
+    // Letra grande (unos 65 px de alto de letra en el cuadro de 1080x1920).
+    { g: globo("¿Ya vienes?", { W: 0.96, H: 0.4, fill: 0.9, alto: 0.66 }) },
+    { g: globo("¡Ya voy!", { mio: true, W: 0.8, H: 0.4, fill: 0.9, alto: 0.66 }) },
+    { g: globo("¡Genial!", { W: 0.86, H: 0.4, fill: 0.9, alto: 0.66 }) },
   ];
   for (const b of B) scene.add(b.g);
   const puff = dustPuff(4, "#ffffff", 21); puff.scale.setScalar(0.22); scene.add(puff);
@@ -788,7 +789,7 @@ export async function contacto(ctx) {
       // 1 · llega de la derecha, flota y entra al teléfono.
       const g = B[0].g, a = seg(tf, 20.95, 21.3, (k) => outBack(k, 1.2)), b = seg(tf, 21.62, 21.92, E.in);
       g.visible = tf > 20.9 && tf < 21.92;
-      g.position.set(lerp(2.5, 1.27, a), 2.3 + 0.025 * Math.sin(tf * 3), ZB).lerp(telP, b);
+      g.position.set(lerp(2.5, 1.235, a), 2.3 + 0.025 * Math.sin(tf * 3), ZB).lerp(telP, b);
       g.scale.setScalar(Math.max(0.001, 1 - b * 0.9));
       g.rotation.z = 0.05 * Math.sin(tf * 2.3) * (1 - b);
     }
@@ -796,7 +797,7 @@ export async function contacto(ctx) {
       // 2 · sale del teléfono (naranja), sube a su lugar y se va por la derecha.
       const g = B[1].g, a = seg(tf, 21.9, 22.18, E.out), b = seg(tf, 22.5, 22.8, E.in);
       g.visible = tf > 21.9 && tf < 22.8;
-      const hov = V(1.22, 1.86 + 0.02 * Math.sin(tf * 2.7), ZB);
+      const hov = V(1.26, 1.86 + 0.02 * Math.sin(tf * 2.7), ZB);
       g.position.copy(telP).lerp(hov, a).add(V(2.0 * b, 0.25 * b, 0));
       g.scale.setScalar(crece(a, 1.3));
       g.rotation.z = -0.12 * b;
@@ -806,9 +807,9 @@ export async function contacto(ctx) {
       // 3 · llega en «con él»; se congela en «él» y revienta con la pausa.
       const g = B[2].g, a = seg(tf, 22.42, 22.72, (k) => outBack(k, 1.2)), pop = clamp((t - 23.08) / 0.16);
       g.visible = tf > 22.38 && pop < 1;
-      g.position.set(lerp(2.5, 1.27, a), 2.3 + 0.025 * Math.sin(tf * 3), ZB);
+      g.position.set(lerp(2.5, 1.235, a), 2.3 + 0.025 * Math.sin(tf * 3), ZB);
       g.scale.setScalar(Math.max(0.001, pop < 0.5 ? 1 + 0.25 * pop : 1.125 * (1 - (pop - 0.5) * 2)));
-      puff.position.set(1.27, 2.3, ZB);
+      puff.position.set(1.235, 2.3, ZB);
       puff.update(clamp((t - 23.16) / 0.5), 1.4);
     }
     // Cámara: de espaldas, a la izquierda del cuadro (lugar para los globos);
@@ -925,13 +926,20 @@ function cajaEnorme() {
   const tex = canvasTex(512, 512, (c, W, H) => {
     c.fillStyle = "#fbfaf6"; roundRect(c, 10, 10, W - 20, H - 20, 30); c.fill();
     c.strokeStyle = "#d8283f"; c.lineWidth = 18; roundRect(c, 26, 26, W - 52, H - 52, 22); c.stroke();
-    // Pesa (dibujo) y la palabra.
-    c.fillStyle = "#1b1c21"; c.beginPath(); c.arc(W / 2, H * 0.47, 92, 0, 2 * PI); c.fill();
-    c.lineWidth = 30; c.strokeStyle = "#1b1c21"; c.beginPath(); c.arc(W / 2, H * 0.3, 56, PI * 1.05, PI * 1.95); c.stroke();
-    c.fillStyle = "#fbfaf6"; c.font = "700 64px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("!", W / 2, H * 0.48);
-    c.fillStyle = "#d8283f"; ajustar(c, "PESADO", 104, W - 90); c.fillText("PESADO", W / 2, H * 0.8);
+    // Mancuerna (barra y dos discos por lado), «kg» grande y la palabra.
+    const yM = H * 0.24;
+    c.fillStyle = "#1b1c21";
+    roundRect(c, 96, yM - 13, W - 192, 26, 10); c.fill();
+    for (const s of [-1, 1]) {
+      roundRect(c, W / 2 + s * 118 - 24, yM - 74, 48, 148, 14); c.fill();
+      roundRect(c, W / 2 + s * 166 - 20, yM - 54, 40, 108, 12); c.fill();
+      roundRect(c, W / 2 + s * 200 - 12, yM - 20, 24, 40, 8); c.fill();
+    }
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "700 140px Poppins"; c.fillText("kg", W / 2, H * 0.54);
+    c.fillStyle = "#d8283f"; ajustar(c, "PESADO", 118, W - 80); c.fillText("PESADO", W / 2, H * 0.79);
   });
-  const et = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), matT(tex, { r: 0.7 })); et.position.set(0, h * 0.5, d / 2 + 0.004); et.castShadow = false; cuerpo.add(et);
+  const et = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), matT(tex, { r: 0.7, transparent: true })); et.position.set(-0.2, h * 0.7, d / 2 + 0.014); et.castShadow = false; cuerpo.add(et);
   // Flechas «este lado arriba» en el costado.
   const fl = canvasTex(256, 256, (c, W, H) => { c.fillStyle = "#1b1c21"; for (const x of [70, 186]) { c.fillRect(x - 14, 90, 28, 120); c.beginPath(); c.moveTo(x - 46, 100); c.lineTo(x, 36); c.lineTo(x + 46, 100); c.closePath(); c.fill(); } });
   const f2 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), matT(fl, { transparent: true })); f2.position.set(-w / 2 - 0.004, h * 0.72, 0.1); f2.rotation.y = -PI / 2; f2.castShadow = false; cuerpo.add(f2);
@@ -949,8 +957,8 @@ export async function contra(ctx) {
   // Moto estacionada (detenida, sobre su pata) con el casco en el asiento.
   const mt = moto(); mt.position.set(-1.55, 0, -1.05); mt.rotation.set(0, PI / 2 + 0.3, 0.05); scene.add(mt); mt.add(blob(1.1, 0.3));
   { const c = casco({ abierto: 0.5 }); mt.add(c); c.position.copy(mt.userData.asiento).add(V(0, 0.52, 0.05)); c.rotation.set(-0.1, -1.2, 0); c.scale.setScalar(0.8); }
-  const cj = cajaEnorme(); cj.position.set(1.5, 0, -0.4); cj.rotation.y = -0.28; scene.add(cj); cj.add(blob(1.05, 0.35));
-  const polvo = dustPuff(10, "#e9cdb2", 41); polvo.position.set(1.5, 0.05, 0.05); polvo.scale.setScalar(0.85); scene.add(polvo);
+  const cj = cajaEnorme(); cj.position.set(1.18, 0, -0.4); cj.rotation.y = -0.28; scene.add(cj); cj.add(blob(1.05, 0.35));
+  const polvo = dustPuff(10, "#e9cdb2", 41); polvo.position.set(1.18, 0.05, 0.05); polvo.scale.setScalar(0.85); scene.add(polvo);
   const co = conductor({ casco: false }); co.rotation.y = -0.12; scene.add(co); co.add(blob(0.45, 0.4));
   const tel = celu({ w: 0.2, h: 0.4 });
   const LT = enPalma(1, tel.userData.d);
@@ -1214,7 +1222,8 @@ export async function decides(ctx) {
   sombras(mesa);
   // Teléfono grande flotante (la app), a la derecha.
   const tg = telGrande(); scene.add(tg);
-  const TGP = V(0.95, 1.24, 0.42), TGR = -0.38;
+  // Grande y casi de frente: la letra de la pantalla mide 45 px o más en el cuadro.
+  const TGP = V(0.98, 1.4, 0.42), TGR = -0.2, TGS = 1.15;
   // Vaso de café en la mano izquierda del cuadro (-x): su eje va a lo largo
   // del pulgar y la palma lo rodea desde afuera (los dedos hacia adelante).
   const vaso = vasoCafe();
@@ -1235,7 +1244,7 @@ export async function decides(ctx) {
   const KV1 = sostener(cl, -1, MVc(boca.clone().addScaledVector(ejeS, -0.14), ejeS, V(0.55, 0, 0.83)), LV, PRe, { wN: 0.4, wD: 0.4 });
   // Toque de «No» con el índice derecho (+x) y el pulgar arriba.
   dedoIndice(cl, 1); const DI = leerDedos(cl, 1);
-  tg.position.copy(TGP); tg.rotation.y = TGR; tg.scale.setScalar(0.9); tg.updateMatrixWorld(true);
+  tg.position.copy(TGP); tg.rotation.y = TGR; tg.scale.setScalar(TGS); tg.updateMatrixWorld(true);
   const enTG = (u, v, h) => tg.localToWorld(V(u, v, tg.userData.d / 2 + h));
   const NO = V(-0.17, -0.38), SI = V(0.17, -0.38);
   const bSi = boton3d("Aceptar", "naranja", 0.32, 0.15), bNo = boton3d("No", "blanco", 0.24, 0.15);
@@ -1250,24 +1259,35 @@ export async function decides(ctx) {
   // Pulgar arriba: el puño junto al hombro, dedos hacia la cámara y pulgar al cielo.
   const KP = manoEn(cl, 1, enCl(0.56, 1.64 + SENT.y, 0.42), V(-1, 0, 0.3).normalize(), V(0.3, 0.0, 1).normalize(), { ...BASE, look: -0.05 });
   const REPOSO = { shRx: -0.15, shRz: 0.2, elR: -0.75 };
-  // Pantalla de la app.
-  const pintar = (est, k) => (c, W, H) => {
+  // Pantalla de la app (lienzo de 512 px de ancho: 1 px del lienzo ≈ 0.78 px
+  // del cuadro). Capas que se encadenan: una entra mientras la otra sale, así
+  // la pantalla nunca queda vacía. S = { e, ey, o, ox, os, k, ky, pill } (opacidades y corrimientos).
+  const pintar = (S) => (c, W, H) => {
     c.fillStyle = "#f4f1ec"; c.fillRect(0, 0, W, H);
-    cabeceraChat(c, W, "Ofertas", { alto: 120 });
-    const tarjeta = (y, nombre, precio, ok, a = 1) => {
+    cabeceraChat(c, W, "Ofertas", { alto: 140 });
+    const tarjeta = (y, nombre, precio, a, dx = 0, sc = 1) => {
       c.save(); c.globalAlpha = a;
-      c.fillStyle = "#ffffff"; roundRect(c, 28, y, W - 56, 290, 36); c.fill(); c.strokeStyle = "#e3ddd3"; c.lineWidth = 4; c.stroke();
-      c.fillStyle = NAR; c.beginPath(); c.arc(92, y + 74, 40, 0, 2 * PI); c.fill();
-      c.fillStyle = "#fff"; c.font = "700 32px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("DR", 92, y + 76);
-      c.fillStyle = "#6a6d75"; c.textAlign = "left"; c.font = "700 40px Poppins"; c.fillText(nombre, 150, y + 76);
-      c.fillStyle = TINTA; c.textAlign = "center"; ajustar(c, precio, 96, W - 110); c.fillText(precio, W / 2, y + 190);
-      if (ok) { c.fillStyle = "#2fb36b"; roundRect(c, W / 2 - 150, y + 300, 300, 74, 37); c.fill(); c.fillStyle = "#fff"; c.font = "700 44px Poppins"; c.fillText("Aceptada", W / 2, y + 339); }
+      c.translate(W / 2 + dx, y + 160); c.scale(sc, sc); c.translate(-W / 2, -(y + 160));
+      c.fillStyle = "#ffffff"; roundRect(c, 16, y, W - 32, 320, 40); c.fill(); c.strokeStyle = "#e3ddd3"; c.lineWidth = 4; c.stroke();
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = "#55585f"; ajustar(c, nombre, 70, W - 52); c.fillText(nombre, W / 2, y + 82);
+      c.fillStyle = TINTA; ajustar(c, precio, 100, W - 60); c.fillText(precio, W / 2, y + 222);
       c.restore();
     };
-    if (est === "oferta") tarjeta(170, "Contraoferta", "$4 / milla", false, k);
-    else if (est === "fuera") tarjeta(170 - 300 * k, "Contraoferta", "$4 / milla", false, 1 - k);
-    else if (est === "espera") { c.fillStyle = "#8a8d95"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 46px Poppins"; c.fillText("Esperando…", W / 2, 260); }
-    else if (est === "ok") tarjeta(170, "Conductor", "$2 / milla", k > 0.5, Math.min(1, k * 2));
+    if (S.e > 0) {
+      c.save(); c.globalAlpha = S.e; c.fillStyle = "#6f727a"; c.textAlign = "center"; c.textBaseline = "middle";
+      ajustar(c, "Esperando…", 72, W - 50); c.fillText("Esperando…", W / 2, 238 + S.ey); c.restore();
+    }
+    if (S.o > 0) tarjeta(180, "Contraoferta", "$4 / milla", S.o, S.ox, S.os);
+    if (S.k > 0) {
+      tarjeta(180 + S.ky, "Conductor", "$2 / milla", S.k);
+      if (S.pill > 0) {
+        c.save(); c.translate(W / 2, 180 + S.ky + 400); c.scale(S.pill, S.pill);
+        c.fillStyle = "#2fb36b"; roundRect(c, -200, -50, 400, 100, 50); c.fill();
+        c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; ajustar(c, "Aceptada", 64, 360); c.fillText("Aceptada", 0, 3);
+        c.restore();
+      }
+    }
   };
   const g4 = globo("$4 / milla", { W: 0.56, H: 0.27, cola: 1 }); scene.add(g4);
   const reloj = relojArena(); scene.add(reloj);
@@ -1313,10 +1333,18 @@ export async function decides(ctx) {
     // Teléfono grande: flota un poco.
     tg.position.copy(TGP).add(V(0, 0.02 * Math.sin(t * 1.6), 0)); tg.rotation.set(0, TGR, 0.01 * Math.sin(t * 1.2));
     // Pantalla.
-    const kO = seg(t, 33.95, 34.15), kF = seg(t, 34.95, 35.3), kE = seg(t, 35.3, 35.5), kOk = seg(t, T.ok - 0.05, T.ok + 0.25);
-    const est = kOk > 0 ? "ok" : kE >= 1 ? "espera" : kF > 0 ? "fuera" : "oferta";
-    const kk = est === "ok" ? kOk : est === "fuera" ? kF : kO;
-    tg.userData.dibujar(est + Math.round(kk * 20), pintar(est, kk));
+    // «Esperando…» → llega la contraoferta (entra con un rebote mientras el texto sube y se va) →
+    // «nah»: la tarjeta sale hacia la izquierda mientras vuelve «Esperando…» → llega «Aceptada».
+    const kO = seg(t, 33.96, 34.16), kF = seg(t, 34.95, 35.22, E.in), kE = seg(t, 35.14, 35.36, E.out), kOk = seg(t, T.ok - 0.2, T.ok, E.out);
+    const S = {
+      e: Math.max(1 - seg(t, 33.94, 34.1), kE * (1 - seg(t, T.ok - 0.22, T.ok - 0.06))),
+      ey: t < 34.5 ? -40 * seg(t, 33.94, 34.1) : 30 * (1 - kE),
+      o: kO * (1 - kF), ox: -420 * kF, os: kO < 1 ? 0.85 + 0.15 * outBack(kO, 2) : 1,
+      k: kOk, ky: 90 * (1 - kOk),
+      pill: seg(t, T.ok + 0.06, T.ok + 0.26) > 0 ? crece(seg(t, T.ok + 0.06, T.ok + 0.26), 2.2) : 0,
+    };
+    const clave = [S.e, S.ey / 10, S.o, S.ox / 10, S.os, S.k, S.ky / 10, S.pill].map((v) => Math.round(v * 20)).join(",");
+    tg.userData.dibujar(clave, pintar(S));
     // Botones: aparecen con la oferta; «Aceptar» late en «aceptas»; «No» se hunde en «niegas».
     const kb = seg(t, 33.98, 34.25) * (1 - seg(t, 35.1, 35.35));
     bSi.visible = bNo.visible = kb > 0.001;
@@ -1349,7 +1377,7 @@ export async function decides(ctx) {
     // «Aceptada»: palomita verde y confeti.
     {
       const k = clamp((t - T.pulgar) / 0.35);
-      ok.visible = k > 0; ok.position.copy(enTG(0.25, 0.42, 0.12)); ok.rotation.set(0, TGR, 0);
+      ok.visible = k > 0; ok.position.copy(enTG(0.26, 0.52, 0.12)); ok.rotation.set(0, TGR, 0);
       ok.scale.setScalar(crece(k, 2.0));
       const kc = clamp((t - T.pulgar) / 0.85);
       confeti.visible = kc > 0 && kc < 1;
@@ -1370,7 +1398,8 @@ export async function decides(ctx) {
         v.scale.setScalar(0.6 + 1.4 * k); v.material.opacity = 0.45 * Math.sin(k * PI) * (1 - kS);
       });
     }
-    camKeys(camera, t, [[33.6, [0.52, 1.37, 0.1, 6.6, 0.06, 0.07]], [36.0, [0.5, 1.37, 0.1, 6.35, 0.03, 0.07]], [38.0, [0.48, 1.39, 0.1, 6.15, 0.0, 0.07]], [39.1, [0.48, 1.4, 0.1, 6.05, -0.01, 0.07]]]);
+    // Se acerca poco (el teléfono grande no se sale por la derecha: x < 1000).
+    camKeys(camera, t, [[33.6, [0.52, 1.37, 0.1, 6.6, 0.06, 0.07]], [36.0, [0.53, 1.37, 0.1, 6.5, 0.03, 0.07]], [38.0, [0.55, 1.39, 0.1, 6.42, 0.0, 0.07]], [39.1, [0.56, 1.4, 0.1, 6.38, -0.01, 0.07]]]);
   };
   update(33.8);
   if (globalThis.__dbgC3) globalThis.__dbgC3.decides = { THREE, scene, camera, cl, tg, vaso, KV0, KV1, KN0, KN1, KP, bu, SENT };

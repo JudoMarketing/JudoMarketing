@@ -11,17 +11,18 @@
 //                            completa con el viento). A su paso el barrio se
 //                            despierta: suben las persianas, salen los letreros,
 //                            se encienden las guirnaldas y los vecinos saludan
-//                            (confeti en «economía local», 42.6). Al fondo, en
-//                            «grandes» (44.14), la torre gris de la corporación
+//                            (confeti en «economía local», 42.6). Al fondo, el
+//                            ejecutivo gris aparece de un salto frente a su torre
+//                            (43.9); en «grandes» (44.14) la torre gris
 //                            baja su cortina de un golpe, en «corporaciones»
 //                            (44.5) se apaga piso por piso y el ejecutivo gris
 //                            se cruza de brazos con su nube de lluvia encima.
-// 13 siguenos 45.55 a 54.56  «¿No necesitas una entrega? No pasa nada: síguenos.
+// 13 siguenos 45.55 a 55.36  «¿No necesitas una entrega? No pasa nada: síguenos.
 //                            Algún día completaremos una misión para ti.» El
 //                            ninja de Delivery Rush cae con su moto en una azotea
 //                            de Miami, pregunta señalando, se encoge de hombros
-//                            en «no pasa nada» (47.2), toca «Seguir
-//                            @deliveryrushfl», que cambia a «Siguiendo ✓» en
+//                            en «no pasa nada» (47.2), toca «Seguir», que
+//                            cambia a «✓ Siguiendo» en
 //                            «síguenos» (48.31), hace el saludo ninja en
 //                            «misión» (50.49) y desaparece en una nube de humo
 //                            con el logo. Desde 51.45 la tapa la tarjeta HTML.
@@ -321,10 +322,13 @@ function celular(o = {}) {
     c.fillStyle = "#17181c"; c.fillRect(0, 0, Wc, 150);
     c.fillStyle = "#ffffff"; roundRect(c, 22, 44, Wc - 44, 70, 35); c.fill();
     c.fillStyle = "#2a2b31"; c.font = "600 31px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("deliveryrushflorida.com", Wc / 2, 80);
-    c.fillStyle = DRC.naranja; c.beginPath(); c.arc(Wc / 2, 300, 92, 0, PI * 2); c.fill();
-    c.fillStyle = "#ffffff"; c.font = "700 92px Poppins"; c.fillText("DR", Wc / 2, 308);
-    c.fillStyle = "#1b1c21"; c.font = "700 58px Poppins"; c.fillText("Tu entrega", Wc / 2, 476);
-    c.font = "600 40px Poppins"; c.fillStyle = "#6a6d75"; c.fillText("hoy mismo", Wc / 2, 540);
+    // (ronda 2) «Tu entrega / hoy mismo» arriba del logo: los pulgares de la
+    // clienta pasan por la franja y 420-520 del canvas, a los lados, y ahí solo
+    // queda el logo redondo, al centro.
+    c.fillStyle = "#1b1c21"; c.font = "700 60px Poppins"; c.fillText("Tu entrega", Wc / 2, 218);
+    c.font = "600 42px Poppins"; c.fillStyle = "#6a6d75"; c.fillText("hoy mismo", Wc / 2, 280);
+    c.fillStyle = DRC.naranja; c.beginPath(); c.arc(Wc / 2, 440, 92, 0, PI * 2); c.fill();
+    c.fillStyle = "#ffffff"; c.font = "700 92px Poppins"; c.fillText("DR", Wc / 2, 448);
     const listo = kk >= 1, ap = listo ? 0 : Math.sin(clamp(kk) * PI);
     const bw = 400 - ap * 24, bh = BH - ap * 14;
     c.fillStyle = listo ? "#2fb36b" : ap > 0 ? "#e4571f" : DRC.naranja;
@@ -424,7 +428,7 @@ export async function local(ctx) {
   // ---- vecinos: dormidos frente a su tienda hasta que abre; después saludan.
   const vecinos = [];
   for (const [ti, dx, ry, o] of [
-    [0, -0.95, 0.35, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#2a1b12", piel: "#c98f62", piel2: "#b07a50", delantal: "#f5f0e6" }],
+    [0, -0.95, 0.35, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#2a1b12", piel: "#c98f62", piel2: "#b07a50" }],
     [1, 0.95, 0.3, { camisa: "#9c7bd8", pantalon: "#5a4a6a", pelo: "wavy", colorPelo: "#d9d6d0", piel: "#a8714a", piel2: "#94603c", lentes: true, manga: "skin" }],
     [2, 0.9, 0.25, { camisa: "#ffb347", pantalon: "#3a3f55", pelo: "short", colorPelo: "#1b130e", piel: "#8d5a3b", piel2: "#7a4a30", bigote: true }],
     [3, 0.95, 0.25, { camisa: "#4fb3bf", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#5a3a22", piel: "#e0b08c", piel2: "#c99470" }],
@@ -533,6 +537,11 @@ export async function local(ctx) {
   ej.scale.setScalar(EJS); ej.position.set(0.6, YP, fz + 1.2); torreG.add(ej); ej.add(blob(0.55, 0.35));
   torreG.updateMatrixWorld(true);
   const EJW = ej.getWorldPosition(V3());
+  // (ronda 2) el ejecutivo aparece de un salto («¡boing!», con polvo) cuando la
+  // cámara ya llega a la torre (43.9): en el plano del barrio su cabeza
+  // quedaba arriba, bajo los stickers.
+  const T_EJ = 43.9;
+  const polvoEj = dustPuff(10, "#b9bec6", 53); torreG.add(polvoEj); polvoEj.position.set(0.6, YP + 0.05, fz + 1.2);
   // Poses del ejecutivo: manos en la cintura (presumido) y brazos cruzados.
   const pEjA = { brow: 0.01, smile: 0.7, smileW: 1.1 };
   for (const s of [-1, 1]) alcanzar(ej, s, ej.userData.body.localToWorld(V3(s * 0.5, 0.78, 0.04)), ej.userData.body.localToWorld(V3(-s, 0, 0)).sub(ej.userData.body.localToWorld(V3())).normalize(), pEjA, { wN: 0.3 });
@@ -577,7 +586,9 @@ export async function local(ctx) {
     rayas.forEach((ry, i) => {
       const on = (t > T_LL0 && t < T_LL1) || t > T_SAL + 0.1;
       ry.visible = on && piv.visible;
-      ry.position.set(mx + 1.9 + i * 0.35 + ((t * 7 + i * 0.37) % 1) * 0.6, 0.55 + i * 0.22, LANE + (i % 2 ? 0.2 : -0.2));
+      // (ronda 2) a la altura de las ruedas (0.2 a 0.6 m) y del lado de la cámara:
+      // en pantalla quedan por debajo de los pies de los vecinos, nunca encima.
+      ry.position.set(mx + 1.9 + i * 0.35 + ((t * 7 + i * 0.37) % 1) * 0.6, 0.2 + i * 0.1, LANE + 0.15 + (i % 2 ? 0.2 : 0));
       ry.scale.x = 0.4 + vel; ry.material.opacity = 0.65 * vel;
     });
     // ---------------- la caja salta a la moto y la caja de reparto se la traga
@@ -587,7 +598,7 @@ export async function local(ctx) {
     const kJ = clamp((t - tJ0) / (tJ1 - tJ0));
     const sq = t < tJ0 ? Math.sin(seg(t, tJ0 - 0.16, tJ0, E.lin) * PI) : 0;
     if (t < tJ1 + 0.1) {
-      _v.copy(CJ0).lerp(dentro, E.inOut(kJ)); _v.y = lerp(CJ0.y, dentro.y + 0.05, kJ) + Math.sin(kJ * PI) * 1.1;
+      _v.copy(CJ0).lerp(dentro, E.inOut(kJ)); _v.y = lerp(CJ0.y, dentro.y + 0.05, kJ) + Math.sin(kJ * PI) ** 0.6 * 2.6; // (ronda 2) arco alto: pasa por encima de la cabeza de la clienta
       if (t > tJ1) _v.copy(dentro).add(_w.set(0, 0.05 - 0.35 * clamp((t - tJ1) / 0.1), 0));
       cj.position.copy(_v); cj.rotation.set(0, 0, kJ * PI * 2 * (t > tJ0 ? 1 : 0));
       const s = t > tJ1 ? 1 - clamp((t - tJ1) / 0.1) : 1;
@@ -672,6 +683,10 @@ export async function local(ctx) {
     const kCr = seg(t, W.corporaciones + 0.05, W.corporaciones + 0.45);
     const brinco = Math.sin(clamp((t - tC - 0.2) / 0.3) * PI) * (t > tC + 0.2 ? 1 : 0);
     const pe = mezcla(pEjA, pEjB, kCr);
+    const kEj = seg(t, T_EJ, T_EJ + 0.22, E.outBack);
+    ej.visible = kEj > 0.001;
+    ej.scale.set(EJS * Math.max(0.001, kEj), EJS * Math.max(0.001, kEj) * (1 + 0.12 * Math.sin(clamp((t - T_EJ) / 0.3) * PI)), EJS * Math.max(0.001, kEj));
+    polvoEj.update(seg(t, T_EJ, T_EJ + 0.6, E.lin), 1.6);
     ej.pose({ ...pe, y: 0.12 * brinco, turn: -0.35 * kCr, look: -0.35 * kCr + 0.08 * Math.sin(t * 1.3), nod: -0.12 * kCr + 0.03 * Math.sin(t * 1.7) - 0.1 * brinco,
       brow: lerp(0.01, -0.035, kCr) + 0.05 * brinco, blink: blinkAt(t, 9), cock: 0.05 * Math.sin(t * 1.1), smile: lerp(pe.smile, 1.35, brinco * 0), smileW: pe.smileW });
     respira(ej, t, 2.0, 1.4);
@@ -690,10 +705,12 @@ export async function local(ctx) {
     // 38.98 de cerca (clienta y teléfono); 39.6 se abre para la moto; desde
     // 40.5 sigue la moto y sube hasta ver el barrio; 43.6 vuela hacia la torre.
     const camK = [
-      [38.98, [XC + 1.5, 2.15, 5.3], [XC - 0.1, 1.42, -2.05]],
-      [39.5, [XC + 1.4, 2.1, 4.8], [XC - 0.1, 1.42, -2.05]],
-      [39.78, [XC + 2.1, 5.6, 11.4], [XC - 1.4, 1.05, -1.55]],
-      [40.45, [XC + 1.95, 5.6, 11.1], [XC - 1.45, 1.05, -1.55]],
+      // (ronda 2) un poco más lejos y más abajo en el cuadro: arriba, de y 240
+      // a 530, van tres stickers HTML; ninguna cabeza sube de y 560.
+      [38.98, [XC + 1.79, 2.44, 6.62], [XC - 0.1, 1.58, -2.05]],
+      [39.5, [XC + 1.67, 2.38, 6.03], [XC - 0.1, 1.58, -2.05]],
+      [39.78, [XC + 2.38, 6.46, 12.44], [XC - 1.4, 1.55, -1.55]],
+      [40.45, [XC + 2.22, 6.36, 12.11], [XC - 1.45, 1.45, -1.55]],
       [42.45, [6.6, 6.6, 15.0], [-0.9, 1.9, -3.2]],
       [43.55, [6.1, 6.5, 14.2], [-1.0, 1.95, -3.2]],
       [43.86, [4.6, 10.4, 9.6], [-4.4, 2.8, -12.5]],
@@ -714,25 +731,29 @@ export async function local(ctx) {
 }
 
 // =====================================================================
-// Escena 13 · siguenos (45.55 a 54.56)
+// Escena 13 · siguenos (45.55 a 55.36)
 // =====================================================================
-// Botón «Seguir @deliveryrushfl» / «Siguiendo ✓» (cara hacia +z).
+// Botón «Seguir» / «✓ Siguiendo» (cara hacia +z). (ronda 2) Sin el
+// «@deliveryrushfl» de abajo: en pantalla medía 12 px. El usuario ya está en
+// el sticker HTML «SÍGUENOS: @deliveryrushfl» (48.3); el botón crece y su
+// texto también.
 function botonSeguir() {
   const g = new THREE.Group();
-  const BW = 1.3, BH = 0.44, BD = 0.11;
+  const BW = 1.6, BH = 0.53, BD = 0.12;
   const base = mesh(G.box(BW + 0.06, BH + 0.06, BD, 0.2), mat("#2a2b31", { r: 0.6 })); base.position.z = -0.03; g.add(base);
   const cara = new THREE.Group(); g.add(cara);
   const tx = (listo) => canvasTex(768, 256, (c, Wd, H) => {
     c.fillStyle = listo ? "#ffffff" : DRC.naranja; roundRect(c, 0, 0, Wd, H, 120); c.fill();
     c.textAlign = "left"; c.textBaseline = "middle";
     if (listo) {
-      c.strokeStyle = DRC.naranja; c.lineWidth = 22; c.lineCap = "round"; c.lineJoin = "round";
-      c.beginPath(); c.moveTo(92, 96); c.lineTo(122, 128); c.lineTo(178, 64); c.stroke();
-      c.fillStyle = "#17181c"; c.font = "700 92px Poppins"; c.fillText("Siguiendo", 214, 100);
+      c.font = "700 108px Poppins";
+      const tw = c.measureText("Siguiendo").width, x0 = (Wd - (96 + 26 + tw)) / 2;
+      c.strokeStyle = DRC.naranja; c.lineWidth = 26; c.lineCap = "round"; c.lineJoin = "round";
+      c.beginPath(); c.moveTo(x0 + 6, H / 2 + 2); c.lineTo(x0 + 38, H / 2 + 36); c.lineTo(x0 + 92, H / 2 - 34); c.stroke();
+      c.fillStyle = "#17181c"; c.fillText("Siguiendo", x0 + 96 + 26, H / 2 + 8);
     } else {
-      c.fillStyle = "#ffffff"; c.font = "700 96px Poppins"; c.textAlign = "center"; c.fillText("Seguir", Wd / 2, 100);
+      c.fillStyle = "#ffffff"; c.font = "700 136px Poppins"; c.textAlign = "center"; c.fillText("Seguir", Wd / 2, H / 2 + 10);
     }
-    c.font = "600 50px Poppins"; c.textAlign = "center"; c.fillStyle = listo ? "#6a6d75" : "rgba(255,255,255,0.92)"; c.fillText("@deliveryrushfl", Wd / 2, 196);
   });
   const mA = new THREE.MeshStandardMaterial({ map: tx(false), roughness: 0.6, emissive: "#ffffff", emissiveMap: null, emissiveIntensity: 0 });
   const mB = new THREE.MeshStandardMaterial({ map: tx(true), roughness: 0.6 });
@@ -798,7 +819,9 @@ export async function siguenos(ctx) {
   ponDedos(nj, -1, dAg[0], dAg[0]); ponDedos(nj, 1, dAg[1], dAg[1]);
   // El botón flota a la derecha del ninja, a la altura del pecho.
   const bt = botonSeguir(); scene.add(bt);
-  const BT = V3(1.24, 1.8, 1.0); bt.position.copy(BT); bt.rotation.y = -0.18;
+  // (ronda 2) más cerca del ninja y girado hacia él: el índice llega a la cara del
+  // botón por delante (antes la mano quedaba escondida detrás).
+  const BT = V3(1.07, 1.8, 0.55), BRY = -0.78; bt.position.copy(BT); bt.rotation.y = BRY;
   bt.updateMatrixWorld(true);
   // Poses del ninja (se resuelven una vez, con la moto quieta).
   const loc = (x, y, z) => nj.localToWorld(V3(x, y, z));
@@ -896,7 +919,7 @@ export async function siguenos(ctx) {
     dedosTL(nj, 1, t, [[47.1, dAg[1]], [47.35, dAb[1]], [47.95, dAb[1]], [48.1, dSe], [48.6, dSe], [48.85, dAg[1]], [49.75, dAg[1]], [50.1, dPu[1]]]);
     dedosTL(nj, -1, t, [[46.05, dAg[0]], [46.25, dSeL], [46.85, dSeL], [47.1, dAg[0]], [47.35, dAb[0]], [47.95, dAb[0]], [48.15, dAg[0]], [49.75, dAg[0]], [50.1, dAb[0]]]);
     // ---- botón: aparece, se hunde con el dedo y cambia a «Siguiendo ✓»
-    const kA = seg(t, 47.75, 48.05, E.outBack);
+    const kA = seg(t, 47.95, 48.18, E.outBack); // (ronda 2) después del «no pasa nada»: la mano del hombro ya no lo atraviesa
     const tP = 48.33;
     const hund = Math.sin(clamp((t - tP + 0.04) / 0.22) * PI) * (t > tP - 0.04 ? 1 : 0);
     const pop = Math.sin(clamp((t - tP - 0.12) / 0.3) * PI) * (t > tP + 0.12 ? 1 : 0);
@@ -907,7 +930,7 @@ export async function siguenos(ctx) {
     const listo = t > tP + 0.1;
     bt.userData.plano.material = listo ? bt.userData.mB : bt.userData.mA;
     bt.userData.frente.material = listo ? mat("#cfd0d6", { r: 0.6 }) : mat(DRC.naranja2, { r: 0.6 });
-    bt.rotation.set(0, -0.18, 0.06 * pop);
+    bt.rotation.set(0, BRY, 0.06 * pop);
     chispas.forEach((c) => {
       const [a, v, f] = c.userData.s; const k = clamp((t - tP - 0.1) / 0.55);
       c.visible = k > 0 && k < 1;

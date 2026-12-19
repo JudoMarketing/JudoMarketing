@@ -11,9 +11,10 @@
 //                             arriba en «motivado», salta a la moto, baja el visor y arranca.
 //   6 foto       17.85–20.82  en la ventanita de una bodega (el dependiente saluda):
 //                             flash en «recoger» (19.24), polaroid con la caja en el
-//                             mostrador; barrido a la casa del cliente, flash en «entregar»
-//                             (20.01), polaroid con la caja en la puerta; las dos lado a
-//                             lado y un check verde (20.44). Las fotos son la escena de
+//                             mostrador; el conductor corre a la casa del cliente (la cámara
+//                             lo sigue, 19.4–19.84), flash en «entregar» (20.01), polaroid
+//                             con la caja en la puerta; una foto a cada lado de él y un
+//                             check verde bajo «Entregado» (20.44). Las fotos son la escena de
 //                             verdad vista desde el teléfono (se pintan una vez en una textura).
 // Todo es función de t (determinista, sin Math.random ni reloj). Las manos que
 // sostienen algo se resuelven al armar la escena (alcanzar del kit) y en
@@ -315,7 +316,7 @@ function cartelVende() {
   const tx = canvasTex(512, 320, (c, w, h) => {
     c.fillStyle = "#e7dcc5"; c.fillRect(0, 0, w, h);
     c.strokeStyle = "#a33a2c"; c.lineWidth = 14; c.strokeRect(14, 14, w - 28, h - 28);
-    c.fillStyle = "#a33a2c"; c.font = "700 104px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("SE VENDE", w / 2, h / 2 + 6);
+    c.fillStyle = "#a33a2c"; c.font = "700 90px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("SE VENDE", w / 2, h / 2 + 6);
     c.fillStyle = "rgba(120,100,70,.35)"; for (let i = 0; i < 9; i++) c.fillRect((i * 97) % w, (i * 53) % h, 40, 120);
   });
   const t = at(mesh(G.box(0.78, 0.5, 0.04, 0.02), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 })), 0.05, 1.05, 0.04); t.rotation.z = 0.1; p.add(t);
@@ -345,7 +346,7 @@ function caminoTex() {
 // Píldora «Llamando…» (sprite que mira a la cámara); los puntos se van
 // encendiendo con el tiempo.
 function pildoraLlamando() {
-  const W = 640, H = 168;
+  const W = 720, H = 168;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   let clave = -1;
@@ -358,8 +359,8 @@ function pildoraLlamando() {
     c.fillStyle = DRC.naranja; c.beginPath(); c.arc(86, H / 2, 50, 0, PI * 2); c.fill();
     c.save(); c.translate(86, H / 2); c.rotate(-0.6); c.fillStyle = "#fff";
     roundRect(c, -11, -30, 22, 60, 9); c.fill(); roundRect(c, -22, -34, 24, 18, 7); c.fill(); roundRect(c, -22, 16, 24, 18, 7); c.fill(); c.restore();
-    c.fillStyle = "#ffffff"; c.font = "700 70px Poppins"; c.textAlign = "left"; c.textBaseline = "middle";
-    c.fillText("Llamando", 160, H / 2 + 4);
+    c.fillStyle = "#ffffff"; c.font = "700 82px Poppins"; c.textAlign = "left"; c.textBaseline = "middle";
+    c.fillText("Llamando", 160, H / 2 + 5);
     const x0 = 160 + c.measureText("Llamando").width + 10;
     for (let i = 0; i < 3; i++) { c.fillStyle = i < n ? DRC.naranja : "rgba(255,255,255,.25)"; c.beginPath(); c.arc(x0 + 12 + i * 30, H / 2 + 22, 10, 0, PI * 2); c.fill(); }
     tex.needsUpdate = true;
@@ -367,8 +368,8 @@ function pildoraLlamando() {
   dibujar(0);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
   sp.renderOrder = 30;
-  sp.scale.set(1.25, 1.25 * H / W, 1);
-  sp.userData.dibujar = dibujar;
+  sp.scale.set(1.25 * W / 640, 1.25 * H / 640, 1);
+  sp.userData.dibujar = dibujar; sp.userData.W = W; sp.userData.H = H;
   return sp;
 }
 // Ondas de llamada: tres arcos que salen del teléfono, crecen y se apagan.
@@ -425,7 +426,9 @@ export async function abandonada(ctx) {
   scene.add(maleza(pts, 7, 0.75));
   const bz = buzon(); bz.position.set(2.75, 0, 3.0); bz.rotation.y = -0.25; scene.add(bz);
   const ar = arbolSeco(5); ar.position.set(-4.4, 0, -0.6); ar.scale.setScalar(1.35); scene.add(ar);
-  const cv = cartelVende(); cv.position.set(-2.7, 0, 2.6); cv.rotation.y = 0.35; scene.add(cv);
+  // «SE VENDE» clavado en el patio, a la derecha del camino: entra entero en el cuadro
+  // desde el primer plano general (a la izquierda quedaba cortado por el borde).
+  const cv = cartelVende(); cv.position.set(1.04, 0, 1.36); cv.rotation.y = -0.3; scene.add(cv);
   // Llanta vieja tirada en el pasto.
   const llanta = mesh(new THREE.TorusGeometry(0.3, 0.12, 10, 24), mat("#262427", { r: 0.9 })); llanta.rotation.set(-PI / 2 + 0.15, 0, 0.3); llanta.position.set(-3.4, 0.1, 3.6); scene.add(llanta);
   // Cerca de madera rota a los lados.
@@ -509,6 +512,9 @@ export async function abandonada(ctx) {
   const dLibre = capDedos(c);
 
   const llam = pildoraLlamando(); scene.add(llam);
+  // Tamaño y altura del globo sobre la cabeza: la letra queda de unos 50 px de alto
+  // en la pantalla de 1080x1920 (antes ~30 px) y el globo no toca la cara.
+  const LLAM_ESC = 1.85, LLAM_Y = 0.88;
   const on = ondas(); scene.add(on);
   // Polvo: al caer la caja, al huir el aburrido y al frenar el conductor.
   const polvoCaja = dustPuff(5, "#c9b98c", 11); scene.add(polvoCaja);
@@ -690,8 +696,8 @@ export async function abandonada(ctx) {
       tmp.set(0, 0, 0); telG.localToWorld(tmp);
       llam.visible = t >= T.llama;
       c.userData.head.getWorldPosition(tmp2);
-      llam.position.set(tmp2.x + 0.05, tmp2.y + 0.78, tmp2.z + 0.1);
-      llam.scale.set(1.3, 1.3 * 168 / 640, 1).multiplyScalar(crece(t, T.llama, 0.35));
+      llam.position.set(tmp2.x + 0.05, tmp2.y + LLAM_Y, tmp2.z + 0.1);
+      llam.scale.set(LLAM_ESC * llam.userData.W / 640, LLAM_ESC * llam.userData.H / 640, 1).multiplyScalar(crece(t, T.llama, 0.35));
       llam.userData.dibujar(t < T.llama ? 0 : 1 + (Math.floor((t - T.llama) / 0.3) % 3));
       on.position.copy(tmp).add(V(0.12, 0.05, 0.05)); on.quaternion.copy(camera.quaternion);
       on.visible = t >= T.llama;
@@ -971,6 +977,8 @@ export async function motivado(ctx) {
       cartel.scale.setScalar(CARTEL_ESC * s85 * (1 - 0.1 * Math.sin(PI * seg(t, T.pct, T.pct + 0.2))));
       gPct.scale.setScalar(crece(t, T.pct, 0.35));
       g85.scale.setScalar(1 + 0.08 * Math.sin(PI * seg(t, 14.97, 15.2)));
+      // El «85» va centrado en la placa (sin hueco) y se corre a la izquierda cuando entra el «%».
+      g85.position.x = lerp(0, -0.3, seg(t, T.pct - 0.04, T.pct + 0.22, E.outBack));
       chispas.position.copy(CARTEL); chispas.scale.setScalar(0.6); chispas.update(seg(t, T.pct - 0.05, T.pct + 0.75, E.lin));
       // Brillo en los ojos.
       c.userData.eyes.forEach((e, i) => {
@@ -1236,19 +1244,34 @@ export async function foto(ctx) {
   [pol1, pol2, chk].forEach((o, i) => o.traverse((m) => { if (m.isMesh) m.renderOrder += 50 + i * 4; }));
   ocultar.push(f1.c, f1.telG, f2.c, f2.telG, destello, velo, veloOsc, pol1, pol2, chk);
   const chispas = estallido(12, "#ffffff", 31, 0.12, 0.05); camera.add(chispas);
-  const T = { flash1: 19.24, flash2: 20.01, pan: 19.5, check: 20.44 };
+  // corre0–corre1: la carrera de la bodega a la casa; relevo: f2 toma el lugar de f1;
+  // sube2: saca el teléfono en la casa.
+  const T = { flash1: 19.24, flash2: 20.01, pan: 19.44, check: 20.44, corre0: 19.4, corre1: 19.84, relevo: 19.62, sube2: 19.74 };
+  f1.pos = f1.c.position.clone(); f1.rot = f1.c.rotation.y;
+  f2.pos = f2.c.position.clone(); f2.rot = f2.c.rotation.y;
+  // Punta de arriba de cada teléfono en la pose de la foto (de ahí sale la polaroid).
+  for (const f of [f1, f2]) {
+    f.c.pose(f.pFoto); f.c.updateMatrixWorld(true); f.seguir(); f.telG.updateMatrixWorld(true);
+    f.punta = f.telG.localToWorld(V(0, 0.56 * 1.95 * 0.3 / 2 + 0.03, 0));
+    f.c.pose(f.P0);
+  }
+  const polvoSale = dustPuff(5, "#e0d2bb", 37); scene.add(polvoSale);
+  const polvoLlega = dustPuff(5, "#e0d2bb", 41); scene.add(polvoLlega);
   const tmp = V(), tmp2 = V(), q = new THREE.Quaternion();
   if (globalThis.__dbgB) globalThis.__dbgB.foto = { THREE, scene, camera, f1, f2, pol1, pol2, camT, camC, rtT, rtC, cajaT, cajaC };
   // Lugar de cada polaroid en la cámara: [x, y, escala, giro].
   const SLOT_ESPERA = [-0.222, 0.175, 0.55, 0.12];
-  const SLOT1 = [-0.138, 0.04, 0.92, -0.07], SLOT2 = [0.14, 0.035, 0.92, 0.06];
+  // Al final, una a cada lado del conductor (que queda al centro), sin taparlo.
+  const SLOT1 = [-0.213, 0.13, 0.75, -0.05], SLOT2 = [0.213, 0.125, 0.75, 0.05];
+  const CHK = [0.238, -0.068];
   const D = -2.0;
   // Mueve una polaroid desde el teléfono (mundo) a su lugar en la cámara.
   const ponerPol = (t, pol, fg, t0, slotA, tB, slotB, tDev) => {
     pol.visible = t >= t0;
     if (!pol.visible) return;
-    fg.telG.updateMatrixWorld(true);
-    tmp.set(0, 0.56 * 1.95 * 0.3 / 2 + 0.03, 0); fg.telG.localToWorld(tmp); camera.worldToLocal(tmp);
+    // Sale del punto fijo donde estaba el teléfono al disparar (aunque el conductor
+    // ya baje la mano para correr, la foto no lo sigue).
+    tmp.copy(fg.punta); camera.worldToLocal(tmp);
     // Sale del canto de arriba del teléfono (0.12 s) y vuela a su lugar.
     const ks = seg(t, t0, t0 + 0.12, E.out), kv = seg(t, t0 + 0.08, t0 + 0.42, E.inOut);
     const sA = V(slotA[0], slotA[1], D);
@@ -1271,30 +1294,58 @@ export async function foto(ctx) {
     update(t) {
       pintarFotos();
       poneDep(t);
-      // Cámara: frente a la ventanita; en 19.5 corre a la casa (barrido rápido).
-      const kp = seg(t, T.pan, T.pan + 0.38, E.inOut);
+      // Cámara: frente a la ventanita; en 19.44 sigue al conductor que corre a la casa (barrido rápido).
+      // En la casa lo deja al centro del cuadro: las fotos van a sus lados.
+      const kp = seg(t, T.pan, T.pan + 0.42, E.inOut);
       const kz1 = seg(t, 17.85, 19.3, E.inOutSine), kz2 = seg(t, 19.7, 20.82, E.inOutSine);
       const [sx, sy] = shake(t, T.flash1, 0.03, 0.2), [sx2, sy2] = shake(t, T.flash2, 0.03, 0.2);
-      const x0 = XT + 0.78, x1 = XC - 0.72;
+      const x0 = XT + 0.78, x1 = XC - 1.15;
       camera.position.set(lerp(x0 + 0.75 - 0.3 * kz1, x1 - 0.45, kp) + sx + sx2, lerp(2.05, 1.9, kz1) + sy + sy2 - 0.05 * kz2, lerp(lerp(13.6, 11.4, kz1), 12.2, kp) - 0.7 * kz2);
       camera.lookAt(lerp(x0, x1, kp), 1.4, 0.6);
       camera.rotation.z += 0.06 * Math.sin(PI * kp);
       camera.updateMatrixWorld(true);
-      // Los dos fotógrafos: suben el teléfono, apuntan, ¡flash!
-      for (const [f, tf, t0] of [[f1, T.flash1, 17.85], [f2, T.flash2, 19.6]]) {
-        const ku = seg(t, t0 - 0.2, t0 + 0.25, E.out);
-        const apunta = 0.02 * Math.sin((t - t0) * 7) * (1 - seg(t, tf - 0.15, tf));
+      // El conductor: foto en la bodega, guarda el teléfono, corre a la casa (la
+      // cámara lo sigue en el barrido) y ahí saca el teléfono otra vez: ¡flash!
+      // f1 y f2 son el mismo muñeco: f1 corre hasta la mitad del barrido y f2 sigue
+      // desde el mismo punto, con la misma pose y la misma fase de la zancada.
+      const kc = seg(t, T.corre0, T.corre1, E.inOut);
+      const enCarrera = t >= T.corre0 - 0.06 && t < T.corre1 + 0.1;
+      const posC = V().lerpVectors(f1.pos, f2.pos, kc);
+      // Zancada: arranca, corre a tope a mitad del camino y frena al llegar.
+      const amp = 1.25 * seg(t, T.corre0 - 0.06, T.corre0 + 0.08) * (1 - seg(t, T.corre1 - 0.12, T.corre1 + 0.08));
+      const wr = walk(Math.max(0, t - (T.corre0 - 0.06)) * 3.4, amp);
+      const pRun = { bend: 0.22 * amp, hipL: wr.hipL, hipR: wr.hipR, knL: wr.knL, knR: wr.knR, shLx: wr.shLx * 1.5, shRx: wr.shRx * 1.5, shLz: 0.14, shRz: 0.14, elL: -0.35 - 0.8 * amp, elR: -0.35 - 0.8 * amp, y: wr.y * 1.4 };
+      f1.c.visible = f1.telG.visible = t < T.relevo;
+      f2.c.visible = f2.telG.visible = t >= T.relevo;
+      for (const [f, tf, kuA, kuB, ida] of [[f1, T.flash1, 17.65, 18.1, true], [f2, T.flash2, T.sube2, T.sube2 + 0.24, false]]) {
+        if (!f.c.visible) continue;
+        let ku = seg(t, kuA, kuB, E.out);
+        if (ida) ku *= 1 - seg(t, T.corre0 - 0.14, T.corre0 + 0.06, E.inOut); // baja el teléfono para correr
+        const apunta = 0.02 * Math.sin((t - kuA) * 7) * (1 - seg(t, tf - 0.15, tf));
         const tras = Math.sin(PI * seg(t, tf, tf + 0.18, E.lin)); // retroceso del disparo
-        const p = mezcla(f.P0, f.pFoto, ku);
-        const parpa = t > tf - 0.02 && t < tf + 0.14 ? 0.85 : blinkAt(t, f === f1 ? 2 : 5);
-        const contento = seg(t, tf + 0.15, tf + 0.4);
+        const pBase = enCarrera ? mezcla(f.P0, pRun, Math.min(1, amp / 0.5)) : f.P0;
+        const p = mezcla(pBase, f.pFoto, ku);
+        const parpa = t > tf - 0.02 && t < tf + 0.14 ? 0.85 : blinkAt(t, ida ? 2 : 5);
+        const c1 = seg(t, T.flash1 + 0.15, T.flash1 + 0.4); // contento tras la primera foto (corre sonriendo)
+        const contento = ida ? c1 : Math.max(c1 * (1 - seg(t, T.sube2, T.sube2 + 0.15)), seg(t, tf + 0.15, tf + 0.4));
         f.c.pose({ ...p, look: (p.look ?? 0) + apunta, blink: parpa, smile: lerp(0.7, 1.5, contento), smileW: lerp(0.85, 1.2, contento), brow: 0.03 * contento - 0.01 * tras });
         cejas(f.c, -0.08 * (1 - contento));
         ponDedos(f.c, f.dLibre, f.dFoto, ku);
-        respirar(f.c, t, f === f1 ? 0.3 : 1.1, 2.6, 1.2);
+        respirar(f.c, t, ida ? 0.3 : 1.1, 2.6, 1.2);
+        // Lugar y giro: de cara a la foto; en la carrera, de cara a la casa (+x).
+        f.c.position.copy(t < T.corre0 ? f1.pos : t >= T.corre1 ? f2.pos : posC);
+        const giro = t < T.corre0 ? lerp(f1.rot, PI / 2 - 0.15, seg(t, T.corre0 - 0.12, T.corre0 + 0.04, E.inOut))
+          : lerp(PI / 2 - 0.15, f2.rot, seg(t, T.corre1 - 0.14, T.corre1 + 0.06, E.inOut));
+        f.c.rotation.y = giro;
+        f.c.updateMatrixWorld(true);
         f.seguir();
-        f.telG.scale.multiplyScalar(Math.max(0.0001, E.out(seg(t, t0 - 0.2, t0 + 0.05))));
+        // El teléfono sale de la nada al subir la mano y se guarda al correr.
+        const kt = ida ? E.out(seg(t, kuA, kuA + 0.25)) * (1 - seg(t, T.corre0 - 0.14, T.corre0 - 0.02)) : E.out(seg(t, kuA - 0.04, kuA + 0.16));
+        f.telG.scale.multiplyScalar(Math.max(0.0001, kt));
+        f.telG.visible = f.c.visible && kt > 0.001;
       }
+      polvoSale.position.set(f1.pos.x + 0.15, 0.05, f1.pos.z); polvoSale.update(seg(t, T.corre0, T.corre0 + 0.5, E.lin), 1.0);
+      polvoLlega.position.set(f2.pos.x + 0.3, 0.05, f2.pos.z); polvoLlega.update(seg(t, T.corre1 - 0.08, T.corre1 + 0.45, E.lin), 0.9);
       // Flash: la luz y la estrella en el lente del teléfono que dispara.
       const fl = (tf) => { const k = (t - tf) / 0.22; return k < 0 || k > 1 ? 0 : Math.pow(1 - k, 2.2); };
       const k1 = fl(T.flash1), k2 = fl(T.flash2);
@@ -1307,12 +1358,13 @@ export async function foto(ctx) {
       ponerPol(t, pol1, f1, T.flash1 + 0.03, SLOT_ESPERA, T.flash2 + 0.3, SLOT1, T.flash1 + 0.65);
       ponerPol(t, pol2, f2, T.flash2 + 0.03, SLOT2, null, null, T.flash2 + 0.55);
       veloOsc.material.opacity = 0.45 * seg(t, T.flash2 + 0.3, T.flash2 + 0.6);
-      // Check verde que se estampa entre las dos.
+      // Check verde que se estampa debajo de «Entregado», sobre la puerta (a la
+      // derecha del conductor): no le tapa ni la cara ni el cuerpo.
       chk.visible = t >= T.check;
-      chk.position.set(0.0, -0.2, D + 0.01);
-      chk.scale.setScalar(crece(t, T.check, 0.3) * 0.95);
+      chk.position.set(CHK[0], CHK[1], D + 0.01);
+      chk.scale.setScalar(crece(t, T.check, 0.3) * 0.8);
       chk.rotation.z = -0.5 * (1 - seg(t, T.check, T.check + 0.3, E.out));
-      chispas.position.set(0.0, -0.2, D + 0.02); chispas.update(seg(t, T.check + 0.05, T.check + 0.5, E.lin));
+      chispas.position.set(CHK[0], CHK[1], D + 0.02); chispas.update(seg(t, T.check + 0.05, T.check + 0.5, E.lin));
       // Al final las dos se mecen un poco.
       if (t > T.check) { pol1.rotation.z += 0.02 * Math.sin((t - T.check) * 5); pol2.rotation.z -= 0.02 * Math.sin((t - T.check) * 5 + 1); }
     },

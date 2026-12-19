@@ -45,7 +45,7 @@ CUES = [
     (33.72, "burbuja", 1, -22, None), (34.84, "equis", 2, -22, None), (37.92, "burbuja", 2, -20, None), (38.1, "guino", 1, -20, None),
     # local: pedir, frenazo, caballito, el barrio se enciende y la torre se apaga
     (39.36, "burbuja", 1, -20, None), (39.5, "wheelie", 2, -18, None), (40.42, "wheelie", 1, -16, None),
-    (42.6, "petalos", 2, -22, None), (44.16, "torre", 1, -16, None),
+    (42.6, "petalos", 2, -22, None), (43.9, "humo", 2, -20, 0.8), (44.16, "torre", 1, -16, None),
     # síguenos: aterriza, toca «Seguir», «Siguiendo» y el humo
     (45.55, "maleta", 2, -18, None), (48.33, "burbuja", 2, -18, None), (48.43, "guino", 2, -20, None), (50.78, "humo", 1, -14, None),
 ]
