@@ -36,6 +36,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | Textos en español e inglés | `messages/es.json`, `messages/en.json` |
 | Páginas | `src/app/[locale]/` (servicios, diagnóstico, pago, salud mental, showcase) |
 | El cobro con Stripe | `src/app/api/checkout/route.ts` |
+| El Plan Citas (diseño $0, $60/mes): página `/es/citas`, cuestionario, Stripe, aprobación, pestaña Citas del portal | `docs/CITAS.md`; textos en `src/content/citas.ts` |
 | Los contratos que salen del portal | `src/content/documentos.ts` |
 | La política de servicio | `src/content/service-policy.ts` (maestro); el PDF, `public/legal/Service_Policy_and_Terms.pdf`; cómo se cambia, `docs/legal/README.md` |
 | El consentimiento de SMS de los clientes (casilla, /sms, dónde se guarda) | `docs/SMS-CONSENTIMIENTO.md`; el texto exacto, `src/lib/consentimiento-sms.ts` |

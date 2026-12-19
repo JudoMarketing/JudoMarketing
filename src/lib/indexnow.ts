@@ -18,6 +18,8 @@ export function urlsPublicas(): string[] {
   const rutas = [
     "/", "/services", "/showcase", "/about", "/contact", "/legal",
     "/es", "/es/servicios", "/es/showcase", "/es/nosotros", "/es/contacto", "/es/legal",
+    // Plan Citas (docs/CITAS.md)
+    "/booking-site", "/es/citas",
   ];
   return rutas.map((r) => `${base}${r}`);
 }

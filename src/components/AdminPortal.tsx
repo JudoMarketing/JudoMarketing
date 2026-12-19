@@ -11,6 +11,7 @@ import { getSupabase } from "@/lib/supabase";
 import Turnstile, { bloqueaEnvio, resetTurnstile } from "./Turnstile";
 import SiteDossier from "./SiteDossier";
 import IntakeInbox from "./IntakeInbox";
+import CitasPedidos from "./CitasPedidos";
 import { precio, PRECIO_ASISTENTE, PRECIO_JUDITOADS } from "@/lib/pricing";
 import { APPS_INVITADO, nombreApp, type AppInvitado } from "@/content/apps-hermanas";
 import { NOMBRE_TIPO, TIPOS_DOCUMENTO, type TipoDocumento } from "@/content/documentos";
@@ -64,6 +65,7 @@ function fallo(res: {
 type Tab =
   | "resumen"
   | "formularios"
+  | "citas"
   | "sitios"
   | "pagos"
   | "resenas"
@@ -1482,6 +1484,8 @@ export default function AdminPortal() {
                 ["resumen", "📊", "Resumen", 0, 0],
                 ["sitios", "🌐", "Websites", sitiosEnRiesgo, sites.length],
                 ["formularios", "📨", "Formularios", intakeNuevos, intakeSueltos],
+                // Plan Citas (docs/CITAS.md): los pedidos del website de $60/mes
+                ["citas", "📅", "Citas", 0, 0],
                 [
                   "documentos",
                   "📄",
@@ -2091,6 +2095,9 @@ export default function AdminPortal() {
           onCambio={loadAll}
         />
       )}
+
+      {/* ── PLAN CITAS: pedidos, borrador, cambios y aprobación ── */}
+      {tab === "citas" && <CitasPedidos flash={flash} sitios={sitiosBreves} onIrASitio={irASitio} />}
 
       {/* ── JUDITOADS: cuentas del portal de publicidad ── */}
       {tab === "juditoads" && (

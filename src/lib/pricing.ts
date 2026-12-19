@@ -134,3 +134,23 @@ export function mesesGratisPagoUnico(plan: Plan): number {
   const p = pagoUnico(plan);
   return p ? Math.max(0, Math.round(p.meses - p.total / precio(plan))) : 0;
 }
+
+/**
+ * Plan Citas (Junior, 19 de diciembre de 2026; docs/CITAS.md): website de
+ * citas con diseño $0 y hosting mensual. Sin plazo mínimo; la mensualidad
+ * empieza cuando el cliente aprueba su borrador. Los $20 se cobran una sola
+ * vez y solo si no tiene dominio. Todo sale de pricing.json: la página, el
+ * cuestionario, el checkout y la suscripción leen de aquí.
+ */
+export const PLAN_CITAS: {
+  /** Hosting mensual en dólares. */
+  mensual: number;
+  /** Pago único si no tiene dominio (registro y puesta en marcha). */
+  dominio: number;
+  /** Cambios al borrador sin costo. */
+  cambios: number;
+  /** Recordatorios por texto incluidos al mes. */
+  textosMes: number;
+  /** En cuántas horas llega el borrador por correo. */
+  horasBorrador: number;
+} = tabla.citas;

@@ -31,6 +31,12 @@ export const routing = defineRouting({
     "/pay": { es: "/pagar", en: "/pay" },
     // Consentimiento de SMS de los clientes que ya firmaron (docs/SMS-CONSENTIMIENTO.md)
     "/sms": "/sms",
+    // Plan Citas (docs/CITAS.md, 19 dic 2026): la oferta, el cuestionario y
+    // la aprobación del borrador. En español es corta a propósito, para el
+    // video: judomarketing.net/citas redirige a /es/citas (next.config.ts).
+    "/booking-site": { es: "/citas", en: "/booking-site" },
+    "/booking-site/order": { es: "/citas/pedido", en: "/booking-site/order" },
+    "/booking-site/approve": { es: "/citas/aprobar", en: "/booking-site/approve" },
     // /acepto/[code] (aceptación de contratos) no va aquí: no se traduce y
     // nunca se enlaza con <Link>, así que no necesita entrada. Meterla rompe
     // el tipado del selector de idioma, que maneja solo rutas fijas.

@@ -3,7 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
-// Versión del caché de build: 2026-12-10a (Next 16). Cambiar esta línea
+// Versión del caché de build: 2026-12-19a (Next 16). Cambiar esta línea
 // invalida el caché que Vercel restaura entre builds (next.config.ts es una
 // dependencia del build). Con Next 15 (webpack) hizo falta cuando una página
 // nueva traía clases de Tailwind y producción salía con el CSS viejo. Desde
@@ -67,6 +67,11 @@ const nextConfig: NextConfig = {
         destination: "/showcase?utm_source=business_card&utm_medium=print&utm_campaign=junior_osorio",
         permanent: false,
       },
+      // El enlace corto del video del plan Citas (docs/CITAS.md): la oferta
+      // vive en español en /es/citas y el inglés no tiene /citas. Temporal a
+      // propósito, como /card: si la campaña cambia, se cambia aquí.
+      { source: "/citas", destination: "/es/citas", permanent: false },
+      { source: "/citas/:path*", destination: "/es/citas/:path*", permanent: false },
       // El acceso ahora es de los clientes de JuditoADS; el portal de
       // vendedores se retiró. Las direcciones viejas llevan al portal nuevo.
       { source: "/login", destination: "/juditoads/login", permanent: false },

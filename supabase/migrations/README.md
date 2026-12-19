@@ -52,6 +52,16 @@ intake y /sms). Append-only: un trigger impide editar o borrar filas, también
 con la llave de servicio. Sin ella, la casilla dice «No se pudo guardar» y
 `cobros.ts` no manda textos a nadie. Detalle: `docs/SMS-CONSENTIMIENTO.md`.
 
+## `0033_plan_citas.sql`
+
+**Pendiente de aplicar.** Crea `citas_pedidos` (los pedidos del Plan Citas:
+el cuestionario en `datos`, el estado del pago, el borrador, los cambios y la
+aprobación) y el bucket privado `citas-archivos` (logo y fotos, 10 MB, solo
+imágenes y PDF). Solo admin lee; el servidor escribe con la llave de
+servicio. Sin ella, los pedidos llegan igual por correo a Junior, pero la
+pestaña Citas avisa que falta y no se puede mandar el borrador ni aprobar
+desde el portal. Detalle: `docs/CITAS.md`.
+
 ## `manual/`
 
 Cambios de datos sueltos (no de estructura) que se corrieron una vez a mano.

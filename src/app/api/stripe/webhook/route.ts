@@ -13,7 +13,8 @@
 //
 // Registro en Stripe: Developers → Webhooks → Add endpoint →
 //   https://www.judomarketing.net/api/stripe/webhook
-//   eventos: invoice.payment_failed, customer.subscription.deleted
+//   eventos: invoice.payment_failed, customer.subscription.deleted,
+//   invoice.paid y checkout.session.completed (diagnóstico y Plan Citas)
 // y el "Signing secret" (whsec_...) va en Vercel como STRIPE_WEBHOOK_SECRET.
 
 import { avisarPorTexto } from "@/lib/texto";
@@ -24,6 +25,7 @@ import { lineasDiagnostico } from "@/lib/diagnostico";
 import { DIAS_DIAGNOSTICO } from "@/lib/pricing";
 import { avisarCliente } from "@/lib/cobros";
 import { encenderSiPago } from "@/lib/sitios";
+import { correoConfirmacion, leerPedido, resumenPedido, supaCitas } from "@/lib/citas";
 
 const ADMIN = "admin@judomarketing.net";
 
@@ -74,6 +76,11 @@ export async function POST(req: NextRequest) {
     // El detalle va al log; afuera solo se dice que la firma no sirve.
     console.error("stripe/webhook: firma inválida", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Firma inválida" }, { status: 400 });
+  }
+
+  // ── Plan Citas: guardó la tarjeta (y pagó $20 si no tenía dominio) ──
+  if (evento.type === "checkout.session.completed" && (evento.data.object as Stripe.Checkout.Session).metadata?.plan === "citas") {
+    return citasCompletado(stripe, evento.data.object as Stripe.Checkout.Session);
   }
 
   // ── Pagaron el Full Diagnostic: los datos del negocio vienen en la metadata ──
@@ -183,4 +190,97 @@ export async function POST(req: NextRequest) {
 
   // Lo demás se acusa recibo y ya: Stripe reintenta si no contestamos 2xx.
   return NextResponse.json({ ok: true, ignorado: evento.type });
+}
+
+/**
+ * Plan Citas (docs/CITAS.md): Checkout terminó. En modo «payment» pagó los
+ * $20 del dominio; en modo «setup» solo guardó la tarjeta. En los dos casos
+ * la tarjeta queda como la predeterminada del cliente para la mensualidad,
+ * que se crea al aprobar el borrador (src/lib/citas.ts). El pedido pasa a
+ * «listo» una sola vez: si Stripe repite el evento, no se repiten los correos.
+ * Con metadata tipo=tarjeta es el cambio de tarjeta después de un rechazo.
+ */
+async function citasCompletado(stripe: Stripe, s: Stripe.Checkout.Session) {
+  const m = s.metadata ?? {};
+  if (s.mode === "payment" && s.payment_status !== "paid") return NextResponse.json({ ok: true, ignorado: "sin pagar todavía" });
+  if (s.status !== "complete") return NextResponse.json({ ok: true, ignorado: "sesión sin terminar" });
+  const clienteId = typeof s.customer === "string" ? s.customer : s.customer?.id ?? null;
+
+  let pm: string | null = null;
+  try {
+    if (s.mode === "setup" && s.setup_intent) {
+      const si = await stripe.setupIntents.retrieve(typeof s.setup_intent === "string" ? s.setup_intent : s.setup_intent.id);
+      pm = typeof si.payment_method === "string" ? si.payment_method : si.payment_method?.id ?? null;
+    } else if (s.payment_intent) {
+      const pi = await stripe.paymentIntents.retrieve(typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent.id);
+      pm = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id ?? null;
+    }
+    if (pm && clienteId) await stripe.customers.update(clienteId, { invoice_settings: { default_payment_method: pm } });
+  } catch (e) {
+    console.error("stripe/webhook citas: no se pudo dejar la tarjeta predeterminada", e instanceof Error ? e.message : e);
+  }
+
+  const sb = supaCitas();
+  const id = m.pedido ?? "";
+  const pedido = sb && id ? await leerPedido(sb, id) : null;
+  const ahora = new Date().toISOString();
+
+  if (m.tipo === "tarjeta") {
+    if (sb && pedido) {
+      await sb.from("citas_pedidos").update({ stripe_payment_method: pm, updated_at: ahora }).eq("id", id).select("id");
+    }
+    await avisar(
+      `💳 Plan Citas: tarjeta nueva · ${m.negocio ?? "cliente"}`,
+      "El cliente cambió su tarjeta",
+      "Junior:",
+      [`<b>${escaparHtml(m.negocio ?? "")}</b> guardó una tarjeta nueva. Ya se puede aprobar otra vez (él desde su correo o tú desde el portal, pestaña Citas).`],
+      clienteId ? `https://dashboard.stripe.com/customers/${clienteId}` : undefined
+    );
+    return NextResponse.json({ ok: true, citas: "tarjeta nueva" });
+  }
+
+  // El pedido pasa a «listo» solo una vez (desde «nuevo»).
+  let cambio = false;
+  if (sb && pedido) {
+    const { data } = await sb
+      .from("citas_pedidos")
+      .update({
+        estado: "listo",
+        stripe_customer: clienteId,
+        stripe_payment_method: pm,
+        stripe_checkout: s.id,
+        pago_hoy_cents: s.amount_total ?? 0,
+        pagado_at: ahora,
+        updated_at: ahora,
+      })
+      .eq("id", id)
+      .eq("estado", "nuevo")
+      .select("id");
+    cambio = Boolean(data?.length);
+    if (!cambio) return NextResponse.json({ ok: true, citas: "ya estaba listo" });
+  }
+
+  const correo = pedido?.contact_email ?? s.customer_details?.email ?? "";
+  const datosCliente = {
+    locale: (pedido?.locale ?? (s.locale === "es" ? "es" : "en")) as "es" | "en",
+    business_name: pedido?.business_name ?? m.negocio ?? "",
+    contact_name: pedido?.contact_name ?? s.customer_details?.name ?? "",
+    contact_email: correo,
+  };
+  if (correo) await correoConfirmacion(datosCliente, s.amount_total ?? 0).catch((e) => console.error("stripe/webhook citas: confirmación", (e as Error).message));
+
+  const hoy = (s.amount_total ?? 0) > 0 ? `pagó ${dinero(s.amount_total, s.currency)} del dominio` : "guardó su tarjeta (hoy $0)";
+  const fallo = await avisar(
+    `✅ Plan Citas · ${datosCliente.business_name || "cliente"} ${hoy}`,
+    "Pedido de website de citas listo para el borrador",
+    "Junior:",
+    [
+      `<b>${escaparHtml(datosCliente.business_name)}</b> ${hoy}. La tarjeta quedó guardada para los $60/mes, que empiezan al aprobar.`,
+      ...(pedido ? resumenPedido(pedido.datos) : ["<b>No está en la base</b> (¿falta la migración 0033?): el pedido completo llegó en el correo anterior."]),
+      "Siguiente: el borrador en menos de 1 día. Cuando esté, pega su enlace en el portal (pestaña Citas, «Mandar borrador») y le llega con el botón «Aprobar y publicar».",
+    ],
+    clienteId ? `https://dashboard.stripe.com/customers/${clienteId}` : undefined
+  );
+  await avisarPorTexto(`Judo: ✅ ${datosCliente.business_name || "Alguien"} ${hoy} en el Plan Citas. Borrador en menos de 1 día.`);
+  return NextResponse.json({ ok: true, citas: "listo", avisado: !fallo });
 }

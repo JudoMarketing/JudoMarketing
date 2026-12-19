@@ -1,0 +1,270 @@
+/* Plan Citas (/citas, /citas/pedido, /citas/aprobar). CSS propio en un archivo
+   nuevo importado desde sus componentes: un archivo nuevo no sale del caché
+   de build de Vercel con estilos viejos (CEREBRO, sección 10). Usa la serie
+   de espacios de la casa (4/8/12/16/24/32/48/64). */
+
+/* ── El teléfono de la portada: una reserva y su texto ─────────────── */
+.citas-tel {
+  position: relative;
+  width: min(100%, 300px);
+  margin-inline: auto;
+  border-radius: 40px;
+  padding: 12px;
+  background: linear-gradient(160deg, #2c2940, #15131f);
+  border: 1px solid rgba(185, 140, 255, 0.35);
+  box-shadow: 0 32px 64px -24px rgba(123, 45, 255, 0.55);
+}
+.citas-tel-pantalla {
+  border-radius: 30px;
+  overflow: hidden;
+  background: #f7f5fc;
+  color: #1b1928;
+  padding: 24px 16px 16px;
+}
+.citas-tel-isla {
+  width: 80px;
+  height: 20px;
+  margin: -12px auto 12px;
+  border-radius: 999px;
+  background: #15131f;
+}
+.citas-mes {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+.citas-mes span {
+  padding: 4px 0;
+  border-radius: 8px;
+  color: #4b4760;
+}
+.citas-mes .es-hoy {
+  background: #7b2dff;
+  color: #fff;
+}
+.citas-mes .libre {
+  background: #ebe3ff;
+  color: #3d1a8c;
+}
+.citas-horas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.citas-horas span {
+  border-radius: 10px;
+  border: 1px solid #d9ccff;
+  padding: 8px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d1a8c;
+}
+.citas-horas .elegida {
+  background: #7b2dff;
+  border-color: #7b2dff;
+  color: #fff;
+}
+.citas-reservar {
+  margin-top: 12px;
+  border-radius: 999px;
+  background: #1b1928;
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 0;
+}
+/* El texto que llega 1 hora antes: entra flotando por encima del teléfono */
+.citas-burbuja {
+  position: absolute;
+  left: -16px;
+  right: 24px;
+  bottom: -72px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(27, 25, 40, 0.96);
+  border: 1px solid rgba(185, 140, 255, 0.4);
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6);
+  color: #f5f5f7;
+  font-size: 12px;
+  line-height: 1.45;
+  animation: citas-llega 0.6s ease-out 0.9s both;
+}
+.citas-burbuja b {
+  display: block;
+  font-size: 11px;
+  color: #b98cff;
+}
+@keyframes citas-llega {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .citas-burbuja {
+    animation: none;
+  }
+}
+@media (max-width: 400px) {
+  .citas-burbuja {
+    left: -4px;
+    right: 8px;
+  }
+}
+
+/* ── El precio grande ─────────────────────────────────────────────── */
+.citas-cero {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(120deg, #fff 10%, #b98cff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Los 4 pasos ──────────────────────────────────────────────────── */
+.citas-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, #7b2dff 22%, transparent);
+  border: 1px solid color-mix(in srgb, #7b2dff 50%, transparent);
+  color: #b98cff;
+}
+
+/* ── Cuestionario ─────────────────────────────────────────────────── */
+.citas-barra {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(185, 140, 255, 0.15);
+  overflow: hidden;
+}
+.citas-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7b2dff, #b98cff);
+  transition: width 0.3s ease;
+}
+/* 16 px en todo campo: el iPhone no hace zoom (CEREBRO, regla 16) */
+.citas-campo {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(18, 17, 29, 0.7);
+  padding: 12px 16px;
+  font-size: 16px;
+  color: #f5f5f7;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.citas-campo::placeholder {
+  color: rgba(245, 245, 247, 0.4);
+}
+.citas-campo:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 1px #a855f7;
+}
+.citas-campo[aria-invalid="true"] {
+  border-color: #fbbf5a;
+}
+select.citas-campo {
+  appearance: auto;
+}
+input[type="time"].citas-campo {
+  padding: 8px 12px;
+  color-scheme: dark;
+}
+.citas-opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.citas-opcion:has(input:checked) {
+  border-color: #a855f7;
+  background: rgba(123, 45, 255, 0.14);
+}
+.citas-opcion input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #7b2dff;
+}
+.citas-fila {
+  display: grid;
+  gap: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  padding: 16px;
+  background: rgba(27, 25, 40, 0.6);
+}
+@media (min-width: 640px) {
+  .citas-fila-servicio {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+.citas-dia {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.12);
+  padding: 12px 0;
+}
+.citas-dia-horas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .citas-dia {
+    grid-template-columns: 9rem 1fr;
+  }
+}
+.citas-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(185, 140, 255, 0.4);
+  padding: 0 24px;
+  font-weight: 600;
+  color: #f5f5f7;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.citas-btn-sec:hover {
+  border-color: #b98cff;
+  background: rgba(123, 45, 255, 0.12);
+}
+.citas-btn-sec:disabled,
+.svc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

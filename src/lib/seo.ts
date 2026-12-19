@@ -1,5 +1,6 @@
 import { DIAS_DIAGNOSTICO, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
 import type { Metadata } from "next";
+import { dictCitas } from "@/content/citas";
 
 /**
  * SEO por página: título único con keywords, descripción, canonical y
@@ -21,6 +22,8 @@ type PageKey =
   | "websiteDesignMiami"
   | "restaurantWebsites"
   | "bookingWebsites"
+  // Plan Citas (docs/CITAS.md, 19 dic 2026)
+  | "citas"
   // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026)
   | "seo"
   | "googleAds"
@@ -41,6 +44,7 @@ const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   websiteDesignMiami: { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami" },
   restaurantWebsites: { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes" },
   bookingWebsites: { en: "/booking-websites", es: "/es/paginas-web-con-citas" },
+  citas: { en: "/booking-site", es: "/es/citas" },
   seo: { en: "/seo", es: "/es/posicionamiento-web" },
   googleAds: { en: "/google-ads", es: "/es/publicidad-en-google" },
   socialAds: { en: "/social-media-ads", es: "/es/anuncios-en-redes-sociales" },
@@ -55,6 +59,8 @@ export function urlDe(page: PageKey | "home", locale: string): string {
 }
 
 const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: string }>> = {
+  // Plan Citas: los textos viven con los de la página (src/content/citas.ts).
+  citas: { en: dictCitas("en").meta, es: dictCitas("es").meta },
   // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, sección 3, 14
   // dic 2026): sin Miami, la búsqueda al principio, título de 60 caracteres o
   // menos y descripción de 155 o menos. Los precios salen de pricing.json.

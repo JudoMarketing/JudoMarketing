@@ -14,7 +14,7 @@
  * presupuesto mínimo de anuncios) también salen de pricing.json.
  */
 import { SITE_URL } from "@/lib/seo";
-import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
+import { DIAS_DIAGNOSTICO, PLAN_CITAS, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
 import { nombresDeEjemplos, nombresDeSitios } from "@/content/landings";
 import { FICHAS } from "@/content/servicios";
 
@@ -66,6 +66,7 @@ Current prices: ${SITE_URL}/services (Spanish: ${SITE_URL}/es/servicios)
 - [Website design in Miami](${SITE_URL}/website-design-miami) · [Diseño de páginas web en Miami](${SITE_URL}/es/diseno-paginas-web-miami). Examples: ${nombresDeEjemplos("websiteDesignMiami").join(", ")}.
 - [Restaurant websites with online ordering on your own site](${SITE_URL}/restaurant-websites) · [Páginas web para restaurantes](${SITE_URL}/es/paginas-web-restaurantes). Examples: ${nombresDeEjemplos("restaurantWebsites").join(", ")}.
 - [Websites with online booking for barbershops, salons, clinics and therapists](${SITE_URL}/booking-websites) · [Páginas web con sistema de citas](${SITE_URL}/es/paginas-web-con-citas). Examples: ${nombresDeEjemplos("bookingWebsites").join(", ")}.
+- [Booking Plan: a booking website with $0 design, you only pay ${usd(PLAN_CITAS.mensual)} a month for hosting](${SITE_URL}/booking-site) · [Plan Citas: website de citas con diseño $0](${SITE_URL}/es/citas). Draft in under 1 day, up to ${PLAN_CITAS.cambios} free changes, the monthly fee starts when the client approves the draft, no minimum term; ${usd(PLAN_CITAS.dominio)} one time only without a domain.
 - [Websites for mental health clinics and ABA therapy providers](${SITE_URL}/mental-health) · [Páginas web para salud mental y terapia ABA](${SITE_URL}/es/salud-mental)
 
 ### About us

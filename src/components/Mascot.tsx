@@ -29,7 +29,9 @@ const VISTO_KEY = "judo-lang-chosen";
  * tapaba el texto de la casilla de SMS (o el botón de abajo) en el teléfono,
  * y esas páginas las revisa Twilio (docs/SMS-CONSENTIMIENTO.md).
  */
-const PORTALES = ["/admin", "/sms", "/acepto", "/intake"];
+// El cuestionario y la aprobación del Plan Citas, por lo mismo: la mascota
+// tapaba los botones de abajo en el teléfono.
+const PORTALES = ["/admin", "/sms", "/acepto", "/intake", "/booking-site/order", "/booking-site/approve"];
 
 /** Lo que se toca: si hay uno debajo de la mascota, ella se esconde. */
 const TOCABLE = "a, button, input, textarea, select, label, summary, [role='button'], form";

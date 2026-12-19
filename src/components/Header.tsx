@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NavLink from "./NavLink";
@@ -41,6 +41,9 @@ export default function Header() {
   const [apps, setApps] = useState(false);
   const cajaApps = useRef<HTMLDivElement>(null);
   const diagnostico = t("diagnostic", { price: usd(PRECIO_DIAGNOSTICO) });
+  // El cuestionario del Plan Citas va sin salidas: mientras alguien llena, la
+  // única puerta es el logo (CEREBRO, regla 41; docs/CITAS.md).
+  const enfoque = usePathname() === "/booking-site/order";
 
   // La lista de apps se cierra al pulsar fuera o con Escape.
   useEffect(() => {
@@ -58,6 +61,19 @@ export default function Header() {
       document.removeEventListener("keydown", escape);
     };
   }, [apps]);
+
+  if (enfoque) {
+    return (
+      <header className="sticky top-0 z-50 border-b border-judo-lilac/15 bg-judo-black/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center px-4 py-3 sm:px-6">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <Image src="/brand/logo-white-transparent.png" alt="" width={56} height={56} priority className="h-10 w-10 object-contain sm:h-14 sm:w-14" />
+            <span className="sr-only">Judo Marketing</span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-judo-lilac/15 bg-judo-black/85 backdrop-blur">

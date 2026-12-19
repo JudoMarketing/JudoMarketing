@@ -20,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami", priority: 0.9 },
     { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes", priority: 0.8 },
     { en: "/booking-websites", es: "/es/paginas-web-con-citas", priority: 0.8 },
+    // Plan Citas: diseño $0 y hosting mensual (docs/CITAS.md, 19 dic 2026)
+    { en: "/booking-site", es: "/es/citas", priority: 0.9 },
     { en: "/showcase", es: "/es/showcase", priority: 0.8 },
     { en: "/about", es: "/es/nosotros", priority: 0.8 },
     { en: "/contact", es: "/es/contacto", priority: 0.8 },
