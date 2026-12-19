@@ -531,8 +531,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Siempre
 
-- **Delivery Rush se ubica en «Florida» (19 dic 2026).** Nunca «Miami-Dade» ni
-  «Miami» en textos, voz, pantalla ni hashtags de Delivery Rush.
+- **Delivery Rush se ubica en «Florida» (19 dic 2026).** Nunca «Miami-Dade» en
+  textos, voz, pantalla ni hashtags de Delivery Rush.
 
 - **Ver cada versión junto con el auditor (18 dic 2026).** «Cada vez que el
   auditor lo vaya a ver muéstramelo también». Cada render que va al
