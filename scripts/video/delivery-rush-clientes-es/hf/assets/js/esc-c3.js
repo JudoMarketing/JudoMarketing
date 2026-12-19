@@ -1,8 +1,8 @@
 // Escenas 7 a 10 de «Delivery Rush: clientes» (agente C, 18 dic 2026; guion v5).
 //  contacto 20.82 a 25.45 «Y siempre estás en contacto directo con él… …o ella.»
 //           De espaldas, al teléfono, con globos de chat que van y vienen. En
-//           «él» (22.95) se queda quieta; pausa; en «…o» (24.31) se voltea: es
-//           una conductora de pelo corto, maquillada, que sonríe y guiña en
+//           «él» (22.95) se queda quieta; pausa; desde 23.92 se voltea (0.66 s): es
+//           una conductora con gorra DR y pelo corto, maquillada, que sonríe y guiña en
 //           «ella» (24.6). Junior: «quiero que la gente vea que también hay
 //           mujeres en nuestro staff» (linda y profesional, nunca caricatura).
 //  oferta   25.45 a 28.2  «Inicia tu oferta desde dos dólares la milla.»
@@ -155,6 +155,16 @@ function pulgarArriba(m, s) {
 function pulgarDentro(m, s) {
   const th = m.userData.arms[s].hand.children[1];
   th.position.set(-s * 0.03, 0.02, 0.075); th.quaternion.setFromUnitVectors(V(0, 1, 0), V(-s * 0.2, -1, 0.3).normalize());
+}
+// Pulgar sobre la pantalla del teléfono que sostiene (enPalma con grosor d,
+// corrimiento dy y ancho w): rodea el canto del lado del pulgar y apoya la
+// yema en la pantalla (auditor caras v3: el teléfono descansaba sobre el puño).
+function pulgarPantalla(m, s, d, dy, w, aire = 0.006) {
+  const th = m.userData.arms[s].hand.children[1];
+  const x = -s * (0.083 + d + aire + 0.026);
+  const raiz = V(x, dy + w / 2 - 0.012, -0.01), punta = V(x, dy + w / 2 - 0.07, 0.07);
+  const dir = punta.clone().sub(raiz).normalize();
+  th.position.copy(raiz).addScaledVector(dir, 0.0375); th.quaternion.setFromUnitVectors(V(0, 1, 0), dir.negate());
 }
 // Estado de los dedos y el pulgar (para guardarlo y volver a ponerlo).
 function leerDedos(m, s) {
@@ -440,92 +450,133 @@ function conductora() {
   const oro = mat("#f1c75b", { r: 0.3, m: 0.8 });
   for (const o of head.children) if (o.isGroup && Math.abs(Math.abs(o.position.x) - 0.43) < 1e-3 && Math.abs(o.position.y + 0.03) < 1e-3) {
     const s = Math.sign(o.position.x);
-    o.add(at(mesh(G.sph(0.016, 12), oro), 0.03 * s, -0.07, 0.004));
-    o.add(at(mesh(G.cyl(0.004, 0.004, 0.03, 6), oro), 0.033 * s, -0.09, 0.004));
-    o.add(at(mesh(G.sph(0.019, 12), oro), 0.034 * s, -0.112, 0.004));
+    // Oreja un poco más afuera y girada hacia el frente: de frente se ve el
+    // lóbulo junto a la mejilla (antes quedaba tapado y el arete parecía colgar en el aire).
+    o.position.x = 0.448 * s; o.rotation.y = 0.6 * s;
+    // Ronda 3 (auditor: de frente colgaban por debajo de la oreja, en el aire):
+    // botón sobre la cara de afuera del lóbulo y una gotita corta pegada a él.
+    o.add(at(mesh(G.sph(0.015, 12), oro), 0.036 * s, -0.064, 0.022));
+    o.add(at(mesh(G.cyl(0.0035, 0.0035, 0.018, 6), oro), 0.038 * s, -0.079, 0.022));
+    o.add(at(mesh(G.sph(0.016, 12), oro), 0.04 * s, -0.093, 0.022));
   }
-  // --- pelo: un solo peinado que se ve igual de espaldas y de frente: melena
-  // corta (bob a la mandíbula) metida detrás de las orejas, con raya al lado,
-  // volumen arriba y flequillo de lado que cae en diagonal hacia la sien +x sin
-  // tapar las cejas. Es una sola superficie: sobre el cráneo hasta el ecuador y
-  // de ahí cae recta atrás hasta la nuca, con la punta curvada hacia adentro
-  // (canto redondo, sin sierra ni mechones sueltos). Sin patillas: las orejas y
-  // los aretes quedan a la vista.
-  const pelo = new THREE.Group(); pelo.name = "pelo"; head.add(pelo);
-  {
-    const LIM = [[-180, 2.22], [-150, 2.2], [-128, 2.16], [-114, 2.06], [-105, 1.62], [-99, 1.36], [-90, 1.3], [-78, 1.31], [-68, 1.3], [-58, 1.1], [-48, 0.82], [-38, 0.64], [-26, 0.62], [-12, 0.7], [0, 0.8], [12, 0.87], [24, 0.92], [36, 1.0], [48, 1.12], [58, 1.28], [66, 1.42], [74, 1.42], [84, 1.33], [94, 1.32], [99, 1.36], [105, 1.62], [114, 2.06], [128, 2.16], [150, 2.2]];
-    const nL = LIM.length, azs = LIM.map((q) => (q[0] * PI) / 180), ls = LIM.map((q) => q[1]);
-    // Catmull-Rom periódica sobre el azimut.
-    const L = (az) => {
+  // --- gorra de Delivery Rush y pelo corto (ronda 3; auditor caras v3: de
+  // espaldas se leía una melena tipo casco, de perfil pelo largo y de frente
+  // pelo corto peinado atrás: parecían tres personas, y el bob ya decía
+  // «mujer» antes de voltear). Ahora lleva la gorra negra de la marca (franja
+  // naranja y «DR») y debajo el mismo pelo corto en las tres vistas: nuca
+  // corta en puntitas, patillas cortas delante de la oreja y una franja fina
+  // sobre la oreja (la oreja queda libre: el pelo no la atraviesa). De espaldas
+  // no se sabe si es hombre o mujer; al voltear se ven el maquillaje, las
+  // pestañas y los aretes. Una sola malla de pelo y una de gorra, hijas de la
+  // cabeza: idénticas en cada cuadro del giro.
+  const SKC = [0.46, 0.46 * 1.02, 0.46 * 0.96];
+  const sobreC = (az, th, T) => {
+    const d = V(Math.sin(th) * Math.sin(az), Math.cos(th), Math.sin(th) * Math.cos(az));
+    return d.multiplyScalar(1 / Math.sqrt((d.x / SKC[0]) ** 2 + (d.y / SKC[1]) ** 2 + (d.z / SKC[2]) ** 2) + T);
+  };
+  // Curva periódica en el azimut por llaves [grados, valor] (Catmull-Rom).
+  const periodica = (K) => {
+    const azs = K.map((q) => (q[0] * PI) / 180), vs = K.map((q) => q[1]), n = K.length;
+    return (az) => {
       let a = az; while (a < azs[0]) a += 2 * PI; while (a >= azs[0] + 2 * PI) a -= 2 * PI;
-      let i = 0; while (i < nL - 1 && a >= azs[i + 1]) i++;
-      const a0 = azs[i], a1 = i + 1 < nL ? azs[i + 1] : azs[0] + 2 * PI, k = (a - a0) / (a1 - a0);
-      const p0 = ls[(i - 1 + nL) % nL], p1 = ls[i], p2 = ls[(i + 1) % nL], p3 = ls[(i + 2) % nL];
+      let i = 0; while (i < n - 1 && a >= azs[i + 1]) i++;
+      const a0 = azs[i], a1 = i + 1 < n ? azs[i + 1] : azs[0] + 2 * PI, k = (a - a0) / (a1 - a0);
+      const p0 = vs[(i - 1 + n) % n], p1 = vs[i], p2 = vs[(i + 1) % n], p3 = vs[(i + 2) % n];
       return 0.5 * (2 * p1 + (-p0 + p2) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k * k + (-p0 + 3 * p1 - 3 * p2 + p3) * k * k * k);
     };
-    const SK = [0.46, 0.46 * 1.02, 0.46 * 0.96], TH = 1.5, AZR = -0.6;
-    const NA = 220, NT = 60, pos = [], col = [], idx = [];
-    const cB = new THREE.Color(PELO), cL = new THREE.Color(CLARO), cO = new THREE.Color(OSC), cc = new THREE.Color();
-    // Grosor del pelo en (az, th) y su tono (deja el color en cc).
-    const grosor = (az, th, u) => {
-      const fr = Math.cos(az);
-      const fz = clamp((fr - 0.05) / 0.4) * clamp((az - AZR) / 0.25) * clamp((1.45 - az) / 0.3);
-      let T = 0.03 + 0.09 * Math.exp(-(((th - 0.3) / 0.62) ** 2)) * (0.85 + 0.15 * -fr) + 0.025 * clamp(-fr * 1.5) * clamp((th - 0.9) / 0.5);
-      // Copete junto a la raya (del lado del flequillo) y flequillo grueso de canto redondo.
-      T += 0.04 * Math.exp(-(((az - AZR - 0.4) / 0.4) ** 2)) * Math.exp(-(((th - 0.5) / 0.34) ** 2));
-      T = lerp(T, Math.max(T, 0.048), fz * clamp((th - 0.45) / 0.3));
-      // Raya: un surco fino desde la coronilla hasta la frente.
-      const dR = Math.abs(Math.atan2(Math.sin(az - AZR), Math.cos(az - AZR))) * Math.sin(Math.max(th, 0.05));
-      const raya = Math.exp(-((dR / 0.018) ** 2)) * clamp((th - 0.08) / 0.15) * (fr > 0 ? 1 : 0);
-      T -= 0.02 * raya;
-      // Mechas: surcos en el sentido del peinado (atrás, de la coronilla hacia abajo;
-      // al frente, en diagonal de la raya hacia la sien +x; del otro lado de la raya, hacia -x).
-      const lado = az < AZR && fr > 0 ? -1 : 1;
-      const fase = (az - 1.5 * fz * (th - 0.35) + (lado < 0 ? 0.6 * (th - 0.3) : 0)) * 26 + 1.2 * Math.sin(Math.min(th, TH) * 5);
-      const surco = Math.pow(0.5 + 0.5 * Math.cos(fase), 4);
-      T += 0.005 * (0.4 - surco) * clamp(u * 3);
-      const luz = Math.exp(-(((th - 0.55) / 0.35) ** 2)) * (0.5 + 0.5 * Math.max(0, Math.cos(az + 0.3)));
-      cc.copy(cB).lerp(cL, 0.45 * luz * (1 - surco)).lerp(cO, 0.5 * surco + 0.6 * raya);
-      return T;
-    };
-    const sobre = (az, th, T) => {
-      const d = V(Math.sin(th) * Math.sin(az), Math.cos(th), Math.sin(th) * Math.cos(az));
-      const re = 1 / Math.sqrt((d.x / SK[0]) ** 2 + (d.y / SK[1]) ** 2 + (d.z / SK[2]) ** 2);
-      return d.multiplyScalar(re + T);
-    };
-    const punto = (az, u) => {
-      const Lz = L(az), th = u * Lz;
-      if (Lz <= TH + 0.02 || th <= TH) {
-        let T = grosor(az, th, u);
-        // Sobre el cráneo: si aquí termina, los últimos 0.1 rad bajan hasta la piel.
-        if (Lz <= TH + 0.02) { const e = (Lz - th) / 0.1; if (e < 1) T *= Math.sqrt(Math.max(0, 1 - (1 - e) * (1 - e))); }
-        return sobre(az, th, T + 0.0035);
-      }
-      // Cae recto desde el ecuador; la punta se curva hacia adentro (cuarto de círculo).
-      const T = grosor(az, TH, u), pH = sobre(az, TH, T + 0.0035);
-      const R = 0.47, cae = (th - TH) * R, Lc = (Lz - TH) * R, rc = Math.min(0.05, Lc * 0.6), recto = Lc - rc * 1.2;
-      const hz = V(pH.x, 0, pH.z).normalize();
-      let dy = cae, din = -0.15 * clamp(cae / 0.3); // se abre un poco hacia abajo (línea A)
-      if (cae > recto) { const f = clamp((cae - recto) / (Lc - recto)) * PI * 0.5; dy = recto + rc * Math.sin(f); din = -0.15 * clamp(recto / 0.3) + rc * (1 - Math.cos(f)) * 1.6; }
-      return pH.add(V(0, -dy, 0)).addScaledVector(hz, -din);
-    };
-    pos.push(...punto(0, 0).toArray()); col.push(cc.r, cc.g, cc.b);
-    for (let j = 1; j <= NT; j++) {
-      const v = j / NT, u = 1 - Math.pow(1 - v, 1.35);
-      for (let i = 0; i < NA; i++) { const p = punto(-PI + (2 * PI * i) / NA, u); pos.push(p.x, p.y, p.z); col.push(cc.r, cc.g, cc.b); }
+  };
+  const simetrica = (K) => periodica([...K.slice(1).reverse().filter((q) => q[0] < 180).map((q) => [-q[0], q[1]]), ...K].sort((a, b) => a[0] - b[0]));
+  // Capa sobre el cráneo: anillos de th0(az) a th1(az), sin costura en el azimut.
+  const capa = (NA, NT, th0, th1, T, tono) => {
+    const pos = [], col = [], idx = [], cc = new THREE.Color();
+    for (let j = 0; j <= NT; j++) for (let i = 0; i < NA; i++) {
+      const az = -PI + (2 * PI * i) / NA, a = th0(az), b = th1(az), u = j / NT, th = a + (b - a) * u;
+      const p = sobreC(az, th, T(az, th, b)); pos.push(p.x, p.y, p.z);
+      tono(az, th, b, cc); col.push(cc.r, cc.g, cc.b);
     }
-    const id = (j, i) => 1 + (j - 1) * NA + (((i % NA) + NA) % NA);
-    for (let i = 0; i < NA; i++) idx.push(0, id(1, i), id(1, i + 1));
-    for (let j = 1; j < NT; j++) for (let i = 0; i < NA; i++) { const a = id(j, i), b = id(j, i + 1), c = id(j + 1, i), d = id(j + 1, i + 1); idx.push(a, c, b, b, c, d); }
+    const id = (j, i) => j * NA + ((i + NA) % NA);
+    for (let j = 0; j < NT; j++) for (let i = 0; i < NA; i++) idx.push(id(j, i), id(j + 1, i), id(j, i + 1), id(j, i + 1), id(j + 1, i), id(j + 1, i + 1));
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx); geo.computeVertexNormals(); normalesSanas(geo);
-    const casquete = mesh(geo, new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }));
-    pelo.add(casquete);
-    m.userData.limPelo = L;
+    return geo;
+  };
+  const pelo = new THREE.Group(); pelo.name = "pelo"; head.add(pelo);
+  // Borde de la gorra (th desde arriba): alta al frente (deja la frente y las
+  // cejas libres bajo la visera) y más baja atrás.
+  const LC = simetrica([[0, 0.86], [40, 0.92], [70, 1.06], [95, 1.2], [130, 1.4], [180, 1.48]]);
+  // Pelo corto: un filo bajo la visera, patilla corta delante de la oreja,
+  // franja fina sobre la oreja y nuca corta en puntitas.
+  const LP0 = simetrica([[0, 1.0], [35, 1.06], [52, 1.24], [62, 1.56], [69, 1.66], [75, 1.52], [81, 1.35], [92, 1.32], [103, 1.35], [113, 1.6], [126, 1.86], [150, 1.98], [180, 2.02]]);
+  const LP = (az) => { const b = Math.abs(az); return LP0(az) + 0.05 * Math.pow(0.5 + 0.5 * Math.cos(az * 21), 3) * clamp((b - 2.05) / 0.35); };
+  {
+    const cB = new THREE.Color(PELO), cL = new THREE.Color(CLARO), cO = new THREE.Color(OSC);
+    const T = (az, th, b) => {
+      const surco = Math.pow(0.5 + 0.5 * Math.cos(az * 46 + 1.5 * Math.sin(th * 4)), 4);
+      let t = 0.017 + 0.004 * (0.4 - surco);
+      const e = (b - th) / 0.07; if (e < 1) t *= Math.sqrt(Math.max(0, 1 - (1 - e) * (1 - e))); // canto redondo hasta la piel
+      return t + 0.0015;
+    };
+    const tono = (az, th, b, cc) => {
+      const surco = Math.pow(0.5 + 0.5 * Math.cos(az * 46 + 1.5 * Math.sin(th * 4)), 4);
+      cc.copy(cB).lerp(cL, 0.3 * (1 - surco) * clamp((b - th) / 0.15)).lerp(cO, 0.45 * surco);
+    };
+    pelo.add(mesh(capa(240, 46, () => 0.5, LP, T, tono), new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.62, side: THREE.DoubleSide })));
   }
-  sombras(pelo);
-  m.userData.pelo = pelo;
+  const gorra = new THREE.Group(); gorra.name = "gorra"; head.add(gorra);
+  {
+    // Copa de seis paneles: frente alto y armado, borde enrollado que se apoya en el pelo.
+    const TG = (az, th, b) => {
+      const fr = Math.max(0, Math.cos(az));
+      let t = 0.042 + 0.012 * Math.cos(Math.min(th, 1.4)) + 0.05 * fr * fr * Math.exp(-(((th - 0.5) / 0.38) ** 2));
+      const e = clamp((th - (b - 0.07)) / 0.07); t = lerp(t, 0.022, e * e);
+      return t;
+    };
+    const negro = new THREE.Color("#1c1d22"), costura = new THREE.Color("#2c2e35");
+    const tono = (az, th, b, cc) => {
+      let d = 1; for (let k = 0; k < 6; k++) { const a = az - (k * PI) / 3; d = Math.min(d, Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * Math.sin(Math.max(th, 0.05))); }
+      cc.copy(negro).lerp(costura, Math.exp(-((d / 0.007) ** 2)) * clamp((th - 0.12) / 0.1) * (1 - clamp((th - (b - 0.16)) / 0.04)));
+    };
+    const copa = mesh(capa(200, 44, () => 0.0, LC, TG, tono), new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.58, side: THREE.DoubleSide }));
+    gorra.add(copa);
+    // Franja naranja alrededor, justo arriba del borde.
+    const nar = new THREE.Color(NAR);
+    gorra.add(mesh(capa(200, 4, (az) => LC(az) - 0.15, (az) => LC(az) - 0.075, (az, th) => TG(az, th, LC(az)) + 0.0022, (az, th, b, cc) => cc.copy(nar)), new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })));
+    // Botón de arriba.
+    const bt = mesh(G.sph(0.034, 16), mat("#1c1d22", { r: 0.55 })); bt.scale.set(1, 0.45, 1); bt.position.copy(sobreC(0, 0, TG(0, 0, LC(0)))); gorra.add(bt);
+    // Visera: sale del borde de adelante, recta hacia el frente con una caída
+    // suave y los lados curvados hacia abajo; canto naranja.
+    const NAv = 44, NR = 10, AZV = 1.32, pos = [], idx = [], canto = [];
+    const pv = (az, s, abajo) => {
+      const P0 = sobreC(az, LC(az), 0.022), h = V(P0.x, 0, P0.z).normalize();
+      const largo = 0.25 * Math.pow(Math.max(0, Math.cos((az / AZV) * PI * 0.5)), 0.55);
+      const g = 0.016 * Math.min(1, largo / 0.06);
+      return P0.addScaledVector(h, s * largo).add(V(0, -s * largo * 0.12 - 0.07 * (az / AZV) ** 2 * s - (abajo ? g : 0), 0));
+    };
+    for (const abajo of [0, 1]) for (let i = 0; i <= NAv; i++) for (let j = 0; j <= NR; j++) { const p = pv(-AZV + (2 * AZV * i) / NAv, j / NR, abajo); pos.push(p.x, p.y, p.z); }
+    const id = (k, i, j) => k * (NAv + 1) * (NR + 1) + i * (NR + 1) + j;
+    for (let i = 0; i < NAv; i++) for (let j = 0; j < NR; j++) { idx.push(id(0, i, j), id(0, i, j + 1), id(0, i + 1, j), id(0, i + 1, j), id(0, i, j + 1), id(0, i + 1, j + 1)); idx.push(id(1, i, j), id(1, i + 1, j), id(1, i, j + 1), id(1, i + 1, j), id(1, i + 1, j + 1), id(1, i, j + 1)); }
+    const gv = new THREE.BufferGeometry(); gv.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gv.setIndex(idx); gv.computeVertexNormals();
+    const visera = mesh(gv, mat("#1c1d22", { r: 0.55, side: THREE.DoubleSide })); visera.castShadow = false; gorra.add(visera);
+    for (let i = 0; i <= 48; i++) { const az = -AZV * 0.97 + (2 * AZV * 0.97 * i) / 48, a = pv(az, 1, 0), b = pv(az, 1, 1); canto.push(a.add(b).multiplyScalar(0.5)); }
+    const ct = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(canto), 80, 0.0095, 8, false), mat(NAR, { r: 0.5 })); ct.castShadow = false; gorra.add(ct);
+    // «DR» al frente de la copa (proyectado de frente: se lee igual desde la cámara).
+    const tex = canvasTex(256, 160, (c) => {
+      c.clearRect(0, 0, 256, 160); c.font = "800 118px Poppins"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineJoin = "round"; c.lineWidth = 10; c.strokeStyle = "#f5f5f7"; c.strokeText("DR", 128, 86); c.fillStyle = NAR; c.fillText("DR", 128, 86);
+    });
+    const gl = new THREE.PlaneGeometry(0.21, 0.13, 16, 10), lp = gl.attributes.position, cy = 0.43;
+    for (let i = 0; i < lp.count; i++) {
+      const x = lp.getX(i), y = lp.getY(i) + cy; let z = 0.3;
+      for (let k = 0; k < 8; k++) { const d = V(x, y, z).normalize(), th = Math.acos(clamp(d.y, -1, 1)), az = Math.atan2(d.x, d.z), r = sobreC(az, th, TG(az, th, LC(az)) + 0.003).length(); z = Math.sqrt(Math.max(0, r * r - x * x - y * y)); }
+      lp.setXYZ(i, x, y, z);
+    }
+    gl.computeVertexNormals();
+    const logo = new THREE.Mesh(gl, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    logo.renderOrder = 2; gorra.add(logo);
+  }
+  sombras(pelo); sombras(gorra);
+  m.userData.pelo = pelo; m.userData.gorra = gorra;
   return m;
 }
 // Guiño: el ojo del lado s se cierra (k 0..1) y su ceja baja un poco.
@@ -717,9 +768,13 @@ export async function contacto(ctx) {
   const m = conductora(); m.position.set(0, PISO, 0); scene.add(m);
   m.add(blob(0.5, 0.4));
   // El teléfono es hijo de la mano del lado -x (su derecha): no flota ni desaparece.
-  const tel = celu({ w: 0.19, h: 0.38 });
+  // Ronda 3 (auditor: de frente se veía la pantalla y el teléfono quedaba al
+  // costado del puño): más chico, corrido hacia los dedos (que lo rodean por el
+  // canto) y con la pantalla contra la oreja, un poco hacia atrás: desde la
+  // cámara se ve el dorso negro del teléfono, no la pantalla.
+  const tel = celu({ w: 0.16, h: 0.32 });
   const hand = m.userData.arms, manoT = hand[-1].hand;
-  const LT = enPalma(-1, tel.userData.d, { dy: -0.015, aire: 0.004 });
+  const LT = enPalma(-1, tel.userData.d, { dy: -0.055, aire: 0.004 });
   manoT.add(tel); ponerMatriz(tel, LT);
   tel.userData.dibujar("llamada", (c, W, H) => {
     c.fillStyle = "#1f2128"; c.fillRect(0, 0, W, H);
@@ -730,8 +785,8 @@ export async function contacto(ctx) {
   // Teléfono junto a la oreja -x, pantalla hacia la cabeza, arriba atrás y abajo
   // hacia la boca (inclinado): los dedos quedan hacia arriba, sobre el canto de
   // arriba del teléfono, y la mano tapa la oreja (lejos de los ojos).
-  const telEnCabeza = (a, y0, z0) => {
-    const y = V(0, Math.cos(a), -Math.sin(a)), z = V(1, 0, 0), x = new THREE.Vector3().crossVectors(y, z);
+  const telEnCabeza = (a, y0, z0, b = 0.35) => {
+    const y = V(0, Math.cos(a), -Math.sin(a)), z = V(Math.cos(b), -Math.sin(b) * Math.sin(a), -Math.sin(b) * Math.cos(a)), x = new THREE.Vector3().crossVectors(y, z);
     const M = new THREE.Matrix4().makeBasis(x, y, z); M.setPosition(V(-0.535, y0, z0)); return M;
   };
   const MTC = telEnCabeza(0.9, -0.085, 0.06);
@@ -766,23 +821,41 @@ export async function contacto(ctx) {
   const puff = dustPuff(4, "#ffffff", 21); puff.scale.setScalar(0.22); scene.add(puff);
   const brillo = chispa(0.1); m.userData.head.add(brillo); brillo.position.set(0.5, 0.18, 0.28);
   const _q = new THREE.Quaternion(), _qw = new THREE.Quaternion(), qWave = new THREE.Quaternion();
-  const T = { gira: [24.31, 24.62], ella: 24.6 };
+  // Giro (ronda 3; auditor: daba 180° en 5 cuadros con los pies fijos): dura
+  // 0.66 s, empieza en la pausa (23.92) y la cara queda de frente en 24.5,
+  // antes del guiño (24.62). El torso va adelante (twist) y la cadera lo sigue
+  // con tres pasitos; el pie que está en el piso no gira con el cuerpo.
+  const T = { gira: [23.92, 24.58], ella: 24.6 };
+  const suave = (k) => k * k * k * (k * (6 * k - 15) + 10);
+  const PASOS = [[-1, 24.0, 24.2], [1, 24.16, 24.38], [-1, 24.34, 24.54]];
   // De espaldas pero de tres cuartos (se ve el teléfono en la mano); gira con
   // el lado del teléfono hacia la cámara: la mano libre pasa por detrás.
   const TB = PI - 0.42;
   const update = (t) => {
-    const kg = clamp((t - T.gira[0]) / (T.gira[1] - T.gira[0]));
-    const turn = TB * (1 - (kg <= 0 ? 0 : outBack(kg, 0.9))) + 0.05 * Math.sin(t * 1.3) * (1 - seg(t, 24.2, 24.4));
+    const vida = 1 - seg(t, 23.8, 23.98);
+    const giroL = (x) => TB * (1 - seg(x, 24.0, T.gira[1], suave)); // cadera y pies
+    const giroU = TB * (1 - seg(t, T.gira[0], 24.5, suave)); // torso, brazos y cabeza
+    const turn = giroL(t) + 0.05 * Math.sin(t * 1.3) * vida;
     const kB = seg(t, 24.5, 24.85);
     const pT = mezcla(KA.p, KB.p, kB);
     // Mano libre: gestos al hablar → a la cadera en «él» → saludo al final.
     const habla = { ...HABLA, shRx: HABLA.shRx + 0.25 * Math.sin(t * 4.1) + 0.1 * Math.sin(t * 7.3 + 1), shRz: HABLA.shRz + 0.16 * Math.sin(t * 3.2 + 0.5), elR: HABLA.elR + 0.35 * Math.sin(t * 5.1 + 0.4) };
-    const kH = seg(t, 22.85, 23.2), kW = seg(t, 24.5, 24.78, E.out);
+    const kH = seg(t, 22.85, 23.2), kW = seg(t, 24.44, 24.74, E.out);
     let pR = mezcla(brazo(habla, "R"), brazo(KHIP.p, "R"), kH);
     pR = mezcla(pR, brazo(KW.p, "R"), kW);
+    // Al girar, el brazo libre se despega de la cadera y acompaña el giro.
+    const kAc = pulso(t, 23.95, 24.6);
+    pR.shRz += 0.4 * kAc; pR.shRx -= 0.25 * kAc; pR.elR -= 0.35 * kAc;
     // Peso de una pierna a la otra y la cadera que se mueve al hablar.
-    const w = 0.045 * Math.sin((t * 2 * PI) / 2.6), vida = 1 - seg(t, 24.2, 24.4);
-    const p = { ...pT, ...pR, turn, lean: w * 0.5 * vida, side: -w * 0.9 * vida, twist: 0.05 * Math.sin(t * 2.1) * vida };
+    const w = 0.045 * Math.sin((t * 2 * PI) / 2.6);
+    const p = { ...pT, ...pR, turn, lean: w * 0.5 * vida, side: -w * 0.9 * vida, twist: giroU - giroL(t) + 0.05 * Math.sin(t * 2.1) * vida };
+    // Pasitos: cada pie se levanta (cadera y rodilla) mientras el cuerpo gira.
+    const pieYaw = { [-1]: TB, [1]: TB };
+    for (const [s, a, b] of PASOS) {
+      const n = s < 0 ? "L" : "R", k = pulso(t, a, b);
+      p["hip" + n] = (p["hip" + n] ?? 0) - 0.3 * k; p["kn" + n] = (p["kn" + n] ?? 0) + 0.62 * k;
+      if (t > a) pieYaw[s] = lerp(pieYaw[s], giroL(b), suave(clamp((t - a) / (b - a))));
+    }
     // Cabeza: asiente al hablar; en la pausa escucha («ajá»: dos cabeceos) y se inclina.
     p.nod = (p.nod ?? 0) + (0.04 * Math.sin(t * 5.2) * (1 - kH) + 0.06 * pulso(t, 23.35, 23.6) + 0.06 * pulso(t, 23.7, 23.95)) * vida - 0.05 * pulso(t, 24.05, 24.45);
     p.cock = (p.cock ?? 0) + 0.06 * seg(t, 23.1, 23.4) * vida;
@@ -793,7 +866,8 @@ export async function contacto(ctx) {
     m.pose(p);
     respira(m, t);
     apoyar(m, PISO);
-    m.userData.body.position.y += -0.035 * pulso(t, 24.0, 24.36) + 0.06 * pulso(t, 24.3, 24.62);
+    // El pie apoyado no gira con el cuerpo (hasta 0.35 rad); al final se acomoda.
+    for (const s of [-1, 1]) m.userData.legs[s].hip.rotation.y = clamp(pieYaw[s] - turn, -0.35, 0.35) * (1 - seg(t, 24.54, 24.7));
     manoT.quaternion.copy(_q.copy(KA.wq).slerp(KB.wq, kB));
     // Mano libre: muñeca y dedos (abiertos al hablar, en la cadera, abiertos al saludar).
     const mR = hand[1].hand;
@@ -804,9 +878,6 @@ export async function contacto(ctx) {
     const kGu = seg(t, 24.62, 24.74) * (1 - seg(t, 25.0, 25.14));
     guinar(m, 1, kGu);
     for (const e of m.userData.eyes) if (e.s === -1) e.eye.scale.y *= 1 - 0.12 * seg(t, 24.6, 24.75);
-    // Pelo: se queda un poco atrás al girar y se acomoda.
-    const u = t - T.gira[1];
-    m.userData.pelo.rotation.y = 0.08 * pulso(t, T.gira[0], T.gira[1] + 0.05) + (u > 0 ? -0.04 * Math.exp(-u * 7) * Math.sin(u * 20) : 0);
     // Brillo del guiño.
     const kb = clamp((t - 24.7) / 0.55);
     brillo.visible = kb > 0 && kb < 1;
@@ -852,8 +923,9 @@ export async function oferta(ctx) {
   sol.target.position.set(0.3, 1.0, -0.3);
   fondoPasteleria(scene);
   const cl = clienta(); scene.add(cl); cl.add(blob(0.45, 0.35));
-  const tel = celu({ w: 0.2, h: 0.4 });
-  const LT = enPalma(1, tel.userData.d);
+  // Ronda 3: más angosto y corrido hacia los dedos, que rodean el canto; el pulgar en la pantalla.
+  const tel = celu({ w: 0.18, h: 0.4 });
+  const LT = enPalma(1, tel.userData.d, { dy: -0.05 });
   cl.userData.arms[1].hand.add(tel); ponerMatriz(tel, LT);
   // Teléfono en la mano derecha del cuadro (+x), a la altura del pecho e
   // inclinado hacia su cara: la palma lo sostiene por detrás y los dedos rodean
@@ -864,9 +936,11 @@ export async function oferta(ctx) {
   // Codos abajo, cerca del cuerpo (los antebrazos suben al teléfono; no se cruzan en bloque).
   const CODO = { reg: (v) => 0.6 * Math.max(0, v[2] - 0.15) ** 2 };
   const KH = sostener(cl, 1, MT, LT, CU, { ik: CODO });
-  cl.userData.dedos[1](0.4); pulgarDentro(cl, 1); cerrarSobrePlano(cl, 1, tel.userData.cuerpo, 1);
+  cl.userData.dedos[1](0.4); pulgarPantalla(cl, 1, tel.userData.d, -0.05, 0.18); cerrarSobrePlano(cl, 1, tel.userData.cuerpo, 1);
   // Puntos de la pantalla que toca el índice izquierdo (teclado y «enviar»).
-  dedoIndice(cl, -1);
+  // En reposo los dedos se relajan (el índice estirado colgaba por delante del canto).
+  cl.userData.dedos[-1](0.6); const DREL = leerDedos(cl, -1);
+  dedoIndice(cl, -1); const DIND = leerDedos(cl, -1);
   const enPant = (u, v, h) => { const p = V(u, v, tel.userData.d / 2 + h); return p.applyMatrix4(MT); };
   const dirT = nT.clone().multiplyScalar(-1).add(V(0.3, 0, 0)).normalize();
   const PTS = [[0.03, -0.06], [-0.005, -0.1], [0.045, -0.12], [0.065, -0.155]]; // el último es «enviar»
@@ -911,6 +985,7 @@ export async function oferta(ctx) {
     cl.pose(p); respira(cl, t, 0.6); apoyar(cl, 0);
     cl.userData.arms[1].hand.quaternion.copy(qH);
     cl.userData.arms[-1].hand.quaternion.copy(qL);
+    ponDedos(cl, -1, DIND, DREL, seg(t, 26.45, 26.68) * (1 - seg(t, 27.1, 27.28)) + seg(t, 27.66, 27.9));
     // Globo: sale del teléfono en «dos», flota y vuela fuera en «milla».
     const telP = tel.getWorldPosition(V()).add(V(0, 0.08, 0));
     const a = seg(t, T.dos - 0.04, T.dos + 0.22, E.out), b = seg(t, T.envia + 0.03, T.envia + 0.5, E.in);
@@ -944,7 +1019,7 @@ function cajaEnorme() {
   const tex = canvasTex(512, 512, (c, W, H) => {
     c.fillStyle = "#fbfaf6"; roundRect(c, 10, 10, W - 20, H - 20, 30); c.fill();
     c.strokeStyle = "#d8283f"; c.lineWidth = 18; roundRect(c, 26, 26, W - 52, H - 52, 22); c.stroke();
-    // Mancuerna (barra y dos discos por lado), «kg» grande y la palabra.
+    // Mancuerna (barra y dos discos por lado), «lb» grande y la palabra (en Florida se habla en libras).
     const yM = H * 0.24;
     c.fillStyle = "#1b1c21";
     roundRect(c, 96, yM - 13, W - 192, 26, 10); c.fill();
@@ -954,7 +1029,7 @@ function cajaEnorme() {
       roundRect(c, W / 2 + s * 200 - 12, yM - 20, 24, 40, 8); c.fill();
     }
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = "700 140px Poppins"; c.fillText("kg", W / 2, H * 0.54);
+    c.font = "700 140px Poppins"; c.fillText("lb", W / 2, H * 0.54);
     c.fillStyle = "#d8283f"; ajustar(c, "PESADO", 118, W - 80); c.fillText("PESADO", W / 2, H * 0.79);
   });
   const et = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), matT(tex, { r: 0.7, transparent: true })); et.position.set(-0.2, h * 0.7, d / 2 + 0.014); et.castShadow = false; cuerpo.add(et);
@@ -994,8 +1069,9 @@ export async function contra(ctx) {
   }
   // Sombra de contacto bajo cada pie (sigue al pie y se aclara si sube).
   const sombraPie = [-1, 1].map(() => { const b = blob(0.2, 0.5); b.scale.set(1, 1, 1.35); scene.add(b); return b; });
-  const tel = celu({ w: 0.2, h: 0.4 });
-  const LT = enPalma(1, tel.userData.d);
+  // Ronda 3: más angosto y corrido hacia los dedos, que rodean el canto; el pulgar en la pantalla.
+  const tel = celu({ w: 0.18, h: 0.4 });
+  const LT = enPalma(1, tel.userData.d, { dy: -0.05 });
   co.userData.arms[1].hand.add(tel); ponerMatriz(tel, LT);
   // Teléfono en la mano derecha del cuadro (+x), con la pantalla hacia él.
   const base = { shLz: 0.1, nod: 0.22 };
@@ -1008,7 +1084,7 @@ export async function contra(ctx) {
   const MT = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(yT, nT), yT, nT); MT.setPosition(enCuerpo(0.04, 1.3, 0.42));
   const CODO = { reg: (v) => 0.6 * Math.max(0, v[2] - 0.15) ** 2 };
   const KH = sostener(co, 1, MT, LT, base, { ik: CODO });
-  co.userData.dedos[1](0.4); pulgarDentro(co, 1); cerrarSobrePlano(co, 1, tel.userData.cuerpo, 1);
+  co.userData.dedos[1](0.4); pulgarPantalla(co, 1, tel.userData.d, -0.05, 0.18); cerrarSobrePlano(co, 1, tel.userData.cuerpo, 1);
   const DH = leerDedos(co, 1);
   // Mano en la barbilla (pensando): nudillos bajo el mentón.
   co.pose({ ...KH.p, nod: -0.1, look: -0.12 }); co.updateMatrixWorld(true);
@@ -1297,11 +1373,15 @@ export async function decides(ctx) {
   const NO = V(-0.17, -0.38), SI = V(0.17, -0.38);
   const bSi = boton3d("Aceptar", "naranja", 0.32, 0.15), bNo = boton3d("No", "blanco", 0.24, 0.15);
   for (const [b, q] of [[bSi, SI], [bNo, NO]]) { tg.add(b); b.position.set(q.x, q.y, tg.userData.d / 2 + 0.05); }
-  const dirN = tg.localToWorld(V(0, 0, -1)).sub(tg.getWorldPosition(V())).normalize().add(V(0.25, -0.35, 0)).normalize();
-  const KN0 = tocar(cl, 1, enTG(NO.x, NO.y, 0.17), dirN, { ...BASE, look: 0.3 });
-  const KN1 = tocar(cl, 1, enTG(NO.x, NO.y, 0.1), dirN, { ...BASE, look: 0.3 });
-  // «Nah»: la mano se sacude hacia afuera después del toque.
-  const KN2 = { p: { ...KN0.p, shRz: (KN0.p.shRz ?? 0.12) + 0.25, elR: (KN0.p.elR ?? -0.15) * 0.8 }, wq: KN0.wq };
+  // Ronda 3 (auditor: el brazo atravesaba el panel y el puño tapaba «No»): toca
+  // con la punta del índice la esquina de arriba a la izquierda del botón; la
+  // mano queda arriba a la izquierda (no tapa «No») y el antebrazo por
+  // delante del panel. Después del toque la mano vuelve hacia ella (no hacia el panel).
+  const dirN = tg.localToWorld(V(0, 0, -1)).sub(tg.getWorldPosition(V())).normalize().add(V(0.3, -0.3, 0)).normalize();
+  const KN0 = tocar(cl, 1, enTG(NO.x - 0.07, NO.y + 0.035, 0.16), dirN, { ...BASE, look: 0.3 });
+  const KN1 = tocar(cl, 1, enTG(NO.x - 0.07, NO.y + 0.035, 0.09), dirN, { ...BASE, look: 0.3 });
+  // «Nah»: la mano se retira hacia ella con un golpe de muñeca.
+  const KN2 = { p: { ...KN0.p, shRz: (KN0.p.shRz ?? 0.12) - 0.12, shRx: (KN0.p.shRx ?? 0) + 0.12, elR: (KN0.p.elR ?? -0.15) * 1.15 }, wq: KN0.wq };
   cl.userData.dedos[1](0.25); const DL = leerDedos(cl, 1);
   pulgarArriba(cl, 1); const DP = leerDedos(cl, 1);
   // Pulgar arriba: el puño junto al hombro, dedos hacia la cámara y pulgar al cielo.
@@ -1343,6 +1423,7 @@ export async function decides(ctx) {
   const confeti = new THREE.Group(); scene.add(confeti);
   { const r = prng(77), cols = [NAR, "#2fb36b", "#ffcf7a", "#ff9fb8", "#36b6c9"]; for (let i = 0; i < 18; i++) { const c = mesh(G.box(0.05, 0.022, 0.006, 0.004), mat(cols[i % 5], { r: 0.6 }), false); c.userData.d = [r() * 2 - 1, r() * 0.8 + 0.4, r() * 0.6 - 0.3, r() * 8]; confeti.add(c); } }
   const qI = new THREE.Quaternion(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+  const BOCA_Z = cl.userData.mouth.position.z;
   const T = { llega: [33.72, 34.05], botones: 34.0, acepta: 34.0, nah: 34.84, gira: 36.15, sorbo: [36.3, 36.75], baja: [37.3, 37.65], ok: 37.92, pulgar: 38.1 };
   const update = (t) => {
     // Brazo derecho: reposo → «No» (toque y sacudida) → reposo → pulgar arriba.
@@ -1372,6 +1453,9 @@ export async function decides(ctx) {
     p.smileW = 1 - 0.4 * nah + 0.15 * feliz;
     p.brow = 0.025 * seg(t, 33.8, 34.1) * (1 - nah) - 0.02 * nah + 0.02 * feliz;
     cl.pose(p); respira(cl, t, 0.3);
+    // Boca: al achicarla (mueca) la media luna curvada se hundía en la piel
+    // (un cuadro con muesca, 34.6): sale un poco hacia afuera mientras se achica.
+    cl.userData.mouth.position.z = BOCA_Z + 0.016 * Math.max(0, 1 - p.smile) + 0.01 * nah;
     for (const e of cl.userData.eyes) e.eye.scale.y *= 1 - 0.5 * nah - 0.85 * gusto;
     cl.userData.mouth.rotation.z = -0.18 * nah;
     cl.userData.arms[-1].hand.quaternion.copy(_q.copy(KV0.wq).slerp(KV1.wq, kS));
@@ -1381,7 +1465,8 @@ export async function decides(ctx) {
     // Pantalla.
     // «Esperando…» → llega la contraoferta (entra con un rebote mientras el texto sube y se va) →
     // «nah»: la tarjeta sale hacia la izquierda mientras vuelve «Esperando…» → llega «Aceptada».
-    const kO = seg(t, 33.96, 34.16), kF = seg(t, 34.95, 35.22, E.in), kE = seg(t, 35.14, 35.36, E.out), kOk = seg(t, T.ok - 0.2, T.ok, E.out);
+    // La contraoferta se va del todo (35.12) antes de que vuelva «Esperando…» (35.14).
+    const kO = seg(t, 33.96, 34.16), kF = seg(t, 34.92, 35.12, E.in), kE = seg(t, 35.14, 35.36, E.out), kOk = seg(t, T.ok - 0.2, T.ok, E.out);
     const S = {
       e: Math.max(1 - seg(t, 33.94, 34.1), kE * (1 - seg(t, T.ok - 0.22, T.ok - 0.06))),
       ey: t < 34.5 ? -40 * seg(t, 33.94, 34.1) : 30 * (1 - kE),
@@ -1441,7 +1526,7 @@ export async function decides(ctx) {
     camKeys(camera, t, [[33.6, [0.52, 1.37, 0.1, 6.6, 0.06, 0.07]], [36.0, [0.53, 1.37, 0.1, 6.5, 0.03, 0.07]], [38.0, [0.55, 1.39, 0.1, 6.42, 0.0, 0.07]], [39.1, [0.56, 1.4, 0.1, 6.38, -0.01, 0.07]]]);
   };
   update(33.8);
-  if (globalThis.__dbgC3) console.log("DBG decides err", KV0.err.toFixed(3), KV1.err.toFixed(3));
+  if (globalThis.__dbgC3) console.log("DBG decides err", KV0.err.toFixed(3), KV1.err.toFixed(3), KN0.err.toFixed(3), KN1.err.toFixed(3));
   if (globalThis.__dbgC3) globalThis.__dbgC3.decides = { THREE, scene, camera, cl, tg, vaso, KV0, KV1, KN0, KN1, KP, bu, SENT };
   return { scene, camera, update, bloom: 0.35, envI: 0.6 };
 }

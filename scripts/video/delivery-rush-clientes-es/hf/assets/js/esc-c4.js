@@ -6,26 +6,29 @@
 //                            apoya la economía local, no la de las grandes
 //                            corporaciones.» La clienta, en la puerta de su
 //                            floristería, toca «Pedir» en su teléfono; la moto
-//                            llega en un suspiro, la tapa de la caja de reparto
-//                            se abre y el paquete asoma (ya viene adentro), y la
-//                            moto sale haciendo un caballito (ella da media
+//                            llega en un suspiro y para delante de ella, la tapa
+//                            de la caja de reparto se abre y el paquete asoma
+//                            (ya viene adentro), la tapa cierra (40.66) y la
+//                            moto sale haciendo un caballito (40.75; ella da media
 //                            vuelta para seguirla y la despide). A su paso el barrio se
 //                            despierta: suben las persianas, salen los letreros,
 //                            se encienden las guirnaldas y los vecinos saludan
 //                            (confeti en «economía local», 42.6). Al fondo, el
-//                            ejecutivo gris aparece de un salto frente a su torre
-//                            (43.9); en «grandes» (44.14) la torre gris
+//                            ejecutivo gris aparece en un «puf» de humo frente a
+//                            su torre (43.9, con la cámara ya quieta: vuela de la
+//                            calle a la torre de 43.3 a 43.92 en un solo
+//                            movimiento); en «grandes» (44.14) la torre gris
 //                            baja su cortina de un golpe, en «corporaciones»
 //                            (44.5) se apaga piso por piso y el ejecutivo gris
 //                            se cruza de brazos con su nube de lluvia encima.
 // 13 siguenos 45.55 a 55.36  «¿No necesitas una entrega? No pasa nada: síguenos.
 //                            Algún día completaremos una misión para ti.» El
 //                            ninja de Delivery Rush cae con su moto en una azotea
-//                            de Miami, pregunta señalando, se encoge de hombros
-//                            en «no pasa nada» (47.2), toca «Seguir», que
-//                            cambia a «✓ Siguiendo» en
-//                            «síguenos» (48.31; el cartel sale del piso en un
-//                            poste), hace el saludo ninja en «misión» (50.49) y
+//                            de Florida, pregunta señalando, se encoge de hombros
+//                            en «no pasa nada» (47.2), toca el «+» de «Seguir»
+//                            (48.33, el cartel sale del piso en un poste), lo
+//                            hunde y cambia a «✓ Siguiendo» (48.43), hace el
+//                            saludo ninja en «misión» (50.49) y
 //                            desaparece en una nube de humo; queda el letrero
 //                            del logo sobre sus patas. Desde 51.45 la tapa la
 //                            tarjeta HTML.
@@ -434,7 +437,10 @@ export async function local(ctx) {
   // atravesaban (un muñeco de dos cabezas). Ahora 1.25 m entre los dos y la
   // abuela un paso atrás.
   for (const [ti, dx, ry, o, z = -2.55] of [
-    [0, -0.15, 0.35, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#2a1b12", piel: "#c98f62", piel2: "#b07a50" }],
+    // (ronda 4) El de verde llevaba la cabeza del repartidor (mismo pelo de
+    // mechones, misma piel): ahora pelo corto liso castaño claro, barba y piel
+    // más clara, para que sea un vecino distinto.
+    [0, -0.15, 0.35, { camisa: "#7bc96f", pantalon: "#2d3850", pelo: "short", colorPelo: "#7a4a26", piel: "#e8b48e", piel2: "#d39b74", barba: true, colorBarba: "#7a4a26" }],
     [1, 0.85, 0.3, { camisa: "#9c7bd8", pantalon: "#5a4a6a", pelo: "wavy", colorPelo: "#d9d6d0", piel: "#a8714a", piel2: "#94603c", lentes: true, manga: "skin" }, -2.9],
     [2, 0.9, 0.25, { camisa: "#ffb347", pantalon: "#3a3f55", pelo: "short", colorPelo: "#1b130e", piel: "#8d5a3b", piel2: "#7a4a30", bigote: true }],
     [3, 0.95, 0.25, { camisa: "#4fb3bf", pantalon: "#2d3850", pelo: "tufts", colorPelo: "#5a3a22", piel: "#e0b08c", piel2: "#c99470" }],
@@ -446,8 +452,7 @@ export async function local(ctx) {
   const cl = clienta(); cl.position.set(XC, 0.1, -2.25); cl.rotation.y = 0.32; scene.add(cl); cl.add(blob(0.55, 0.3));
   // (ronda 3) Arreglos de la clienta en esta escena (drf-kit no se toca):
   // un solo peinado (de frente el pelo llegaba a los hombros y de espaldas a
-  // media espalda: ahora atrás también llega a los hombros) y los aros cuelgan
-  // del lóbulo, por debajo del pelo, no por encima de la melena.
+  // media espalda: ahora atrás también llega a los hombros).
   {
     const head = cl.userData.head;
     for (const c of [...head.children]) {
@@ -456,15 +461,19 @@ export async function local(ctx) {
         const top = c.position.y + len / 2 + rr, fondo = -0.5;
         c.scale.y = (top - fondo) / (len + 2 * rr); c.position.y = (top + fondo) / 2;
       }
-      if (c.isMesh && c.geometry.type === "TorusGeometry" && Math.abs(Math.abs(c.position.x) - 0.47) < 1e-3) {
-        const s = Math.sign(c.position.x);
-        c.geometry = new THREE.TorusGeometry(0.042, 0.011, 8, 20);
-        // Debajo del lóbulo, detrás del mechón de la cara y delante del pelo de
-        // la espalda: se ve contra el cuello, no sobre la melena.
-        c.position.set(s * 0.43, -0.205, -0.055);
-        // Gancho corto que sube del aro al lóbulo (entra bajo el pelo).
-        const gancho = at(mesh(G.cyl(0.006, 0.006, 0.06, 6), c.material, false), s * 0.432, -0.14, -0.055); head.add(gancho);
-      }
+      // (ronda 4) De perfil (40.6 a 41.0) el aro colgaba junto a la cabeza sin
+      // oreja (la capa de pelo la tapa): en esta escena va sin aretes.
+      if (c.isMesh && c.geometry.type === "TorusGeometry" && Math.abs(Math.abs(c.position.x) - 0.47) < 1e-3) c.visible = false;
+    }
+    // (ronda 4) Entre el mechón de la cara y los de la espalda se veía la piel
+    // del lado de la cabeza (de perfil): un mechón ancho a cada lado cae del
+    // borde de la capa (x 0.475) hasta la mandíbula y cierra el hueco (z de
+    // -0.265 a 0.025, pegado a los dos).
+    const hmL = cl.userData.head.children.find((c) => c.isMesh && c.geometry.type === "CapsuleGeometry" && Math.abs(c.position.z + 0.34) < 1e-3)?.material;
+    for (const s of [-1, 1]) {
+      const l = mesh(G.cap(0.1, 0.22, 16), hmL ?? mat("#20140f", { r: 0.75 }));
+      l.scale.set(0.75, 1, 1.45); l.position.set(s * 0.39, -0.27, -0.12); l.rotation.set(-0.06, 0, s * 0.03);
+      head.add(l);
     }
   }
   const cel = celular({ ancho: 0.44 }); cl.userData.body.add(cel);
@@ -524,8 +533,11 @@ export async function local(ctx) {
   // siempre adentro de la caja) y la tapa lo vuelve a meter de un golpe.
   const cj = caja({ ancho: 0.38, alto: 0.3, fondo: 0.34 }); cj.rotation.y = PI / 2; cajaMoto.add(cj);
   const LANE = -0.72;
-  const XS_STOP = XC - 1.75;
-  const T_LL0 = 39.48, T_LL1 = 39.9, T_SAL = 40.42;
+  // (ronda 4) Para justo delante de ella (la caja de reparto, que va atrás, le
+  // queda enfrente) y se queda 0.85 s: el paquete se ve adentro de la caja
+  // antes de salir. Antes paraba medio segundo, a 1.75 m, y se iba.
+  const XS_STOP = XC - 1.5;
+  const T_LL0 = 39.48, T_LL1 = 39.9, T_TAPA = 40.66, T_SAL = 40.75;
   // Posición del centro de la moto (x) y velocidad.
   function motoX(t) {
     if (t < T_LL0) return XS_STOP + 13;
@@ -586,6 +598,16 @@ export async function local(ctx) {
   // quedaba arriba, bajo los stickers.
   const T_EJ = 43.9;
   const polvoEj = dustPuff(10, "#b9bec6", 53); torreG.add(polvoEj); polvoEj.position.set(0.6, YP + 0.05, fz + 1.2);
+  // (ronda 4) «Puf» de humo de verdad (antes solo granos de polvo y se le veía
+  // crecer de la nada): una nube de bolas blancas lo tapa mientras aparece y
+  // se deshace cuando ya está entero.
+  const humoEj = new THREE.Group(); humoEj.position.set(0.6, YP + 2.3, fz + 1.6); torreG.add(humoEj);
+  const bolasEj = [];
+  { const rh = prng(97);
+    for (let i = 0; i < 22; i++) {
+      const b = mesh(G.sph(1, 16), new THREE.MeshStandardMaterial({ color: i % 3 ? "#f2f0ee" : "#d9d7d6", roughness: 0.95, transparent: true, opacity: 1 }), false);
+      b.userData.s = [rh() * 2 - 1, rh(), rh() * 2 - 1, 0.5 + rh() * 0.45]; humoEj.add(b); bolasEj.push(b);
+    } }
   // Poses del ejecutivo: manos en la cintura (presumido) y brazos cruzados.
   const pEjA = { brow: 0.01, smile: 0.7, smileW: 1.1 };
   for (const s of [-1, 1]) alcanzar(ej, s, ej.userData.body.localToWorld(V3(s * 0.5, 0.78, 0.04)), ej.userData.body.localToWorld(V3(-s, 0, 0)).sub(ej.userData.body.localToWorld(V3())).normalize(), pEjA, { wN: 0.3 });
@@ -593,8 +615,12 @@ export async function local(ctx) {
   // (ronda 3) Brazos cruzados por delante de la corbata (antes la corbata
   // pasaba entre las manos): los antebrazos más adelante y más abajo, bajo
   // el nudo, con cada mano junto al codo contrario.
-  alcanzar(ej, -1, ej.userData.body.localToWorld(V3(0.46, 1.02, 0.42)), null, pEjB);
-  alcanzar(ej, 1, ej.userData.body.localToWorld(V3(-0.46, 0.92, 0.56)), null, pEjB);
+  // (ronda 4) Los brazos no llegan al codo contrario (la mano se quedaba a 8
+  // cm del centro) y los dos puños se fundían delante del pecho: ahora un
+  // antebrazo encima del otro, el de arriba más atrás, con 25 cm de alto y
+  // 10 cm de fondo entre los puños.
+  alcanzar(ej, -1, ej.userData.body.localToWorld(V3(0.06, 1.14, 0.42)), null, pEjB);
+  alcanzar(ej, 1, ej.userData.body.localToWorld(V3(-0.06, 0.85, 0.52)), null, pEjB);
   const dEjPuno = [manoPuno(ej, -1), manoPuno(ej, 1)];
   // Nube de lluvia gris sobre su cabeza.
   const nube = cloud(1299, 0.55); nube.traverse((x) => { if (x.isMesh) x.material = mat("#7f858e", { r: 0.9 }); });
@@ -602,6 +628,16 @@ export async function local(ctx) {
   const gotas = [];
   for (let i = 0; i < 14; i++) { const gt = mesh(G.cap(0.018, 0.09, 6), mat("#8fb6dc", { r: 0.4 }), false); torreG.add(gt); gotas.push(gt); }
 
+  // ---- cámara (ronda 4)
+  const CAM_W0 = [XC + 2.0, 7.2, 14.4], TGT_W0 = [XC - 1.0, 1.15, -1.6];
+  const CAM_W1 = [XC + 1.8, 7.1, 14.2], TGT_W1 = [XC - 1.25, 1.15, -1.6];
+  const T_CT0 = 43.3, T_CT1 = 43.92;
+  const CAM_N = [6.1, 6.5, 14.2], TGT_N = [-1.0, 1.95, -3.2];
+  // Bézier cúbica: la posición casi no se mueve al empezar (P1 = P0) y el
+  // punto que mira se va primero a la izquierda a la misma altura.
+  const CAM_P = [CAM_N, CAM_N, [4.6, 9.4, 9.0]], TGT_P = [TGT_N, [-19.0, 1.6, -5.0], [-16.0, 3.0, -16.0]];
+  const CAM_T0 = [2.6, 9.6, 3.8], TGT_T0 = [EJW.x, 3.1, EJW.z], CAM_T1 = [1.6, 9.0, 1.6];
+  const bez = ([a, b, c], d, k) => a.map((v, j) => (1 - k) ** 3 * v + 3 * k * (1 - k) ** 2 * b[j] + 3 * k * k * (1 - k) * c[j] + k ** 3 * d[j]);
   // ---- update
   const _v = V3(), _w = V3();
   function update(t) {
@@ -626,7 +662,7 @@ export async function local(ctx) {
     mt.userData.girar(-yawD * 0.8);
     sombraMt.position.set(mx, 0.006, LANE); sombraMt.visible = piv.visible;
     // Conductor: respira, saluda con la cabeza a la clienta al parar.
-    cd.pose({ ...pCd, nod: pCd.nod + key(t, [[39.95, 0], [40.12, 0.25], [40.3, 0]]) - 0.12 * Math.sin(kW * PI), look: key(t, [[39.9, 0], [40.0, -0.7], [40.36, -0.7], [40.5, 0]]), bend: pCd.bend + 0.08 * ent });
+    cd.pose({ ...pCd, nod: pCd.nod + key(t, [[39.95, 0], [40.12, 0.25], [40.3, 0], [40.42, 0], [40.52, 0.2], [40.64, 0]]) - 0.12 * Math.sin(kW * PI), look: key(t, [[39.9, 0], [40.0, -0.7], [40.6, -0.7], [40.74, 0]]), bend: pCd.bend + 0.08 * ent });
     respira(cd, t, 0.5);
     polvo1.update(seg(t, T_LL1 - 0.1, T_LL1 + 0.6, E.lin), 1.2);
     polvo2.update(seg(t, T_SAL, T_SAL + 0.75, E.lin), 1.6);
@@ -646,12 +682,13 @@ export async function local(ctx) {
     // ---------------- la tapa se abre, el paquete asoma y la tapa lo mete de un golpe
     // (ronda 3) La base del paquete (y 0.06 a 0.36, con el rebote 0.39; la
     // caja mide 0.48) nunca sale de la caja: solo asoma la parte de arriba.
-    const kTa = seg(t, 40.0, 40.12, E.out) - seg(t, 40.3, 40.4, E.outBounce);
+    // (ronda 4) Asoma medio segundo (40.16 a 40.56) y la tapa cierra en T_TAPA.
+    const kTa = seg(t, 40.0, 40.12, E.out) - seg(t, T_TAPA - 0.08, T_TAPA + 0.02, E.outBounce);
     tapa.rotation.x = -1.7 * kTa;
-    const kAs = seg(t, 40.04, 40.16, E.outBack) * (1 - seg(t, 40.27, 40.36, E.in));
+    const kAs = seg(t, 40.04, 40.16, E.outBack) * (1 - seg(t, T_TAPA - 0.12, T_TAPA - 0.04, E.in));
     cj.position.set(0, 0.06 + 0.3 * kAs, 0.02);
     cj.visible = kTa > 0.02 || kAs > 0.02;
-    const golpe = Math.sin(clamp((t - 40.36) / 0.2) * PI) * (t > 40.36 ? 1 : 0);
+    const golpe = Math.sin(clamp((t - T_TAPA) / 0.2) * PI) * (t > T_TAPA ? 1 : 0);
     cajaMoto.scale.set(1 + 0.1 * golpe, 1 - 0.08 * golpe, 1 + 0.1 * golpe);
     // ---------------- la clienta
     const tTap = 39.36;
@@ -736,6 +773,14 @@ export async function local(ctx) {
     ej.visible = kEj > 0.001;
     ej.scale.set(EJS * Math.max(0.001, kEj), EJS * Math.max(0.001, kEj) * (1 + 0.12 * Math.sin(clamp((t - T_EJ) / 0.3) * PI)), EJS * Math.max(0.001, kEj));
     polvoEj.update(seg(t, T_EJ, T_EJ + 0.6, E.lin), 1.6);
+    const kHp = clamp((t - (T_EJ - 0.03)) / 0.12), kHf = clamp((t - T_EJ - 0.1) / 0.28);
+    humoEj.visible = t > T_EJ - 0.03 && kHf < 1;
+    bolasEj.forEach((b) => {
+      const [dx, dy, dz, rs] = b.userData.s, e = E.out(kHp);
+      b.position.set(dx * 1.1 * e * (1 + 0.8 * kHf), (dy - 0.4) * 1.3 * e + kHf * 0.5, dz * 0.4 * e);
+      b.scale.setScalar(Math.max(0.001, rs * 0.6 * (0.3 + 0.9 * e) * (1 - 0.6 * kHf)));
+      b.material.opacity = 1 - E.in(kHf);
+    });
     ej.pose({ ...pe, y: 0.12 * brinco, turn: -0.35 * kCr, look: -0.35 * kCr + 0.08 * Math.sin(t * 1.3), nod: -0.12 * kCr + 0.03 * Math.sin(t * 1.7) - 0.1 * brinco,
       brow: lerp(0.01, -0.035, kCr) + 0.05 * brinco, blink: blinkAt(t, 9), cock: 0.05 * Math.sin(t * 1.1), smile: lerp(pe.smile, 1.35, brinco * 0), smileW: pe.smileW });
     respira(ej, t, 2.0, 1.4);
@@ -751,30 +796,37 @@ export async function local(ctx) {
       gt.scale.setScalar(gt.position.y > YP + 2.45 * EJS - 0.3 ? 1 : 0.001);
     });
     // ---------------- cámara
-    // 38.98 de cerca (clienta y teléfono); 39.6 se abre para la moto; desde
-    // 40.5 sigue la moto y sube hasta ver el barrio; 43.6 vuela hacia la torre.
+    // 38.98 de cerca (clienta y teléfono); 39.6 se abre para la moto y la deja
+    // entera con la clienta mientras espera; desde 40.9 sigue la moto y sube
+    // hasta ver el barrio; 43.35 vuela hacia la torre.
     const camK = [
       // (ronda 2) un poco más lejos y más abajo en el cuadro: arriba, de y 240
       // a 530, van tres stickers HTML; ninguna cabeza sube de y 560.
       [38.98, [XC + 1.79, 2.44, 6.62], [XC - 0.1, 1.58, -2.05]],
       [39.5, [XC + 1.67, 2.38, 6.03], [XC - 0.1, 1.58, -2.05]],
-      [39.78, [XC + 2.38, 6.46, 12.44], [XC - 1.4, 1.55, -1.55]],
-      [40.45, [XC + 2.22, 6.36, 12.11], [XC - 1.45, 1.45, -1.55]],
+      // (ronda 4) Más lejos y centrado entre la moto y ella: los dos enteros
+      // (x 80 a 1000) hasta que la moto arranca; ella sigue en cuadro hasta
+      // que la moto se aleja.
+      [39.78, CAM_W0, TGT_W0],
+      [40.95, CAM_W1, TGT_W1],
       [42.45, [6.6, 6.6, 15.0], [-0.9, 1.9, -3.2]],
-      [43.55, [6.1, 6.5, 14.2], [-1.0, 1.95, -3.2]],
-      // (ronda 3) Antes de subir hacia la torre, la cámara gira a la izquierda
-      // (los vecinos salen por el lado derecho): bajando, sus cabezas pasaban
-      // por debajo del subtítulo (y 1328 a 1490).
-      [43.68, [6.0, 6.6, 14.1], [-11.5, 3.0, -8.0]],
-      [43.78, [5.3, 9.4, 11.4], [-10.0, 2.4, -9.5]],
-      [43.86, [4.6, 10.4, 9.6], [-4.4, 2.8, -12.5]],
-      [44.15, [2.6, 9.6, 3.8], [EJW.x, 3.1, EJW.z]],
-      [45.6, [1.6, 9.0, 1.6], [EJW.x, 3.1, EJW.z]],
+      [T_CT0, CAM_N, TGT_N],
     ];
     let cp = camK[0][1], ct = camK[0][2];
     for (let i = 1; i < camK.length; i++) if (t >= camK[i - 1][0]) {
       const k = E.inOut(clamp((t - camK[i - 1][0]) / (camK[i][0] - camK[i - 1][0])));
       cp = camK[i - 1][1].map((v, j) => lerp(v, camK[i][1][j], k)); ct = camK[i - 1][2].map((v, j) => lerp(v, camK[i][2][j], k));
+    }
+    // (ronda 4) De la calle a la torre en un solo movimiento continuo (antes
+    // eran cuatro claves en 0.3 s: la cámara saltaba y paraba). Una curva de
+    // Bézier para la posición y otra para el punto que mira, con un solo
+    // avance suave: primero gira a la izquierda (los vecinos salen por el
+    // lado derecho, nunca por debajo del subtítulo) y luego sube a la torre.
+    // Llega a T_CT1, antes del «puf» del ejecutivo (43.9).
+    if (t > T_CT0) {
+      const k = t >= T_CT1 ? 1 : E.inOut((t - T_CT0) / (T_CT1 - T_CT0));
+      cp = bez(CAM_P, CAM_T0, k); ct = bez(TGT_P, TGT_T0, k);
+      if (t > T_CT1) { const k2 = E.inOut(clamp((t - T_CT1) / (45.6 - T_CT1))); cp = CAM_T0.map((v, j) => lerp(v, CAM_T1[j], k2)); }
     }
     const sa = shake(t, T_LL1, 0.05, 0.35), sb = shake(t, tC + 0.3, 0.06, 0.4);
     camera.position.set(cp[0] + sa[0] + sb[0], cp[1] + sa[1] + sb[1], cp[2]);
@@ -789,34 +841,40 @@ export async function local(ctx) {
 // =====================================================================
 // Botón «Seguir» / «✓ Siguiendo» (cara hacia +z). (ronda 2) Sin el
 // «@deliveryrushfl» de abajo: en pantalla medía 12 px. El usuario ya está en
-// el sticker HTML «SÍGUENOS: @deliveryrushfl» (48.3); el botón crece y su
-// texto también.
+// el sticker HTML «SÍGUENOS: @deliveryrushfl» (48.3).
+// (ronda 4) Como un botón de seguir de verdad: un círculo con «+» a la
+// izquierda (ahí aprieta el dedo, sin tapar la «S») y el texto a la derecha;
+// al seguir, el círculo pasa a «✓». userData.icono = centro del círculo
+// (local a «cara», sobre la superficie).
 function botonSeguir() {
   const g = new THREE.Group();
-  const BW = 1.6, BH = 0.53, BD = 0.12;
+  const BW = 1.5, BH = 0.5, BD = 0.12;
   const base = mesh(G.box(BW + 0.06, BH + 0.06, BD, 0.2), mat("#2a2b31", { r: 0.6 })); base.position.z = -0.03; g.add(base);
   const cara = new THREE.Group(); g.add(cara);
-  const tx = (listo) => canvasTex(768, 256, (c, Wd, H) => {
-    c.fillStyle = listo ? "#ffffff" : DRC.naranja; roundRect(c, 0, 0, Wd, H, 120); c.fill();
-    c.textAlign = "left"; c.textBaseline = "middle";
-    if (listo) {
-      c.font = "700 108px Poppins";
-      const tw = c.measureText("Siguiendo").width, x0 = (Wd - (96 + 26 + tw)) / 2;
-      c.strokeStyle = DRC.naranja; c.lineWidth = 26; c.lineCap = "round"; c.lineJoin = "round";
-      c.beginPath(); c.moveTo(x0 + 6, H / 2 + 2); c.lineTo(x0 + 38, H / 2 + 36); c.lineTo(x0 + 92, H / 2 - 34); c.stroke();
-      c.fillStyle = "#17181c"; c.fillText("Siguiendo", x0 + 96 + 26, H / 2 + 8);
-    } else {
-      c.fillStyle = "#ffffff"; c.font = "700 136px Poppins"; c.textAlign = "center"; c.fillText("Seguir", Wd / 2, H / 2 + 10);
-    }
+  const CW = 900, CH = Math.round((900 * (BH - 0.02)) / (BW - 0.02)), IX = 150;
+  const tx = (listo) => canvasTex(CW, CH, (c, Wd, H) => {
+    c.fillStyle = listo ? "#ffffff" : DRC.naranja; roundRect(c, 0, 0, Wd, H, H / 2); c.fill();
+    // Círculo del icono.
+    c.fillStyle = listo ? DRC.naranja : "#ffffff"; c.beginPath(); c.arc(IX, H / 2, H * 0.34, 0, PI * 2); c.fill();
+    c.strokeStyle = listo ? "#ffffff" : DRC.naranja; c.lineWidth = 22; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
+    if (listo) { c.moveTo(IX - 38, H / 2 + 2); c.lineTo(IX - 10, H / 2 + 30); c.lineTo(IX + 40, H / 2 - 30); }
+    else { c.moveTo(IX - 36, H / 2); c.lineTo(IX + 36, H / 2); c.moveTo(IX, H / 2 - 36); c.lineTo(IX, H / 2 + 36); }
+    c.stroke();
+    // Texto a la derecha del círculo.
+    const txt = listo ? "Siguiendo" : "Seguir", x0 = IX + H * 0.34 + 34, x1 = Wd - 46;
+    let fs = 130; c.font = `700 ${fs}px Poppins`;
+    while (c.measureText(txt).width > x1 - x0 && fs > 60) { fs -= 4; c.font = `700 ${fs}px Poppins`; }
+    c.fillStyle = listo ? "#17181c" : "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, (x0 + x1) / 2, H / 2 + 8);
   });
-  const mA = new THREE.MeshStandardMaterial({ map: tx(false), roughness: 0.6, emissive: "#ffffff", emissiveMap: null, emissiveIntensity: 0 });
+  const mA = new THREE.MeshStandardMaterial({ map: tx(false), roughness: 0.6 });
   const mB = new THREE.MeshStandardMaterial({ map: tx(true), roughness: 0.6 });
-  const frente = new THREE.Mesh(G.box(BW, BH, BD, 0.2), [mat(DRC.naranja2, { r: 0.6 }), mat(DRC.naranja2, { r: 0.6 }), mat(DRC.naranja2, { r: 0.6 }), mat(DRC.naranja2, { r: 0.6 }), mA, mat(DRC.naranja2, { r: 0.6 })]);
+  // RoundedBoxGeometry no tiene grupos por cara: la imagen va en un plano.
+  const frente = new THREE.Mesh(G.box(BW, BH, BD, 0.2), mat(DRC.naranja2, { r: 0.6 }));
   frente.castShadow = true; frente.position.z = 0.04; cara.add(frente);
-  // RoundedBoxGeometry no tiene grupos por cara: se pone la imagen en un plano.
-  frente.material = mat(DRC.naranja2, { r: 0.6 });
-  const plano = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.02, BH - 0.02), mA); plano.position.z = 0.04 + BD / 2 + 0.002; cara.add(plano);
-  g.userData = { cara, plano, mA, mB, frente, BW, BH, BD, colorA: new THREE.Color(DRC.naranja2), colorB: new THREE.Color("#d8d8de") };
+  const zc = 0.04 + BD / 2 + 0.002;
+  const plano = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.02, BH - 0.02), mA); plano.position.z = zc; cara.add(plano);
+  const icono = V3((IX / CW - 0.5) * (BW - 0.02), 0, zc);
+  g.userData = { cara, plano, mA, mB, frente, BW, BH, BD, icono, matA: mat(DRC.naranja2, { r: 0.6 }), matB: mat("#cfd0d6", { r: 0.6 }) };
   return g;
 }
 export async function siguenos(ctx) {
@@ -847,7 +905,7 @@ export async function siguenos(ctx) {
   }
   scene.add(at(mesh(G.cyl(0.03, 0.03, 3.2, 8), mat("#8a8d94", { r: 0.5 })), 5.6, 1.6, -5.0));
   scene.add(at(mesh(G.sph(0.08, 12), mat(DRC.naranja, { r: 0.5 })), 5.6, 3.25, -5.0));
-  // ---- Miami al fondo: torres pastel, palmeras y el mar
+  // ---- la ciudad al fondo: torres pastel, palmeras y el mar
   const pastel = ["#f6e6c6", "#f4c3cc", "#b9def3", "#bfe9d7", "#f6d3ad", "#e9d3f3"];
   const winTex = canvasTex(128, 128, (c) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, 128, 128); c.fillStyle = "#8fb9d6"; c.fillRect(22, 26, 84, 56); c.fillStyle = "#e9e4da"; c.fillRect(10, 92, 108, 10); c.fillStyle = "#b5d3e6"; c.fillRect(22, 26, 30, 56); });
   for (let i = 0; i < 16; i++) {
@@ -861,7 +919,9 @@ export async function siguenos(ctx) {
   for (const [x, z, h, sd] of [[-7.8, -12, 4.2, 3], [8.5, -13, 4.6, 9]]) { const p = palmera({ alto: h, semilla: sd }); p.position.set(x, -4, z); scene.add(p); }
   // ---- moto y ninja
   const mt = moto(); const nj = ninjaDR(); const pMoto = montar(mt, nj);
-  const raiz = new THREE.Group(); raiz.rotation.y = -0.5; scene.add(raiz);
+  // (ronda 4) La moto queda en x -0.15 después de caer: las poses se
+  // resuelven ahí (antes se resolvían en x 0 y la mano quedaba 15 cm corrida).
+  const raiz = new THREE.Group(); raiz.rotation.y = -0.5; raiz.position.set(-0.15, 0, 0); scene.add(raiz);
   raiz.add(mt);
   const sombra = blob(1.3, 0.45); sombra.scale.set(0.6, 1, 1.3); sombra.rotation.y = -0.5; scene.add(sombra);
   raiz.updateMatrixWorld(true);
@@ -871,7 +931,7 @@ export async function siguenos(ctx) {
   const dPu = [manoPuno(nj, -1), manoPuno(nj, 1)];
   const dSe = manoSenala(nj, 1);
   ponDedos(nj, -1, dAg[0], dAg[0]); ponDedos(nj, 1, dAg[1], dAg[1]);
-  // El botón flota a la derecha del ninja, a la altura del pecho.
+  // El botón, a la derecha del ninja, un poco arriba del hombro.
   const bt = botonSeguir(); scene.add(bt);
   // (ronda 3) El cartel ya no flota: sale del piso de la azotea en un poste
   // (base redonda con su sombra) y queda quieto arriba, sin mecerse.
@@ -881,10 +941,6 @@ export async function siguenos(ctx) {
   const basePoste = at(mesh(G.cyl(0.2, 0.24, 0.06, 28), metalP), 0, 0.03, 0); poste.add(basePoste);
   const palo = mesh(G.cyl(0.038, 0.038, 1, 14), metalP); poste.add(palo);
   const sombraPoste = blob(0.42, 0.4); poste.add(sombraPoste);
-  // (ronda 2) más cerca del ninja y girado hacia él: el índice llega a la cara del
-  // botón por delante (antes la mano quedaba escondida detrás).
-  const BT = V3(1.07, 1.8, 0.55), BRY = -0.78; bt.position.copy(BT); bt.rotation.y = BRY;
-  bt.updateMatrixWorld(true);
   // Poses del ninja (se resuelven una vez, con la moto quieta).
   const loc = (x, y, z) => nj.localToWorld(V3(x, y, z));
   const dirL = (x, y, z) => V3(x, y, z).transformDirection(nj.matrixWorld);
@@ -904,15 +960,38 @@ export async function siguenos(ctx) {
   const pHom = { ...erguido, nod: -0.05 };
   ponDedos(nj, -1, dAb[0], dAb[0]); ponDedos(nj, 1, dAb[1], dAb[1]);
   for (const s of [-1, 1]) alcanzar(nj, s, loc(s * 0.78, 1.3, 0.32), dirL(0, 1, 0), pHom, { wN: 1.2, dedosDir: dirL(s * 0.8, 0.15, 0.55).normalize(), wD: 0.5 });
-  // Toca el botón (índice en la cara del botón) y antes 15 cm delante.
-  // (ronda 3) El índice toca solo el canto izquierdo del botón, desde el
-  // lado (antes el puño tapaba la «S» de «Seguir» y la mano se metía en la
-  // placa): la mano queda siempre fuera del letrero.
-  const caraBt = bt.localToWorld(V3(-bt.userData.BW / 2 - 0.02, -0.04, 0.04 + bt.userData.BD / 2 + 0.005));
-  const nBt = V3(-1, 0, 0.9).normalize().transformDirection(bt.matrixWorld);
+  // Toca el botón: (ronda 4) antes el letrero estaba pegado al hombro (el
+  // canto a 18 cm) y la mano no llegaba a tocarlo: hacía un pulgar arriba en
+  // el aire. Ahora el punto que toca (el círculo del «+», a la izquierda del
+  // texto) está a 67 cm del hombro, a la derecha y más arriba, y el
+  // letrero queda arriba de la caja DR de la moto (no se tapan en pantalla).
+  // El índice llega en 48.33 (clic), hunde el botón 3 cm hasta 48.43
+  // («Siguiendo») y se retira; el botón sigue a la punta del dedo, nunca la
+  // atraviesa.
+  // Con el torso girado 0.25 hacia el botón, como en update (twist 0.15 +
+  // 0.1 · kB de 48.25 a 48.55): sin ese giro el hombro quedaba 10 cm corrido.
+  const erguidoT = { ...erguido, twist: 0.25 };
+  nj.pose(erguidoT); nj.updateMatrixWorld(true);
+  const hombroR = nj.userData.arms[1].sh.getWorldPosition(V3());
+  const TOQUE = hombroR.clone().add(V3(0.52, 0.4, 0.12));
+  const BRY = -0.78, ARR = V3(0, 1, 0);
+  const ejeBt = V3(1, 0, 0).applyAxisAngle(ARR, BRY), nBt = V3(0, 0, 1).applyAxisAngle(ARR, BRY);
+  const ic = bt.userData.icono;
+  const BT = TOQUE.clone().addScaledVector(ejeBt, -ic.x).addScaledVector(nBt, -ic.z);
+  bt.position.copy(BT); bt.rotation.y = BRY; bt.updateMatrixWorld(true);
+  const HUNDE = 0.03;
   ponDedos(nj, 1, dSe, dSe);
-  const pToca = tocarCon(nj, 1, caraBt, nBt.clone().negate(), V3(0, -1, 0), { ...erguido, shRx: -1.0, shRz: 0.5, elR: -0.6, shLx: P0.shLx, shLz: P0.shLz, elL: P0.elL, shLy: P0.shLy });
-  const pPreT = tocarCon(nj, 1, caraBt.clone().addScaledVector(nBt, 0.16), nBt.clone().negate(), V3(0, -1, 0), { ...pToca });
+  const pBrazoL = { shLx: P0.shLx, shLz: P0.shLz, elL: P0.elL, shLy: P0.shLy };
+  // El muñeco no tiene muñeca: el dedo apunta como el antebrazo, a la derecha
+  // y un poco hacia atrás (24° de la normal del botón), y entra por delante.
+  const dirT = V3(0.92, 0, -0.38).normalize();
+  const pToca = tocarCon(nj, 1, TOQUE, dirT, V3(0, -1, 0), { ...erguidoT, shRx: -1.2, shRz: 0.9, elR: -0.5, ...pBrazoL });
+  const pHunde = tocarCon(nj, 1, TOQUE.clone().addScaledVector(nBt, -HUNDE), dirT, V3(0, -1, 0), { ...pToca });
+  const pPreT = tocarCon(nj, 1, TOQUE.clone().addScaledVector(dirT, -0.15), dirT, V3(0, -1, 0), { ...pToca });
+  // Profundidad de la punta del índice respecto de la cara del botón en reposo
+  // (positiva = hundida).
+  const _pi = V3();
+  const hundido = () => { puntaIndice(nj, 1, _pi); bt.updateMatrixWorld(true); return ic.z - bt.worldToLocal(_pi).z; };
   // Saludo ninja: puño derecho contra la palma izquierda, delante del pecho.
   const pSal = { ...erguido, bend: 0.12, nod: -0.05 };
   const SAL = { y: 1.18, z: 0.66, bend: 0.32, nod: 0.08 };
@@ -969,7 +1048,7 @@ export async function siguenos(ctx) {
     // ---- poses en el tiempo
     const ks = [
       [45.55, { ...P0, bend: P0.bend + 0.05 }], [T_ATERRIZA + 0.1, { ...P0, bend: P0.bend + 0.2, nod: P0.nod + 0.12 }], [46.05, erguido],
-      [46.25, pSen], [46.85, pSen], [47.1, erguido], [47.35, pHom], [47.95, pHom], [48.07, erguido], [48.24, pPreT], [48.33, pToca], [48.45, pPreT], [48.85, erguido],
+      [46.25, pSen], [46.85, pSen], [47.1, erguido], [47.35, pHom], [47.95, pHom], [48.07, erguido], [48.23, pPreT], [48.33, pToca], [48.43, pHunde], [48.48, pHunde], [48.62, pPreT], [48.85, erguido],
       [49.75, erguido], [50.15, pSal], [50.4, pSal], [50.62, { ...pSal, bend: SAL.bend, nod: SAL.nod }], [51.0, { ...pSal, bend: SAL.bend, nod: SAL.nod }],
     ];
     const p = poseTL(t, ks);
@@ -991,15 +1070,15 @@ export async function siguenos(ctx) {
     respira(nj, t, 0.7);
     nj.userData.viento(t < T_ATERRIZA ? 1 : Math.max(0, 1 - (t - T_ATERRIZA) * 2), t);
     // Dedos.
-    dedosTL(nj, 1, t, [[47.1, dAg[1]], [47.35, dAb[1]], [47.95, dAb[1]], [48.12, dSe], [48.6, dSe], [48.85, dAg[1]], [49.75, dAg[1]], [50.1, dPu[1]]]);
+    dedosTL(nj, 1, t, [[47.1, dAg[1]], [47.35, dAb[1]], [47.95, dAb[1]], [48.12, dSe], [48.66, dSe], [48.85, dAg[1]], [49.75, dAg[1]], [50.1, dPu[1]]]);
     dedosTL(nj, -1, t, [[46.05, dAg[0]], [46.25, dSeL], [46.85, dSeL], [47.1, dAg[0]], [47.35, dAb[0]], [47.95, dAb[0]], [48.15, dAg[0]], [49.75, dAg[0]], [50.1, dAb[0]]]);
     // ---- botón: aparece, se hunde con el dedo y cambia a «Siguiendo ✓»
     // (ronda 3) Sube del piso con su poste cuando la mano ya dejó el hombro
     // (antes subía a través de la mano).
-    const kA = seg(t, 48.02, 48.22, E.outBack);
-    const tP = 48.33;
-    const hund = Math.sin(clamp((t - tP + 0.04) / 0.22) * PI) * (t > tP - 0.04 ? 1 : 0);
-    const pop = Math.sin(clamp((t - tP - 0.12) / 0.3) * PI) * (t > tP + 0.12 ? 1 : 0);
+    const kA = seg(t, 48.02, 48.2, E.outBack);
+    const tP = 48.43; // cambia a «Siguiendo» con el botón hundido
+    // (ronda 4) El «pop» empieza cuando el dedo ya se fue (48.62).
+    const pop = Math.sin(clamp((t - 48.62) / 0.3) * PI) * (t > 48.62 ? 1 : 0);
     bt.visible = poste.visible = kA > 0.01;
     bt.scale.setScalar(1 + 0.06 * pop);
     const yBt = lerp(BH0 / 2 + 0.09, BT.y, kA);
@@ -1007,13 +1086,15 @@ export async function siguenos(ctx) {
     poste.position.set(BT.x, 0, BT.z); poste.rotation.y = BRY;
     const altoP = Math.max(0.01, yBt - BH0 / 2 + 0.03);
     palo.scale.y = altoP; palo.position.y = altoP / 2;
-    bt.userData.cara.position.z = -0.05 * hund;
-    const listo = t > tP + 0.1;
-    bt.userData.plano.material = listo ? bt.userData.mB : bt.userData.mA;
-    bt.userData.frente.material = listo ? mat("#cfd0d6", { r: 0.6 }) : mat(DRC.naranja2, { r: 0.6 });
     bt.rotation.set(0, BRY, 0.06 * pop);
+    bt.userData.cara.position.z = 0;
+    // La cara del botón va donde la empuja la punta del dedo (hasta 3 cm).
+    if (t > 48.25 && t < 48.7) { nj.updateMatrixWorld(true); bt.userData.cara.position.z = -clamp(hundido(), 0, HUNDE); }
+    const listo = t >= tP;
+    bt.userData.plano.material = listo ? bt.userData.mB : bt.userData.mA;
+    bt.userData.frente.material = listo ? bt.userData.matB : bt.userData.matA;
     chispas.forEach((c) => {
-      const [a, v, f] = c.userData.s; const k = clamp((t - tP - 0.1) / 0.55);
+      const [a, v, f] = c.userData.s; const k = clamp((t - tP - 0.02) / 0.55);
       c.visible = k > 0 && k < 1;
       c.position.set(BT.x + Math.cos(a) * v * E.out(k) * 1.1, BT.y + Math.sin(a) * v * E.out(k) * 0.7, BT.z + 0.15 + f * 0.2);
       c.scale.setScalar(Math.max(0.001, 1.4 * (1 - k))); c.rotation.set(k * 6, k * 4, 0);
@@ -1040,6 +1121,6 @@ export async function siguenos(ctx) {
     camera.position.set(lerp(2.5, 2.2, kc2) + sa[0] + sb[0], lerp(3.1, 2.95, kc2) + sa[1] + sb[1], lerp(14.2, 13.2, kc2));
     camera.lookAt(0.42, 1.42, 0.2);
   }
-  if (globalThis.__dbgD) globalThis.__dbgD.siguenos = { THREE, scene, camera, nj, mt, bt, raiz, poste, cartel };
+  if (globalThis.__dbgD) globalThis.__dbgD.siguenos = { THREE, scene, camera, nj, mt, bt, raiz, poste, cartel, TOQUE, hombroR, pToca, pHunde, pPreT };
   return { scene, camera, update, bloom: 0.35, envI: 0.6, vig: 0.26 };
 }

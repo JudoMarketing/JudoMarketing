@@ -363,6 +363,7 @@ const cierreOjo = (sy) => clamp((1 - sy) / 0.9 / 0.85);
 // volteados sobre el arco (curva hacia abajo, pestañas colgando), a 30 % de
 // su alto. Los demás adornos (párpados de piel, ojeras) siguen como antes.
 const _mAd = new THREE.Matrix4(), _mAd2 = new THREE.Matrix4();
+const ADORNO_ALTO = 0.072; // alto del arco del delineado sobre el centro del ojo (abierto)
 function adornoOjo(eye, ch) {
   ch.userData.adornoOjo = true;
   const c = ch.isMesh && ch.material && ch.material.color;
@@ -374,10 +375,18 @@ function adornoOjo(eye, ch) {
     if (sy >= 1) return;
     // En el plano del ojo (sin su aplastado): baja con el párpado hasta 30 %
     // de su alto y, casi cerrado, salta a volteado (sin pasar por un hilo).
+    // Auditor caras v3 (25.066, fin del guiño): a medio cerrar la línea quedaba
+    // flotando por encima del corte del párpado y la pupila se veía aplastada
+    // debajo de ella. Ahora la punta del arco va siempre sobre el borde del
+    // párpado (el mismo que corta el ojo en GLSL_PARPADO): línea y pupila
+    // bajan juntas.
     const c = cierreOjo(sy), k = Math.min(1, c / 0.75);
+    const S = c < 0.75 ? 1 - 0.7 * k : -0.3;
+    const borde = ADORNO_ALTO * (1 - c * (1 - 0.08 / 0.94)); // arriba del párpado (v = 0.94 → 0.08) en el centro
+    const ty = c < 0.75 ? borde - S * ADORNO_ALTO : 0.021;
     _mAd.makeScale(1, 1 / Math.max(sy, 1e-3), 1)
-      .multiply(_mAd2.makeTranslation(0, 0.021 * k, 0))
-      .multiply(_mAd2.makeScale(1, c < 0.75 ? 1 - 0.7 * k : -0.3, 1));
+      .multiply(_mAd2.makeTranslation(0, ty, 0))
+      .multiply(_mAd2.makeScale(1, S, 1));
     this.matrix.premultiply(_mAd);
   };
 }
@@ -398,6 +407,13 @@ function cejaQueNoCae(eye, brow) {
   };
 }
 
+// Aplasta lo que queda por debajo de y = yb (k = cuánto queda de su alto).
+function aplastarBajo(geo, yb, k = 0.3) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < yb) p.setY(i, yb + (y - yb) * k); }
+  geo.computeVertexNormals();
+  return geo;
+}
 export function toy(o = {}) {
   // Piel de arcilla: mate con un brillo aterciopelado cálido (sheen).
   const skinKey = "skin" + (o.skin ?? C.skin);
@@ -421,8 +437,14 @@ export function toy(o = {}) {
   }
   // torso
   const spine = at(new THREE.Group(), 0, 0.05, 0); hips.add(spine);
-  const torso = at(mesh(G.cap(0.36, 0.34, 20), shirtMat), 0, 0.33, 0); torso.scale.set(1, 1, 0.82); spine.add(torso);
+  // Auditor caras v3 (24.45 y 42.3 s): bajo el cinturón asomaba la media
+  // esfera de abajo del torso, del color de la camisa, como un pañal. Ahora la
+  // camisa termina en el cinturón (lo de abajo se aplasta) y la cadera es del
+  // color del pantalón (como la de clienta()).
+  const torso = at(mesh(aplastarBajo(G.cap(0.36, 0.34, 20), -0.025 - 0.33), shirtMat), 0, 0.33, 0); torso.scale.set(1, 1, 0.82); spine.add(torso);
   const belt = at(mesh(G.cyl(0.355, 0.36, 0.09), mat(o.belt ?? "#26201a", { r: 0.5 })), 0, 0.02, 0); belt.scale.set(1, 1, 0.82); spine.add(belt);
+  const cadera = mesh(new THREE.SphereGeometry(0.346, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), pantsMat);
+  cadera.scale.set(1, 0.68, 0.815); spine.add(cadera);
   // brazos
   const arms = {};
   const dedos = {};
@@ -834,7 +856,7 @@ export function toy(o = {}) {
   }
   if (o.vest) {
     const vm = mat(o.vest, { r: 0.6 });
-    const vest = at(mesh(G.cap(0.375, 0.3, 20), vm), 0, 0.35, 0); vest.scale.set(1.02, 0.95, 0.86); spine.add(vest);
+    const vest = at(mesh(aplastarBajo(G.cap(0.375, 0.3, 20), (-0.025 - 0.35) / 0.95), vm), 0, 0.35, 0); vest.scale.set(1.02, 0.95, 0.86); spine.add(vest);
     const stripeM = mat("#e8eef5", { r: 0.2, emissive: "#ffffff", ei: 0.15 });
     for (const y of [0.25, 0.45]) { const st = at(mesh(G.cyl(0.39, 0.39, 0.05, 32), stripeM), 0, y, 0); st.scale.set(1, 1, 0.86); spine.add(st); }
   }

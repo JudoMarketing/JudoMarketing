@@ -25,11 +25,12 @@
 // Todo es función de t (determinista, sin Math.random ni reloj). Las manos que
 // sostienen algo se resuelven al armar la escena (alcanzar del kit + muñeca) y
 // en update solo se mezclan las poses; lo que llevan se pone cada cuadro en
-// mano · R (agarres, más abajo). El delivery aburrido (gris oliva, sin
-// marcas, encorvado y con cara larga) se arma aquí: aburrido().
+// mano · R (agarres, más abajo). El delivery aburrido (camisa ladrillo, gorro
+// de lana, bigote, sin marcas, encorvado y con cara larga) se arma aquí: aburrido().
+// El repartidor sin casco se peina como en «contra» (esc-c3.js): comoEnContra().
 import * as THREE from "three";
-import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, text3d, blinkAt, walk, shake, dustPuff, toy } from "./kit.js";
-import { DRC, moto, montar, conductor, caja, cargar, telefono, palmera, alcanzar, pulgar, CASCO, cerrarSobrePlano, clienta } from "./drf-kit.js";
+import { prng, clamp, lerp, E, seg, key, mat, G, mesh, at, canvasTex, roundRect, stage, text3d, blinkAt, walk, shake, dustPuff, toy, mechonGeo } from "./kit.js";
+import { DRC, moto, montar, conductor, caja, cargar, telefono, palmera, alcanzar, pulgar, CASCO, cerrarSobre, cerrarSobrePlano, clienta } from "./drf-kit.js";
 
 const PI = Math.PI;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -183,8 +184,35 @@ function respirar(m, t, fase = 0, T = 3.2, A = 1) {
 }
 // Cejas: «ang» positivo sube la punta de adentro (triste o preocupado),
 // negativo la baja (decidido). Se aplica después de pose().
-function cejas(m, ang = 0, dy = 0) {
-  for (const e of m.userData.eyes) { e.brow.rotation.z = PI / 2 + 0.12 * e.s - ang * e.s; if (dy) e.brow.position.y += dy; }
+// base: giro de reposo de la ceja (0.12 como toy(); el repartidor usa -0.05,
+// como en la escena «contra» de esc-c3.js).
+function cejas(m, ang = 0, dy = 0, base = 0.12) {
+  for (const e of m.userData.eyes) { e.brow.rotation.z = PI / 2 + base * e.s - ang * e.s; if (dy) e.brow.position.y += dy; }
+}
+const CEJA_REP = -0.05;
+// Un solo repartidor en todo el video (auditoría v3, 12.0 contra 29.0): el
+// conductor sin casco se peina como en «contra» (esc-c3.js): sin los mechones
+// rebeldes largos (salían como púas) ni los del borde de la frente (tapaban las
+// cejas), la boca 6 mm más adelante y las cejas arqueadas hacia afuera (CEJA_REP).
+function comoEnContra(co) {
+  const H0 = co.userData.head, mg = mechonGeo();
+  for (const o of [...H0.children]) if (o.isMesh && o.geometry === mg) {
+    const rebelde = Math.abs(o.scale.x - 0.058) < 1e-6 && Math.abs(o.scale.y - 0.04) < 1e-6;
+    const frente = o.position.z > 0.2 && o.position.y < 0.34;
+    if (rebelde || frente) H0.remove(o);
+  }
+  co.userData.mouth.position.z += 0.006;
+  for (const e of co.userData.eyes) e.brow.rotation.z = PI / 2 + CEJA_REP * e.s;
+  return co;
+}
+// Pulgar sobre la pantalla del teléfono que la mano s tiene con telEnMano(): cruza
+// el canto del lado de la muñeca y se apoya en el vidrio (los otros dedos rodean
+// el canto de enfrente). Antes quedaba detrás, por la espalda del teléfono, y de
+// frente parecía un dedo que entraba por el borde (auditoría v3, 14.5).
+function pulgarEnPantalla(m, s) {
+  const th = m.userData.arms[s].hand.children[1];
+  th.position.set(-s * (0.083 + TT + 0.004 + 0.04), 0.0, 0.035);
+  th.quaternion.setFromUnitVectors(V(0, 1, 0), V(0, 1, 0.3).normalize());
 }
 // Entra creciendo: 0 → 1.08 → 1.
 const crece = (t, a, d = 0.45) => { const k = clamp((t - a) / d); return k <= 0 ? 0.0001 : E.outBack(k); };
@@ -193,28 +221,31 @@ const sale = (t, a, d = 0.3) => { const k = clamp((t - a) / d); return k >= 1 ? 
 function sombrasG(g) { g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } }); return g; }
 
 // ---------------------------------------------------------------- el delivery aburrido
-// Uniforme gris oliva apagado, sin marcas ni logos (no se parece a ninguna
-// empresa real), gorra lisa del mismo color, ojeras y cara larga.
+// Camisa color ladrillo desteñida, sin marcas ni logos (no se parece a ninguna
+// empresa real), gorro de lana gris carbón con doblez y bolita, bigote, ojeras y cara
+// larga. Auditoría v3 (4.75 contra 9.0): con gorra gris y camisa oliva era el
+// mismo muñeco que el cliente de la patada (esc-c1.js); ahora es otro: otra
+// piel, otro sombrero, otro color de ropa y bigote.
 function aburrido() {
-  const ropa = "#777b64";
-  const m = toy({ shirt: ropa, pants: "#5a5c5e", shoes: "#3a3a3c", belt: "#3b3c37", hair: "short", hairColor: "#4a3b2e", skin: "#d4a07a", skin2: "#c08a64" });
+  const ropa = "#8e5a48";
+  const m = toy({ shirt: ropa, pants: "#45464d", shoes: "#2e2e31", belt: "#2f2a2c", hair: "short", hairColor: "#2b1f18", mustache: true, skin: "#a9714c", skin2: "#93603f" });
   const head = m.userData.head, sp = m.userData.spine;
-  const gm = mat("#6c705a", { r: 0.85 });
-  // Gorra lisa: copa echada hacia atrás (deja ver las cejas) y visera al frente.
-  const copa = mesh(new THREE.SphereGeometry(0.5, 36, 14, 0, PI * 2, 0, PI * 0.43), gm); copa.position.set(0, 0.02, -0.03); copa.rotation.x = -0.36; head.add(copa);
-  const boton = at(mesh(G.sph(0.04, 12), gm), 0, 0.5, -0.16); head.add(boton);
-  const visera = mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.03, 32, 1, false, -PI / 2, PI), mat("#5f634f", { r: 0.85 }));
-  visera.position.set(0, 0.29, 0.27); visera.rotation.x = 0.2; visera.scale.set(1, 1, 0.95); head.add(visera);
+  const gm = mat("#3f424b", { r: 0.95 }), gm2 = mat("#34363e", { r: 0.95 });
+  // Gorro de lana: copa echada hacia atrás (deja ver las cejas), doblez grueso en
+  // el borde y una bolita arriba.
+  const copa = mesh(new THREE.SphereGeometry(0.5, 36, 14, 0, PI * 2, 0, PI * 0.43), gm); copa.position.set(0, 0.02, -0.03); copa.rotation.x = -0.36; copa.scale.y = 1.12; head.add(copa);
+  const doblez = mesh(new THREE.TorusGeometry(0.488, 0.05, 10, 48), gm2); doblez.rotation.x = PI / 2; doblez.position.y = 0.1; copa.add(doblez);
+  copa.add(at(mesh(G.sph(0.1, 14), mat("#c9c4b8", { r: 0.95 })), 0, 0.5, 0));
   // Ojeras (cansado).
-  for (const s of [-1, 1]) { const o = at(mesh(G.sph(0.05, 12), mat("#a8705f", { r: 0.8, opacity: 0.45 }), false), 0.16 * s, -0.035, 0.41); o.scale.set(1.1, 0.45, 0.25); head.add(o); }
+  for (const s of [-1, 1]) { const o = at(mesh(G.sph(0.05, 12), mat("#6e4330", { r: 0.8, opacity: 0.45 }), false), 0.16 * s, -0.035, 0.41); o.scale.set(1.1, 0.45, 0.25); head.add(o); }
   // Párpados caídos (medio ojo tapado) y su borde un poco más oscuro.
-  const piel = mat("#cf9a74", { r: 0.62 }), borde = mat("#a87256", { r: 0.7 });
+  const piel = mat("#a46e4a", { r: 0.62 }), borde = mat("#7a4c33", { r: 0.7 });
   for (const e of m.userData.eyes) {
     const lid = mesh(new THREE.SphereGeometry(0.07, 20, 8, 0, PI * 2, 0, PI / 2), piel, false); lid.scale.set(0.9, 0.95, 0.42); lid.position.z = 0.004; lid.rotation.x = 0.25; e.eye.add(lid);
     const ln = mesh(G.cap(0.009, 0.09, 8), borde, false); ln.rotation.z = PI / 2; ln.position.set(0, -0.012, 0.026); e.eye.add(ln);
   }
   // Bolsillo del pecho, sin logo.
-  const bol = at(mesh(G.box(0.16, 0.14, 0.03, 0.012), mat("#6a6e58", { r: 0.8 })), -0.15, 0.48, 0.29); bol.rotation.x = -0.12; sp.add(bol);
+  const bol = at(mesh(G.box(0.16, 0.14, 0.03, 0.012), mat("#7d4f40", { r: 0.8 })), -0.15, 0.48, 0.29); bol.rotation.x = -0.12; sp.add(bol);
   return m;
 }
 // Cara larga: ojos a medio cerrar, cejas caídas y la boca hacia abajo.
@@ -485,7 +516,7 @@ function casaVecina() {
   // Mata en maceta junto a la puerta y lámpara de pared.
   g.add(at(mesh(G.cyl(0.2, 0.16, 0.38, 18), mat("#f3f1ea", { r: 0.8 })), PX + 0.78, Y0 + 0.19, 0.3));
   for (let i = 0; i < 4; i++) g.add(at(mesh(G.sph(0.17, 14), mat(i % 2 ? "#4e9a46" : "#66b552", { r: 0.8 })), PX + 0.78 + (i - 1.5) * 0.08, Y0 + 0.5 + (i % 2) * 0.1, 0.3));
-  g.add(at(mesh(G.box(0.12, 0.2, 0.12, 0.03), new THREE.MeshStandardMaterial({ color: "#fff1c8", emissive: "#ffcf6a", emissiveIntensity: 0.7 })), PX - PW / 2 - 0.25, Y0 + 1.75, 0.08));
+  g.add(at(mesh(G.box(0.12, 0.2, 0.12, 0.03), new THREE.MeshStandardMaterial({ color: "#fff1c8", emissive: "#ffcf6a", emissiveIntensity: 0.7 })), PX + PW / 2 + 0.22, Y0 + 1.75, 0.08)); // (a la derecha de la puerta: a la izquierda quedaba fuera de la pared, en el aire)
   g.userData = { puerta, PX, Y0 };
   return sombrasG(g);
 }
@@ -658,38 +689,44 @@ export async function abandonada(ctx) {
   const cajaDe = new THREE.Group(); scene.add(cajaDe); cajaDe.add(cj); cj.position.set(0, -0.16, 0); cj.rotation.set(0, 0, 0);
   const Mcaja = new THREE.Matrix4();
 
-  // ---------- nuestro conductor (sin casco): entra corriendo con la caja en la
-  // palma izquierda (los dedos la agarran por el frente) y el teléfono ya en la
-  // oreja derecha (llama mientras llega). No suelta ninguno de los dos.
-  const c = conductor({ casco: false });
+  // ---------- nuestro conductor (sin casco): entra corriendo con la caja sobre la
+  // palma izquierda abierta y el teléfono ya en la oreja derecha (llama mientras
+  // llega). No suelta ninguno de los dos.
+  const c = comoEnContra(conductor({ casco: false }));
   scene.add(c);
   const CX = 0.85, CZ = 2.45;
   c.position.set(CX, 0, CZ);
   const P0 = { shLx: 0.06, shRx: -0.05, shLz: 0.1, shRz: 0.16, elL: -0.28, elR: -0.18, nod: -0.04 };
   const pLlama = { ...P0 };
-  // Caja: a la izquierda y un poco adelante del cuerpo (no entra en el pecho).
-  const cj2 = caja({ ancho: 0.46, alto: 0.32, fondo: 0.36 }); scene.add(cj2);
-  const RC = cajaEnMano(-1, 0.145);
+  // Caja (auditoría v3, 11.0–12.9: iba sobre la punta de los dedos, casi
+  // flotando, y tapaba el brazo): una caja más chica, apoyada sobre la palma
+  // abierta (la palma bajo el centro de la caja), afuera y a un lado del cuerpo,
+  // a la altura de la cintura: el brazo se ve desde el hombro hasta la caja.
+  const cj2 = caja({ ancho: 0.36, alto: 0.26, fondo: 0.3 }); scene.add(cj2);
+  const RC = cajaEnMano(-1, 0.0);
   c.pose(pLlama); c.updateMatrixWorld(true);
+  const CAJA_C = [-0.78, 1.07, 0.16, -0.55]; // centro del fondo de la caja en body (x, y, z) y su giro en y
   {
-    const Bc = new THREE.Matrix4().compose(c.userData.body.localToWorld(V(-0.62, 1.04, 0.4)), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.08, 0)), V(1, 1, 1));
+    const Bc = new THREE.Matrix4().compose(c.userData.body.localToWorld(V(CAJA_C[0], CAJA_C[1], CAJA_C[2])), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, CAJA_C[3], 0)), V(1, 1, 1));
     brazoPara(c, -1, Bc, RC, pLlama);
   }
-  // Teléfono en la oreja derecha: pantalla hacia la mejilla, la punta un poco hacia atrás;
-  // los dedos envuelven el canto de atrás (la muñeca queda abajo, junto a la quijada).
+  // Teléfono en la oreja derecha (auditoría v3: de canto no se veía y parecía
+  // que hablaba con el puño): funda naranja, la espalda girada hacia adelante y
+  // afuera (se ve de frente) y la punta de abajo hacia la boca.
   const head = c.userData.head;
-  const { tel, telG } = telConGrupo(scene);
+  const { tel, telG } = telConGrupo(scene, { color: DRC.naranja });
   tel.userData.dibujar([], { nombre: "Cliente", estado: "llamando…", inicial: "C" });
   c.pose(pLlama); c.updateMatrixWorld(true);
+  const TEL_C = [0.53, -0.13, 0.1, -0.72, -0.62, 0.86, -0.5]; // en la cabeza: centro (x, y, z), pantalla (x, z), punta (y, z)
   const gT = (() => {
     const hq = head.getWorldQuaternion(new THREE.Quaternion());
-    const Mt = marcoTel(head.localToWorld(V(0.535, -0.12, 0.05)), V(-1, 0, 0.05).normalize().applyQuaternion(hq), V(0, 0.94, -0.34).applyQuaternion(hq));
+    const Mt = marcoTel(head.localToWorld(V(TEL_C[0], TEL_C[1], TEL_C[2])), V(TEL_C[3], 0, TEL_C[4]).normalize().applyQuaternion(hq), V(0, TEL_C[5], TEL_C[6]).applyQuaternion(hq));
     return brazoTel(c, 1, Mt, pLlama, V(0, 0, -1).applyQuaternion(hq));
   })();
   c.pose(pLlama); c.updateMatrixWorld(true);
   const ponCaja = enMano(c, -1, cj2), ponTel = enMano(c, 1, telG);
   ponCaja(RC); ponTel(gT.R);
-  // Dedos: la izquierda se cierra sobre el frente de la caja; la derecha, sobre el canto del teléfono.
+  // Dedos: la izquierda, estirada bajo la caja (a 4 mm del fondo); la derecha, sobre el canto del teléfono.
   c.userData.dedos[-1](0); pulgar(c, -1, "plano"); c.updateMatrixWorld(true); cerrarSobrePlano(c, -1, cj2.children[0]);
   cerrarEnTel(c, 1, tel);
 
@@ -710,25 +747,44 @@ export async function abandonada(ctx) {
   const VROT = -0.38;
   vec.rotation.y = VROT;
   const vP0 = { shLx: 0.04, shRx: 0.04, shLz: 0.1, shRz: 0.1, elL: -0.25, elR: -0.25, nod: -0.03 };
-  const vPos = (k) => V(vecina.userData.PX + 0.05, vecina.userData.Y0, lerp(-0.55, 0.3, k));
+  // Sale del zaguán y se para adelante y a la derecha de la puerta abierta: el
+  // brazo del saludo queda lejos de la hoja de la puerta (antes la mano se metía
+  // detrás de ella y solo asomaba un muñón).
+  const VFIN = [0.47, 0.42];
+  const vPos = (k) => V(vecina.userData.PX + 0.13 + (VFIN[0] - 0.13) * seg(k, 0.45, 1, E.inOut), vecina.userData.Y0, lerp(-0.55, VFIN[1], k));
   vec.position.copy(vPos(1)); vec.pose(vP0); vec.updateMatrixWorld(true);
-  const vtel = telConGrupo(scene);
+  const vtel = telConGrupo(scene, { color: "#f5f1e8" });
   vtel.tel.userData.dibujar([], { nombre: "Delivery Rush", estado: "llamada", inicial: "DR" });
   const vHead = vec.userData.head;
   const gV = (() => {
     const hq = vHead.getWorldQuaternion(new THREE.Quaternion());
     // En la oreja del lado que mira a la cámara (s = 1), por fuera del mechón de pelo.
-    const Mt = marcoTel(vHead.localToWorld(V(0.58, -0.12, 0.08)), V(-1, 0, 0.05).normalize().applyQuaternion(hq), V(0, 0.94, -0.34).applyQuaternion(hq));
+    // Funda blanca y la espalda girada hacia adelante (se ve de frente, sobre el pelo oscuro).
+    const Mt = marcoTel(vHead.localToWorld(V(0.6, -0.13, 0.1)), V(-0.72, 0, -0.62).normalize().applyQuaternion(hq), V(0, 0.86, -0.5).applyQuaternion(hq));
     return brazoTel(vec, 1, Mt, vP0, V(0, 0, -1).applyQuaternion(hq));
   })();
   vec.pose(vP0); vec.updateMatrixWorld(true);
   const ponVTel = enMano(vec, 1, vtel.telG); ponVTel(gV.R);
   cerrarEnTel(vec, 1, vtel.tel);
+  // Saludo con la mano izquierda (auditoría v3, 12.3–13.1: con el brazo abierto
+  // de lado la mano se metía en la pared de su casa y de la manga solo asomaba un
+  // muñón): la mano arriba, al lado de la cabeza y un poco al frente, la palma
+  // hacia el conductor y los dedos arriba. Brazo entero a la vista.
+  const pOla = { ...vP0 };
+  {
+    vec.pose(vP0); vec.updateMatrixWorld(true);
+    const vb = vec.userData.body, o0 = vb.localToWorld(V(0, 0, 0));
+    const dirB = (x, y, z) => vb.localToWorld(V(x, y, z)).sub(o0).normalize();
+    vec.userData.arms[-1].hand.quaternion.identity();
+    const OLA = [-0.5, 1.62, 0.32];
+    alcanzar(vec, -1, vb.localToWorld(V(OLA[0], OLA[1], OLA[2])), dirB(-0.25, 0, 1), pOla, { wN: 0.8, dedosDir: dirB(-0.15, 1, 0.1), wD: 0.8 });
+    vec.pose(vP0); vec.updateMatrixWorld(true);
+  }
   vec.userData.dedos[-1](0.1);
   const globo = globoDialogo("¡Aquí estoy!"); scene.add(globo);
   const chk = checkSprite(); scene.add(chk);
   // Globo: letra de ~0.25 m (unos 48 px a 15 m de la cámara), a la izquierda de su cabeza.
-  const GLOBO_H = 1.18, CHK_TAM = 0.66;
+  const GLOBO_H = 1.18, CHK_TAM = 0.56;
 
   // X roja gigante (en el espacio de la cámara: siempre tapa el centro de la acción).
   const xG = new THREE.Group(); camera.add(xG); xG.position.set(0, -0.005, -3);
@@ -815,11 +871,13 @@ export async function abandonada(ctx) {
     scene, camera, bloom: 0.35, vig: 0.3,
     update(t) {
       // ---------- cámara: plano general que se acerca; temblor con la X; sigue al conductor;
-      // con «quien lo recibe» se corre a la derecha y abre: aparece la casa de al lado.
-      const k1 = seg(t, 8.72, 10.2, E.inOutSine), k2 = seg(t, 10.85, 12.15, E.inOutSine), kv = seg(t, 12.08, 12.5, E.inOut);
+      // con «quien lo recibe» se corre a la derecha y abre: aparece la casa de al lado
+      // (antes de que se abra la puerta: la vecina sale caminando ya en cuadro; auditoría v3, 12.27).
+      const KV = [11.8, 12.28], CAMV = [2.45, 2.15];
+      const k1 = seg(t, 8.72, 10.2, E.inOutSine), k2 = seg(t, 10.85, 12.15, E.inOutSine), kv = seg(t, KV[0], KV[1], E.inOut);
       const [sx, sy] = shake(t, T.lugar, 0.12, 0.45);
-      camera.position.set(lerp(lerp(lerp(1.3, 0.9, k1), 1.15, k2), 2.35, kv) + sx, lerp(lerp(lerp(2.0, 1.9, k1), 1.82, k2), 1.92, kv) + sy, lerp(lerp(lerp(14.6, 13.8, k1), 12.8, k2), 13.5, kv));
-      camera.lookAt(lerp(lerp(lerp(-0.05, -0.1, k1), 0.55, k2), 2.05, kv), lerp(lerp(1.55, 1.5, k2), 1.62, kv), lerp(lerp(2.3, 2.4, k2), 1.3, kv));
+      camera.position.set(lerp(lerp(lerp(1.3, 0.9, k1), 1.15, k2), CAMV[0], kv) + sx, lerp(lerp(lerp(2.0, 1.9, k1), 1.82, k2), 1.92, kv) + sy, lerp(lerp(lerp(14.6, 13.8, k1), 12.8, k2), 13.5, kv));
+      camera.lookAt(lerp(lerp(lerp(-0.05, -0.1, k1), 0.55, k2), CAMV[1], kv), lerp(lerp(1.55, 1.5, k2), 1.62, kv), lerp(lerp(2.3, 2.4, k2), 1.3, kv));
       camera.updateMatrixWorld(true);
 
       const rot = ponerAb(t);
@@ -878,7 +936,7 @@ export async function abandonada(ctx) {
       const alivio = seg(t, T.aqui + 0.04, T.aqui + 0.28);
       const brinco = 0.07 * Math.sin(PI * seg(t, T.aqui + 0.1, T.aqui + 0.42, E.lin));
       c.pose({ ...pc, twist: busca * 0.45, nod: -0.04, lean: -busca * 0.08, y: (pc.y ?? 0) + 0.03 * Math.abs(busca) + brinco, blink: blinkAt(t, 2), smile: lerp(lerp(1, 0.55, preocupado), 1.6, alivio), smileW: lerp(lerp(1, 0.8, preocupado), 1.25, alivio), brow: 0.025 * preocupado + 0.03 * kf + 0.04 * alivio });
-      cejas(c, 0.18 * preocupado - 0.06 * alivio);
+      cejas(c, 0.18 * preocupado - 0.06 * alivio, 0, CEJA_REP);
       respirar(c, t, 0.2, 2.6, 1.3);
       c.updateMatrixWorld(true);
       ponCaja(RC); ponTel(gT.R);
@@ -896,7 +954,8 @@ export async function abandonada(ctx) {
       polvoFrena.position.set(CX + 0.25, 0.05, CZ); polvoFrena.update(seg(t, T.frena - 0.08, T.frena + 0.5, E.lin), 1.1);
 
       // ---------- la vecina: abre la puerta de al lado, sale con el teléfono en la oreja y saluda.
-      vecina.userData.puerta.rotation.y = -1.75 * seg(t, T.puerta, T.puerta + 0.22, E.out);
+      // Hasta 86° (a 100° la punta de la hoja se metía en la pared de la casa abandonada).
+      vecina.userData.puerta.rotation.y = -1.5 * seg(t, T.puerta, T.puerta + 0.22, E.out);
       const kS = seg(t, T.puerta + 0.08, T.aqui - 0.03, E.out);
       vec.visible = vtel.telG.visible = t >= T.puerta;
       vec.position.copy(vPos(kS));
@@ -904,7 +963,8 @@ export async function abandonada(ctx) {
       const kSal = seg(t, T.aqui - 0.08, T.aqui + 0.12, E.out);
       const vp = { ...vP0, hipL: vw.hipL, hipR: vw.hipR, knL: vw.knL, knR: vw.knR, y: vw.y * 0.6 };
       // Saluda con la mano izquierda (s = -1); la derecha tiene el teléfono en la oreja.
-      vp.shLx = lerp(0.04, -0.25, kSal); vp.shLz = lerp(0.1, 1.85, kSal) + 0.3 * Math.sin((t - T.aqui) * 15) * kSal; vp.elL = lerp(-0.25, -0.45, kSal);
+      for (const n of ["shLx", "shLy", "shLz", "elL"]) vp[n] = lerp(vP0[n] ?? DEF[n] ?? 0, pOla[n] ?? DEF[n] ?? 0, kSal);
+      vp.elL += 0.28 * Math.sin((t - T.aqui) * 15) * kSal;
       vec.pose({ ...vp, brow: 0.05, smile: 1.6, smileW: 1.25, blink: blinkAt(t, 3), y: vp.y + 0.05 * Math.sin(PI * seg(t, T.check, T.check + 0.3, E.lin)) });
       respirar(vec, t, 0.4, 2.6, 1.2);
       vec.updateMatrixWorld(true);
@@ -913,10 +973,11 @@ export async function abandonada(ctx) {
       vHead.getWorldPosition(tmp2);
       globo.visible = t >= T.aqui;
       const gs = crece(t, T.aqui, 0.3);
-      globo.position.set(tmp2.x - 1.1, tmp2.y + 0.85, tmp2.z + 0.3);
+      globo.position.set(tmp2.x - 1.3, tmp2.y + 0.85, tmp2.z + 0.3);
       globo.scale.set(GLOBO_H * globo.userData.aspecto * gs, GLOBO_H * gs, 1);
       chk.visible = t >= T.check;
-      chk.position.set(tmp2.x - 1.1 + 1.32, tmp2.y + 0.85 + 0.5, tmp2.z + 0.32);
+      // (sobre la esquina de arriba del globo, sin tapar el «!»; la vecina ahora está más a la derecha)
+      chk.position.set(tmp2.x + 0.08, tmp2.y + 0.85 + 0.62, tmp2.z + 0.32);
       chk.scale.setScalar(CHK_TAM * crece(t, T.check, 0.3));
       chk.material.rotation = -0.5 * (1 - seg(t, T.check, T.check + 0.3, E.out));
       // El cuervo ladea la cabeza con la X.
@@ -1089,7 +1150,30 @@ export async function motivado(ctx) {
     cas.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, CASCO.T + 0.006, 8, false), mat("#101013", { r: 0.85 })));
   }
   const pMoto = montar(mt, c);
-  for (const s of [-1, 1]) c.userData.arms[s].hand.quaternion.identity();
+  // Manos que envuelven los puños del manillar (auditoría v3, 17.4–17.85: de
+  // perfil la mano quedaba encima del puño, a la altura del tanque, y parecía un
+  // puño apoyado en él): la palma baja y abraza el puño por arriba y por detrás,
+  // la muñeca la orienta (palma hacia abajo y al frente) y los dedos se cierran
+  // alrededor del puño por delante y por abajo (a 4 mm, sin atravesarlo).
+  {
+    mt.updateMatrixWorld(true);
+    const arriba = V(0, 1, 0).transformDirection(mt.matrixWorld), frente = V(0, 0, 1).transformDirection(mt.matrixWorld);
+    const PAL = [0.065, -0.06, 0.9];
+    for (const s of [-1, 1]) {
+      const cp = mt.userData.punos[s].localToWorld(V(s * 0.03, 0, 0));
+      const obj = cp.clone().addScaledVector(arriba, PAL[0]).addScaledVector(frente, PAL[1]);
+      const nrm = arriba.clone().negate().addScaledVector(frente, PAL[2]).normalize();
+      const dd = frente.clone().addScaledVector(arriba, -0.7).normalize();
+      c.userData.arms[s].hand.quaternion.identity();
+      alcanzar(c, s, obj, nrm, pMoto, { wN: 0.6, dedosDir: dd, wD: 0.6 });
+      c.pose(pMoto);
+      const xh = nrm.clone().multiplyScalar(-s), yh = dd.clone().negate();
+      yh.addScaledVector(xh, -yh.dot(xh)).normalize();
+      muneca(c, s, new THREE.Matrix4().makeBasis(xh, yh, new THREE.Vector3().crossVectors(xh, yh)).setPosition(obj));
+    }
+    c.pose(pMoto);
+    for (const s of [-1, 1]) { c.userData.dedos[s](1); cerrarSobre(c, s, mt.userData.punos[s].getObjectByName("puno")); }
+  }
   const dMoto = capDedos(c);
   const posMoto = c.position.clone();
   // De pie a la izquierda de la moto, del lado de la cámara (coordenadas de la moto).
@@ -1113,11 +1197,13 @@ export async function motivado(ctx) {
     const nS = o0.clone().sub(b.localToWorld(V(0, 0, 1))).add(V(0, 0.75, 0)).normalize();
     const Mt = marcoTel(C, nS, V(0, 1, 0));
     const haciaDentro = b.localToWorld(V(-1, 0, 0)).sub(o0);
-    return brazoTel(c, 1, Mt, pLee, haciaDentro, 0.11);
+    // zc 0.03: la mano agarra el teléfono por el medio (antes, por la punta de
+    // abajo, y parecía apoyado encima del puño: auditoría v3, 14.5).
+    return brazoTel(c, 1, Mt, pLee, haciaDentro, 0.03);
   })();
   c.pose(pLee); c.updateMatrixWorld(true);
   const ponTel = enMano(c, 1, telG); ponTel(gTel.R);
-  cerrarEnTel(c, 1, tel);
+  cerrarEnTel(c, 1, tel); pulgarEnPantalla(c, 1);
   const dLee = capDedos(c);
   // Lo guarda en el bolsillo del pantalón (derecho): la mano baja a la cadera con
   // la palma hacia la pierna; el teléfono entra al bolsillo y la mano sale vacía.
@@ -1221,7 +1307,9 @@ export async function motivado(ctx) {
       respirar(c, t, 0.5, 2.4, 1.3);
       // Lugar: de pie, y en el salto un arco hasta el asiento (por delante de la moto y desde arriba).
       if (t < T.salta) c.position.copy(posPie); else salto(kS, c.position);
-      c.rotation.y = lerp(rotPie, 0, seg(t, T.salta, T.monta - 0.06, E.inOut));
+      // Giro de frente a perfil repartido en todo el salto (desde que se agacha hasta
+      // que cae en el asiento, ~11 cuadros; antes eran 2: auditoría v3, 17.27–17.33).
+      c.rotation.y = lerp(rotPie, 0, seg(t, T.agacha + 0.02, T.monta, E.inOutSine));
       c.updateMatrixWorld(true);
       // Teléfono: en la mano hasta el bolsillo; al final entra (se hunde en la cadera) y se esconde.
       const kIn = seg(t, T.bolsa + 0.2, T.bolsa + 0.34, E.in);
@@ -1346,17 +1434,24 @@ function frenteCasa() {
 // Polaroid: marco blanco, foto cuadrada arriba y el pie escrito abajo. Origen en el centro.
 function polaroid(fotoTex, pie) {
   const g = new THREE.Group();
-  const PW = 0.25, PH = 0.3, F = 0.21;
+  // Margen de abajo más alto y el pie más grande (auditoría v3, 20.2–20.8: el
+  // pie medía ~25 px en la pantalla; ahora ~38 px).
+  const PW = 0.25, PH = 0.325, F = 0.21;
   const marco = mesh(G.box(PW, PH, 0.008, 0.008), new THREE.MeshBasicMaterial({ color: "#f7f5ef" }), false); g.add(marco);
   const fotoM = new THREE.MeshBasicMaterial({ map: fotoTex, color: "#000000" });
   const foto = new THREE.Mesh(new THREE.PlaneGeometry(F, F), fotoM); foto.position.set(0, PH / 2 - 0.02 - F / 2, 0.0045); g.add(foto);
-  const tx = canvasTex(512, 128, (c, w, h) => {
-    c.fillStyle = "#3a3a40"; c.font = "700 60px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(pie, w / 2 - 32, h / 2 + 4);
-    const x = w / 2 + c.measureText(pie).width / 2 + 10;
-    c.strokeStyle = "#1f9d55"; c.lineWidth = 12; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x, h / 2 + 2); c.lineTo(x + 16, h / 2 + 20); c.lineTo(x + 46, h / 2 - 20); c.stroke();
+  const TXW = 512, TXH = 168;
+  const tx = canvasTex(TXW, TXH, (c, w, h) => {
+    // Letra de 92 px en el lienzo (se achica solo si el pie con su palomita no cabe).
+    let f = 92; c.font = `700 ${f}px Poppins`;
+    while (f > 60 && c.measureText(pie).width + 58 > w - 12) { f -= 2; c.font = `700 ${f}px Poppins`; }
+    const tw = c.measureText(pie).width, x0 = (w - tw - 58) / 2;
+    c.fillStyle = "#3a3a40"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(pie, x0, h / 2 + 4);
+    const x = x0 + tw + 12;
+    c.strokeStyle = "#1f9d55"; c.lineWidth = 13; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x, h / 2 + 2); c.lineTo(x + 16, h / 2 + 20); c.lineTo(x + 46, h / 2 - 22); c.stroke();
   });
-  const pieM = new THREE.Mesh(new THREE.PlaneGeometry(PW * 0.92, PW * 0.92 / 4), new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
-  pieM.position.set(0, -PH / 2 + 0.036, 0.0045); g.add(pieM);
+  const pieM = new THREE.Mesh(new THREE.PlaneGeometry(PW * 0.96, PW * 0.96 * TXH / TXW), new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
+  pieM.position.set(0, -PH / 2 + 0.002 + (PH - 0.02 - F) / 2, 0.0045); g.add(pieM);
   // Sombra suave detrás (se separa del fondo).
   const so = new THREE.Mesh(new THREE.PlaneGeometry(PW * 1.08, PH * 1.06), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.28, depthWrite: false }));
   so.position.set(0.006, -0.008, -0.006); g.add(so);
@@ -1402,9 +1497,10 @@ function mesita(alto) {
 // 6. FOTO (17.85–20.82)
 // Voz: Foto 17.90, evidencia 18.33, recoger 19.24, entregar 20.01–20.73.
 // Un solo conductor (no hay dobles que se relevan): en la bodega toma la foto
-// con el teléfono en la mano derecha, lo guarda en el bolsillo, recoge el
-// paquete del mostrador con las dos manos, corre con él a la casa, lo deja en
-// la mesita de la entrada, saca el teléfono del bolsillo y le toma la foto.
+// con el teléfono en la mano derecha, da un paso al mostrador mientras lo guarda
+// en el bolsillo, recoge el paquete con las dos manos, corre con él a la casa, lo
+// deja en la mesita de la entrada, da un paso atrás, saca el teléfono del
+// bolsillo y le toma la foto.
 // ======================================================================
 export async function foto(ctx) {
   const { scene, camera, key: sol } = stage({
@@ -1447,14 +1543,21 @@ export async function foto(ctx) {
   };
 
   // ---------- el conductor, el teléfono (mano derecha, s = 1) y el paquete (las dos manos)
-  const d = conductor({ casco: false }); scene.add(d);
+  const d = comoEnContra(conductor({ casco: false })); scene.add(d);
   const body = d.userData.body;
   const P0 = { shLx: 0.06, shRx: -0.05, shLz: 0.1, shRz: 0.16, elL: -0.28, elR: -0.18 };
   // En la bodega: de perfil junto a la punta del mostrador (ROT_A: recoge); para la
   // foto gira un poco hacia la cámara (ROT_F). En la casa: frente a la mesita (ROT_B0)
   // y para la foto gira hacia la cámara (ROT_B).
   const PA = V(-2.06, 0, 0.55), ROT_A = -PI / 2, ROT_F = -PI / 2 + 0.38;
+  // Para la foto se para un paso más atrás del mostrador (PF) y da el paso al
+  // recoger: pegado al mostrador la cabeza queda encima de la caja y el teléfono
+  // no cabía entre la cara y la caja (a 40 cm de los ojos quedaba metido en la caja).
+  const PF = V(-1.82, 0, 0.6);
   const P2 = V(1.95, 0, 0.75), ROT_B0 = PI / 2, ROT_B = PI / 2 - 0.4;
+  // Después de dejar la caja da un paso atrás para la foto (P2F): así el brazo que
+  // saca el teléfono del bolsillo no pasa por la caja de la mesita.
+  const P2F = V(1.62, 0, 0.88);
   const ST = 1;
   const { tel, telG } = telConGrupo(scene);
   pantallaCamara(tel);
@@ -1493,31 +1596,32 @@ export async function foto(ctx) {
     d.pose(p); d.updateMatrixWorld(true);
     const ojos = d.userData.head.localToWorld(V(0, 0.05, 0.42));
     const dir = objetivo.clone().sub(ojos).normalize();
-    const C = ojos.clone().addScaledVector(dir, 0.4); C.y -= 0.08;
+    // (25 cm: a 40 cm el teléfono quedaba medio metido en la caja del mostrador.)
+    const C = ojos.clone().addScaledVector(dir, 0.37);
     const Mt = marcoTel(C, ojos.clone().sub(C).normalize(), V(0, 1, 0));
     const haciaDentro = body.localToWorld(V(-1, 0, 0)).sub(body.localToWorld(V(0, 0, 0)));
     const g = brazoTel(d, ST, Mt, p, haciaDentro, 0.08);
     d.pose(p); d.updateMatrixWorld(true);
     return { p, g, mun: d.userData.arms[ST].hand.quaternion.clone() };
   };
-  const F1 = poseFoto(PA, ROT_F, cT);
+  const F1 = poseFoto(PF, ROT_F, cT);
   // El mismo agarre en las dos fotos (R de la primera); la segunda solo busca el brazo.
   const RT = F1.g.R;
   const F2 = (() => {
-    colocar(P2, ROT_B);
+    colocar(P2F, ROT_B);
     const p = { ...P0, nod: 0.14, bend: 0.06 };
     d.pose(p); d.updateMatrixWorld(true);
     const ojos = d.userData.head.localToWorld(V(0, 0.05, 0.42));
     const dir = cC.clone().sub(ojos).normalize();
     // (Más cerca de los ojos que en la bodega: la mesita queda baja y a 40 cm el teléfono casi tocaba la caja.)
-    const C = ojos.clone().addScaledVector(dir, 0.3); C.y -= 0.02;
+    const C = ojos.clone().addScaledVector(dir, 0.28); C.y += 0.01;
     const Mt = marcoTel(C, ojos.clone().sub(C).normalize(), V(0, 1, 0));
     brazoPara(d, ST, Mt, RT, p);
     d.pose(p); d.updateMatrixWorld(true);
     return { p, mun: d.userData.arms[ST].hand.quaternion.clone() };
   })();
   // Dedos del teléfono (se cierran sobre el canto) y de la mano libre.
-  colocar(PA, ROT_F); d.pose(F1.p); d.userData.arms[ST].hand.quaternion.copy(F1.mun); d.updateMatrixWorld(true); ponTel(RT); cerrarEnTel(d, ST, tel);
+  colocar(PF, ROT_F); d.pose(F1.p); d.userData.arms[ST].hand.quaternion.copy(F1.mun); d.updateMatrixWorld(true); ponTel(RT); cerrarEnTel(d, ST, tel);
   d.userData.dedos[-ST](0.4); d.userData.arms[-ST].hand.quaternion.identity();
   const dFoto1 = capDedos(d);
   d.userData.arms[ST].hand.quaternion.copy(F2.mun); const dFoto2 = capDedos(d);
@@ -1539,6 +1643,30 @@ export async function foto(ctx) {
   { const bo = mesh(G.cap(0.012, 0.13, 8), mat("#141a28", { r: 0.8 }), false); bo.position.set(0.28, 0.0, 0.2); bo.rotation.set(0.15, 0.55, 0.35); d.userData.hips.add(bo); }
   d.pose(P0); for (const s of [-1, 1]) { d.userData.dedos[s](0.4); d.userData.arms[s].hand.quaternion.identity(); }
   const dLibre = capDedos(d);
+  // En la casa el teléfono sale del bolsillo y sube a la foto por un camino que
+  // no cruza la caja de la mesita (mezclando las poses, la mano la atravesaba):
+  // del bolsillo sube pegado al cuerpo, frente al hombro (detrás de la caja), y de
+  // ahí sale por encima de la caja hasta la foto. Se resuelve el brazo en cada
+  // cuadro (alcanzar y muñeca) con el teléfono en ese camino (marcos en el
+  // espacio de body, así no importa el giro del cuerpo).
+  const caminoTel = (() => {
+    const rel = (pose, dq) => {
+      d.pose(pose); ponDedos(d, dq, dq, 0); d.updateMatrixWorld(true); ponTel(RT); telG.updateMatrixWorld(true);
+      return new THREE.Matrix4().copy(body.matrixWorld).invert().multiply(telG.matrixWorld);
+    };
+    colocar(P2F, ROT_B);
+    const MA = rel(pBolsa, dBolsa), MC = (() => { d.pose(F2.p); ponDedos(d, dFoto2, dFoto2, 0); d.userData.arms[ST].hand.quaternion.copy(F2.mun); d.updateMatrixWorld(true); ponTel(RT); telG.updateMatrixWorld(true); return new THREE.Matrix4().copy(body.matrixWorld).invert().multiply(telG.matrixWorld); })();
+    const pa = V(), qa = new THREE.Quaternion(), pc = V(), qc = new THREE.Quaternion(), sc = V();
+    MA.decompose(pa, qa, sc); MC.decompose(pc, qc, sc);
+    const pb = V(0.42, Math.max(pa.y, pc.y) - 0.04, 0.17); // frente al hombro, detrás de la caja (su cara de atrás en z 0.335)
+    const P = V(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), one = V(1, 1, 1);
+    return (u) => {
+      // Dos tramos: bolsillo → hombro (sube) y hombro → foto (sale al frente por arriba).
+      if (u < 0.5) P.lerpVectors(pa, pb, E.inOut(u / 0.5)); else P.lerpVectors(pb, pc, E.inOut((u - 0.5) / 0.5));
+      Q.copy(qa).slerp(qc, E.inOut(u));
+      return M.compose(P, Q, one).premultiply(body.matrixWorld);
+    };
+  })();
 
   // Destello del flash: luz puntual, estrella en el lente y un velo blanco en la cámara.
   const luzFlash = new THREE.PointLight("#ffffff", 0, 6, 1.5); scene.add(luzFlash);
@@ -1552,7 +1680,9 @@ export async function foto(ctx) {
   const rtC = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, samples: 4 });
   const camT = new THREE.PerspectiveCamera(40, 1, 0.05, 60), camC = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
   camT.position.set(cT.x + 0.85, cT.y + 0.5, cT.z + 1.15); camT.lookAt(cT.x - 0.25, cT.y - 0.02, cT.z - 0.3);
-  camC.position.set(cC.x - 0.35, cC.y + 0.6, cC.z + 1.05); camC.lookAt(cC.x + 0.25, cC.y + 0.05, cC.z - 0.3);
+  // La foto de la entrega muestra la caja sobre la mesita (con sus patas), no en
+  // el piso (auditoría v3, 20.6): cámara más baja y más lejos, mirando la mesa.
+  camC.position.set(cC.x - 0.45, cC.y + 0.12, cC.z + 1.55); camC.lookAt(cC.x + 0.12, cC.y - 0.3, cC.z - 0.25);
   let fotosListas = false;
   const ocultar = [];
   const pintarFotos = () => {
@@ -1582,7 +1712,14 @@ export async function foto(ctx) {
   // flash1: foto en «recoger»; bolsa: guarda el teléfono; toma: agarra el paquete;
   // sube: lo levanta; corre0–corre1: la carrera (la cámara la sigue: pan); deja: lo
   // suelta en la mesita; saca: saca el teléfono; flash2: foto en «entregar»; check.
-  const T = { flash1: 19.24, bolsa: 19.27, toma: 19.47, corre0: 19.52, corre1: 19.86, pan: 19.5, deja: 19.89, saca: 19.97, flash2: 20.18, check: 20.54 };
+  // Auditoría v3 (19.50–19.62): la caja saltaba del mostrador a las manos en un
+  // cuadro, el giro de 180° duraba 3 cuadros y el teléfono se iba al bolsillo en
+  // 3 cuadros. Ahora (a 30 cuadros por segundo): guarda el teléfono en 19.30–19.46
+  // (se ve la mano en la cadera y el teléfono que entra), las manos llegan a la
+  // caja en 19.36–19.58, la levanta en 19.58–19.68, la media vuelta (pasa de
+  // frente) va de 19.59 a 19.86 y corre de 19.60 a 19.88; la deja en 19.89, la
+  // mano va al bolsillo, el teléfono sale en 19.99–20.05 y sube a la foto.
+  const T = { flash1: 19.24, bolsa: 19.30, toma: 19.58, corre0: 19.60, corre1: 19.88, pan: 19.56, deja: 19.89, saca: 19.99, flash2: 20.18, check: 20.54 };
   const polvoSale = dustPuff(5, "#e0d2bb", 37); scene.add(polvoSale);
   const polvoLlega = dustPuff(5, "#e0d2bb", 41); scene.add(polvoLlega);
   const tmp = V(), tmp2 = V(), dTel = V(), Mc = new THREE.Matrix4(), Toff = new THREE.Matrix4();
@@ -1595,38 +1732,57 @@ export async function foto(ctx) {
 
   // ---------- el conductor en el segundo t: lugar, giro, pose, dedos, teléfono y paquete.
   function ponerConductor(t) {
-    // Lugar y giro.
+    // Lugar y giro: de la foto al mostrador mientras guarda el teléfono; con el
+    // paquete, media vuelta gradual (de -π/2 a π/2 pasando de frente a la cámara)
+    // mientras arranca a correr; en la casa gira un poco hacia la cámara.
     const kc = seg(t, T.corre0, T.corre1, E.inOut);
-    let rot = lerp(ROT_F, ROT_A, seg(t, T.bolsa, T.toma - 0.08, E.inOut));
-    // Con el paquete gira de -π/2 a π/2 pasando por 0 (de frente a la cámara).
-    if (t >= T.toma + 0.02) rot = lerp(ROT_A, ROT_B0, seg(t, T.toma + 0.02, T.corre0 + 0.1, E.inOut));
+    let rot = lerp(ROT_F, ROT_A, seg(t, T.bolsa, T.bolsa + 0.16, E.inOut));
+    rot = lerp(rot, ROT_B0, seg(t, T.toma + 0.01, T.corre1 - 0.02, E.inOutSine));
     rot = lerp(rot, ROT_B, seg(t, T.deja + 0.02, T.saca + 0.12, E.inOut));
     d.position.lerpVectors(PA, P2, kc);
+    const kPaso = seg(t, T.bolsa, T.bolsa + 0.16, E.inOut);
+    if (kPaso < 1) d.position.lerpVectors(PF, PA, kPaso);
+    const kAtras = seg(t, T.deja + 0.02, T.saca + 0.1, E.inOut);
+    if (kAtras > 0) d.position.lerp(P2F, kAtras);
     d.rotation.set(0, rot, 0);
-    // Zancada: arranca, corre a tope y frena al llegar.
-    const amp = 1.2 * seg(t, T.corre0 - 0.04, T.corre0 + 0.08) * (1 - seg(t, T.corre1 - 0.1, T.corre1 + 0.03));
-    const wr = walk(Math.max(0, t - (T.corre0 - 0.04)) * 3.4, amp);
-    // Brazos (s = 1 teléfono y paquete, s = -1 paquete).
-    let p, dA, dB, kd;
+    // Zancada: arranca, corre a tope y frena al llegar (quieto al dejar la caja).
+    const amp = 1.2 * seg(t, T.corre0 - 0.02, T.corre0 + 0.1) * (1 - seg(t, T.corre1 - 0.1, T.corre1 + 0.01));
+    const wr = walk(Math.max(0, t - (T.corre0 - 0.02)) * 3.4, amp);
+    // Brazos (s = 1 teléfono y paquete, s = -1 paquete). dd: dedos por mano [mano, A, B, k].
+    let p, dd;
     const kF1 = seg(t, 17.85, 18.08, E.out);
-    const kBol = seg(t, T.bolsa, T.bolsa + 0.1, E.inOut);
-    const kTo = seg(t, T.bolsa + 0.1, T.toma, E.inOut);
+    const kBol = seg(t, T.bolsa, T.bolsa + 0.12, E.inOut);           // la derecha va al bolsillo (19.30–19.42)
+    const kToR = seg(t, T.bolsa + 0.16, T.toma, E.inOut);            // y de ahí a la caja (19.46–19.58)
+    const kToL = seg(t, T.bolsa + 0.06, T.toma - 0.02, E.inOut);     // la izquierda va a la caja (19.36–19.56)
     const kL = seg(t, T.deja + 0.01, T.saca, E.inOut);
-    const kF2 = seg(t, T.saca + 0.06, T.flash2 - 0.04, E.inOut);
-    if (t < T.bolsa) { p = mezcla({ ...P0, nod: 0.14, bend: 0.06, elR: -1.2, shRx: -0.6 }, F1.p, kF1); dA = dFoto1; dB = dFoto1; kd = 0; }
-    else if (t < T.bolsa + 0.1) { p = mezcla(F1.p, pBolsa, kBol); dA = dFoto1; dB = dBolsa; kd = kBol; }
-    else if (t < T.toma) { p = mezcla(pBolsa, pToma, kTo); dA = dBolsa; dB = dToma; kd = seg(t, T.toma - 0.05, T.toma); }
-    else if (t < T.deja) {
+    const kF2 = seg(t, T.saca + 0.05, T.flash2 - 0.03, E.lin);
+    const izq = (q, A, B, k) => { for (const n of ["shLx", "shLy", "shLz", "elL"]) q[n] = lerp(A[n] ?? DEF[n] ?? 0, B[n] ?? DEF[n] ?? 0, k); return q; };
+    if (t < T.bolsa) { p = mezcla({ ...P0, nod: 0.14, bend: 0.06, elR: -1.2, shRx: -0.6 }, F1.p, kF1); dd = [[1, dFoto1, dFoto1, 0], [-1, dFoto1, dFoto1, 0]]; }
+    else if (t < T.toma) {
+      p = izq(mezcla(mezcla(F1.p, pBolsa, kBol), pToma, kToR), F1.p, pToma, kToL);
+      dd = [t < T.bolsa + 0.16 ? [1, dFoto1, dBolsa, kBol] : [1, dBolsa, dToma, kToR], [-1, dFoto1, dToma, kToL]];
+    } else if (t < T.deja) {
       // Lo levanta (de la altura del mostrador a la de correr) y corre con él.
-      p = mezcla(pToma, pLleva, seg(t, T.toma, T.toma + 0.08, E.inOut)); dA = dToma; dB = dLleva; kd = seg(t, T.toma, T.toma + 0.08);
+      const kS = seg(t, T.toma, T.toma + 0.1, E.inOut);
+      p = mezcla(pToma, pLleva, kS); dd = [[1, dToma, dLleva, kS], [-1, dToma, dLleva, kS]];
       p = { ...p, hipL: wr.hipL, hipR: wr.hipR, knL: wr.knL, knR: wr.knR, y: wr.y * 1.3 };
-    } else if (t < T.saca) { p = mezcla(pLleva, pBolsa, kL); dA = dLleva; dB = dBolsa; kd = kL; }
-    else {
-      p = mezcla(pBolsa, F2.p, kF2); dA = dBolsa; dB = dFoto2; kd = kF2;
-    }
+    } else if (t < T.saca) { p = mezcla(pLleva, pBolsa, kL); dd = [[1, dLleva, dBolsa, kL], [-1, dLleva, dBolsa, kL]]; }
+    else { p = mezcla(pBolsa, F2.p, E.inOut(kF2)); dd = [[1, dBolsa, dFoto2, kF2], [-1, dBolsa, dFoto2, kF2]]; }
     // La mano izquierda: suelta el paquete y baja.
-    if (t >= T.deja) { const kLL = seg(t, T.deja + 0.01, T.deja + 0.14, E.inOut); for (const n of ["shLx", "shLy", "shLz", "elL"]) p[n] = lerp(pLleva[n] ?? DEF[n] ?? 0, P0[n] ?? DEF[n] ?? 0, kLL); }
-    return { p, dA, dB, kd };
+    if (t >= T.deja) { const kLL = seg(t, T.deja + 0.01, T.deja + 0.14, E.inOut); izq(p, pLleva, P0, kLL); }
+    // El paso al mostrador y el paso atrás en la casa (medio ciclo de zancada, sin balancear los brazos).
+    if (kPaso > 0 && kPaso < 1) { const ws = walk(kPaso * 0.5, 0.7 * Math.sin(PI * kPaso)); p.hipL = ws.hipL; p.hipR = ws.hipR; p.knL = ws.knL; p.knR = ws.knR; p.y = (p.y ?? 0) + ws.y; }
+    if (kAtras > 0 && kAtras < 1) { const ws = walk(-kAtras * 0.5, 0.7 * Math.sin(PI * kAtras)); p.hipL = ws.hipL; p.hipR = ws.hipR; p.knL = ws.knL; p.knR = ws.knR; p.y = (p.y ?? 0) + ws.y; }
+    // Del bolsillo a la foto: el brazo derecho sigue el camino del teléfono (y la muñeca).
+    let qMun = null;
+    if (kF2 > 0 && kF2 < 1) {
+      d.updateMatrixWorld(true);
+      const q = { ...p }; d.pose(q); d.updateMatrixWorld(true);
+      brazoPara(d, ST, caminoTel(kF2), RT, q);
+      for (const n of ["shRx", "shRy", "shRz", "elR"]) p[n] = q[n];
+      qMun = d.userData.arms[ST].hand.quaternion.clone();
+    }
+    return { p, dd, muneca: qMun };
   }
 
   // Punta de arriba del teléfono en cada foto (de ahí sale la polaroid).
@@ -1677,20 +1833,21 @@ export async function foto(ctx) {
       camera.updateMatrixWorld(true);
 
       // ---------- el conductor
-      const { p, dA, dB, kd } = ponerConductor(t);
+      const { p, dd, muneca: mq } = ponerConductor(t);
       const tf = t < 19.7 ? T.flash1 : T.flash2;
       const apunta = 0.02 * Math.sin((t - 17.85) * 7) * (1 - seg(t, tf - 0.15, tf)) * (t < T.bolsa || t > T.saca + 0.08 ? 1 : 0);
       const parpa = (t > T.flash1 - 0.02 && t < T.flash1 + 0.14) || (t > T.flash2 - 0.02 && t < T.flash2 + 0.14) ? 0.85 : blinkAt(t, 2);
       const contento = Math.max(seg(t, T.flash1 + 0.15, T.flash1 + 0.4) * (1 - seg(t, T.saca, T.saca + 0.15)), seg(t, T.flash2 + 0.15, T.flash2 + 0.4));
       d.pose({ ...p, look: (p.look ?? 0) + apunta, blink: parpa, smile: lerp(0.7, 1.5, contento), smileW: lerp(0.85, 1.2, contento), brow: 0.03 * contento });
-      cejas(d, -0.08 * (1 - contento));
-      ponDedos(d, dA, dB, kd);
+      cejas(d, -0.08 * (1 - contento), 0, CEJA_REP);
+      for (const [s, A, B, k] of dd) ponDedos(d, A, B, k, s);
+      if (mq) d.userData.arms[ST].hand.quaternion.copy(mq);
       respirar(d, t, 0.3, 2.6, 1.2);
       d.updateMatrixWorld(true);
       // Teléfono: en la mano; entra al bolsillo (se hunde en la cadera y se esconde) y
       // en la casa sale de ahí mismo.
-      const kIn = seg(t, T.bolsa + 0.05, T.bolsa + 0.12, E.in), kOut = 1 - seg(t, T.saca, T.saca + 0.07, E.out);
-      const enBolsillo = t >= T.bolsa + 0.12 && t < T.saca;
+      const kIn = seg(t, T.bolsa + 0.1, T.bolsa + 0.16, E.in), kOut = 1 - seg(t, T.saca, T.saca + 0.06, E.out);
+      const enBolsillo = t >= T.bolsa + 0.16 && t < T.saca;
       // (hacia adentro de la cadera, a lo largo de la palma, y un poco hacia abajo)
       const kB = t < T.saca ? kIn : kOut;
       dTel.set(-ST * 0.14 * kB, -0.1 * kB, 0);
@@ -1700,7 +1857,7 @@ export async function foto(ctx) {
       if (t < T.toma) M_MOSTRADOR.decompose(cajaP.position, cajaP.quaternion, cajaP.scale);
       else if (t >= T.deja) M_MESA.decompose(cajaP.position, cajaP.quaternion, cajaP.scale);
       else {
-        const cy = lerp(CY_M, CY_C, seg(t, T.toma, T.toma + 0.08, E.inOut));
+        const cy = lerp(CY_M, CY_C, seg(t, T.toma, T.toma + 0.1, E.inOut));
         Mc.multiplyMatrices(body.matrixWorld, Toff.makeTranslation(0, cy - 0.16, CZ));
         Mc.decompose(cajaP.position, cajaP.quaternion, cajaP.scale);
       }
