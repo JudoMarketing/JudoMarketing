@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **20 dic · Diagnóstico $99: el aviso llega solo después del pago.** «La
+  notificación de que se llenó el formulario de los 99 llegó antes del pago.
+  Debe ser después». Cambia la del 10 dic: ya no se avisa al llenar la forma;
+  el correo y el texto a Junior salen del webhook de Stripe cuando pagan.
+
 - **19 dic · Delivery Rush clientes terminado en la versión 6.** «El de
   Delivery Rush ya está terminado». Se paró la ronda 7 de arreglos de
   personajes y quedó la v6 (55.4 s). Biblioteca: ficha

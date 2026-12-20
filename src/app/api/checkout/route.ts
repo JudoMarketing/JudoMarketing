@@ -1,9 +1,7 @@
-import { avisarPorTexto } from "@/lib/texto";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { cuotaInicio, DIAS_DIAGNOSTICO, pagoUnico, precio, PRECIO_DIAGNOSTICO, type Plan } from "@/lib/pricing";
-import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
-import { datosDiagnostico, lineasDiagnostico, type DatosDiagnostico } from "@/lib/diagnostico";
+import { datosDiagnostico, type DatosDiagnostico } from "@/lib/diagnostico";
 import { ipDe, limitePorIp } from "@/lib/limite";
 
 const PLAN_ENV: Record<string, string | undefined> = {
@@ -252,8 +250,8 @@ export async function POST(req: NextRequest) {
  *
  * Desde el 10 de diciembre de 2026 los datos del negocio llegan antes, del
  * formulario de la página (BotonDiagnostico): viajan en la metadata del pago
- * para que el webhook avise cuando paga, y Administración recibe un aviso ya
- * desde aquí, para poder llamar a quien llenó la forma y no terminó de pagar.
+ * para que el webhook avise cuando paga. Desde el 20 de diciembre no se avisa
+ * al llenar la forma: solo después del pago (Junior).
  */
 async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en", d: DatosDiagnostico) {
   const pagina = loc === "es" ? `${origin}/es/diagnostico` : `${origin}/diagnostic`;
@@ -268,27 +266,9 @@ async function diagnostico(stripe: Stripe, origin: string, loc: "es" | "en", d: 
     idioma: loc,
   };
 
-  if (isEmailConfigured()) {
-    await sendBrandedEmail(
-      "admin@judomarketing.net",
-      `Diagnóstico $99 · ${d.negocio} llenó la forma (falta el pago)`,
-      brandedEmail({
-        title: "Alguien va a pagar el diagnóstico",
-        greeting: "Junior:",
-        paragraphs: [
-          ...lineasDiagnostico(d),
-          `Idioma de la página: ${loc === "es" ? "español" : "inglés"}.`,
-          "Ya lo mandamos al pago de Stripe. Si paga, te llega otro aviso. Si no llega, puedes escribirle para ayudarle a terminar.",
-        ],
-      }),
-      { replyTo: d.email }
-    ).catch((e) => console.error("aviso diagnóstico:", e instanceof Error ? e.message : e));
-  }
-  // Y un texto al teléfono de Junior (src/lib/texto.ts; no hace nada si no está configurado).
-  await avisarPorTexto(
-    `Judo: ${d.negocio} llenó la forma del diagnóstico $99 (aún no paga). Tel ${d.telefono} · ${d.email} · prefiere ${d.preferencia}.`
-  );
-
+  // Junior (20 dic 2026): el aviso a Administración llega solo DESPUÉS del pago,
+  // desde el webhook de Stripe (checkout.session.completed). Antes se avisaba
+  // también al llenar la forma; ya no.
   try {
     const sesion = await stripe.checkout.sessions.create({
       mode: "payment",
