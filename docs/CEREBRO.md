@@ -2143,6 +2143,23 @@ las trampas técnicas.
     teléfono escrito debajo del sello. Ningún tramo sin voz de más de
     0.5 s.
 
+- **Judo Citas EN v4: el precio encima del sitio de un cliente afirmaba algo
+  que no podemos probar** (2026-12-21).
+  - Qué pasó: el sello «DESIGN $0» iba pegado a «A real client's website /
+    johanmorenotailor.com»: se leía que el sitio de Johan salió con este
+    plan, y Johan es cliente desde antes. La grabación terminaba en
+    «Request this appointment / Request sent» mientras la voz decía «your
+    client books». Además, la placa de los subtítulos (casi negra) no se
+    veía sobre los fondos oscuros: parecían dos estilos.
+  - Costó: una ronda (v5: grabación nueva en tres momentos, franja del
+    precio aparte, escena 5 oscura).
+  - Regla: el trabajo de un cliente se presenta como ejemplo («A booking
+    site we built») y el precio del plan va en su propia franja («YOUR
+    WEBSITE»), nunca encima de ese trabajo. Lo que se graba muestra lo
+    mismo que dice la voz: si la voz dice «books», la grabación no enseña
+    una solicitud. La placa del subtítulo lleva un borde que se vea sobre
+    negro, morado y claro.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

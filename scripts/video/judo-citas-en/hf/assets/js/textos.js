@@ -55,12 +55,15 @@ window.TEXTOS = {
     b1: "Coming tomorrow at 10?", b2: "Can you confirm?", b3: "Hello?",
     horas1: ["8:14 PM", "9:02 PM", "9:57 PM"],
     // 2. Otros negocios reservan (nombres genéricos, nunca un negocio real)
-    miami1: "Other businesses", miami2: "book *while you wait.*",
-    kicker2: "Their phones · 10:01 PM",
+    // v5 (auditoría de la v4): el título dice lo mismo que la voz.
+    miami1: "In Miami, slow", miami2: "businesses *sink.*",
+    kicker2: "Faster businesses · 10:01 PM",
     avisos2: [["Nail salon", "New booking: tomorrow, 9:30 AM"], ["Day spa", "New booking: tomorrow, 11:00 AM"], ["Barbershop", "New booking: tomorrow, 2:00 PM"]],
     // 3. El sitio real (Johan Moreno Tailoring, /appointment)
-    real: "A real client's website", dominio3: "johanmorenotailor.com",
-    sello0: "WEBSITE:", sello1: "DESIGN $0", sello2: "+ hosting $60/mo",
+    // v5: el sitio es un ejemplo de nuestro trabajo; el precio va en su propia
+    // franja («YOUR WEBSITE»), nunca encima del sitio de Johan.
+    real: "A booking site we built", dominio3: "johanmorenotailor.com",
+    sello0: "YOUR WEBSITE", sello1: "DESIGN $0", sello2: "+ hosting $60/mo",
     // 4. Tus citas (servicios reales de Johan; la primera es la que se reservó: martes 22, 11:00 AM)
     kicker4: "Your phone · Tuesday", titulo4: "New bookings", recien: "Just now",
     citas: [
@@ -72,7 +75,7 @@ window.TEXTOS = {
     cal: "Your calendar", calCli: "Carlos's calendar", calCliDia: "Tuesday", calCliEv: "Alterations", calCliHoras: ["10 AM", "11 AM", "12 PM"],
     // 5. El teléfono del cliente (el recordatorio de la cita de las 11:00)
     kicker5: "Your client's phone", sms5Nombre: "Your business", sms5Sub: "Automatic reminder",
-    texto1: "Automatic.", texto2: "You don't send *a thing.*",
+    texto1: "1 hour before,", texto2: "they get *a text.*",
     sms: "Reminder: your appointment is today at 11:00 AM.",
     ahora5: "Now", ahora5h: "10:00 AM", cita5: "Appointment", cita5h: "11:00 AM",
     tope: "Up to 300 texts a month included",
@@ -87,7 +90,8 @@ window.TEXTOS = {
     empieza: "Your $60/mo starts", borradorEt: "Your draft", aprobado: "APPROVED",
     // 9. El correo (app genérica, modo oscuro)
     pidelo: "Order *today.*", menos: "Draft in under 1 day", buzon: "Inbox",
-    de: "Judo Marketing", cuando: "Tomorrow, 9:12 AM", asunto: "Your draft is ready", vista: "Ask for up to 3 free changes.",
+    cambios: "Up to 3 changes",
+    de: "Judo Marketing", cuando: "9:12 AM", asunto: "Your draft is ready", vista: "Ask for up to 3 free changes.",
     viejos: [["Towel supplier", "Your invoice is attached"], ["Electric bill", "Your statement is ready"], ["Bank", "Payment reminder"]],
     vistaPrevia: "Preview of your website",
     borrador: { nombre: "Your Business", h: "Book your appointment", servicio: "Service", horas: ["9:00 AM", "10:00 AM", "11:00 AM", "1:00 PM"], boton: "Book now" },

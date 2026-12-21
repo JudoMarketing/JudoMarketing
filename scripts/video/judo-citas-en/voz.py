@@ -47,6 +47,14 @@ HUECO_ESP.update({6: 0.3, 9: 0.95})
 # Tiempos por palabra medidos en la onda (envolvente cada 20 ms): ElevenLabs
 # marcó «So,» del clip 6 0.65 s tarde (la voz suena desde 0.086 s), y el
 # video quedaba corrido.
+# v5 (auditoría de la v4): el sitio ya no se envía («Request this
+# appointment»): servicio, día y hora con pausas, y el corte a «New booking» en
+# «books» (0.15 s más de aire). Ningún silencio de más de 0.5 s (antes 1.04 s
+# antes del clip 5 y 0.8 antes del 9): el tramo negro del recibo queda 0.5 s
+# más corto. Antes de «So,» 0.4 s: el aviso «For clients who opt in» queda
+# quieto 2.5 s.
+ANCLA_BOOKS = 1.8
+HUECO_ESP.update({5: 0.34, 6: 0.26, 9: 0.48, 10: 0.32})
 CORRIGE = {"06": [["So,", 0.08, 0.31], ["what", 0.34, 0.88], ["do", 0.96, 1.26], ["you", 1.34, 1.55], ["pay?", 1.62, 2.10]]}
 COLA = 2.9   # el cierre queda quieto con la dirección después de la última palabra
 ATEMPO = 1.1

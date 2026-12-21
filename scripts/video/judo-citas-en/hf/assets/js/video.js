@@ -14,6 +14,13 @@
 // sello sobre la parte vacía del sitio, recibo en tres tiempos (pregunta,
 // precio, aprobado), calendario del cliente en letra grande y «For clients
 // who opt in» bajo los 300 textos.
+// v5 (auditoría de la v4): el sitio de Johan es «A booking site we built» y el
+// precio va en su propia franja debajo de la grabación (nunca encima); la
+// grabación termina en la hora tocada y corta a «New booking»; el teléfono del
+// cliente en modo oscuro, con el título de la voz; la pregunta y el precio se
+// empujan (sin cuadros vacíos); el recibo se acerca despacio y el precio da un
+// golpe en «sixty»; «Up to 3 changes» en ficha; la bandeja baja las filas
+// viejas cuando llega el correo; un solo estilo de subtítulo.
 (function () {
   const E = window.EV, X = window.TX, S = window.SITIO;
   window.__timelines = window.__timelines || {};
@@ -44,9 +51,10 @@
   esc("s2", `<div class="miami"><div class="m1">${X.miami1}</div><div class="m2">${hl(X.miami2)}</div></div>${kicker(X.kicker2)}
     ${X.avisos2.map((a, i) => `<div class="aviso" id="n${i + 1}" style="top:${590 + i * 176}px"><div class="ic">${I.cal("#d8b4fe", 48)}</div><div><div class="tipo">${a[0]}</div><div class="msg">${a[1]}</div></div></div>`).join("")}`);
   // 3. El sitio real: etiqueta fija arriba, la grabación debajo (y 300 a 1392)
-  esc("s3", `<div class="chip-real">${I.check("#4ade80")} ${X.real}</div><div class="dominio">${X.dominio3}</div>`);
+  esc("s3", `<div class="chip-real">${I.check("#4ade80")} ${X.real}</div><div class="dominio">${X.dominio3}</div>
+    <div class="banda" id="banda"><div class="b0">${X.sello0}</div><div class="b1">${X.sello1}<span>${X.sello2}</span></div></div>`);
   const toques = S.toques.map((q, i) => `<div class="onda" id="onda${i}" style="left:${q.x}px;top:${q.y}px"></div><div class="toque" id="toque${i}" style="left:${q.x}px;top:${q.y}px"></div>`).join("");
-  $("#encima").innerHTML = `<div class="sello" id="sello"><div class="s0">${X.sello0}</div><div class="s1">${X.sello1}</div><div class="s2">${X.sello2}</div></div>${toques}`;
+  $("#encima").innerHTML = toques;
   // 4. Tus citas: llegan una debajo de otra; tu calendario y el del cliente
   const citas = X.citas.map((c, i) => `<div class="cita" id="ci${i}" style="top:${446 + i * 116}px"><div class="ic">${I.cal("#fff", 42)}</div><div><div class="t">New booking · ${c[0]}</div><div class="n">${c[1]}</div></div>${i === 0 ? `<div class="rec">${X.recien}</div>` : ""}</div>`).join("");
   const mins = (s) => { const m = s.match(/(\d+):(\d+) (AM|PM)/); return (+m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2]; };
@@ -61,7 +69,7 @@
     <div class="t5"><div class="a">${X.texto1}</div><div class="b">${hl(X.texto2)}</div></div>
     <div class="sms" id="sms">${X.sms}</div>
     <div class="linea5" id="linea5"><div class="hc"><small>${X.ahora5}</small><b>${X.ahora5h}</b></div>${I.flecha("#7b2dff", 64)}<div class="hc fin"><small>${X.cita5}</small><b>${X.cita5h}</b></div></div>
-    <div class="tope" id="tope">${I.sms} ${X.tope}</div><div class="optin" id="optin">${I.check("#6d28d9", 32)} ${X.optin}</div>`);
+    <div class="tope" id="tope">${I.sms} ${X.tope}</div><div class="optin" id="optin">${I.check("#d8b4fe", 32)} ${X.optin}</div>`);
   // 6–8. Negro, la pregunta y el recibo que se imprime mientras se pregunta
   const filas = X.lineas.map((l, i) => `<div class="fila" id="fi${i}"><span>${l[0]}</span><span class="pts"></span><b>${l[1]}</b></div>`).join("");
   esc("s6", `<div class="pregunta" id="preg">${X.pregunta}</div><div class="ranura"></div>
@@ -70,11 +78,11 @@
     <div class="empieza" id="empieza">${X.empieza}</div>
     <div class="aprob"><div class="bo" id="bo">${X.borradorEt}</div><span class="fl" id="fl">${I.flecha("#d8b4fe", 60)}</span><div class="ok" id="okA">${X.aprobado}</div></div>`);
   // 9. «Order today.» y el correo (app genérica en modo oscuro)
-  const viejo = (t, i) => `<div class="fila-m viejo" style="top:${310 + i * 160}px"><div class="av">${t[0][0]}</div><div class="cu"><div class="de">${t[0]}</div><div class="pv">${t[1]}</div></div></div>`;
+  const viejo = (t, i) => `<div class="fila-m viejo" style="top:${80 + i * 160}px"><div class="av">${t[0][0]}</div><div class="cu"><div class="de">${t[0]}</div><div class="pv">${t[1]}</div></div></div>`;
   const B = X.borrador;
   const maqueta = `<div class="maq"><div class="mq-top">${B.nombre}</div><div class="mq-h">${B.h}</div><div class="mq-sel">${B.servicio}<span>▾</span></div>
     <div class="mq-horas">${B.horas.map((h, i) => `<span${i === 2 ? ' class="on"' : ""}>${h}</span>`).join("")}</div><div class="mq-btn">${B.boton}</div></div>`;
-  esc("s9", `<div class="pidelo">${hl(X.pidelo)}</div><div class="chip-menos" id="menos">${I.reloj()} ${X.menos}</div>
+  esc("s9", `<div class="pidelo">${hl(X.pidelo)}</div><div class="chips9"><div class="chip-menos" id="menos">${I.reloj()} ${X.menos}</div><div class="chip-menos dos" id="cambios">${I.check("#fff", 30)} ${X.cambios}</div></div>
     <div class="app9"><div class="lista" id="lista"><div class="buzon">${X.buzon}</div>${X.viejos.map(viejo).join("")}
       <div class="fila-m nuevo" id="nuevo"><div class="av">JM</div><div class="cu"><div class="de">${X.de}<span>${X.cuando}</span></div><div class="as">${X.asunto}</div><div class="pv">${X.vista}</div></div></div></div>
       <div class="abierto" id="abierto"><div class="de2">${X.de} · ${X.cuando}</div><div class="as">${X.asunto}</div><div class="vp">${X.vista}</div><div class="marco">${maqueta}</div></div></div>`);
@@ -128,14 +136,12 @@
 
   // 3. Empuje al sitio real: la reserva de verdad en el sitio de Johan.
   empuja("#s2", ["#s3", "#sitio"], E.c3);
-  // Sello «WEBSITE: DESIGN $0 + hosting $60/mo» en «zero dollars», arriba del sitio (la reserva sigue debajo)
-  const T_SELLO = E.sello[0], SELLO_FUERA = E.sello[1];
-  window.SELLO = [T_SELLO, SELLO_FUERA];
-  tl.fromTo("#sello", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, T_SELLO);
-  tl.fromTo("#sello", { scale: 1.6, rotation: -14 }, { scale: 1, rotation: -5, duration: 0.3, ease: "power2.in" }, T_SELLO);
-  // Sale de lado, opaco (0.4 s): nunca queda medio transparente encima del texto del sitio
-  tl.to("#sello", { x: 1150, duration: 0.4, ease: "power2.in" }, SELLO_FUERA);
-  tl.set("#sello", { opacity: 0 }, SELLO_FUERA + 0.41);
+  // v5: la franja del precio «YOUR WEBSITE: DESIGN $0 + hosting $60/mo» entra en
+  // «Design» debajo de la grabación (nunca encima) y se va con la escena.
+  const T_SELLO = E.sello[0];
+  window.SELLO = [T_SELLO, E.c4];
+  tl.fromTo("#banda", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "sine.out" }, T_SELLO);
+  tl.fromTo("#banda", { scale: 1.12 }, { scale: 1, duration: 0.35, ease: "power2.out" }, T_SELLO);
   // El dedo en cada toque de la grabación: la página está quieta de t-0.28 a t+0.3
   S.toques.forEach((q, i) => {
     const t = E.c3 + q.t;
@@ -149,7 +155,7 @@
   empuja(["#s3", "#sitio"], "#s4", E.c4);
   const T4 = X.citas.map((_, i) => E.c4 + 0.3 + i * 0.3);
   window.T4 = T4;
-  const T_DOS = Math.max(E.dos - 0.05, T4[0] + 0.25);
+  const T_DOS = Math.max(E.cita - 0.1, T4[0] + 0.25);   // v5: en «appointment», quieto 1.5 s antes del corte
   window.T_DOS = T_DOS;
   T4.forEach((t, i) => {
     entra("#ci" + i, t, { y: 24 });
@@ -162,18 +168,16 @@
 
   // 5. Empuje al teléfono del cliente: el texto llega solo.
   empuja("#s4", "#s5", E.c5);
-  entra(".t5 .a", E.c5 + 0.2);
-  entra(".t5 .b", E.c5 + 0.4);
-  const T_SMS = E.c5 + 0.55;
+  // v5: el título, los 300 textos y el opt-in llegan con el empuje (quietos 2.5 s).
+  const T_SMS = E.c5 + 0.5;
   window.T_SMS = T_SMS;
   entra("#sms", T_SMS, { y: 40, s: 0.95 });
-  entra("#tope", E.c5 + 0.6, { y: 0, x: -30 });
-  entra("#optin", E.c5 + 0.62, { y: 0, x: -30 });   // quieto 1.5 s antes del corte
-  entra("#linea5", E.c5 + 1.0);
+  entra("#linea5", E.c5 + 0.9);
 
   // 6. Empuje hacia arriba al negro: la pregunta y el recibo que se imprime.
   empuja("#s5", "#s6", E.c6, "y");
-  entra("#preg", E.c6 + 0.25, { y: 40 });
+  // v5: la pregunta llega con el empuje; el recibo se acerca despacio todo el tramo.
+  tl.fromTo([".ranura", "#papel"], { scale: 1 }, { scale: 1.035, duration: E.c9 - E.c6, ease: "none", transformOrigin: "50% 0%" }, E.c6);
   const papel = $("#papel"), base = papel.getBoundingClientRect().top;
   const bajo = (q) => Math.round($(q).getBoundingClientRect().bottom - base);
   // Alturas medidas: encabezado, + Design, + Hosting, + No domain?, + No minimum term
@@ -183,14 +187,20 @@
   window.IMP = IMP;
   tl.fromTo("#papel", { height: 0 }, { height: ALTO[0], duration: 0.45, ease: "power1.out" }, IMP[0]);
   [1, 2, 3, 4].forEach((k) => tl.to("#papel", { height: ALTO[k], duration: 0.35, ease: "power1.out" }, IMP[k]));
-  // 7. La pregunta se va cuando la voz dice «hosting»; en su lugar, el precio grande.
-  tl.to("#preg", { opacity: 0, y: 40, duration: 0.3, ease: "power2.in" }, E.hosting - 0.3);
-  entra("#precio", E.precio, { y: 30, s: 0.92 });
-  tl.to("#precio", { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }, E.precio_fuera);
-  // 8. «Your $60/mo starts» en «starts»; el borrador en «when»; APPROVED en «approve».
-  const T_EMP = Math.max(E.empieza - 0.05, E.precio_fuera + 0.32), T_BO = Math.max(E.cuando, T_EMP + 0.3), T_OK = E.aprueba - 0.15;
+  // 7. v5: la pregunta y el precio se empujan de lado (los dos opacos, a la vez):
+  // ni un cuadro vacío ni un texto encima de otro. El precio da un golpe en «sixty».
+  const centro = (sale, llega, t) => {
+    tl.set(llega, { opacity: 1 }, t - 0.01);
+    tl.fromTo(llega, { x: 1080 }, { x: 0, duration: EMP, ease: "power2.inOut" }, t);
+    tl.fromTo(sale, { x: 0 }, { x: -1080, duration: EMP, ease: "power2.inOut", immediateRender: false }, t);
+    tl.set(sale, { opacity: 0 }, t + EMP + 0.01);
+  };
+  centro("#preg", "#precio", E.precio);
+  tl.fromTo("#precio b", { scale: 1 }, { keyframes: { scale: [1, 1.12, 1] }, duration: 0.5, ease: "sine.inOut" }, E.sesenta - 0.05);
+  // 8. «Your $60/mo starts» empuja al precio antes de «starts»; el borrador y APPROVED en «when you approve».
+  const T_EMP = E.precio_fuera, T_BO = Math.max(E.cuando - 0.15, T_EMP + 0.3), T_OK = E.aprueba - 0.35;
+  centro("#precio", "#empieza", T_EMP);
   window.P8 = [T_EMP, T_BO, T_OK];
-  entra("#empieza", T_EMP, { y: 30 });
   entra("#bo", T_BO, { y: 0, x: -30, d: 0.35 });
   entra("#fl", T_BO + 0.1, { y: 0, x: -30, d: 0.35 });
   tl.fromTo("#okA", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, T_OK);
@@ -199,15 +209,18 @@
   // 9. Empuje hacia arriba: «Order today.»; llega el correo y se abre el borrador.
   empuja("#s6", "#s9", E.c9);   // de lado: nada pasa por la franja de los subtítulos
   tl.set("#nuevo", { opacity: 0 }, 0);
-  const T_CORREO = E.tu9 - 0.1;
+  const T_CORREO = E.tu9 - 0.35;   // v5: las filas bajan y el correo aparece en «Your»
   window.T_CORREO = T_CORREO;
-  tl.fromTo("#nuevo", { opacity: 1, x: 1080 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, T_CORREO);
+  // v5: las filas viejas bajan cuando llega el correo (antes quedaba un hueco vacío)
+  tl.to("#s9 .viejo", { y: 230, duration: 0.35, ease: "power2.inOut" }, T_CORREO);
+  tl.fromTo("#nuevo", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, T_CORREO + 0.3);   // cuando las filas ya bajaron: nunca encima de ellas
   const T_ABRE = E.llega9 + 0.15;
   window.T_ABRE = T_ABRE;
   tl.set("#abierto", { x: 1080 }, 0);
   tl.to("#abierto", { x: 0, duration: EMP, ease: "power2.inOut" }, T_ABRE);
   tl.to("#lista", { x: -1080, duration: EMP, ease: "power2.inOut" }, T_ABRE);
   entra("#menos", E.menos_chip, { y: 0, x: -30 });   // v4: antes del correo, así queda quieto 2 s o más
+  entra("#cambios", E.cambios_chip, { y: 0, x: -30 }); // v5: «Up to 3 changes», quieto 2 s o más
 
   // 10. Empuje al cierre: logo, la barra escribe la dirección y «Get your draft».
   empuja("#s9", "#s10", E.c10);

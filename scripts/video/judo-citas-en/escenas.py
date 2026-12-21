@@ -61,6 +61,7 @@ ANCLAS = {
         "cita": (4, 5, 0.0),        # «appointment»
         "dos": (4, 8, 0.0),         # «both»
         "llega": (5, 4, 0.0),       # «get»
+        "lands": (4, 6, 0.0),       # «lands» (v5: la cita cae en los dos calendarios)
         "texto": (5, 6, 0.0),       # «text»
         "pagas": (6, 4, 0.0),       # «pay»
         "hosting": (7, 2, 0.0),     # «hosting:» (v4: se imprime la línea del hosting)
@@ -98,23 +99,39 @@ def main():
     ev["c4"] = round(ev["toque"] + 1.3, 3)                # -> tus citas (v3: antes se ve «Request sent» con el resumen)
     ev["c5"] = round(ini[5] - 0.14, 3)                    # -> teléfono del cliente
     ev["c6"] = round(ini[6] - 0.12, 3)                    # -> negro: «¿Y cuánto pagas?» (v3: antes de que suene «So,»)
+    if LANG == "en":
+        # v5 (auditoría de la v4): el sitio de Johan termina en la hora tocada
+        # (sin «Request this appointment») y corta a «New booking» mientras se
+        # dice «Your client»; el teléfono del cliente entra 0.1 s antes de «One»
+        # y se queda hasta «So,» + 0.35 (el aviso del opt-in, quieto 2.5 s).
+        ev["c4"] = round(ini[4] + 0.1, 3)
+        ev["c5"] = round(ini[5] - 0.1, 3)
+        ev["c6"] = round(ini[6] + 0.35, 3)
     ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
     ev["c8"] = round(ini[8] - 0.1, 3)                     # -> «hoy no pagas hosting» y la línea de tiempo
     ev["c9"] = round(ini[9] - 0.12, 3)                    # -> llega el correo
+    if LANG == "en":
+        ev["c9"] = round(ini[9] + 0.12, 3)                # v5: APPROVED quieto 1.5 s antes del corte
     ev["c10"] = round(ini[10] - 0.14, 3)                  # -> cierre: la barra escribe la dirección
     ev["fin_u"] = round(fin[10], 3)
     if LANG == "en":
         # v4: tiempos que comparten video.js, grabar-sitio.cjs y mezcla.py.
         # El sello «WEBSITE: DESIGN $0» entra en «Design», queda quieto 2 s o
         # más y sale de lado antes del toque de «Request this appointment».
-        ev["sello"] = [round(ev["diseno"] - 0.05, 3), round(ev["toque"] - 0.25, 3)]
+        # v5: el sello ya no va encima del sitio: es una franja propia debajo de
+        # la grabación («YOUR WEBSITE»), entra en «Design» y se va con la escena.
+        ev["sello"] = [round(ev["diseno"] - 0.05, 3), round(ev["c4"], 3)]
         # El recibo: encabezado y «Design $0» mientras se pregunta, «Hosting» en
         # «hosting», «$20 once» en «sixty», «No minimum term» en «month».
         ev["imp"] = [round(ev["c6"] + 0.5, 3), round(ev["c6"] + 1.0, 3), round(ev["hosting"], 3),
                      round(ev["sesenta"] + 0.3, 3), round(ev["mes"] + 0.2, 3)]
-        ev["precio"] = round(ev["hosting"] + 0.15, 3)     # «$60/mo» grande en el centro
-        ev["precio_fuera"] = round(ev["c8"] - 0.05, 3)
-        ev["menos_chip"] = round(ev["c9"] + 0.5, 3)        # «Draft in under 1 day»: quieto 2 s o más
+        # v5: la pregunta y el precio se empujan (de lado, sin cuadros vacíos ni
+        # texto encima de texto); el precio da un golpe en «sixty» y se empuja
+        # con «Your $60/mo starts» antes de «starts».
+        ev["precio"] = round(ev["hosting"] - 0.18, 3)      # «$60/mo» grande en el centro
+        ev["precio_fuera"] = round(ev["empieza"] - 0.18, 3)
+        ev["menos_chip"] = round(ev["c9"] + 0.45, 3)       # «Draft in under 1 day»: quieto 2 s o más
+        ev["cambios_chip"] = round(ev["c9"] + 0.6, 3)      # v5: «Up to 3 changes», quieto 2 s o más
     ev["ini"] = ini
     ev["fin"] = fin
     (AQUI / "eventos.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False))
