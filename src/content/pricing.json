@@ -74,7 +74,7 @@
     "dominio": 20,
     "cambios": 3,
     "textosMes": 300,
-    "horasBorrador": 24
+    "horasBorrador": 48
   },
-  "_citas": "Plan Citas (Junior, 19 de diciembre de 2026; docs/CITAS.md): website de citas con diseño $0, hosting $60 al mes, $20 una sola vez si no tiene dominio (cubre el registro; la renovación anual va incluida en los $60 y el dominio queda a nombre del cliente). Sin plazo mínimo: activo mientras paga. Borrador en menos de 24 horas, hasta 3 cambios sin costo, la mensualidad empieza al aprobar el borrador. Recordatorio por texto 1 hora antes de cada cita, hasta 300 al mes. El Esencial sigue para sitios más grandes."
+  "_citas": "Plan Citas (Junior, 19 de diciembre de 2026; docs/CITAS.md): website de citas con diseño $0, hosting $60 al mes, $20 una sola vez si no tiene dominio (cubre el registro; la renovación anual va incluida en los $60 y el dominio queda a nombre del cliente). Sin plazo mínimo: activo mientras paga. Borrador en máximo 2 días, hasta 3 cambios sin costo, la mensualidad empieza al aprobar el borrador. Recordatorio por texto 1 hora antes de cada cita, hasta 300 al mes. El Esencial sigue para sitios más grandes."
 }

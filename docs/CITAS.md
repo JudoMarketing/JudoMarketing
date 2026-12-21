@@ -12,7 +12,7 @@ cómo cada sitio nuevo queda conectado al portal para poder apagarlo.
 - **$20 una sola vez** solo si no tiene dominio. Cubre el registro; la
   renovación anual va incluida en los $60. El dominio queda a nombre del
   cliente.
-- **Borrador por correo en menos de 1 día** y **hasta 3 cambios sin costo**.
+- **Borrador por correo en máximo 2 días** y **hasta 3 cambios sin costo**.
 - **Sin plazo mínimo:** activo mientras paga. Si deja de pagar, se apaga como
   los demás (pantalla «Temporarily out of service» del kit).
 - **Recordatorio por texto 1 hora antes** de cada cita, hasta **300 al mes**.
@@ -86,7 +86,7 @@ Checkout.
    - **Sin dominio:** paga $20 y Stripe guarda su tarjeta.
    - **Con dominio:** no paga nada; solo guarda la tarjeta.
    La página de Stripe dice «Hoy pagas $20» o «Hoy no pagas nada», que el
-   borrador llega en menos de 1 día y que los $60 empiezan al aprobar.
+   borrador llega en máximo 2 días y que los $60 empiezan al aprobar.
 5. Cuando Stripe confirma, el pedido pasa a **«Listo para el borrador»**, al
    cliente le llega «Recibimos tu pedido» y a ti el aviso con todo, por correo
    y por texto.

@@ -8,6 +8,16 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · El borrador de Citas llega en máximo 2 días.** «El draft lo
+  reciben en máximo 2 días». Reemplaza «menos de 1 día» en la página, el
+  cuestionario, los correos, el chat, llms.txt y los videos.
+- **21 dic · El show del home abre cada website de una vez.** «Que desde el
+  home cuando se dé click a un website de los que están rondando se pueda
+  abrir de una vez». Se abre en otra pestaña; arrastrar no cuenta como click.
+- **21 dic · El video de Citas lo revisa un director visual.** «El video de
+  citas no está bien, llama a Vendito para que lo revise si tiene las
+  habilidades o crea un auditor, un director visual de marketing». Agente
+  nuevo `director-visual` (`.claude/agents/`).
 - **21 dic · Se quedan también los otros textos a Junior.** «Deja los textos
   de las otras notificaciones». Además de los pagos, vuelve el texto cuando
   llenan el pedido del Plan Citas, cuando el chat pide una persona y cuando

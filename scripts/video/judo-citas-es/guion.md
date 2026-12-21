@@ -34,7 +34,7 @@ más tiempo).
 | 19.6–22.8 | «Una hora antes, le llega un texto para que no se le olvide.» | El teléfono del cliente, 9:00 AM: «Recordatorio: tu cita es a las 10:00 AM». En chico: «hasta 300 textos al mes». |
 | 22.8–27.8 | «Incluye tu dominio, hasta tres cambios, y sin contrato.» | Una lista que se marca sola, rápido, una línea cada medio segundo: ✓ Diseño hecho por nosotros ✓ Reservas a toda hora ✓ Tu calendario y el del cliente ✓ Texto 1 hora antes ✓ Tu dominio incluido* ✓ Hasta 3 cambios ✓ Sin contrato: cancelas cuando quieras. Abajo: «*Si no tienes dominio: $20 una vez». |
 | 27.8–34.4 | «¿El precio? Diseño: cero. Solo sesenta dólares al mes de hosting, y empiezas a pagarlos cuando apruebas tu borrador.» | Un recibo corto: «Diseño … $0», «Hosting … $60/mes». Sello **«LO VES ANTES DE PAGAR LA MENSUALIDAD»**. El contador del gancho aparece chiquito y se tacha. |
-| 34.4–39.2 | «Llenas un formulario de cinco minutos, y en menos de un día te llega.» | Una barra de avance del formulario se llena (5 minutos). Corte: correo de la mañana siguiente, «Tu borrador está listo», que se abre y muestra el sitio con «Tu Negocio» arriba. |
+| 34.4–39.2 | «Llenas un formulario de cinco minutos, y en máximo dos días te llega.» | Una barra de avance del formulario se llena (5 minutos). Corte: correo de la mañana siguiente, «Tu borrador está listo», que se abre y muestra el sitio con «Tu Negocio» arriba. |
 | 39.2–44.5 | «judomarketing punto net barra citas.» | La barra del navegador escribe sola **judomarketing.net/citas**. Debajo, el logo de Judo Marketing y el botón «Pide tu borrador». Quieto 4 s. |
 
 Voz completa (unas 115 palabras):
@@ -47,7 +47,7 @@ Voz completa (unas 115 palabras):
 > suyo. Una hora antes, le llega un texto para que no se le olvide. Incluye tu
 > dominio, hasta tres cambios, y sin contrato. ¿El precio? Diseño: cero. Solo
 > sesenta dólares al mes de hosting, y empiezas a pagarlos cuando apruebas tu
-> borrador. Llenas un formulario de cinco minutos, y en menos de un día te
+> borrador. Llenas un formulario de cinco minutos, y en máximo dos días te
 > llega. judomarketing punto net barra citas.
 
 ## Los cinco ganchos que probé
@@ -86,6 +86,6 @@ reserve en su sitio.
 - Que el recordatorio por texto 1 hora antes ya funcione (lo arma el chat de
   Twilio; `docs/CITAS.md`, «Los recordatorios por texto»).
 - Que la cita entre al calendario del cliente además del tuyo.
-- Que el borrador llegue siempre en menos de 1 día.
+- Que el borrador llegue siempre en máximo 2 días.
 - Que judomarketing.net/citas esté en vivo.
 - El permiso de Johan para salir en el anuncio.

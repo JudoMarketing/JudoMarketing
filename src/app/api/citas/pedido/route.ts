@@ -121,8 +121,8 @@ export async function POST(req: NextRequest) {
   const C = PLAN_CITAS.cambios;
   const mensaje =
     locale === "es"
-      ? `${montoCents ? `Hoy pagas ${usd(PLAN_CITAS.dominio)}, una sola vez, por tu dominio.` : "Hoy no pagas nada: solo guardas tu tarjeta."} Te mandamos el borrador en menos de 1 día, con hasta ${C} cambios sin costo. La mensualidad de ${M} empieza cuando apruebes tu borrador.`
-      : `${montoCents ? `Today you pay ${usd(PLAN_CITAS.dominio)}, one time, for your domain.` : "Today you pay nothing: you only save your card."} We'll send your draft in under 1 day, with up to ${C} free changes. The ${M}/month starts when you approve your draft.`;
+      ? `${montoCents ? `Hoy pagas ${usd(PLAN_CITAS.dominio)}, una sola vez, por tu dominio.` : "Hoy no pagas nada: solo guardas tu tarjeta."} Te mandamos el borrador en máximo 2 días, con hasta ${C} cambios sin costo. La mensualidad de ${M} empieza cuando apruebes tu borrador.`
+      : `${montoCents ? `Today you pay ${usd(PLAN_CITAS.dominio)}, one time, for your domain.` : "Today you pay nothing: you only save your card."} We'll send your draft within 2 days, with up to ${C} free changes. The ${M}/month starts when you approve your draft.`;
 
   try {
     const cliente = await st.customers.create(

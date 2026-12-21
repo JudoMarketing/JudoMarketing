@@ -6,7 +6,7 @@
  * El flujo de cada pedido, en el orden en que pasa:
  * 1. «Sin tarjeta»: llenó el cuestionario y no terminó en Stripe. Llámale.
  * 2. «Listo para el borrador»: guardó la tarjeta (o pagó $20). Hay que
- *    mandarle el borrador en menos de 1 día: pegar el enlace y «Mandar
+ *    mandarle el borrador en máximo 2 días: pegar el enlace y «Mandar
  *    borrador» (le llega con el botón «Aprobar y publicar»).
  * 3. «Borrador enviado»: cada cambio que pide se cuenta aquí (0 a 3).
  * 4. «Aprobar e iniciar cobro» crea la suscripción de $60/mes con su tarjeta.
@@ -156,7 +156,7 @@ export default function CitasPedidos({
         <div>
           <h2 className="text-lg font-semibold">Pedidos del Plan Citas</h2>
           <p className="text-xs text-judo-fog/55">
-            Diseño $0 · {usd(PLAN_CITAS.mensual)}/mes al aprobar · {usd(PLAN_CITAS.dominio)} si no tiene dominio · borrador en menos de 1 día · {PLAN_CITAS.cambios} cambios.
+            Diseño $0 · {usd(PLAN_CITAS.mensual)}/mes al aprobar · {usd(PLAN_CITAS.dominio)} si no tiene dominio · borrador en máximo 2 días · {PLAN_CITAS.cambios} cambios.
           </p>
         </div>
         <label className="flex items-center gap-2 text-xs text-judo-fog/60">

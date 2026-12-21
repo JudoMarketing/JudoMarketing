@@ -313,10 +313,10 @@ async function citasCompletado(stripe: Stripe, s: Stripe.Checkout.Session) {
     [
       `<b>${escaparHtml(datosCliente.business_name)}</b> ${hoy}. La tarjeta quedó guardada para los $60/mes, que empiezan al aprobar.`,
       ...(pedido ? resumenPedido(pedido.datos) : ["<b>No está en la base</b> (¿falta la migración 0033?): el pedido completo llegó en el correo anterior."]),
-      "Siguiente: el borrador en menos de 1 día. Cuando esté, pega su enlace en el portal (pestaña Citas, «Mandar borrador») y le llega con el botón «Aprobar y publicar».",
+      "Siguiente: el borrador en máximo 2 días. Cuando esté, pega su enlace en el portal (pestaña Citas, «Mandar borrador») y le llega con el botón «Aprobar y publicar».",
     ],
     clienteId ? `https://dashboard.stripe.com/customers/${clienteId}` : undefined
   );
-  await avisarPorTexto(`Judo: ✅ ${datosCliente.business_name || "Alguien"} ${hoy} en el Plan Citas. Borrador en menos de 1 día.`);
+  await avisarPorTexto(`Judo: ✅ ${datosCliente.business_name || "Alguien"} ${hoy} en el Plan Citas. Borrador en máximo 2 días.`);
   return NextResponse.json({ ok: true, citas: "listo", avisado: !fallo });
 }

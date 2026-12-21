@@ -382,19 +382,19 @@ export async function correoConfirmacion(p: Pick<PedidoCitas, "locale" | "busine
       ? [
           `Gracias. Ya tenemos todo para hacer el website de citas de <b>${e(p.business_name)}</b>.`,
           hoy ? `Hoy pagaste <b>${hoy}</b> por tu dominio, una sola vez.` : "Hoy no pagaste nada: tu tarjeta quedó guardada.",
-          `Te mandamos el borrador a este correo en <b>menos de 1 día</b>. Puedes pedir hasta <b>${PLAN_CITAS.cambios} cambios sin costo</b> respondiendo ese correo.`,
+          `Te mandamos el borrador a este correo en <b>máximo 2 días</b>. Puedes pedir hasta <b>${PLAN_CITAS.cambios} cambios sin costo</b> respondiendo ese correo.`,
           `La mensualidad de <b>${M}</b> empieza cuando apruebes tu borrador. Sin plazo mínimo.`,
         ]
       : [
           `Thank you. We have everything we need to build the booking website for <b>${e(p.business_name)}</b>.`,
           hoy ? `Today you paid <b>${hoy}</b> for your domain, one time.` : "Today you paid nothing: your card is saved.",
-          `We'll email your draft to this address in <b>under 1 day</b>. You can ask for up to <b>${PLAN_CITAS.cambios} free changes</b> by replying to that email.`,
+          `We'll email your draft to this address in <b>2 days at most</b>. You can ask for up to <b>${PLAN_CITAS.cambios} free changes</b> by replying to that email.`,
           `The <b>${M}/month</b> starts when you approve your draft. No minimum term.`,
         ],
     cta2Label: es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp",
     cta2Url: WHATSAPP,
   });
-  await sendBrandedEmail(p.contact_email, es ? "Recibimos tu pedido: tu borrador llega en menos de 1 día" : "We got your order: your draft arrives in under 1 day", html, {
+  await sendBrandedEmail(p.contact_email, es ? "Recibimos tu pedido: tu borrador llega en máximo 2 días" : "We got your order: your draft arrives within 2 days", html, {
     replyTo: ADMIN_CITAS,
     bcc: ADMIN_CITAS,
   });

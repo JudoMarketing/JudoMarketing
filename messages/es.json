@@ -948,7 +948,7 @@
         }
       ],
       "priceTitle": "Diseño $0, {citas} al mes de hosting",
-      "priceSub": "Tu borrador llega por correo en menos de 1 día, con hasta {cambios} cambios sin costo. Empiezas a pagar cuando apruebas tu borrador. Sin plazo mínimo.",
+      "priceSub": "Tu borrador llega por correo en máximo 2 días, con hasta {cambios} cambios sin costo. Empiezas a pagar cuando apruebas tu borrador. Sin plazo mínimo.",
       "priceMore": "¿Necesitas cobros en línea, tienda o más páginas? Eso es el Website Esencial. Empieza por el borrador gratis y te decimos si lo necesitas.",
       "serviceType": "Páginas web con sistema de citas en línea",
       "faq": [
@@ -970,7 +970,7 @@
         },
         {
           "q": "¿Cuánto tardan?",
-          "a": "Tu borrador llega por correo en menos de 1 día, y puedes pedir hasta {cambios} cambios sin costo antes de publicarlo."
+          "a": "Tu borrador llega por correo en máximo 2 días, y puedes pedir hasta {cambios} cambios sin costo antes de publicarlo."
         },
         {
           "q": "¿Y si necesito cobros en línea o una tienda?",

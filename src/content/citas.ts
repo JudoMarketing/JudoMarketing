@@ -12,7 +12,7 @@ import { PLAN_CITAS, usd } from "@/lib/pricing";
  * Reglas de la oferta que estos textos cuidan:
  * - se dice «diseño $0» y «solo pagas $60/mes de hosting», nunca «website
  *   gratis» a secas;
- * - solo se promete lo que se cumple: borrador en menos de 1 día, 3 cambios,
+ * - solo se promete lo que se cumple: borrador en máximo 2 días, 3 cambios,
  *   la mensualidad al aprobar, sin plazo mínimo, 300 textos al mes;
  * - sin rayas largas.
  */
@@ -28,7 +28,7 @@ export type Paso = { icono: "buscar" | "calendario" | "navegador" | "mensaje"; t
 const en = {
   meta: {
     title: `Booking Website: $0 Design, ${M}/mo Hosting | Judo Marketing`,
-    description: `A booking website with $0 design: you only pay ${M} a month for hosting. Draft in your inbox in under 1 day, ${C} free changes, text reminders 1 hour before.`,
+    description: `A booking website with $0 design: you only pay ${M} a month for hosting. Draft in your inbox within 2 days, ${C} free changes, text reminders 1 hour before.`,
   },
   landing: {
     kicker: "Booking Plan",
@@ -38,7 +38,7 @@ const en = {
       "Your clients book on your site and the appointment lands on your calendar and theirs. One hour before, they get a text. No more chasing clients.",
     cta: "Get my booking website",
     ctaNota: `No domain yet? ${D} one time. You start paying ${M}/month only when you approve your draft.`,
-    confianza: ["Draft in under 1 day", `Up to ${C} free changes`, "Pay monthly only after you approve"],
+    confianza: ["Draft within 2 days", `Up to ${C} free changes`, "Pay monthly only after you approve"],
     porqueKicker: "Why $0",
     porqueTitulo: "Miami taught us to work fast",
     porqueTexto:
@@ -76,7 +76,7 @@ const en = {
       {
         titulo: "The service",
         items: [
-          "Draft in your inbox in under 1 day",
+          "Draft in your inbox within 2 days",
           `Up to ${C} free changes before it goes live`,
           "Domain in your name, yearly renewal included",
           `No minimum term: live as long as you pay ${M}/month`,
@@ -88,7 +88,7 @@ const en = {
     precioKicker: "The price",
     precioTitulo: "Pay for hosting. The design is on us.",
     filas: [
-      { que: "Design", cuanto: "$0", nota: `Draft in under 1 day and up to ${C} changes` },
+      { que: "Design", cuanto: "$0", nota: `Draft within 2 days and up to ${C} changes` },
       { que: "Hosting", cuanto: `${M}/mo`, nota: "Starts when you approve your draft" },
       { que: "Domain", cuanto: `${D} once`, nota: "Only if you don't have one. Renewal included" },
     ],
@@ -112,7 +112,7 @@ const en = {
       },
       {
         q: `How do the ${C} free changes work?`,
-        a: `We email you the draft in under 1 day. You reply with what you want changed and we adjust it. You can ask for up to ${C} changes at no cost before you approve.`,
+        a: `We email you the draft within 2 days. You reply with what you want changed and we adjust it. You can ask for up to ${C} changes at no cost before you approve.`,
       },
       {
         q: "Is there a contract or a minimum term?",
@@ -136,7 +136,7 @@ const en = {
   },
   form: {
     titulo: "Your booking website",
-    sub: "Fill this in once. With this we build your draft and email it to you in under 1 day.",
+    sub: "Fill this in once. With this we build your draft and email it to you within 2 days.",
     paso: (n: number, de: number) => `Step ${n} of ${de}`,
     guardado: "Your progress is saved on this device.",
     atras: "Back",
@@ -228,7 +228,7 @@ const en = {
     condiciones: [
       `Design $0. Hosting ${M}/month, which starts when you approve your draft.`,
       `${D} one time only if you don't have a domain. The domain is in your name and its renewal is included.`,
-      `Draft by email in under 1 day and up to ${C} free changes.`,
+      `Draft by email within 2 days and up to ${C} free changes.`,
       `No minimum term: your site is live while you pay. If two months go unpaid, it goes offline until you catch up.`,
       `Text reminders to your clients 1 hour before, up to ${T} a month, only to those who accept them when they book.`,
       "Fixed scope: one booking website. Online payments, a store or more pages are the Essential Website.",
@@ -248,7 +248,7 @@ const en = {
     listoTitulo: "Got it! Your draft is on its way",
     listoHoy: (monto: number) => (monto > 0 ? `Today you paid ${usd(monto)} for your domain.` : "Today you paid nothing: your card is saved."),
     listoTexto: [
-      "We'll email you your draft in under 1 day.",
+      "We'll email you your draft within 2 days.",
       `You can ask for up to ${C} free changes.`,
       `The ${M}/month starts when you approve your draft.`,
     ],
@@ -278,7 +278,7 @@ export type DictCitas = typeof en;
 const es: DictCitas = {
   meta: {
     title: `Website de Citas con Diseño $0 y Hosting ${M} | Judo Marketing`,
-    description: `Website de citas con diseño $0: solo pagas ${M} al mes de hosting. Borrador en tu correo en menos de 1 día, ${C} cambios sin costo y textos 1 hora antes.`,
+    description: `Website de citas con diseño $0: solo pagas ${M} al mes de hosting. Borrador en tu correo en máximo 2 días, ${C} cambios sin costo y textos 1 hora antes.`,
   },
   landing: {
     kicker: "Plan Citas",
@@ -288,7 +288,7 @@ const es: DictCitas = {
       "Tus clientes reservan en tu sitio y la cita entra en tu calendario y en el suyo. Una hora antes le llega un texto. Así no persigues clientes.",
     cta: "Pide tu website de citas",
     ctaNota: `¿No tienes dominio? ${D} una sola vez. Los ${M}/mes empiezan solo cuando apruebas tu borrador.`,
-    confianza: ["Borrador en menos de 1 día", `Hasta ${C} cambios sin costo`, "Pagas la mensualidad al aprobar"],
+    confianza: ["Borrador en máximo 2 días", `Hasta ${C} cambios sin costo`, "Pagas la mensualidad al aprobar"],
     porqueKicker: "Por qué $0",
     porqueTitulo: "Miami nos enseñó a trabajar rápido",
     porqueTexto:
@@ -326,7 +326,7 @@ const es: DictCitas = {
       {
         titulo: "El servicio",
         items: [
-          "Borrador en tu correo en menos de 1 día",
+          "Borrador en tu correo en máximo 2 días",
           `Hasta ${C} cambios sin costo antes de publicar`,
           "Dominio a tu nombre, con la renovación anual incluida",
           `Sin plazo mínimo: activo mientras pagues ${M}/mes`,
@@ -338,7 +338,7 @@ const es: DictCitas = {
     precioKicker: "El precio",
     precioTitulo: "Pagas el hosting. El diseño va por nuestra cuenta.",
     filas: [
-      { que: "Diseño", cuanto: "$0", nota: `Borrador en menos de 1 día y hasta ${C} cambios` },
+      { que: "Diseño", cuanto: "$0", nota: `Borrador en máximo 2 días y hasta ${C} cambios` },
       { que: "Hosting", cuanto: `${M}/mes`, nota: "Empieza cuando apruebas tu borrador" },
       { que: "Dominio", cuanto: `${D} una vez`, nota: "Solo si no tienes. Renovación incluida" },
     ],
@@ -362,7 +362,7 @@ const es: DictCitas = {
       },
       {
         q: `¿Cómo funcionan los ${C} cambios sin costo?`,
-        a: `Te mandamos el borrador por correo en menos de 1 día. Respondes con lo que quieres cambiar y lo ajustamos. Puedes pedir hasta ${C} cambios sin costo antes de aprobarlo.`,
+        a: `Te mandamos el borrador por correo en máximo 2 días. Respondes con lo que quieres cambiar y lo ajustamos. Puedes pedir hasta ${C} cambios sin costo antes de aprobarlo.`,
       },
       {
         q: "¿Hay contrato o plazo mínimo?",
@@ -386,7 +386,7 @@ const es: DictCitas = {
   },
   form: {
     titulo: "Tu website de citas",
-    sub: "Llénalo una sola vez. Con esto hacemos tu borrador y te lo mandamos por correo en menos de 1 día.",
+    sub: "Llénalo una sola vez. Con esto hacemos tu borrador y te lo mandamos por correo en máximo 2 días.",
     paso: (n: number, de: number) => `Paso ${n} de ${de}`,
     guardado: "Tu avance se guarda en este dispositivo.",
     atras: "Atrás",
@@ -478,7 +478,7 @@ const es: DictCitas = {
     condiciones: [
       `Diseño $0. Hosting ${M}/mes, que empieza cuando apruebas tu borrador.`,
       `${D} una sola vez solo si no tienes dominio. El dominio queda a tu nombre y su renovación va incluida.`,
-      `Borrador por correo en menos de 1 día y hasta ${C} cambios sin costo.`,
+      `Borrador por correo en máximo 2 días y hasta ${C} cambios sin costo.`,
       "Sin plazo mínimo: tu sitio está activo mientras pagas. Si se juntan dos meses sin pagar, se desconecta hasta que te pongas al día.",
       `Recordatorios por texto a tus clientes 1 hora antes, hasta ${T} al mes, solo a quien los acepta al reservar.`,
       "Alcance fijo: un website de citas. Cobros en línea, tienda o más páginas son el Website Esencial.",
@@ -498,7 +498,7 @@ const es: DictCitas = {
     listoTitulo: "¡Listo! Tu borrador ya está en camino",
     listoHoy: (monto: number) => (monto > 0 ? `Hoy pagaste ${usd(monto)} por tu dominio.` : "Hoy no pagaste nada: tu tarjeta quedó guardada."),
     listoTexto: [
-      "Te mandamos el borrador por correo en menos de 1 día.",
+      "Te mandamos el borrador por correo en máximo 2 días.",
       `Puedes pedir hasta ${C} cambios sin costo.`,
       `La mensualidad de ${M} empieza cuando apruebes tu borrador.`,
     ],

@@ -948,7 +948,7 @@
         }
       ],
       "priceTitle": "$0 design, {citas} a month for hosting",
-      "priceSub": "Your draft arrives by email in under 1 day, with up to {cambios} free changes. You start paying when you approve your draft. No minimum term.",
+      "priceSub": "Your draft arrives by email within 2 days, with up to {cambios} free changes. You start paying when you approve your draft. No minimum term.",
       "priceMore": "Need online payments, a store or more pages? That's the Essential Website. Start with the free draft and we'll tell you if you need it.",
       "serviceType": "Website design with online booking",
       "faq": [
@@ -970,7 +970,7 @@
         },
         {
           "q": "How long does it take?",
-          "a": "Your draft arrives by email in under 1 day, and you can ask for up to {cambios} free changes before it goes live."
+          "a": "Your draft arrives by email within 2 days, and you can ask for up to {cambios} free changes before it goes live."
         },
         {
           "q": "What if I need online payments or a store?",
