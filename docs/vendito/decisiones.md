@@ -8,6 +8,21 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · Video del plan Citas en otro formato, sin personajes 3D.** «Quiero
+  que sea en otro formato no con los muñequitos 3D, inventa una manera de
+  vender esto que no sea tedioso de ver, queremos hacer un video que atrape».
+  Propuesta (guion v3): todo pasa en la pantalla de un teléfono (chat sin
+  respuesta, avisos de citas, sitio real de un cliente, recibo, correo del
+  borrador). La regla de «videos divertidos» sigue; para este video el
+  formato no lleva muñequitos.
+- **21 dic · Showcase:** agregar prime-imports-judomarketing.vercel.app y
+  maybayker.vercel.app, los dos «en desarrollo», cada uno con su videito de
+  las primeras partes de la página.
+- **21 dic · Automations and live virtual agents:** Junior propone de $30 a
+  $80 al mes según el nivel de razonamiento del bot, y que varíe por cantidad
+  de consultas y de razonamiento, para responder y vender en redes. Pidió
+  opinión antes de decidir; está en investigación.
+
 - **20 dic · Diagnóstico $99: el aviso llega solo después del pago.** «La
   notificación de que se llenó el formulario de los 99 llegó antes del pago.
   Debe ser después». Cambia la del 10 dic: ya no se avisa al llenar la forma;
