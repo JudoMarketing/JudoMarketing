@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · Guion v3 del video de Citas aprobado** («Guion v3 aprobado»):
+  formato teléfono, voz «Junior v2». Producción en curso.
+
 - **21 dic · Video del plan Citas en otro formato, sin personajes 3D.** «Quiero
   que sea en otro formato no con los muñequitos 3D, inventa una manera de
   vender esto que no sea tedioso de ver, queremos hacer un video que atrape».
