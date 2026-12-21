@@ -8,6 +8,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · Juditos son los agentes de IA, con tres planes.** «Son Juditos,
+  usa tus planes de $35, $59 y $79». Contesta $35/mes (300 conversaciones,
+  1 canal); Agenda y vende $59/mes (800, Instagram, Facebook, WhatsApp y el
+  chat del website, agenda citas); Pro $79/mes (1,000). Extras: 250
+  conversaciones más por $10 ($15 en Pro), con aviso. Instalación $99 ($149
+  en Pro), gratis en Agenda y vende para quien ya tiene website con Judo. Se
+  cobra por conversaciones, no por «nivel de razonamiento». La página
+  /juditos vive en otro repo: el texto va en `docs/vendito/para-juditos.md`.
+- **21 dic · Texto a Junior solo cuando pagan.** «Envíame notificación por
+  texto solo cuando cierre o complete con un pago». Los correos se quedan.
+- **21 dic · Primero se paga y llega en menos de 3 días, menos los
+  websites.** Websites: tres caminos: borrador gratis si no tiene nada,
+  diagnóstico de $99, o el Plan Citas de $60/mes.
+- **21 dic · Demo de un chat falso** de un Judito agendando en un negocio de
+  citas, dentro de un teléfono, rotulado «Ejemplo».
+- **21 dic · Showcase:** Prime Imports & Motors y May Bakery publicados, «en
+  desarrollo».
+
 - **21 dic · Video de Citas: el sitio real es Athena Beauty y va también en
   inglés.** «No saques a Johan, usa mejor el de athena-beauty.vercel.app».
   «Recuerda hacerlo en inglés con mi voz en inglés»: versión EN con «Junior
