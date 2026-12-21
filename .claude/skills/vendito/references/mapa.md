@@ -47,6 +47,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | Las auditorías semanales del sitio | `docs/AUDITORIA-RUTINA.md`, `docs/auditorias/` |
 | La auditoría de presencia para un cliente (PDF: website y fuera del website) | skill `judo-auditoria`, método en `docs/AUDITORIA-CLIENTES.md`, scripts en `scripts/auditoria/presencia/` |
 | El PDF de ejemplo del diagnóstico de $99 («Your Business», marcado SAMPLE) | `public/muestras/`, se arma con `bash scripts/auditoria/presencia/muestra/armar.sh` (datos inventados en `muestra/en` y `muestra/es`) |
+| Revisores de piezas (agentes) | `.claude/agents/`: `auditor-video` (cuadros, zonas, audio), `auditor-viral` (guion antes de producir), `cliente-esceptico` (la prueba del humano), `director-visual` (la idea, el look y la venta; cuando una pieza «no está bien») |
 
 ## Pruebas que se corren antes de entregar
 

@@ -166,7 +166,7 @@ export default function HomePage({
       {/* ── 2. LOS WEBSITES: el show, lo primero después del título (Junior, 14 dic 2026) ──
           Sitios de nuestros clientes, en línea hoy, rondando; se pueden
           apurar de lado (components/ShowPista.tsx). Cada ficha abre el
-          Portafolio, que es donde se abre cada sitio en vivo. */}
+          sitio del cliente de una vez, en otra pestaña (21 dic 2026). */}
       <section className="pt-6 pb-10 sm:pt-8 sm:pb-12">
         <Reveal className="mx-auto max-w-2xl px-6 text-center">
           <p className="kicker">{t("home.pruebaKicker")}</p>
