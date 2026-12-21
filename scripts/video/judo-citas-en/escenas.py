@@ -69,6 +69,8 @@ ANCLAS = {
         "borrador": (8, 6, 0.0),    # «draft»
         "hoy": (9, 1, 0.0),         # «today»
         "menos": (9, 6, 0.0),       # «under»
+        "tu9": (9, 2, 0.0),         # «Your» (draft): llega el correo
+        "llega9": (9, 4, 0.0),      # «arrives»: se abre el borrador
         "u0": (10, 0, 0.0),
         "u1": (10, 2, 0.0),         # «net»
         "u2": (10, 3, 0.0),         # «slash»
@@ -89,10 +91,10 @@ def main():
     # Cortes de escena (cada uno un poco antes de la primera palabra de su clip)
     ev["c2"] = round(ini[2] - 0.14, 3)                    # chat -> pantalla de bloqueo
     ev["c3"] = round(ini[3] - 0.14, 3)                    # -> navegador con el sitio real
-    ev["toque"] = round(ev["reserva"] + 0.12, 3)          # el dedo toca «Reservar»
-    ev["c4"] = round(ev["toque"] + 0.7, 3)                # -> avisos de citas nuevas (v2: se ve el resumen de la cita reservada)
+    ev["toque"] = round(ev["reserva"] - 0.05, 3)          # el dedo toca «Request this appointment» en «books»
+    ev["c4"] = round(ev["toque"] + 1.2, 3)                # -> tus citas (v3: antes se ve «Request sent» con el resumen)
     ev["c5"] = round(ini[5] - 0.14, 3)                    # -> teléfono del cliente
-    ev["c6"] = round(fin[5] + 0.12, 3)                    # -> negro: «¿Y cuánto pagas?»
+    ev["c6"] = round(ini[6] - 0.12, 3)                    # -> negro: «¿Y cuánto pagas?» (v3: antes de que suene «So,»)
     ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
     ev["c8"] = round(ini[8] - 0.1, 3)                     # -> «hoy no pagas hosting» y la línea de tiempo
     ev["c9"] = round(ini[9] - 0.12, 3)                    # -> llega el correo

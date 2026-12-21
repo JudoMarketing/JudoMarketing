@@ -32,6 +32,17 @@ HUECO = 0.14           # silencio entre clips (fin de la última palabra -> prim
 # se escribe sola (10). v2: la pantalla negra de «So, what do you pay?» se
 # acortó (6 y 7 casi sin hueco; las auditorías la vieron muerta).
 HUECO_ESP = {4: 0.22, 5: 0.6, 6: 0.16, 7: 0.12, 9: 0.18, 10: 0.2}
+# v3 (auditoría del 21 dic): el sitio de Johan se reserva completo (formulario y
+# envío) y el sello del precio queda quieto 2 s, así que «books» (clip 4,
+# palabra 2) se ancla a «zero» (clip 3, palabra 6) + ANCLA_BOOKS. Más aire en
+# 5 (las citas llegan), 6 (corte antes de «So,»), 9 («Your $60/mo starts»
+# quieto 1.5 s) y 10 (el borrador abierto se lee).
+HUECO_ESP.update({5: 1.0, 6: 0.4, 9: 1.15, 10: 0.6})
+ANCLA_BOOKS = 3.7
+# Tiempos por palabra medidos en la onda (envolvente cada 20 ms): ElevenLabs
+# marcó «So,» del clip 6 0.65 s tarde (la voz suena desde 0.086 s), y el
+# video quedaba corrido.
+CORRIGE = {"06": [["So,", 0.08, 0.31], ["what", 0.34, 0.88], ["do", 0.96, 1.26], ["you", 1.34, 1.55], ["pay?", 1.62, 2.10]]}
 COLA = 2.9   # el cierre queda quieto con la dirección después de la última palabra
 ATEMPO = 1.1
 
@@ -69,10 +80,13 @@ def main():
     for k in sorted(tomas, key=int):
         n = int(k)
         src = A / "voz-tomas" / f"{k}-{tomas[k]}.mp3"
-        w = pal[k]
+        w = CORRIGE.get(k, pal[k])
         ini = max(0.0, min(w[0][1], arranque(src)) - 0.02)
         if n > 1:
             t = fin_anterior + HUECO_ESP.get(n, HUECO)
+        if n == 4:
+            cero = next(p for p in palabras if p["clip"] == 3 and p["w"].startswith("zero"))["a"]
+            t = max(t, cero + ANCLA_BOOKS - (w[2][1] - min(w[0][1], arranque(src))) / ATEMPO)
         off = round(t - 0.02, 3)
         offsets.append(off)
         for txt, a, b in w:

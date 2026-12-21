@@ -32,33 +32,37 @@ E = json.load(open(AQUI / "eventos.json"))
 # empieza a imprimirse mientras se pregunta.
 SITIO = json.load(open(AQUI / "sitio.json"))
 TOQUES = [E["c3"] + q["t"] for q in SITIO.get("toques", [])]
-T4 = [E["c4"] + 0.15 + i * 0.3 for i in range(4)]    # las cuatro citas
+# v3: los mismos tiempos que video.js (empujes entre escenas, citas cada 0.3 s,
+# el recibo de cinco renglones, el correo que entra y se abre).
+T4 = [E["c4"] + 0.3 + i * 0.3 for i in range(4)]     # las cuatro citas
 B2, B3, TIEMBLA = 0.3, 0.7, 1.0                       # el chat del gancho
-T_SMS = E["c5"] + 0.36
-IMP = [E["c6"] + 0.35, E["c6"] + 0.95, max(E["c7"] + 0.3, E["sesenta"] - 0.5), E["mes"] + 0.2]
+T_SMS = E["c5"] + 0.55
+IMP = [E["c6"] + 0.5, E["c6"] + 1.0, max(E["c7"] + 0.3, E["sesenta"] - 0.5), E["mes"] + 0.1, E["mes"] + 0.45]
+T_CORREO, T_ABRE = E["tu9"] - 0.1, E["llega9"] + 0.15
 CUES = [
     # 1. chat: sale «Can you confirm?», sale «Hello?», el teléfono vibra
     (B2, 0, "toque", 1, -13, None), (B3, 0, "toque", 2, -10, None), (TIEMBLA, 0, "vibra", 1, -4, 0.6),
-    # 2. bloqueo: el chat se va, tres avisos de otros negocios
-    (E["c2"], 0, "desliza", 1, -8, None), (E["miami"], 0.05, "ding", 1, -13, None), (E["aqui"], 0.05, "ding", 2, -14, None),
-    (E["hunde"], -0.05, "ding", 3, -14, None),
-    # 3. se abre el sitio, los toques de la reserva y el sello
-    (E["c3"], 0, "toque", 1, -10, None), (E["cero"], 0.17, "sello", 2, -2, None),
-    *[(t, 0, "toque", 2 if k == len(TOQUES) - 1 else 1, -4 if k == len(TOQUES) - 1 else -8, None) for k, t in enumerate(TOQUES)],
-    # 4. llueven las citas: vibra y un ding por cita
-    (T4[0], 0, "vibra", 2, -6, 0.6),
-    (T4[0], 0, "ding", 1, -10, None), (T4[1], 0, "ding", 2, -11, None), (T4[2], 0, "ding", 3, -14, None), (T4[3], 0, "ding", 1, -10, None),
+    # 2. empuje y tres avisos de otros negocios
+    (E["c2"], 0, "desliza", 1, -8, None), (E["miami"], 0.1, "ding", 1, -13, None), (E["aqui"], 0.1, "ding", 2, -14, None),
+    (E["hunde"], 0.0, "ding", 3, -14, None),
+    # 3. empuje al sitio, los toques de la reserva y el sello
+    (E["c3"], 0, "desliza", 2, -12, None), (E["cero"], 0.2, "sello", 2, -2, None),
+    *[(t, 0, "toque", 2 if k == len(TOQUES) - 1 else 1, -4 if k == len(TOQUES) - 1 else -9, None) for k, t in enumerate(TOQUES)],
+    # 4. empuje a tus citas: vibra y un ding por cita
+    (E["c4"], 0, "desliza", 1, -12, None), (T4[0], 0, "vibra", 2, -6, 0.6),
+    (T4[0], 0.1, "ding", 1, -10, None), (T4[1], 0.1, "ding", 2, -11, None), (T4[2], 0.1, "ding", 3, -14, None), (T4[3], 0.1, "ding", 1, -12, None),
     # 5. el teléfono del cliente y el texto que llega
-    (E["c5"], -0.1, "desliza", 1, -16, None), (T_SMS, 0, "ding", 3, -2, None),
-    # 6–7. el recibo se imprime línea por línea
-    (IMP[0], 0, "imprime", 1, -9, 0.9), (IMP[1], 0, "imprime", 2, -9, 0.5), (IMP[2], 0, "imprime", 2, -10, 0.6), (IMP[3], 0, "imprime", 1, -9, 0.6),
+    (E["c5"], 0, "desliza", 1, -16, None), (T_SMS, 0.1, "ding", 3, -2, None),
+    # 6–7. empuje al negro; el recibo se imprime renglón por renglón
+    (E["c6"], 0, "desliza", 2, -16, None),
+    (IMP[0], 0, "imprime", 1, -9, 0.9), (IMP[1], 0, "imprime", 2, -9, 0.5), (IMP[2], 0, "imprime", 2, -10, 0.6), (IMP[3], 0, "imprime", 1, -10, 0.5), (IMP[4], 0, "imprime", 2, -10, 0.5),
     # 8. el sello de APPROVED
-    (E["aprueba"], 0.12, "sello", 1, -10, None),
-    # 9. el correo sube y llega el borrador
-    (E["c9"], 0, "desliza", 1, -10, None), (E["c9"], 0.42, "correo", 1, -8, None), (E["menos"], 0, "ding", 2, -8, None),
+    (E["aprueba"], 0.1, "sello", 1, -10, None),
+    # 9. empuje, llega el correo, se abre el borrador
+    (E["c9"], 0, "desliza", 1, -10, None), (T_CORREO, 0.05, "correo", 1, -8, None), (T_ABRE, 0, "desliza", 2, -16, None), (E["menos"], 0.05, "ding", 2, -8, None),
     # 10. el cierre: la barra escribe y aparece «Get your draft»
-    (E["c10"], -0.05, "desliza", 2, -12, None), (E["u0"], 0, "teclea", 2, -11, None), (E["u2"], 0.15, "teclea", 1, -16, None),
-    (E["fin_u"], -0.15, "ding", 3, -4, None),
+    (E["c10"], 0, "desliza", 2, -12, None), (E["u0"], 0, "teclea", 2, -11, None), (E["u2"], 0.15, "teclea", 1, -16, None),
+    (E["fin_u"], -0.05, "ding", 3, -4, None),
 ]
 # Efectos que cuentan algo: bajan poco bajo la voz.
 CLAVE = {"sello", "correo"}

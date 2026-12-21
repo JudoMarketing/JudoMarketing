@@ -2104,6 +2104,28 @@ las trampas técnicas.
     - antes de pedirle a un auditor que cambie algo de la historia, se
       relee lo que Junior pidió (el «mismo aburrido» se cambió por error).
 
+- **Un anuncio de teléfono rechazado por parecer iOS y por movimientos
+  «de 3 cuadros» que duraban 9** (2026-12-21, Judo Citas EN v2).
+  - Qué pasó: el auditor no lo dejó entregar. La barra de estado con la
+    hora, la pantalla de bloqueo con reloj gigante, «Read» y la barra tipo
+    Safari se leían como iOS. Entradas de 0.3 s con `power3.out` o
+    `power4.in` hacen casi todo el cambio en 3 o 4 cuadros, y el ojo las
+    cuenta así. Además, ElevenLabs marcó «So,» del clip 6 0.65 s tarde
+    (la voz sonaba desde 0.09 s) y lo que colgaba de esa palabra entraba
+    tarde. Faltaba «no minimum term» en pantalla y dos datos se veían
+    menos de 1 s.
+  - Costó: una ronda completa (v3: escenas nuevas y otra grabación del
+    sitio).
+  - Regla: teléfonos con interfaz propia de la marca, sin barra de estado
+    ni pantalla de bloqueo, y un rótulo que dice de quién es cada teléfono.
+    Las entradas van con `power2.out` o `sine` de 0.35 a 0.4 s; los cortes
+    son empujes (las dos escenas opacas, nunca un fundido de texto sobre
+    texto). Cada dato del pedido se lista con su segundo en pantalla y
+    queda quieto 1.5 s o más (el precio, 2 s). El tiempo de la primera
+    palabra de cada clip se compara con el primer sonido de la toma
+    (`silencedetect`); si no coinciden, se mide en la onda y se corrige en
+    `voz.py` (`CORRIGE`).
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

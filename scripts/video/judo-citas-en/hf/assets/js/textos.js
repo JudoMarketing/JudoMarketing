@@ -46,52 +46,52 @@ window.TEXTOS = {
     url: "judomarketing.net/citas", cta: "Pide tu borrador", linea: "Diseño $0 · hosting $60/mes",
   },
   en: {
-    // 1. Chat: nadie contesta (app genérica: sin «last seen» ni doble palomita)
-    hora1: "9:58", chatNombre: "Carlos", chatSub: "Client",
+    // v3 (auditoría del 21 dic): nada de iOS. Sin barra de estado, sin
+    // pantalla de bloqueo, sin «Read», sin «Text message», sin barra de Safari.
+    // Cada teléfono dice de quién es (kicker).
+    // 1. Chat: nadie contesta
+    chatNombre: "Carlos", chatSub: "Client",
     gancho1: "10 PM.", gancho2: "Still no *reply.*",
     b1: "Coming tomorrow at 10?", b2: "Can you confirm?", b3: "Hello?",
     horas1: ["8:14 PM", "9:02 PM", "9:57 PM"],
-    visto: "Read", mensaje: "Text message",
-    // 2. Bloqueo de noche: otros negocios ya reservan (solo el día, sin fecha)
-    hora2: "10:01", fecha2: "Monday",
+    // 2. Otros negocios reservan (nombres genéricos, nunca un negocio real)
     miami1: "Other businesses", miami2: "book *while you wait.*",
-    n1app: "BELLA NAILS", n1: "Booking confirmed for tomorrow", ahora: "now",
-    n2app: "LUNA SPA", n2: "New booking: tomorrow, 9:30 AM",
-    n3app: "CORAL BARBERS", n3: "New booking: tomorrow, 11:00 AM",
+    kicker2: "Their phones · 10:01 PM",
+    avisos2: [["Nail salon", "New booking: tomorrow, 9:30 AM"], ["Day spa", "New booking: tomorrow, 11:00 AM"], ["Barbershop", "New booking: tomorrow, 2:00 PM"]],
     // 3. El sitio real (Johan Moreno Tailoring, /appointment)
-    hora3: "10:02", titulo3: "johanmorenotailor.com", real: "A real client's website",
+    real: "A real client's website", dominio3: "johanmorenotailor.com",
     sello0: "WEBSITE:", sello1: "DESIGN $0", sello2: "+ hosting $60/mo",
-    // 4. Llueven las citas (servicios reales de Johan; la primera es la que se reservó)
-    hora4: "8:47", fecha4: "Tuesday", app4: "YOUR BOOKINGS",
+    // 4. Tus citas (servicios reales de Johan; la primera es la que se reservó: martes 22, 11:00 AM)
+    kicker4: "Your phone · Tuesday", titulo4: "New bookings", recien: "Just now",
     citas: [
-      ["New booking · 11:00 AM", "Carlos · Alterations"],
-      ["New booking · 9:00 AM", "Ana · Custom tailoring"],
-      ["New booking · 1:00 PM", "Luis · Made to measure"],
-      ["New booking · 3:00 PM", "Sofia · Uniforms"],
+      ["11:00 AM", "Carlos · Alterations"],
+      ["9:00 AM", "Ana · Custom tailoring"],
+      ["1:00 PM", "Luis · Made to measure"],
+      ["3:00 PM", "Sofia · Uniforms"],
     ],
-    cal: "Your calendar", calCliente: "Also on your client's calendar",
-    // 5. El teléfono del cliente
-    hora5: "2:00", sms5Nombre: "Your business", sms5Sub: "Text message",
+    cal: "Your calendar", calCli: "Carlos's calendar", calCliDia: "Tuesday", calCliEv: "Alterations", calCliHoras: ["10 AM", "11 AM", "12 PM"],
+    // 5. El teléfono del cliente (el recordatorio de la cita de las 11:00)
+    kicker5: "Your client's phone", sms5Nombre: "Your business", sms5Sub: "Automatic reminder",
     texto1: "Automatic.", texto2: "You don't send *a thing.*",
-    sms: "Reminder: your appointment is at 3:00 PM.",
-    ahora5: "Now", ahora5h: "2:00 PM", cita5: "Appointment", cita5h: "3:00 PM",
+    sms: "Reminder: your appointment is today at 11:00 AM.",
+    ahora5: "Now", ahora5h: "10:00 AM", cita5: "Appointment", cita5h: "11:00 AM",
     tope: "Up to 300 texts a month included",
     // 6–8. El recibo
     pregunta: "So, what do you pay?",
     recibo1: "JUDO MARKETING", recibo2: "Booking Plan",
     lineas: [["Design", "$0"], ["Hosting", "$60/mo"], ["No domain?", "$20 once"]],
+    sinPlazo: "No minimum term",
     hoy: "No *hosting* fee today",
     pasos: ["You order", "Draft", "Up to 3 changes", "APPROVED", "Your $60/mo starts"],
-    // 9. El correo (app genérica)
-    hora9: "9:12", buzon: "Inbox", pidelo: "Check your *inbox.*", manana: "TOMORROW · 9:12 AM",
-    de: "Judo Marketing", asunto: "Your draft is ready", vista: "Check out your booking website and ask for up to 3 free changes.",
-    menos: "Under 1 day",
+    // 9. El correo (app genérica, modo oscuro)
+    pidelo: "Order *today.*", menos: "Draft in under 1 day", buzon: "Inbox",
+    de: "Judo Marketing", cuando: "Tomorrow, 9:12 AM", asunto: "Your draft is ready", vista: "Ask for up to 3 free changes.",
     viejos: [["Towel supplier", "Your invoice is attached"], ["Electric bill", "Your statement is ready"], ["Bank", "Payment reminder"]],
     vistaPrevia: "Preview of your website",
     borrador: { nombre: "Your Business", h: "Book your appointment", servicio: "Service", horas: ["9:00 AM", "10:00 AM", "11:00 AM", "1:00 PM"], boton: "Book now" },
     // 10. Cierre
     marca: "Judo Marketing · Miami",
-    url: "judomarketing.net/booking-site", cta: "Get your draft", linea: "Website: design $0 · hosting $60/mo",
+    url: "judomarketing.net/booking-site", cta: "Get your draft", linea: "Website: design $0 · hosting $60/mo", linea2: "No minimum term",
   },
 };
 window.TX = window.TEXTOS[window.LANG || "es"];

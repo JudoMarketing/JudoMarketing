@@ -28,7 +28,7 @@ const { chromium } = require("playwright");
   await p.evaluate(() => document.fonts.ready.then(() => 1));
   await p.evaluate((t) => { window.__timelines.main.seek(t, false); }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    .gancho { top: 300px !important; } .burbujas { top: 560px !important; } .hsep { display: none !important; }
+    .gancho { top: 300px !important; } .burbujas { top: 560px !important; } .hsep, .entrada { display: none !important; }
     .placa-p { position: absolute; left: 80px; right: 80px; top: 1150px; z-index: 300; text-align: center; padding: 30px 40px; border-radius: 44px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
     .placa-p b { display: block; font: 700 64px/1.1 "Poppins"; letter-spacing: -1px; }
