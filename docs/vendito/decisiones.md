@@ -8,6 +8,68 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · El borrador de Citas llega en máximo 2 días.** «El draft lo
+  reciben en máximo 2 días». Reemplaza «menos de 1 día» en la página, el
+  cuestionario, los correos, el chat, llms.txt y los videos.
+- **21 dic · El show del home abre cada website de una vez.** «Que desde el
+  home cuando se dé click a un website de los que están rondando se pueda
+  abrir de una vez». Se abre en otra pestaña; arrastrar no cuenta como click.
+- **21 dic · El video de Citas lo revisa un director visual.** «El video de
+  citas no está bien, llama a Vendito para que lo revise si tiene las
+  habilidades o crea un auditor, un director visual de marketing». Agente
+  nuevo `director-visual` (`.claude/agents/`).
+- **21 dic · Se quedan también los otros textos a Junior.** «Deja los textos
+  de las otras notificaciones». Además de los pagos, vuelve el texto cuando
+  llenan el pedido del Plan Citas, cuando el chat pide una persona y cuando
+  agendan una videollamada. El del diagnóstico de $99 sigue saliendo solo
+  después del pago (20 dic). Reemplaza «texto solo cuando pagan».
+- **21 dic · PDF de ejemplo del diagnóstico.** En /diagnostic, antes de pagar,
+  se descarga un PDF de un negocio ficticio («Your Business»), con todas las
+  métricas que medimos y marcado «SAMPLE».
+- **21 dic · El video de Citas en inglés va con Johan Tailoring.** El de
+  español necesita un guion nuevo: «le falta gancho, le falta mucha info, yo
+  no compraría algo así que todo el mundo vende».
+- **21 dic · Juditos son los agentes de IA, con tres planes.** «Son Juditos,
+  usa tus planes de $35, $59 y $79». Contesta $35/mes (300 conversaciones,
+  1 canal); Agenda y vende $59/mes (800, Instagram, Facebook, WhatsApp y el
+  chat del website, agenda citas); Pro $79/mes (1,000). Extras: 250
+  conversaciones más por $10 ($15 en Pro), con aviso. Instalación $99 ($149
+  en Pro), gratis en Agenda y vende para quien ya tiene website con Judo. Se
+  cobra por conversaciones, no por «nivel de razonamiento». La página
+  /juditos vive en otro repo: el texto va en `docs/vendito/para-juditos.md`.
+- **21 dic · Texto a Junior solo cuando pagan.** «Envíame notificación por
+  texto solo cuando cierre o complete con un pago». Los correos se quedan.
+- **21 dic · Primero se paga y llega en menos de 3 días, menos los
+  websites.** Websites: tres caminos: borrador gratis si no tiene nada,
+  diagnóstico de $99, o el Plan Citas de $60/mes.
+- **21 dic · Demo de un chat falso** de un Judito agendando en un negocio de
+  citas, dentro de un teléfono, rotulado «Ejemplo».
+- **21 dic · Showcase:** Prime Imports & Motors y May Bakery publicados, «en
+  desarrollo».
+
+- **21 dic · Video de Citas: el sitio real es Athena Beauty y va también en
+  inglés.** «No saques a Johan, usa mejor el de athena-beauty.vercel.app».
+  «Recuerda hacerlo en inglés con mi voz en inglés»: versión EN con «Junior
+  English», que lleva a /booking-site.
+
+- **21 dic · Guion v3 del video de Citas aprobado** («Guion v3 aprobado»):
+  formato teléfono, voz «Junior v2». Producción en curso.
+
+- **21 dic · Video del plan Citas en otro formato, sin personajes 3D.** «Quiero
+  que sea en otro formato no con los muñequitos 3D, inventa una manera de
+  vender esto que no sea tedioso de ver, queremos hacer un video que atrape».
+  Propuesta (guion v3): todo pasa en la pantalla de un teléfono (chat sin
+  respuesta, avisos de citas, sitio real de un cliente, recibo, correo del
+  borrador). La regla de «videos divertidos» sigue; para este video el
+  formato no lleva muñequitos.
+- **21 dic · Showcase:** agregar prime-imports-judomarketing.vercel.app y
+  maybayker.vercel.app, los dos «en desarrollo», cada uno con su videito de
+  las primeras partes de la página.
+- **21 dic · Automations and live virtual agents:** Junior propone de $30 a
+  $80 al mes según el nivel de razonamiento del bot, y que varíe por cantidad
+  de consultas y de razonamiento, para responder y vender en redes. Pidió
+  opinión antes de decidir; está en investigación.
+
 - **20 dic · Diagnóstico $99: el aviso llega solo después del pago.** «La
   notificación de que se llenó el formulario de los 99 llegó antes del pago.
   Debe ser después». Cambia la del 10 dic: ya no se avisa al llenar la forma;
