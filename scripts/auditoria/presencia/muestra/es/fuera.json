@@ -1,0 +1,112 @@
+{
+ "FUERA": [
+  ["google", "Perfil de Google", 40, 90, "Sale por el nombre, pero con un teléfono distinto al del sitio, 4 fotos y ninguna publicación en 7 meses.", "El mismo teléfono del sitio, los servicios, las 5 zonas, 10 fotos reales o más y una publicación cada semana."],
+  ["resenas", "Reseñas", 30, 80, "18 reseñas en Google con 4.1 de promedio, la última hace 5 meses. El Competidor A tiene 214 con 4.8.", "Pedirla a cada cliente con un enlace directo y responder todas."],
+  ["directorios", "Directorios y datos iguales", 30, 90, "Tres teléfonos distintos entre Google, Yelp y Facebook; no está en Bing Places ni en Apple Maps.", "Un solo nombre, teléfono y zona en todas partes; reclamar Yelp, Bing Places y Apple Maps."],
+  ["redes", "Redes sociales", 30, 70, "La última publicación fue hace 9 semanas, 312 seguidores en Instagram y el sitio solo enlaza a Facebook.", "Dos publicaciones por semana con trabajos reales y el equipo, y las dos redes enlazadas."],
+  ["ia_respuestas", "Qué responde la IA", 20, 70, "La IA repite el teléfono viejo y recomienda a 3 competidores en su lugar.", "Los mismos datos en todas partes, menciones en otros sitios y una página de empresa en LinkedIn."],
+  ["medicion", "Medición", 40, 100, "GA4 y Search Console funcionan; Bing no está verificado y no se cuentan las llamadas ni la forma.", "Verificar Bing, contar llamadas y formas como conversiones y poner el aviso de cookies."],
+  ["anuncios", "Anuncios", 10, 60, "Ningún anuncio activo en Meta ni en Google, y el Competidor A tiene 6 en Meta. Es una oportunidad, no una falla del sitio.", "Probar anuncios pequeños y medidos hacia las páginas nuevas de cada servicio."],
+  ["autoridad", "Autoridad y menciones", 30, 60, "Solo 3 sitios de afuera lo nombran; sin prensa, cámara de comercio ni asociación del rubro.", "Cámara de comercio, un directorio del rubro y enlaces de socios."],
+  ["contacto", "Contacto y respuesta", 60, 100, "Correo con dominio propio y horario en el sitio, pero el teléfono no se puede tocar y la forma es larga.", "Teléfono para tocar, WhatsApp y una forma de 5 campos."],
+  ["confianza", "Confianza y cumplimiento", 50, 90, "La forma pide el teléfono para mandar cotizaciones por texto sin consentimiento de SMS, y dice «100% garantizado» sin condiciones.", "Consentimiento de SMS, el número de licencia y solo lo que se puede probar."]
+ ],
+ "FUERA_CHECKS": {
+  "google": [
+   ["Existe y sale por el nombre", 1, "Sale al buscar «Your Business Florida»."],
+   ["Categoría y servicios correctos", 0.5, "Categoría «Servicio de limpieza de casas»; sin servicios."],
+   ["Ubicación o zona de servicio correcta", 0.5, "Tiene 2 de las 5 zonas que dice el sitio."],
+   ["Horario, teléfono y web iguales al sitio", 0, "El teléfono del perfil termina en 0142; el del sitio, en 0188."],
+   ["10 fotos reales o más y una publicación en 30 días", 0, "4 fotos; la última publicación, hace 7 meses."]
+  ],
+  "resenas": [
+   ["10 o más en Google", 1, "18 reseñas."],
+   ["Promedio de 4.5 o más", 0, "4.1 de promedio."],
+   ["Una de los últimos 60 días", 0, "La última, hace 5 meses."],
+   ["El dueño responde", 0.5, "Respondió 6 de 18."],
+   ["Reseñas en una segunda plataforma", 0, "Ninguna en Yelp, Facebook ni Thumbtack."]
+  ],
+  "directorios": [
+   ["Yelp", 0.5, "La ficha existe, sin reclamar y con un teléfono viejo."],
+   ["Bing Places o Apple Maps", 0, "No está en ninguno."],
+   ["Página de Facebook con datos", 1, "Horario, teléfono y web."],
+   ["BBB o un directorio del rubro", 0, "No se encontró."],
+   ["El mismo nombre, teléfono y zona en todos", 0, "3 teléfonos distintos."]
+  ],
+  "redes": [
+   ["2 o más redes activas enlazadas desde el sitio", 0.5, "Tiene Instagram y Facebook; solo enlaza Facebook."],
+   ["Una publicación en los últimos 14 días", 0, "La última, hace 9 semanas."],
+   ["Bio igual a la oferta de hoy, con enlace", 0.5, "Dice los servicios; sin enlace al sitio."],
+   ["500 seguidores o más en la principal", 0, "312 en Instagram."],
+   ["Contenido con prueba real", 0.5, "Algunas fotos de antes y después; sin caras ni clientes."]
+  ],
+  "ia_respuestas": [
+   ["Preguntándole por el nombre, sabe qué es", 0.5, "Sabe que limpia casas; no tiene clara la zona."],
+   ["Los datos que dice son los de hoy", 0, "Repite el teléfono viejo de Yelp."],
+   ["Aparece al pedirle limpieza de casas en Florida", 0, "Recomienda a 3 competidores."],
+   ["Hay fuentes de terceros que puede citar", 0.5, "Solo Facebook y el Yelp sin reclamar."],
+   ["Ficha de empresa en LinkedIn o Crunchbase", 0, "Ninguna."]
+  ],
+  "medicion": [
+   ["Analítica instalada", 1, "GA4."],
+   ["Search Console verificado", 1, "Verificado con etiqueta meta."],
+   ["Bing verificado", 0, "Sin verificar."],
+   ["Conversiones medidas", 0, "No se cuentan las llamadas ni la forma."],
+   ["Aviso de cookies con píxeles de anuncios", 0, "Tiene el píxel de Meta, sin aviso de cookies."]
+  ],
+  "anuncios": [
+   ["Anuncios activos en Meta (Ad Library)", 0, "Ninguno."],
+   ["Anuncios en Google (Ads Transparency Center)", 0, "Ninguno."],
+   ["El anuncio lleva a una página que cumple", 0, "No hay anuncios activos."],
+   ["La conversión del anuncio se mide", 0.5, "El píxel de Meta está listo; sin evento de conversión."],
+   ["Igual de presente que su competidor principal", 0, "El Competidor A tiene 6 anuncios activos en Meta."]
+  ],
+  "autoridad": [
+   ["5 sitios externos o más lo nombran o enlazan", 0.5, "Se encontraron 3."],
+   ["Una mención en prensa o en un blog del rubro", 0, "No se encontró."],
+   ["Un directorio o asociación del rubro", 0, "Sin cámara ni asociación."],
+   ["Dominio de más de 1 año", 1, "Registrado en 2019."],
+   ["Un enlace de socios o clientes", 0, "No se encontró."]
+  ],
+  "contacto": [
+   ["Teléfono para tocar en la primera pantalla", 0.5, "Se ve arriba, pero no se puede tocar."],
+   ["WhatsApp o texto", 0, "Ninguno."],
+   ["Forma corta (5 campos o menos)", 0.5, "7 campos; funciona."],
+   ["Correo con dominio propio, con MX", 1, "info@yourbusiness.example, con MX."],
+   ["Horario o tiempo de respuesta en el sitio", 1, "Horario arriba en cada página."]
+  ],
+  "confianza": [
+   ["Privacidad y términos", 1, "Los dos enlazados en el pie."],
+   ["Consentimiento para SMS si pide el teléfono para textear", 0, "Manda cotizaciones por texto sin la línea de consentimiento."],
+   ["Quién está detrás: dueño o equipo, y una zona real", 1, "Dueño y equipo en la página Nosotros."],
+   ["Licencias, seguros o credenciales a la vista", 0.5, "Dice «licensed and insured» sin número de licencia."],
+   ["Afirmaciones que se pueden probar", 0, "«100% garantizado» sin condiciones de la garantía."]
+  ]
+ },
+ "FUERA_HALLAZGOS": [
+  "Tu Perfil de Google muestra un teléfono distinto (termina en 0142) al del website (0188), y Yelp muestra un tercero.",
+  "La IA repite el teléfono viejo y recomienda a 3 competidores cuando le piden limpieza de casas en Florida.",
+  "18 reseñas en Google con 4.1 de promedio, la última hace 5 meses; el Competidor A tiene 214 con 4.8.",
+  "El Perfil de Google tiene 4 fotos, 2 de 5 zonas y ninguna publicación en 7 meses.",
+  "Bing no está verificado, y no estás en Bing Places ni en Apple Maps.",
+  "La forma pide el teléfono para mandar cotizaciones por texto sin consentimiento de SMS (reglas TCPA y 10DLC).",
+  "El píxel de Meta está instalado sin aviso de cookies, y las llamadas y la forma no se cuentan como conversiones.",
+  "La última publicación en redes fue hace 9 semanas, y el sitio solo enlaza a Facebook.",
+  "No tienes anuncios y el Competidor A tiene 6 en Meta: una oportunidad abierta.",
+  "Solo 3 sitios de afuera te nombran, sin cámara de comercio ni asociación del rubro."
+ ],
+ "FUERA_PLAN": [
+  [1, "El mismo teléfono, 305-555-0188, en Google, Yelp y Facebook. Costo: gratis, cerca de 1 hora."],
+  [1, "Completar el Perfil de Google: servicios, las 5 zonas, 10 fotos reales o más y la primera publicación. Costo: gratis, cerca de 2 horas."],
+  [1, "Verificar Bing Webmaster y reclamar Bing Places y Apple Maps. Costo: gratis, cerca de 1 hora."],
+  [1, "Consentimiento de SMS en la forma y aviso de cookies por el píxel de Meta. Costo: cerca de 2 horas de programación."],
+  [2, "Pedir una reseña de Google a cada cliente con un enlace directo y responder todas. Meta: 40 reseñas con 4.5. Costo: gratis, 10 minutos al día."],
+  [2, "Reclamar Yelp y entrar a BBB o a un directorio del rubro con los mismos datos. Costo: gratis; lo pagado es opcional."],
+  [2, "Publicar dos veces por semana en Instagram y Facebook con trabajos reales y el equipo; enlazar las dos desde el sitio. Costo: gratis, cerca de 2 horas por semana."],
+  [2, "Contar llamadas, la forma y las reservas como conversiones en GA4. Costo: cerca de 2 horas."],
+  [3, "Probar anuncios en Google y Meta hacia las páginas de servicio, medidos desde el primer día. Costo: el presupuesto que tú elijas, desde $5 al día."],
+  [3, "Entrar a la cámara de comercio local y conseguir 5 enlaces de socios. Costo: la cuota de la cámara."],
+  [3, "Página de empresa en LinkedIn y 3 menciones en otros sitios que la IA pueda citar. Costo: gratis, tu tiempo."]
+ ],
+ "METODO_FUERA": "Fuera del website revisamos 10 áreas con 5 revisiones cada una (1 sí, ½ a medias, 0 no; lo que no se pudo comprobar vale 0 y lo dice): el Perfil de Google, las reseñas, los directorios, las redes, qué responde la IA, la medición, los anuncios (Ad Library de Meta y Ads Transparency Center de Google), la autoridad, el contacto y la confianza. Nunca llenamos formularios, hacemos pedidos ni contactamos al negocio. En esta muestra, el negocio, sus competidores y todas las cifras son ficticios."
+}

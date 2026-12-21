@@ -17,12 +17,20 @@
 #                FUERA_CHECKS: {id: [["revisión", 1|0.5|0, "dato"], ...5]}
 #                FUERA_PLAN: [[1|2|3, "acción"]] se suma a esa fase del PLAN
 #   home-desk.jpg y home-tel.jpg   capturas en el idioma del informe
+# Opcional en datos.json, para el PDF de ejemplo del diagnóstico de $99
+# (muestra/, Junior 21 dic 2026):
+#   MUESTRA: {"marca": "SAMPLE", "aviso": "negocio ficticio..."}  marca de agua
+#            en diagonal en cada hoja y el aviso en la portada
+#   PORTADA_KICKER  el rótulo de la portada ("Full Diagnostic")
+#   CINTA           el rótulo de arriba de cada hoja
 # Escribe <carpeta>/informe.html y, si se da la salida, el PDF (revisando que
 # nada se salga de su hoja).
 import datetime, html, json, math, os, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-FUENTES = os.path.normpath(os.path.join(AQUI, "..", "..", "..", "docs", "tarjetas", "fuentes"))
+# Poppins vive junto a Inter (docs/tarjetas/fuentes se borró el 21 dic 2026 y
+# los títulos salían con la letra de respaldo).
+FUENTES = os.path.join(AQUI, "fuentes")
 IMG = os.path.join(AQUI, "img")
 e = html.escape
 CARPETA, IDIOMA, NOMBRE, DOMINIO, PARA = sys.argv[1:6]
@@ -129,6 +137,7 @@ def pagina(c, clase=""): paginas.append((c, clase))
 # Textos que cada informe puede cambiar en datos.json (God's Home, 28 nov
 # 2026: no compite en búsquedas, se audita la experiencia y el alcance).
 X = lambda k, defecto: D.get(k) or defecto
+MUESTRA = D.get("MUESTRA") or {}
 # Portada
 nota = (T(f"Puntaje de presencia en línea: la mitad es tu website (9 áreas) y la mitad lo que pasa fuera de él ({sum(1 for f in FUERA if aplica(f))} áreas).", f"Online presence score: half is your website (9 areas), half is everything outside it ({sum(1 for f in FUERA if aplica(f))} areas).")
         if FUERA else T("Puntaje de presencia en línea: el promedio de 9 áreas, cada una medida por separado.", "Online presence score: the average of 9 areas, each measured separately."))
@@ -136,7 +145,7 @@ pagina(f'''
 <div class="portada-fondo"></div>
 <header class="portada-cab"><img src="{IMG}/logo-blanco.png" class="logo-portada" alt="Judo Marketing"><span>Judo Marketing · Miami</span></header>
 <div class="portada-centro">
-  <p class="kicker-claro">{T("Auditoría de presencia en línea", "Online presence audit")} · {MES}</p>
+  <p class="kicker-claro">{X("PORTADA_KICKER", T("Auditoría de presencia en línea", "Online presence audit"))} · {MES}</p>
   <h1>{e(NOMBRE)}<br><span>{e(DOMINIO)}</span></h1>
   <p class="portada-lead">{X("PORTADA_LEAD", T("Dónde estás hoy en Google, Bing, la inteligencia artificial, las redes y los directorios, qué te falta y cómo mejorarlo en 12 meses.", "Where you stand today on Google, Bing, AI search, social media and directories, what's missing, and how to improve it over the next 12 months."))}</p>
   <div class="portada-medidores">
@@ -145,6 +154,7 @@ pagina(f'''
     <div>{medidor(META, 210, 20, color_="#A855F7", texto="#FFFFFF", fondo="rgba(255,255,255,.14)", sub=T("de 100 · meta", "out of 100 · goal"))}</div>
   </div>
   <p class="portada-nota">{X("PORTADA_NOTA", nota)}</p>
+  {f'<p class="portada-aviso">{e(MUESTRA["aviso"])}</p>' if MUESTRA.get("aviso") else ""}
 </div>
 <footer class="portada-pie"><span>{e(PARA)}</span><span>{T("Medido el", "Measured on")} {FECHA}</span></footer>
 ''', "portada")
@@ -361,24 +371,32 @@ EXTRA = '''
 .hallazgos li { background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 8px 12px; }
 .lista-simple { margin: 0; padding-left: 18px; }
 .fases-v { display: flex; flex-direction: column; gap: 10px; }
-.fase-v { display: grid; grid-template-columns: 120px 1fr; gap: 14px; border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; }
+.fase-v { display: grid; grid-template-columns: 140px 1fr; gap: 14px; border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; }
 .fase-v .fase-cuando { font-family: Poppins; font-weight: 700; color: var(--morado); font-size: 14px; }
 .plan .lista-simple li { font-size: 11.2px; line-height: 1.35; }
 .metodo p { margin: 0 0 8px; }
 .tabla.kw td { font-size: 10.8px; line-height: 1.3; padding-top: 4px; padding-bottom: 4px; }
 .tabla.comp td { font-size: 11px; line-height: 1.3; }
+.marca-agua { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; display: flex; align-items: center; justify-content: center; }
+.marca-agua span { transform: rotate(-38deg); white-space: nowrap; font-family: Poppins; font-weight: 700; letter-spacing: .08em; color: rgba(109, 40, 217, .085); }
+.portada > .marca-agua { position: absolute; }
+.portada .marca-agua span { color: rgba(255, 255, 255, .08); }
+.portada-aviso { font-size: 12px; line-height: 1.45; color: #fff; max-width: 560px; margin: 0; border: 1px solid rgba(196, 166, 255, .55); background: rgba(123, 45, 255, .22); border-radius: 10px; padding: 9px 12px; }
 '''
 CSS = open(os.path.join(AQUI, "estilo.css")).read().replace("FUENTES", FUENTES).replace("INTERDIR", os.path.join(AQUI, "fuentes")) + EXTRA
 total = len(paginas)
 cuerpo = []
+# La marca de agua va encima de todo, clara, para que el texto se siga leyendo.
+marca = MUESTRA.get("marca") or ""
+agua = f'<div class="marca-agua" aria-hidden="true"><span style="font-size:{max(60, min(190, int(900 / max(1, len(marca)) / 0.78)))}px">{e(marca)}</span></div>' if marca else ""
 for i, (c, clase) in enumerate(paginas, 1):
     if "portada" in clase:
-        cuerpo.append(f'<section class="pagina {clase}">{c}</section>')
+        cuerpo.append(f'<section class="pagina {clase}">{c}{agua}</section>')
     else:
-        cuerpo.append(f'''<section class="pagina {clase}"><div class="cinta"><span>{e(NOMBRE)} · {T("Presencia en línea", "Online presence")}</span><span>{i} / {total}</span></div>
+        cuerpo.append(f'''<section class="pagina {clase}"><div class="cinta"><span>{e(X("CINTA", NOMBRE + " · " + T("Presencia en línea", "Online presence")))}</span><span>{i} / {total}</span></div>
 <div class="contenido">{c}</div>
-<div class="pie"><img src="{IMG}/logo-negro.jpg" alt=""><span>Judo Marketing · judomarketing.net · 305-934-9981</span></div></section>''')
-doc = f'<!doctype html><html lang="{IDIOMA}"><head><meta charset="utf-8"><title>{e(NOMBRE)} · {T("Auditoría", "Audit")} · Judo Marketing</title><style>{CSS}</style></head><body>{"".join(cuerpo)}</body></html>'
+<div class="pie"><img src="{IMG}/logo-negro.jpg" alt=""><span>Judo Marketing · judomarketing.net · 305-934-9981</span></div>{agua}</section>''')
+doc = f'<!doctype html><html lang="{IDIOMA}"><head><meta charset="utf-8"><title>{e(NOMBRE)} · {e(X("PORTADA_KICKER", T("Auditoría", "Audit")))} · Judo Marketing</title><style>{CSS}</style></head><body>{"".join(cuerpo)}</body></html>'
 if "—" in doc.split("<body>")[1]: print("AVISO: hay rayas largas (—) en el texto; la casa no las usa.")
 open(os.path.join(CARPETA, "informe.html"), "w").write(doc)
 print(f"páginas {total} · hoy {HOY} (website {HOY_WEB}, fuera {HOY_FUERA if FUERA else 'sin medir'}) · meta {META} · búsquedas {encontrado}/{len(BUS)}")

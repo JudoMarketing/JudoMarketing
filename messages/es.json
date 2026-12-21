@@ -682,6 +682,10 @@
     ],
     "getTitle": "Lo que recibes",
     "getText": "Un PDF con la auditoría SEO y de tu página web: lo que encontramos, qué arreglar primero, para cuándo y cuánto cuesta.",
+    "sampleTitle": "Mira un reporte de ejemplo",
+    "sampleText": "Negocio ficticio, formato real: esto es lo que recibes. Cada área que medimos, con el puntaje de hoy, la meta a 12 meses, lo que encontramos y el plan.",
+    "sampleButton": "Descargar el ejemplo (PDF)",
+    "sampleNote": "17 páginas · «Your Business» es inventado, y cada cifra también.",
     "stepsTitle": "Cómo funciona",
     "steps": [
       {

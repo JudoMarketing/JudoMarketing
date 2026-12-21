@@ -322,6 +322,21 @@ revisa **cada página** a ojo:
 - **Las tablas de 9 filas con texto largo no caben:** letra de 10.4 px en la
   tabla de áreas y gráfico más bajo. El armador ya viene así.
 
+- **El PDF de ejemplo del diagnóstico de $99** (Junior, 21 dic 2026). En
+  /diagnostic se descarga, antes de pagar, el informe de «Your Business»:
+  un negocio ficticio (limpieza de casas en Florida, competidores «A, B y
+  C», teléfonos 305-555-01xx) con las 19 áreas, marcado SAMPLE en cada hoja.
+  Los datos inventados están en `scripts/auditoria/presencia/muestra/en` y
+  `/es`, y se rehace con `bash scripts/auditoria/presencia/muestra/armar.sh`
+  (escribe `public/muestras/`). `datos.json` acepta `MUESTRA` (marca de agua
+  y aviso en la portada), `PORTADA_KICKER` y `CINTA`. Si cambia lo que
+  medimos o el formato, se rehace el ejemplo el mismo día.
+- **Poppins se perdió con la limpieza del 21 dic 2026.** El armador la
+  buscaba en `docs/tarjetas/fuentes`, que se borró, y los títulos salían
+  con la letra de respaldo sin aviso. Ahora vive en
+  `scripts/auditoria/presencia/fuentes/`, junto a Inter. Antes de entregar,
+  `pdffonts` tiene que mostrar Poppins.
+
 ## Volver a medir
 
 La misma carpeta, el mismo `datos.json` como base y las mismas búsquedas,

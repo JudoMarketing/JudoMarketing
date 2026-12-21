@@ -55,6 +55,7 @@ export default async function DiagnosticPage({
     p.title.replace("{price}", precio).replace("{days}", String(DIAS_DIAGNOSTICO))
   );
   const ruta = locale === "es" ? "/es/diagnostico" : "/diagnostic";
+  const muestra = `/muestras/diagnostico-ejemplo-${locale === "es" ? "es" : "en"}.pdf`;
 
   return (
     <div className="judo-glow svc svc-websites">
@@ -138,6 +139,35 @@ export default async function DiagnosticPage({
             </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* ── EL REPORTE DE EJEMPLO, antes del pago ────────────────────────
+          Junior, 21 dic 2026: un PDF de un negocio ficticio («Your Business»)
+          con todo lo que medimos, marcado SAMPLE, para verlo antes de pagar.
+          Se arma con scripts/auditoria/presencia/muestra/armar.sh. */}
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <Reveal>
+          <div className="svc-card flex flex-col gap-5 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="flex flex-col items-start gap-4 sm:flex-row">
+              <span className="svc-icono">
+                <Icono nombre="descargar" tamano={24} />
+              </span>
+              <div>
+                <h2 className="text-2xl font-bold">{t("sampleTitle")}</h2>
+                <p className="mt-2 max-w-2xl leading-relaxed text-judo-fog/75">{t("sampleText")}</p>
+                <p className="mt-2 text-xs text-judo-fog/50">{t("sampleNote")}</p>
+              </div>
+            </div>
+            <a
+              href={muestra}
+              download={locale === "es" ? "ejemplo-diagnostico-completo-judo-marketing.pdf" : "sample-full-diagnostic-judo-marketing.pdf"}
+              type="application/pdf"
+              className="svc-btn-borde flex-none"
+            >
+              {t("sampleButton")}
+            </a>
+          </div>
+        </Reveal>
       </section>
 
       {/* ── CIERRE: el mismo botón otra vez ──────────────────────────── */}

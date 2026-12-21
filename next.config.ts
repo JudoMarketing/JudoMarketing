@@ -134,6 +134,12 @@ const nextConfig: NextConfig = {
           { key: "Link", value: '<https://www.judomarketing.net/legal>; rel="canonical"' },
         ],
       },
+      // Los PDF de ejemplo del diagnóstico (Your Business, todo inventado) se
+      // descargan desde /diagnostic, pero no van a Google como página propia.
+      {
+        source: "/muestras/:archivo*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
 };

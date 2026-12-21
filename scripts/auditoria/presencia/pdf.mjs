@@ -19,6 +19,8 @@ const problemas = await p.evaluate(() => {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       if (getComputedStyle(el).position === "absolute" && el.classList.contains("portada-fondo")) return;
+      // La marca de agua del PDF de muestra cruza la hoja a propósito (la recorta su caja).
+      if (el.closest(".marca-agua")) return;
       if (r.right > caja.right + 1 || r.bottom > caja.bottom + 1 || r.left < caja.left - 1) out.push(`página ${i + 1}: <${el.tagName.toLowerCase()} class="${el.className.baseVal ?? el.className}"> se sale (${Math.round(r.right - caja.right)}px der, ${Math.round(r.bottom - caja.bottom)}px abajo)`);
     });
     // Texto que se desborda de su propia caja (cortado)
