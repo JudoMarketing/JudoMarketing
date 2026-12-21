@@ -21,7 +21,7 @@ import { limpiarDatos } from "@/lib/citas-datos";
 import { ADMIN_CITAS, resumenPedido, rutaPedido, stripeCitas, supaCitas } from "@/lib/citas";
 import { PLAN_CITAS, usd } from "@/lib/pricing";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
-import { telefonoE164 } from "@/lib/texto";
+import { avisarPorTexto, telefonoE164 } from "@/lib/texto";
 import { registrarConsentimiento } from "@/lib/consentimiento-sms-servidor";
 
 export const dynamic = "force-dynamic";
@@ -65,9 +65,8 @@ export async function POST(req: NextRequest) {
     else id = String((data[0] as { id: string }).id);
   }
 
-  // 2. Avisar a Junior por correo ya, aunque no termine de pagar: es el
-  //    momento de llamarle (contestar en la primera hora multiplica los
-  //    cierres). Solo correo: el texto es solo para pagos.
+  // 2. Avisar a Junior ya (correo y texto), aunque no termine de pagar: es el
+  //    momento de llamarle (contestar en la primera hora multiplica los cierres).
   let avisado = false;
   if (isEmailConfigured()) {
     avisado = await sendBrandedEmail(
@@ -91,10 +90,8 @@ export async function POST(req: NextRequest) {
     });
   }
   // «Guardado» solo si de verdad quedó en algún lado: la base o el correo.
-  // Sin texto al teléfono de Junior: todavía no pagó ni guardó la tarjeta. El
-  // texto sale del webhook de Stripe cuando completa (Junior, 21 dic 2026;
-  // docs/COBROS.md, «Avisos a Junior por texto»).
   const guardado = Boolean(id) || avisado;
+  await avisarPorTexto(`Judo: ${d.negocio} (${d.tipo}, ${d.ciudad}) llenó el pedido del Plan Citas. Tel ${d.telefono} · ${d.correo}. Falta ${tieneDominio ? "guardar la tarjeta" : "pagar $20"}.`);
 
   // 3. El consentimiento de SMS de su cuenta (la casilla de siempre; vale
   //    como el del intake: docs/SMS-CONSENTIMIENTO.md). Si la tabla 0032 no

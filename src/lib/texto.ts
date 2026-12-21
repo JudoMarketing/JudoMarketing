@@ -3,12 +3,11 @@ import nodemailer from "nodemailer";
 /**
  * Avisos por mensaje de texto al teléfono de Junior. Empezó el 10 dic 2026
  * («cuando alguien pida un diagnóstico, llene la forma o le diga al bot que
- * quiere hablar con alguien»); desde el 21 dic 2026 la regla es otra: «Solo
- * cuando cierre o complete con un pago». avisarPorTexto se llama SOLO desde el
- * webhook de Stripe (diagnóstico pagado, Plan Citas completado, plan pagado
- * desde /pay) y desde los avisos operativos de cobros y apagado (cobros.ts,
- * sitios.ts). Formularios, chat, videollamadas y pedidos sin pagar avisan
- * solo por correo. docs/COBROS.md, «Avisos a Junior por texto».
+ * quiere hablar con alguien»). El 21 dic 2026 se sumaron los pagos (webhook de
+ * Stripe) y el mismo día Junior pidió dejar también los de antes: pedido del
+ * Plan Citas, el chat cuando piden una persona y la videollamada agendada. El
+ * aviso del diagnóstico de $99 sale solo después del pago (20 dic 2026).
+ * docs/COBROS.md, «Avisos a Junior por texto».
  *
  * Variables en Vercel (sin ellas no se manda nada y nada se rompe; el correo a
  * admin@judomarketing.net sigue saliendo igual):

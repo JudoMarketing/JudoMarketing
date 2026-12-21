@@ -109,25 +109,23 @@ Para que funcione, en Stripe:
 
 ## Avisos a Junior por texto (Junior, 21 de diciembre de 2026)
 
-«Envíame notificación por texto solo cuando cierre o complete con un pago.»
-El texto al teléfono de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale
-**solo** cuando hay un pago confirmado o una tarjeta guardada, y de un solo
-lugar: el webhook de Stripe (`src/app/api/stripe/webhook/route.ts`).
+Primero pidió «solo cuando cierre o complete con un pago»; el mismo día lo
+corrigió: «Deja los textos de las otras notificaciones». El texto al teléfono
+de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale en estos casos:
 
 | Sale texto | Cuándo |
 | --- | --- |
-| Diagnóstico de $99 pagado | `checkout.session.completed`, `producto: diagnostico`, `paid` |
-| Plan Citas completado | `checkout.session.completed`, `plan: citas` (pagó $20 o guardó la tarjeta) |
-| Plan pagado desde /pay | `checkout.session.completed`, `plan` Esencial, Complejo o Apps, `paid` |
-| Último aviso de cobro | `src/lib/cobros.ts` (operativo, se queda) |
-| Website apagado por impago | `src/lib/sitios.ts` (operativo, se queda) |
+| Diagnóstico de $99 pagado | Webhook, `checkout.session.completed`, `producto: diagnostico`, `paid` (nunca antes del pago: Junior, 20 dic) |
+| Plan Citas completado | Webhook, `checkout.session.completed`, `plan: citas` (pagó $20 o guardó la tarjeta) |
+| Plan pagado desde /pay | Webhook, `checkout.session.completed`, `plan` Esencial, Complejo o Apps, `paid` |
+| Pedido del Plan Citas llenado | `/api/citas/pedido` (antes de pagar: es el momento de llamarle) |
+| El chat del sitio pide una persona | `src/lib/chat-herramientas.ts`, `pedirPersona` |
+| Videollamada agendada | `src/lib/agendar.ts` |
+| Último aviso de cobro | `src/lib/cobros.ts` |
+| Website apagado por impago | `src/lib/sitios.ts` |
 
-**No** sale texto (solo correo, como antes): el pedido del Plan Citas antes
-de pagar (`/api/citas/pedido`), el contacto del paso 1 del cuestionario
-(`/api/citas/contacto`), el borrador gratis (`/api/borrador`), el chat de la
-mascota cuando piden una persona (`src/lib/chat-herramientas.ts`) y la
-videollamada agendada (`src/lib/agendar.ts`). Los correos a admin siguen
-saliendo igual en todos esos casos.
+Solo correo: el contacto del paso 1 del cuestionario de Citas
+(`/api/citas/contacto`) y el borrador gratis (`/api/borrador`).
 
 Si se agrega un cobro nuevo, su texto va en el webhook, después de confirmar
 el pago, nunca en la ruta que abre el pago.

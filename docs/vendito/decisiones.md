@@ -8,6 +8,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · Se quedan también los otros textos a Junior.** «Deja los textos
+  de las otras notificaciones». Además de los pagos, vuelve el texto cuando
+  llenan el pedido del Plan Citas, cuando el chat pide una persona y cuando
+  agendan una videollamada. El del diagnóstico de $99 sigue saliendo solo
+  después del pago (20 dic). Reemplaza «texto solo cuando pagan».
+- **21 dic · PDF de ejemplo del diagnóstico.** En /diagnostic, antes de pagar,
+  se descarga un PDF de un negocio ficticio («Your Business»), con todas las
+  métricas que medimos y marcado «SAMPLE».
+- **21 dic · El video de Citas en inglés va con Johan Tailoring.** El de
+  español necesita un guion nuevo: «le falta gancho, le falta mucha info, yo
+  no compraría algo así que todo el mundo vende».
 - **21 dic · Juditos son los agentes de IA, con tres planes.** «Son Juditos,
   usa tus planes de $35, $59 y $79». Contesta $35/mes (300 conversaciones,
   1 canal); Agenda y vende $59/mes (800, Instagram, Facebook, WhatsApp y el
