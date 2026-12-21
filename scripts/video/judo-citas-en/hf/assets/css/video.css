@@ -1,0 +1,156 @@
+/* «Judo Marketing: plan Citas»: todo pasa en la pantalla de un teléfono.
+   Colores de la marca Judo Marketing (noche morada, morado y lila). Apps
+   genéricas: sin logos ni diseños de WhatsApp, iMessage, Gmail ni iOS.
+   Zonas: nada importante arriba de y=220 ni abajo de y=1500; subtítulos en
+   la franja 1336–1490. */
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("../fonts/Poppins-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("../fonts/Poppins-SemiBold.ttf") format("truetype"); }
+:root {
+  --noche: #12111d; --sup: #1b1928; --txt: #f5f5f7; --morado: #7b2dff; --lila: #a855f7; --lila2: #d8b4fe;
+  --tinta: #16131f; --gris: #6b6680;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07060b; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07060b; font-family: "Inter", sans-serif; color: var(--txt); }
+.esc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; opacity: 0; }
+em { font-style: normal; color: var(--lila2); }
+.ico { display: inline-block; vertical-align: middle; }
+
+/* Barra de estado (decorativa: queda en la zona que tapa la app) */
+.sb { position: absolute; left: 0; top: 0; width: 1080px; height: 84px; padding: 22px 64px 0; display: flex; justify-content: space-between; align-items: center; font: 700 36px "Inter"; color: #fff; z-index: 5; }
+.sb.claro { color: #16131f; }
+.sb .der { display: flex; gap: 14px; align-items: center; }
+
+/* ---------- 1. Chat ---------- */
+#s1 { z-index: 3; background: radial-gradient(ellipse 90% 40% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #0d0c15; opacity: 1; transform-origin: 540px 960px; }
+.chat-cab { position: absolute; left: 0; top: 92px; width: 1080px; height: 120px; display: flex; align-items: center; gap: 22px; padding: 0 48px; border-bottom: 2px solid rgba(255, 255, 255, .06); }
+.av { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font: 700 40px "Poppins"; color: #fff; background: linear-gradient(135deg, #4b5563, #374151); }
+.chat-cab b { display: block; font: 700 40px "Inter"; }
+.chat-cab small { display: block; font: 400 28px "Inter"; color: #9a95ad; margin-top: 2px; }
+.gancho { position: absolute; left: 80px; right: 80px; top: 250px; }
+.g1 { font: 700 132px/1 "Poppins"; letter-spacing: -4px; color: #fff; }
+.g2 { font: 700 70px/1.1 "Poppins"; letter-spacing: -1.5px; color: var(--lila2); margin-top: 10px; }
+.burbujas { position: absolute; right: 64px; top: 600px; width: 900px; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.bur { max-width: 800px; padding: 26px 36px; border-radius: 44px 44px 12px 44px; font: 500 48px/1.25 "Inter"; color: #fff; background: linear-gradient(135deg, #7b2dff, #9d4dff); box-shadow: 0 14px 40px rgba(123, 45, 255, .28); }
+.visto { font: 600 32px "Inter"; color: #8f89a6; display: flex; align-items: center; gap: 8px; margin: -4px 10px 12px 0; }
+.entrada { position: absolute; left: 48px; right: 48px; top: 1560px; height: 104px; display: flex; gap: 18px; align-items: center; }
+.campo { flex: 1; height: 96px; border-radius: 48px; background: #1f1d2b; color: #77728c; font: 400 38px "Inter"; display: flex; align-items: center; padding: 0 40px; }
+.enviar { width: 96px; height: 96px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; }
+
+/* ---------- 2. Pantalla de bloqueo, noche ---------- */
+#s2 { background:
+  radial-gradient(ellipse 70% 45% at 15% 10%, rgba(123, 45, 255, .55), rgba(123, 45, 255, 0) 70%),
+  radial-gradient(ellipse 60% 40% at 90% 60%, rgba(168, 85, 247, .35), rgba(168, 85, 247, 0) 70%),
+  linear-gradient(180deg, #120c26 0%, #0b0915 100%); }
+.reloj { position: absolute; left: 0; right: 0; text-align: center; font: 600 176px/1 "Poppins"; letter-spacing: -4px; color: #fff; }
+.fecha { position: absolute; left: 0; right: 0; text-align: center; font: 600 38px "Inter"; color: rgba(255, 255, 255, .85); }
+.miami { position: absolute; left: 80px; right: 80px; top: 470px; text-align: center; font: 700 66px/1.12 "Poppins"; letter-spacing: -1.5px; }
+.miami .m1 { color: var(--lila2); }
+.notif { position: absolute; left: 80px; width: 920px; min-height: 150px; border-radius: 40px; padding: 24px 30px; display: flex; gap: 26px; align-items: center; background: rgba(255, 255, 255, .14); border: 2px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+.notif .ic { flex: none; width: 92px; height: 92px; border-radius: 24px; display: grid; place-items: center; font: 700 46px "Poppins"; color: #fff; background: #4b4760; }
+.notif .app { font: 700 28px "Inter"; letter-spacing: 1px; color: rgba(255, 255, 255, .7); display: flex; justify-content: space-between; }
+.notif .msg { font: 700 40px/1.2 "Inter"; color: #fff; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.notif .cuerpo { flex: 1; min-width: 0; }
+
+/* ---------- 3. Navegador con el sitio real ---------- */
+#s3 { background: #fff; }
+.barra-nav { position: absolute; left: 40px; right: 40px; top: 96px; height: 88px; border-radius: 44px; background: #f0eff4; display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 34px "Inter"; color: #3b3650; }
+#sitio { position: absolute; left: 0; top: 196px; width: 1080px; height: 1726px; z-index: 31; opacity: 0; object-fit: cover; }
+#encima { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.chip-real { position: absolute; left: 80px; top: 1222px; padding: 16px 30px; border-radius: 999px; background: rgba(18, 17, 29, .9); color: #fff; font: 700 40px "Inter"; display: flex; gap: 14px; align-items: center; opacity: 0; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+.sello { position: absolute; left: 540px; top: 700px; width: 820px; margin-left: -410px; padding: 34px 20px 38px; border: 12px solid var(--morado); border-radius: 44px; text-align: center; color: var(--morado); background: rgba(255, 255, 255, .93); opacity: 0; box-shadow: 0 30px 80px rgba(60, 20, 140, .35); }
+.sello .s1 { font: 700 150px/1 "Poppins"; letter-spacing: -3px; }
+.sello .s2 { font: 700 60px/1 "Poppins"; margin-top: 18px; color: #4c1d95; }
+.toque { position: absolute; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; background: rgba(255, 255, 255, .55); border: 6px solid var(--morado); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; }
+.onda { position: absolute; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 6px solid var(--lila); opacity: 0; }
+
+/* ---------- 4. Llueven las citas (bloqueo de día) ---------- */
+#s4 { background: linear-gradient(165deg, #4c1d95 0%, #7b2dff 45%, #b46cf7 80%, #e9b8ff 100%); }
+#s4 .reloj { top: 212px; font-size: 132px; }
+#s4 .fecha { top: 350px; font-size: 36px; }
+.cita { position: absolute; left: 80px; top: 420px; width: 920px; height: 118px; border-radius: 34px; padding: 0 26px; display: flex; gap: 22px; align-items: center; background: rgba(255, 255, 255, .94); box-shadow: 0 16px 40px rgba(40, 10, 90, .3); opacity: 0; }
+.cita .ic { flex: none; width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(135deg, #7b2dff, #a855f7); }
+.cita .t { font: 700 40px/1.1 "Inter"; color: var(--tinta); }
+.cita .n { font: 500 32px/1.2 "Inter"; color: #4b4560; }
+.cita .app { position: absolute; right: 28px; top: 16px; font: 600 24px "Inter"; color: #8a84a0; }
+.cal { position: absolute; left: 80px; top: 950px; width: 920px; height: 270px; border-radius: 36px; background: #fff; padding: 22px 30px; box-shadow: 0 20px 50px rgba(40, 10, 90, .3); }
+.cal h3 { font: 700 34px "Inter"; color: #4c1d95; display: flex; gap: 12px; align-items: center; }
+.cal .rej { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.slot { height: 82px; border-radius: 18px; border: 3px dashed #d6d1e4; padding: 8px 18px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+.slot .h { font: 700 30px "Inter"; color: #8a84a0; position: relative; }
+.slot .q { font: 600 28px "Inter"; color: #4c1d95; position: relative; opacity: 0; }
+.slot .lleno { position: absolute; inset: 0; background: #efe6ff; border-left: 10px solid var(--morado); opacity: 0; }
+.chip-cli { position: absolute; left: 540px; top: 1238px; transform: translateX(-50%); white-space: nowrap; padding: 14px 30px; border-radius: 999px; background: rgba(18, 17, 29, .9); color: #fff; font: 700 36px "Inter"; display: flex; gap: 12px; align-items: center; opacity: 0; }
+
+/* ---------- 5. El teléfono del cliente (modo claro) ---------- */
+#s5 { background: #f5f4fa; }
+#s5 .chat-cab { border-bottom-color: #e4e1ee; }
+#s5 .chat-cab b { color: var(--tinta); }
+#s5 .av { background: linear-gradient(135deg, #7b2dff, #a855f7); }
+.t5 { position: absolute; left: 80px; right: 80px; top: 250px; }
+.t5 .a { font: 700 104px/1 "Poppins"; letter-spacing: -3px; color: #6d28d9; }
+.t5 .b { font: 700 66px/1.15 "Poppins"; letter-spacing: -1.5px; color: var(--tinta); margin-top: 8px; }
+.t5 .b em { color: #7b2dff; }
+.sms { position: absolute; left: 80px; top: 560px; max-width: 860px; padding: 30px 38px; border-radius: 44px 44px 44px 12px; background: #e6e2f1; color: #1b1728; font: 500 46px/1.3 "Inter"; opacity: 0; }
+.tope { position: absolute; left: 80px; top: 900px; padding: 18px 32px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 40px "Inter"; display: flex; gap: 14px; align-items: center; opacity: 0; box-shadow: 0 14px 34px rgba(123, 45, 255, .35); }
+
+/* ---------- 6–8. La pregunta y el recibo ---------- */
+#s6 { background: radial-gradient(ellipse 70% 40% at 50% 35%, #1d1730 0%, #08070c 70%); }
+.pregunta { position: absolute; left: 80px; right: 80px; top: 600px; text-align: center; font: 700 100px/1.08 "Poppins"; letter-spacing: -2.5px; color: #fff; text-wrap: balance; }
+.ranura { position: absolute; left: 70px; top: 290px; width: 940px; height: 40px; border-radius: 20px; background: #2b2639; box-shadow: inset 0 6px 10px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .06); z-index: 3; }
+.papel { position: absolute; left: 130px; top: 312px; width: 820px; height: 0; overflow: hidden; background: #fbfaf7; border-radius: 0 0 14px 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); z-index: 2; transform-origin: 540px 0; }
+.papel .in { padding: 34px 44px 0; font-family: "JetBrains Mono", monospace; color: #17141f; }
+.papel .r1 { text-align: center; font: 800 46px "JetBrains Mono"; letter-spacing: 2px; }
+.papel .r2 { text-align: center; font: 500 36px "JetBrains Mono"; color: #6b6680; margin-top: 6px; }
+.papel .sep { border-top: 4px dashed #c9c4d6; margin: 24px 0 16px; }
+.papel .fila { display: flex; align-items: baseline; gap: 12px; height: 78px; font: 500 42px "JetBrains Mono"; }
+.papel .fila .pts { flex: 1; border-bottom: 4px dotted #bdb7cc; transform: translateY(-10px); }
+.papel .fila b { font-weight: 800; color: #6d28d9; }
+.cursor { position: absolute; left: 175px; top: 350px; width: 26px; height: 50px; background: var(--morado); z-index: 4; opacity: 0; }
+.hoy { position: absolute; left: 80px; right: 80px; top: 846px; text-align: center; font: 700 68px/1.1 "Poppins"; letter-spacing: -1.5px; color: #fff; opacity: 0; }
+.pasos { position: absolute; left: 150px; top: 960px; width: 800px; }
+.paso { position: relative; height: 66px; display: flex; align-items: center; gap: 30px; font: 600 44px "Inter"; color: #fff; opacity: 0; }
+.paso .p { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 6px solid var(--lila); background: #08070c; position: relative; z-index: 2; }
+.paso .ln { position: absolute; left: 14px; top: -32px; width: 6px; height: 66px; background: rgba(168, 85, 247, .45); }
+.paso.ok .lab { padding: 2px 22px; border: 6px solid #34d399; border-radius: 14px; color: #34d399; font: 800 44px "Poppins"; letter-spacing: 2px; transform: rotate(-3deg); }
+.paso.ok .p { border-color: #34d399; background: #34d399; }
+.paso.fin .lab { color: var(--lila2); font-weight: 800; }
+
+/* ---------- 9. El correo ---------- */
+#s9 { background: #fff; color: var(--tinta); }
+.buzon { position: absolute; left: 80px; top: 112px; font: 700 40px "Inter"; color: #8a84a0; }
+.pidelo { position: absolute; left: 80px; right: 80px; top: 228px; font: 700 96px/1 "Poppins"; letter-spacing: -3px; color: var(--tinta); }
+.pidelo em { color: #7b2dff; }
+.manana { position: absolute; left: 80px; top: 362px; font: 800 32px "Inter"; letter-spacing: 2px; color: #7b2dff; opacity: 0; }
+.fila-m { position: absolute; left: 50px; width: 980px; height: 200px; border-radius: 32px; padding: 26px 30px; display: flex; gap: 26px; }
+.fila-m.nuevo { top: 410px; background: #f3edff; opacity: 0; }
+.fila-m.viejo { height: 150px; border-bottom: 2px solid #eeedf3; border-radius: 0; }
+.fila-m .av { flex: none; width: 100px; height: 100px; font-size: 38px; background: linear-gradient(135deg, #7b2dff, #a855f7); }
+.fila-m.viejo .av { width: 84px; height: 84px; background: #d9d6e3; font-size: 32px; color: #8a84a0; }
+.fila-m .cu { flex: 1; min-width: 0; }
+.fila-m .de { display: flex; justify-content: space-between; font: 700 40px "Inter"; }
+.fila-m .de span { font: 600 30px "Inter"; color: #7b2dff; }
+.fila-m .as { font: 700 42px "Inter"; margin-top: 4px; }
+.fila-m .pv { font: 400 32px/1.3 "Inter"; color: #6b6680; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila-m.viejo .de { font-size: 36px; color: #9893a8; }
+.chip-menos { position: absolute; right: 80px; top: 630px; padding: 16px 32px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 42px "Inter"; display: flex; gap: 12px; align-items: center; opacity: 0; box-shadow: 0 14px 34px rgba(123, 45, 255, .35); }
+.abierto { position: absolute; left: 40px; top: 340px; width: 1000px; height: 960px; border-radius: 40px; background: #fff; box-shadow: 0 30px 90px rgba(40, 10, 90, .3); padding: 40px 50px; opacity: 0; }
+.abierto .as { font: 700 52px/1.1 "Poppins"; color: var(--tinta); }
+.abierto .vp { font: 600 32px "Inter"; color: #7b2dff; margin-top: 12px; }
+.abierto .marco { margin: 26px auto 0; width: 470px; height: 690px; border-radius: 44px; border: 12px solid #16131f; overflow: hidden; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.abierto .marco img { width: 100%; display: block; }
+
+/* ---------- 10. Cierre ---------- */
+#s10 { background: radial-gradient(ellipse 80% 40% at 50% 30%, rgba(123, 45, 255, .45), rgba(123, 45, 255, 0) 75%), linear-gradient(180deg, #171328 0%, #0c0b13 100%); }
+.logo { position: absolute; left: 540px; top: 300px; width: 440px; margin-left: -220px; opacity: 0; }
+.url { position: absolute; left: 60px; width: 960px; top: 760px; height: 124px; border-radius: 62px; background: #fff; display: flex; align-items: center; gap: 18px; padding: 0 44px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; }
+.url .tx { font: 700 50px "Inter"; color: var(--tinta); white-space: nowrap; letter-spacing: -0.5px; }
+.url .car { display: inline-block; width: 5px; height: 58px; background: var(--morado); vertical-align: middle; margin-left: 2px; }
+.cta { position: absolute; left: 540px; top: 950px; transform: translateX(-50%); white-space: nowrap; padding: 30px 64px; border-radius: 999px; background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; font: 700 64px "Poppins"; letter-spacing: -1px; box-shadow: 0 24px 60px rgba(123, 45, 255, .5), inset 0 2px 0 rgba(255, 255, 255, .25); opacity: 0; display: flex; gap: 20px; align-items: center; }
+.linea { position: absolute; left: 80px; right: 80px; top: 1140px; text-align: center; font: 700 44px "Inter"; color: var(--lila2); opacity: 0; }
+
+/* ---------- Subtítulos de la voz ---------- */
+#caps { position: absolute; inset: 0; z-index: 200; pointer-events: none; }
+.cap { position: absolute; left: 70px; right: 70px; top: 1336px; text-align: center; color: #fff; font: 700 52px/1.5 "Poppins"; letter-spacing: -0.5px; opacity: 0; text-wrap: balance; }
+.cap .pl { background: rgba(14, 12, 22, .9); padding: 4px 22px 6px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cap b { color: var(--lila2); font-weight: 700; white-space: nowrap; }

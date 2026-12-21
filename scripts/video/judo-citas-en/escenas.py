@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Momentos del video «Judo Marketing: plan Citas», anclados a las palabras de la voz.
+
+Lee tiempos.json (voz.py) y escribe:
+- hf/assets/js/eventos.js  (window.EV: segundo de cada momento; lo usa index.html)
+- eventos.json             (lo mismo; lo usan mezcla.py y grabar-sitio.cjs)
+
+Cada ancla es (clip, número de palabra dentro del clip, desfase en s). Las
+palabras se cuentan desde 0 y sin las etiquetas de emoción. Lo único que
+cambia entre español e inglés es qué palabra lleva cada momento (ANCLAS).
+El idioma sale de idioma.txt.
+
+    python3 escenas.py
+"""
+import json, re
+from pathlib import Path
+
+AQUI = Path(__file__).parent
+LANG = (AQUI / "idioma.txt").read_text().strip()
+
+# momento: (clip, palabra, desfase). En español y en inglés, la palabra que dice lo mismo.
+ANCLAS = {
+    "es": {
+        "b2": (1, 5, 0.0),          # «noche»: sale «¿Me confirmas?»
+        "b3": (1, 8, 0.0),          # «persiguiendo»: sale «¿Hola?»
+        "tiembla": (1, 9, 0.05),    # «clientes»: «¿Hola?» tiembla
+        "miami": (2, 2, 0.0),
+        "aqui": (2, 3, 0.0),
+        "lento": (2, 5, 0.0),
+        "hunde": (2, 7, 0.0),
+        "diseno": (3, 6, 0.0),
+        "cero": (3, 7, 0.0),
+        "reserva": (4, 2, 0.0),
+        "cita": (4, 5, 0.0),
+        "dos": (4, 9, 0.0),
+        "llega": (5, 4, 0.0),
+        "texto": (5, 6, 0.0),
+        "pagas": (6, 2, 0.0),
+        "sesenta": (7, 3, 0.0),
+        "mes": (7, 6, 0.0),
+        "aprueba": (8, 2, 0.0),
+        "borrador": (8, 4, 0.0),
+        "hoy": (9, 1, 0.0),
+        "menos": (9, 4, 0.0),
+        "u0": (10, 0, 0.0),         # la barra escribe la dirección mientras la voz la dice
+        "u1": (10, 2, 0.0),
+        "u2": (10, 3, 0.0),
+        "u3": (10, 4, 0.0),
+    },
+    "en": {
+        "b2": (1, 3, 0.0),          # «night»
+        "b3": (1, 7, 0.0),          # «chasing»
+        "tiembla": (1, 8, 0.05),    # «clients»
+        "miami": (2, 2, 0.0),
+        "aqui": (2, 3, 0.0),        # «Here»
+        "lento": (2, 5, 0.0),       # «slow»
+        "hunde": (2, 7, 0.0),       # «sink»
+        "diseno": (3, 5, 0.0),      # «Design»
+        "cero": (3, 6, 0.0),        # «zero»
+        "reserva": (4, 2, 0.0),     # «books»
+        "cita": (4, 5, 0.0),        # «appointment»
+        "dos": (4, 8, 0.0),         # «both»
+        "llega": (5, 4, 0.0),       # «get»
+        "texto": (5, 6, 0.0),       # «text»
+        "pagas": (6, 4, 0.0),       # «pay»
+        "sesenta": (7, 3, 0.0),     # «sixty»
+        "mes": (7, 6, 0.0),         # «month»
+        "aprueba": (8, 4, 0.0),     # «approve»
+        "borrador": (8, 6, 0.0),    # «draft»
+        "hoy": (9, 2, 0.0),         # «today»
+        "menos": (9, 6, 0.0),       # «less»
+        "u0": (10, 0, 0.0),
+        "u1": (10, 2, 0.0),         # «net»
+        "u2": (10, 3, 0.0),         # «slash»
+        "u3": (10, 4, 0.0),         # «booking»
+    },
+}
+
+
+def main():
+    d = json.load(open(AQUI / "tiempos.json"))
+    por_clip = {}
+    for w in d["palabras"]:
+        por_clip.setdefault(w["clip"], []).append(w)
+    ini = {c: ws[0]["a"] for c, ws in por_clip.items()}
+    fin = {c: ws[-1]["b"] for c, ws in por_clip.items()}
+    ev = {k: round(por_clip[c][i]["a"] + dt, 3) for k, (c, i, dt) in ANCLAS[LANG].items()}
+    ev["dur"] = d["duracion"]
+    # Cortes de escena (cada uno un poco antes de la primera palabra de su clip)
+    ev["c2"] = round(ini[2] - 0.14, 3)                    # chat -> pantalla de bloqueo
+    ev["c3"] = round(ini[3] - 0.14, 3)                    # -> navegador con el sitio real
+    ev["toque"] = round(ev["reserva"] + 0.12, 3)          # el dedo toca «Reservar»
+    ev["c4"] = round(ev["toque"] + 0.42, 3)               # -> avisos de citas nuevas
+    ev["c5"] = round(ini[5] - 0.14, 3)                    # -> teléfono del cliente
+    ev["c6"] = round(fin[5] + 0.12, 3)                    # -> negro: «¿Y cuánto pagas?»
+    ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
+    ev["c8"] = round(ini[8] - 0.1, 3)                     # -> «hoy no pagas hosting» y la línea de tiempo
+    ev["c9"] = round(ini[9] - 0.12, 3)                    # -> llega el correo
+    ev["c10"] = round(ini[10] - 0.14, 3)                  # -> cierre: la barra escribe la dirección
+    ev["fin_u"] = round(fin[10], 3)
+    ev["ini"] = ini
+    ev["fin"] = fin
+    (AQUI / "eventos.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False))
+    (AQUI / "hf" / "assets" / "js" / "eventos.js").write_text(
+        "// Generado por escenas.py: no se edita a mano.\nwindow.LANG = " + json.dumps(LANG) + ";\nwindow.EV = " + json.dumps(ev, ensure_ascii=False) + ";\n")
+    # sitio.js (dónde cae el botón «Reservar» en la grabación) y los tiempos fijos de index.html
+    sj = AQUI / "sitio.json"
+    if sj.exists():
+        sitio = json.loads(sj.read_text())
+        (AQUI / "hf" / "assets" / "js" / "sitio.js").write_text("// Generado por escenas.py desde sitio.json (grabar-sitio.cjs).\nwindow.SITIO = " + json.dumps(sitio) + ";\n")
+        idx = AQUI / "hf" / "index.html"
+        h = idx.read_text()
+        h = re.sub(r'(id="root"[^>]*data-duration=")[0-9.]+', lambda m: m.group(1) + str(ev["dur"]), h)
+        h = re.sub(r'(id="sitio"[^>]*data-start=")[0-9.]+(" data-duration=")[0-9.]+', lambda m: m.group(1) + str(ev["c3"]) + m.group(2) + str(round(sitio["dur"], 3)), h)
+        idx.write_text(h)
+    for k in ["c2", "c3", "cero", "toque", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "dur"]:
+        print(f"{k:8s} {ev[k]:6.2f}")
+
+
+if __name__ == "__main__":
+    main()

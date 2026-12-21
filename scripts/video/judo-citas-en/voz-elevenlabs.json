@@ -1,0 +1,28 @@
+{
+ "nota": "Voz en inglés del 21 dic 2026: eleven_v4, voz «Junior English» (LIk5CvjmkhfLaqKF2DZt), guion v3 traducido, un clip por escena, dos tomas (a, b). La dirección en inglés es /booking-site.",
+ "flow_id": "JZUDQIsa1o23cCopMreo",
+ "textos": {
+  "01": "It's ten at night and you're still chasing clients.",
+  "02": "We're from Miami. Here, the slow ones sink.",
+  "03": "We build your booking website. Design: zero dollars.",
+  "04": "Your client books, and the appointment lands on both calendars.",
+  "05": "One hour before, they get a text.",
+  "06": "So, what do you pay?",
+  "07": "Just the hosting: sixty dollars a month.",
+  "08": "It starts when you approve your draft.",
+  "09": "Order it today: it arrives in less than a day.",
+  "10": "judomarketing dot net slash booking site."
+ },
+ "sesiones": {
+  "01": ["WgpjkWp7qLEd4pgS60kI", "Y3s5RtJlDKWbuiGOW7wQ"],
+  "02": ["9FawJpwYjNSWkx14PFMM", "MZ96FtLPh5JwCbLopvhV"],
+  "03": ["10EWAeH1e9zjwBfyTUQE", "1lF7MiAhxAehcb3CGOY6"],
+  "04": ["2dsQ28HaMBgkQsYMb7Py", "LTUpdmofmU4sYMszlivp"],
+  "05": ["Cx6v2Q63cFcMvgm8MyLx", "SgZuYHTJub2H95jD9qjz"],
+  "06": ["tZS3eYi5tGYNwq0TGx7f", "CX5bdnJ7oMS7Vj7sJ7rL"],
+  "07": ["7vvUJJ7FGrNjdTrUdytz", "ygnaOyypTXk11exjAZcr"],
+  "08": ["zeHWxJrrJoqTNPsXRqo5", "7ma5FsIBiY7EbvTwPxPF"],
+  "09": ["x2dDCeuNrNVgWWDRiAQ6", "At8I0IyaS635djYQXpsk"],
+  "10": ["IOBgLzDHHuhCHEKrZIRT", "7t4UHfdcVmmUVV1TuuGl"]
+ }
+}
