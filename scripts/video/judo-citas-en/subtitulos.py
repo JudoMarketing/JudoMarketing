@@ -40,7 +40,8 @@ FRASES = {
         # 6 «So, what do you pay?» no lleva subtítulo: la pregunta ya está en grande (v2, auditoría).
         7: ["Just the *hosting:*", ("*$60 a month.*", 4)],
         8: ["It starts when you", "*approve your draft.*"],
-        9: ["*Order today.*", "Your *draft* arrives", "in *under a day.*"],
+        # v4: «Order today.» ya está en grande arriba; su subtítulo no sale («~»).
+        9: ["~Order today.", "Your *draft* arrives", "in *under a day.*"],
     },
 }[LANG]
 MIN = 0.8
@@ -54,7 +55,7 @@ def main():
     subs = []
     for clip, frases in FRASES.items():
         ws = por_clip[clip]
-        fr = [(f, len(f.replace("*", "").split())) if isinstance(f, str) else f for f in frases]
+        fr = [(f, len(f.replace("*", "").replace("~", "").split())) if isinstance(f, str) else f for f in frases]
         if sum(n for _, n in fr) != len(ws):
             raise SystemExit(f"clip {clip}: el texto tiene {sum(n for _, n in fr)} palabras y la voz {len(ws)}")
         k, bloques = 0, []
@@ -75,7 +76,7 @@ def main():
                 c = bloques[j + 1]
                 dd = max(0, min(0.067, falta, (c["t1"] - c["t0"]) - MIN))
                 c["t0"] += dd; b["t1"] = c["t0"]
-        subs += [{"t0": round(b["t0"], 3), "t1": round(b["t1"], 3), "txt": b["txt"], "clip": b["clip"]} for b in bloques]
+        subs += [{"t0": round(b["t0"], 3), "t1": round(b["t1"], 3), "txt": b["txt"], "clip": b["clip"]} for b in bloques if not b["txt"].startswith("~")]
     for a, b in zip(subs, subs[1:]):
         a["t1"] = min(a["t1"], b["t0"])
     js = "// Generado por subtitulos.py: no se edita a mano.\nwindow.SUBS = " + json.dumps(subs, ensure_ascii=False, indent=0) + ";\n"

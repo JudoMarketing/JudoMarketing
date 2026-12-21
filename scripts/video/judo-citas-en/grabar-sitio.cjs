@@ -11,12 +11,23 @@
 // v3 (auditoría del 21 dic): la reserva se completa. En /appointment
 // (BookingCalendar.jsx), en inglés: piezas «2» → el día 22 (martes, igual que
 // la escena 4; el reloj del navegador se fija el lunes 21 de diciembre de 2026
-// a las 10 PM) → la hora «11:00 AM» (bajo el sello, que tapa solo la parte de
-// arriba) → nombre y teléfono ficticios (555-01xx) → «Request this
-// appointment» en «books» → «Request sent» con el resumen de Johan. La
-// llamada a /api/lead se contesta aquí (nunca sale nada del navegador). El
-// scroll para antes del pie negro, y la página queda quieta en cada toque
-// (de 0.28 s antes a 0.3 s después), así el círculo del dedo no se despega.
+// a las 10 PM) → la hora «11:00 AM» → nombre y teléfono ficticios →
+// «Request this appointment» en «books» → «Request sent» con el resumen de
+// Johan. La llamada a /api/lead se contesta aquí (nunca sale nada del
+// navegador). La página queda quieta en cada toque (de 0.28 s antes a 0.3 s
+// después), así el círculo del dedo no se despega.
+//
+// v4 (auditoría de la v3):
+// - Sin «DEMO»: dirección creíble y ficticia (1200 Brickell Ave, Miami) y un
+//   teléfono con central 0xx, que no existe en Estados Unidos. El teléfono se
+//   escribe debajo del sello (no se lee).
+// - El formulario va rápido: «books» llega 1.75 s después de «zero» (antes
+//   había 2.24 s sin voz).
+// - La grabación se ve más chica (940 px de ancho, x 70 a 1010, y 360 a 1392):
+//   el texto del sitio queda entre x 99 y 981. El sello tapa y 712 a 992 (css 146 a 262):
+//   nunca el encabezado «JOHAN MORENO TAILORING» (css 0 a 61) ni la tarjeta del
+//   servicio elegido (sale de la vista antes de que el sello caiga encima).
+//   El día 22 y el nombre quedan arriba del sello; la hora y el botón, abajo.
 //
 // Solo en la grabación (CSS inyectado): se esconde cualquier enlace a WhatsApp,
 // las fechas largas y el mes (para que el anuncio no quede viejo), y en la
@@ -29,19 +40,19 @@ const fs = require('fs');
 const path = require('path');
 
 const FPS = 30;
-const VW = 390, VH = 394, DSF = 3;           // 1170 x 1182 px
-const TOP = 300, ESC = 1080 / VW;            // dónde va el video en la composición (y 300 a 1391)
+const VW = 390, VH = 428, DSF = 3;           // 1170 x 1284 px
+const LEFT = 70, TOP = 360, ESC = 940 / VW;  // dónde va el video en la composición (x 70 a 1010, y 360 a 1392; el texto, de x 99 a 981)
 const PIEZAS = '2', DIA = 22, HORA = '11:00 AM';
-const DATOS = { 'b-name': 'Carlos Rivera', 'b-phone': '(305) 555-0142', 'b-email': 'carlos@example.com', 'b-address': '123 Demo Street, Miami' };
+const DATOS = { 'b-name': 'Carlos Rivera', 'b-phone': '(305) 019-4827', 'b-email': 'carlos@example.com', 'b-address': '1200 Brickell Ave, Miami' };
 
 (async () => {
   const [url, dir] = process.argv.slice(2);
   const ev = JSON.parse(fs.readFileSync(path.join(__dirname, 'eventos.json'), 'utf8'));
   const dur = ev.c4 - ev.c3 + 0.6;            // sigue mientras empuja la escena 4
-  const Z = ev.cero - ev.c3;                  // entra el sello (tapa y 330 a 700 de la composición)
   const tBooks = ev.toque - ev.c3;            // «books»: el dedo toca «Request this appointment»
   // Toques (segundos de la escena) y tramos de scroll; nada se mueve de t-0.28 a t+0.3 de un toque.
-  const T1 = 0.6, T2 = 1.6, T3 = Z + 0.45, T5 = T3 + 1.0;
+  const T1 = 0.5, T2 = 1.4, T3 = 2.32;
+  const NOMBRE = [3.02, 3.36], TEL = [3.38, 3.68], S5 = [3.72, tBooks - 0.28];
   const ENVIA = tBooks + 0.3;                 // el click de verdad (la página cambia con un fundido a blanco)
   fs.mkdirSync(dir, { recursive: true });
   const b = await chromium.launch();
@@ -75,10 +86,10 @@ const DATOS = { 'b-name': 'Carlos Rivera', 'b-phone': '(305) 555-0142', 'b-email
   let Y3 = null, Y4 = null, Y5 = null, Y6 = 60, footer = null;
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const tramos = () => {
-    const k = [[0, Y0], [1.0, Y0], [1.4, Y2], [1.95, Y2]];
-    if (Y3 !== null) k.push([2.35, Y3], [T3 + 0.32, Y3]);
-    if (Y4 !== null) k.push([T3 + 0.7, Y4], [tBooks - 0.65, Y4]);
-    if (Y5 !== null) k.push([tBooks - 0.3, Y5]);
+    const k = [[0, Y0], [0.8, Y0], [1.1, Y2], [1.72, Y2]];
+    if (Y3 !== null) k.push([2.02, Y3], [2.65, Y3]);
+    if (Y4 !== null) k.push([2.98, Y4], [S5[0], Y4]);
+    if (Y5 !== null) k.push([S5[1], Y5]);
     return k;
   };
   let enviado = false;
@@ -96,7 +107,7 @@ const DATOS = { 'b-name': 'Carlos Rivera', 'b-phone': '(305) 555-0142', 'b-email
   const toques = [];
   const marca = async (sel, txt, t) => {
     const at = await doc(sel, txt);
-    toques.push({ t: +t.toFixed(3), x: Math.round(at.x * ESC), y: Math.round(TOP + (at.y - scrollEn(t)) * ESC) });
+    toques.push({ t: +t.toFixed(3), x: Math.round(LEFT + at.x * ESC), y: Math.round(TOP + (at.y - scrollEn(t)) * ESC) });
   };
   const clic = (sel, txt) => p.evaluate(([sel, txt]) => [...document.querySelectorAll(sel)].find((x) => !txt || x.innerText.trim() === txt).click(), [sel, txt]);
   const escribe = (id, n) => p.evaluate(([id, v, n]) => { const e = document.getElementById(id); if (document.activeElement !== e) e.focus({ preventScroll: true }); e.value = v.slice(0, n); }, [id, DATOS[id], n]);
@@ -109,26 +120,25 @@ const DATOS = { 'b-name': 'Carlos Rivera', 'b-phone': '(305) 555-0142', 'b-email
     if (t >= T2 && !hecho.b) {
       hecho.b = 1; await marca('.cal__day', String(DIA), T2); await clic('.cal__day', String(DIA)); await raf();
       const h = await doc('.slot', HORA);
-      Y3 = Math.round(h.y - 250);                  // la hora a 250 css de arriba: queda bajo el sello
+      Y3 = Math.round(h.top - 278);                // la hora a 278 css de arriba (bajo el sello); el día 22, arriba
     }
     if (t >= T3 && !hecho.c) {
       hecho.c = 1; await marca('.slot', HORA, T3); await clic('.slot', HORA); await raf();
       const nm = await doc('#b-name');
-      Y4 = Math.round(nm.top - 190);               // resumen arriba, nombre y teléfono abajo del sello
+      Y4 = Math.round(nm.top - 64);                // el nombre justo bajo el encabezado (arriba del sello), el teléfono debajo del sello
       const btn = await doc('button[type=submit]');
       footer = await doc('footer');
       Y5 = Math.min(Math.round(btn.y + 70 - VH), Math.round(footer.top - VH - 2));   // el botón, sin el pie negro
     }
-    if (t >= T5 && !hecho.d) { hecho.d = 1; await marca('#b-name', null, T5); }
-    if (t >= T5 + 0.1 && t <= T5 + 0.6) {
-      const u = Math.min(1, (t - T5 - 0.1) / 0.4);
+    if (t >= NOMBRE[0] && t <= NOMBRE[1] + 0.04) {
+      const u = Math.min(1, (t - NOMBRE[0]) / (NOMBRE[1] - NOMBRE[0]));
       await escribe('b-name', Math.round(u * DATOS['b-name'].length));
     }
-    if (t >= T5 + 0.55 && t <= T5 + 1.05) {
-      const u = Math.min(1, (t - T5 - 0.55) / 0.4);
+    if (t >= TEL[0] && t <= TEL[1] + 0.04) {
+      const u = Math.min(1, (t - TEL[0]) / (TEL[1] - TEL[0]));
       await escribe('b-phone', Math.round(u * DATOS['b-phone'].length));
     }
-    if (t >= tBooks - 0.65 && !hecho.e) {          // correo y dirección, llenos antes de que pasen por la pantalla
+    if (t >= S5[0] - 0.02 && !hecho.e) {           // correo y dirección, llenos antes de que pasen por la pantalla
       hecho.e = 1;
       await p.evaluate((v) => { document.getElementById('b-email').value = v[0]; document.getElementById('b-address').value = v[1]; document.activeElement.blur(); }, [DATOS['b-email'], DATOS['b-address']]);
     }

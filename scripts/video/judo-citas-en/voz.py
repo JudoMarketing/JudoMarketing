@@ -38,7 +38,12 @@ HUECO_ESP = {4: 0.22, 5: 0.6, 6: 0.16, 7: 0.12, 9: 0.18, 10: 0.2}
 # 5 (las citas llegan), 6 (corte antes de «So,»), 9 («Your $60/mo starts»
 # quieto 1.5 s) y 10 (el borrador abierto se lee).
 HUECO_ESP.update({5: 1.0, 6: 0.4, 9: 1.15, 10: 0.6})
-ANCLA_BOOKS = 3.7
+# v4 (auditoría del 21 dic, v3): sin el tramo mudo de 2.24 s antes de «Your
+# client books». El formulario se llena rápido y «books» queda a 1.75 s de
+# «zero» (el clip 4 entra unos 0.25 s después de «dollars.»). El recibo es más
+# corto: menos aire antes de «So,» y antes de «Order today».
+ANCLA_BOOKS = 1.75
+HUECO_ESP.update({6: 0.3, 9: 0.95})
 # Tiempos por palabra medidos en la onda (envolvente cada 20 ms): ElevenLabs
 # marcó «So,» del clip 6 0.65 s tarde (la voz suena desde 0.086 s), y el
 # video quedaba corrido.

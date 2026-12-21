@@ -63,8 +63,11 @@ ANCLAS = {
         "llega": (5, 4, 0.0),       # «get»
         "texto": (5, 6, 0.0),       # «text»
         "pagas": (6, 4, 0.0),       # «pay»
+        "hosting": (7, 2, 0.0),     # «hosting:» (v4: se imprime la línea del hosting)
         "sesenta": (7, 3, 0.0),     # «sixty»
         "mes": (7, 6, 0.0),         # «month»
+        "empieza": (8, 1, 0.0),     # «starts» (v4: «Your $60/mo starts»)
+        "cuando": (8, 2, 0.0),      # «when» (v4: sale el borrador)
         "aprueba": (8, 4, 0.0),     # «approve»
         "borrador": (8, 6, 0.0),    # «draft»
         "hoy": (9, 1, 0.0),         # «today»
@@ -92,7 +95,7 @@ def main():
     ev["c2"] = round(ini[2] - 0.14, 3)                    # chat -> pantalla de bloqueo
     ev["c3"] = round(ini[3] - 0.14, 3)                    # -> navegador con el sitio real
     ev["toque"] = round(ev["reserva"] - 0.05, 3)          # el dedo toca «Request this appointment» en «books»
-    ev["c4"] = round(ev["toque"] + 1.2, 3)                # -> tus citas (v3: antes se ve «Request sent» con el resumen)
+    ev["c4"] = round(ev["toque"] + 1.3, 3)                # -> tus citas (v3: antes se ve «Request sent» con el resumen)
     ev["c5"] = round(ini[5] - 0.14, 3)                    # -> teléfono del cliente
     ev["c6"] = round(ini[6] - 0.12, 3)                    # -> negro: «¿Y cuánto pagas?» (v3: antes de que suene «So,»)
     ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
@@ -100,6 +103,18 @@ def main():
     ev["c9"] = round(ini[9] - 0.12, 3)                    # -> llega el correo
     ev["c10"] = round(ini[10] - 0.14, 3)                  # -> cierre: la barra escribe la dirección
     ev["fin_u"] = round(fin[10], 3)
+    if LANG == "en":
+        # v4: tiempos que comparten video.js, grabar-sitio.cjs y mezcla.py.
+        # El sello «WEBSITE: DESIGN $0» entra en «Design», queda quieto 2 s o
+        # más y sale de lado antes del toque de «Request this appointment».
+        ev["sello"] = [round(ev["diseno"] - 0.05, 3), round(ev["toque"] - 0.25, 3)]
+        # El recibo: encabezado y «Design $0» mientras se pregunta, «Hosting» en
+        # «hosting», «$20 once» en «sixty», «No minimum term» en «month».
+        ev["imp"] = [round(ev["c6"] + 0.5, 3), round(ev["c6"] + 1.0, 3), round(ev["hosting"], 3),
+                     round(ev["sesenta"] + 0.3, 3), round(ev["mes"] + 0.2, 3)]
+        ev["precio"] = round(ev["hosting"] + 0.15, 3)     # «$60/mo» grande en el centro
+        ev["precio_fuera"] = round(ev["c8"] - 0.05, 3)
+        ev["menos_chip"] = round(ev["c9"] + 0.5, 3)        # «Draft in under 1 day»: quieto 2 s o más
     ev["ini"] = ini
     ev["fin"] = fin
     (AQUI / "eventos.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False))

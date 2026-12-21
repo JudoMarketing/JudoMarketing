@@ -2126,6 +2126,23 @@ las trampas técnicas.
     (`silencedetect`); si no coinciden, se mide en la onda y se corrige en
     `voz.py` (`CORRIGE`).
 
+- **Judo Citas EN v3 rechazado por las zonas de la app y por «DEMO» en el
+  sitio «real»** (2026-12-21).
+  - Qué pasó: los rótulos, el encabezado del chat y los títulos estaban en
+    y 150–240, dentro de la zona que tapa Reels o TikTok (el auditor mide
+    hasta y 220–260, no los 151 px de `estilo.md`). La grabación del sitio
+    de Johan decía «123 DEMO STREET» justo debajo de «A real client's
+    website», el sello del precio tapaba el nombre de Johan y había 2.24 s
+    sin voz mientras se llenaba el formulario.
+  - Costó: una ronda completa (v4: escenas movidas, otra grabación del
+    sitio, recibo rehecho).
+  - Regla: en anuncios de teléfono, nada importante arriba de y=260 ni a la
+    derecha de x=1000, y se revisa en el render con las tres líneas
+    dibujadas. Una grabación que se presenta como real no lleva datos que
+    se lean falsos («DEMO», 555): dirección creíble y ficticia, y el
+    teléfono escrito debajo del sello. Ningún tramo sin voz de más de
+    0.5 s.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

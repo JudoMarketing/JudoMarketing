@@ -76,13 +76,15 @@ window.TEXTOS = {
     sms: "Reminder: your appointment is today at 11:00 AM.",
     ahora5: "Now", ahora5h: "10:00 AM", cita5: "Appointment", cita5h: "11:00 AM",
     tope: "Up to 300 texts a month included",
+    optin: "For clients who opt in when they book",
     // 6–8. El recibo
     pregunta: "So, what do you pay?",
     recibo1: "JUDO MARKETING", recibo2: "Booking Plan",
     lineas: [["Design", "$0"], ["Hosting", "$60/mo"], ["No domain?", "$20 once"]],
     sinPlazo: "No minimum term",
-    hoy: "No *hosting* fee today",
-    pasos: ["You order", "Draft", "Up to 3 changes", "APPROVED", "Your $60/mo starts"],
+    // v4: el centro en tres tiempos (la pregunta, el precio, el aprobado), sin lista de pasos
+    precioEt: "Hosting", precio: "$60/mo",
+    empieza: "Your $60/mo starts", borradorEt: "Your draft", aprobado: "APPROVED",
     // 9. El correo (app genérica, modo oscuro)
     pidelo: "Order *today.*", menos: "Draft in under 1 day", buzon: "Inbox",
     de: "Judo Marketing", cuando: "Tomorrow, 9:12 AM", asunto: "Your draft is ready", vista: "Ask for up to 3 free changes.",
