@@ -1,0 +1,109 @@
+{
+ "_nota": "SAMPLE. Your Business is a fictitious example business. Every name, number and finding here is made up to show the format of the Full Diagnostic.",
+ "MUESTRA": {
+  "marca": "SAMPLE",
+  "aviso": "SAMPLE REPORT. Your Business is a fictitious example business: every name, number and finding in this report is made up to show the format of the Full Diagnostic. Your report measures your real business the same way."
+ },
+ "PORTADA_KICKER": "Full Diagnostic",
+ "CINTA": "Your Business · Full Diagnostic · SAMPLE",
+ "PORTADA_LEAD": "Where Your Business stands today on Google, Google Maps, AI search, social media and directories, how it compares with its competitors, what to fix first, by when and what it costs.",
+ "RESUMEN": { "fecha": "2026-12-21" },
+ "DIMENSIONES": [
+  ["speed", "Speed on a phone", 40, 85, "The homepage scores 38 and 41 on a phone; the main content takes 6.8 s to show (the target is 2.5 s).", "Compress the 4.2 MB of homepage images and load the chat and video scripts after the page."],
+  ["experience", "Experience and accessibility", 64, 90, "Accessibility 71. Gray text on white fails contrast, and the quote form uses 14 px fields that make iPhones zoom in.", "16 px fields, darker text and buttons at least 44 px tall."],
+  ["seo", "Technical SEO", 53, 94, "Passes 8.5 of 16 basic checks. No structured data, no canonical tags and 4 of 6 pages without a description.", "Title and description on every page, canonical tags and LocalBusiness structured data."],
+  ["visibility", "Search visibility", 15, 55, "Shows up in 2 of 6 searches: its own name and page 2 for move-out cleaning.", "One page per service and a complete Google profile, measured again in 90 days."],
+  ["ai", "AI readiness", 31, 88, "Passes 2.5 of 8 checks. AI tools can read the text, but nothing confirms the name, phone and service area.", "Structured data, an FAQ with real questions and the same data everywhere."],
+  ["conversion", "Path to purchase", 45, 80, "The phone can't be tapped on the first phone screen and the quote form asks for 7 fields.", "Tap-to-call phone and WhatsApp at the top, a 5-field form and prices from on each service."],
+  ["content", "Content and message", 48, 80, "All 5 services share one page with no prices, photos of real jobs or FAQs.", "A page for each service with what's included, prices from and photos of real jobs."],
+  ["reputation", "Reputation on the site", 25, 75, "No reviews or testimonials on the site, and only Facebook is linked.", "Google reviews on the homepage and a testimonial on each service page."],
+  ["security", "Security and technical trust", 50, 90, "HTTPS works, but 4 of 6 security headers are missing and the email domain has no DMARC.", "Add the security headers and DMARC so your emails are less likely to land in spam."]
+ ],
+ "BUSQUEDAS": [
+  ["house cleaning near me", "Google Maps, from Florida", "no", "3 local cleaning companies in the map (Competitor A, B and C)"],
+  ["deep cleaning service Florida", "", "no", "Competitor A, a directory list and Competitor B"],
+  ["move out cleaning Florida", "", "14", "Competitor B, Competitor A and two directories on page 1"],
+  ["limpieza de casas cerca de mí", "Spanish search", "no", "Competitor C and a directory list"],
+  ["recurring house cleaning prices", "", "no", "Competitor A's price page and two national chains"],
+  ["Your Business cleaning", "Brand search", "1", "Shows up first, but Google shows the old phone number"]
+ ],
+ "SEO_CHECKS": [
+  ["HTTPS with a valid certificate", 1, "Yes, on every page."],
+  ["One version of the domain", 0, "www and non-www both open; neither redirects to the other."],
+  ["A title with service and place on every page", 0.5, "The homepage title is only \"Home | Your Business\"."],
+  ["A description on every page", 0, "Missing on 4 of 6 pages."],
+  ["One H1 per page", 1, "Yes."],
+  ["sitemap.xml", 1, "6 pages listed."],
+  ["robots.txt open to search engines", 1, "Yes."],
+  ["Canonical tags", 0, "None on any page."],
+  ["Images with alt text", 0.5, "11 of 24 images."],
+  ["Light, modern images", 0, "Homepage images weigh 4.2 MB, in JPG and PNG."],
+  ["Works on phones (viewport)", 1, "Yes."],
+  ["No broken links", 1, "0 broken of 38 checked."],
+  ["Structured data (LocalBusiness)", 0, "None."],
+  ["Image for sharing (Open Graph)", 0, "Shared links show no image."],
+  ["A page for each service", 0.5, "One page lists all 5 services."],
+  ["No noindex in production", 1, "Yes, every page can be indexed."]
+ ],
+ "IA_CHECKS": [
+  ["The business text is in the server HTML (AI bots don't run JavaScript)", 1],
+  ["robots.txt lets AI search bots in (ChatGPT, Claude, Perplexity)", 1],
+  ["Structured data with the same name, phone and area as the Google profile", 0],
+  ["An FAQ with real customer questions", 0],
+  ["Services and prices written as text, not only in images", 0.5],
+  ["The same name, phone and area on the site and on other sites", 0],
+  ["Changes are announced to Bing (IndexNow or Bing Webmaster)", 0],
+  ["llms.txt with a summary of the business", 0]
+ ],
+ "PAGINAS_TEXTO": [
+  ["Home", 310, 1.5, 96],
+  ["Services", 180, 1, 120],
+  ["About us", 640, 3, 210],
+  ["Contact", 45, 0.5, null]
+ ],
+ "VELOCIDAD_PAGINAS": [
+  ["Home (phone)", 38, 41, 6.8],
+  ["Home (computer)", 72, null, 2.1],
+  ["Services (phone)", 44, 46, 5.9],
+  ["Contact (phone)", 52, 49, 4.7]
+ ],
+ "COMPETENCIA": [
+  ["Your Business", "yourbusiness.example", "Quote by phone", 40, false, 6, "18 · 4.1★", ""],
+  ["Competitor A", "competitor-a.example", "Prices online, from $120", 78, true, 42, "214 · 4.8★", ""],
+  ["Competitor B", "competitor-b.example", "Online booking, flat rate", 65, true, 27, "96 · 4.7★", ""],
+  ["Competitor C", "competitor-c.example", "Quote by form", 52, false, 11, "41 · 4.5★", ""]
+ ],
+ "HALLAZGOS": [
+  "On a phone, the homepage takes 6.8 seconds to show its main content; Google's target is 2.5 seconds.",
+  "You show up in 2 of 6 buying searches, and neither brings a new customer: your own name and page 2 for move-out cleaning.",
+  "The phone number shows on the first phone screen but can't be tapped, and there is no WhatsApp or text option.",
+  "The quote form asks for 7 fields, including the full address, before the customer sees any price.",
+  "All 5 services share one page, so no page can rank for deep cleaning or move-out cleaning.",
+  "There is no structured data, so Google and AI can't confirm your name, phone and service area from the site.",
+  "4 of 6 pages have no description, so Google writes its own snippet.",
+  "Homepage images weigh 4.2 MB without compression.",
+  "There are no reviews or testimonials on the site, while Competitor A shows 214 on its homepage.",
+  "4 of 6 security headers are missing and the email domain has no DMARC."
+ ],
+ "PLAN": [
+  ["Quick fixes", "Weeks 1 to 2", [
+   "Make the phone tappable and add WhatsApp at the top of every page. Cost: about 1 hour of developer time.",
+   "Cut the quote form to 5 fields, with 16 px text. Cost: about 1 hour of developer time.",
+   "Compress the homepage images from 4.2 MB to under 1 MB. Cost: about 2 hours of developer time.",
+   "Write a title and description with service and area for each of the 6 pages. Cost: about 2 hours."
+  ]],
+  ["Foundations", "Months 1 to 3", [
+   "One page for each of the 5 services, with what's included, prices from, photos of real jobs and an FAQ. Cost: 2 to 3 days of writing and developer time.",
+   "LocalBusiness and FAQ structured data with the same name, phone and area as Google. Cost: about 3 hours of developer time.",
+   "Bring the phone load time under 2.5 seconds: defer the chat and video scripts. Cost: about 1 day of developer time.",
+   "Add the security headers and DMARC. Cost: about 2 hours.",
+   "Show Google reviews on the homepage and a testimonial on each service page. Cost: about 2 hours of developer time."
+  ]],
+  ["Growth", "Months 4 to 12", [
+   "A guide with the questions customers ask (prices, what's included, how to get ready). Cost: about 4 hours per article.",
+   "A Spanish version of the main pages for Spanish searches. Cost: about 2 days of translation and developer time."
+  ]]
+ ],
+ "MEDIMOS": "Search Console, Bing Webmaster, Lighthouse, the Google Business Profile and the same 6 searches in this report, every month. The goal is a target, not a guarantee.",
+ "METODO": "The website was measured from the outside: Google Lighthouse on a phone (twice) and a computer (once), the server HTML the way search engines and AI bots read it, robots.txt, the sitemap and structured data, and 6 searches the way a customer would make them. Competitors were measured the same way."
+}

@@ -25,7 +25,8 @@ export type IconName =
   | "barras"
   | "estrella"
   | "cerrar"
-  | "calendario";
+  | "calendario"
+  | "descargar";
 
 const TRAZOS: Record<IconName, React.ReactNode> = {
   // Una ventana de navegador con su contenido: el website
@@ -107,6 +108,14 @@ const TRAZOS: Record<IconName, React.ReactNode> = {
       <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
       <path d="m9 15 2 2 4-4" />
+    </>
+  ),
+  // La flecha que baja a la bandeja: descargar un archivo (el PDF de ejemplo)
+  descargar: (
+    <>
+      <path d="M12 4v10.5" />
+      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+      <path d="M4.5 16.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5" />
     </>
   ),
   // La estrella: la reputación, las reseñas

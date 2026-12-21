@@ -46,6 +46,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | El plan para salir en Google y Bing (tareas de Vendito y de Junior, textos de fichas y reseñas) | `docs/PLAN-BUSCADORES.md` |
 | Las auditorías semanales del sitio | `docs/AUDITORIA-RUTINA.md`, `docs/auditorias/` |
 | La auditoría de presencia para un cliente (PDF: website y fuera del website) | skill `judo-auditoria`, método en `docs/AUDITORIA-CLIENTES.md`, scripts en `scripts/auditoria/presencia/` |
+| El PDF de ejemplo del diagnóstico de $99 («Your Business», marcado SAMPLE) | `public/muestras/`, se arma con `bash scripts/auditoria/presencia/muestra/armar.sh` (datos inventados en `muestra/en` y `muestra/es`) |
 
 ## Pruebas que se corren antes de entregar
 

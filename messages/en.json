@@ -666,6 +666,10 @@
     ],
     "getTitle": "What you get",
     "getText": "A PDF with your website audit, SEO audit and online presence audit: what we found, what to fix first, by when and what it costs.",
+    "sampleTitle": "See a sample report",
+    "sampleText": "Fictitious business, real format: this is what you get. Every area we measure, with today's score, the 12-month goal, what we found and the plan.",
+    "sampleButton": "Download the sample (PDF)",
+    "sampleNote": "17 pages · \"Your Business\" is made up, and so is every number.",
     "stepsTitle": "How it works",
     "steps": [
       {

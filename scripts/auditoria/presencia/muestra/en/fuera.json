@@ -1,0 +1,112 @@
+{
+ "FUERA": [
+  ["google", "Google Business Profile", 40, 90, "It shows up by name, but with a different phone from the website, 4 photos and no post in 7 months.", "Same phone as the site, services, all 5 service areas, 10+ real photos and a post every week."],
+  ["resenas", "Reviews", 30, 80, "18 Google reviews averaging 4.1, the latest 5 months ago. Competitor A has 214 at 4.8.", "Ask every customer with a direct link and reply to every review."],
+  ["directorios", "Directories and matching data", 30, 90, "Three different phone numbers across Google, Yelp and Facebook; not on Bing Places or Apple Maps.", "One name, phone and area everywhere; claim Yelp, Bing Places and Apple Maps."],
+  ["redes", "Social media", 30, 70, "Last post 9 weeks ago, 312 followers on Instagram and only Facebook is linked from the site.", "Two posts a week with real jobs and the team, both networks linked."],
+  ["ia_respuestas", "What AI answers", 20, 70, "AI assistants repeat the old phone number and recommend 3 competitors instead.", "Same data everywhere, third-party mentions and a LinkedIn company page."],
+  ["medicion", "Measurement", 40, 100, "GA4 and Search Console work; Bing isn't verified and calls and forms aren't counted.", "Verify Bing, count calls and forms as conversions and add a cookie notice."],
+  ["anuncios", "Ads", 10, 60, "No active ads on Meta or Google, while Competitor A runs 6 on Meta. This is an opportunity, not a website failure.", "Test small, measured ads to the new service pages."],
+  ["autoridad", "Authority and mentions", 30, 60, "Only 3 outside sites mention you; no press, chamber or industry association.", "Chamber of commerce, industry directory and links from partners."],
+  ["contacto", "Contact and response", 60, 100, "Own-domain email and hours on the site, but the phone can't be tapped and the form is long.", "Tap-to-call, WhatsApp and a 5-field form."],
+  ["confianza", "Trust and compliance", 50, 90, "The form asks for a phone to text quotes without SMS consent, and says \"100% guaranteed\" with no terms.", "SMS consent, the license number and claims you can prove."]
+ ],
+ "FUERA_CHECKS": {
+  "google": [
+   ["Exists and shows up by name", 1, "Shows up for \"Your Business Florida\"."],
+   ["Right category and services", 0.5, "Category \"House cleaning service\"; no services listed."],
+   ["Right location or service area", 0.5, "Lists 2 of the 5 areas named on the website."],
+   ["Hours, phone and website match the site", 0, "The profile phone ends in 0142; the site shows 0188."],
+   ["10+ real photos and a post in the last 30 days", 0, "4 photos; last post 7 months ago."]
+  ],
+  "resenas": [
+   ["10 or more on Google", 1, "18 reviews."],
+   ["Average of 4.5 or more", 0, "4.1 average."],
+   ["One in the last 60 days", 0, "Latest one 5 months ago."],
+   ["The owner replies", 0.5, "Replied to 6 of 18."],
+   ["Reviews on a second platform", 0, "None on Yelp, Facebook or Thumbtack."]
+  ],
+  "directorios": [
+   ["Yelp", 0.5, "Listing exists but is unclaimed, with an old phone."],
+   ["Bing Places or Apple Maps", 0, "Not on either."],
+   ["Facebook page with data", 1, "Hours, phone and website."],
+   ["BBB or an industry directory", 0, "Not found."],
+   ["Same name, phone and area everywhere", 0, "3 different phone numbers."]
+  ],
+  "redes": [
+   ["2 or more active networks linked from the site", 0.5, "Instagram and Facebook exist; only Facebook is linked."],
+   ["A post in the last 14 days", 0, "Last post 9 weeks ago."],
+   ["Bio matches today's offer, with a link", 0.5, "Lists the services; no link to the site."],
+   ["500 or more followers on the main one", 0, "312 on Instagram."],
+   ["Content with real proof", 0.5, "Some before and after photos; no faces or customers."]
+  ],
+  "ia_respuestas": [
+   ["Asked by name, it knows what it is", 0.5, "Knows it cleans houses; unsure of the area."],
+   ["The data it gives is current", 0, "Repeats the old phone from Yelp."],
+   ["Shows up when asked for cleaners in Florida", 0, "Recommends 3 competitors."],
+   ["Third-party sources it can cite", 0.5, "Only Facebook and the unclaimed Yelp page."],
+   ["LinkedIn or Crunchbase company page", 0, "None."]
+  ],
+  "medicion": [
+   ["Analytics installed", 1, "GA4."],
+   ["Search Console verified", 1, "Verified with a meta tag."],
+   ["Bing verified", 0, "Not verified."],
+   ["Conversions measured", 0, "Calls and the form aren't counted."],
+   ["Cookie notice with ad pixels", 0, "Meta pixel installed, no cookie notice."]
+  ],
+  "anuncios": [
+   ["Active ads on Meta (Ad Library)", 0, "None."],
+   ["Ads on Google (Ads Transparency Center)", 0, "None."],
+   ["The ad leads to a page that keeps its promise", 0, "No active ads."],
+   ["Ad conversions are measured", 0.5, "The Meta pixel is ready; no conversion event yet."],
+   ["As present in ads as the main competitor", 0, "Competitor A runs 6 active Meta ads."]
+  ],
+  "autoridad": [
+   ["5 or more outside sites name or link to you", 0.5, "3 found."],
+   ["A press or industry blog mention", 0, "None found."],
+   ["Industry directory or association", 0, "No chamber or association found."],
+   ["Domain older than 1 year", 1, "Registered in 2019."],
+   ["A link from partners or clients", 0, "None found."]
+  ],
+  "contacto": [
+   ["Tap-to-call phone on the first phone screen", 0.5, "Visible at the top, but it can't be tapped."],
+   ["WhatsApp or text", 0, "None."],
+   ["Short form (5 fields or fewer)", 0.5, "7 fields; it works."],
+   ["Own-domain email with MX", 1, "info@yourbusiness.example, with MX."],
+   ["Hours or response time on the site", 1, "Hours at the top of every page."]
+  ],
+  "confianza": [
+   ["Privacy policy and terms", 1, "Both linked in the footer."],
+   ["SMS consent when asking for a phone to text", 0, "The form texts quotes with no consent line."],
+   ["Who is behind it: owner or team, and a real area", 1, "Owner and team on the About page."],
+   ["Licenses, insurance or credentials in view", 0.5, "Says \"licensed and insured\" with no license number."],
+   ["Claims that can be proven", 0, "\"100% guaranteed\" with no terms for the guarantee."]
+  ]
+ },
+ "FUERA_HALLAZGOS": [
+  "Your Google profile shows a different phone (ending in 0142) from the website (0188), and Yelp shows a third one.",
+  "AI assistants repeat the old phone number and recommend 3 competitors when asked for house cleaners in Florida.",
+  "18 Google reviews averaging 4.1, the latest 5 months ago; Competitor A has 214 at 4.8.",
+  "The Google profile has 4 photos, 2 of 5 service areas and no post in 7 months.",
+  "Bing isn't verified, and you're not on Bing Places or Apple Maps.",
+  "The form asks for a phone to text quotes without SMS consent (TCPA and 10DLC rules).",
+  "The Meta pixel is installed with no cookie notice, and calls and forms aren't counted as conversions.",
+  "Last social post 9 weeks ago, and only Facebook is linked from the site.",
+  "No ads running while Competitor A runs 6 on Meta: an open opportunity.",
+  "Only 3 outside sites mention you, with no chamber of commerce or industry association."
+ ],
+ "FUERA_PLAN": [
+  [1, "Put the same phone, 305-555-0188, on Google, Yelp and Facebook. Cost: free, about 1 hour."],
+  [1, "Complete the Google profile: services, the 5 service areas, 10+ real photos and a first post. Cost: free, about 2 hours."],
+  [1, "Verify Bing Webmaster and claim Bing Places and Apple Maps. Cost: free, about 1 hour."],
+  [1, "Add SMS consent to the form and a cookie notice for the Meta pixel. Cost: about 2 hours of developer time."],
+  [2, "Ask every customer for a Google review with a direct link and reply to every one. Goal: 40 reviews at 4.5. Cost: free, 10 minutes a day."],
+  [2, "Claim Yelp and join BBB or an industry directory with the same data. Cost: free; paid upgrades are optional."],
+  [2, "Post twice a week on Instagram and Facebook with real jobs and the team; link both from the site. Cost: free, about 2 hours a week."],
+  [2, "Count calls, the form and bookings as conversions in GA4. Cost: about 2 hours."],
+  [3, "Test Google and Meta ads to the service pages, measured from day one. Cost: an ad budget you choose, from $5 a day."],
+  [3, "Join the local chamber of commerce and get 5 links from partners. Cost: the chamber's membership fee."],
+  [3, "A LinkedIn company page and 3 outside mentions AI can cite. Cost: free, your time."]
+ ],
+ "METODO_FUERA": "Outside the website we checked 10 areas with 5 checks each (1 yes, ½ partly, 0 no; what can't be confirmed counts 0 and says so): the Google Business Profile, reviews, directories, social media, what AI assistants answer, measurement, ads (Meta Ad Library and Google Ads Transparency Center), authority, contact and trust. We never fill in forms, place orders or contact the business. In this sample, the business, its competitors and every number are fictitious."
+}

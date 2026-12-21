@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- El website de mentira de «Your Business», el negocio ficticio del PDF de
+     ejemplo del diagnóstico de $99. Solo existe para sacar las dos capturas
+     del informe (armar.sh). Abre en inglés; con ?lang=es, en español. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Your Business</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "DejaVu Serif", serif; color: #1f2a37; background: #fff; }
+  .barra { background: #0f4c5c; color: #d7eef2; font: 13px/1 "DejaVu Sans", Arial, sans-serif; padding: 8px 5%; display: flex; justify-content: space-between; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 5%; border-bottom: 1px solid #e5e7eb; }
+  .logo { font-size: 26px; font-weight: 700; color: #0f4c5c; display: flex; align-items: center; gap: 10px; }
+  .logo i { width: 34px; height: 34px; border-radius: 50%; background: #2bb3c0; display: inline-block; }
+  nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font: 15px "DejaVu Sans", Arial, sans-serif; color: #374151; }
+  .menu { display: none; width: 30px; height: 20px; border-top: 3px solid #0f4c5c; border-bottom: 3px solid #0f4c5c; position: relative; }
+  .menu::after { content: ""; position: absolute; left: 0; right: 0; top: 5.5px; border-top: 3px solid #0f4c5c; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 56px 5% 48px; background: linear-gradient(180deg, #f3fafb, #fff); }
+  h1 { font-size: 52px; line-height: 1.08; margin: 0 0 18px; color: #0b2f3a; }
+  .hero p { font: 18px/1.6 "DejaVu Sans", Arial, sans-serif; color: #4b5563; margin: 0 0 26px; max-width: 520px; }
+  .boton { display: inline-block; background: #f59e0b; color: #1f2937; font: 700 16px "DejaVu Sans", Arial, sans-serif; padding: 15px 26px; border-radius: 6px; }
+  .foto { height: 360px; border-radius: 14px; background: linear-gradient(135deg, #bfe6ea, #7cc9d2 55%, #3a9aa8); position: relative; overflow: hidden; }
+  .foto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding: 26px 5% 40px; }
+  .tres div { border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; font: 15px/1.5 "DejaVu Sans", Arial, sans-serif; color: #4b5563; }
+  .tres b { display: block; font: 700 19px Georgia, serif; color: #0b2f3a; margin-bottom: 6px; }
+  .por { padding: 30px 5% 40px; background: #f3fafb; font: 16px/1.6 "DejaVu Sans", Arial, sans-serif; color: #4b5563; }
+  .por h2 { font: 700 28px Georgia, serif; color: #0b2f3a; margin: 0 0 10px; }
+  .por p { max-width: 760px; margin: 0; }
+  footer { display: flex; justify-content: space-between; padding: 22px 5%; background: #0b2f3a; color: #9fc6cc; font: 13px "DejaVu Sans", Arial, sans-serif; }
+  @media (max-width: 700px) {
+    .barra { font-size: 11px; }
+    nav ul { display: none; }
+    .menu { display: block; }
+    .logo { font-size: 21px; }
+    .hero { grid-template-columns: 1fr; padding: 30px 6% 26px; gap: 22px; }
+    h1 { font-size: 34px; }
+    .hero p { font-size: 16px; }
+    .foto { height: 210px; }
+    .tres { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="barra"><span data-t="horario">Mon to Sat, 8 am to 6 pm</span><span>305-555-0188</span></div>
+<nav>
+  <div class="logo"><i></i>Your Business</div>
+  <ul><li data-t="m1">Home</li><li data-t="m2">Services</li><li data-t="m3">About us</li><li data-t="m4">Contact</li></ul>
+  <span class="menu" aria-hidden="true"></span>
+</nav>
+<section class="hero">
+  <div>
+    <h1 data-t="h1">Professional House Cleaning in Florida</h1>
+    <p data-t="sub">Homes, apartments and offices. Regular, deep and move-out cleaning, done by a team you can trust.</p>
+    <span class="boton" data-t="cta">Request a free quote</span>
+  </div>
+  <div class="foto">
+    <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect x="0" y="250" width="400" height="110" fill="#e9f6f7" />
+      <rect x="70" y="120" width="200" height="140" fill="#fff" />
+      <polygon points="55,130 170,50 285,130" fill="#0f4c5c" />
+      <rect x="150" y="190" width="44" height="70" fill="#f59e0b" />
+      <rect x="92" y="150" width="40" height="34" fill="#bfe6ea" />
+      <rect x="212" y="150" width="40" height="34" fill="#bfe6ea" />
+      <circle cx="320" cy="90" r="9" fill="#fff" /><circle cx="345" cy="130" r="5" fill="#fff" /><circle cx="300" cy="140" r="4" fill="#fff" />
+      <rect x="300" y="190" width="14" height="70" rx="4" fill="#0f4c5c" /><rect x="286" y="250" width="42" height="12" rx="4" fill="#2bb3c0" />
+    </svg>
+  </div>
+</section>
+<section class="tres">
+  <div><b data-t="s1">Regular cleaning</b><span data-t="s1t">Weekly or every two weeks.</span></div>
+  <div><b data-t="s2">Deep cleaning</b><span data-t="s2t">Kitchens, baths and every corner.</span></div>
+  <div><b data-t="s3">Move-out cleaning</b><span data-t="s3t">Leave the place ready to hand over.</span></div>
+</section>
+<section class="por">
+  <h2 data-t="p">Why choose us</h2>
+  <p data-t="pt">Family owned and serving Florida since 2019. We bring our own supplies and work around your schedule, so you come home to a clean house.</p>
+</section>
+<footer><span>© 2026 Your Business</span><span data-t="f">Privacy · Terms</span></footer>
+<script>
+  if (new URLSearchParams(location.search).get("lang") === "es") {
+    document.documentElement.lang = "es";
+    document.title = "Inicio | Your Business";
+    const es = {
+      horario: "Lun a sáb, 8 am a 6 pm", m1: "Inicio", m2: "Servicios", m3: "Nosotros", m4: "Contacto",
+      h1: "Limpieza profesional de casas en Florida",
+      sub: "Casas, apartamentos y oficinas. Limpieza regular, profunda y de mudanza, con un equipo de confianza.",
+      cta: "Pide tu cotización gratis",
+      s1: "Limpieza regular", s1t: "Cada semana o cada dos semanas.",
+      s2: "Limpieza profunda", s2t: "Cocinas, baños y cada rincón.",
+      s3: "Limpieza de mudanza", s3t: "Deja el lugar listo para entregar.",
+      p: "Por qué elegirnos",
+      pt: "Negocio familiar en Florida desde 2019. Llevamos nuestros productos y nos adaptamos a tu horario, para que llegues a una casa limpia.",
+      f: "Privacidad · Términos",
+    };
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = es[el.dataset.t]; });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+ "_nota": "MUESTRA (SAMPLE). Your Business es un negocio ficticio de ejemplo. Todos los nombres, cifras y hallazgos son inventados para mostrar el formato del Diagnóstico completo.",
+ "MUESTRA": {
+  "marca": "MUESTRA · SAMPLE",
+  "aviso": "REPORTE DE MUESTRA (SAMPLE). Your Business es un negocio ficticio de ejemplo: todos los nombres, cifras y hallazgos de este informe son inventados para mostrar el formato del Diagnóstico completo. Tu informe mide tu negocio real de la misma forma."
+ },
+ "PORTADA_KICKER": "Diagnóstico completo",
+ "CINTA": "Your Business · Diagnóstico completo · Muestra (sample)",
+ "PORTADA_LEAD": "Dónde está Your Business hoy en Google, Google Maps, la inteligencia artificial, las redes y los directorios, cómo está frente a su competencia, qué arreglar primero, para cuándo y cuánto cuesta.",
+ "RESUMEN": { "fecha": "2026-12-21" },
+ "DIMENSIONES": [
+  ["speed", "Velocidad en el teléfono", 40, 85, "El inicio saca 38 y 41 en el teléfono; el contenido principal tarda 6.8 s en verse (la meta es 2.5 s).", "Comprimir los 4.2 MB de imágenes del inicio y cargar el chat y el video después de la página."],
+  ["experience", "Experiencia y accesibilidad", 64, 90, "Accesibilidad 71. Hay texto gris sobre blanco con poco contraste, y los campos de la cotización tienen 14 px y el iPhone hace zoom.", "Campos de 16 px, texto más oscuro y botones de 44 px de alto o más."],
+  ["seo", "SEO técnico", 53, 94, "Pasa 8.5 de 16 revisiones básicas. Sin datos estructurados, sin canónicas y 4 de 6 páginas sin descripción.", "Título y descripción en cada página, canónicas y datos estructurados de LocalBusiness."],
+  ["visibility", "Visibilidad en búsquedas", 15, 55, "Aparece en 2 de 6 búsquedas: por su nombre y en la página 2 para limpieza de mudanza.", "Una página por servicio y el Perfil de Google completo; se mide de nuevo en 90 días."],
+  ["ai", "Preparación para la IA", 31, 88, "Pasa 2.5 de 8 revisiones. La IA puede leer el texto, pero nada le confirma el nombre, el teléfono ni la zona.", "Datos estructurados, preguntas frecuentes reales y los mismos datos en todas partes."],
+  ["conversion", "Camino a la compra", 45, 80, "En el teléfono, el número no se puede tocar en la primera pantalla y la cotización pide 7 campos.", "Teléfono para tocar y WhatsApp arriba, una forma de 5 campos y precios «desde» en cada servicio."],
+  ["content", "Contenido y mensaje", 48, 80, "Los 5 servicios comparten una sola página, sin precios, fotos de trabajos reales ni preguntas frecuentes.", "Una página por servicio con lo que incluye, el precio «desde» y fotos de trabajos reales."],
+  ["reputation", "Reputación y redes (en el sitio)", 25, 75, "Sin reseñas ni testimonios en el sitio, y solo enlaza a Facebook.", "Reseñas de Google en el inicio y un testimonio en cada servicio."],
+  ["security", "Seguridad y confianza técnica", 50, 90, "HTTPS funciona, pero faltan 4 de 6 encabezados de seguridad y el correo no tiene DMARC.", "Agregar los encabezados de seguridad y DMARC, para que tus correos tengan menos riesgo de caer en spam."]
+ ],
+ "BUSQUEDAS": [
+  ["house cleaning near me", "Google Maps, desde Florida", "no", "3 empresas de limpieza en el mapa (Competidor A, B y C)"],
+  ["deep cleaning service Florida", "", "no", "Competidor A, una lista de un directorio y Competidor B"],
+  ["move out cleaning Florida", "", "14", "Competidor B, Competidor A y dos directorios en la página 1"],
+  ["limpieza de casas cerca de mí", "Búsqueda en español", "no", "Competidor C y la lista de un directorio"],
+  ["recurring house cleaning prices", "", "no", "La página de precios del Competidor A y dos cadenas nacionales"],
+  ["Your Business cleaning", "Búsqueda de la marca", "1", "Sale primero, pero Google muestra el teléfono viejo"]
+ ],
+ "SEO_CHECKS": [
+  ["HTTPS con certificado válido", 1, "Sí, en todas las páginas."],
+  ["Una sola versión del dominio", 0, "Abre con www y sin www; ninguna redirige a la otra."],
+  ["Título con servicio y lugar en cada página", 0.5, "El título del inicio es solo «Home | Your Business»."],
+  ["Descripción en cada página", 0, "Falta en 4 de 6 páginas."],
+  ["Un H1 por página", 1, "Sí."],
+  ["sitemap.xml", 1, "6 páginas."],
+  ["robots.txt abierto a los buscadores", 1, "Sí."],
+  ["Etiquetas canónicas", 0, "Ninguna página la tiene."],
+  ["Imágenes con texto alternativo", 0.5, "11 de 24 imágenes."],
+  ["Imágenes livianas y modernas", 0, "Las imágenes del inicio pesan 4.2 MB, en JPG y PNG."],
+  ["Hecho para el teléfono (viewport)", 1, "Sí."],
+  ["Sin enlaces rotos", 1, "0 rotos de 38 revisados."],
+  ["Datos estructurados (LocalBusiness)", 0, "Ninguno."],
+  ["Imagen para compartir (Open Graph)", 0, "Los enlaces compartidos salen sin imagen."],
+  ["Una página por servicio", 0.5, "Una sola página con los 5 servicios."],
+  ["Sin noindex en producción", 1, "Sí, todas las páginas se pueden indexar."]
+ ],
+ "IA_CHECKS": [
+  ["El texto del negocio está en el HTML del servidor (los robots de IA no ejecutan JavaScript)", 1],
+  ["robots.txt deja entrar a los buscadores de IA (ChatGPT, Claude, Perplexity)", 1],
+  ["Datos estructurados con el mismo nombre, teléfono y zona del Perfil de Google", 0],
+  ["Preguntas frecuentes con preguntas reales de clientes", 0],
+  ["Servicios y precios escritos como texto, no solo en imágenes", 0.5],
+  ["El mismo nombre, teléfono y zona en el sitio y en otros sitios", 0],
+  ["Los cambios se le avisan a Bing (IndexNow o Bing Webmaster)", 0],
+  ["llms.txt con el resumen del negocio", 0]
+ ],
+ "PAGINAS_TEXTO": [
+  ["Inicio", 310, 1.5, 96],
+  ["Servicios", 180, 1, 120],
+  ["Nosotros", 640, 3, 210],
+  ["Contacto", 45, 0.5, null]
+ ],
+ "VELOCIDAD_PAGINAS": [
+  ["Inicio (teléfono)", 38, 41, 6.8],
+  ["Inicio (computadora)", 72, null, 2.1],
+  ["Servicios (teléfono)", 44, 46, 5.9],
+  ["Contacto (teléfono)", 52, 49, 4.7]
+ ],
+ "COMPETENCIA": [
+  ["Your Business", "yourbusiness.example", "Cotización por teléfono", 40, false, 6, "18 · 4.1★", ""],
+  ["Competidor A", "competidor-a.example", "Precios en línea, desde $120", 78, true, 42, "214 · 4.8★", ""],
+  ["Competidor B", "competidor-b.example", "Reserva en línea, precio fijo", 65, true, 27, "96 · 4.7★", ""],
+  ["Competidor C", "competidor-c.example", "Cotización por formulario", 52, false, 11, "41 · 4.5★", ""]
+ ],
+ "HALLAZGOS": [
+  "En el teléfono, el inicio tarda 6.8 segundos en mostrar su contenido principal; la meta de Google es 2.5 segundos.",
+  "Apareces en 2 de 6 búsquedas de compra, y ninguna trae un cliente nuevo: la de tu nombre y la página 2 de limpieza de mudanza.",
+  "El teléfono se ve en la primera pantalla del celular, pero no se puede tocar, y no hay WhatsApp ni texto.",
+  "La cotización pide 7 campos, con la dirección completa, antes de que el cliente vea un precio.",
+  "Los 5 servicios comparten una página, así que ninguna puede salir para limpieza profunda o de mudanza.",
+  "No hay datos estructurados: Google y la IA no pueden confirmar en el sitio tu nombre, tu teléfono ni tu zona.",
+  "4 de 6 páginas no tienen descripción, así que Google escribe la suya.",
+  "Las imágenes del inicio pesan 4.2 MB sin comprimir.",
+  "No hay reseñas ni testimonios en el sitio, y el Competidor A muestra 214 en su inicio.",
+  "Faltan 4 de 6 encabezados de seguridad y el correo no tiene DMARC."
+ ],
+ "PLAN": [
+  ["Arreglos rápidos", "Semanas 1 y 2", [
+   "Teléfono para tocar y WhatsApp arriba en cada página. Costo: cerca de 1 hora de programación.",
+   "Bajar la cotización a 5 campos, con letra de 16 px. Costo: cerca de 1 hora de programación.",
+   "Comprimir las imágenes del inicio de 4.2 MB a menos de 1 MB. Costo: cerca de 2 horas de programación.",
+   "Escribir título y descripción con servicio y zona en las 6 páginas. Costo: cerca de 2 horas."
+  ]],
+  ["La base", "Meses 1 a 3", [
+   "Una página para cada uno de los 5 servicios, con lo que incluye, el precio «desde», fotos de trabajos reales y preguntas frecuentes. Costo: 2 a 3 días de redacción y programación.",
+   "Datos estructurados de LocalBusiness y preguntas frecuentes, con el mismo nombre, teléfono y zona de Google. Costo: cerca de 3 horas de programación.",
+   "Bajar la carga en el teléfono a menos de 2.5 segundos: el chat y el video, después. Costo: cerca de 1 día de programación.",
+   "Agregar los encabezados de seguridad y DMARC. Costo: cerca de 2 horas.",
+   "Reseñas de Google en el inicio y un testimonio en cada servicio. Costo: cerca de 2 horas de programación."
+  ]],
+  ["Crecer", "Meses 4 a 12", [
+   "Una guía con lo que preguntan los clientes (precios, qué incluye, cómo prepararse). Costo: cerca de 4 horas por artículo.",
+   "Las páginas principales también en inglés, para las búsquedas en inglés. Costo: cerca de 2 días de traducción y programación."
+  ]]
+ ],
+ "MEDIMOS": "Search Console, Bing Webmaster, Lighthouse, el Perfil de Google y las mismas 6 búsquedas de este informe, cada mes. La meta es un objetivo, no una garantía.",
+ "METODO": "El website se midió desde afuera: Lighthouse de Google en el teléfono (dos veces) y en la computadora (una vez), el HTML del servidor como lo leen los buscadores y los robots de IA, el robots.txt, el sitemap y los datos estructurados, y 6 búsquedas como las haría un cliente. La competencia se midió igual."
+}
