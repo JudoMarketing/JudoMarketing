@@ -107,11 +107,20 @@ def main():
         ev["c4"] = round(ini[4] + 0.1, 3)
         ev["c5"] = round(ini[5] - 0.1, 3)
         ev["c6"] = round(ini[6] + 0.35, 3)
+        # v6 (auditoría de la v5): «So, what…» sonaba con el recordatorio en
+        # pantalla. El empuje a la pregunta empieza 0.25 s antes de «So,» (a
+        # media escena cuando suena); el opt-in sigue quieto 1.9 s.
+        ev["c6"] = round(ini[6] - 0.25, 3)
     ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
     ev["c8"] = round(ini[8] - 0.1, 3)                     # -> «hoy no pagas hosting» y la línea de tiempo
     ev["c9"] = round(ini[9] - 0.12, 3)                    # -> llega el correo
     if LANG == "en":
         ev["c9"] = round(ini[9] + 0.12, 3)                # v5: APPROVED quieto 1.5 s antes del corte
+        # v6: «Order» sonaba sobre el recibo. El corte va 0.22 s antes de
+        # «Order» (la escena va por la mitad cuando suena); para que APPROVED
+        # siga quieto 1.5 s, el precio y la píldora llegan antes (abajo) y voz.py
+        # deja 0.06 s más de aire antes del clip 9 (el silencio sigue bajo 0.5 s).
+        ev["c9"] = round(ini[9] - 0.22, 3)
     ev["c10"] = round(ini[10] - 0.14, 3)                  # -> cierre: la barra escribe la dirección
     ev["fin_u"] = round(fin[10], 3)
     if LANG == "en":
@@ -123,13 +132,23 @@ def main():
         ev["sello"] = [round(ev["diseno"] - 0.05, 3), round(ev["c4"], 3)]
         # El recibo: encabezado y «Design $0» mientras se pregunta, «Hosting» en
         # «hosting», «$20 once» en «sixty», «No minimum term» en «month».
-        ev["imp"] = [round(ev["c6"] + 0.5, 3), round(ev["c6"] + 1.0, 3), round(ev["hosting"], 3),
+        # v6: el encabezado sale cuando la escena llega y «Design $0» en «do»:
+        # la pregunta nunca está sola más de 0.6 s.
+        ev["imp"] = [round(ev["c6"] + 0.45, 3), round(ini[6] + 0.85, 3), round(ev["hosting"], 3),
                      round(ev["sesenta"] + 0.3, 3), round(ev["mes"] + 0.2, 3)]
         # v5: la pregunta y el precio se empujan (de lado, sin cuadros vacíos ni
         # texto encima de texto); el precio da un golpe en «sixty» y se empuja
         # con «Your $60/mo starts» antes de «starts».
         ev["precio"] = round(ev["hosting"] - 0.18, 3)      # «$60/mo» grande en el centro
         ev["precio_fuera"] = round(ev["empieza"] - 0.18, 3)
+        # v6 (auditoría de la v5): el precio grande entra al terminar «pay?»
+        # (en pantalla hacia 18.2 s), queda quieto 2 s y la píldora «Your $60/mo
+        # starts when» lo empuja (empuje de 0.6 s, curva pareja). Debajo, «your
+        # draft is APPROVED»: el borrador 0.42 s después y el sello 0.18 s más tarde.
+        ev["precio"] = round(fin[6] - 0.14, 3)
+        ev["precio_fuera"] = round(ev["precio"] + 0.6 + 2.0, 3)
+        ev["bo"] = round(ev["precio_fuera"] + 0.42, 3)
+        ev["ok"] = round(ev["bo"] + 0.18, 3)
         ev["menos_chip"] = round(ev["c9"] + 0.45, 3)       # «Draft in under 1 day»: quieto 2 s o más
         ev["cambios_chip"] = round(ev["c9"] + 0.6, 3)      # v5: «Up to 3 changes», quieto 2 s o más
     ev["ini"] = ini
@@ -149,6 +168,8 @@ def main():
         idx.write_text(h)
     for k in ["c2", "c3", "cero", "toque", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "dur"]:
         print(f"{k:8s} {ev[k]:6.2f}")
+    if LANG == "en":
+        print(f"precio quieto {ev['precio_fuera'] - ev['precio'] - 0.6:.2f} s · APPROVED quieto {ev['c9'] - ev['ok'] - 0.3:.2f} s")
 
 
 if __name__ == "__main__":

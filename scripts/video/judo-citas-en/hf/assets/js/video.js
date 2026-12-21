@@ -21,6 +21,12 @@
 // empujan (sin cuadros vacíos); el recibo se acerca despacio y el precio da un
 // golpe en «sixty»; «Up to 3 changes» en ficha; la bandeja baja las filas
 // viejas cuando llega el correo; un solo estilo de subtítulo.
+// v6 (auditoría de la v5): el gancho sigue la voz (2.º mensaje en «night»,
+// «Hello?» en «chasing», tiembla en «clients»); el toque es solo un aro (y en la
+// hora va debajo del texto); la escena 4 es «Your calendar»; el recibo sobre el
+// fondo de la marca, el precio antes y los empujes del centro en 0.6 s con
+// curva pareja; «Your $60/mo starts when / your draft is APPROVED», el sello
+// crece hacia la derecha (nunca encima de «is»).
 (function () {
   const E = window.EV, X = window.TX, S = window.SITIO;
   window.__timelines = window.__timelines || {};
@@ -56,15 +62,15 @@
   const toques = S.toques.map((q, i) => `<div class="onda" id="onda${i}" style="left:${q.x}px;top:${q.y}px"></div><div class="toque" id="toque${i}" style="left:${q.x}px;top:${q.y}px"></div>`).join("");
   $("#encima").innerHTML = toques;
   // 4. Tus citas: llegan una debajo de otra; tu calendario y el del cliente
-  const citas = X.citas.map((c, i) => `<div class="cita" id="ci${i}" style="top:${446 + i * 116}px"><div class="ic">${I.cal("#fff", 42)}</div><div><div class="t">New booking · ${c[0]}</div><div class="n">${c[1]}</div></div>${i === 0 ? `<div class="rec">${X.recien}</div>` : ""}</div>`).join("");
+  const citas = X.citas.map((c, i) => `<div class="cita" id="ci${i}" style="top:${446 + i * 116}px"><div class="ic">${I.cal("#fff", 42)}</div><div><div class="t">${c[0]}</div><div class="n">${c[1]}</div></div>${i === 0 ? `<div class="rec">${X.recien}</div>` : ""}</div>`).join("");
   const mins = (s) => { const m = s.match(/(\d+):(\d+) (AM|PM)/); return (+m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2]; };
   const orden = X.citas.map((c, i) => i).sort((a, b) => mins(X.citas[a][0]) - mins(X.citas[b][0]));
   const slots = orden.map((i) => `<div class="slot" id="sl${i}"><div class="lleno"></div><div class="h">${X.citas[i][0]}</div><div class="q">${X.citas[i][1]}</div></div>`).join("");
-  esc("s4", `${kicker(X.kicker4)}<div class="titulo4">${X.titulo4}</div>${citas}
+  esc("s4", `<div class="brillo" id="brillo4"></div>${kicker(X.kicker4)}<div class="titulo4">${X.titulo4}</div>${citas}
     <div class="cal"><h3>${I.cal("#4c1d95", 36)} ${X.cal}</h3><div class="rej">${slots}</div></div>
     <div class="calc"><h3>${X.calCli}</h3><div class="dia">${X.calCliDia}</div><div class="ev" id="evcli">${X.calCliEv}<small>11:00 AM</small></div></div>`);
   // 5. El teléfono del cliente: el recordatorio de su cita
-  esc("s5", `${kicker(X.kicker5)}
+  esc("s5", `<div class="brillo" id="brillo5"></div>${kicker(X.kicker5)}
     <div class="chat-cab"><div class="av">${X.sms5Nombre[0]}</div><div><b>${X.sms5Nombre}</b><small>${X.sms5Sub}</small></div></div>
     <div class="t5"><div class="a">${X.texto1}</div><div class="b">${hl(X.texto2)}</div></div>
     <div class="sms" id="sms">${X.sms}</div>
@@ -72,11 +78,11 @@
     <div class="tope" id="tope">${I.sms} ${X.tope}</div><div class="optin" id="optin">${I.check("#d8b4fe", 32)} ${X.optin}</div>`);
   // 6–8. Negro, la pregunta y el recibo que se imprime mientras se pregunta
   const filas = X.lineas.map((l, i) => `<div class="fila" id="fi${i}"><span>${l[0]}</span><span class="pts"></span><b>${l[1]}</b></div>`).join("");
-  esc("s6", `<div class="pregunta" id="preg">${X.pregunta}</div><div class="ranura"></div>
+  esc("s6", `<div class="brillo" id="brillo"></div><div class="pregunta" id="preg">${X.pregunta}</div><div class="ranura"></div>
     <div class="papel" id="papel"><div class="in"><div class="r1">${X.recibo1}</div><div class="r2">${X.recibo2}</div><div class="sep" id="sep0"></div>${filas}<div class="plazo" id="plazo">${X.sinPlazo.toUpperCase()}</div></div></div>
     <div class="precio" id="precio"><small>${X.precioEt}</small><b>${X.precio}</b></div>
     <div class="empieza" id="empieza">${X.empieza}</div>
-    <div class="aprob"><div class="bo" id="bo">${X.borradorEt}</div><span class="fl" id="fl">${I.flecha("#d8b4fe", 60)}</span><div class="ok" id="okA">${X.aprobado}</div></div>`);
+    <div class="aprob"><div class="bo" id="bo">${X.borradorEt}</div><span class="es" id="es">${X.es}</span><div class="ok" id="okA">${X.aprobado}</div></div>`);
   // 9. «Order today.» y el correo (app genérica en modo oscuro)
   const viejo = (t, i) => `<div class="fila-m viejo" style="top:${80 + i * 160}px"><div class="av">${t[0][0]}</div><div class="cu"><div class="de">${t[0]}</div><div class="pv">${t[1]}</div></div></div>`;
   const B = X.borrador;
@@ -118,7 +124,9 @@
   tl.fromTo(".g2", { x: -40, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.5, ease: suave }, 0);
   tl.fromTo(["#h1", "#b1"], { y: 30 }, { y: 0, duration: 0.4, ease: suave }, 0);
   tl.set(["#h2", "#b2", "#h3", "#b3"], { opacity: 0 }, 0);
-  const B2 = 0.3, B3 = 0.7, TIEMBLA = 1.0;
+  // v6 (auditoría de la v5): los mensajes salen con la voz («night», «chasing»)
+  // y «Hello?» tiembla en «clients»: el gancho nunca queda quieto más de 0.6 s.
+  const B2 = E.b2, B3 = E.b3, TIEMBLA = E.tiembla;
   entra(["#h2", "#b2"], B2, { y: 50 });
   entra(["#h3", "#b3"], B3, { y: 50 });
   // «Hello?» se mece (cada tramo 0.2 s = 6 cuadros)
@@ -145,9 +153,13 @@
   // El dedo en cada toque de la grabación: la página está quieta de t-0.28 a t+0.3
   S.toques.forEach((q, i) => {
     const t = E.c3 + q.t;
+    if (i === S.toques.length - 1) {
+      // v6: en «11:00 AM» el aro va debajo del texto (en la parte baja del botón), más chico
+      tl.set(["#toque" + i, "#onda" + i], { y: 46, width: 64, height: 64, marginLeft: -32, marginTop: -32 }, 0);
+    }
     tl.fromTo("#toque" + i, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.25, ease: suave }, t - 0.28);
     tl.to("#toque" + i, { scale: 0.86, duration: 0.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, t - 0.1);
-    tl.fromTo("#onda" + i, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 2.2, duration: 0.3, ease: "sine.out", immediateRender: false }, t);
+    tl.fromTo("#onda" + i, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: i === S.toques.length - 1 ? 1.5 : 2.2, duration: 0.3, ease: "sine.out", immediateRender: false }, t);
     tl.to("#toque" + i, { opacity: 0, duration: 0.2, ease: "sine.inOut" }, t + 0.1);
   });
 
@@ -165,6 +177,10 @@
     tl.to(`#sl${i} .h`, { color: "#4c1d95", duration: 0.3 }, tf);
   });
   entra("#evcli", T_DOS, { y: 0, s: 0.85 });
+  // v6: un brillo cruza despacio detrás de los calendarios (la escena no queda congelada mientras se lee)
+  tl.fromTo("#brillo4", { x: 0 }, { x: 900, duration: E.c5 - E.c4 + EMP, ease: "none" }, E.c4);
+  // v6: en «both calendars» los dos calendarios laten juntos una vez (0.6 s)
+  tl.fromTo([".cal", ".calc"], { scale: 1 }, { keyframes: { scale: [1, 1.04, 1] }, duration: 0.6, ease: "sine.inOut" }, E.dos);
 
   // 5. Empuje al teléfono del cliente: el texto llega solo.
   empuja("#s4", "#s5", E.c5);
@@ -173,10 +189,13 @@
   window.T_SMS = T_SMS;
   entra("#sms", T_SMS, { y: 40, s: 0.95 });
   entra("#linea5", E.c5 + 0.9);
+  tl.fromTo("#brillo5", { x: 0 }, { x: 900, duration: E.c6 - E.c5 + EMP, ease: "none" }, E.c5);
 
   // 6. Empuje hacia arriba al negro: la pregunta y el recibo que se imprime.
   empuja("#s5", "#s6", E.c6, "y");
   // v5: la pregunta llega con el empuje; el recibo se acerca despacio todo el tramo.
+  // v6: un brillo lila cruza despacio el fondo de la marca todo el tramo (nunca un tramo muerto)
+  tl.fromTo("#brillo", { x: -150, y: 0 }, { x: 650, y: -250, duration: E.c9 - E.c6 + EMP, ease: "sine.inOut" }, E.c6);
   tl.fromTo([".ranura", "#papel"], { scale: 1 }, { scale: 1.035, duration: E.c9 - E.c6, ease: "none", transformOrigin: "50% 0%" }, E.c6);
   const papel = $("#papel"), base = papel.getBoundingClientRect().top;
   const bajo = (q) => Math.round($(q).getBoundingClientRect().bottom - base);
@@ -189,22 +208,26 @@
   [1, 2, 3, 4].forEach((k) => tl.to("#papel", { height: ALTO[k], duration: 0.35, ease: "power1.out" }, IMP[k]));
   // 7. v5: la pregunta y el precio se empujan de lado (los dos opacos, a la vez):
   // ni un cuadro vacío ni un texto encima de otro. El precio da un golpe en «sixty».
+  // v6 (auditoría de la v5): 0.6 s con curva pareja (sine): el precio ya no cruza la pantalla en 4 cuadros.
+  const CEN = 0.6;
   const centro = (sale, llega, t) => {
     tl.set(llega, { opacity: 1 }, t - 0.01);
-    tl.fromTo(llega, { x: 1080 }, { x: 0, duration: EMP, ease: "power2.inOut" }, t);
-    tl.fromTo(sale, { x: 0 }, { x: -1080, duration: EMP, ease: "power2.inOut", immediateRender: false }, t);
-    tl.set(sale, { opacity: 0 }, t + EMP + 0.01);
+    tl.fromTo(llega, { x: 1080 }, { x: 0, duration: CEN, ease: "sine.inOut" }, t);
+    tl.fromTo(sale, { x: 0 }, { x: -1080, duration: CEN, ease: "sine.inOut", immediateRender: false }, t);
+    tl.set(sale, { opacity: 0 }, t + CEN + 0.01);
   };
   centro("#preg", "#precio", E.precio);
   tl.fromTo("#precio b", { scale: 1 }, { keyframes: { scale: [1, 1.12, 1] }, duration: 0.5, ease: "sine.inOut" }, E.sesenta - 0.05);
   // 8. «Your $60/mo starts» empuja al precio antes de «starts»; el borrador y APPROVED en «when you approve».
-  const T_EMP = E.precio_fuera, T_BO = Math.max(E.cuando - 0.15, T_EMP + 0.3), T_OK = E.aprueba - 0.35;
+  // v6: «Your $60/mo starts when» y debajo «your draft is APPROVED» (escenas.py: bo y ok).
+  const T_EMP = E.precio_fuera, T_BO = E.bo, T_OK = E.ok;
   centro("#precio", "#empieza", T_EMP);
   window.P8 = [T_EMP, T_BO, T_OK];
   entra("#bo", T_BO, { y: 0, x: -30, d: 0.35 });
-  entra("#fl", T_BO + 0.1, { y: 0, x: -30, d: 0.35 });
+  entra("#es", T_BO + 0.1, { y: 0, x: -30, d: 0.35 });
+  // El sello crece desde su borde izquierdo: nunca pasa por encima de «is».
   tl.fromTo("#okA", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, T_OK);
-  tl.fromTo("#okA", { scale: 1.4 }, { scale: 1, duration: 0.3, ease: "power2.in" }, T_OK);
+  tl.fromTo("#okA", { scale: 1.15, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.3, ease: "power2.in" }, T_OK);
 
   // 9. Empuje hacia arriba: «Order today.»; llega el correo y se abre el borrador.
   empuja("#s6", "#s9", E.c9);   // de lado: nada pasa por la franja de los subtítulos

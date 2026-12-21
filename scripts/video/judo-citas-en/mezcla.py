@@ -35,11 +35,11 @@ TOQUES = [E["c3"] + q["t"] for q in SITIO.get("toques", [])]
 # v3: los mismos tiempos que video.js (empujes entre escenas, citas cada 0.3 s,
 # el recibo de cinco renglones, el correo que entra y se abre).
 T4 = [E["c4"] + 0.3 + i * 0.3 for i in range(4)]     # las cuatro citas
-B2, B3, TIEMBLA = 0.3, 0.7, 1.0                       # el chat del gancho
+B2, B3, TIEMBLA = E["b2"], E["b3"], E["tiembla"]      # v6: el chat del gancho sigue la voz (igual que video.js)
 T_SMS = E["c5"] + 0.5
 IMP = E["imp"]                                        # v4: los cinco renglones del recibo (escenas.py)
 T_EMP = E["precio_fuera"]                             # v5: «Your $60/mo starts» empuja al precio (igual que video.js)
-T_OK = E["aprueba"] - 0.35                            # el sello APPROVED
+T_OK = E["ok"]                                        # v6: el sello APPROVED (escenas.py, igual que video.js)
 T_CORREO, T_ABRE = E["tu9"] - 0.35, E["llega9"] + 0.15
 CUES = [
     # 1. chat: sale «Can you confirm?», sale «Hello?», el teléfono vibra.

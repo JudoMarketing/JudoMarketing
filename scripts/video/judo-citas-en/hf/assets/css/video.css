@@ -52,23 +52,27 @@ em { font-style: normal; color: var(--lila2); }
 
 /* ---------- 3. El sitio real (la grabación va en <video id="sitio">, y 300 a 1392) ---------- */
 #s3 { background: radial-gradient(ellipse 80% 30% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #12111d; }
-.chip-real { position: absolute; left: 80px; top: 268px; height: 72px; padding: 0 28px; border-radius: 999px; background: #241d3d; border: 3px solid var(--lila); color: #fff; font: 700 36px "Inter"; display: flex; gap: 14px; align-items: center; }
-.dominio { position: absolute; left: 580px; right: 96px; top: 268px; height: 72px; font: 600 28px "Inter"; color: #c9c3dd; display: flex; align-items: center; justify-content: flex-end; }
+/* v6: la etiqueta, la grabación y la franja suben 26 px (la franja quedaba pegada al subtítulo) */
+.chip-real { position: absolute; left: 80px; top: 262px; height: 62px; padding: 0 28px; border-radius: 999px; background: #241d3d; border: 3px solid var(--lila); color: #fff; font: 700 36px "Inter"; display: flex; gap: 14px; align-items: center; }
+.dominio { position: absolute; left: 580px; right: 96px; top: 262px; height: 62px; font: 600 28px "Inter"; color: #c9c3dd; display: flex; align-items: center; justify-content: flex-end; }
 /* v5: la grabación a 940 x 820 (x 70 a 1010, y 360 a 1180), viewport de 360 css: el texto del sitio queda entre x 127 y 953 */
-#sitio { position: absolute; left: 70px; top: 360px; width: 940px; height: 820px; border-radius: 22px; z-index: 31; opacity: 0; object-fit: cover; }
+#sitio { position: absolute; left: 70px; top: 334px; width: 940px; height: 820px; border-radius: 22px; z-index: 31; opacity: 0; object-fit: cover; }
 #encima { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
 /* v5: el precio en su propia franja, debajo de la grabación (y 1204 a 1384), nunca encima del sitio de Johan */
-.banda { position: absolute; left: 70px; top: 1204px; width: 940px; height: 180px; border-radius: 34px; background: linear-gradient(135deg, #7b2dff, #9d4dff); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 40px; box-shadow: 0 20px 50px rgba(123, 45, 255, .35); opacity: 0; }
+.banda { position: absolute; left: 70px; top: 1176px; width: 940px; height: 180px; border-radius: 34px; background: linear-gradient(135deg, #7b2dff, #9d4dff); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 40px; box-shadow: 0 20px 50px rgba(123, 45, 255, .35); opacity: 0; }
 .banda .b0 { font: 700 32px "Inter"; letter-spacing: 5px; color: #ede4ff; }
 .banda .b1 { font: 700 88px/1 "Poppins"; letter-spacing: -2px; margin-top: 6px; display: flex; align-items: baseline; gap: 22px; white-space: nowrap; }
 .banda .b1 span { font: 700 44px "Poppins"; letter-spacing: -0.5px; color: #f3e8ff; }
 /* El dedo: un disco translúcido chico (se lee el botón a través) */
-.toque { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(123, 45, 255, .16); border: 5px solid rgba(123, 45, 255, .85); opacity: 0; }
+/* v6 (auditoría de la v5): solo el borde (el relleno tapaba «11:00 AM») */
+.toque { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: none; border: 5px solid rgba(123, 45, 255, .9); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); opacity: 0; }
 .onda { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; border: 4px solid var(--lila); opacity: 0; }
 
 /* ---------- 4. Tus citas ---------- */
 #s4 { background: linear-gradient(165deg, #3b1578 0%, #6d28d9 50%, #9b5cf0 100%); }
 #s4 .kicker { color: #ede4ff; }
+#s4 .brillo { position: absolute; left: -500px; top: 780px; width: 1000px; height: 800px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, 0) 65%); }
+#s5 .brillo { position: absolute; left: -500px; top: 1000px; width: 1000px; height: 700px; border-radius: 50%; background: radial-gradient(ellipse, rgba(168, 85, 247, .40) 0%, rgba(168, 85, 247, 0) 65%); }
 .titulo4 { position: absolute; left: 80px; top: 326px; font: 700 84px/1 "Poppins"; letter-spacing: -2px; color: #fff; }
 .cita { position: absolute; left: 80px; width: 920px; height: 104px; border-radius: 30px; padding: 0 26px; display: flex; gap: 22px; align-items: center; background: rgba(255, 255, 255, .96); box-shadow: 0 14px 34px rgba(40, 10, 90, .28); opacity: 0; }
 .cita .ic { flex: none; width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(135deg, #7b2dff, #a855f7); }
@@ -113,7 +117,9 @@ em { font-style: normal; color: var(--lila2); }
 .optin { position: absolute; left: 80px; right: 80px; top: 1262px; font: 700 40px "Inter"; color: #fff; display: flex; gap: 14px; align-items: center; }
 
 /* ---------- 6–8. La pregunta y el recibo ---------- */
-#s6 { background: radial-gradient(ellipse 70% 40% at 50% 35%, #1d1730 0%, #08070c 70%); }
+/* v6 (auditoría de la v5): el tramo más largo ya no es negro: fondo de la marca con un brillo que se mueve despacio */
+#s6 { background: radial-gradient(ellipse 80% 45% at 50% 60%, rgba(123, 45, 255, .45), rgba(123, 45, 255, 0) 70%), linear-gradient(170deg, #1c0d40 0%, #331366 50%, #4a1a8f 100%); }
+#s6 .brillo { position: absolute; left: -200px; top: 700px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(216, 180, 254, .30) 0%, rgba(216, 180, 254, 0) 65%); z-index: 0; }
 .pregunta { position: absolute; left: 80px; right: 80px; top: 1000px; text-align: center; font: 700 100px/1.08 "Poppins"; letter-spacing: -2.5px; color: #fff; text-wrap: balance; }
 .ranura { position: absolute; left: 70px; top: 284px; width: 940px; height: 40px; border-radius: 20px; background: #2b2639; box-shadow: inset 0 6px 10px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .06); z-index: 3; }
 .papel { position: absolute; left: 100px; top: 306px; width: 880px; height: 0; overflow: hidden; background: #fbfaf7; border-radius: 0 0 14px 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); z-index: 2; }
@@ -127,13 +133,14 @@ em { font-style: normal; color: var(--lila2); }
 .papel .plazo { margin-top: 10px; padding: 20px 0 24px; border-top: 4px dashed #c9c4d6; text-align: center; font: 800 46px "JetBrains Mono"; letter-spacing: 1px; color: #6d28d9; }
 /* v4: el centro cambia en tres tiempos (pregunta, precio, aprobado), sin lista de pasos */
 .precio { position: absolute; left: 80px; right: 80px; top: 960px; text-align: center; opacity: 0; }
-.precio small { display: block; font: 700 48px "Inter"; letter-spacing: 6px; text-transform: uppercase; color: var(--lila2); }
-.precio b { display: block; font: 700 190px/1 "Poppins"; letter-spacing: -6px; color: #fff; margin-top: 10px; }
-.empieza { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 960px; white-space: nowrap; padding: 18px 44px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 64px "Poppins"; letter-spacing: -1px; opacity: 0; box-shadow: 0 20px 50px rgba(123, 45, 255, .45); }
+.precio small { display: block; font: 700 48px "Inter"; letter-spacing: 6px; text-transform: uppercase; color: #ede4ff; }
+/* v6: 50 px más de aire: la raya de «/» subía hasta «HOSTING» */
+.precio b { display: block; font: 700 190px/1 "Poppins"; letter-spacing: -6px; color: #fff; margin-top: 60px; }
+.empieza { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 960px; white-space: nowrap; padding: 18px 44px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 56px "Poppins"; letter-spacing: -1px; opacity: 0; box-shadow: 0 20px 50px rgba(20, 5, 50, .45); border: 3px solid rgba(255, 255, 255, .35); }
 .aprob { position: absolute; left: 80px; right: 80px; top: 1130px; display: flex; justify-content: center; align-items: center; gap: 28px; }
 .aprob .bo { padding: 14px 34px; border-radius: 22px; background: #241d3d; border: 3px solid rgba(216, 180, 254, .35); font: 700 50px "Inter"; color: #fff; opacity: 0; }
-.aprob .fl { opacity: 0; }
-.aprob .ok { padding: 8px 28px; border: 7px solid #34d399; border-radius: 18px; color: #34d399; font: 800 56px "Poppins"; letter-spacing: 3px; transform: rotate(-3deg); opacity: 0; }
+.aprob .es { font: 700 50px "Inter"; color: #fff; opacity: 0; }
+.aprob .ok { padding: 8px 28px; border: 7px solid #34d399; border-radius: 18px; background: rgba(10, 30, 25, .35); color: #34d399; font: 800 56px "Poppins"; letter-spacing: 3px; transform: rotate(-3deg); opacity: 0; }
 
 /* ---------- 9. El correo (app genérica, modo oscuro: sin fogonazo blanco) ---------- */
 #s9 { background: radial-gradient(ellipse 90% 35% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #100e19; }

@@ -41,6 +41,10 @@
 // grande. El sello del precio ya no va encima de la grabación (es una franja
 // aparte, «YOUR WEBSITE»). La grabación va en x 70 a 1010, y 360 a 1180.
 //
+// v6 (auditoría de la v5): la barra fija del sitio es translúcida y el título
+// grande de la página se transparentaba debajo de «JOHAN MORENO TAILORING»: en
+// la grabación la barra va blanca y opaca. La grabación sube 26 px (TOP 334).
+//
 // Solo en la grabación (CSS inyectado): se esconde cualquier enlace a
 // WhatsApp, el mes del calendario y la fecha larga de las horas (para que el
 // anuncio no quede viejo), y los bloques entre el servicio y el calendario
@@ -56,7 +60,7 @@ const path = require('path');
 
 const FPS = 30;
 const VW = 360, VH = 314, DSF = 3;           // 1080 x 942 px; se ve a 940 x 820
-const LEFT = 70, TOP = 360, ESC = 940 / VW;
+const LEFT = 70, TOP = 334, ESC = 940 / VW;   // v6: la grabación sube 26 px (y 334 a 1154)
 const PIEZAS = '2', DIA = 22, HORA = '11:00 AM';
 
 (async () => {
@@ -77,7 +81,8 @@ const PIEZAS = '2', DIA = 22, HORA = '11:00 AM';
     .cal__month, .cal__month * { color: transparent !important; }
     .book__hint, .places, .book__note, .slots__head { display: none !important; }
     .slots { min-height: 360px; }   /* antes del día, el pie negro no sube a la vista */
-    html { scroll-behavior: auto !important; }` });
+    html { scroll-behavior: auto !important; }
+    .hdr.is-stuck { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }` });
   await p.evaluate(() => { for (const s of document.querySelectorAll('.step')) if (/where/i.test(s.innerText)) s.style.display = 'none'; });
   await p.waitForTimeout(1500);
 

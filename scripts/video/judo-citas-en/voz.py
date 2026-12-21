@@ -55,6 +55,9 @@ HUECO_ESP.update({6: 0.3, 9: 0.95})
 # quieto 2.5 s.
 ANCLA_BOOKS = 1.8
 HUECO_ESP.update({5: 0.34, 6: 0.26, 9: 0.48, 10: 0.32})
+# v6 (auditoría de la v5): 0.06 s más antes de «Order today» (el silencio queda
+# bajo 0.5 s): el corte al correo va antes de «Order» y APPROVED sigue quieto 1.5 s.
+HUECO_ESP.update({9: 0.54})
 CORRIGE = {"06": [["So,", 0.08, 0.31], ["what", 0.34, 0.88], ["do", 0.96, 1.26], ["you", 1.34, 1.55], ["pay?", 1.62, 2.10]]}
 COLA = 2.9   # el cierre queda quieto con la dirección después de la última palabra
 ATEMPO = 1.1

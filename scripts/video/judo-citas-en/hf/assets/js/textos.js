@@ -56,8 +56,10 @@ window.TEXTOS = {
     horas1: ["8:14 PM", "9:02 PM", "9:57 PM"],
     // 2. Otros negocios reservan (nombres genéricos, nunca un negocio real)
     // v5 (auditoría de la v4): el título dice lo mismo que la voz.
-    miami1: "In Miami, slow", miami2: "businesses *sink.*",
-    kicker2: "Faster businesses · 10:01 PM",
+    // v6 (auditoría de la v5): el título ya no repite el subtítulo («where slow
+    // businesses sink»): dice lo que se ve (otros reservan mientras esperas).
+    miami1: "Faster businesses", miami2: "book *while you wait.*",
+    kicker2: "Tonight · 10:01 PM",
     avisos2: [["Nail salon", "New booking: tomorrow, 9:30 AM"], ["Day spa", "New booking: tomorrow, 11:00 AM"], ["Barbershop", "New booking: tomorrow, 2:00 PM"]],
     // 3. El sitio real (Johan Moreno Tailoring, /appointment)
     // v5: el sitio es un ejemplo de nuestro trabajo; el precio va en su propia
@@ -65,7 +67,9 @@ window.TEXTOS = {
     real: "A booking site we built", dominio3: "johanmorenotailor.com",
     sello0: "YOUR WEBSITE", sello1: "DESIGN $0", sello2: "+ hosting $60/mo",
     // 4. Tus citas (servicios reales de Johan; la primera es la que se reservó: martes 22, 11:00 AM)
-    kicker4: "Your phone · Tuesday", titulo4: "New bookings", recien: "Just now",
+    // v6 (auditoría de la v5): es el calendario del dueño, no un aviso del
+    // teléfono ni «más reservas»: «Your calendar», «Booked online».
+    kicker4: "Your calendar · Tuesday", titulo4: "Booked online", recien: "Just booked",
     citas: [
       ["11:00 AM", "Carlos · Alterations"],
       ["9:00 AM", "Ana · Custom tailoring"],
@@ -87,7 +91,8 @@ window.TEXTOS = {
     sinPlazo: "No minimum term",
     // v4: el centro en tres tiempos (la pregunta, el precio, el aprobado), sin lista de pasos
     precioEt: "Hosting", precio: "$60/mo",
-    empieza: "Your $60/mo starts", borradorEt: "Your draft", aprobado: "APPROVED",
+    // v6: se lee entero sin sonido: «Your $60/mo starts when / your draft is APPROVED».
+    empieza: "Your $60/mo starts when", borradorEt: "your draft", es: "is", aprobado: "APPROVED",
     // 9. El correo (app genérica, modo oscuro)
     pidelo: "Order *today.*", menos: "Draft in under 1 day", buzon: "Inbox",
     cambios: "Up to 3 changes",
