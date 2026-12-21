@@ -57,6 +57,8 @@ export const VIDEOS_PORTADA: string[] = [
   "nvlabs.vercel.app",
   "marketter.app",
   "sofla-contractors.vercel.app",
+  "prime-imports-judomarketing.vercel.app",
+  "maybayker.vercel.app",
 ];
 
 export function videoDePortada(dominio: string): Trabajo["video"] {
@@ -96,6 +98,30 @@ export const PROYECTOS_FIJOS: {
   /** Si todavía está en desarrollo: sale marcado como vista previa. */
   enDesarrollo?: boolean;
 }[] = [
+  // Junior, 21 de diciembre de 2026: los dos «in progress», con su video.
+  // Nombre y rubro sacados de cada sitio (título, hero y «Cómo funciona»).
+  {
+    nombre: "Prime Imports & Motors",
+    dominio: "prime-imports-judomarketing.vercel.app",
+    url: "https://prime-imports-judomarketing.vercel.app",
+    categoria: "automotriz",
+    enDesarrollo: true,
+    descripcion: {
+      es: "Vehículos importados de EE. UU. y China en San Cristóbal, Venezuela. Se compra lo que ya está allá o se pre-ordena en origen y se paga por partes, todo en dólares y con el VIN de cada vehículo a la vista. La web está en español.",
+      en: "Vehicles imported from the U.S. and China in San Cristóbal, Venezuela. Buyers take one that is already there or pre-order it at the source and pay in installments, all in dollars with every vehicle's VIN visible. The site is in Spanish.",
+    },
+  },
+  {
+    nombre: "May Bakery",
+    dominio: "maybayker.vercel.app",
+    url: "https://maybayker.vercel.app",
+    categoria: "food",
+    enDesarrollo: true,
+    descripcion: {
+      es: "Repostería hecha a mano: tortas, cupcakes, galletas y pan en tandas pequeñas. Se pide en la web, se escoge el día y la hora, y se recoge en la tienda.",
+      en: "A handcrafted bakery: cakes, cupcakes, cookies and bread baked in small batches. Customers order on the site, choose a day and time, and pick up at the shop.",
+    },
+  },
   // Junior, 7 de diciembre de 2026: «agrega marketter.app a la lista de websites»
   {
     nombre: "Marketter",

@@ -76,9 +76,13 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
                 className="block aspect-[16/10] h-auto w-full object-cover object-top"
               />
             </span>
-            <span className="mt-2 block truncate text-sm font-semibold text-judo-fog/85">
-              {ficha.nombre}
-              {ficha.enDesarrollo && <span className="ml-1.5 text-xs font-medium text-judo-lilac">· {tp("wip")}</span>}
+            {/* El nombre se corta con «…» si es largo; la marca «en desarrollo»
+                se ve entera siempre (Prime Imports & Motors, 21 dic 2026). */}
+            <span className="mt-2 flex min-w-0 items-baseline text-sm font-semibold text-judo-fog/85">
+              <span className="truncate">{ficha.nombre}</span>
+              {ficha.enDesarrollo && (
+                <span className="ml-1.5 shrink-0 text-xs font-medium text-judo-lilac">· {tp("wip")}</span>
+              )}
             </span>
           </Link>
         ))

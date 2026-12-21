@@ -77,6 +77,10 @@ const SITIOS = [
   { dominio: "marketter.app", url: "https://marketter.app/" },
   // Junior, 7 de diciembre de 2026: «Sofla contractors no se mueve»
   { dominio: "sofla-contractors.vercel.app", url: "https://sofla-contractors.vercel.app/" },
+  // Junior, 21 de diciembre de 2026: los dos en desarrollo. Prime Imports solo
+  // existe en español; May Bakery tiene el inglés en /en.
+  { dominio: "prime-imports-judomarketing.vercel.app", url: "https://prime-imports-judomarketing.vercel.app/", saltar: 0.15 },
+  { dominio: "maybayker.vercel.app", url: "https://maybayker.vercel.app/en" },
 ];
 
 // Fuera a propósito (se quedan con su foto): vanventuremia.com y
