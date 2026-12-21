@@ -4,6 +4,9 @@ import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
 import PortfolioGrid from "@/components/PortfolioGrid";
 import Icono, { type IconName } from "@/components/Icono";
+import TresCaminos from "@/components/TresCaminos";
+import { dictCaminos, RUTA_CAMINO } from "@/content/caminos";
+import { DESDE_JUDITOS } from "@/content/juditos";
 import {
   AREA_INTERNACIONAL,
   AREA_LANDING,
@@ -23,6 +26,7 @@ import {
   mesesGratisPagoUnico,
   pagoUnico,
   pagoUnicoTexto,
+  PLAN_CITAS,
   precio,
   precioTexto,
   PRECIO_DIAGNOSTICO,
@@ -47,6 +51,14 @@ import {
  * de arriba es el diagnóstico de $99 y la videollamada va de segunda (textos de
  * src/content/servicios.ts); solo la de Miami declara Miami y el sur de
  * Florida como área, las otras dos EE. UU. y Latinoamérica.
+ *
+ * Desde el 21 de diciembre de 2026 (src/content/caminos.ts): el camino de
+ * venta de los websites son tres, borrador gratis, diagnóstico de $99 o Plan
+ * Citas de $60/mes. El botón de arriba lleva a esos tres (#empezar, justo
+ * debajo). «Páginas web con citas» vende el Plan Citas (precio y botón a
+ * /booking-site) y deja el Esencial para cobros, tienda o más páginas; las
+ * otras dos enseñan el precio del Esencial con su garantía y su botón lleva
+ * al borrador gratis, no al pago.
  *
  * Solo se afirma lo que se puede probar: nada de cifras de resultados ni de
  * reseñas, y cada ejemplo dice lo que se ve en su sitio en vivo.
@@ -76,10 +88,17 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
       .replaceAll("{oneTime}", pagoUnicoTexto("essential") ?? "")
       .replaceAll("{free}", String(mesesGratisPagoUnico("essential")))
       .replaceAll("{diagnostic}", usd(PRECIO_DIAGNOSTICO))
-      .replaceAll("{days}", String(DIAS_DIAGNOSTICO));
+      .replaceAll("{days}", String(DIAS_DIAGNOSTICO))
+      .replaceAll("{citas}", usd(PLAN_CITAS.mensual))
+      .replaceAll("{dominio}", usd(PLAN_CITAS.dominio))
+      .replaceAll("{textos}", String(PLAN_CITAS.textosMes))
+      .replaceAll("{cambios}", String(PLAN_CITAS.cambios))
+      .replaceAll("{juditos}", DESDE_JUDITOS);
+  const esCitas = landing === "bookingWebsites";
+  const caminos = dictCaminos(locale);
 
   const confianza = t.raw("trust") as string[];
-  const grupos = t.raw("included") as Grupo[];
+  const grupos = (t.raw("included") as Grupo[]).map((g) => ({ title: g.title, items: g.items.map(llenar) }));
   const faq = (t.raw("faq") as Pregunta[]).map((f) => ({ q: f.q, a: llenar(f.a) }));
   const ejemplos = ejemplosDe(landing);
   const otras = LANDINGS.filter((l) => l !== landing);
@@ -96,25 +115,39 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
         "@id": `${url}#service`,
         name: t("title"),
         serviceType: t("serviceType"),
-        description: t("intro"),
+        description: llenar(t.raw("intro") as string),
         url,
         inLanguage: es ? "es" : "en",
         availableLanguage: ["en", "es"],
         provider: { "@id": `${SITE_URL}/#business` },
         areaServed: AREA_LANDING[landing] === "miami" ? AREA_MIAMI : AREA_INTERNACIONAL,
-        offers: {
-          "@type": "Offer",
-          name: planes("essential.name"),
-          price: String(precio("essential")),
-          priceCurrency: "USD",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: String(precio("essential")),
-            priceCurrency: "USD",
-            unitCode: "MON",
-          },
-          url,
-        },
+        offers: esCitas
+          ? {
+              "@type": "Offer",
+              name: es ? "Hosting mensual del Plan Citas (diseño $0)" : "Booking Plan monthly hosting ($0 design)",
+              price: String(PLAN_CITAS.mensual),
+              priceCurrency: "USD",
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: String(PLAN_CITAS.mensual),
+                priceCurrency: "USD",
+                unitCode: "MON",
+              },
+              url: urlDe("citas", locale),
+            }
+          : {
+              "@type": "Offer",
+              name: planes("essential.name"),
+              price: String(precio("essential")),
+              priceCurrency: "USD",
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: String(precio("essential")),
+                priceCurrency: "USD",
+                unitCode: "MON",
+              },
+              url,
+            },
       },
       {
         "@type": "FAQPage",
@@ -156,16 +189,17 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
           className="hero-in mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-judo-fog/70"
           style={{ animationDelay: "calc(var(--tiempo) * 2)" }}
         >
-          {j(t("intro"))}
+          {j(llenar(t.raw("intro") as string))}
         </p>
         <div
           className="hero-in mx-auto mt-8 flex max-w-md flex-col items-center gap-2 sm:max-w-none sm:flex-row sm:justify-center sm:gap-6"
           style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
         >
           <div className="w-full sm:w-80">
-            <Link href="/diagnostic" className="svc-btn">
-              {llenar(comun.diagnosticCta)}&nbsp;→
-            </Link>
+            {/* Los tres caminos van justo debajo (Junior, 21 dic 2026) */}
+            <a href="#empezar" className="svc-btn">
+              {caminos.irA}&nbsp;↓
+            </a>
           </div>
           <Link href={{ pathname: "/contact", hash: "agendar" }} className={enlaceDiscreto}>
             {comun.callCta}
@@ -182,6 +216,9 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
           ))}
         </ul>
       </section>
+
+      {/* ── LOS TRES CAMINOS (#empezar) ──────────────────────────────── */}
+      <TresCaminos locale={locale} conNota={!esCitas} />
 
       {/* ── LA PRUEBA: sitios reales, en vivo ─────────────────────────── */}
       <section id="ejemplos" className="svc svc-websites mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6">
@@ -233,51 +270,73 @@ export default async function LandingNicho({ landing, locale }: { landing: Landi
         </div>
       </section>
 
-      {/* ── PRECIO: el del Website Esencial, de pricing.json ─────────── */}
+      {/* ── PRECIO: el Plan Citas en «con citas»; el Esencial en las otras ── */}
       <section className="svc svc-websites mx-auto max-w-6xl px-6 py-14">
         <Reveal>
           <div className="svc-card p-7 sm:p-9">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.3fr_1fr] md:items-center">
               <div>
                 <span className="svc-tag">
-                  <Icono nombre="navegador" tamano={14} /> {c("priceKicker")}
+                  <Icono nombre={esCitas ? "calendario" : "navegador"} tamano={14} /> {c("priceKicker")}
                 </span>
-                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(t("priceTitle"))}</h2>
-                <p className="mt-3 text-pretty text-judo-fog/70">{j(t("priceSub"))}</p>
-                <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-                  {(s.raw("essential.features") as string[]).map((f) => (
-                    <li key={f} className="svc-check text-sm text-judo-fog/80">
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 text-sm text-pretty text-judo-fog/55">{j(c("complexNote"))}</p>
-              </div>
-              <div className="text-center md:text-left">
-                <p className="text-sm font-semibold text-judo-fog/70">{planes("essential.name")}</p>
-                <p className="mt-1">
-                  <span className="align-top text-sm text-judo-fog/50">{s("from")} </span>
-                  <span className="display-num text-5xl font-bold">{precioTexto("essential")}</span>
-                  <span style={{ color: "var(--svc-luz)" }}>{s("perMonth")}</span>
-                </p>
-                <p className="mt-1 text-sm text-judo-fog/55">
-                  {cuotaInicio("essential") > 0
-                    ? s("setupFee", { fee: cuotaInicioTexto("essential") })
-                    : s("noSetupFee")}
-                </p>
-                {pagoUnico("essential") && (
-                  <p className="mt-2 text-sm font-medium text-pretty" style={{ color: "var(--svc-luz)" }}>
-                    {s("oneTime", {
-                      total: pagoUnicoTexto("essential")!,
-                      free: mesesGratisPagoUnico("essential"),
-                    })}
-                  </p>
+                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(llenar(t.raw("priceTitle") as string))}</h2>
+                <p className="mt-3 text-pretty text-judo-fog/70">{j(llenar(t.raw("priceSub") as string))}</p>
+                {esCitas ? (
+                  <p className="mt-6 text-sm text-pretty text-judo-fog/55">{j(llenar(t.raw("priceMore") as string))}</p>
+                ) : (
+                  <>
+                    <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                      {(s.raw("essential.features") as string[]).map((f) => (
+                        <li key={f} className="svc-check text-sm text-judo-fog/80">
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-6 text-sm text-pretty text-judo-fog/55">{j(c("complexNote"))}</p>
+                  </>
                 )}
-                <Link href={{ pathname: "/pay", query: { plan: "essential" } }} className="svc-btn mt-6">
-                  {s("start")}&nbsp;→
-                </Link>
-                <p className="mt-3 text-xs text-pretty text-judo-fog/50">{j(c("priceNote"))}</p>
               </div>
+              {esCitas ? (
+                <div className="text-center md:text-left">
+                  <p className="text-sm font-semibold text-judo-fog/70">{caminos.planCitas}</p>
+                  <p className="mt-1">
+                    <span className="display-num text-5xl font-bold">{usd(PLAN_CITAS.mensual)}</span>
+                    <span style={{ color: "var(--svc-luz)" }}>{s("perMonth")}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-pretty text-judo-fog/55">{caminos.disenoCero}</p>
+                  <Link href={RUTA_CAMINO.citas} className="svc-btn mt-6">
+                    {caminos.caminos[2].cta}&nbsp;→
+                  </Link>
+                </div>
+              ) : (
+                <div className="text-center md:text-left">
+                  <p className="text-sm font-semibold text-judo-fog/70">{planes("essential.name")}</p>
+                  <p className="mt-1">
+                    <span className="align-top text-sm text-judo-fog/50">{s("from")} </span>
+                    <span className="display-num text-5xl font-bold">{precioTexto("essential")}</span>
+                    <span style={{ color: "var(--svc-luz)" }}>{s("perMonth")}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-judo-fog/55">
+                    {cuotaInicio("essential") > 0
+                      ? s("setupFee", { fee: cuotaInicioTexto("essential") })
+                      : s("noSetupFee")}
+                  </p>
+                  {pagoUnico("essential") && (
+                    <p className="mt-2 text-sm font-medium text-pretty" style={{ color: "var(--svc-luz)" }}>
+                      {s("oneTime", {
+                        total: pagoUnicoTexto("essential")!,
+                        free: mesesGratisPagoUnico("essential"),
+                      })}
+                    </p>
+                  )}
+                  {/* La garantía que ya existe, junto al precio */}
+                  <p className="mt-3 text-sm font-semibold text-pretty text-judo-fog/75">{j(c("priceNote"))}</p>
+                  {/* El camino de venta es el borrador gratis, no el pago directo */}
+                  <Link href={RUTA_CAMINO.borrador} className="svc-btn mt-6">
+                    {caminos.caminos[0].cta}&nbsp;→
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </Reveal>

@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
 import PortfolioGrid from "@/components/PortfolioGrid";
 import Icono, { type IconName } from "@/components/Icono";
+import TresCaminos from "@/components/TresCaminos";
+import { dictCaminos } from "@/content/caminos";
 import { AREA_INTERNACIONAL, RUTA_LANDING, sinPalabraSola as j, trabajosDe } from "@/content/landings";
 import { COMUN, FICHAS, llenar, paginaDe, RUTA_SERVICIO, SERVICIOS, type Servicio } from "@/content/servicios";
 import { SITE_URL, urlDe } from "@/lib/seo";
@@ -63,6 +65,9 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
   const ejemplos = ficha.ejemplos ? trabajosDe(ficha.ejemplos) : [];
   const hermanas = SERVICIOS.filter((s) => s !== servicio);
   const cta = llenar(c.diagnosticCta);
+  // Diseño de páginas web: el camino de venta son los tres caminos (Junior,
+  // 21 dic 2026; src/content/caminos.ts), no «tres pasos con el diagnóstico».
+  const esWeb = servicio === "websiteDesign";
 
   // El precio que se ve, si la página lo lleva: siempre de pricing.json.
   const oferta =
@@ -155,9 +160,15 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
           style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
         >
           <div className="w-full sm:w-80">
-            <Link href="/diagnostic" className="svc-btn">
-              {cta}&nbsp;→
-            </Link>
+            {esWeb ? (
+              <a href="#empezar" className="svc-btn">
+                {dictCaminos(locale).irA}&nbsp;↓
+              </a>
+            ) : (
+              <Link href="/diagnostic" className="svc-btn">
+                {cta}&nbsp;→
+              </Link>
+            )}
           </div>
           <Link href={{ pathname: "/contact", hash: "agendar" }} className={enlaceDiscreto}>
             {c.callCta}
@@ -174,6 +185,8 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
           ))}
         </ul>
       </section>
+
+      {esWeb && <TresCaminos locale={locale} />}
 
       {/* ── LA PRUEBA: sitios reales, en vivo ─────────────────────────── */}
       {t.examples && ejemplos.length > 0 && (
@@ -284,6 +297,10 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
                             .replace("{free}", String(mesesGratisPagoUnico(ficha.precio)))}
                         </p>
                       )}
+                      {/* La garantía que ya existe (FAQ), junto al precio del website */}
+                      {ficha.precio === "essential" && (
+                        <p className="mt-3 text-sm font-semibold text-pretty text-judo-fog/75">{c.guarantee}</p>
+                      )}
                     </>
                   )}
                 </div>
@@ -295,6 +312,8 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
 
       {/* ── CÓMO EMPEZAMOS y el diagnóstico ──────────────────────────── */}
       <section className="svc svc-diag mx-auto max-w-6xl px-6 py-14">
+        {!esWeb && (
+          <>
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="svc-tag">
             <Icono nombre="brujula" tamano={14} /> {c.stepsKicker}
@@ -317,8 +336,10 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
             </li>
           ))}
         </ol>
+          </>
+        )}
 
-        <Reveal className="mt-8">
+        <Reveal className={esWeb ? "" : "mt-8"}>
           <div className="svc-card p-7 sm:p-9">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
               <div>

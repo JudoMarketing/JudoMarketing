@@ -21,11 +21,39 @@
   "_pagoUnico": "El año completo de una vez: los 12 meses del contrato por el precio de 10 (ahorra 2 meses) y sin cuota de inicio. Esencial $2,500 y Apps $4,500 (Junior, 14 de noviembre de 2026). La alternativa es pagarlo en 12 cuotas mensuales más la cuota de inicio.",
   "extras": {
     "juditoads": 40,
-    "asistente": 60,
-    "asistentePro": 100,
     "hosting": 30
   },
-  "_extras": "Junior, 25 de noviembre de 2026: JuditoADS $40 al mes, los asistentes (Juditos) $60 al mes y Juditos Pro $100 al mes (antes $20, $25 y $60). Son negocios aparte que Judo Marketing administra: el cobro vive en sus apps y aquí se copia para el sitio, los documentos y el chat. Desde el 14 de diciembre de 2026, JuditoADS es una de las cuatro cajas de /services; Juditos solo se enlaza desde el header.",
+  "_extras": "JuditoADS $40 al mes (Junior, 25 de noviembre de 2026) y hosting de $30 al mes para quien terminó sus 12 meses. Desde el 14 de diciembre de 2026, JuditoADS es una de las cuatro cajas de /services. Los precios de Juditos ya no van aquí: están en el bloque «juditos» (21 de diciembre de 2026).",
+  "juditos": {
+    "planes": {
+      "contesta": {
+        "precio": 35,
+        "conversaciones": 300,
+        "canales": 1
+      },
+      "agenda": {
+        "precio": 59,
+        "conversaciones": 800,
+        "canales": 4
+      },
+      "pro": {
+        "precio": 79,
+        "conversaciones": 1000,
+        "canales": 4
+      }
+    },
+    "bloque": {
+      "conversaciones": 250,
+      "precio": 10,
+      "precioPro": 15
+    },
+    "instalacion": {
+      "precio": 99,
+      "precioPro": 149
+    },
+    "diasHabiles": 3
+  },
+  "_juditos": "Junior, 21 de diciembre de 2026: los agentes de IA («Automations and live virtual agents») son Juditos, y se cobran por conversaciones al mes (una persona en un día cuenta como una conversación). Contesta $35/mes, 300 conversaciones, 1 canal. Agenda y vende (el recomendado) $59/mes, 800 conversaciones, Instagram, Facebook, WhatsApp y el chat del website, y agenda citas. Pro $79/mes, 1,000 conversaciones, todo lo anterior. Extras: bloques de 250 conversaciones por $10 ($15 en Pro), con aviso antes de cobrar. Instalación $99 ($149 en Pro), gratis en Agenda y vende para quien ya tiene website con Judo. Se paga primero y el Judito contesta en menos de 3 días hábiles. Antes: $60 y Pro $100 (25 nov). La página /juditos vive en otro repo: el texto para alinearla está en docs/vendito/para-juditos.md.",
   "cuotaInicio": {
     "essential": 500,
     "complex": 0,

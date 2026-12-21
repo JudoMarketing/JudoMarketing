@@ -73,18 +73,23 @@ Checkout.
 1. El cliente ve el video, entra a `/citas` y toca **Pide tu website de
    citas**.
 2. Llena el cuestionario (9 pasos, unos 5 minutos). Su avance se guarda en su
-   teléfono: si se va y vuelve, sigue donde lo dejó.
-3. Al terminar, **se guarda el pedido y te llega un correo** con todo (y un
-   texto a tu teléfono si está configurado). Ahí todavía no pagó: si no
-   termina, en la pestaña Citas sale en amarillo como «Sin tarjeta».
-   **Llámale en la primera hora**: es cuando más cierra.
+   teléfono: si se va y vuelve, sigue donde lo dejó. **En el paso 1 pone su
+   nombre y su teléfono**, y al pasar ese paso te llega un correo
+   («empezó el pedido», `/api/citas/contacto`): si no termina, ya tienes a
+   quién llamar (desde el 21 dic 2026).
+3. Al terminar, **se guarda el pedido y te llega un correo** con todo. Ahí
+   todavía no pagó: si no termina, en la pestaña Citas sale en amarillo como
+   «Sin tarjeta». **Llámale en la primera hora**: es cuando más cierra. El
+   **texto a tu teléfono** llega solo en el paso 5, cuando Stripe confirma
+   (Junior, 21 dic 2026: texto solo con pago; `docs/COBROS.md`).
 4. Stripe:
    - **Sin dominio:** paga $20 y Stripe guarda su tarjeta.
    - **Con dominio:** no paga nada; solo guarda la tarjeta.
    La página de Stripe dice «Hoy pagas $20» o «Hoy no pagas nada», que el
    borrador llega en menos de 1 día y que los $60 empiezan al aprobar.
 5. Cuando Stripe confirma, el pedido pasa a **«Listo para el borrador»**, al
-   cliente le llega «Recibimos tu pedido» y a ti el aviso con todo.
+   cliente le llega «Recibimos tu pedido» y a ti el aviso con todo, por correo
+   y por texto.
 
 ## El día a día de cada pedido (pestaña Citas)
 

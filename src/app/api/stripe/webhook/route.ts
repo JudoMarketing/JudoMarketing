@@ -16,13 +16,20 @@
 //   eventos: invoice.payment_failed, customer.subscription.deleted,
 //   invoice.paid y checkout.session.completed (diagnóstico y Plan Citas)
 // y el "Signing secret" (whsec_...) va en Vercel como STRIPE_WEBHOOK_SECRET.
+//
+// Texto al teléfono de Junior (Junior, 21 dic 2026): SOLO aquí, cuando hay un
+// pago confirmado o una tarjeta guardada (diagnóstico pagado, Plan Citas
+// completado, un plan pagado desde /pay), más los avisos operativos de cobros
+// y apagado (src/lib/cobros.ts, src/lib/sitios.ts). Formularios, chat y
+// videollamadas avisan solo por correo. docs/COBROS.md, «Avisos a Junior por
+// texto».
 
 import { avisarPorTexto } from "@/lib/texto";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { lineasDiagnostico } from "@/lib/diagnostico";
-import { DIAS_DIAGNOSTICO } from "@/lib/pricing";
+import { DIAS_DIAGNOSTICO, PLANES } from "@/lib/pricing";
 import { avisarCliente } from "@/lib/cobros";
 import { encenderSiPago } from "@/lib/sitios";
 import { correoConfirmacion, leerPedido, resumenPedido, supaCitas } from "@/lib/citas";
@@ -81,6 +88,35 @@ export async function POST(req: NextRequest) {
   // ── Plan Citas: guardó la tarjeta (y pagó $20 si no tenía dominio) ──
   if (evento.type === "checkout.session.completed" && (evento.data.object as Stripe.Checkout.Session).metadata?.plan === "citas") {
     return citasCompletado(stripe, evento.data.object as Stripe.Checkout.Session);
+  }
+
+  // ── Pagaron un plan desde /pay (Esencial, Complejo o Apps; mensual o pago
+  //    único): correo y texto a Junior. Es un cobro confirmado (Junior, 21 dic
+  //    2026: el texto llega solo cuando el cliente paga o cierra).
+  if (evento.type === "checkout.session.completed") {
+    const s = evento.data.object as Stripe.Checkout.Session;
+    const plan = s.metadata?.plan;
+    // Solo los planes de este sitio: la misma cuenta de Stripe cobra JuditoADS
+    // y Juditos, que avisan desde sus propias apps.
+    if (plan && (PLANES as readonly string[]).includes(plan) && s.metadata?.producto !== "diagnostico") {
+      if (s.payment_status !== "paid") return NextResponse.json({ ok: true, ignorado: "sin pagar todavía" });
+      const quien = s.customer_details?.name || s.customer_details?.email || "Alguien";
+      const modo = s.metadata?.modalidad === "unico" ? "el año completo (pago único)" : "la suscripción mensual";
+      const nombrePlan = plan === "essential" ? "Website Esencial" : plan === "apps" ? "App de teléfono" : plan === "complex" ? "Website Complejo" : plan;
+      const fallo = await avisar(
+        `✅ Pagó ${nombrePlan} · ${quien} · ${dinero(s.amount_total, s.currency)}`,
+        `Pagaron el ${nombrePlan}`,
+        "Junior:",
+        [
+          `<b>${escaparHtml(quien)}</b> pagó ${modo} del ${nombrePlan}: ${dinero(s.amount_total, s.currency)}.`,
+          `Correo: ${escaparHtml(s.customer_details?.email ?? "sin correo")}${s.customer_details?.phone ? ` · Tel ${escaparHtml(s.customer_details.phone)}` : ""}.`,
+          "Después del pago lo mandamos al formulario de arranque: sus datos llegan a la pestaña Formularios del portal.",
+        ],
+        typeof s.customer === "string" ? `https://dashboard.stripe.com/customers/${s.customer}` : undefined
+      );
+      await avisarPorTexto(`Judo: ✅ ${quien} pagó ${nombrePlan} (${dinero(s.amount_total, s.currency)}, ${s.metadata?.modalidad === "unico" ? "pago único" : "mensual"}).`);
+      return NextResponse.json({ ok: true, plan, avisado: !fallo });
+    }
   }
 
   // ── Pagaron el Full Diagnostic: los datos del negocio vienen en la metadata ──

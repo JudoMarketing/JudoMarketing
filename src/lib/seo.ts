@@ -1,6 +1,8 @@
-import { DIAS_DIAGNOSTICO, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
+import { DIAS_DIAGNOSTICO, PLAN_CITAS, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
 import type { Metadata } from "next";
 import { dictCitas } from "@/content/citas";
+import { dictBorrador } from "@/content/borrador";
+import { DESDE_JUDITOS } from "@/content/juditos";
 
 /**
  * SEO por página: título único con keywords, descripción, canonical y
@@ -24,6 +26,8 @@ type PageKey =
   | "bookingWebsites"
   // Plan Citas (docs/CITAS.md, 19 dic 2026)
   | "citas"
+  // Borrador gratis, uno de los tres caminos de los websites (21 dic 2026)
+  | "borrador"
   // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, 14 dic 2026)
   | "seo"
   | "googleAds"
@@ -45,6 +49,7 @@ const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   restaurantWebsites: { en: "/restaurant-websites", es: "/es/paginas-web-restaurantes" },
   bookingWebsites: { en: "/booking-websites", es: "/es/paginas-web-con-citas" },
   citas: { en: "/booking-site", es: "/es/citas" },
+  borrador: { en: "/free-draft", es: "/es/borrador-gratis" },
   seo: { en: "/seo", es: "/es/posicionamiento-web" },
   googleAds: { en: "/google-ads", es: "/es/publicidad-en-google" },
   socialAds: { en: "/social-media-ads", es: "/es/anuncios-en-redes-sociales" },
@@ -61,6 +66,7 @@ export function urlDe(page: PageKey | "home", locale: string): string {
 const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: string }>> = {
   // Plan Citas: los textos viven con los de la página (src/content/citas.ts).
   citas: { en: dictCitas("en").meta, es: dictCitas("es").meta },
+  borrador: { en: dictBorrador("en").meta, es: dictBorrador("es").meta },
   // Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, sección 3, 14
   // dic 2026): sin Miami, la búsqueda al principio, título de 60 caracteres o
   // menos y descripción de 155 o menos. Los precios salen de pricing.json.
@@ -154,11 +160,11 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
   bookingWebsites: {
     es: {
       title: "Página Web con Sistema de Citas | Judo Marketing",
-      description: `Página web con sistema de citas para barberías, salones, clínicas y terapias. Tu cliente elige día y hora. Desde ${precioDesde()} al mes, en español y en inglés.`,
+      description: `Página web con sistema de citas para barberías, salones, clínicas y terapias. Diseño $0 y ${usd(PLAN_CITAS.mensual)} al mes, con recordatorio por texto. En español y en inglés.`,
     },
     en: {
       title: "Websites with Online Booking for Businesses | Judo Marketing",
-      description: `Websites with online booking for barbershops, salons, clinics and therapists. Customers pick a day and time. From ${precioDesde()} a month, in English and Spanish.`,
+      description: `Websites with online booking for barbershops, salons, clinics and therapists. $0 design and ${usd(PLAN_CITAS.mensual)} a month, with text reminders. English and Spanish.`,
     },
   },
   mentalHealth: {
@@ -175,12 +181,12 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
     es: {
       title: "SEO, Anuncios, Páginas Web y Apps | Judo Marketing",
       description:
-        `Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)} con estrategia, JuditoADS a ${usd(PRECIO_JUDITOADS)} al mes, páginas web desde ${precioDesde()} al mes, apps, y agentes virtuales para negocios.`,
+        `Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)} con estrategia, JuditoADS a ${usd(PRECIO_JUDITOADS)} al mes, páginas web, apps y agentes virtuales Juditos desde ${DESDE_JUDITOS} al mes.`,
     },
     en: {
       title: "SEO, Paid Ads, Websites and Apps | Judo Marketing",
       description:
-        `A ${usd(PRECIO_DIAGNOSTICO)} diagnostic with your strategy, JuditoADS at ${usd(PRECIO_JUDITOADS)} a month, websites from ${precioDesde()} a month, apps, and virtual agents for businesses.`,
+        `A ${usd(PRECIO_DIAGNOSTICO)} diagnostic with your strategy, JuditoADS at ${usd(PRECIO_JUDITOADS)} a month, websites, apps and Juditos virtual agents from ${DESDE_JUDITOS} a month.`,
     },
   },
   // El diagnóstico se busca como «website audit», «SEO audit», «auditoría

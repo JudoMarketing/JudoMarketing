@@ -14,6 +14,8 @@
  * - El logo y las fotos se suben con un permiso de un solo uso que da el
  *   servidor (/api/citas/subir). Si la subida no está disponible, se dice y
  *   se puede seguir: se mandan después por correo.
+ * - Al pasar el paso 1 (negocio, nombre y teléfono), /api/citas/contacto le
+ *   avisa a Junior por correo: si no termina, ya tiene cómo llamarle.
  * - Al final, /api/citas/pedido guarda, avisa y devuelve el pago de Stripe.
  *   El monto ($20 o $0) lo decide el servidor.
  *
@@ -49,6 +51,8 @@ import {
 } from "@/lib/citas-datos";
 
 const CLAVE = "judo-citas-pedido-v1";
+/** El teléfono del último contacto del paso 1 que ya se avisó (para no repetir). */
+const CLAVE_CONTACTO = "judo-citas-contacto-v1";
 type F = DictCitas["form"];
 
 function Etiqueta({ texto, requerido, opcional, ayuda, htmlFor }: { texto: string; requerido?: boolean; opcional?: string; ayuda?: string; htmlFor?: string }) {
@@ -285,8 +289,32 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
       setMostrarFaltas(true);
       return;
     }
+    if (paso === 1) avisarContacto();
     setMostrarFaltas(false);
     setPaso((p) => Math.min(TOTAL_PASOS, p + 1));
+  };
+
+  // El contacto del paso 1, guardado apenas lo pone (Junior, 21 dic 2026):
+  // si no termina, a Junior le llega un correo con su nombre y teléfono para
+  // ayudarle. Una vez por teléfono en este dispositivo; nunca frena el paso.
+  const avisarContacto = () => {
+    const tel = datos.telefono.replace(/\D/g, "");
+    try {
+      if (localStorage.getItem(CLAVE_CONTACTO) === tel) return;
+      localStorage.setItem(CLAVE_CONTACTO, tel);
+    } catch {
+      /* sin almacenamiento: se avisa igual */
+    }
+    void fetch("/api/citas/contacto", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        locale,
+        trampa,
+        datos: { negocio: datos.negocio, tipo: datos.tipo, ciudad: datos.ciudad, contacto: datos.contacto, telefono: datos.telefono },
+      }),
+      keepalive: true,
+    }).catch(() => {});
   };
   const atras = () => {
     setMostrarFaltas(false);
@@ -382,6 +410,19 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
             <Campo etiqueta={t.negocio} valor={datos.negocio} onChange={(v) => set("negocio", v)} requerido invalido={falta("negocio")} autoComplete="organization" />
             <Campo etiqueta={t.tipo} ayuda={t.tipoAyuda} valor={datos.tipo} onChange={(v) => set("tipo", v)} requerido invalido={falta("tipo")} lista={t.tipos} />
             <Campo etiqueta={t.ciudad} valor={datos.ciudad} onChange={(v) => set("ciudad", v)} requerido invalido={falta("ciudad")} autoComplete="address-level2" />
+            <Campo etiqueta={t.contacto} valor={datos.contacto} onChange={(v) => set("contacto", v)} requerido invalido={falta("contacto")} autoComplete="name" />
+            <Campo
+              etiqueta={t.telefono}
+              ayuda={t.telefonoAyuda}
+              valor={datos.telefono}
+              onChange={(v) => set("telefono", v)}
+              requerido
+              invalido={falta("telefono")}
+              tipo="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+1 305 555 0123"
+            />
           </>
         )}
 
@@ -577,8 +618,6 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
 
         {paso === 6 && (
           <>
-            <Campo etiqueta={t.contacto} valor={datos.contacto} onChange={(v) => set("contacto", v)} requerido invalido={falta("contacto")} autoComplete="name" />
-            <Campo etiqueta={t.telefono} valor={datos.telefono} onChange={(v) => set("telefono", v)} requerido invalido={falta("telefono")} tipo="tel" inputMode="tel" autoComplete="tel" placeholder="+1 305 555 0123" />
             <Campo etiqueta={t.correo} ayuda={t.correoAyuda} valor={datos.correo} onChange={(v) => set("correo", v)} requerido invalido={falta("correo")} tipo="email" inputMode="email" autoComplete="email" />
             <Campo etiqueta={t.calendario} ayuda={t.calendarioAyuda} opcional={t.opcional} valor={datos.calendario} onChange={(v) => set("calendario", v)} invalido={falta("calendario")} tipo="email" inputMode="email" />
           </>

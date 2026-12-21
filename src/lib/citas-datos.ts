@@ -105,9 +105,13 @@ export function faltaEnPaso(paso: number, d: DatosCitas): string[] {
   const vacio = (s: string) => !s.trim();
   switch (paso) {
     case 1:
+      // Nombre y teléfono van aquí desde el 21 dic 2026: así, si no termina,
+      // Junior ya tiene cómo llamarle (/api/citas/contacto, aviso por correo).
       if (vacio(d.negocio)) f.push("negocio");
       if (vacio(d.tipo)) f.push("tipo");
       if (vacio(d.ciudad)) f.push("ciudad");
+      if (vacio(d.contacto)) f.push("contacto");
+      if (numeroDigitos(d.telefono) < 10 || numeroDigitos(d.telefono) > 15) f.push("telefono");
       break;
     case 2:
       if (!d.tieneDominio) f.push("tieneDominio");
@@ -128,9 +132,7 @@ export function faltaEnPaso(paso: number, d: DatosCitas): string[] {
       if (vacio(d.direccion)) f.push("direccion");
       break;
     case 6:
-      if (numeroDigitos(d.telefono) < 10 || numeroDigitos(d.telefono) > 15) f.push("telefono");
       if (!CORREO_RE.test(d.correo.trim())) f.push("correo");
-      if (vacio(d.contacto)) f.push("contacto");
       if (d.calendario.trim() && !CORREO_RE.test(d.calendario.trim())) f.push("calendario");
       break;
     case 9:

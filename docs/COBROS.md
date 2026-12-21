@@ -107,6 +107,31 @@ Para que funcione, en Stripe:
   sumar la deuda.
 - **Quien paga por factura** (send_invoice) tiene 1 día para pagar, no 30.
 
+## Avisos a Junior por texto (Junior, 21 de diciembre de 2026)
+
+«Envíame notificación por texto solo cuando cierre o complete con un pago.»
+El texto al teléfono de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale
+**solo** cuando hay un pago confirmado o una tarjeta guardada, y de un solo
+lugar: el webhook de Stripe (`src/app/api/stripe/webhook/route.ts`).
+
+| Sale texto | Cuándo |
+| --- | --- |
+| Diagnóstico de $99 pagado | `checkout.session.completed`, `producto: diagnostico`, `paid` |
+| Plan Citas completado | `checkout.session.completed`, `plan: citas` (pagó $20 o guardó la tarjeta) |
+| Plan pagado desde /pay | `checkout.session.completed`, `plan` Esencial, Complejo o Apps, `paid` |
+| Último aviso de cobro | `src/lib/cobros.ts` (operativo, se queda) |
+| Website apagado por impago | `src/lib/sitios.ts` (operativo, se queda) |
+
+**No** sale texto (solo correo, como antes): el pedido del Plan Citas antes
+de pagar (`/api/citas/pedido`), el contacto del paso 1 del cuestionario
+(`/api/citas/contacto`), el borrador gratis (`/api/borrador`), el chat de la
+mascota cuando piden una persona (`src/lib/chat-herramientas.ts`) y la
+videollamada agendada (`src/lib/agendar.ts`). Los correos a admin siguen
+saliendo igual en todos esos casos.
+
+Si se agrega un cobro nuevo, su texto va en el webhook, después de confirmar
+el pago, nunca en la ruta que abre el pago.
+
 ## Quién recibe los correos
 
 Desde el 23 de noviembre de 2026, **el cliente** (con copia oculta a admin).

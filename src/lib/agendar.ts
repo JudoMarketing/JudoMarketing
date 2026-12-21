@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { avisarPorTexto } from "@/lib/texto";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { limitePorIp } from "@/lib/limite";
 import {
@@ -213,10 +212,8 @@ export async function agendarCita(datos: DatosCita, ip: string): Promise<Resulta
   } catch (fallo) {
     console.error("cita guardada pero el aviso no salió:", fallo);
   }
-  // Y un texto al teléfono de Junior (src/lib/texto.ts; no hace nada si no está configurado).
-  await avisarPorTexto(
-    `Judo: videollamada agendada con ${nombre}, ${fechaLegible(inicio, "es")} (hora de Miami). ${telefono ? `Tel ${telefono} · ` : ""}${correo}.${nota ? ` ${nota}` : ""}`
-  );
+  // Sin texto al teléfono de Junior (21 dic 2026): agendar no es pagar. El
+  // aviso de la cita le llega por correo (avisarPorCorreo, arriba).
 
   return { ok: true, id: cita.id as string, inicio, meet: aviso.meet, google: aviso.google };
 }

@@ -4,7 +4,9 @@ import {
   cuotaInicioTexto,
   DIAS_DIAGNOSTICO,
   mesesGratisPagoUnico,
+  JUDITOS,
   pagoUnicoTexto,
+  PLAN_CITAS,
   precioTexto,
   PRECIO_DIAGNOSTICO,
   PRESUPUESTO_MINIMO_ANUNCIOS,
@@ -95,7 +97,9 @@ export function llenar(texto: string): string {
     .replaceAll("{apps}", precioTexto("apps"))
     .replaceAll("{appsSetup}", cuotaInicioTexto("apps"))
     .replaceAll("{appsOneTime}", pagoUnicoTexto("apps") ?? "")
-    .replaceAll("{appsFree}", String(mesesGratisPagoUnico("apps")));
+    .replaceAll("{appsFree}", String(mesesGratisPagoUnico("apps")))
+    .replaceAll("{citas}", usd(PLAN_CITAS.mensual))
+    .replaceAll("{juditos}", usd(JUDITOS.planes.contesta.precio));
 }
 
 /** Lo que se repite en las seis páginas. */
@@ -116,6 +120,7 @@ export const COMUN = {
     oneTime: "or the full year at once: {total}, with {free} months free and no setup fee",
     budgetNote: "Paid directly to {platform}. Management goes in the monthly plan from your diagnostic.",
     essentialName: "Essential Website",
+    guarantee: "Delivered in under a month, or we refund your first payment.",
     appsName: "Phone apps",
     stepsKicker: "How we start",
     stepsTitle: "Three steps, starting with the diagnostic",
@@ -156,6 +161,7 @@ export const COMUN = {
     oneTime: "o el año completo de una vez: {total}, con {free} meses gratis y sin cuota de inicio",
     budgetNote: "Se lo pagas directo a {platform}. El manejo va en el plan mensual que sale de tu diagnóstico.",
     essentialName: "Página web Esencial",
+    guarantee: "Lista en menos de un mes, o te devolvemos tu primer pago.",
     appsName: "Apps para teléfonos",
     stepsKicker: "Cómo empezamos",
     stepsTitle: "Tres pasos, y el primero es el diagnóstico",
@@ -654,7 +660,6 @@ export const FICHAS: Record<Servicio, Ficha> = {
         {
           title: "Automations",
           items: [
-            "AI chat that answers and books appointments",
             "Emails, reminders and reports that go out on their own",
             "Forms that land in your admin panel",
             "Connected to Google Calendar and Meet",
@@ -678,7 +683,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
         DUENO_CODIGO.en,
         {
           q: "What can you automate in my business?",
-          a: "The same things we run in our own business: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, emails and reminders that go out on their own, forms that land in your admin panel and reports sent to your email. Each automation is quoted on its own.",
+          a: "The same things we run in our own business: emails and reminders that go out on their own, forms that land in your admin panel, reports sent to your email and bookings in your Google Calendar with a Meet link. Each automation is quoted on its own. To answer and book on Instagram, Facebook, WhatsApp or your website chat, there are Juditos, from {juditos} a month.",
         },
         {
           q: "Do I need an app or a website?",
@@ -706,7 +711,6 @@ export const FICHAS: Record<Servicio, Ficha> = {
         {
           title: "Automatizaciones",
           items: [
-            "Chat con IA que contesta y agenda citas",
             "Correos, recordatorios y reportes que salen solos",
             "Formularios que llegan a tu panel",
             "Conectado a Google Calendar y Meet",
@@ -730,7 +734,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
         DUENO_CODIGO.es,
         {
           q: "¿Qué pueden automatizar en mi negocio?",
-          a: "Lo mismo que usamos en nuestro propio negocio: un chat con IA que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, correos y recordatorios que salen solos, formularios que llegan a tu panel y reportes a tu correo. Cada automatización se cotiza aparte.",
+          a: "Lo mismo que usamos en nuestro propio negocio: correos y recordatorios que salen solos, formularios que llegan a tu panel, reportes a tu correo y citas en tu Google Calendar con enlace de Meet. Cada automatización se cotiza aparte. Para contestar y agendar en Instagram, Facebook, WhatsApp o el chat de tu página están los Juditos, desde {juditos} al mes.",
         },
         {
           q: "¿Necesito una app o una página web?",
@@ -774,13 +778,13 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "One clear monthly price",
-        sub: "The Essential Website fits most businesses: an online store, a booking page or a site that sells your services. Delivery, virtual classes and custom integrations are quoted.",
+        sub: "The Essential Website is for bigger sites: an online store, online payments or several pages that sell your services. If you only need bookings, the Booking Plan is {citas} a month with $0 design. Delivery, virtual classes and custom integrations are quoted.",
       },
       serviceType: "Website design for small businesses",
       faq: [
         {
           q: "How much does website design cost?",
-          a: "The Essential Website is {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee. Pay the full year at once and it's {oneTime}, with {free} months free and no setup fee. Complex websites are quoted on a call.",
+          a: "There are three ways to start. No website yet: ask for your free draft. Already have one: the {diagnostic} diagnostic. Only need bookings: the Booking Plan, $0 design and {citas} a month. Bigger sites are the Essential Website: {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee, or {oneTime} for the full year, with {free} months free and no setup fee. Complex websites are quoted on a call.",
         },
         {
           q: "How long does it take to build my website?",
@@ -828,13 +832,13 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "Un precio al mes, claro",
-        sub: "La página web Esencial le sirve a la mayoría de los negocios: una tienda en línea, una página de citas o una que vende tus servicios. Las entregas, las clases virtuales y las integraciones se cotizan.",
+        sub: "La página web Esencial es para los sitios más grandes: una tienda en línea, cobros en línea o varias páginas que venden tus servicios. Si solo necesitas citas, el Plan Citas cuesta {citas} al mes con diseño $0. Las entregas, las clases virtuales y las integraciones se cotizan.",
       },
       serviceType: "Diseño de páginas web para negocios",
       faq: [
         {
           q: "¿Cuánto cuesta el diseño de una página web?",
-          a: "La página web Esencial cuesta {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, son {oneTime}: {free} meses gratis y sin cuota de inicio. Las páginas web complejas se cotizan en una llamada.",
+          a: "Hay tres caminos para empezar. Si no tienes página web, pide tu borrador gratis. Si ya tienes una, el diagnóstico de {diagnostic}. Si solo necesitas citas, el Plan Citas, con diseño $0 y {citas} al mes. Los sitios más grandes son la página web Esencial: {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez, o {oneTime} el año completo, con {free} meses gratis y sin cuota de inicio. Las páginas web complejas se cotizan en una llamada.",
         },
         {
           q: "¿Cuánto tardan en hacer mi página web?",

@@ -8,7 +8,7 @@ import ShowDeWebsites from "@/components/ShowDeWebsites";
 import ResenasComunidad from "@/components/ResenasComunidad";
 import { PERFIL_GOOGLE } from "@/components/SocialLinks";
 import ListoOverlay from "@/components/ListoOverlay";
-import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, precioDesde, usd } from "@/lib/pricing";
+import { DIAS_DIAGNOSTICO, PLAN_CITAS, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, precioDesde, usd } from "@/lib/pricing";
 import { homeAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -243,7 +243,9 @@ export default function HomePage({
                 <p className="mt-3 flex-1 text-sm text-pretty text-judo-fog/70">
                   {(t.raw(`home.${n.id}.text`) as string)
                     .replace("{budget}", usd(PRESUPUESTO_MINIMO_ANUNCIOS))
-                    .replace("{price}", precioDesde())}
+                    .replace("{price}", precioDesde())
+                    .replace("{diagnostic}", usd(PRECIO_DIAGNOSTICO))
+                    .replace("{citas}", usd(PLAN_CITAS.mensual))}
                 </p>
                 <div className="mt-4 flex flex-col items-start" style={{ color: "var(--svc-luz)" }}>
                   {n.id === "seo" && (

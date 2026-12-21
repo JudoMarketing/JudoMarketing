@@ -116,10 +116,10 @@ export default function JsonLd({ locale }: { locale: string }) {
         },
         {
           "@type": "Offer",
-          name: es ? "Automatizaciones" : "Automations",
+          name: es ? "Automatizaciones a la medida" : "Custom automations",
           description: es
-            ? "Chat con IA que contesta y agenda citas, correos, recordatorios y reportes automáticos, formularios que llegan al panel y conexión con Google Calendar y Meet. Se cotiza aparte."
-            : "AI chat that answers and books appointments, automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected. Quoted per project.",
+            ? "Correos, recordatorios y reportes automáticos, formularios que llegan al panel y conexión con Google Calendar y Meet. Se cotiza aparte."
+            : "Automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected. Quoted per project.",
           // Sin precio a propósito: cada una se cotiza aparte.
           url: urlDe("appDevelopment", locale),
         },
@@ -134,8 +134,9 @@ export default function JsonLd({ locale }: { locale: string }) {
           url: urlDe("diagnostic", locale),
         },
         // JuditoADS y Juditos no van en el catálogo de Judo: son negocios
-        // aparte que Judo administra (Junior, 25 nov 2026). JuditoADS sigue
-        // abajo como su propia aplicación, publicada por Judo.
+        // aparte que Judo administra (Junior, 25 nov 2026), aunque desde el
+        // 21 dic 2026 Juditos tenga su caja con precio en /services.
+        // JuditoADS sigue abajo como su propia aplicación, publicada por Judo.
       ],
     },
     // JuditoADS como producto de software con nombre propio: es lo que puede

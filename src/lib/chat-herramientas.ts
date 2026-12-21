@@ -1,6 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
-import { avisarPorTexto } from "@/lib/texto";
 import { limitePorIp } from "@/lib/limite";
 import { agendarCita, cuposTomados, fechaLegible } from "@/lib/agendar";
 import { DIAS_A_FUTURO, cuposEnRango, miamiAUtc } from "@/lib/booking";
@@ -148,8 +147,9 @@ async function agendar(entrada: Record<string, unknown>, locale: string, ip: str
   return { texto: JSON.stringify({ agendada: false, motivo: motivos[resultado.error] }), error: true };
 }
 
-// El visitante pidió hablar con una persona (Junior, 10 dic 2026: avisarle
-// por texto). Tope por IP para que el chat no sirva para llenarle el teléfono.
+// El visitante pidió hablar con una persona. Se le avisa a Junior por correo
+// (desde el 21 dic 2026 ya no por texto: los textos son solo para pagos,
+// docs/COBROS.md). Tope por IP para que el chat no sirva para llenarle el correo.
 async function pedirPersona(entrada: Record<string, unknown>, locale: string, ip: string): Promise<Salida> {
   const nombre = texto(entrada.nombre).slice(0, 80);
   const contacto = texto(entrada.contacto).slice(0, 120);
@@ -163,7 +163,6 @@ async function pedirPersona(entrada: Record<string, unknown>, locale: string, ip
     return { texto: JSON.stringify({ avisado: false, motivo: "Ya se avisó al equipo desde esta conexión. Que escriba por WhatsApp al 305-934-9981." }), error: true };
   }
   const idioma = locale === "en" ? "inglés" : "español";
-  await avisarPorTexto(`Judo: alguien quiere hablar contigo (chat del sitio). ${nombre} · ${contacto} · ${motivo} (${idioma})`);
   if (isEmailConfigured()) {
     await sendBrandedEmail(
       "admin@judomarketing.net",

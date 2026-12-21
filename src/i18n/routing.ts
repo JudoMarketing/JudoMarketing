@@ -37,6 +37,9 @@ export const routing = defineRouting({
     "/booking-site": { es: "/citas", en: "/booking-site" },
     "/booking-site/order": { es: "/citas/pedido", en: "/booking-site/order" },
     "/booking-site/approve": { es: "/citas/aprobar", en: "/booking-site/approve" },
+    // Borrador gratis para quien no tiene website (Junior, 21 dic 2026): uno
+    // de los tres caminos de los websites (src/content/caminos.ts).
+    "/free-draft": { es: "/borrador-gratis", en: "/free-draft" },
     // /acepto/[code] (aceptación de contratos) no va aquí: no se traduce y
     // nunca se enlaza con <Link>, así que no necesita entrada. Meterla rompe
     // el tipado del selector de idioma, que maneja solo rutas fijas.

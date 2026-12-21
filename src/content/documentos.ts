@@ -16,7 +16,7 @@
  * de mandarlo al primer cliente grande, que un abogado lo lea.
  */
 
-import { cuotaInicio, pagoUnico, precio, PRECIO_HOSTING } from "@/lib/pricing";
+import { cuotaInicio, JUDITOS as J, pagoUnico, precio, PRECIO_HOSTING } from "@/lib/pricing";
 
 export const TIPOS_DOCUMENTO = ["websites", "juditoads", "juditos"] as const;
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
@@ -333,8 +333,8 @@ function juditos(d: DatosDocumento): Documento {
       {
         titulo: "1. El servicio",
         parrafos: [
-          `Un Judito es un asistente con inteligencia artificial que Judo Marketing configura para el negocio del cliente y conecta a sus canales (WhatsApp, Instagram, Messenger, chat del website u otros que se acuerden) para atender a sus clientes: responder preguntas, dar información de productos, precios y horarios, tomar datos de contacto y, cuando el cliente lo configure, agendar o derivar a una persona. La suscripción cuesta ${usd(d.precioMensual)} al mes según el plan contratado (Juditos: hasta tres asistentes, cada uno con su propio cerebro; Juditos Pro: razonamiento complejo y memoria de cada cliente), se paga por adelantado y se renueva mes a mes hasta que el cliente cancele.`,
-          "Incluye: la configuración inicial del asistente con la información que el cliente entregue; su conexión a los canales acordados; el panel donde el cliente ve las conversaciones y ajusta las instrucciones; el alojamiento; y el consumo base de mensajes de la cláusula 6.",
+          `Un Judito es un asistente con inteligencia artificial que Judo Marketing configura para el negocio del cliente y conecta a sus canales (WhatsApp, Instagram, Messenger, chat del website u otros que se acuerden) para atender a sus clientes: responder preguntas, dar información de productos, precios y horarios, tomar datos de contacto y, cuando el cliente lo configure, agendar o derivar a una persona. La suscripción cuesta ${usd(d.precioMensual)} al mes según el plan contratado (Contesta: ${J.planes.contesta.conversaciones} conversaciones al mes en 1 canal; Agenda y vende: ${J.planes.agenda.conversaciones} conversaciones al mes en Instagram, Facebook, WhatsApp y el chat del website, con agenda de citas; Pro: ${J.planes.pro.conversaciones.toLocaleString("es-US")} conversaciones al mes y todo lo de Agenda y vende), se paga por adelantado y se renueva mes a mes hasta que el cliente cancele. El asistente queda contestando en menos de ${J.diasHabiles} días hábiles desde el primer pago, siempre que el cliente haya entregado la información y los accesos a sus canales.`,
+          `Incluye: la configuración inicial del asistente con la información que el cliente entregue; su conexión a los canales acordados; el panel donde el cliente ve las conversaciones y ajusta las instrucciones; el alojamiento; y el consumo base de conversaciones de la cláusula 6. La instalación se cobra una sola vez: ${usd(J.instalacion.precio)} (${usd(J.instalacion.precioPro)} en Pro), sin costo en Agenda y vende cuando el cliente ya tiene su website con Judo Marketing.`,
         ],
       },
       {
@@ -368,8 +368,8 @@ function juditos(d: DatosDocumento): Documento {
       {
         titulo: "6. Consumo base y ajuste por uso",
         parrafos: [
-          "La suscripción incluye la cantidad de mensajes por mes indicada en la ficha del plan vigente en www.judomarketing.net/juditos al momento de contratar.",
-          "Si el asistente supera ese límite, Judo Marketing agrega bloques de mil (1.000) mensajes adicionales por diez dólares (USD 10) en el plan Juditos y quince dólares (USD 15) en el plan Juditos Pro, y se lo avisa al cliente antes de cobrarlos. Nunca se cobra un bloque adicional sin mostrar el consumo que lo justifica. El cliente puede, en cambio, limitar el uso del asistente o cancelar.",
+          "La suscripción incluye la cantidad de conversaciones por mes del plan contratado (cláusula 1), la misma que indica la ficha del plan vigente en www.judomarketing.net/juditos al momento de contratar. Una conversación es una persona que le escribe al negocio en un mismo día, por cualquiera de los canales conectados.",
+          `Si el asistente supera ese límite, Judo Marketing agrega bloques de ${J.bloque.conversaciones} conversaciones adicionales por ${usd(J.bloque.precio)} en los planes Contesta y Agenda y vende, y ${usd(J.bloque.precioPro)} en el plan Pro, y se lo avisa al cliente antes de cobrarlos. Nunca se cobra un bloque adicional sin mostrar el consumo que lo justifica. El cliente puede, en cambio, limitar el uso del asistente o cancelar.`,
         ],
       },
       {

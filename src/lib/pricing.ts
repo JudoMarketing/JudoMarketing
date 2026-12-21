@@ -18,12 +18,26 @@ const PRECIOS = tabla.precios as Record<Plan, number>;
 /** Los dos servicios que se suman al website. */
 export const PRECIO_JUDITOADS = tabla.extras.juditoads;
 /**
- * Juditos: el plan base (hasta tres asistentes) y el Pro (razonamiento
- * complejo y memoria por cliente). Los manda la app de Juditos; aquí se
- * copian para que el sitio, el chatbot y los contratos digan lo mismo.
+ * Juditos, los agentes de IA (Junior, 21 de diciembre de 2026): tres planes
+ * que se cobran por conversaciones al mes (una persona en un día cuenta como
+ * una conversación). Contesta, Agenda y vende (el recomendado) y Pro. Se paga
+ * primero y el Judito contesta en menos de `diasHabiles` días hábiles. La app
+ * de Juditos vive en otro repo; aquí se copian para que /services, el Plan
+ * Citas, el chat de la mascota y los contratos digan lo mismo.
  */
-export const PRECIO_ASISTENTE = tabla.extras.asistente;
-export const PRECIO_ASISTENTE_PRO = tabla.extras.asistentePro;
+export type PlanJudito = "contesta" | "agenda" | "pro";
+export const JUDITOS: {
+  planes: Record<PlanJudito, { precio: number; conversaciones: number; canales: number }>;
+  /** Bloque extra de conversaciones, con aviso antes de cobrar. */
+  bloque: { conversaciones: number; precio: number; precioPro: number };
+  /** Instalación, una sola vez (gratis en «agenda» si ya tiene website con Judo). */
+  instalacion: { precio: number; precioPro: number };
+  /** Pagas el plan y en menos de estos días hábiles tu Judito está contestando. */
+  diasHabiles: number;
+} = tabla.juditos;
+/** El plan más barato y el Pro (los usan el portal, los contratos y salud mental). */
+export const PRECIO_ASISTENTE = JUDITOS.planes.contesta.precio;
+export const PRECIO_ASISTENTE_PRO = JUDITOS.planes.pro.precio;
 /**
  * Full Diagnostic (desde el 14 de noviembre de 2026): el diagnóstico completo
  * del website y de la presencia en internet de un negocio, en PDF, por un

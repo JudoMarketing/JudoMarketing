@@ -14,7 +14,7 @@
  * presupuesto mínimo de anuncios) también salen de pricing.json.
  */
 import { SITE_URL } from "@/lib/seo";
-import { DIAS_DIAGNOSTICO, PLAN_CITAS, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
+import { DIAS_DIAGNOSTICO, JUDITOS, PLAN_CITAS, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "@/lib/pricing";
 import { nombresDeEjemplos, nombresDeSitios } from "@/content/landings";
 import { FICHAS } from "@/content/servicios";
 
@@ -35,10 +35,11 @@ The ${usd(PRECIO_DIAGNOSTICO)} diagnostic: we study the business and its competi
 ## Services
 1. **SEO**: pages Google, Bing and AI assistants can read, titles and descriptions, sitemap and structured data, Google Business Profile, reviews and directories, measured with Search Console and Bing Webmaster Tools. We don't promise rankings.
 2. **Paid ads (you set the budget)**: Google Ads, and Facebook and Instagram ads done for you (we make the videos and carousels). We build, measure and adjust the campaigns as part of the monthly plan. You set the ad budget, from ${usd(PRESUPUESTO_MINIMO_ANUNCIOS)} a day, and pay it directly to Google or Meta. We don't promise numbers.
-3. **Websites**: subscription websites with your own admin panel, hosting and support (online stores, booking pages, service sites); complex websites quoted per project.
-4. **Apps and automations**: web apps, iOS and Android apps, and automations (an AI chat that answers and books appointments, automatic emails, reminders and reports, Google Calendar and Meet). Quoted per project, except phone apps, which have a monthly plan.
+3. **Websites**: three ways to start. No website yet: a free draft, no payment (${SITE_URL}/free-draft). Already have one: the ${usd(PRECIO_DIAGNOSTICO)} diagnostic. Only need bookings: the Booking Plan, $0 design and ${usd(PLAN_CITAS.mensual)} a month. Bigger sites (online store, payments, more pages) are the Essential Website subscription, with your own admin panel, hosting and support; complex websites quoted per project.
+4. **Juditos, live virtual agents**: they answer customers on Instagram, Facebook, WhatsApp and the website chat, and book appointments. Priced by conversations a month (one person writing in one day is one conversation): Answer ${usd(JUDITOS.planes.contesta.precio)}/month (${JUDITOS.planes.contesta.conversaciones}, 1 channel), Book & Sell ${usd(JUDITOS.planes.agenda.precio)}/month (${JUDITOS.planes.agenda.conversaciones}, all channels, books appointments), Pro ${usd(JUDITOS.planes.pro.precio)}/month (${JUDITOS.planes.pro.conversaciones.toLocaleString("en-US")}). Pay first and it's answering in under ${JUDITOS.diasHabiles} business days. ${SITE_URL}/juditos
+5. **Apps and automations**: web apps, iOS and Android apps, and custom automations (automatic emails, reminders and reports, Google Calendar and Meet). Quoted per project, except phone apps, which have a monthly plan.
 
-Judo Marketing also manages two separate businesses: JuditoADS (${SITE_URL}/juditoads), a platform to run your own Facebook and Instagram ads, and Juditos (${SITE_URL}/juditos), AI assistants that answer customers.
+Judo Marketing also manages JuditoADS (${SITE_URL}/juditoads), a platform to run your own Facebook and Instagram ads.
 
 Current prices: ${SITE_URL}/services (Spanish: ${SITE_URL}/es/servicios)
 
@@ -67,6 +68,7 @@ Current prices: ${SITE_URL}/services (Spanish: ${SITE_URL}/es/servicios)
 - [Restaurant websites with online ordering on your own site](${SITE_URL}/restaurant-websites) · [Páginas web para restaurantes](${SITE_URL}/es/paginas-web-restaurantes). Examples: ${nombresDeEjemplos("restaurantWebsites").join(", ")}.
 - [Websites with online booking for barbershops, salons, clinics and therapists](${SITE_URL}/booking-websites) · [Páginas web con sistema de citas](${SITE_URL}/es/paginas-web-con-citas). Examples: ${nombresDeEjemplos("bookingWebsites").join(", ")}.
 - [Booking Plan: a booking website with $0 design, you only pay ${usd(PLAN_CITAS.mensual)} a month for hosting](${SITE_URL}/booking-site) · [Plan Citas: website de citas con diseño $0](${SITE_URL}/es/citas). Draft in under 1 day, up to ${PLAN_CITAS.cambios} free changes, the monthly fee starts when the client approves the draft, no minimum term; ${usd(PLAN_CITAS.dominio)} one time only without a domain.
+- [Free website draft for businesses with no website yet, no payment](${SITE_URL}/free-draft) · [Borrador gratis de tu página web](${SITE_URL}/es/borrador-gratis)
 - [Websites for mental health clinics and ABA therapy providers](${SITE_URL}/mental-health) · [Páginas web para salud mental y terapia ABA](${SITE_URL}/es/salud-mental)
 
 ### About us

@@ -127,34 +127,18 @@
       },
       "webs": {
         "name": "Websites and phone apps",
-        "tagline": "Your business online, with your own admin panel.",
-        "essential": "Essential Website",
+        "tagline": "Your business online. Three ways to start.",
         "apps": "Phone apps",
-        "complex": "Complex websites",
         "monthly": "{price}/mo + {fee} setup",
         "year": "or {total} for the full year, no setup fee",
-        "quoted": "Quoted per project",
         "features": [
-          "Online store, bookings or orders",
           "Built to be found on Google, Bing and AI",
           "Support and maintenance included"
         ],
-        "note": "12-month agreement.",
+        "note": "Phone apps: 12-month agreement.",
         "start": "Get started",
-        "quote": "Get a quote",
-        "diag": "Not sure? Start with the diagnostic"
-      },
-      "agents": {
-        "name": "Automations and live virtual agents",
-        "tagline": "For businesses that want to answer every customer.",
-        "price": "Contact us for an estimate",
-        "features": [
-          "An agent on your website that answers and books appointments, like the chat on this site",
-          "Assistants on WhatsApp, Instagram and Messenger",
-          "Hands the conversation to a person when needed",
-          "Automatic alerts by email and text"
-        ],
-        "cta": "Ask for an estimate"
+        "essentialNote": "Bigger sites with a store, online payments or more pages: Essential Website, {price}/mo + {fee} setup, or {total} for the full year (12-month agreement). Delivered in under a month, or we refund your first payment. Complex websites are quoted.",
+        "appsTitle": "Phone apps"
       }
     },
     "crecer": {
@@ -190,12 +174,12 @@
           "a": "With JuditoADS you run your Facebook and Instagram ads yourself. If you'd rather we do it, Google, Facebook and Instagram campaigns are part of the strategy from your diagnostic: you set the budget, from {budget} a day, and pay it directly to Meta or Google. We don't promise numbers: we keep what works and turn off what doesn't."
         },
         {
-          "q": "What can your virtual agents and automations do?",
-          "a": "The same things we run in our own business: an agent on your website that answers your customers and books appointments in your Google Calendar with a Meet link, assistants on WhatsApp, Instagram and Messenger that hand the conversation to a person when needed, and automatic alerts by email and text. Each project is quoted on a call."
+          "q": "What are Juditos and how much do they cost?",
+          "a": "Juditos are our live virtual agents: they answer your customers on Instagram, Facebook, WhatsApp and your website chat with your prices and hours, and hand the conversation to a person when needed. Answer: {juditosAnswer}/mo, {convAnswer} conversations a month, 1 channel. Book & Sell (recommended): {juditosBook}/mo, {convBook} conversations, all four channels, and it books appointments. Pro: {juditosPro}/mo, {convPro} conversations. One person writing to you in one day counts as one conversation. You pay your plan first and your Judito is answering in under {juditosDays} business days."
         },
         {
           "q": "How much does a website or an app cost?",
-          "a": "They work as a subscription with a 12-month agreement. Essential Website: {essential} a month plus a one-time {setup} setup fee, or {oneTime} for the full year with no setup fee. Phone apps: {apps} a month plus {setup}, or {appsOneTime} for the full year. Complex websites (delivery, logistics, integrations) are quoted on a call. Everything includes design, support, maintenance and your own admin panel."
+          "a": "Three ways to start: if you don't have a website, ask for your free draft; if you already have one, the {diagnostic} diagnostic; if you only need bookings, the Booking Plan with $0 design and {citas} a month. Bigger sites are the Essential Website: {essential} a month plus a one-time {setup} setup fee, or {oneTime} for the full year, with a 12-month agreement. Phone apps: {apps} a month plus {setup}, or {appsOneTime} for the full year. Complex websites are quoted on a call."
         },
         {
           "q": "What does your SEO include?",
@@ -719,7 +703,7 @@
     "website": {
       "kicker": "Websites",
       "name": "A website that sells",
-      "text": "Store, bookings or services, with your own admin panel. From {price} a month.",
+      "text": "No website yet? Ask for a free draft. Already have one? The {diagnostic} diagnostic. Only need bookings? A booking page for {citas} a month.",
       "cta": "See websites"
     },
     "apps": {
@@ -923,11 +907,11 @@
     "bookingWebsites": {
       "kicker": "Barbershops · Salons · Clinics",
       "title": "Websites with online booking for barbershops, salons and clinics",
-      "intro": "Your customers choose the service, the day and the time from their phone, without calling you. We build your site with its booking page, host it and keep it running for one monthly price.",
-      "cta": "Talk about your booking site",
+      "intro": "Your customers choose the service, the day and the time from their phone, without calling you. With the Booking Plan the design is $0: you only pay {citas} a month for hosting, and each appointment lands on your calendar and theirs, with a text reminder 1 hour before.",
+      "cta": "See the Booking Plan",
       "trust": [
-        "Booking page included",
-        "Works on any phone",
+        "$0 design",
+        "Text reminder 1 hour before",
         "English and Spanish"
       ],
       "examplesTitle": "Businesses already taking appointments on their website",
@@ -938,34 +922,35 @@
           "title": "Booking on your site",
           "items": [
             "A booking page with your services",
-            "Customers choose a day and time",
+            "Customers choose a day and a free time",
             "Made for booking from a phone"
           ]
         },
         {
-          "title": "In your hands",
+          "title": "On both calendars",
           "items": [
-            "Your own admin panel",
-            "Manage your services and content",
-            "Support included"
+            "Each appointment lands on your calendar and your client's",
+            "Text reminder 1 hour before, up to {textos} a month",
+            "Your cancellation policy, in plain sight"
           ]
         },
         {
-          "title": "Automations, quoted separately",
+          "title": "Add a Judito",
           "items": [
-            "AI chat that answers and books",
-            "Appointments in Google Calendar with a Meet link",
-            "Emails and reminders that go out on their own"
+            "Answers on Instagram, Facebook, WhatsApp or your website chat",
+            "Books the appointment on your calendar",
+            "From {juditos} a month, apart from the Booking Plan"
           ]
         }
       ],
-      "priceTitle": "Your booking page comes with the Essential plan",
-      "priceSub": "One monthly price for your website, its booking page and your admin panel.",
+      "priceTitle": "$0 design, {citas} a month for hosting",
+      "priceSub": "Your draft arrives by email in under 1 day, with up to {cambios} free changes. You start paying when you approve your draft. No minimum term.",
+      "priceMore": "Need online payments, a store or more pages? That's the Essential Website. Start with the free draft and we'll tell you if you need it.",
       "serviceType": "Website design with online booking",
       "faq": [
         {
           "q": "How much does a website with online booking cost?",
-          "a": "The booking page is part of the Essential Website: {essential} a month with a 12-month agreement, plus a one-time {setup} setup fee. Pay the full year at once and it's {oneTime}, with {free} months free and no setup fee."
+          "a": "With the Booking Plan the design is $0 and you only pay {citas} a month for hosting, starting when you approve your draft. If you don't have a domain, {dominio} one time. No minimum term."
         },
         {
           "q": "What kinds of businesses is it for?",
@@ -977,11 +962,15 @@
         },
         {
           "q": "Can it send reminders or book from a chat?",
-          "a": "Yes, as an automation quoted separately: an AI chat that answers your customers and books appointments in your Google Calendar with a Meet link, plus emails and reminders that go out on their own. It's what we run on our own site."
+          "a": "Yes. The Booking Plan includes a text reminder 1 hour before each appointment, up to {textos} a month. To answer and book from Instagram, Facebook, WhatsApp or your website chat, add a Judito, from {juditos} a month."
         },
         {
           "q": "How long does it take?",
-          "a": "Less than a month. If we don't finish your project in that time, we refund your first payment."
+          "a": "Your draft arrives by email in under 1 day, and you can ask for up to {cambios} free changes before it goes live."
+        },
+        {
+          "q": "What if I need online payments or a store?",
+          "a": "That's the Essential Website: {essential} a month plus a one-time {setup} setup fee, with a 12-month agreement. Delivered in under a month, or we refund your first payment."
         }
       ]
     }

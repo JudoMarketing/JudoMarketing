@@ -6,6 +6,9 @@ import Reveal from "@/components/Reveal";
 import Icono, { type IconName } from "@/components/Icono";
 import { pageMetadata } from "@/lib/seo";
 import { LANDINGS, RUTA_LANDING } from "@/content/landings";
+import TresCaminos from "@/components/TresCaminos";
+import JuditoDemo from "@/components/JuditoDemo";
+import { DESDE_JUDITOS, dictJuditos, FUENTE_RECEPCIONISTA } from "@/content/juditos";
 import {
   cuotaInicioTexto,
   DIAS_DIAGNOSTICO,
@@ -13,6 +16,8 @@ import {
   precioTexto,
   PRECIO_DIAGNOSTICO,
   PRECIO_JUDITOADS,
+  JUDITOS,
+  PLAN_CITAS,
   PRESUPUESTO_MINIMO_ANUNCIOS,
   usd,
 } from "@/lib/pricing";
@@ -28,11 +33,14 @@ import {
  *    puntos salen solo de su página en vivo (/juditoads): no se le inventan
  *    funciones. Es otra app bajo el mismo dominio: <a> normal, sin el
  *    enrutado de idiomas, como en el Header.
- * 3. Websites y apps de teléfono: Esencial y Apps con precio (pricing.json),
- *    complejos a cotizar. «Empezar» lleva al pago de cada plan.
- * 4. Automatizaciones y agentes virtuales: sin precio, «Contáctanos para un
- *    estimado». Solo lo que Judo ya hace (el chat de este sitio, Juditos en
- *    WhatsApp, Instagram y Messenger, avisos por correo y por texto).
+ * 3. Websites y apps de teléfono. Desde el 21 de diciembre de 2026 los
+ *    websites tienen tres caminos (src/content/caminos.ts): borrador gratis,
+ *    diagnóstico de $99 o Plan Citas de $60/mes. El Esencial queda como el
+ *    plan de los sitios grandes, con su garantía; las apps, con su pago.
+ * 4. Juditos, los agentes virtuales (21 dic 2026; antes «Automatizaciones y
+ *    agentes virtuales», a cotizar): sus tres planes desde $35/mes, la
+ *    promesa de los 3 días hábiles y la demo del chat (JuditoDemo). Ocupa
+ *    el ancho de las dos columnas para que la demo vaya al lado.
  *
  * Debajo, compacto: el SEO y los anuncios como parte de la estrategia (cada
  * uno con su página), las páginas por tipo de negocio y el FAQ con su
@@ -72,10 +80,6 @@ const CRECER = [
   { clave: "social", href: "/social-media-ads", icono: "mensaje", clase: "svc-ads" },
 ] as const;
 
-/** El enlace discreto (la acción secundaria). */
-const DISCRETO =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 text-base font-semibold text-[#c9c7d6] underline decoration-[var(--svc-luz)]/50 underline-offset-4 transition hover:text-white";
-
 export default function ServicesPage({
   params,
 }: {
@@ -98,7 +102,16 @@ export default function ServicesPage({
     oneTime: pagoUnicoTexto("essential") ?? "",
     apps: precioTexto("apps"),
     appsOneTime: pagoUnicoTexto("apps") ?? "",
+    citas: usd(PLAN_CITAS.mensual),
+    juditosAnswer: usd(JUDITOS.planes.contesta.precio),
+    juditosBook: usd(JUDITOS.planes.agenda.precio),
+    juditosPro: usd(JUDITOS.planes.pro.precio),
+    convAnswer: JUDITOS.planes.contesta.conversaciones.toLocaleString("en-US"),
+    convBook: JUDITOS.planes.agenda.conversaciones.toLocaleString("en-US"),
+    convPro: JUDITOS.planes.pro.conversaciones.toLocaleString("en-US"),
+    juditosDays: String(JUDITOS.diasHabiles),
   };
+  const tj = dictJuditos(locale).caja;
   /** Un texto de messages con sus datos (los precios, de pricing.ts). */
   const r = (clave: string) => rellenar(t.raw(clave) as string, valores);
   const lista = (clave: string) => (t.raw(clave) as string[]).map((x) => rellenar(x, valores));
@@ -214,26 +227,24 @@ export default function ServicesPage({
             </article>
           </Reveal>
 
-          {/* 3. Websites y apps de teléfono */}
+          {/* 3. Websites y apps de teléfono. Los websites, con sus tres
+              caminos (Junior, 21 dic 2026): borrador gratis, diagnóstico de
+              $99 o Plan Citas. El Esencial queda como el plan de los sitios
+              más grandes, con su garantía; las apps conservan su pago. */}
           <Reveal paso={2} className="h-full">
             <article className={`svc svc-websites ${caja}`}>
               {cabeza("navegador", t("cajas.webs.name"), t("cajas.webs.tagline"))}
+              <TresCaminos locale={locale} variante="filas" />
+              <p className="svc-gris mt-4 text-base text-pretty">
+                {rellenar(t.raw("cajas.webs.essentialNote") as string, {
+                  price: precioTexto("essential"),
+                  fee: cuotaInicioTexto("essential"),
+                  total: pagoUnicoTexto("essential") ?? "",
+                })}
+              </p>
               <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
                 {fila(
-                  t("cajas.webs.essential"),
-                  rellenar(t.raw("cajas.webs.monthly") as string, {
-                    price: precioTexto("essential"),
-                    fee: cuotaInicioTexto("essential"),
-                  }),
-                  pagoUnicoTexto("essential")
-                    ? rellenar(t.raw("cajas.webs.year") as string, { total: pagoUnicoTexto("essential")! })
-                    : null,
-                  <Link href={{ pathname: "/pay", query: { plan: "essential" } }} className="svc-btn-borde">
-                    {t("cajas.webs.start")}&nbsp;→
-                  </Link>,
-                )}
-                {fila(
-                  t("cajas.webs.apps"),
+                  t("cajas.webs.appsTitle"),
                   rellenar(t.raw("cajas.webs.monthly") as string, {
                     price: precioTexto("apps"),
                     fee: cuotaInicioTexto("apps"),
@@ -245,39 +256,68 @@ export default function ServicesPage({
                     {t("cajas.webs.start")}&nbsp;→
                   </Link>,
                 )}
-                {fila(
-                  t("cajas.webs.complex"),
-                  t("cajas.webs.quoted"),
-                  null,
-                  <Link href={{ pathname: "/contact", hash: "agendar" }} className="svc-btn-borde">
-                    {t("cajas.webs.quote")}&nbsp;→
-                  </Link>,
-                )}
               </ul>
               <div className="flex-1">
                 {puntos(lista("cajas.webs.features"))}
                 <p className="svc-gris mt-4 text-base">{t("cajas.webs.note")}</p>
               </div>
-              <div className="mt-4">
-                <Link href="/diagnostic" className={DISCRETO}>
-                  {t("cajas.webs.diag")}&nbsp;→
-                </Link>
-              </div>
             </article>
           </Reveal>
 
-          {/* 4. Automatizaciones y agentes virtuales: se cotizan */}
-          <Reveal paso={3} className="h-full">
+          {/* 4. Juditos, los agentes virtuales (Junior, 21 dic 2026): ya no
+              «se cotizan». Los tres planes de pricing.json, la promesa de los
+              3 días hábiles junto al precio y, al lado, la demo del chat. Es
+              otra app bajo el mismo dominio: <a> normal, sin prefijo. */}
+          <Reveal paso={3} className="h-full md:col-span-2">
             <article className={`svc svc-ai ${caja}`}>
-              {cabeza("mensaje", t("cajas.agents.name"), t("cajas.agents.tagline"))}
-              <p className="display mt-5 text-2xl font-bold text-balance" style={{ color: "var(--svc-luz)" }}>
-                {t("cajas.agents.price")}
-              </p>
-              <div className="flex-1">{puntos(lista("cajas.agents.features"))}</div>
-              <div className="mt-6">
-                <Link href="/contact" className="svc-btn min-h-12">
-                  {t("cajas.agents.cta")}&nbsp;→
-                </Link>
+              <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+                <div className="min-w-0">
+                  {cabeza("mensaje", tj.nombre, tj.linea)}
+                  <p className="mt-5">
+                    <span className="align-top text-base text-[#c9c7d6]">{tj.desde} </span>
+                    <span className="display-num text-5xl font-bold text-white">{DESDE_JUDITOS}</span>
+                    <span className="text-lg font-semibold" style={{ color: "var(--svc-luz)" }}>
+                      {tj.porMes}
+                    </span>
+                    <span className="mt-1 block text-base font-semibold text-pretty" style={{ color: "var(--svc-luz)" }}>
+                      {tj.promesa}
+                    </span>
+                  </p>
+                  <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                    {tj.planes.map((p) => (
+                      <li key={p.clave} className="py-3.5">
+                        <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span className="font-semibold text-white">
+                            {p.nombre}
+                            {p.recomendado && (
+                              <span className="ml-2 rounded-full bg-[var(--svc)] px-2 py-0.5 align-middle text-xs font-bold text-white">
+                                {p.recomendado}
+                              </span>
+                            )}
+                          </span>
+                          <span className="font-bold" style={{ color: "var(--svc-luz)" }}>
+                            {p.precio}
+                          </span>
+                        </p>
+                        <p className="svc-gris mt-1 text-base text-pretty">{p.detalle}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="svc-gris mt-4 text-base text-pretty">{tj.conversacion}</p>
+                  <p className="svc-gris mt-2 text-base text-pretty">{tj.extras}</p>
+                  <p className="svc-gris mt-2 text-sm text-pretty">
+                    {tj.comparacion}{" "}
+                    <a href={FUENTE_RECEPCIONISTA} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+                      {tj.fuente}
+                    </a>
+                  </p>
+                  <div className="mt-6 sm:max-w-sm">
+                    <a href="/juditos" className="svc-btn min-h-12">
+                      {tj.cta}&nbsp;→
+                    </a>
+                  </div>
+                </div>
+                <JuditoDemo locale={locale} />
               </div>
             </article>
           </Reveal>

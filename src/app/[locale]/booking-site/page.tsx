@@ -5,6 +5,8 @@ import PortfolioGrid from "@/components/PortfolioGrid";
 import Icono from "@/components/Icono";
 import { sinPalabraSola as j, trabajosDe } from "@/content/landings";
 import { dictCitas } from "@/content/citas";
+import JuditoDemo from "@/components/JuditoDemo";
+import { dictJuditos } from "@/content/juditos";
 import { RUTA_SERVICIO } from "@/content/servicios";
 import { PLAN_CITAS } from "@/lib/pricing";
 import { pageMetadata, SITE_URL, urlDe } from "@/lib/seo";
@@ -42,6 +44,7 @@ export default async function CitasPage({ params }: { params: Promise<{ locale: 
   const t = dictCitas(locale).landing;
   const url = urlDe("citas", locale);
   const ejemplos = trabajosDe(["johan", "denali"]);
+  const judito = dictJuditos(locale).complemento;
 
   const datosEstructurados = {
     "@context": "https://schema.org",
@@ -280,6 +283,36 @@ export default async function CitasPage({ params }: { params: Promise<{ locale: 
             {t.noIncluyeEnlace}
           </Link>
         </p>
+      </section>
+
+      {/* ── COMPLEMENTO: un Judito que contesta y agenda (21 dic 2026) ──
+          Aparte del Plan Citas, con su precio y la promesa de los 3 días
+          hábiles. La demo es un ejemplo rotulado (JuditoDemo). Juditos es
+          otra app bajo el mismo dominio: <a> normal, sin prefijo. */}
+      <section className="svc svc-ai mx-auto max-w-5xl px-4 py-16 sm:px-6">
+        <Reveal>
+          <div className="svc-card p-6 sm:p-10">
+            <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+              <div className="text-center md:text-left">
+                <span className="svc-tag">
+                  <Icono nombre="mensaje" tamano={14} /> {judito.kicker}
+                </span>
+                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(judito.titulo)}</h2>
+                <p className="mt-3 text-2xl font-bold" style={{ color: "var(--svc-luz)" }}>
+                  {judito.precio}
+                </p>
+                <p className="mt-4 text-pretty text-judo-fog/75">{judito.texto}</p>
+                <p className="mt-3 text-sm font-semibold text-pretty text-judo-fog/80">{judito.promesa}</p>
+                <div className="mx-auto mt-6 max-w-sm md:mx-0">
+                  <a href="/juditos" className="svc-btn min-h-12">
+                    {judito.cta}&nbsp;→
+                  </a>
+                </div>
+              </div>
+              <JuditoDemo locale={locale} />
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* ── LA PRUEBA: sitios de citas reales ────────────────────────── */}

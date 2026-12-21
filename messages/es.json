@@ -127,34 +127,18 @@
       },
       "webs": {
         "name": "Websites y apps de teléfono",
-        "tagline": "Tu negocio en internet, con tu propio panel de control.",
-        "essential": "Website Esencial",
+        "tagline": "Tu negocio en internet. Tres caminos para empezar.",
         "apps": "Apps de teléfono",
-        "complex": "Websites complejos",
         "monthly": "{price}/mes + {fee} de inicio",
         "year": "o {total} el año completo, sin cuota de inicio",
-        "quoted": "Se cotizan según el proyecto",
         "features": [
-          "Tienda, citas o pedidos en línea",
           "Hecho para que te encuentren Google, Bing y la IA",
           "Soporte y mantenimiento incluidos"
         ],
-        "note": "Contrato de 12 meses.",
+        "note": "Apps de teléfono: contrato de 12 meses.",
         "start": "Empezar",
-        "quote": "Cotizar",
-        "diag": "¿No sabes cuál? Empieza con el diagnóstico"
-      },
-      "agents": {
-        "name": "Automatizaciones y agentes virtuales",
-        "tagline": "Para negocios que quieren contestarle a cada cliente.",
-        "price": "Contáctanos para un estimado",
-        "features": [
-          "Un agente en tu página web que responde y agenda citas, como el chat de este sitio",
-          "Asistentes en WhatsApp, Instagram y Messenger",
-          "Le pasa la conversación a una persona cuando hace falta",
-          "Avisos automáticos por correo y por texto"
-        ],
-        "cta": "Pedir un estimado"
+        "essentialNote": "Sitios más grandes, con tienda, cobros en línea o más páginas: Website Esencial, {price}/mes + {fee} de inicio, o {total} el año completo (contrato de 12 meses). Lista en menos de un mes, o te devolvemos tu primer pago. Los websites complejos se cotizan.",
+        "appsTitle": "Apps de teléfono"
       }
     },
     "crecer": {
@@ -190,12 +174,12 @@
           "a": "Con JuditoADS los manejas tú. Si prefieres que lo hagamos nosotros, las campañas en Google, Facebook e Instagram van dentro de la estrategia de tu diagnóstico: tú pones el presupuesto, desde {budget} al día, y lo pagas directo a Meta o a Google. No prometemos cifras: nos quedamos con lo que funciona y apagamos lo que no."
         },
         {
-          "q": "¿Qué pueden hacer sus agentes virtuales y automatizaciones?",
-          "a": "Lo mismo que usamos en nuestro propio negocio: un agente en tu página web que contesta a tus clientes y les agenda citas en tu Google Calendar con enlace de Meet, asistentes en WhatsApp, Instagram y Messenger que le pasan la conversación a una persona cuando hace falta, y avisos automáticos por correo y por texto. Cada proyecto se cotiza en una videollamada."
+          "q": "¿Qué son los Juditos y cuánto cuestan?",
+          "a": "Los Juditos son nuestros agentes virtuales en vivo: contestan a tus clientes en Instagram, Facebook, WhatsApp y el chat de tu página web con tus precios y tus horarios, y le pasan la conversación a una persona cuando hace falta. Contesta: {juditosAnswer}/mes, {convAnswer} conversaciones al mes, 1 canal. Agenda y vende (el recomendado): {juditosBook}/mes, {convBook} conversaciones, los cuatro canales, y agenda citas. Pro: {juditosPro}/mes, {convPro} conversaciones. Una persona que te escribe en un día cuenta como una conversación. Pagas el plan primero y en menos de {juditosDays} días hábiles tu Judito está contestando."
         },
         {
           "q": "¿Cuánto cuesta una página web o una app?",
-          "a": "Funcionan por suscripción, con contrato de 12 meses. Website Esencial: {essential} al mes más {setup} de inicio, una sola vez, o {oneTime} el año completo sin cuota de inicio. Apps de teléfono: {apps} al mes más {setup}, o {appsOneTime} el año completo. Los websites complejos (delivery, logística, integraciones) se cotizan en una videollamada. Todo incluye diseño, soporte, mantenimiento y tu propio panel de control."
+          "a": "Tres caminos para empezar: si no tienes página web, pide tu borrador gratis; si ya tienes una, el diagnóstico de {diagnostic}; si solo necesitas citas, el Plan Citas con diseño $0 y {citas} al mes. Los sitios más grandes son el Website Esencial: {essential} al mes más {setup} de inicio, una sola vez, o {oneTime} el año completo, con contrato de 12 meses. Apps de teléfono: {apps} al mes más {setup}, o {appsOneTime} el año completo. Los websites complejos se cotizan en una videollamada."
         },
         {
           "q": "¿Qué incluye su posicionamiento web (SEO)?",
@@ -719,7 +703,7 @@
     "website": {
       "kicker": "Páginas web",
       "name": "Una página web que vende",
-      "text": "Tienda, citas o servicios, con tu propio panel. Desde {price} al mes.",
+      "text": "¿No tienes página web? Pide un borrador gratis. ¿Ya tienes una? El diagnóstico de {diagnostic}. ¿Solo necesitas citas? Una página de citas por {citas} al mes.",
       "cta": "Ver páginas web"
     },
     "apps": {
@@ -923,11 +907,11 @@
     "bookingWebsites": {
       "kicker": "Barberías · Salones · Clínicas",
       "title": "Páginas web con sistema de citas para barberías, salones y clínicas",
-      "intro": "Tu cliente elige el servicio, el día y la hora desde el teléfono, sin tener que llamarte. Hacemos tu web con su página de citas, la alojamos y la mantenemos por un precio al mes.",
-      "cta": "Hablemos de tu página de citas",
+      "intro": "Tu cliente elige el servicio, el día y la hora desde el teléfono, sin tener que llamarte. Con el Plan Citas el diseño es $0: solo pagas {citas} al mes de hosting, y cada cita entra en tu calendario y en el suyo, con un recordatorio por texto 1 hora antes.",
+      "cta": "Ver el Plan Citas",
       "trust": [
-        "Página de citas incluida",
-        "Funciona en cualquier teléfono",
+        "Diseño $0",
+        "Recordatorio por texto 1 hora antes",
         "En español y en inglés"
       ],
       "examplesTitle": "Negocios que ya reciben citas en su página web",
@@ -938,34 +922,35 @@
           "title": "Citas en tu web",
           "items": [
             "Página de citas con tus servicios",
-            "Tu cliente elige día y hora",
+            "Tu cliente elige día y una hora libre",
             "Hecha para reservar desde el teléfono"
           ]
         },
         {
-          "title": "En tus manos",
+          "title": "En los dos calendarios",
           "items": [
-            "Tu propio panel de control",
-            "Manejas tus servicios y tu contenido",
-            "Soporte incluido"
+            "Cada cita entra en tu calendario y en el de tu cliente",
+            "Recordatorio por texto 1 hora antes, hasta {textos} al mes",
+            "Tu política de cancelación, a la vista"
           ]
         },
         {
-          "title": "Automatizaciones, se cotizan aparte",
+          "title": "Agrega un Judito",
           "items": [
-            "Chat con IA que contesta y agenda",
-            "Citas en Google Calendar con enlace de Meet",
-            "Correos y recordatorios que salen solos"
+            "Contesta en Instagram, Facebook, WhatsApp o el chat de tu web",
+            "Deja la cita en tu calendario",
+            "Desde {juditos} al mes, aparte del Plan Citas"
           ]
         }
       ],
-      "priceTitle": "La página de citas viene en el plan Esencial",
-      "priceSub": "Un precio al mes por tu página web, su página de citas y tu panel de control.",
+      "priceTitle": "Diseño $0, {citas} al mes de hosting",
+      "priceSub": "Tu borrador llega por correo en menos de 1 día, con hasta {cambios} cambios sin costo. Empiezas a pagar cuando apruebas tu borrador. Sin plazo mínimo.",
+      "priceMore": "¿Necesitas cobros en línea, tienda o más páginas? Eso es el Website Esencial. Empieza por el borrador gratis y te decimos si lo necesitas.",
       "serviceType": "Páginas web con sistema de citas en línea",
       "faq": [
         {
           "q": "¿Cuánto cuesta una página web con sistema de citas?",
-          "a": "La página de citas es parte del Website Esencial: {essential} al mes con contrato de 12 meses, más una cuota de inicio de {setup}, una sola vez. Si pagas el año completo de una vez, son {oneTime}: te regalamos {free} meses y no pagas cuota de inicio."
+          "a": "Con el Plan Citas el diseño es $0 y solo pagas {citas} al mes de hosting, desde que apruebas tu borrador. Si no tienes dominio, {dominio} una sola vez. Sin plazo mínimo."
         },
         {
           "q": "¿Para qué negocios sirve?",
@@ -977,11 +962,15 @@
         },
         {
           "q": "¿Puede mandar recordatorios o agendar desde un chat?",
-          "a": "Sí, como automatización que se cotiza aparte: un chat con IA que contesta a tus clientes y les agenda la cita en tu Google Calendar con enlace de Meet, y correos y recordatorios que salen solos. Es lo que usamos en nuestro propio sitio."
+          "a": "Sí. El Plan Citas incluye un recordatorio por texto 1 hora antes de cada cita, hasta {textos} al mes. Para contestar y agendar desde Instagram, Facebook, WhatsApp o el chat de tu web, agrega un Judito, desde {juditos} al mes."
         },
         {
           "q": "¿Cuánto tardan?",
-          "a": "Menos de un mes. Si no terminamos tu proyecto en ese plazo, te devolvemos tu primer pago."
+          "a": "Tu borrador llega por correo en menos de 1 día, y puedes pedir hasta {cambios} cambios sin costo antes de publicarlo."
+        },
+        {
+          "q": "¿Y si necesito cobros en línea o una tienda?",
+          "a": "Eso es el Website Esencial: {essential} al mes más una cuota de inicio de {setup}, una sola vez, con contrato de 12 meses. Lista en menos de un mes, o te devolvemos tu primer pago."
         }
       ]
     }
