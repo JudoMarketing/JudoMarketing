@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { trabajosPublicados } from "@/lib/portfolio";
 import ShowPista from "./ShowPista";
 
@@ -16,9 +15,10 @@ import ShowPista from "./ShowPista";
  * arrastre los maneja ShowPista (dedo, mouse, rueda o trackpad de lado; al
  * soltar sigue rondando sola).
  *
- * Cada ficha abre el Portafolio, no el sitio del cliente: así nadie sale del
- * sitio sin querer al arrastrar (antes eran 22 enlaces hacia afuera). En el
- * Portafolio cada sitio se abre en vivo.
+ * Cada ficha abre el website del cliente de una vez, en otra pestaña (Junior,
+ * 21 dic 2026: «que cuando se dé click a un website de los que están rondando
+ * se pueda abrir de una vez»). Así judomarketing.net queda abierto detrás. Un
+ * arrastre no cuenta como click (ShowPista), así que nadie sale sin querer.
  *
  * Cada ficha es el website de un cliente con su nombre: son negocios de
  * nuestros clientes, no Judo Marketing.
@@ -33,6 +33,7 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
 
   const base = trabajos.map((trabajo) => ({
     nombre: trabajo.nombre,
+    url: trabajo.url,
     // La dirección pública (HR Gutters vive en su dominio, no en el de Vercel).
     dominio: trabajo.url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, ""),
     imagen: trabajo.video?.poster ?? trabajo.imagen,
@@ -49,9 +50,11 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
     <ShowPista segundosPorVuelta={fichas.length * 2 * 2.4}>
       {[0, 1].map((copia) =>
         fichas.map((ficha, i) => (
-          <Link
+          <a
             key={`${copia}-${i}-${ficha.dominio}`}
-            href="/showcase"
+            href={ficha.url}
+            target="_blank"
+            rel="noopener"
             // La segunda copia solo existe para que el giro no tenga costura:
             // el lector de pantalla y el tabulador la saltan.
             aria-hidden={copia === 1 ? true : undefined}
@@ -84,7 +87,7 @@ export default async function ShowDeWebsites({ locale }: { locale: string }) {
                 <span className="ml-1.5 shrink-0 text-xs font-medium text-judo-lilac">· {tp("wip")}</span>
               )}
             </span>
-          </Link>
+          </a>
         ))
       )}
     </ShowPista>
