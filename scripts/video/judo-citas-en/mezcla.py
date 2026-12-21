@@ -27,28 +27,37 @@ OFFSETS = _T["offsets"]
 E = json.load(open(AQUI / "eventos.json"))
 
 # (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None)
-T4 = [E["c4"] + 0.18 + i * 0.42 for i in range(4)]   # las cuatro citas (igual que video.js)
+# Los tiempos son los mismos que usa video.js (v2): el gancho con tiempos fijos,
+# los toques de la grabación (sitio.json), las citas cada 0.3 s y el recibo que
+# empieza a imprimirse mientras se pregunta.
+SITIO = json.load(open(AQUI / "sitio.json"))
+TOQUES = [E["c3"] + q["t"] for q in SITIO.get("toques", [])]
+T4 = [E["c4"] + 0.15 + i * 0.3 for i in range(4)]    # las cuatro citas
+B2, B3, TIEMBLA = 0.3, 0.7, 1.0                       # el chat del gancho
+T_SMS = E["c5"] + 0.36
+IMP = [E["c6"] + 0.35, E["c6"] + 0.95, max(E["c7"] + 0.3, E["sesenta"] - 0.5), E["mes"] + 0.2]
 CUES = [
-    # 1. chat: sale «¿Me confirmas?», sale «¿Hola?», el teléfono vibra
-    (E["b2"], 0, "toque", 1, -10, None), (E["b3"], 0, "toque", 2, -10, None), (E["tiembla"], 0, "vibra", 1, -2, 0.9),
-    # 2. bloqueo: el chat se encoge, dos avisos de la competencia, el chat se hunde
-    (E["c2"], 0, "desliza", 1, -8, None), (E["miami"], -0.12, "ding", 1, -9, None), (E["aqui"], -0.12, "ding", 2, -9, None),
-    (E["hunde"], 0, "desliza", 2, -2, None),
-    # 3. se abre el sitio, el sello y el toque en «Reservar»
-    (E["c3"], 0, "toque", 1, -10, None), (E["cero"], 0.17, "sello", 2, -2, None), (E["toque"], 0, "toque", 2, -4, None),
+    # 1. chat: sale «Can you confirm?», sale «Hello?», el teléfono vibra
+    (B2, 0, "toque", 1, -13, None), (B3, 0, "toque", 2, -10, None), (TIEMBLA, 0, "vibra", 1, -4, 0.6),
+    # 2. bloqueo: el chat se va, tres avisos de otros negocios
+    (E["c2"], 0, "desliza", 1, -8, None), (E["miami"], 0.05, "ding", 1, -13, None), (E["aqui"], 0.05, "ding", 2, -14, None),
+    (E["hunde"], -0.05, "ding", 3, -14, None),
+    # 3. se abre el sitio, los toques de la reserva y el sello
+    (E["c3"], 0, "toque", 1, -10, None), (E["cero"], 0.17, "sello", 2, -2, None),
+    *[(t, 0, "toque", 2 if k == len(TOQUES) - 1 else 1, -4 if k == len(TOQUES) - 1 else -8, None) for k, t in enumerate(TOQUES)],
     # 4. llueven las citas: vibra y un ding por cita
     (T4[0], 0, "vibra", 2, -6, 0.6),
-    (T4[0], 0, "ding", 1, -6, None), (T4[1], 0, "ding", 2, -6, None), (T4[2], 0, "ding", 3, -6, None), (T4[3], 0, "ding", 1, -5, None),
+    (T4[0], 0, "ding", 1, -10, None), (T4[1], 0, "ding", 2, -11, None), (T4[2], 0, "ding", 3, -14, None), (T4[3], 0, "ding", 1, -10, None),
     # 5. el teléfono del cliente y el texto que llega
-    (E["c5"], 0, "desliza", 1, -10, None), (E["llega"], 0, "ding", 3, -2, None),
-    # 7. el recibo se imprime línea por línea
-    (E["c7"], -0.05, "imprime", 1, -2, 1.1), (max(E["c7"] + 0.45, E["sesenta"] - 0.1), 0, "imprime", 2, -2, 0.7), (E["mes"], 0.2, "imprime", 1, -3, 0.7),
-    # 8. el sello de APROBADO
-    (E["aprueba"], 0.12, "sello", 1, -2, None),
+    (E["c5"], -0.1, "desliza", 1, -16, None), (T_SMS, 0, "ding", 3, -2, None),
+    # 6–7. el recibo se imprime línea por línea
+    (IMP[0], 0, "imprime", 1, -9, 0.9), (IMP[1], 0, "imprime", 2, -9, 0.5), (IMP[2], 0, "imprime", 2, -10, 0.6), (IMP[3], 0, "imprime", 1, -9, 0.6),
+    # 8. el sello de APPROVED
+    (E["aprueba"], 0.12, "sello", 1, -10, None),
     # 9. el correo sube y llega el borrador
-    (E["c9"], 0, "desliza", 1, -10, None), (E["c9"], 0.42, "correo", 1, -4, None), (E["menos"], 0, "ding", 2, -8, None),
-    # 10. el cierre: la barra escribe y aparece «Pide tu borrador»
-    (E["c10"], 0, "desliza", 2, -8, None), (E["u0"], 0, "teclea", 2, -4, None), (E["u2"], 0, "teclea", 1, -4, None),
+    (E["c9"], 0, "desliza", 1, -10, None), (E["c9"], 0.42, "correo", 1, -8, None), (E["menos"], 0, "ding", 2, -8, None),
+    # 10. el cierre: la barra escribe y aparece «Get your draft»
+    (E["c10"], -0.05, "desliza", 2, -12, None), (E["u0"], 0, "teclea", 2, -11, None), (E["u2"], 0.15, "teclea", 1, -16, None),
     (E["fin_u"], -0.15, "ding", 3, -4, None),
 ]
 # Efectos que cuentan algo: bajan poco bajo la voz.

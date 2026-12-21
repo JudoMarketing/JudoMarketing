@@ -3,7 +3,8 @@
 
 Sale del chat de la escena 1 (las tres burbujas en «Visto»), con el gancho
 «10 PM. Persiguiendo clientes.» bajado al recorte 4:5 del perfil (y 285 a 1635)
-y una placa con la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo).
+una placa con la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo) y,
+debajo, la marca (logo, «Judo Marketing» y la dirección; v2, auditoría).
 Levanta su propio servidor de hf/ y busca el segundo en eventos.json.
 
     python3 portada.py <salida.jpg>
@@ -13,12 +14,12 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 LANG = (AQUI / "idioma.txt").read_text().strip()
-PLACA = {"es": ("Website de citas", "Diseño $0 · hosting $60/mes"),
-         "en": ("Booking website", "Design $0 · hosting $60/mo")}[LANG]
+PLACA = {"es": ("Website de citas", "Diseño $0 · hosting $60/mes", "Judo Marketing", "judomarketing.net/citas"),
+         "en": ("Booking website", "Design $0 · hosting $60/mo", "Judo Marketing", "judomarketing.net/booking-site")}[LANG]
 FOTO = """
 const { chromium } = require("playwright");
 (async () => {
-  const [url, out, t, p1, p2] = process.argv.slice(1);
+  const [url, out, t, p1, p2, p3, p4] = process.argv.slice(1);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => console.log("LOG", m.text()));
@@ -27,12 +28,19 @@ const { chromium } = require("playwright");
   await p.evaluate(() => document.fonts.ready.then(() => 1));
   await p.evaluate((t) => { window.__timelines.main.seek(t, false); }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    .gancho { top: 330px !important; } .burbujas { top: 700px !important; }
-    .placa-p { position: absolute; left: 80px; right: 80px; top: 1290px; z-index: 300; text-align: center; padding: 30px 40px; border-radius: 44px;
+    .gancho { top: 300px !important; } .burbujas { top: 560px !important; } .hsep { display: none !important; }
+    .placa-p { position: absolute; left: 80px; right: 80px; top: 1150px; z-index: 300; text-align: center; padding: 30px 40px; border-radius: 44px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
     .placa-p b { display: block; font: 700 64px/1.1 "Poppins"; letter-spacing: -1px; }
-    .placa-p span { display: block; font: 700 44px "Inter"; margin-top: 8px; }` });
-  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<b>${a}</b><span>${c}</span>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
+    .placa-p span { display: block; font: 700 44px "Inter"; margin-top: 8px; }
+    .marca-p { position: absolute; left: 80px; right: 80px; top: 1405px; z-index: 300; display: flex; align-items: center; justify-content: center; gap: 28px; }
+    .marca-p img { width: 150px; height: auto; }
+    .marca-p div { font: 700 44px/1.15 "Poppins"; color: #fff; }
+    .marca-p small { display: block; font: 600 34px "Inter"; color: #d8b4fe; }` });
+  await p.evaluate(([a, c, m, u]) => { const r = document.getElementById("root");
+    const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<b>${a}</b><span>${c}</span>`; r.appendChild(d);
+    const k = document.createElement("div"); k.className = "marca-p"; k.innerHTML = `<img src="assets/img/logo-blanco.png" alt=""><div>${m}<small>${u}</small></div>`; r.appendChild(k); }, [p1, p2, p3, p4]);
+  await p.waitForTimeout(400);
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: out });
   await b.close();

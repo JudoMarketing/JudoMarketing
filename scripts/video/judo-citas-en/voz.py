@@ -27,10 +27,11 @@ A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 INICIO = 0.1           # la primera palabra entra aquí (el gancho ya se ve en el cuadro 0)
 HUECO = 0.14           # silencio entre clips (fin de la última palabra -> primera del siguiente)
-# Más aire donde la imagen lo pide: el sello «DISEÑO $0» antes del toque (4),
-# la pantalla negra antes y después de «¿Y cuánto pagas?» (6 y 7), el correo (9)
-# y la barra que se escribe sola (10).
-HUECO_ESP = {4: 0.22, 6: 0.36, 7: 0.26, 9: 0.18, 10: 0.2}
+# Más aire donde la imagen lo pide: el sello «WEBSITE: DESIGN $0» antes del
+# toque (4), los avisos de citas que llegan (5), el correo (9) y la barra que
+# se escribe sola (10). v2: la pantalla negra de «So, what do you pay?» se
+# acortó (6 y 7 casi sin hueco; las auditorías la vieron muerta).
+HUECO_ESP = {4: 0.22, 5: 0.6, 6: 0.16, 7: 0.12, 9: 0.18, 10: 0.2}
 COLA = 2.9   # el cierre queda quieto con la dirección después de la última palabra
 ATEMPO = 1.1
 

@@ -1,15 +1,15 @@
 {
- "nota": "Tomas elegidas (21 dic) y tiempos por palabra de ElevenLabs (Junior English, eleven_v4), sin las etiquetas de dirección. Whisper confirmó el texto de cada toma.",
+ "nota": "Tomas elegidas (21 dic) y tiempos por palabra de ElevenLabs (Junior English, eleven_v4), sin las etiquetas de dirección. Whisper confirmó el texto de cada toma. v2 (21 dic): clips 02 y 09 regenerados con texto nuevo (tomas c y d; elegidas 02-c y 09-c, Whisper confirmó el texto).",
  "tomas": {
   "01": "a",
-  "02": "b",
+  "02": "c",
   "03": "a",
   "04": "a",
   "05": "b",
   "06": "b",
   "07": "b",
   "08": "a",
-  "09": "a",
+  "09": "c",
   "10": "a"
  },
  "palabras": {
@@ -72,34 +72,29 @@
     0.4
    ],
    [
-    "Miami.",
+    "Miami,",
     0.48,
-    1.16
+    1.12
    ],
    [
-    "Here,",
-    1.36,
-    1.76
-   ],
-   [
-    "the",
-    1.92,
-    2
+    "where",
+    1.28,
+    1.44
    ],
    [
     "slow",
-    2.08,
-    2.32
+    1.52,
+    1.84
    ],
    [
-    "ones",
-    2.4,
-    2.64
+    "businesses",
+    2.04,
+    2.48
    ],
    [
     "sink.",
-    2.72,
-    3.28
+    2.68,
+    3.2
    ]
   ],
   "03": [
@@ -341,48 +336,43 @@
     0.32
    ],
    [
-    "it",
+    "today.",
     0.4,
-    0.48
+    0.96
    ],
    [
-    "today:",
-    0.68,
-    1.2
+    "Your",
+    1.12,
+    1.28
    ],
    [
-    "it",
-    1.28,
-    1.36
+    "draft",
+    1.44,
+    1.6
    ],
    [
     "arrives",
-    1.48,
-    1.76
+    1.68,
+    2.08
    ],
    [
     "in",
-    1.84,
-    2
+    2.2,
+    2.32
    ],
    [
-    "less",
-    2.08,
-    2.24
-   ],
-   [
-    "than",
-    2.32,
-    2.4
+    "under",
+    2.4,
+    2.64
    ],
    [
     "a",
-    2.48,
-    2.52
+    2.68,
+    2.72
    ],
    [
     "day.",
-    2.56,
+    2.8,
     3.28
    ]
   ],

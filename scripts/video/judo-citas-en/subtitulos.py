@@ -11,7 +11,8 @@ ninguna dura menos de 0.8 s. Escribe hf/assets/js/subs.js.
 FRASES[idioma][clip]: (texto, palabras habladas). Si el número no se da, es el
 número de palabras del texto. «$60» se dice «sesenta dólares» (2 palabras).
 *palabra* = resaltada. El clip 10 (la dirección) no lleva subtítulo: la barra
-del navegador la escribe en grande.
+del navegador la escribe en grande. En inglés, el clip 6 tampoco: la pregunta
+está en grande en la pantalla.
 """
 import json
 from pathlib import Path
@@ -32,14 +33,14 @@ FRASES = {
     },
     "en": {
         1: ["It's *ten at night*", "and you're still *chasing clients.*"],
-        2: ["We're from *Miami.*", "Here, the slow ones *sink.*"],
+        2: ["We're from *Miami,*", "where slow businesses *sink.*"],
         3: ["We build your *booking website.*", "Design: *zero dollars.*"],
         4: ["Your client *books,*", "and the appointment lands", "on *both calendars.*"],
         5: ["One hour before,", "they get *a text.*"],
-        6: ["So, what do you *pay?*"],
+        # 6 «So, what do you pay?» no lleva subtítulo: la pregunta ya está en grande (v2, auditoría).
         7: ["Just the *hosting:*", ("*$60 a month.*", 4)],
         8: ["It starts when you", "*approve your draft.*"],
-        9: ["*Order it today:*", "it arrives in *less than a day.*"],
+        9: ["*Order today.*", "Your *draft* arrives", "in *under a day.*"],
     },
 }[LANG]
 MIN = 0.8

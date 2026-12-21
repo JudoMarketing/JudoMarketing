@@ -48,13 +48,13 @@ ANCLAS = {
         "u3": (10, 4, 0.0),
     },
     "en": {
-        "b2": (1, 3, 0.0),          # «night»
+        "b2": (1, 3, 0.0),          # «night» (v2: el chat ya no se ancla aquí; video.js usa tiempos fijos)
         "b3": (1, 7, 0.0),          # «chasing»
         "tiembla": (1, 8, 0.05),    # «clients»
-        "miami": (2, 2, 0.0),
-        "aqui": (2, 3, 0.0),        # «Here»
-        "lento": (2, 5, 0.0),       # «slow»
-        "hunde": (2, 7, 0.0),       # «sink»
+        "miami": (2, 2, 0.0),       # «Miami,»
+        "aqui": (2, 3, 0.0),        # «where»
+        "lento": (2, 4, 0.0),       # «slow»
+        "hunde": (2, 6, 0.0),       # «sink»
         "diseno": (3, 5, 0.0),      # «Design»
         "cero": (3, 6, 0.0),        # «zero»
         "reserva": (4, 2, 0.0),     # «books»
@@ -67,8 +67,8 @@ ANCLAS = {
         "mes": (7, 6, 0.0),         # «month»
         "aprueba": (8, 4, 0.0),     # «approve»
         "borrador": (8, 6, 0.0),    # «draft»
-        "hoy": (9, 2, 0.0),         # «today»
-        "menos": (9, 6, 0.0),       # «less»
+        "hoy": (9, 1, 0.0),         # «today»
+        "menos": (9, 6, 0.0),       # «under»
         "u0": (10, 0, 0.0),
         "u1": (10, 2, 0.0),         # «net»
         "u2": (10, 3, 0.0),         # «slash»
@@ -90,7 +90,7 @@ def main():
     ev["c2"] = round(ini[2] - 0.14, 3)                    # chat -> pantalla de bloqueo
     ev["c3"] = round(ini[3] - 0.14, 3)                    # -> navegador con el sitio real
     ev["toque"] = round(ev["reserva"] + 0.12, 3)          # el dedo toca «Reservar»
-    ev["c4"] = round(ev["toque"] + 0.42, 3)               # -> avisos de citas nuevas
+    ev["c4"] = round(ev["toque"] + 0.7, 3)                # -> avisos de citas nuevas (v2: se ve el resumen de la cita reservada)
     ev["c5"] = round(ini[5] - 0.14, 3)                    # -> teléfono del cliente
     ev["c6"] = round(fin[5] + 0.12, 3)                    # -> negro: «¿Y cuánto pagas?»
     ev["c7"] = round(ini[7] - 0.12, 3)                    # -> el recibo se imprime
@@ -103,7 +103,7 @@ def main():
     (AQUI / "eventos.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False))
     (AQUI / "hf" / "assets" / "js" / "eventos.js").write_text(
         "// Generado por escenas.py: no se edita a mano.\nwindow.LANG = " + json.dumps(LANG) + ";\nwindow.EV = " + json.dumps(ev, ensure_ascii=False) + ";\n")
-    # sitio.js (dónde cae el botón «Reservar» en la grabación) y los tiempos fijos de index.html
+    # sitio.js (dónde caen los toques en la grabación) y los tiempos fijos de index.html
     sj = AQUI / "sitio.json"
     if sj.exists():
         sitio = json.loads(sj.read_text())
