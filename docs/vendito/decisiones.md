@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **21 dic · Video de Citas: el sitio real es Athena Beauty y va también en
+  inglés.** «No saques a Johan, usa mejor el de athena-beauty.vercel.app».
+  «Recuerda hacerlo en inglés con mi voz en inglés»: versión EN con «Junior
+  English», que lleva a /booking-site.
+
 - **21 dic · Guion v3 del video de Citas aprobado** («Guion v3 aprobado»):
   formato teléfono, voz «Junior v2». Producción en curso.
 
