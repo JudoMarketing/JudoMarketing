@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · «Two receipts» (Citas en inglés), aprobado.** «Sí suena bien,
+  súbelo como aprobado». Queda en la Biblioteca como aprobado, con la voz
+  «Junior English» pareja y el llamado a judomarketing.net/booking-site.
+
 - **22 dic · «Dos recibos» en español, aprobado.** Con la voz pareja: «Excelente,
   hazme el de inglés». Queda en la Biblioteca como aprobado; la versión en
   inglés usa las mismas escenas y la voz «Junior English» con el mismo tono
