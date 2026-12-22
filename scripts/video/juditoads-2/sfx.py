@@ -138,9 +138,9 @@ for e in escenas:
     add = lambda seg, snd, t0=t0: cues.append((t0 + seg, snd))
     fr = lambda x, Le=Le: x * Le
     if f == "f15":  # gancho: la moneda entra enorme y gira
-        add(0.0, grave(-12)); add(0.0, moneda(-14))
+        add(0.0, grave(-17)); add(0.0, moneda(-19))  # la voz entra en 0.12 s
     elif f == "f02":  # genio, globo y sello
-        add(fr(0.0235), brillo(-19)); add(fr(0.24), bloop(True, -16)); add(fr(0.25), pop(-18, 1400, 700))
+        add(fr(0.0235), brillo(-24)); add(fr(0.24), bloop(True, -16)); add(fr(0.25), pop(-18, 1400, 700))
         add(fr(0.555), sello(-9)); add(fr(0.74), bloop(False, -17))
     elif f == "f03":  # torre de cursos
         for i in range(9): add(fr((0.11 * i + 0.79) / 3.6), plop(-19 + i * 0.3))
@@ -165,16 +165,17 @@ for e in escenas:
     elif f == "f10":
         add(fr(0.1), whoosh(0.28, 900, 3500, -18)); add(fr(0.54), whoosh(0.28, 900, 3500, -18))
     elif f == "f11":
-        add(fr(0.09), pop(-15)); add(fr(0.49), pop(-15, 1100, 380)); add(fr(0.8), sello(-11))
+        add(fr(0.06), pop(-15)); add(fr(0.36), pop(-15, 1100, 380)); add(fr(0.62), sello(-11))  # «Tú decides» con la voz
     elif f == "f12":
         add(0.15, acorde(nivel=-15)); add(0.4, whoosh(0.5, 2500, 6000, -24))
     elif f == "f13":  # consejos
         for i in range(3): add(fr((2.0 * i + 0.25) / 6.0), brillo(-21))
-    elif f == "f14":  # precio
-        add(0.02, caja(-11)); add(fr(0.33), plop(-12)); add(fr(0.66), sello(-11))
+    elif f == "f14":  # precio (v3): las animaciones tienen su segundo exacto, no fracciones
+        add(0.02, caja(-11)); add(1.35, plop(-13)); add(1.72, whoosh(0.35, 700, 2600, -21))
+        add(6.0, whoosh(0.3, 2600, 700, -19)); add(6.12, pop(-15, 900, 380))
     elif f == "f16":  # pruébalo y contacto
-        add(fr(0.1525), tap(-13)); add(fr(0.27), whoosh(0.5, 2500, 400, -15))
-        add(fr(0.33), acorde((784, 988, 1175, 1568), 0.06, -16))
+        add(fr(0.1525), tap(-13)); add(fr(0.325), whoosh(0.5, 2500, 400, -15))
+        add(fr(0.36), acorde((784, 988, 1175, 1568), 0.06, -21))
 # transiciones entre escenas: un swish corto y bajo en cada corte (el vuelo trae el suyo)
 for e in escenas[1:]:
     if e["f"] == "f04": continue

@@ -1558,6 +1558,28 @@ Los errores de diseño de los sitios están en la sección 2 y en
     nuevo nace con su `.gitignore` de voz antes del primer commit, y antes de
     cada `git add` de un video se mira `git status` buscando `.mp3`, `.wav` o
     `.m4a`. La voz se guarda en la Biblioteca (base64), no en el repositorio.
+- **Tres trampas al ponerle la voz a «Cinco centavos»** (2026-12-22, pedido
+  de Junior: voz, $40 y sin hamburguesa). Se vieron antes de entregar.
+  - El precio viejo seguía dentro de una captura: el botón «Ver precio:
+    $20/mes» de la landing en el teléfono de la última escena. `grep` no lo
+    encuentra porque es una imagen. Regla: cuando cambia un precio o un dato,
+    se miran también las capturas y las imágenes del video, no solo el texto.
+  - El final de cada palabra en `palabras.json` de ElevenLabs cae de 0.15 a
+    0.35 s después de que la voz deja de sonar («carísimos.» termina en 7.44
+    y el silencio empieza en 7.07). Con esos finales, las pausas entre frases
+    salían disparejas. Regla: el inicio de una frase sale de la palabra, pero
+    dónde empieza y termina de sonar se mide en la onda (−55 dB), y la pausa
+    se cuenta entre esos puntos. `juditoads-2/calzar-voz.py` ya lo hace.
+  - El video se diseñó sin voz ni subtítulos y no tenía carril libre: había
+    teléfonos, la lámpara, la torre de cursos y las fichas en y 1346 a 1494.
+    Hubo que mover diez escenas y fundir los teléfonos antes del carril.
+    Regla: todo video nace con el carril de los subtítulos libre, aunque se
+    entregue sin voz.
+  - Además, en `montar.py` las placas de subtítulo corridas con
+    `setpts=…+t0/TB` (t0 con 4 decimales) caían un cuadro antes y dejaban un
+    cuadro vacío en cuatro cambios. Regla: el desfase va en cuadros exactos
+    (`+N/(60*TB)`) y se cuentan los cuadros vacíos sobre un fondo verde antes
+    de entregar.
 
 ### Carruseles
 

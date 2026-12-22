@@ -43,7 +43,7 @@ if (ESC[id] === "f06") {{
   const mira = cuadro.querySelector(".mira");
   const celda = (100 - 9 - 13 - 2.6 * 5) / 6;
   mira.style.setProperty("--fx", `${{9 + 3 * (celda + 2.6) + celda / 2 - 8.5}}cqw`);
-  mira.style.setProperty("--fy", `${{62 + 2 * (celda + 3.4) + celda / 2 - 8.5}}cqw`);
+  mira.style.setProperty("--fy", `${{56 + 2 * (celda + 3.4) + celda / 2 - 8.5}}cqw`);
 }}
 window.listo = (async () => {{
   await document.fonts.ready;

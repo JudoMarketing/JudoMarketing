@@ -55,7 +55,9 @@ for (const e of escenas) {
   const t0 = Date.now();
   for (const i of cuadros) {
     const t = i / FPS;
-    const fv = e.f === "f04" ? `/vuelo-hd/f${String(Math.min(i, 269)).padStart(4, "0")}.png` : null;
+    // El vuelo dura 4.5 s grabado; si la escena dura otra cosa, se pasa más rápido o más lento
+    // para que llegue al edificio al final (el dibujo se adapta a la voz).
+    const fv = e.f === "f04" ? `/vuelo-hd/f${String(Math.min(Math.round(i * 4.5 / e.dur), 269)).padStart(4, "0")}.png` : null;
     await p.evaluate(({ t, total, fv }) => window.ponerTiempo(t, total, fv), { t, total, fv });
     await p.screenshot({ path: `${dir}/f${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 93 });
   }

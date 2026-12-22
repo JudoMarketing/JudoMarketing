@@ -132,6 +132,8 @@ button { font: inherit; }
 @keyframes golpe { 0% { opacity: 0; transform: scale(1.35) translateY(8%) } 6% { opacity: 1; transform: none } 88% { opacity: 1 } 100% { opacity: 0; transform: scale(.96) } }
 
 /* ── Teléfono: arranca en 60 cqw y se corta abajo; sin isla negra ── */
+/* Los teléfonos van dentro de .tel-zona, que los funde antes del carril de los subtítulos (v3, 22 dic 2026) */
+.tel-zona { position: absolute; inset: 0; z-index: 3; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 0 119cqw, transparent 124cqw); mask-image: linear-gradient(to bottom, #000 0 119cqw, transparent 124cqw); }
 .tel { position: absolute; left: 50%; top: 60cqw; width: 66cqw; aspect-ratio: 9 / 19.5; translate: -50% 0; border-radius: 9cqw; padding: 1.4cqw; z-index: 3;
   background: linear-gradient(145deg, #55516a, #1b1925 38%, #34303f 68%, #0e0d13);
   box-shadow: 0 0 0 .35cqw #07060b, 0 -1cqw 7cqw -1cqw rgba(139,92,246,.35), 0 4cqw 9cqw -2cqw rgba(0,0,0,.8);
@@ -166,12 +168,12 @@ button { font: inherit; }
 .etiqueta-clip { position: absolute; left: 6cqw; bottom: 38cqw; z-index: 11; font-family: var(--f-mono); font-size: 3.4cqw; padding: 1cqw 2.4cqw; border-radius: 2cqw; background: rgba(0,0,0,.55); color: #fff; }
 
 /* ── 02: genio y lámpara ── */
-.lampara { position: absolute; left: 50%; top: 112cqw; width: 70cqw; translate: -50% 0; z-index: 5; filter: drop-shadow(0 3cqw 4cqw rgba(0,0,0,.6)); }
-.humo { position: absolute; left: 62cqw; top: 104cqw; width: 30cqw; z-index: 4; opacity: 0; animation: humo 3.4s ease-out infinite; }
+.lampara { position: absolute; left: 50%; top: 99cqw; width: 60cqw; translate: -50% 0; z-index: 5; filter: drop-shadow(0 3cqw 4cqw rgba(0,0,0,.6)); }
+.humo { position: absolute; left: 58cqw; top: 92cqw; width: 28cqw; z-index: 4; opacity: 0; animation: humo 3.4s ease-out infinite; }
 @keyframes humo { 0%, 4% { opacity: 0; transform: translate(0, 0) scale(.3) } 16% { opacity: .95; transform: translate(-8cqw, -16cqw) scale(1) } 36%, 100% { opacity: 0; transform: translate(-16cqw, -34cqw) scale(1.5) } }
-.genio { position: absolute; left: 50%; top: 52cqw; width: 54cqw; margin-left: -27cqw; z-index: 6; transform-origin: 78% 100%; filter: drop-shadow(0 2cqw 5cqw rgba(0,0,0,.5)); animation: genio 3.4s cubic-bezier(.3,1.45,.5,1) infinite; }
+.genio { position: absolute; left: 50%; top: 50cqw; width: 48cqw; margin-left: -24cqw; z-index: 6; transform-origin: 78% 100%; filter: drop-shadow(0 2cqw 5cqw rgba(0,0,0,.5)); animation: genio 3.4s cubic-bezier(.3,1.45,.5,1) infinite; }
 @keyframes genio { 0%, 8% { transform: translate(14cqw, 40cqw) scale(0) } 26%, 60% { transform: none } 70% { transform: rotate(-4deg) scale(1.03) } 88%, 100% { transform: translate(14cqw, 40cqw) scale(0) rotate(18deg) } }
-.sello { position: absolute; left: 50%; top: 80cqw; translate: -50% -50%; z-index: 8; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 20cqw; color: #ff4d4d; border: 1.4cqw solid #ff4d4d; border-radius: 4cqw; padding: 0 4cqw; line-height: 1.05; opacity: 0; animation: sellar 3.4s cubic-bezier(.2,1.6,.4,1) infinite; }
+.sello { position: absolute; left: 50%; top: 76cqw; translate: -50% -50%; z-index: 8; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 20cqw; color: #ff4d4d; border: 1.4cqw solid #ff4d4d; border-radius: 4cqw; padding: 0 4cqw; line-height: 1.05; opacity: 0; animation: sellar 3.4s cubic-bezier(.2,1.6,.4,1) infinite; }
 @keyframes sellar { 0%, 54% { opacity: 0; transform: rotate(-14deg) scale(2.2) } 60%, 82% { opacity: .95; transform: rotate(-14deg) scale(1) } 90%, 100% { opacity: 0; transform: rotate(-14deg) scale(1) } }
 
 /* ── 02: globo de diálogo del gurú ── */
@@ -181,12 +183,12 @@ button { font: inherit; }
 @keyframes globo { 0%, 22% { opacity: 0; transform: scale(.3) } 28%, 54% { opacity: 1; transform: none } 58%, 100% { opacity: 0; transform: scale(.9) } }
 
 /* ── 03: pila de cursos ── */
-.pila { position: absolute; left: 0; right: 0; top: 56cqw; height: 86cqw; z-index: 3; }
+.pila { position: absolute; left: 0; right: 0; top: 36cqw; height: 86cqw; z-index: 3; }
 .curso { position: absolute; left: 50%; bottom: calc(var(--i) * 8.4cqw); width: 54cqw; height: 7.8cqw; margin-left: -37cqw; border-radius: 1.4cqw; display: flex; align-items: center; gap: 2cqw; padding: 0 3cqw; font-family: var(--f-display); font-weight: 750; font-size: 3.6cqw; color: #fff; background: var(--c); box-shadow: 0 1cqw 0 rgba(0,0,0,.35); transform: translateY(-160cqw) rotate(var(--r)); animation: caer 3.6s cubic-bezier(.3,1.25,.6,1) infinite; animation-delay: calc(var(--i) * .11s); }
 .curso::before { content: ""; width: 1.4cqw; align-self: stretch; margin: 1.2cqw 0; border-radius: 1cqw; background: rgba(255,255,255,.55); }
 .curso .precio-c { position: absolute; left: calc(100% + 1.4cqw); top: 0; height: 100%; min-width: 17cqw; padding: 0 2cqw; border-radius: 1.4cqw; display: grid; place-items: center; background: #dc2626; color: #fff; font-family: var(--f-display); font-stretch: 104%; font-weight: 900; font-size: 3.8cqw; box-shadow: 0 1cqw 0 rgba(0,0,0,.35); white-space: nowrap; }
 .curso small { margin-left: auto; font-family: var(--f-body); font-weight: 600; font-size: 2.8cqw; opacity: .9; }
-.total-cursos { position: absolute; left: 50%; top: 88cqw; translate: -50% 0; z-index: 8; padding: 2.4cqw 4.4cqw; border-radius: 3cqw; background: #dc2626; color: #fff; text-align: center; font-family: var(--f-display); font-stretch: 110%; font-weight: 900; font-size: 7cqw; line-height: 1.05; box-shadow: 0 2.4cqw 6cqw rgba(0,0,0,.55); white-space: nowrap; rotate: -4deg; opacity: 0; animation: total-c 3.6s cubic-bezier(.2,1.6,.4,1) infinite; }
+.total-cursos { position: absolute; left: 50%; top: 74cqw; translate: -50% 0; z-index: 8; padding: 2.4cqw 4.4cqw; border-radius: 3cqw; background: #dc2626; color: #fff; text-align: center; font-family: var(--f-display); font-stretch: 110%; font-weight: 900; font-size: 7cqw; line-height: 1.05; box-shadow: 0 2.4cqw 6cqw rgba(0,0,0,.55); white-space: nowrap; rotate: -4deg; opacity: 0; animation: total-c 3.6s cubic-bezier(.2,1.6,.4,1) infinite; }
 .total-cursos small { display: block; font-family: var(--f-body); font-weight: 700; font-size: 3.4cqw; opacity: .92; margin-top: 1cqw; }
 @keyframes total-c { 0%, 46% { opacity: 0; transform: scale(2) } 52% { opacity: 1; transform: none } 80% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.5,0,.8,.4) } 92%, 100% { opacity: 1; transform: translateX(-170cqw) rotate(-20deg) } }
 @keyframes caer { 0% { transform: translateY(-160cqw) rotate(var(--r)) } 22%, 78% { transform: translateY(0) rotate(var(--r)) } 90%, 100% { transform: translateX(-160cqw) rotate(-20deg) } }
@@ -214,11 +216,11 @@ button { font: inherit; }
 @keyframes logo-abajo { 0%, 80% { opacity: 0; transform: translateY(4cqw) } 86%, 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
 
 /* ── 05: JuditoADS grande ── */
-.jads-grande { position: absolute; left: 50%; top: 34cqw; width: 66cqw; margin-left: -33cqw; border-radius: 13cqw; z-index: 6; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.08), 0 4cqw 12cqw -2cqw rgba(139,92,246,.75); animation: jads 3.4s cubic-bezier(.3,1.5,.5,1) infinite; }
+.jads-grande { position: absolute; left: 50%; top: 30cqw; width: 56cqw; margin-left: -28cqw; border-radius: 13cqw; z-index: 6; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.08), 0 4cqw 12cqw -2cqw rgba(139,92,246,.75); animation: jads 3.4s cubic-bezier(.3,1.5,.5,1) infinite; }
 @keyframes jads { 0% { transform: scale(.2) rotate(-8deg); opacity: 0 } 16% { transform: scale(1.06, .95); opacity: 1 } 24%, 92% { transform: none; opacity: 1 } 100% { opacity: 0 } }
-.sub-jads { position: absolute; left: 7cqw; right: 9cqw; top: 104cqw; z-index: 7; text-align: center; font-family: var(--f-body); font-weight: 600; font-size: 4.6cqw; line-height: 1.3; color: rgba(255,255,255,.9); opacity: 0; animation: sub-jads 3.4s ease-out infinite; }
+.sub-jads { position: absolute; left: 7cqw; right: 9cqw; top: 89cqw; z-index: 7; text-align: center; font-family: var(--f-body); font-weight: 600; font-size: 4.6cqw; line-height: 1.3; color: rgba(255,255,255,.9); opacity: 0; animation: sub-jads 3.4s ease-out infinite; }
 @keyframes sub-jads { 0%, 24% { opacity: 0; transform: translateY(3cqw) } 32%, 92% { opacity: 1; transform: none } 100% { opacity: 0 } }
-.tel.chico { top: 122cqw; width: 34cqw; padding: .8cqw; border-radius: 5cqw; animation: tel-chico 3.4s cubic-bezier(.2,1,.3,1) infinite; }
+.tel.chico { top: 103cqw; width: 34cqw; padding: .8cqw; border-radius: 5cqw; animation: tel-chico 3.4s cubic-bezier(.2,1,.3,1) infinite; }
 .tel.chico .pant { border-radius: 4.4cqw; }
 .tel.chico .estado-tel { height: 2.4cqw; font-size: 1.3cqw; padding: 0 3cqw; }
 .tel.chico .estado-tel svg { height: 1.1cqw; }
@@ -237,10 +239,10 @@ button { font: inherit; }
 .etiqueta-punto span { display: block; font-size: 3.1cqw; color: #5d5670; font-weight: 600; margin-top: .4cqw; }
 .llegó .punto { opacity: 1; transform: none; }
 .llegó .etiqueta-punto { opacity: 1; transform: none; }
-.atrib { position: absolute; left: 4cqw; right: 14cqw; bottom: 25cqw; z-index: 8; font-size: 2.2cqw; color: rgba(255,255,255,.65); }
+.atrib { position: absolute; left: 6cqw; right: 14cqw; top: 119cqw; z-index: 8; font-size: 2.2cqw; color: rgba(255,255,255,.65); }
 
 /* ── 06: público ── */
-.gente { position: absolute; left: 9cqw; right: 13cqw; top: 62cqw; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3.4cqw 2.6cqw; z-index: 3; }
+.gente { position: absolute; left: 9cqw; right: 13cqw; top: 56cqw; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3.4cqw 2.6cqw; z-index: 3; }
 .gente img { width: 100%; display: block; opacity: .55; filter: grayscale(1) brightness(1.6); transition: none; }
 .gente .elegido { position: relative; animation: elegido 4s ease-out infinite; }
 .gente .elegido img { animation: elegido-img 4s ease-out infinite; }
@@ -254,11 +256,11 @@ button { font: inherit; }
 .mira::after { top: 50%; left: -3cqw; right: -3cqw; height: .5cqw; translate: 0 -50%; }
 /* recorre y termina sobre el elegido (fila 3, columna 4) */
 @keyframes escanear {
-  0% { transform: translate(8cqw, 60cqw) } 18% { transform: translate(62cqw, 70cqw) } 36% { transform: translate(16cqw, 108cqw) }
-  54% { transform: translate(58cqw, 118cqw) } 70%, 96% { transform: translate(var(--fx), var(--fy)); border-color: var(--yellow) } 76%, 94% { border-color: var(--ok) } 100% { transform: translate(var(--fx), var(--fy)) } }
+  0% { transform: translate(8cqw, 54cqw) } 18% { transform: translate(62cqw, 64cqw) } 36% { transform: translate(16cqw, 100cqw) }
+  54% { transform: translate(58cqw, 98cqw) } 70%, 96% { transform: translate(var(--fx), var(--fy)); border-color: var(--yellow) } 76%, 94% { border-color: var(--ok) } 100% { transform: translate(var(--fx), var(--fy)) } }
 
 /* ── 07: cuatro pasos ── */
-.chips { position: absolute; left: 0; right: 0; top: 66%; display: flex; justify-content: center; gap: 3.2cqw; z-index: 5; }
+.chips { position: absolute; left: 0; right: 0; top: 60%; display: flex; justify-content: center; gap: 3.2cqw; z-index: 5; }
 .chips b { width: 14cqw; height: 14cqw; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-display); font-stretch: 120%; font-weight: 900; font-size: 7cqw; color: #fff; background: var(--violet); box-shadow: 0 1.4cqw 0 var(--violet-deep); opacity: 0; animation: chip 2.4s cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--i) * .12s); }
 @keyframes chip { 0% { opacity: 0; transform: translateY(8cqw) scale(.5) } 20%, 88% { opacity: 1; transform: none } 100% { opacity: 0 } }
 
@@ -281,12 +283,12 @@ button { font: inherit; }
 .etq .monto { padding: 1.4cqw 3.4cqw; border-radius: 2.4cqw; background: var(--yellow); color: #16101f; font-size: 9cqw; line-height: 1; box-shadow: 0 1.4cqw 3cqw rgba(0,0,0,.45); }
 .etq.dia { animation: etq-dia 4.5s ease-in-out infinite; }
 .etq.total { animation: etq-total 4.5s ease-in-out infinite; }
-@keyframes etq-dia { 0%, 6% { opacity: 0; transform: scale(.6) } 12%, 40% { opacity: 1; transform: none } 45%, 100% { opacity: 0 } }
-@keyframes etq-total { 0%, 46% { opacity: 0; transform: scale(.6) } 52%, 76% { opacity: 1; transform: none } 80%, 100% { opacity: 0 } }
+@keyframes etq-dia { 0%, 3% { opacity: 0; transform: scale(.6) } 9%, 29% { opacity: 1; transform: none } 33%, 100% { opacity: 0 } }
+@keyframes etq-total { 0%, 33% { opacity: 0; transform: scale(.6) } 39%, 57% { opacity: 1; transform: none } 60%, 100% { opacity: 0 } }
 .vista img.fundido-b { animation: fundir-b 4.5s ease-in-out infinite; }
-@keyframes fundir-b { 0%, 42% { opacity: 0 } 48%, 98% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes fundir-b { 0%, 30% { opacity: 0 } 36%, 98% { opacity: 1 } 100% { opacity: 0 } }
 .decides { position: absolute; left: 50%; top: 96cqw; translate: -50% 0; z-index: 12; padding: 3cqw 6cqw; border-radius: 99cqw; background: var(--yellow); color: #16101f; font-family: var(--f-display); font-stretch: 112%; font-weight: 900; font-size: 9cqw; box-shadow: 0 3cqw 8cqw rgba(0,0,0,.55); white-space: nowrap; opacity: 0; animation: decides 4.5s cubic-bezier(.2,1.6,.4,1) infinite; }
-@keyframes decides { 0%, 78% { opacity: 0; transform: scale(2) rotate(-6deg) } 83%, 97% { opacity: 1; transform: rotate(-3deg) } 100% { opacity: 0 } }
+@keyframes decides { 0%, 60% { opacity: 0; transform: scale(2) rotate(-6deg) } 65%, 97% { opacity: 1; transform: rotate(-3deg) } 100% { opacity: 0 } }
 
 /* confeti */
 .confeti i { position: absolute; top: -6cqw; left: var(--x); width: 2cqw; height: 3.4cqw; border-radius: .6cqw; background: var(--c); z-index: 9; animation: confeti 3.6s linear infinite; animation-delay: var(--d); }
@@ -301,18 +303,30 @@ button { font: inherit; }
 .consejo p { margin: 2.2cqw 0 0; font-size: 4.2cqw; line-height: 1.35; color: #4a3f63; }
 @keyframes consejo { 0% { opacity: 0; transform: translateY(5cqw) scale(.97) } 5%, 28% { opacity: 1; transform: none } 33.3%, 100% { opacity: 0; transform: translateY(-4cqw) } }
 
-/* ── 14: precio ── */
-.precio { position: absolute; left: 0; right: 0; top: 24cqw; text-align: center; z-index: 5; font-family: var(--f-display); font-stretch: 118%; font-weight: 900; color: #fff; line-height: .9; animation: precio 5s cubic-bezier(.2,1.5,.4,1) infinite; }
-.precio b { font-size: 30cqw; letter-spacing: -.03em; }
-.precio span { display: block; font-size: 8cqw; font-weight: 750; color: rgba(255,255,255,.88); margin-top: 1.6cqw; }
-@keyframes precio { 0% { transform: scale(2.4); opacity: 0 } 8%, 94% { transform: scale(1); opacity: 1 } 100% { opacity: 0 } }
-.hamb { position: absolute; left: 50%; top: 74cqw; width: 32cqw; margin-left: -16cqw; z-index: 6; filter: drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.5)); opacity: 0; animation: hamb 5s cubic-bezier(.3,1.5,.5,1) infinite; }
-@keyframes hamb { 0%, 28% { opacity: 0; transform: translateY(-50cqw) rotate(-20deg) } 36%, 94% { opacity: 1; transform: none } 100% { opacity: 0 } }
-.hamb-txt { position: absolute; left: 7cqw; right: 11cqw; top: 110cqw; text-align: center; z-index: 6; font-family: var(--f-display); font-stretch: 104%; font-weight: 850; font-size: 5.8cqw; line-height: 1.1; color: #fff; opacity: 0; animation: hamb-txt 5s ease-out infinite; }
-@keyframes hamb-txt { 0%, 34% { opacity: 0; transform: translateY(3cqw) } 40%, 94% { opacity: 1; transform: none } 100% { opacity: 0 } }
-.sticker { position: absolute; right: 8cqw; top: 58cqw; z-index: 8; width: 29cqw; height: 29cqw; border-radius: 50%; display: grid; place-items: center; text-align: center; font-family: var(--f-display); font-stretch: 112%; font-weight: 900; font-size: 5.2cqw; line-height: 1; color: #17121f; background: var(--yellow); box-shadow: 0 2cqw 5cqw rgba(0,0,0,.45); rotate: 12deg; opacity: 0; animation: pegar 5s cubic-bezier(.2,1.6,.4,1) infinite; }
-@keyframes pegar { 0%, 62% { opacity: 0; transform: scale(2) } 68%, 94% { opacity: 1; transform: none } 100% { opacity: 0 } }
-.letra { position: absolute; left: 8cqw; right: 12cqw; top: 131cqw; text-align: center; font-size: 3.6cqw; color: rgba(255,255,255,.72); z-index: 6; line-height: 1.35; }
+/* ── 14: precio (v3, 22 dic 2026): $40, «mucho menos de lo que le pagarías a una compañía de ads
+   management» y «Aquí lo haces tú». Composición a la izquierda, como una página de revista; nada a la
+   derecha de 87 cqw ni debajo de 124 cqw. Animaciones de una sola vez con su segundo exacto (la voz):
+   el render pone el tiempo real a las animaciones que no se repiten. ── */
+.p40-rot { position: absolute; left: 7cqw; top: 15.6cqw; z-index: 5; font-family: var(--f-mono); font-weight: 600; font-size: 3.2cqw; letter-spacing: .16em; text-transform: uppercase; color: #c4b5fd; animation: p40-funde .4s ease-out both; }
+.p40-precio { position: absolute; left: 6cqw; top: 20cqw; z-index: 5; font-family: var(--f-display); font-stretch: 118%; font-weight: 900; font-size: 25cqw; line-height: 1; letter-spacing: -.03em; color: #fff; transform-origin: 25% 60%; text-shadow: 0 1cqw 4cqw rgba(0,0,0,.45); animation: p40-golpe .5s cubic-bezier(.2,1.4,.4,1) both; }
+.p40-mes { position: absolute; left: 7cqw; top: 44cqw; z-index: 5; font-family: var(--f-display); font-stretch: 112%; font-weight: 750; font-size: 7.4cqw; line-height: 1; color: rgba(255,255,255,.9); animation: p40-sube .4s cubic-bezier(.2,.8,.2,1) both; animation-delay: .8s; }
+.p40-sello { position: absolute; left: 62cqw; top: 31.5cqw; z-index: 8; width: 24cqw; height: 24cqw; border-radius: 50%; display: grid; place-items: center; text-align: center; font-family: var(--f-display); font-stretch: 112%; font-weight: 900; font-size: 4.6cqw; line-height: 1; color: #17121f; background: var(--yellow); box-shadow: 0 2cqw 5cqw rgba(0,0,0,.45); rotate: 12deg; animation: p40-pega .45s cubic-bezier(.2,1.6,.4,1) both; animation-delay: 1.35s; }
+.p40-raya { position: absolute; left: 7cqw; top: 56cqw; width: 22cqw; height: .9cqw; border-radius: 1cqw; z-index: 5; background: var(--yellow); transform-origin: left; animation: p40-raya .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: 1.75s; }
+.p40-frase { position: absolute; left: 7cqw; right: 13cqw; top: 59.5cqw; z-index: 5; font-family: var(--f-display); color: #fff; line-height: 1.06; }
+.p40-frase .m { display: block; overflow: hidden; padding-bottom: .08em; white-space: nowrap; }
+.p40-frase .m > span { display: inline-block; animation: p40-mascara .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+.p40-frase .grande { font-stretch: 108%; font-weight: 900; font-size: 9.4cqw; letter-spacing: -.02em; }
+.p40-frase .ligera { font-stretch: 100%; font-weight: 500; font-size: 6.8cqw; color: rgba(255,255,255,.86); }
+.p40-frase .clave { font-stretch: 106%; font-weight: 850; font-size: 7.6cqw; color: var(--yellow); letter-spacing: -.01em; }
+.p40-tu { position: absolute; left: 0; top: 98.5cqw; z-index: 7; padding: 2.2cqw 3.6cqw 2.6cqw 7cqw; border-radius: 0 3.4cqw 3.4cqw 0; background: var(--yellow); color: #16101f; font-family: var(--f-display); font-stretch: 106%; font-weight: 900; font-size: 8.6cqw; line-height: 1; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 2.4cqw 6cqw rgba(0,0,0,.5); animation: p40-tu .5s cubic-bezier(.2,1.25,.4,1) both; animation-delay: 6.06s; }
+.p40-letra { position: absolute; left: 7cqw; right: 14cqw; top: 114.5cqw; z-index: 5; font-size: 3.4cqw; line-height: 1.35; color: rgba(255,255,255,.72); animation: p40-funde .5s ease-out both; animation-delay: .9s; }
+@keyframes p40-funde { from { opacity: 0 } to { opacity: 1 } }
+@keyframes p40-golpe { 0% { opacity: 0; transform: scale(2.2) } 45% { opacity: 1 } 100% { opacity: 1; transform: none } }
+@keyframes p40-sube { from { opacity: 0; transform: translateY(3cqw) } to { opacity: 1; transform: none } }
+@keyframes p40-pega { from { opacity: 0; transform: scale(2) } to { opacity: 1; transform: none } }
+@keyframes p40-raya { from { transform: scaleX(0) } to { transform: none } }
+@keyframes p40-mascara { from { transform: translateY(110%) } to { transform: none } }
+@keyframes p40-tu { from { transform: translateX(-120%) } to { transform: none } }
 
 /* ── 15: moneda ── */
 .moneda { position: absolute; left: 50%; top: 92cqw; width: 38cqw; height: 38cqw; margin: -19cqw 0 0 -19cqw; border-radius: 50%; z-index: 5; display: grid; place-items: center; font-family: var(--f-display); font-stretch: 112%; font-weight: 900; font-size: 12cqw; color: #5a3d06;
@@ -328,15 +342,15 @@ button { font: inherit; }
 @keyframes pulso-bucle { 0% { transform: scale(.55); opacity: .5 } 100% { transform: scale(1.25); opacity: 1 } }
 .emoji-bucle { position: absolute; left: 50%; top: 74cqw; width: 40cqw; margin-left: -20cqw; z-index: 6; filter: drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.5)); opacity: 0; animation: emoji-bucle 2s cubic-bezier(.3,1.6,.5,1) infinite; }
 @keyframes emoji-bucle { 0%, 34% { opacity: 0; transform: scale(.3) rotate(-14deg) } 46% { opacity: 1; transform: scale(1.1) rotate(5deg) } 56%, 100% { opacity: 1; transform: none } }
-.puntos { position: absolute; left: 0; right: 0; top: 124cqw; display: flex; justify-content: center; gap: 3cqw; z-index: 6; }
+.puntos { position: absolute; left: 0; right: 0; top: 117cqw; display: flex; justify-content: center; gap: 3cqw; z-index: 6; }
 .puntos i { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: var(--yellow); opacity: 0; animation: puntos 2s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
 @keyframes puntos { 0%, 50% { opacity: 0; transform: none } 58% { opacity: 1; transform: translateY(-2.4cqw) } 66% { transform: none } 74% { transform: translateY(-2.4cqw) } 82%, 100% { opacity: 1; transform: none } }
 
 /* ── 16: cierre con contacto ── */
 .tel.sale { animation: tel-sale 8s cubic-bezier(.6,0,.4,1) infinite; }
-@keyframes tel-sale { 0% { transform: translateY(30cqw) } 6%, 24% { transform: none } 32%, 100% { transform: translateY(130cqw) } }
+@keyframes tel-sale { 0% { transform: translateY(30cqw) } 6%, 32% { transform: none } 38%, 100% { transform: translateY(130cqw) } }
 .cap.fuera { animation: cap-fuera 8s ease-in-out infinite; }
-@keyframes cap-fuera { 0%, 26% { opacity: 1 } 31%, 100% { opacity: 0 } }
+@keyframes cap-fuera { 0%, 33% { opacity: 1 } 37%, 100% { opacity: 0 } }
 .final { position: absolute; left: 7cqw; right: 11cqw; top: 40cqw; z-index: 12; display: grid; gap: 4cqw; text-align: center; opacity: 0; animation: final 8s ease-out infinite; }
 .final h3 { font-family: var(--f-display); font-stretch: 110%; font-weight: 880; font-size: 8cqw; line-height: 1.08; color: #fff; }
 .final h3 .hl { color: #16101f; background: var(--yellow); padding: 0 .16em; border-radius: .14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -344,7 +358,7 @@ button { font: inherit; }
 .contacto { display: grid; gap: 2.4cqw; justify-items: center; }
 .contacto span { display: inline-flex; align-items: center; gap: 2cqw; padding: 2.4cqw 4.4cqw; border-radius: 99cqw; background: rgba(255,255,255,.1); border: .4cqw solid rgba(255,255,255,.22); color: #fff; font-family: var(--f-display); font-stretch: 104%; font-weight: 800; font-size: 5cqw; white-space: nowrap; }
 .contacto img { width: 9cqw; height: 9cqw; border-radius: 50%; background: #0b0a10; padding: .8cqw; }
-@keyframes final { 0%, 31% { opacity: 0; transform: translateY(6cqw) } 36%, 98% { opacity: 1; transform: none } 100% { opacity: 0 } }
+@keyframes final { 0%, 36% { opacity: 0; transform: translateY(6cqw) } 40.5%, 98% { opacity: 1; transform: none } 100% { opacity: 0 } }
 
 @media (max-width: 640px) {
   .escena { grid-template-columns: minmax(0, 1fr); }
@@ -377,17 +391,23 @@ button { font: inherit; }
   <header class="head">
     <div class="eyebrow">Guion y storyboard · video 2 · estructura de 8 piezas</div>
     <h1>“Publicidad <em>sin gurús</em>”</h1>
-    <p class="lede">Video explicativo vertical de JuditoADS. Sin voz: todo lo cuentan los subtítulos, el movimiento y efectos suaves. Las pantallas del teléfono son la app real, en modo demo con un negocio de ejemplo (Café Luna), sin tocar tu cuenta.</p>
+    <p class="lede">Video explicativo vertical de JuditoADS, con la voz de Junior (su voz clonada), subtítulos palabra por palabra, música y efectos suaves. Las pantallas del teléfono son la app real, en modo demo con un negocio de ejemplo (Café Luna), sin tocar tu cuenta.</p>
     <div class="specs">
       <span class="spec">1080 × 1920 · 9:16</span>
-      <span class="spec">56 s</span>
+      <span class="spec">61 s</span>
       <span class="spec">60 cuadros por segundo</span>
       <span class="spec">8 piezas en orden</span>
-      <span class="spec">con efectos suaves</span>
+      <span class="spec">voz de Junior · subtítulos</span>
       <span class="spec">español + inglés</span>
     </div>
     <div class="how">
-      <div><b>Qué cambié en esta versión:</b></div>
+      <div><b>Qué cambié en esta versión (22 de diciembre de 2026):</b></div>
+      <ul class="cambios">
+        <li>Tu voz, pareja de principio a fin, y cada escena dura lo que dura su frase (el dibujo se adapta a la voz). Subtítulos en el carril de abajo; nada del dibujo queda detrás.</li>
+        <li>El precio es $40 al mes, también en la pantalla del teléfono. La hamburguesa salió: «Mucho menos de lo que le pagarías a una compañía de ads management. Aquí lo haces tú.»</li>
+        <li>El paso 2 dice «Conectas tu Facebook», como la voz (no existe una «cuenta de Meta» aparte).</li>
+      </ul>
+      <div><b>Antes (28 de octubre):</b></div>
       <ul class="cambios">
         <li>Rearmado con la estrategia de 8 piezas (audio de Junior, 28 de octubre de 2026): gancho, introducción, cuerpo, bucle abierto, cuerpo, bucle abierto, cuerpo y llamado a la acción.</li>
         <li>El gancho es la moneda de 5¢, que antes estaba en el segundo 3. La pregunta “¿Tu negocio se está estancando?” salió: no rompía con lo que la gente venía viendo.</li>
@@ -417,7 +437,7 @@ button { font: inherit; }
   </section>
 
   <p class="pie">Después de tu visto bueno: grabo la app real escena por escena en formato de teléfono, animo todo a 60 cuadros por segundo, agrego los efectos y te entrego el MP4 en español. La versión en inglés va justo después, con la app en inglés.</p>
-  <p class="creditos">Imágenes: Tierra y Florida, NASA (dominio público) · Miami desde el aire, USGS NAIP (dominio público) · genio, hamburguesa, persona, foco y pin, Microsoft Fluent Emoji (licencia MIT) · lámpara modelada en 3D para este video.</p>
+  <p class="creditos">Imágenes: Tierra y Florida, NASA (dominio público) · Miami desde el aire, USGS NAIP (dominio público) · genio, persona, foco y pin, Microsoft Fluent Emoji (licencia MIT) · lámpara modelada en 3D para este video.</p>
 </div>
 
 <!-- Plantillas -->
@@ -470,7 +490,7 @@ button { font: inherit; }
   <div class="cap top" style="font-size:9.4cqw">Y creé…</div>
   <img class="jads-grande" src="img/juditoads.webp" alt="JuditoADS">
   <div class="sub-jads">5 años de experiencia,<br>metidos en una app.</div>
-  <div class="tel chico"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div><div class="vista" style="--s:0cqw"><img src="img/panel.webp" alt="Panel de JuditoADS"></div></div></div>
+  <div class="tel-zona"><div class="tel chico"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div><div class="vista" style="--s:0cqw"><img src="img/panel.webp" alt="Panel de JuditoADS"></div></div></div></div>
 </template>
 
 <template id="f06">
@@ -486,32 +506,32 @@ button { font: inherit; }
 
 <template id="f08">
   <div class="cap top" style="font-size:10cqw"><span class="paso">1</span>Entras</div>
-  <div class="tel" style="top:38cqw"><div class="pant" style="background:#0b0a14"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
-    <div class="vista zoom" style="--s:12cqw;--t:3s;--ox:50%;--oy:90cqw;--z:1.15"><img src="img/login.webp" alt="Pantalla para entrar a JuditoADS, con su logo"></div>
-    <div class="toque" style="--t:3s;--x:50%;--y:94.5cqw"></div></div></div>
+  <div class="tel-zona"><div class="tel" style="top:30cqw"><div class="pant" style="background:#0b0a14"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+    <div class="vista zoom" style="--s:24cqw;--t:3s;--ox:50%;--oy:78cqw;--z:1.15"><img src="img/login.webp" alt="Pantalla para entrar a JuditoADS, con su logo"></div>
+    <div class="toque" style="--t:3s;--x:50%;--y:82.5cqw"></div></div></div></div>
 </template>
 
 <template id="f09">
-  <div class="cap top" style="font-size:8.6cqw"><span class="paso">2</span>Conectas tu cuenta de <span class="hl">Meta</span></div>
-  <div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+  <div class="cap top" style="font-size:8.6cqw"><span class="paso">2</span>Conectas tu <span class="hl">Facebook</span></div>
+  <div class="tel-zona"><div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
     <div class="vista" style="--t:3.4s"><img style="--s:22.3cqw" src="img/panel.webp" alt="Panel con el botón Conectar Meta"><img class="fundido" style="--t:3.4s;--s:62.4cqw" src="img/cuentas-lista.webp" alt="Tus cuentas publicitarias conectadas"></div>
-    <div class="toque" style="--t:3.4s;--x:73%;--y:40cqw"></div></div></div>
+    <div class="toque" style="--t:3.4s;--x:73%;--y:40cqw"></div></div></div></div>
 </template>
 
 <template id="f10">
   <div class="cap top" style="font-size:7.2cqw"><span class="paso">3</span>Anuncias con una imagen o video nuevo… <span class="hl">o un post que ya tienes</span></div>
-  <div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+  <div class="tel-zona"><div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
     <div class="vista" style="--s:51.4cqw"><img src="img/paso3.webp" alt="Paso 3: Un creativo nuevo o Una publicación que ya tengo"></div>
     <div class="marca-op a"></div><div class="marca-op b"></div>
     <svg class="flecha a" viewBox="0 0 60 40"><use href="#flecha"/></svg><svg class="flecha b" viewBox="0 0 60 40"><use href="#flecha"/></svg>
-  </div></div>
+  </div></div></div>
 </template>
 
 <template id="f11">
   <div class="cap top" style="font-size:7.8cqw"><span class="paso">4</span>Pones tu presupuesto:<br><span class="hl">por día o por campaña</span></div>
-  <div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+  <div class="tel-zona"><div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
     <div class="vista"><img style="--s:0cqw" src="img/presupuesto-dia.webp" alt="Presupuesto diario: 5 dólares por día"><img class="fundido-b" style="--s:0cqw" src="img/presupuesto-total.webp" alt="Presupuesto total de la campaña: 150 dólares"></div>
-  </div></div>
+  </div></div></div>
   <div class="etq dia"><span class="tipo">PRESUPUESTO DIARIO</span><span class="monto">$5</span></div>
   <div class="etq total"><span class="tipo">PRESUPUESTO POR CAMPAÑA</span><span class="monto">$150</span></div>
   <div class="decides">Tú decides</div>
@@ -519,8 +539,8 @@ button { font: inherit; }
 
 <template id="f12">
   <div class="cap top" style="font-size:7.8cqw">¡Listo! Tu anuncio ya está en <span class="hl">Meta</span>.<span class="sub">Meta lo revisa (casi siempre en menos de 24 h) y empieza a mostrarlo.</span></div>
-  <div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
-    <div class="vista"><img style="--s:33cqw" src="img/lista.webp" alt="Tu campaña ya está en Meta"></div></div></div>
+  <div class="tel-zona"><div class="tel"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+    <div class="vista"><img style="--s:33cqw" src="img/lista.webp" alt="Tu campaña ya está en Meta"></div></div></div></div>
   <div class="confeti" aria-hidden="true"><i style="--x:12%;--c:#ffc533;--d:.1s"></i><i style="--x:28%;--c:#8b5cf6;--d:.5s"></i><i style="--x:46%;--c:#34d399;--d:.2s"></i><i style="--x:64%;--c:#ffc533;--d:.7s"></i><i style="--x:80%;--c:#f472b6;--d:.35s"></i></div>
 </template>
 
@@ -534,11 +554,19 @@ button { font: inherit; }
 </template>
 
 <template id="f14">
-  <div class="precio"><b>$20</b><span>al mes</span></div>
-  <img class="hamb" src="img/hamburguesa.webp" alt="Hamburguesa">
-  <div class="hamb-txt">Lo que cuesta una hamburguesa.</div>
-  <div class="sticker">14 días<br>GRATIS</div>
-  <div class="letra">+ el presupuesto de tus anuncios, que pagas directo a Meta.</div>
+  <div class="p40-rot">Lo que pagas</div>
+  <div class="p40-precio">$40</div>
+  <div class="p40-mes">al mes</div>
+  <div class="p40-sello">14 días<br>GRATIS</div>
+  <div class="p40-raya" aria-hidden="true"></div>
+  <div class="p40-frase">
+    <span class="m grande"><span style="--d:1.8s">Mucho menos</span></span>
+    <span class="m ligera"><span style="--d:2.5s">de lo que le pagarías</span></span>
+    <span class="m ligera"><span style="--d:3.45s">a una compañía de</span></span>
+    <span class="m clave"><span style="--d:4.3s">ads management.</span></span>
+  </div>
+  <div class="p40-tu">Aquí lo haces tú.</div>
+  <div class="p40-letra">+ el presupuesto de tus anuncios, que pagas directo a Meta.</div>
 </template>
 
 <template id="f15">
@@ -548,9 +576,9 @@ button { font: inherit; }
 
 <template id="f16">
   <div class="cap top fuera">Si llegaste<br>hasta aquí,<br>pruébalo <span class="hl">gratis</span><span class="sub">judomarketing.net/juditoads</span></div>
-  <div class="tel sale"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
-    <div class="vista" style="--s:26cqw"><img src="img/landing-largo.webp" alt="Botón Empieza con 14 días de prueba"></div>
-    <div class="toque" style="--t:8s;--x:50%;--y:64cqw;--d:-2.3s"></div></div></div>
+  <div class="tel-zona"><div class="tel sale" style="top:52cqw"><div class="pant"><div class="estado-tel"><span>9:41</span><svg><use href="#ic-estado"/></svg></div>
+    <div class="vista" style="--s:28.5cqw"><img src="img/landing-largo.webp" alt="Botón Empieza con 14 días de prueba"></div>
+    <div class="toque" style="--t:8s;--x:50%;--y:61.5cqw;--d:-2.3s"></div></div></div></div>
   <div class="final">
     <h3>¿Necesitas ayuda creando tu <span class="hl">perfil de Meta</span>?</h3>
     <p>Sígueme o escríbeme:</p>
@@ -574,95 +602,96 @@ button { font: inherit; }
 
 <script>
 const ESCENAS = [
-  { id: "e01", f: "f15", t: [0, 2.6], titulo: "1 · Gancho: la moneda",
+  { id: "e01", f: "f15", t: [0, 2.4], titulo: "1 · Gancho: la moneda",
     texto: "Este anuncio te llegó por menos de 5¢.",
     ve: "Una moneda de 5¢ enorme entra girando desde el primer cuadro y se planta en el centro.",
     mov: "La moneda ya se está moviendo en el cuadro 0: llega grande, gira dos vueltas y frena en seco.",
     sfx: "golpe grave · moneda que gira y cae",
     hecho: "Antes era la escena 2. El gancho anterior (“¿Tu negocio se está estancando?”) era una pregunta como cualquier otra y no frenaba el dedo." },
-  { id: "e02", f: "f02", t: [2.6, 5.8], titulo: "2 · Introducción: qué se lleva si se queda",
+  { id: "e02", f: "f02", t: [2.4, 5.4], titulo: "2 · Introducción: qué se lleva si se queda",
     texto: "Quédate: te enseño a lanzar el tuyo sin gurú.",
     ve: "La lámpara suelta humo y sale el genio con lentes: “Te enseño todo por $$”. Cae el sello rojo NO y el genio vuelve a la lámpara.",
     mov: "El globo aparece con un rebote mientras el genio está afuera; el sello lo tapa.",
     sfx: "brillo mágico · “blip” del globo · sello · “bloop”",
     hecho: "La promesa va en los primeros 6 segundos: el que se queda aprende a lanzar el suyo." },
-  { id: "e03", f: "f03", t: [5.8, 8.8], titulo: "3 · Cuerpo 1: lo que cuestan los cursos",
+  { id: "e03", f: "f03", t: [5.4, 7.8], titulo: "3 · Cuerpo 1: lo que cuestan los cursos",
     texto: "Ni comerte 10 cursos.",
     ve: "Nueve cursos caen y forman una torre, cada uno con su precio y sus horas. Cae el sello rojo: “$6,823 y 134 horas · en promedio $758 por curso”.",
     mov: "Los cursos aterrizan con rebote, el sello cae de golpe y un barrido saca todo de cuadro.",
     sfx: "golpecitos que aceleran · caja registradora · swipe" },
-  { id: "e04", f: "f04", t: [8.8, 13.3], titulo: "3 · Cuerpo 1: de la Tierra a Miami",
+  { id: "e04", f: "f04", t: [7.8, 12], titulo: "3 · Cuerpo 1: de la Tierra a Miami",
     texto: "Mi agencia está en Miami · [punto con etiqueta: Judo Marketing · 66 W Flagler St]",
     ve: "Un vuelo continuo: la Tierra desde el espacio, Florida, Miami y el edificio desde arriba. Al llegar, el punto rojo con su etiqueta y el logo en negro.",
     mov: "Un solo movimiento de 4,5 segundos, sin cortes ni fundidos.",
     sfx: "whoosh largo que baja de tono · “tic” del pin · brillo" },
-  { id: "e05", f: "f05", t: [13.3, 16.1], titulo: "3 · Cuerpo 1: JuditoADS",
+  { id: "e05", f: "f05", t: [12, 15], titulo: "3 · Cuerpo 1: JuditoADS",
     texto: "Y creé… [logo de JuditoADS grande] · 5 años de experiencia, metidos en una app.",
     ve: "“Y creé…” arriba; el logo de JuditoADS entra grande con brillo violeta. Abajo, un teléfono chico con el panel de la app.",
     mov: "El logo entra girando un poco y se asienta con rebote; el teléfono chico sube después.",
     sfx: "golpe grave · brillo · whoosh suave" },
-  { id: "e06", f: "f06", t: [16.1, 18.5], titulo: "3 · Cuerpo 1: público ideal",
+  { id: "e06", f: "f06", t: [15, 18], titulo: "3 · Cuerpo 1: público ideal",
     texto: "Encuentra a quien sí te compra.",
     ve: "Personas en 3D; la mira las recorre, se fija en una y la pone verde con un ✓.",
     mov: "La mira se mueve con frenadas suaves, enfoca y cambia a verde.",
     sfx: "escaneo suave · “ding” al encontrarlo" },
-  { id: "e07", f: "f17", t: [18.5, 20.1], titulo: "4 · Bucle abierto 1",
+  { id: "e07", f: "f17", t: [18, 19.8], titulo: "4 · Bucle abierto 1",
     texto: "Pero eso no es lo más loco…",
     ve: "La frase entra palabra por palabra, “lo más loco” en amarillo. Debajo, la cabeza que explota en 3D y tres puntos que avisan que viene algo.",
     mov: "Un resplandor crece detrás, como si se cargara; corta justo cuando la pregunta queda en el aire.",
     sfx: "pop por palabra · plop del emoji · subida que corta en seco",
     hecho: "Nueva. Deja la pregunta abierta y se cierra en la escena siguiente." },
-  { id: "e08", f: "f07", t: [20.1, 21.9], titulo: "5 · Cuerpo 2: tú solo, en 4 pasos",
+  { id: "e08", f: "f07", t: [19.8, 22.2], titulo: "5 · Cuerpo 2: tú solo, en 4 pasos",
     texto: "Lo lanzas tú solo. En 4 pasos:",
     ve: "Aparecen los cuatro pasos como fichas numeradas.",
     mov: "Las fichas suben en cascada.",
     sfx: "click · click · click · click",
     hecho: "Cierra el bucle: lo más loco es que lo lanzas tú solo." },
-  { id: "e09", f: "f08", t: [21.9, 23.9], titulo: "5 · Cuerpo 2: paso 1",
+  { id: "e09", f: "f08", t: [22.2, 24], titulo: "5 · Cuerpo 2: paso 1",
     texto: "1 · Entras",
     ve: "La pantalla de entrada de JuditoADS completa, con su logo y el formulario. Un dedo toca “Entrar a mi portal”.",
     mov: "Acercamiento leve al botón, el toque deja una onda y el botón se hunde.",
     sfx: "tap" },
-  { id: "e10", f: "f09", t: [23.9, 26.5], titulo: "5 · Cuerpo 2: paso 2",
-    texto: "2 · Conectas tu cuenta de Meta",
+  { id: "e10", f: "f09", t: [24, 26.4], titulo: "5 · Cuerpo 2: paso 2",
+    texto: "2 · Conectas tu Facebook",
     ve: "Panel real con “Conectar Meta”; al tocarlo aparecen tus cuentas publicitarias conectadas.",
     mov: "Toque y fundido a la lista de cuentas. Sin zoom.",
     sfx: "tap · “ding” de conectado" },
-  { id: "e11", f: "f10", t: [26.5, 29.7], titulo: "5 · Cuerpo 2: paso 3",
+  { id: "e11", f: "f10", t: [26.4, 30], titulo: "5 · Cuerpo 2: paso 3",
     texto: "3 · Anuncias con una imagen o video nuevo… o un post que ya tienes",
     ve: "El paso 3 real. Un marco amarillo grueso rodea “Un creativo nuevo” con su flecha; luego salta a “Una publicación que ya tengo”.",
     mov: "El marco y la flecha entran juntos y saltan a la otra opción.",
     sfx: "swish · swish" },
-  { id: "e12", f: "f11", t: [29.7, 33.3], titulo: "5 · Cuerpo 2: paso 4",
+  { id: "e12", f: "f11", t: [30, 33.6], titulo: "5 · Cuerpo 2: paso 4",
     texto: "4 · Pones tu presupuesto: por día o por campaña · Tú decides",
     ve: "La sección real de Presupuesto. “PRESUPUESTO DIARIO · $5” y luego “PRESUPUESTO POR CAMPAÑA · $150”. Al final cae “Tú decides”.",
     mov: "Sin zoom. Fundido entre las dos opciones y “Tú decides” entra con un golpe.",
     sfx: "click · click · golpe" },
-  { id: "e13", f: "f12", t: [33.3, 36.3], titulo: "5 · Cuerpo 2: listo",
+  { id: "e13", f: "f12", t: [33.6, 36.6], titulo: "5 · Cuerpo 2: listo",
     texto: "¡Listo! Tu anuncio ya está en Meta.",
     sub: "Meta lo revisa (casi siempre en menos de 24 h) y empieza a mostrarlo.",
     ve: "La ventana real “¡Tu campaña ya está en Meta!” con sus pasos en verde. Confeti discreto.",
     mov: "Sin zoom. Cada ✓ entra en orden.",
     sfx: "acorde · brillo" },
-  { id: "e14", f: "f18", t: [36.3, 38.1], titulo: "6 · Bucle abierto 2",
+  { id: "e14", f: "f18", t: [36.6, 38.7], titulo: "6 · Bucle abierto 2",
     texto: "Y lo que sigue, casi nadie te lo dice…",
     ve: "La frase entra palabra por palabra, “casi nadie te lo dice” en amarillo. Debajo, la carita que pide silencio en 3D y los tres puntos.",
     mov: "El mismo resplandor que se carga y corta en seco.",
     sfx: "pop por palabra · plop del emoji · subida que corta en seco",
     hecho: "Nueva. Lo que “casi nadie te dice” son los consejos de la escena siguiente." },
-  { id: "e15", f: "f13", t: [38.1, 44.1], titulo: "7 · Cuerpo 3: los consejos de Judito",
+  { id: "e15", f: "f13", t: [38.7, 44.4], titulo: "7 · Cuerpo 3: los consejos de Judito",
     texto: "Judito sí te lo dice:",
     ve: "Tres consejos reales de JuditoADS, 2 segundos cada uno.",
     mov: "Cada tarjeta sube, se queda y se desvanece mientras entra la siguiente.",
     sfx: "brillo corto en cada tarjeta",
     hecho: "Cierra el segundo bucle con lo que sirve de verdad: tres consejos que se pueden usar hoy." },
-  { id: "e16", f: "f14", t: [44.1, 48.1], titulo: "8 · Llamado: el precio",
-    texto: "$20 al mes · Lo que cuesta una hamburguesa · 14 días GRATIS",
+  { id: "e16", f: "f14", t: [44.4, 52.2], titulo: "8 · Llamado: el precio",
+    texto: "$40 al mes · Mucho menos de lo que le pagarías a una compañía de ads management. · Aquí lo haces tú. · 14 días GRATIS",
     sub: "+ el presupuesto de tus anuncios, que pagas directo a Meta.",
-    ve: "Precio, hamburguesa en 3D y sello de 14 días gratis.",
-    mov: "Tres golpes en orden: precio, hamburguesa, sello.",
-    sfx: "caja registradora · “plop” · sello" },
-  { id: "e17", f: "f16", t: [48.1, 56.1], titulo: "8 · Llamado: pruébalo y contacto",
+    ve: "«Lo que pagas»: $40 grande a la izquierda, «al mes» y el sello de 14 días gratis. Debajo, la frase de Junior línea por línea y, al final, «Aquí lo haces tú.» en una franja amarilla que entra desde el borde.",
+    mov: "El precio cae de golpe; cada línea sube por máscara cuando la voz la dice; la franja entra con «Aquí».",
+    sfx: "caja registradora · “plop” del sello · golpe de la franja",
+    hecho: "Pedido de Junior (22 dic): el precio sube a $40 al mes y la hamburguesa se cambia por «mucho menos de lo que le pagarías a una compañía de ads management. Aquí lo haces tú.»" },
+  { id: "e17", f: "f16", t: [52.2, 61.2], titulo: "8 · Llamado: pruébalo y contacto",
     texto: "Si llegaste hasta aquí, pruébalo gratis · judomarketing.net/juditoads → ¿Necesitas ayuda creando tu perfil de Meta? Sígueme o escríbeme.",
     ve: "El dedo toca “Empieza con 14 días de prueba”; el teléfono sale por abajo y queda la tarjeta con @judo.marketing y el WhatsApp de la agencia, unos 5 segundos.",
     mov: "El teléfono baja de golpe y la tarjeta sube suave.",
@@ -734,7 +763,7 @@ for (let k = 0; k < 30; k++) {
 const mira = document.querySelector("#e06 .mira");
 const celda = (100 - 9 - 13 - 2.6 * 5) / 6;            // ancho de cada persona
 const fx = 9 + 3 * (celda + 2.6) + celda / 2 - 8.5;     // columna 4
-const fy = 62 + 2 * (celda + 3.4) + celda / 2 - 8.5;    // fila 3
+const fy = 56 + 2 * (celda + 3.4) + celda / 2 - 8.5;    // fila 3
 mira.style.setProperty("--fx", `${fx}cqw`); mira.style.setProperty("--fy", `${fy}cqw`);
 
 // El punto y su etiqueta aparecen cuando el vuelo llega al edificio
