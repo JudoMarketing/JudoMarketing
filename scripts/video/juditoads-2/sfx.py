@@ -138,20 +138,20 @@ for e in escenas:
     add = lambda seg, snd, t0=t0: cues.append((t0 + seg, snd))
     fr = lambda x, Le=Le: x * Le
     if f == "f15":  # gancho: la moneda entra enorme y gira
-        add(0.0, grave(-17)); add(0.0, moneda(-19))  # la voz entra en 0.12 s
+        add(0.0, grave(-19)); add(0.0, moneda(-21))  # la voz entra en 0.12 s
     elif f == "f02":  # genio, globo y sello
         add(fr(0.0235), brillo(-24)); add(fr(0.24), bloop(True, -16)); add(fr(0.25), pop(-18, 1400, 700))
-        add(fr(0.555), sello(-9)); add(fr(0.74), bloop(False, -17))
+        add(fr(0.69), sello(-9));  # el «NO» cae en «sin gurús» add(fr(0.74), bloop(False, -17))
     elif f == "f03":  # torre de cursos
         for i in range(9): add(fr((0.11 * i + 0.79) / 3.6), plop(-19 + i * 0.3))
         add(fr(0.49), caja(-12)); add(fr(0.82), whoosh(0.4, 3000, 700, -16))
     elif f == "f04":  # vuelo
         add(0.0, vuelo(Le - 0.9, -14)); add(Le - 1.22, tap(-16)); add(Le - 1.15, pop(-15))
     elif f == "f05":  # logo de JuditoADS
-        add(0.02, grave(-12)); add(0.06, brillo(-20)); add(fr(0.32), whoosh(0.35, 500, 2500, -18))
+        add(0.02, grave(-20)); add(0.06, brillo(-26));  # la voz dice «Ju-» en 0.12 s add(fr(0.32), whoosh(0.35, 500, 2500, -18))
     elif f == "f06":  # la mira
         for x in np.arange(0.1, fr(0.68), 0.42): add(float(x), bip(-26))
-        add(fr(0.755), campana(1568, 1.2, -15))
+        add(fr(0.755), campana(1568, 1.2, -22))  # suena sobre «compra.»
     elif f in ("f17", "f18"):  # bucles abiertos
         palabras = (0, .12, .24, .34, .55) if f == "f17" else (0, .1, .2, .3, .5, .7)
         for k, d in enumerate(palabras): add(d, pop(-17 if k < len(palabras) - 1 else -14, 1000 + k * 90, 420))
@@ -171,11 +171,11 @@ for e in escenas:
     elif f == "f13":  # consejos
         for i in range(3): add(fr((2.0 * i + 0.25) / 6.0), brillo(-21))
     elif f == "f14":  # precio (v3): las animaciones tienen su segundo exacto, no fracciones
-        add(0.02, caja(-11)); add(1.35, plop(-13)); add(1.72, whoosh(0.35, 700, 2600, -21))
-        add(6.0, whoosh(0.3, 2600, 700, -19)); add(6.12, pop(-15, 900, 380))
+        add(0.02, caja(-11)); add(1.65, plop(-13)); add(2.02, whoosh(0.35, 700, 2600, -21))
+        add(6.3, whoosh(0.3, 2600, 700, -19)); add(6.42, pop(-15, 900, 380))
     elif f == "f16":  # pruébalo y contacto
-        add(fr(0.1525), tap(-13)); add(fr(0.325), whoosh(0.5, 2500, 400, -15))
-        add(fr(0.36), acorde((784, 988, 1175, 1568), 0.06, -21))
+        add(fr(0.1525), tap(-13)); add(fr(0.365), whoosh(0.5, 2500, 400, -15))
+        add(fr(0.385), acorde((784, 988, 1175, 1568), 0.06, -21))
 # transiciones entre escenas: un swish corto y bajo en cada corte (el vuelo trae el suyo)
 for e in escenas[1:]:
     if e["f"] == "f04": continue

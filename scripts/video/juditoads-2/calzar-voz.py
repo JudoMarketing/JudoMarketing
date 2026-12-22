@@ -10,8 +10,9 @@
 #     medida de donde deja de sonar una a donde empieza a sonar la otra).
 #   - Las escenas se alargan o se acortan para que su frase quepa. Cada corte
 #     cae en el golpe de la música ("golpe", múltiplos de 0.6 s) dentro de la
-#     pausa, entre el final de la frase anterior y 0.12 s después de que
-#     empieza la nueva. Si no hay golpe ahí, en medio golpe.
+#     pausa, entre el final de la frase anterior y el inicio de la nueva (la
+#     palabra no suena sobre la escena anterior). Si no hay golpe ahí, en medio
+#     golpe.
 #   - La última escena dura lo que dura su voz más "cola_final" (el contacto
 #     quieto), redondeado al golpe.
 #
@@ -140,7 +141,8 @@ def calcular(cfg):
                 c = 0.0
             else:
                 fin_prev = escenas[-1]["frases"][-1]["t1"]
-                c = en_rejilla(fin_prev, f["t0"] + 0.12, f["t0"] - 0.15, golpe)
+                # la voz entra con la escena ya puesta: el corte cae antes de la primera palabra
+                c = en_rejilla(fin_prev, f["t0"] - 0.02, f["t0"] - 0.15, golpe)
             escenas.append({"id": f["escena"], "t0": c, "frases": []})
             anterior = f["escena"]
         escenas[-1]["frases"].append(f)

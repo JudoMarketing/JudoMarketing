@@ -1580,6 +1580,20 @@ Los errores de diseño de los sitios están en la sección 2 y en
     cuadro vacío en cuatro cambios. Regla: el desfase va en cuadros exactos
     (`+N/(60*TB)`) y se cuentan los cuadros vacíos sobre un fondo verde antes
     de entregar.
+  - Volvió a pasar el mismo día, ya con la regla escrita: se arregló el $20 de
+    `landing-largo` y quedó el banner «Suscríbete por $20/mes» en otras cinco
+    capturas de la app (`activa`, `panel`, `cuentas`, `paso3`, `paso4`); se
+    leía en el teléfono chico de la escena 5. Lo encontró el auditor. Regla:
+    al cambiar un dato se abren **todas** las imágenes de `img/` (una hoja con
+    la parte de arriba de cada captura basta), no solo la que se estaba
+    mirando, y se revisa cada escena con teléfono a 5 cuadros por segundo.
+  - El auditor también rechazó los cortes con `zoomin`: agrandaban la escena
+    anterior hasta un cuadro de un solo color (rojo, gris, casi blanco), que
+    en el teléfono se ve como un destello, y los fundidos dejaban dos títulos
+    encimados. Y «Cuarenta» sonaba sobre un fundido casi negro. Regla: los
+    cortes son empujes (`slideleft`, `slideup`), la voz nunca entra antes del
+    corte (`calzar-voz.py`) y el subtítulo de la escena nueva espera a que
+    termine el empuje.
 
 ### Carruseles
 

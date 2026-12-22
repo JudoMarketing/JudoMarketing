@@ -1,6 +1,7 @@
 {
   "video": "JuditoADS-video2-es.mp4",
   "idioma": "es",
+  "nota": "El texto es lo que dice la voz: «Yudito» se escribe con Y para que ElevenLabs lo pronuncie así (pedido de Junior, 22 dic). En pantalla y en los subtítulos va «Judito» / «JuditoADS».",
   "elevenlabs": {"modelo": "eleven_v4", "voz": "Junior v2", "idioma": "es", "etiqueta": "[confident]", "stability": 0.7},
   "pausa": 0.45,
   "golpe": 0.6,
@@ -13,10 +14,10 @@
       {"escena": "e02", "texto": "Quédate, te enseño a hacerlo sin gurús,", "ve": "El genio sale de la lámpara y cae el sello NO"},
       {"escena": "e03", "texto": "y sin comerte diez cursos carísimos.", "ve": "La torre de cursos: $6,823 y 134 horas"}
     ]},
-    {"toma": "voz/bloque-2-a.mp3", "frases": [
+    {"toma": "voz/bloque-2-ya.mp3", "frases": [
       {"escena": "e04", "texto": "Lo logré en Miami, una de las ciudades más competitivas.", "ve": "El vuelo de la Tierra a la oficina"},
-      {"escena": "e05", "texto": "JuditoADS, cinco años de experiencia.", "ve": "«Y creé…» y el logo de JuditoADS"},
-      {"escena": "e06", "texto": "Judito encuentra a quien sí te compra.", "ve": "La mira encuentra a una persona"}
+      {"escena": "e05", "texto": "Yudito Ads, cinco años de experiencia.", "ve": "«Y creé…» y el logo de JuditoADS"},
+      {"escena": "e06", "texto": "Yudito encuentra a quien sí te compra.", "ve": "La mira encuentra a una persona"}
     ]},
     {"toma": "voz/bloque-3-b.mp3", "frases": [
       {"escena": "e07", "texto": "Y no es lo más loco.", "ve": "«Pero eso no es lo más loco…»"},
@@ -31,9 +32,9 @@
       {"escena": "e12", "texto": "Cuatro, tu presupuesto, y tú decides cuánto.", "ve": "Paso 4: el presupuesto y el sello «Tú decides»"},
       {"escena": "e13", "texto": "Listo. Tu anuncio ya está en Meta.", "ve": "«¡Listo! Tu anuncio ya está en Meta.»"}
     ]},
-    {"toma": "voz/bloque-6-b.mp3", "frases": [
+    {"toma": "voz/bloque-6-ya.mp3", "frases": [
       {"escena": "e14", "texto": "Y casi nadie te lo dice.", "ve": "«Y lo que sigue, casi nadie te lo dice…»"},
-      {"escena": "e15", "texto": "Judito sí te lo dice.", "ve": "«Judito sí te lo dice:» y el primer consejo"},
+      {"escena": "e15", "texto": "Yudito sí te lo dice.", "ve": "«Judito sí te lo dice:» y el primer consejo"},
       {"escena": "e15", "texto": "Consejos que funcionan, y vigila tus anuncios por ti.", "ve": "El segundo y el tercer consejo"}
     ]},
     {"toma": "voz/bloque-7-b.mp3", "frases": [

@@ -12,10 +12,12 @@ FF = subprocess.run(["python3", "-c", "import imageio_ffmpeg as f;print(f.get_ff
 escenas = json.load(open(f"{P}/escenas.json"))
 X = 0.25
 # La transición de entrada de cada escena, según su plantilla
-transiciones = {"f02": "smoothleft", "f03": "fade", "f04": "circleopen", "f05": "zoomin", "f06": "smoothup",
-                "f17": "zoomin", "f07": "smoothup", "f08": "slideup", "f09": "smoothleft", "f10": "smoothleft",
-                "f11": "smoothleft", "f12": "zoomin", "f18": "zoomin", "f13": "smoothup", "f14": "fadeblack", "f16": "smoothup"}
-# f14 (el precio) entra por negro: con zoomin se agrandaba la tarjeta clara del consejo y salían 4 cuadros grises
+transiciones = {"f02": "slideleft", "f03": "slideup", "f04": "circleopen", "f05": "slideleft", "f06": "slideup",
+                "f17": "slideup", "f07": "slideup", "f08": "slideup", "f09": "slideleft", "f10": "slideleft",
+                "f11": "slideleft", "f12": "slideleft", "f18": "slideup", "f13": "slideup", "f14": "slideup", "f16": "slideup"}
+# v4 (auditoría del 22 dic): todo corte es un empuje (las dos escenas opacas), salvo el vuelo. Los zoomin
+# agrandaban la escena anterior hasta un cuadro de un solo color (rojo, gris, casi blanco, verde) y los
+# fundidos y barridos suaves dejaban dos títulos encimados.
 entradas = []
 for e in escenas: entradas += ["-i", f"{P}/clips/{e['id']}.mp4"]
 sonido = f"{P}/mezcla.wav" if os.path.exists(f"{P}/mezcla.wav") else f"{P}/sonido.wav"
