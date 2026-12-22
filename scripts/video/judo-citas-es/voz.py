@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Voz de «Judo Marketing: plan Citas» v5 «Dos recibos»: pone cada clip en su segundo.
 
-Tomas: hf/assets/audio/voz-tomas-v5/NN-a.mp3 y NN-b.mp3 (eleven_v4, voz
+Tomas: hf/assets/audio/voz-tomas-v6/NN-a.mp3 y NN-b.mp3 (v14; antes voz-tomas-v5) (eleven_v4, voz
 «Junior v2», un clip por escena, dos tomas; la voz no va a git). Las elegidas
 y los tiempos por palabra de ElevenLabs están en voz-palabras-eleven.json
-(bloque «v5»; la v1 queda en «v1»).
+(bloque «v6»; la v5 y la v1 quedan como historia).
 
 Por cada clip: se recorta el silencio del principio hasta 0.02 s antes de la
 primera palabra (fundido de 5 ms), se lleva a -24 LUFS, se ajusta el ritmo
@@ -25,7 +25,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 A = AQUI / "hf" / "assets" / "audio"
-TOMAS = A / "voz-tomas-v5"
+TOMAS = A / "voz-tomas-v6"   # v14: voz pareja ([confident], stability 0.7); la v5 queda como historia
 OBJ = -24.0
 INICIO = 0.12          # la primera palabra entra aquí (el gancho ya se mueve desde el cuadro 0)
 # v6 (22 dic): sin huecos muertos entre clips (dirección y auditoría de la v5:
@@ -39,11 +39,11 @@ HUECO = 0.14
 HUECO_ESP = {"03": 0.24, "07": 0.9, "09": 0.14}   # v11: el 03 entra 0.1 s más tarde («Las» no pisa «lado.»); v12: el 07 0.5 s más tarde (cabe el tijeretazo después de «texto»)
 COLA = 1.3             # v9: el cierre queda quieto desde que se subraya la dirección; 1.4 s después de la última palabra
 # El gancho a 1.05 como máximo (v5 iba a 1.12); los demás, como estaban (no se acelera más).
-ATEMPO = {"01": 1.05, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}
+ATEMPO = {k: 1.05 for k in ["01", "02", "03", "04", "05", "06", "07", "08", "09"]}   # v14: el mismo ritmo en todos los clips (la dirección incluida): nada sube ni baja
 # Pausas largas dentro de una toma que se acortan (voz.md: «se acorta una pausa
 # larga dentro del silencio»): clip -> [(palabra después de la que va la pausa, pausa que queda en s)].
 # Se quita solo silencio medido (-45 dB), del medio, con fundidos de 10 ms.
-PAUSAS = {"01": [(6, 0.26)], "03": [(5, 0.2)], "04": [(4, 0.24)], "07": [(1, 0.36), (3, 0.28), (9, 0.22)], "09": [(2, 0.2), (3, 0.2)]}
+PAUSAS = {"01": [(6, 0.26)], "04": [(4, 0.24)], "07": [(3, 0.28)]}   # v14: solo las pausas largas de las tomas v6 (0.43, 0.30 y 0.35 s)
 
 
 def lufs(f):
@@ -94,7 +94,7 @@ def cortes(k, src, w):
 def clips():
     """Los clips que entran, según opciones.json."""
     op = json.loads((AQUI / "opciones.json").read_text())
-    d = json.load(open(AQUI / "voz-palabras-eleven.json"))["v5"]
+    d = json.load(open(AQUI / "voz-palabras-eleven.json"))["v6"]
     ks = sorted(d["tomas"], key=int)
     if not op.get("recordatorio", True):
         ks.remove("06")

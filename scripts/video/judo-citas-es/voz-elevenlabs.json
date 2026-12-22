@@ -159,5 +159,109 @@
   ],
   "elegida": "b"
  },
- "nota_clip04": "22 dic 2026, v6 del video: Junior pidió que la voz diga «website». Solo el clip 04 se regeneró, una llamada con dos tomas (eleven_v4, «Junior v2», flujo JZUDQIsa1o23cCopMreo), sin reintentos. Texto pedido: «Nosotros te hacemos tu website: con tu nombre, tus servicios, y listo para reservar.»; los «:» se leen como «.» (voz.md). Whisper (small, es) transcribe las dos tomas igual al texto. Elegida b: habla 5.56 s contra 5.73 s de la a, pausas en las comas (0.38 s tras «website», 0.19 tras «servicios») y menos variación (LRA 2.2 contra 2.9 LU). La toma vieja queda en «clip04_v1»."
+ "nota_clip04": "22 dic 2026, v6 del video: Junior pidió que la voz diga «website». Solo el clip 04 se regeneró, una llamada con dos tomas (eleven_v4, «Junior v2», flujo JZUDQIsa1o23cCopMreo), sin reintentos. Texto pedido: «Nosotros te hacemos tu website: con tu nombre, tus servicios, y listo para reservar.»; los «:» se leen como «.» (voz.md). Whisper (small, es) transcribe las dos tomas igual al texto. Elegida b: habla 5.56 s contra 5.73 s de la a, pausas en las comas (0.38 s tras «website», 0.19 tras «servicios») y menos variación (LRA 2.2 contra 2.9 LU). La toma vieja queda en «clip04_v1».",
+ "v6": {
+  "nota": "v6 22 dic: voz pareja a pedido de Junior; [confident] en todos los clips, stability 0.7. eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, una llamada por clip con dos tomas (a, b en el orden de session_ids), mismas palabras que la v5. Tomas en hf/assets/audio/voz-tomas-v6/ (no van a git).",
+  "voice_id": "IoMqoP3UZzPfpNMmlicX",
+  "model_id": "eleven_v4",
+  "stability": 0.7,
+  "textos": {
+   "01": "[confident] ¿Contestas tarde a cinco clientes por semana? Son ochocientos al mes que se van.",
+   "02": "[confident] Te escriben de noche, contestas en la mañana, y ya reservaron en otro lado.",
+   "03": "[confident] Las apps te dan una plantilla, y armarla te toca a ti.",
+   "04": "[confident] Nosotros te hacemos tu website. Con tu nombre, tus servicios, y listo para reservar.",
+   "05": "[confident] Tu cliente reserva a cualquier hora, hasta a las dos de la mañana, y cae en tu calendario y en el suyo.",
+   "06": "[confident] Una hora antes, le llega un texto.",
+   "07": "[confident] ¿El precio? Diseño, cero. Solo sesenta al mes de hosting, y empiezan cuando apruebas tu borrador.",
+   "08": "[confident] Llenas un formulario corto, y en máximo dos días te llega tu borrador.",
+   "09": "[confident] judomarketing punto net barra citas."
+  },
+  "sesiones": {
+   "01": [
+    "nLEFaGuYgRewALrvUrl8",
+    "gbuF5WVy87cqxnvyO9LE"
+   ],
+   "02": [
+    "Wa9t4AvIU5tHiR46kmFI",
+    "Aw3WUekzNTZ8BUAv6IOs"
+   ],
+   "03": [
+    "I7Fx9fEUSQ3eqpN94yZM",
+    "hTezybAXvyZyluutrphi"
+   ],
+   "04": [
+    "L7Ej9F3s0s4avGMdRhdl",
+    "hPk4ejWKgWruBnH2UwVy"
+   ],
+   "05": [
+    "FjsDrwBrACxdgSNhmn72",
+    "ddcqcTYjm7F3WNie8YHI"
+   ],
+   "06": [
+    "d1M5KlijSB21j9y8XlwS",
+    "updX6wfw5HnmE1rxPu6J"
+   ],
+   "07": [
+    "1fifyL2rPOFMqEkwdUxW",
+    "dGrqvynH7hSW5vKMEzWK"
+   ],
+   "08": [
+    "XIgyPFjmgXuByetXfmaz",
+    "94bDAsjsljCKYtUcyNaB"
+   ],
+   "09": [
+    "XT1u5VPfSBqBCZB0V4Yl",
+    "v3aAGR3WkF4RJkU2xVBJ"
+   ]
+  },
+  "generaciones": {
+   "01": [
+    "AhYmjIkrlIT3JllfpUwd",
+    "B2ALt0oNntEhiZUcDD2r"
+   ],
+   "02": [
+    "2fdu4Vncjj4668TPemNB",
+    "iN6tNzoqfS79m6xdlGL8"
+   ],
+   "03": [
+    "WKvGq7CTWMw6pJqqLfjd",
+    "D6LwmX3vtWOuvm5NIPoO"
+   ],
+   "04": [
+    "JOOpfYP53FPAeoJBX6OE",
+    "JgYd6o697AJoGHymjDfJ"
+   ],
+   "05": [
+    "JqdDjtf0vvylr7BmwrfT",
+    "88J0WhJiYwr7jWjkKvZw"
+   ],
+   "06": [
+    "vSO9DfOaciQDWfLEX1Sd",
+    "qNX1HGDUqiztPy6sfkYL"
+   ],
+   "07": [
+    "Rj5hVnbPwCmskK7JLfkq",
+    "27Ie8OCz5EkMeBwW1RkX"
+   ],
+   "08": [
+    "WLOuBQsfOrTcUy4Qwq92",
+    "RlqLRQ1UyGqozHWSvTcj"
+   ],
+   "09": [
+    "rNsaF5tZS3fu5HSeTx93",
+    "SBvudCkf4RkecxFihYLS"
+   ]
+  },
+  "elegidas": {
+   "01": "b",
+   "02": "a",
+   "03": "a",
+   "04": "a",
+   "05": "a",
+   "06": "a",
+   "07": "b",
+   "08": "a",
+   "09": "b"
+  }
+ }
 }

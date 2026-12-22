@@ -132,7 +132,7 @@ def main():
     filt.append(f"[{m}:a]afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.0}:d=1.0,volume={g:.2f}dB,"
                 f"volume='1-0.4*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame,"
                 # v11: la pista tiene un respiro propio entre 18.45 y 18.80 s (sin voz encima): se sube ahí unos 8 dB
-                f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max((18.84-t)/0.06,0),1)':eval=frame,"
+                f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max(({min(18.84, E['ini']['5']):.3f}-t)/0.06,0),1)':eval=frame,"
                 # v12: en el gancho (hasta el corte a la escena 3) la cama va 2 dB más baja: la impresora y la música no compiten con la voz
                 f"volume='1-0.21*min(max(({E['c3']:.3f}-t)/0.3,0),1)':eval=frame,"
                 # v13: 4 dB menos en la plantilla (escena 3) y en el precio (escena 7, desde «¿El precio?»)
