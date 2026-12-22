@@ -14,8 +14,11 @@ allá, se cambian aquí.
 La página /juditos ya enseña los tres planes, cobra por conversaciones
 (persona y día) y dice instalación, bloques de 250 y «menos de 3 días
 hábiles». Junior decidió además que **todos los planes incluyen hasta 2
-Juditos**. Queda abierto qué se le dice a quien pagaba $25 o $60: en Juditos
-esos ids viejos apuntan hoy a Contesta y a Pro.
+Juditos**. Quien pagaba $25 o $60 **conserva su precio** (Junior, 22 dic
+2026: «Sí, conservan precio»). Ojo: en Juditos esos ids viejos apuntan hoy a
+Contesta y a Pro; el chat de Juditos tiene que dejar sus suscripciones de
+Stripe como están (sin cambiarles el precio) aunque en la app se vean con el
+nombre nuevo.
 
 ## Lo que estaba distinto el 21 de diciembre en judomarketing.net/juditos
 
