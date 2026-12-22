@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Quien ya paga Juditos conserva su precio.** «Sí, conservan
+  precio». Los que hoy pagan $25 o $60 siguen igual; los planes de $35, $59
+  y $79 son para los nuevos.
 - **22 dic · Plan Citas: trabajamos primero, cobramos luego.** «Debería
   dejarme hacer el website y cuando mande el borrador ahí mandaré el link de
   pago». El pedido no cobra ni guarda tarjeta; el pago ($60/mes + $20 si no

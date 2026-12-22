@@ -83,8 +83,9 @@ Leído el 21 de diciembre de 2026:
   no mensajes.
 - **Hasta 2 Juditos por cuenta, no 3** (Junior, 22 dic 2026: «si, hasta 2
   juditos no 3»).
-- Qué se le dice a quien ya paga $25 o $60 (si conserva su precio): Junior
-  no lo decidió.
+- **Quien ya paga $25 o $60 conserva su precio** (Junior, 22 dic 2026: «Sí,
+  conservan precio»). Los planes nuevos son para clientes nuevos: en Stripe,
+  no se tocan las suscripciones que ya existen.
 - Que el Judito se presente como asistente automático en su primer mensaje,
   como en la demo.
 - El contrato de Juditos en judomarketing.net (`src/content/documentos.ts`)
