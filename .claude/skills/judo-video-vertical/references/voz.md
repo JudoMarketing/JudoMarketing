@@ -73,7 +73,10 @@ debería ser siempre. Que cada escena entregue el mensaje».
 
 1. **Un clip por escena**, cada uno con su propia generación. Nunca el guion
    entero en una sola llamada.
-2. **Cada clip lleva la emoción de su escena** con las etiquetas de
+2. **En anuncios, la misma etiqueta en todos los clips** (decisión del
+   22 dic: «sube y baja mucho… necesito un punto medio»; ver «La voz pareja»
+   más abajo). Lo de una emoción distinta por escena queda para videos
+   explicativos largos, y aun así sin saltos de energía. Las etiquetas de
    `eleven_v4` entre corchetes, una o dos por clip, donde cambia el tono:
    `[proud] Everyone knows Latinos work hard, [determined] and we always go
    for the best result.` Etiquetas que funcionaron con «Junior English»:
@@ -102,6 +105,24 @@ debería ser siempre. Que cada escena entregue el mensaje».
 
 El ejemplo completo está en `scripts/video/judo-behind-3d-en/` (`voz-v4.py`
 elige y prepara las tomas; `subtitulos.py --transcribir` saca los tiempos).
+
+### La voz pareja: un punto medio (Citas «Dos recibos», 22 dic 2026)
+
+Junior: «sube y baja mucho, no se siente natural, empieza súper excitado y
+termina demasiado relajado. Necesito un punto medio». Medido en la v5: el tono
+iba de 239 Hz en el gancho (`[annoyed]`, `[frustrated]`) a 125 Hz en la
+dirección (`[slowly]`), y cada clip tenía otro ritmo (de 1.0 a 1.1).
+
+1. **La misma etiqueta en todos los clips**: `[confident]`, una sola, al
+   principio. Nada de `[excited]` en el gancho ni `[calm]` o `[slowly]` al
+   final. Los clips siguen siendo uno por escena (regla del 2 dic).
+2. **`stability` 0.7** (`model_parameters.voice_settings`) para tomas más
+   parejas.
+3. **El mismo ritmo en todo el video** (un solo ATEMPO, 1.05) y cada clip a
+   −24 LUFS.
+4. **Se elige la toma por tono parejo**: se mide la mediana del tono de cada
+   toma y se quedan las que caen en la misma franja (160 a 195 Hz con «Junior
+   v2»). La dirección del cierre no puede caer al fondo.
 
 ### La voz que quedó «genial» en español (Marketter v2, 3 dic 2026)
 

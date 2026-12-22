@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · La voz va pareja, en un punto medio.** Sobre «Dos recibos»: «Los
+  visuales están bien, pero mi voz no me gusta, sube y baja mucho, no se siente
+  natural. Empieza súper excitado y termina demasiado relajado. Necesito un
+  punto medio». Desde ahora cada clip lleva la misma etiqueta (`[confident]`),
+  `stability` 0.7 y el mismo ritmo en todo el video; las emociones distintas por
+  escena (`[annoyed]`, `[excited]`, `[calm]`, `[slowly]`) ya no se usan en los
+  anuncios.
+
 - **22 dic · Websites en servicios: de $60 a $250.** «No te enfoques en los
   landing page… coloca los distintos precios, $60 - $250». Plan Citas $60/mes
   es una landing page; la Esencial $250/mes incluye hasta 5 páginas, SEO y
