@@ -5,7 +5,8 @@
 // - /api/citas/pedido: guarda el pedido, avisa a Junior y le confirma al
 //   cliente por correo (correoPedido). Sin Stripe.
 // - /api/admin/citas: el portal manda el borrador (correoBorrador, con el
-//   botón «Aprobar y pagar»), cuenta los cambios y copia el enlace de pago.
+//   enlace al borrador; el pago lo manda Junior), cuenta los cambios y copia
+//   un enlace de pago de Stripe si hace falta.
 // - /api/citas/aprobar y la página /citas/aprobar: el cliente aprueba desde
 //   el enlace firmado del correo y se abre el Checkout de Stripe en modo
 //   suscripción: $60/mes + $20 una sola vez si no tiene dominio
@@ -470,11 +471,15 @@ export async function correoPedido(p: Pick<PedidoCitas, "locale" | "business_nam
   return true;
 }
 
-/** Al cliente: su borrador, con «Aprobar y pagar». */
+/** Al cliente: su borrador. El enlace de pago lo manda Junior. */
 export async function correoBorrador(p: PedidoCitas, urlBorrador: string, origen = SITIO): Promise<boolean> {
   if (!isEmailConfigured()) return false;
   const es = p.locale === "es";
-  const aprobar = enlaceAprobar(p.id, p.locale, origen);
+  // Sin botón de pago: Junior manda él mismo el enlace de pago cuando el
+  // cliente aprueba (22 dic 2026: «Yo les envío el link de pago, no te
+  // preocupes en colección de pagos»). El portal sigue pudiendo copiar un
+  // enlace de pago de Stripe si algún día lo quiere usar.
+  void origen;
   const quedan = Math.max(0, PLAN_CITAS.cambios - p.cambios_usados);
   const nombre = primerNombre(p.contact_name);
   const cobro = cobroAlAprobar(p);
@@ -485,16 +490,15 @@ export async function correoBorrador(p: PedidoCitas, urlBorrador: string, origen
       ? [
           `Este es el borrador del website de citas de <b>${e(p.business_name)}</b>: <a href="${e(urlBorrador)}" style="color:#b98cff">${e(urlBorrador)}</a>`,
           `¿Quieres cambiar algo? Responde este correo con lo que quieres cambiar. Te quedan <b>${quedan} de ${PLAN_CITAS.cambios} cambios sin costo</b>.`,
-          `Si te gusta así, toca <b>Aprobar y pagar</b>. Pagas en la página segura de Stripe: <b>${M}/mes</b> de hosting${cobro.dominio ? `, más <b>${usd(cobro.dominio / 100)} una sola vez</b> por tu dominio` : ""}. Y lo publicamos. Sin plazo mínimo.`,
+          `Si te gusta así, respóndenos «aprobado» y te mandamos el enlace de pago: <b>${M}/mes</b> de hosting${cobro.dominio ? `, más <b>${usd(cobro.dominio / 100)} una sola vez</b> por tu dominio` : ""}. Al pagar, lo publicamos. Sin plazo mínimo.`,
         ]
       : [
           `Here is the draft of the booking website for <b>${e(p.business_name)}</b>: <a href="${e(urlBorrador)}" style="color:#b98cff">${e(urlBorrador)}</a>`,
           `Want something changed? Reply to this email with what you'd like changed. You have <b>${quedan} of ${PLAN_CITAS.cambios} free changes</b> left.`,
-          `If you like it, tap <b>Approve and pay</b>. You pay on Stripe's secure page: <b>${M}/month</b> for hosting${cobro.dominio ? `, plus <b>${usd(cobro.dominio / 100)} one time</b> for your domain` : ""}. Then we publish it. No minimum term.`,
+          `If you like it, reply «approved» and we'll send you the payment link: <b>${M}/month</b> for hosting${cobro.dominio ? `, plus <b>${usd(cobro.dominio / 100)} one time</b> for your domain` : ""}. Once paid, we publish it. No minimum term.`,
         ],
-    ...(aprobar ? { ctaLabel: es ? "Aprobar y pagar" : "Approve and pay", ctaUrl: aprobar } : {}),
-    cta2Label: es ? "Ver mi borrador" : "See my draft",
-    cta2Url: urlBorrador,
+    ctaLabel: es ? "Ver mi borrador" : "See my draft",
+    ctaUrl: urlBorrador,
   });
   await sendBrandedEmail(p.contact_email, es ? `Tu borrador de ${p.business_name} está listo` : `Your ${p.business_name} draft is ready`, html, {
     replyTo: ADMIN_CITAS,

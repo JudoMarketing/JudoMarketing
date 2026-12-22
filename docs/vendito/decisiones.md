@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Los pagos de Citas los manda Junior.** «Yo les envío el link de
+  pago, no te preocupes en colección de pagos. Solo que llenen la forma y
+  notifícame por texto que alguien la llenó». El correo del borrador ya no
+  lleva botón de pago; el texto a Junior sale al llenar el pedido.
 - **22 dic · Quien ya paga Juditos conserva su precio.** «Sí, conservan
   precio». Los que hoy pagan $25 o $60 siguen igual; los planes de $35, $59
   y $79 son para los nuevos.

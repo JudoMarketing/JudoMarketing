@@ -111,7 +111,7 @@ const en = {
       },
       {
         q: "Do I pay anything today?",
-        a: `No. We work first, you pay after: today you pay $0 and we don't ask for a card. When you like your draft, you tap «Approve and pay» in our email and pay on Stripe's secure page: ${M}/month (+${D} one time if you need a domain). If you don't approve it, you never pay anything.`,
+        a: `No. We work first, you pay after: today you pay $0 and we don't ask for a card. When you like your draft, you tell us and we send you the payment link: ${M}/month (+${D} one time if you need a domain). If you don't approve it, you never pay anything.`,
       },
       {
         q: `How do the ${C} free changes work?`,
@@ -363,7 +363,7 @@ const es: DictCitas = {
       },
       {
         q: "¿Pago algo hoy?",
-        a: `No. Trabajamos primero, cobramos después: hoy pagas $0 y no te pedimos tarjeta. Cuando te guste tu borrador, tocas «Aprobar y pagar» en nuestro correo y pagas en la página segura de Stripe: ${M}/mes (+${D} una sola vez si necesitas dominio). Si no lo apruebas, no pagas nada.`,
+        a: `No. Trabajamos primero, cobramos después: hoy pagas $0 y no te pedimos tarjeta. Cuando te guste tu borrador, nos dices y te mandamos el enlace de pago: ${M}/mes (+${D} una sola vez si necesitas dominio). Si no lo apruebas, no pagas nada.`,
       },
       {
         q: `¿Cómo funcionan los ${C} cambios sin costo?`,

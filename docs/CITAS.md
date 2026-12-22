@@ -106,12 +106,16 @@ pedido está aprobado y su website del portal (vinculado en la ficha) está
    final» el que vas a registrar de sus 3 nombres.
 3. **Manda el borrador:** pega el enlace (por ejemplo, el de Vercel del
    borrador) y toca **Mandar borrador**. Le llega un correo, en su idioma,
-   con «Ver mi borrador» y **«Aprobar y pagar»**. Si prefieres mandárselo por
-   WhatsApp, **Copiar enlace de pago** te da el mismo enlace.
+   con «Ver mi borrador» y la nota de que, si le gusta, responda «aprobado»
+   y le mandas el enlace de pago. **El correo no lleva botón de pago:** el
+   enlace lo mandas tú (Junior, 22 dic 2026: «Yo les envío el link de
+   pago»). Si algún día quieres usar el de Stripe del sistema, **Copiar
+   enlace de pago** te lo da.
 4. **Cambios:** responde su correo con el cambio hecho y toca **+1 cambio**.
    El contador va de 0 a 3. Si pide un cuarto cambio, tú decides si lo haces
    o lo cotizas. Para mandarle el borrador nuevo, «Mandar borrador otra vez».
-5. **Aprobación y pago:** el cliente toca **Aprobar y pagar**. La página le
+5. **Aprobación y pago:** tú le mandas tu enlace de pago. Si usas el del
+   sistema (Copiar enlace de pago), el cliente llega a **Aprobar y pagar**. La página le
    muestra el resumen y lo que paga hoy ($60, o $80 si no tenía dominio, y
    después $60/mes), y el botón lo lleva al Checkout de Stripe (tarjeta, en
    su idioma). Dos clics no abren dos suscripciones: se reusa la sesión

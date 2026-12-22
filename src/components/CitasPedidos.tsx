@@ -7,7 +7,7 @@
  * pedido, en el orden en que pasa:
  * 1. «Nuevo»: llenó el cuestionario (hoy no pagó nada). Hay que mandarle el
  *    borrador en máximo 2 días: pegar el enlace y «Mandar borrador». Le llega
- *    con el botón «Aprobar y pagar».
+ *    con el enlace al borrador (el pago lo manda Junior).
  * 2. «Borrador enviado»: cada cambio que pide se cuenta aquí (0 a 3).
  * 3. «Aprobado y pagado»: aprobó y pagó en Stripe ($60/mes + $20 si no tenía
  *    dominio). Lo marca el webhook. Toca publicarlo con el kit de apagado.
@@ -392,7 +392,7 @@ export default function CitasPedidos({
                     </button>
                   )}
                   {p.aprobado_at && <span className="text-xs text-judo-fog/55">Aprobado y pagado {fecha(p.aprobado_at)}</span>}
-                  {puedeBorrador && !p.borrador_url && <span className="text-xs text-amber-200/80">Primero manda el borrador: con él le llega el botón «Aprobar y pagar».</span>}
+                  {puedeBorrador && !p.borrador_url && <span className="text-xs text-amber-200/80">Primero manda el borrador. El enlace de pago lo mandas tú cuando lo apruebe.</span>}
                   {p.estado === "aprobado" && !publicado && (
                     <span className="text-xs text-emerald-200/80">
                       Siguiente: publícalo con el kit de apagado, vincula su website arriba y déjalo «activo» en la pestaña Websites.
