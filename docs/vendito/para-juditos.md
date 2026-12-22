@@ -82,8 +82,7 @@ Leído el 21 de diciembre de 2026:
   instalación) y que el contador cuente **conversaciones** (persona y día),
   no mensajes.
 - **Hasta 2 Juditos por cuenta, no 3** (Junior, 22 dic 2026: «si, hasta 2
-  juditos no 3»). Antes:
-  planes nuevos. Preguntarle antes de escribirlo.
+  juditos no 3»).
 - Qué se le dice a quien ya paga $25 o $60 (si conserva su precio): Junior
   no lo decidió.
 - Que el Judito se presente como asistente automático en su primer mensaje,
