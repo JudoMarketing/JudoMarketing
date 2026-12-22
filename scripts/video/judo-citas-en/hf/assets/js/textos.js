@@ -1,108 +1,174 @@
-// Textos de pantalla de «Judo Marketing: plan Citas», en un solo lugar.
-// El idioma lo pone eventos.js (window.LANG, de idioma.txt). Para traducir,
-// se cambia solo este archivo. Los subtítulos de la voz están en subtitulos.py.
-// *palabra* = resaltada en el color de la marca.
+// Textos de pantalla de «Judo Marketing: plan Citas» v7 «Dos recibos», en un solo lugar.
+// El idioma lo pone eventos.js (window.LANG, de idioma.txt). Para la versión en
+// inglés se cambia idioma.txt y la voz; la composición es la misma.
+// Los subtítulos de la voz están en subtitulos.py.
+// *palabra* = resaltada. Sin raya larga en nada visible.
+// Recibos: cada renglón es [tipo, texto izquierdo, texto derecho, clase].
+//   tipos: "cab" (centrado, fuerte) · "txt" (a la izquierda) · "par" (izquierda y derecha) · "sep" (línea de puntos)
+//          "hueco" (papel en blanco donde cae el sello) · "marca" (la línea de la marca, mono 28 px, lila apagado)
+//   clases: "rojo" (pérdida) · "morado" (reserva) · "chico" (letra de 40 px) · "chico36" (36 px, el mínimo)
+// v7: las pérdidas son de varios negocios de citas (salón, barbería, uñas, spa,
+// sastre, consultorio), todas a −$40 (la cuenta cuadra), y ninguna se repite.
+// v8: sin «SE VAN AL MES» (repetía «/mes»); chip del puente en la escena 5; la escena 8
+// en papel con la tira de dos días y la miniatura de un sitio de ejemplo; en el cierre,
+// «Hoy $0 · sin tarjeta · pagas al aprobar» debajo del botón.
 window.TEXTOS = {
   es: {
-    // 1. Chat: el dueño persigue al cliente
-    hora1: "9:58", chatNombre: "Carlos", chatSub: "últ. vez hoy 9:57 PM",
-    gancho1: "10 PM.", gancho2: "Persiguiendo clientes.",
-    b1: "¿Vienes mañana a las 10?", b2: "¿Me confirmas?", b3: "¿Hola?",
-    visto: "Visto", mensaje: "Mensaje",
-    // 2. Pantalla de bloqueo: la competencia confirma citas
-    hora2: "10:01", fecha2: "lunes, 21 de diciembre",
-    miami1: "Miami:", miami2: "el lento se *hunde.*",
-    n1app: "SALÓN X", n1: "Cita confirmada para mañana", ahora: "ahora",
-    n2app: "SPA Z", n2: "Nueva cita: mañana, 9:30 AM",
-    // 3. El sitio real
-    hora3: "10:02", titulo3: "Athena Beauty Salón", real: "Sitio real de un cliente",
-    sello1: "DISEÑO $0", sello2: "+ hosting $60/mes",
-    // 4. Llueven las citas
-    hora4: "8:47", fecha4: "martes, 22 de diciembre", app4: "TUS CITAS",
-    citas: [
-      ["Nueva cita · 10:00 AM", "Carlos · Corte"],
-      ["Nueva cita · 11:30 AM", "Ana · Color"],
-      ["Nueva cita · 2:00 PM", "Luis · Barba"],
-      ["Nueva cita · 3:00 PM", "Sofía · Uñas"],
+    // 1 y 2. Lo que cuesta contestar tarde. El recibo largo las imprime en orden y no repite.
+    gancho1: "Lo que te cuesta", gancho2: "*contestar tarde*",
+    sigue: "Sigue imprimiendo…",
+    recLargoCab: "CONTESTAR TARDE",
+    marca: "Ejemplo · Judo Marketing · Miami",
+    perdidas: [
+      ["LUN 10:14 PM", "\"¿Abren mañana?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["MAR 9:41 PM", "\"¿Tienen espacio hoy?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["MIÉ 11:05 PM", "\"¿Corte para mi hijo?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["JUE 10:30 PM", "\"¿Uñas en gel el sábado?\"", "SE FUE CON OTRO", "−$40"],
+      ["VIE 11:52 PM", "\"¿Corte para mañana?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["SÁB 7:03 AM", "\"¿Me arreglan un pantalón?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["DOM 9:12 PM", "\"¿Consulta el lunes?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["LUN 6:48 AM", "\"¿Puedo ir a las 6?\"", "SE FUE CON OTRO", "−$40"],
+      ["MAR 10:05 PM", "\"¿Atienden el sábado?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["MIÉ 11:47 PM", "\"¿Cuánto cuesta?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["JUE 8:20 AM", "\"¿Tinte y corte?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["VIE 9:30 PM", "\"¿Barba y cejas?\"", "SE FUE CON OTRO", "−$40"],
+      ["SÁB 10:40 PM", "\"¿Pedicure mañana?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["DOM 7:25 AM", "\"¿Facial a las 10?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["LUN 11:10 PM", "\"¿Me ajustan un vestido?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["MAR 6:55 AM", "\"¿Hay cita esta semana?\"", "SE FUE CON OTRO", "−$40"],
+      ["MIÉ 10:22 PM", "\"¿Peinado para una boda?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["JUE 11:58 PM", "\"¿Corte a domicilio?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["VIE 7:40 AM", "\"¿Manicure hoy?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["SÁB 9:05 PM", "\"¿Masaje el domingo?\"", "SE FUE CON OTRO", "−$40"],
+      ["DOM 10:50 PM", "\"¿Me cosen un ruedo?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["LUN 7:15 AM", "\"¿Revisión rápida?\"", "NO VOLVIÓ A ESCRIBIR", "−$40"],
+      ["MAR 11:33 PM", "\"¿Cejas y pestañas?\"", "RESERVÓ EN OTRO LADO", "−$40"],
+      ["MIÉ 9:48 PM", "\"¿Corte y barba hoy?\"", "SE FUE CON OTRO", "−$40"],
     ],
-    cal: "Hoy · tu calendario", calCliente: "También en el calendario de tu cliente",
-    // 5. El teléfono del cliente
-    hora5: "2:00", sms5Nombre: "Tu salón", sms5Sub: "Recordatorios",
-    texto1: "1 hora antes:", texto2: "le llega *un texto.*",
-    sms: "Recordatorio: tu cita es hoy a las 3:00 PM. Responde C para confirmar.",
-    tope: "Hasta 300 textos al mes incluidos",
-    // 6–8. El recibo
-    pregunta: "¿Y cuánto pagas?",
-    recibo1: "JUDO MARKETING", recibo2: "Plan Citas",
-    lineas: [["Diseño", "$0"], ["Hosting", "$60/mes"], ["¿Sin dominio?", "$20 una vez"]],
-    hoy: "Hoy no pagas *hosting*",
-    pasos: ["Pides", "Borrador", "Hasta 3 cambios", "APROBADO", "Empiezan los $60/mes"],
-    // 9. El correo
-    hora9: "9:12", buzon: "Recibidos", pidelo: "Pídelo *hoy.*", manana: "MAÑANA · 9:12 AM",
-    de: "Judo Marketing", asunto: "Tu borrador está listo", vista: "Mira tu website de citas y pide hasta 3 cambios sin costo.",
-    menos: "Menos de 1 día", viejo1: "Proveedor de toallas", viejo2: "Factura de la luz", viejo3: "Recordatorio del banco",
-    vistaPrevia: "Vista previa de tu website",
-    // 10. Cierre
-    url: "judomarketing.net/citas", cta: "Pide tu borrador", linea: "Diseño $0 · hosting $60/mes",
+    totalSuf: "/mes", ejemplo: "Ejemplo: 5 por semana × $40 × 4 semanas",
+    rollo: ["RESERVÓ EN OTRO LADO", "NO VOLVIÓ A ESCRIBIR", "SE FUE CON OTRO"],
+    // 3. Las apps
+    apps1: "Una plantilla", apps2: "*+ tu fin de semana*",
+    paso: "Paso 1 de 37", vistaPrevia: "Vista previa", publicar: "Publicar",
+    arrastra: "Arrastra un bloque aquí",
+    // 4. La prueba: el sitio real de Johan en un teléfono alto (sin precio encima)
+    realRot: "SITIO REAL QUE HICIMOS", realNombre: "Johan Moreno Tailoring",
+    rotulos4: ["TU NOMBRE", "TUS SERVICIOS", "LISTO PARA RESERVAR"],
+    // 5. La reserva de noche: el recibo largo vuelve e imprime la reserva
+    reloj: "2:13 AM", reservado: "Reservado.",
+    reserva: [["txt", "2:13 AM", "", "morado"], ["par", "RESERVÓ CONTIGO", "+$40", "morado"]],
+    cal1: "Tu calendario", cal2: "El de tu cliente", calCita: "mar 11:00 AM", calDia: "mar 22",
+    puente: "Desde tu link, sin esperar tu respuesta",
+    // 6. El texto 1 hora antes (se puede quitar con opciones.json): una tarjeta de papel, sin ícono ni hora
+    smsRot: "RECORDATORIO POR TEXTO",
+    smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["tu cita es hoy", "a las 11:00 AM."],
+    smsChico: ["1 hora antes", "si tu cliente acepta textos"],
+    // 7. Los dos recibos: el corto, chico, con 5 renglones
+    recPlan: [
+      ["cab", "JUDO MARKETING"],
+      ["cab", "PLAN CITAS", "", "chico"],
+      ["sep"],
+      ["par", "Diseño", "$0"],
+      ["par", "Hosting", "$60/mes"],
+      ["txt", "¿Sin dominio?", "", "chico36"], ["par", "", "$20 una vez", "chico36"],
+      ["txt", "3 cambios incluidos", "", "chico"],
+      ["txt", "SIN PLAZO MÍNIMO"],
+      ["hueco"],
+    ],
+    // v11: el recibo corto, angosto (450 px) y con letra de 40 px; sin cola en blanco de más
+    // v12: toda la letra del recibo corto en mono de 40 px (clase c40); «incl.» como en un recibo de verdad (cabe en x ≤ 920)
+    recCorto: [["cab", "JUDO MARKETING"], ["cab", "PLAN CITAS", "", "chico"], ["sep"], ["par", "Diseño", "$0", "c40"], ["par", "Hosting", "$60/mes", "c40"],
+      ["txt", "¿Sin dominio?", "", "c40"], ["par", "", "$20 una vez", "c40"], ["txt", "3 cambios incl.", "", "c40"], ["txt", "SIN PLAZO MÍNIMO", "", "c40"], ["hueco", 56]],
+    precio: "¿El precio?",
+    grande: "$60", grandeSuf: "/mes",
+    aprobado: "APROBADO",
+    empiezan: ["Los *$60* empiezan cuando", "*apruebas* tu borrador"],
+    // v9: el cuadro de los dos recibos lleva los dos totales en la misma línea
+    total800: "−$800", lado1: "CONTESTAR TARDE", ej7: "EJEMPLO", lado2: "TU WEBSITE DE CITAS",
+    // 8. Por qué hoy
+    hoy1: "Tu borrador en", hoy2: "*máximo 2 días*", hoyCero: "Hoy $0, sin tarjeta",
+    dia1: "Día 1:", dia1b: "llenas el formulario", dia2: "Día 2:", dia2b: "tu borrador",
+    // El formulario (día 1) y la miniatura del borrador (día 2): un negocio de ejemplo, marcado «Ejemplo».
+    form: [["Tu negocio", "Estudio Luna · Miami"], ["Servicios", "Corte, color, peinado"], ["Horario", "Mar a sáb, 10 a 7"]],
+    ejemploTag: "Ejemplo",
+    // v9: la miniatura con menos texto, al ancho útil, para que se lea en el teléfono
+    mini: { marca: "ESTUDIO LUNA", titulo: ["Cortes y color", "en Miami"], boton: "Reservar cita", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
+    // 9. Cierre
+    url: "judomarketing.net/citas", cta: "Pide tu borrador",
+    hoy9: ["Hoy $0 · sin tarjeta", "pagas al aprobar"],
+    chico: ["Website: diseño $0 · hosting $60/mes", "Sin plazo mínimo"],
   },
   en: {
-    // v3 (auditoría del 21 dic): nada de iOS. Sin barra de estado, sin
-    // pantalla de bloqueo, sin «Read», sin «Text message», sin barra de Safari.
-    // Cada teléfono dice de quién es (kicker).
-    // 1. Chat: nadie contesta
-    chatNombre: "Carlos", chatSub: "Client",
-    gancho1: "10 PM.", gancho2: "Still no *reply.*",
-    b1: "Coming tomorrow at 10?", b2: "Can you confirm?", b3: "Hello?",
-    horas1: ["8:14 PM", "9:02 PM", "9:57 PM"],
-    // 2. Otros negocios reservan (nombres genéricos, nunca un negocio real)
-    // v5 (auditoría de la v4): el título dice lo mismo que la voz.
-    // v6 (auditoría de la v5): el título ya no repite el subtítulo («where slow
-    // businesses sink»): dice lo que se ve (otros reservan mientras esperas).
-    miami1: "Faster businesses", miami2: "book *while you wait.*",
-    kicker2: "Tonight · 10:01 PM",
-    avisos2: [["Nail salon", "New booking: tomorrow, 9:30 AM"], ["Day spa", "New booking: tomorrow, 11:00 AM"], ["Barbershop", "New booking: tomorrow, 2:00 PM"]],
-    // 3. El sitio real (Johan Moreno Tailoring, /appointment)
-    // v5: el sitio es un ejemplo de nuestro trabajo; el precio va en su propia
-    // franja («YOUR WEBSITE»), nunca encima del sitio de Johan.
-    real: "A booking site we built", dominio3: "johanmorenotailor.com",
-    sello0: "YOUR WEBSITE", sello1: "DESIGN $0", sello2: "+ hosting $60/mo",
-    // 4. Tus citas (servicios reales de Johan; la primera es la que se reservó: martes 22, 11:00 AM)
-    // v6 (auditoría de la v5): es el calendario del dueño, no un aviso del
-    // teléfono ni «más reservas»: «Your calendar», «Booked online».
-    kicker4: "Your calendar · Tuesday", titulo4: "Booked online", recien: "Just booked",
-    citas: [
-      ["11:00 AM", "Carlos · Alterations"],
-      ["9:00 AM", "Ana · Custom tailoring"],
-      ["1:00 PM", "Luis · Made to measure"],
-      ["3:00 PM", "Sofia · Uniforms"],
+    gancho1: "What answering late", gancho2: "*costs you*",
+    sigue: "Still printing…",
+    recLargoCab: "ANSWERING LATE",
+    marca: "Example · Judo Marketing · Miami",
+    perdidas: [
+      ["MON 10:14 PM", "\"Open tomorrow?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["TUE 9:41 PM", "\"Any room today?\"", "NEVER WROTE BACK", "−$40"],
+      ["WED 11:05 PM", "\"Kids' haircut?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["THU 10:30 PM", "\"Gel nails Saturday?\"", "WENT ELSEWHERE", "−$40"],
+      ["FRI 11:52 PM", "\"Haircut tomorrow?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["SAT 7:03 AM", "\"Can you hem pants?\"", "NEVER WROTE BACK", "−$40"],
+      ["SUN 9:12 PM", "\"Visit on Monday?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["MON 6:48 AM", "\"Can I come at 6?\"", "WENT ELSEWHERE", "−$40"],
+      ["TUE 10:05 PM", "\"Open Saturday?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["WED 11:47 PM", "\"How much is it?\"", "NEVER WROTE BACK", "−$40"],
+      ["THU 8:20 AM", "\"Color and cut?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["FRI 9:30 PM", "\"Beard and brows?\"", "WENT ELSEWHERE", "−$40"],
+      ["SAT 10:40 PM", "\"Pedicure tomorrow?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["SUN 7:25 AM", "\"Facial at 10?\"", "NEVER WROTE BACK", "−$40"],
+      ["MON 11:10 PM", "\"Take in a dress?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["TUE 6:55 AM", "\"Anything this week?\"", "WENT ELSEWHERE", "−$40"],
+      ["WED 10:22 PM", "\"Wedding updo?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["THU 11:58 PM", "\"House-call cut?\"", "NEVER WROTE BACK", "−$40"],
+      ["FRI 7:40 AM", "\"Manicure today?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["SAT 9:05 PM", "\"Massage Sunday?\"", "WENT ELSEWHERE", "−$40"],
+      ["SUN 10:50 PM", "\"Sew a hem?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["MON 7:15 AM", "\"Quick checkup?\"", "NEVER WROTE BACK", "−$40"],
+      ["TUE 11:33 PM", "\"Brows and lashes?\"", "BOOKED ELSEWHERE", "−$40"],
+      ["WED 9:48 PM", "\"Cut and beard today?\"", "WENT ELSEWHERE", "−$40"],
     ],
-    cal: "Your calendar", calCli: "Carlos's calendar", calCliDia: "Tuesday", calCliEv: "Alterations", calCliHoras: ["10 AM", "11 AM", "12 PM"],
-    // 5. El teléfono del cliente (el recordatorio de la cita de las 11:00)
-    kicker5: "Your client's phone", sms5Nombre: "Your business", sms5Sub: "Automatic reminder",
-    texto1: "1 hour before,", texto2: "they get *a text.*",
-    sms: "Reminder: your appointment is today at 11:00 AM.",
-    ahora5: "Now", ahora5h: "10:00 AM", cita5: "Appointment", cita5h: "11:00 AM",
-    tope: "Up to 300 texts a month included",
-    optin: "For clients who opt in when they book",
-    // 6–8. El recibo
-    pregunta: "So, what do you pay?",
-    recibo1: "JUDO MARKETING", recibo2: "Booking Plan",
-    lineas: [["Design", "$0"], ["Hosting", "$60/mo"], ["No domain?", "$20 once"]],
-    sinPlazo: "No minimum term",
-    // v4: el centro en tres tiempos (la pregunta, el precio, el aprobado), sin lista de pasos
-    precioEt: "Hosting", precio: "$60/mo",
-    // v6: se lee entero sin sonido: «Your $60/mo starts when / your draft is APPROVED».
-    empieza: "Your $60/mo starts when", borradorEt: "your draft", es: "is", aprobado: "APPROVED",
-    // 9. El correo (app genérica, modo oscuro)
-    pidelo: "Order *today.*", menos: "Draft in under 1 day", buzon: "Inbox",
-    cambios: "Up to 3 changes",
-    de: "Judo Marketing", cuando: "9:12 AM", asunto: "Your draft is ready", vista: "Ask for up to 3 free changes.",
-    viejos: [["Towel supplier", "Your invoice is attached"], ["Electric bill", "Your statement is ready"], ["Bank", "Payment reminder"]],
-    vistaPrevia: "Preview of your website",
-    borrador: { nombre: "Your Business", h: "Book your appointment", servicio: "Service", horas: ["9:00 AM", "10:00 AM", "11:00 AM", "1:00 PM"], boton: "Book now" },
-    // 10. Cierre
-    marca: "Judo Marketing · Miami",
-    url: "judomarketing.net/booking-site", cta: "Get your draft", linea: "Website: design $0 · hosting $60/mo", linea2: "No minimum term",
+    totalSuf: "/mo", ejemplo: "Example: 5 a week × $40 × 4 weeks",
+    rollo: ["BOOKED ELSEWHERE", "NEVER WROTE BACK", "WENT ELSEWHERE"],
+    apps1: "A template", apps2: "*+ your weekend*",
+    paso: "Step 1 of 37", vistaPrevia: "Preview", publicar: "Publish",
+    arrastra: "Drag a block here",
+    realRot: "REAL SITE WE BUILT", realNombre: "Johan Moreno Tailoring",
+    rotulos4: ["YOUR NAME", "YOUR SERVICES", "READY TO BOOK"],
+    reloj: "2:13 AM", reservado: "Booked.",
+    reserva: [["txt", "2:13 AM", "", "morado"], ["par", "BOOKED WITH YOU", "+$40", "morado"]],
+    cal1: "Your calendar", cal2: "Your client's", calCita: "Tue 11:00 AM", calDia: "Tue 22",
+    puente: "From your link, no waiting on your reply",
+    smsRot: "TEXT REMINDER",
+    smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["see you today", "at 11:00 AM."],
+    smsChico: ["1 hour before", "if your client opts in"],
+    recPlan: [
+      ["cab", "JUDO MARKETING"],
+      ["cab", "BOOKING PLAN", "", "chico"],
+      ["sep"],
+      ["par", "Design", "$0"],
+      ["par", "Hosting", "$60/mo"],
+      ["txt", "No domain?", "", "chico36"], ["par", "", "$20 once", "chico36"],
+      ["txt", "3 changes included", "", "chico"],
+      ["txt", "NO MINIMUM TERM"],
+      ["hueco"],
+    ],
+    recCorto: [["cab", "JUDO MARKETING"], ["cab", "BOOKING PLAN", "", "chico"], ["sep"], ["par", "Design", "$0", "c40"], ["par", "Hosting", "$60/mo", "c40"],
+      ["txt", "No domain?", "", "c40"], ["par", "", "$20 once", "c40"], ["txt", "3 changes incl.", "", "c40"], ["txt", "NO MINIMUM TERM", "", "c40"], ["hueco", 56]],
+    precio: "The price:",
+    grande: "$60", grandeSuf: "/mo",
+    aprobado: "APPROVED",
+    empiezan: ["*$60/mo* starts when you", "*approve* your draft"],
+    total800: "−$800", lado1: "ANSWERING LATE", ej7: "EXAMPLE", lado2: "YOUR BOOKING SITE",
+    hoy1: "Your draft in", hoy2: "*2 days, max*", hoyCero: "Today $0, no card",
+    dia1: "Day 1:", dia1b: "fill out the form", dia2: "Day 2:", dia2b: "your draft",
+    form: [["Your business", "Luna Studio · Miami"], ["Services", "Cut, color, styling"], ["Hours", "Tue to Sat, 10 to 7"]],
+    ejemploTag: "EXAMPLE",
+    mini: { marca: "LUNA STUDIO", titulo: ["Cuts and color", "in Miami"], boton: "Book now", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
+    url: "judomarketing.net/booking-site", cta: "Get your draft",
+    hoy9: ["Today $0 · no card", "pay when you approve"],
+    chico: ["Website: design $0 · hosting $60/mo", "No minimum term"],
   },
 };
 window.TX = window.TEXTOS[window.LANG || "es"];

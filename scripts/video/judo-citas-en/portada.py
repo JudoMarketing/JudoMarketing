@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Portada de «Judo Marketing: plan Citas»: un cuadro limpio (sin subtítulos) con el gancho.
+"""Portada de «Judo Marketing: plan Citas» v7 «Dos recibos»: el gancho con la marca.
 
-Sale del chat de la escena 1 (las tres burbujas en «Visto»), con el gancho
-«10 PM. Persiguiendo clientes.» bajado al recorte 4:5 del perfil (y 285 a 1635)
-una placa con la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo) y,
-debajo, la marca (logo, «Judo Marketing» y la dirección; v2, auditoría).
-v4 (auditoría de la v3): todo el bloque de la marca queda arriba de y=1500 y
-el logo va grande sobre el mismo brillo morado del cierre (chico se leía como
-otro logo, rayado en blanco y negro).
+v7 (auditoría de la v6): el logo va sobre una placa oscura (#12111d) dentro de la
+franja lila, porque el logo plateado se perdía sobre el lila.
+
+Sale del cuadro del gancho cuando el total ya llegó a −$800/mes (titular, el
+recibo largo y la cuenta), sin subtítulos, con una placa de la marca: el logo
+de Judo Marketing y la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo).
+Todo lo importante queda en el recorte 4:5 del perfil (y 285 a 1635) y la
+franja morada termina antes de y 1500 (auditoría v5).
 Levanta su propio servidor de hf/ y busca el segundo en eventos.json.
 
     python3 portada.py <salida.jpg>
@@ -17,36 +18,28 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 LANG = (AQUI / "idioma.txt").read_text().strip()
-PLACA = {"es": ("Website de citas", "Diseño $0 · hosting $60/mes", "Judo Marketing", "judomarketing.net/citas"),
-         "en": ("Booking website", "Design $0 · hosting $60/mo", "Judo Marketing", "judomarketing.net/booking-site")}[LANG]
+PLACA = {"es": ("Website de citas", "Diseño $0 · hosting $60/mes"),
+         "en": ("Booking website", "Design $0 · hosting $60/mo")}[LANG]
 FOTO = """
 const { chromium } = require("playwright");
 (async () => {
-  const [url, out, t, p1, p2, p3, p4] = process.argv.slice(1);
+  const [url, out, t, p1, p2] = process.argv.slice(1);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => console.log("LOG", m.text()));
-  await p.goto(url, { waitUntil: "load" });
+  await p.goto(url, { waitUntil: "domcontentloaded" });
   for (let i = 0; i < 60 && !(await p.evaluate(() => !!(window.__timelines && window.__timelines.main))); i++) await p.waitForTimeout(500);
   await p.evaluate(() => document.fonts.ready.then(() => 1));
-  await p.evaluate((t) => { window.__timelines.main.seek(t, false); }, parseFloat(t));
+  await p.evaluate((t) => { window.__timelines.main.seek(t, false); return 1; }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    .chat-cab, .hsep { display: none !important; }
-    .gancho { top: 310px !important; } .burbujas { top: 590px !important; }
-    .placa-p { position: absolute; left: 80px; right: 80px; top: 1040px; z-index: 300; text-align: center; padding: 30px 40px; border-radius: 44px;
+    #tit1 { top: 286px !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 900px !important; height: 1100px !important; }
+    .placa-p { position: absolute; left: 70px; width: 940px; top: 1290px; z-index: 300; display: flex; align-items: center; gap: 28px; padding: 22px 30px; border-radius: 40px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
-    .placa-p b { display: block; font: 700 64px/1.1 "Poppins"; letter-spacing: -1px; }
-    .placa-p span { display: block; font: 700 44px "Inter"; margin-top: 8px; }
-    .marca-p { position: absolute; left: 80px; right: 80px; top: 1250px; height: 230px; z-index: 300; display: flex; align-items: center; justify-content: center; gap: 24px; }
-    .marca-p .lg { flex: none; width: 260px; height: 230px; display: grid; place-items: center; border-radius: 36px;
-      background: radial-gradient(ellipse 70% 70% at 50% 45%, rgba(123,45,255,.65), rgba(123,45,255,0) 75%); }
-    .marca-p img { width: 240px; height: auto; }
-    .marca-p div { font: 700 44px/1.15 "Poppins"; color: #fff; }
-    .marca-p small { display: block; font: 600 34px "Inter"; color: #d8b4fe; }` });
-  await p.evaluate(([a, c, m, u]) => { const r = document.getElementById("root");
-    const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<b>${a}</b><span>${c}</span>`; r.appendChild(d);
-    const k = document.createElement("div"); k.className = "marca-p"; k.innerHTML = `<div class="lg"><img src="assets/img/logo-blanco.png" alt=""></div><div>${m}<small>${u}</small></div>`; r.appendChild(k); }, [p1, p2, p3, p4]);
-  await p.waitForTimeout(400);
+    .placa-p .logo-p { flex: none; width: 150px; height: 132px; border-radius: 26px; background: #12111d; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+    .placa-p img { width: 118px; }
+    .placa-p b { display: block; font: 800 60px/1.05 "PopX"; letter-spacing: -0.03em; }
+    .placa-p span { display: block; font: 700 40px "Poppins"; margin-top: 8px; }` });
+  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<div class="logo-p"><img src="assets/img/logo-blanco.png" alt=""></div><div><b>${a}</b><span>${c}</span></div>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: out });
   await b.close();
@@ -63,7 +56,7 @@ def main():
         time.sleep(1)
         with tempfile.TemporaryDirectory() as tmp:
             png = Path(tmp) / "portada.png"
-            subprocess.run(["node", "-e", FOTO, f"http://127.0.0.1:{port}/index.html", str(png), str(ev["c2"] - 0.05), *PLACA], check=True)
+            subprocess.run(["node", "-e", FOTO, f"http://127.0.0.1:{port}/index.html", str(png), str(ev["ochocientos"] + 0.75), *PLACA], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png), "-q:v", "2", str(salida)], check=True)
     finally:
         srv.terminate()

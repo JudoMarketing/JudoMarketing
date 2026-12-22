@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Subtítulos de «Judo Marketing: plan Citas»: tiempos de cada frase en el video.
+"""Subtítulos de «Judo Marketing: plan Citas» v7 «Dos recibos»: tiempos de cada frase.
 
-Copiado de delivery-rush-clientes-es/subtitulos.py. Lee tiempos.json (voz.py,
-tiempos por palabra de ElevenLabs ya en segundos del video). Cada frase entra
-cuando se dice su primera palabra y se queda hasta que entra la siguiente;
-ninguna dura menos de 0.8 s. Escribe hf/assets/js/subs.js.
+v8: el subtítulo dice lo mismo que la voz, «hasta a las dos de la mañana»
+(auditoría v7). v9: la escena 8 vuelve a llevar subtítulo (regla de la casa: el subtítulo dice
+lo mismo que la voz; auditoría v8).
+
+Lee tiempos.json (voz.py, tiempos por palabra de ElevenLabs ya en segundos
+del video). Cada frase entra cuando se dice su primera palabra y se queda
+hasta que entra la siguiente; ninguna dura menos de 0.8 s. Escribe
+hf/assets/js/subs.js. Si opciones.json quita el recordatorio, el clip 06 no
+está en tiempos.json y su frase no sale.
 
     python3 subtitulos.py
 
 FRASES[idioma][clip]: (texto, palabras habladas). Si el número no se da, es el
-número de palabras del texto. «$60» se dice «sesenta dólares» (2 palabras).
-*palabra* = resaltada. El clip 10 (la dirección) no lleva subtítulo: la barra
-del navegador la escribe en grande. En inglés, el clip 6 tampoco: la pregunta
-está en grande en la pantalla.
+número de palabras del texto. «|» parte la línea ahí (no es palabra).
+«~» al principio: la frase no sale en pantalla porque ya está escrita en
+grande en la escena (v6: «y empiezan cuando apruebas tu borrador»). «$800» se dice «ochocientos» (1 palabra en
+español). *palabra* = resaltada. El clip 9 (la dirección) no lleva
+subtítulo: la dirección está escrita en grande.
 """
 import json
 from pathlib import Path
@@ -21,27 +27,25 @@ AQUI = Path(__file__).parent
 LANG = (AQUI / "idioma.txt").read_text().strip()
 FRASES = {
     "es": {
-        1: ["Son las *diez de la noche*", "y sigues *persiguiendo clientes.*"],
-        2: ["Somos de *Miami.*", "Aquí, el lento *se hunde.*"],
-        3: ["Te hacemos tu *website de citas.*", "Diseño: *cero dólares.*"],
-        4: ["Tu cliente *reserva*", "y la cita cae en *los dos calendarios.*"],
-        5: ["Una hora antes,", "le llega *un texto.*"],
-        6: ["¿Y cuánto *pagas?*"],
-        7: ["Solo el *hosting:*", ("*$60 al mes.*", 4)],
-        8: ["Empieza cuando *apruebas tu borrador.*"],
-        9: ["*Pídelo hoy:*", "llega en *menos de un día.*"],
+        1: ["¿Contestas tarde | a *5 clientes* por semana?", "Son *$800 al mes* que se van."],
+        2: ["Te escriben de noche,", "contestas en la mañana,", "y ya reservaron *en otro lado.*"],
+        3: ["Las apps te dan *una plantilla,*", "y armarla *te toca a ti.*"],
+        4: ["Nosotros te hacemos *tu website.*", "Con tu nombre, tus servicios,", "y *listo para reservar.*"],
+        5: ["Tu cliente reserva *a cualquier hora,*", "hasta a las *dos de la mañana,*", "y cae en *tu calendario*", "*y en el suyo.*"],
+        6: ["Una hora antes,", "le llega *un texto.*"],
+        7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "y empiezan cuando *apruebas tu borrador.*"],
+        8: ["Llenas un formulario corto,", "y en *máximo 2 días*", "te llega tu borrador."],
     },
+    # Inglés (v6, voz pareja de «Junior English»): las mismas palabras de las tomas de voz-tomas-v6.
     "en": {
-        1: ["It's *ten at night*", "and you're still *chasing clients.*"],
-        2: ["We're from *Miami,*", "where slow businesses *sink.*"],
-        3: ["We build your *booking website.*", "Design: *zero dollars.*"],
-        4: ["Your client *books,*", "and the appointment lands", "on *both calendars.*"],
-        5: ["One hour before,", "they get *a text.*"],
-        # 6 «So, what do you pay?» no lleva subtítulo: la pregunta ya está en grande (v2, auditoría).
-        7: ["Just the *hosting:*", ("*$60 a month.*", 4)],
-        8: ["It starts when you", "*approve your draft.*"],
-        # v4: «Order today.» ya está en grande arriba; su subtítulo no sale («~»).
-        9: ["~Order today.", "Your *draft* arrives", "in *under a day.*"],
+        1: ["Reply late to *5 clients* a week?", ("That's *$800 a month,* gone.", 6)],
+        2: ["They text at night.", "You answer in the morning.", "They already booked *somewhere else.*"],
+        3: ["Booking apps hand you *a template.*", "*The work is on you.*"],
+        4: ["We build it *for you.*", "Your name, your services,", "*ready to book.*"],
+        5: ["Clients book *any time,*", ("even at *2 AM,*", 4), "and it lands in *your calendar*", "*and theirs.*"],
+        6: ["An hour before,", "they get *a text.*"],
+        7: ["The price:", "Design: *$0.*", ("Just *$60 a month* for hosting,", 6), "and it starts when you *approve your draft.*"],
+        8: ["Fill out a short form.", "Your draft arrives", ("in *2 days, max.*", 4)],
     },
 }[LANG]
 MIN = 0.8
@@ -54,8 +58,10 @@ def main():
         por_clip.setdefault(w["clip"], []).append(w)
     subs = []
     for clip, frases in FRASES.items():
+        if clip not in por_clip:
+            continue
         ws = por_clip[clip]
-        fr = [(f, len(f.replace("*", "").replace("~", "").split())) if isinstance(f, str) else f for f in frases]
+        fr = [(f, len([x for x in f.replace("*", "").lstrip("~").split() if x != "|"])) if isinstance(f, str) else f for f in frases]
         if sum(n for _, n in fr) != len(ws):
             raise SystemExit(f"clip {clip}: el texto tiene {sum(n for _, n in fr)} palabras y la voz {len(ws)}")
         k, bloques = 0, []
@@ -76,7 +82,7 @@ def main():
                 c = bloques[j + 1]
                 dd = max(0, min(0.067, falta, (c["t1"] - c["t0"]) - MIN))
                 c["t0"] += dd; b["t1"] = c["t0"]
-        subs += [{"t0": round(b["t0"], 3), "t1": round(b["t1"], 3), "txt": b["txt"], "clip": b["clip"]} for b in bloques if not b["txt"].startswith("~")]
+        subs += [{"t0": round(b["t0"], 3), "t1": round(b["t1"], 3), "txt": b["txt"].lstrip("~").replace(" | ", "|"), "clip": b["clip"], **({"oculto": True} if b["txt"].startswith("~") else {})} for b in bloques]
     for a, b in zip(subs, subs[1:]):
         a["t1"] = min(a["t1"], b["t0"])
     js = "// Generado por subtitulos.py: no se edita a mano.\nwindow.SUBS = " + json.dumps(subs, ensure_ascii=False, indent=0) + ";\n"

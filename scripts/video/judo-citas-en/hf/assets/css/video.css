@@ -1,195 +1,311 @@
-/* «Judo Marketing: plan Citas» (inglés, v3): todo pasa en la pantalla de un teléfono.
-   Colores de la marca Judo Marketing (noche morada, morado y lila). Apps
-   propias y genéricas: sin barra de estado, sin pantalla de bloqueo, sin
-   «Read», sin barra de Safari; nada de WhatsApp, iMessage, Gmail ni iOS.
-   Cada teléfono dice de quién es (kicker arriba).
-   v4 (auditoría de la v3): zonas de la app como las mide el auditor. Nada
-   importante arriba de y=260 ni a la derecha de x=1000; abajo, nada pasa de la
-   franja de los subtítulos (1410 a 1490, libre en todas las escenas). */
+/* «Judo Marketing: plan Citas» v7 «Dos recibos».
+   Paleta: negro Judo #12111d, superficie #1b1928, morado #7b2dff, lila #a855f7 / #b98cff,
+   papel térmico #faf7f0 con tinta #16101f; rojo #ff4d5e solo para las pérdidas; verde solo en APROBADO.
+   Letra: Poppins 800 apretada para titulares y cifras; JetBrains Mono para el recibo y las horas.
+   v6 (dirección y auditoría de la v5): el objeto principal ocupa el 70 % del ancho o más y llega
+   hasta la franja de subtítulos; ningún texto mide menos de 36 px; nada gris sobre papel (tinta o blanco).
+   v7 (dirección y auditoría de la v6): la escala es el chiste (el recibo largo siempre enorme,
+   el de Judo siempre chico). Todo el contenido vive entre y=240 y y=1340; los subtítulos van
+   en un carril fijo (y 1384 a 1516, una placa por frase, siempre del mismo alto) y nada entra
+   ahí mientras hay subtítulo (revisar-subs.cjs lo comprueba). Lo que es fondo lleva .bg.
+   Zonas: nada importante arriba de y=240 ni a la derecha de x=1000 (entre y 1037 y 1534).
+   Sin 3D y sin nada que imite iOS, WhatsApp o Gmail.
+   v8 (dirección y auditoría de la v7): el recibo es un objeto físico (ranura, papel colgando,
+   rollos en el piso) que la cámara abre en la escena 2 y que vuelve en la 7; el contenido vive
+   entre y=240 y y=1320 y el carril de subtítulos sube 30 px (1354 a 1486); el teléfono del sitio
+   real ocupa el 85 % del ancho; la escena 8 va en papel. */
+@font-face { font-family: "PopX"; font-weight: 800; src: url("../fonts/Poppins-ExtraBold.woff2") format("woff2"); }
 @font-face { font-family: "Poppins"; font-weight: 700; src: url("../fonts/Poppins-Bold.ttf") format("truetype"); }
 @font-face { font-family: "Poppins"; font-weight: 600; src: url("../fonts/Poppins-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "JBM"; font-weight: 500; src: url("../fonts/JetBrainsMono-Medium.ttf") format("truetype"); }
+@font-face { font-family: "JBM"; font-weight: 700; src: url("../fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+@font-face { font-family: "JBM"; font-weight: 800; src: url("../fonts/JetBrainsMono-ExtraBold.ttf") format("truetype"); }
 :root {
-  --noche: #12111d; --sup: #1b1928; --txt: #f5f5f7; --morado: #7b2dff; --lila: #a855f7; --lila2: #d8b4fe;
-  --tinta: #16131f; --gris: #6b6680;
+  --negro: #12111d; --sup: #1b1928; --morado: #7b2dff; --lila: #a855f7; --lila2: #b98cff;
+  --papel: #faf7f0; --tinta: #16101f; --rojo: #ff4d5e; --rojo-papel: #e3263a; --verde: #16a34a;
+  --fondo-papel: #efe9dd;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07060b; }
-#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07060b; font-family: "Inter", sans-serif; color: var(--txt); }
-.esc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; opacity: 0; isolation: isolate; }
-em { font-style: normal; color: var(--lila2); }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--negro); }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--negro); font-family: "Poppins", sans-serif; color: #fff; }
+.esc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
 .ico { display: inline-block; vertical-align: middle; }
-/* De quién es el teléfono */
-.kicker { position: absolute; left: 80px; top: 276px; font: 700 32px "Inter"; letter-spacing: 4px; text-transform: uppercase; color: var(--lila2); display: flex; gap: 16px; align-items: center; }
-/* v4: un punto (la barra de 44 x 4 se leía como una raya larga) */
-.kicker::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; background: currentColor; }
+em { font-style: normal; color: var(--lila2); }
 
-/* ---------- 1. Chat ---------- */
-#s1 { z-index: 3; background: radial-gradient(ellipse 90% 40% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #0d0c15; opacity: 1; }
-/* v4: sin flecha «<» ni círculo gris degradado (se leía como Mensajes de iOS): avatar morado de la marca */
-.chat-cab { position: absolute; left: 0; top: 262px; width: 1080px; height: 116px; display: flex; align-items: center; gap: 22px; padding: 0 80px; border-bottom: 2px solid rgba(255, 255, 255, .06); }
-.av { width: 80px; height: 80px; border-radius: 24px; display: grid; place-items: center; font: 700 40px "Poppins"; color: #fff; background: var(--morado); flex: none; }
-.chat-cab b { display: block; font: 700 40px "Inter"; }
-.chat-cab small { display: block; font: 400 28px "Inter"; color: #9a95ad; margin-top: 2px; }
-.gancho { position: absolute; left: 80px; right: 80px; top: 410px; }
-.g1 { font: 700 132px/1 "Poppins"; letter-spacing: -4px; color: #fff; }
-.g2 { font: 700 80px/1.1 "Poppins"; letter-spacing: -1.5px; color: #fff; margin-top: 10px; }
-.burbujas { position: absolute; right: 90px; top: 660px; width: 910px; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
-.hsep { align-self: center; font: 600 30px "Inter"; color: #77728c; margin: 10px 0 2px; }
-.bur { max-width: 820px; padding: 28px 40px; border-radius: 44px 44px 12px 44px; font: 600 54px/1.25 "Inter"; color: #fff; background: linear-gradient(135deg, #7b2dff, #9d4dff); box-shadow: 0 14px 40px rgba(123, 45, 255, .28); }
+/* Titulares: Poppins 800 apretada; cada línea entra por máscara */
+.tit { position: absolute; left: 70px; width: 840px; font: 800 104px/1.04 "PopX"; letter-spacing: -0.035em; color: #fff; }
+.tit .m { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.tit .m > span { display: block; white-space: nowrap; }
+.tit.tinta { color: var(--tinta); }
+.tit.tinta em { color: var(--morado); }
+.rot { font: 700 36px/1 "JBM"; letter-spacing: 0.06em; color: var(--lila2); text-transform: uppercase; }
 
-/* ---------- 2. Otros negocios reservan (panel de marca, no pantalla de bloqueo) ---------- */
-#s2 { background:
-  radial-gradient(ellipse 70% 45% at 15% 10%, rgba(123, 45, 255, .55), rgba(123, 45, 255, 0) 70%),
-  radial-gradient(ellipse 60% 40% at 90% 70%, rgba(168, 85, 247, .35), rgba(168, 85, 247, 0) 70%),
-  linear-gradient(180deg, #120c26 0%, #0b0915 100%); }
-.miami { position: absolute; left: 80px; right: 80px; top: 286px; font: 700 84px/1.08 "Poppins"; letter-spacing: -2px; }
-.miami .m1 { color: #fff; }
-#s2 .kicker { top: 520px; }
-.aviso { position: absolute; left: 80px; width: 920px; height: 150px; border-radius: 30px; padding: 0 30px; display: flex; gap: 26px; align-items: center; background: #241d3d; border: 2px solid rgba(216, 180, 254, .18); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); opacity: 0; }
-.aviso .ic { flex: none; width: 88px; height: 88px; border-radius: 24px; display: grid; place-items: center; background: #3a2f5e; }
-.aviso .tipo { font: 700 28px "Inter"; letter-spacing: 2px; text-transform: uppercase; color: var(--lila2); }
-.aviso .msg { font: 700 40px/1.2 "Inter"; color: #fff; margin-top: 4px; }
+/* Fondos */
+.f-negro { background: radial-gradient(ellipse 80% 45% at 50% 0%, #22193d 0%, rgba(34, 25, 61, 0) 70%), var(--negro); }
+.f-papel { background: radial-gradient(rgba(22, 16, 31, .05) 1.4px, transparent 1.8px) 0 0/22px 22px, var(--fondo-papel); }
+.f-morado { background: radial-gradient(ellipse 90% 60% at 20% 10%, #9a5cff 0%, rgba(154, 92, 255, 0) 70%), linear-gradient(170deg, #7b2dff 0%, #5a1fcc 100%); }
+.f-mezcla { background: radial-gradient(ellipse 90% 55% at 50% 105%, rgba(123, 45, 255, .75) 0%, rgba(123, 45, 255, 0) 70%), linear-gradient(180deg, #12111d 0%, #1d1238 60%, #3a1688 100%); }
 
-/* ---------- 3. El sitio real (la grabación va en <video id="sitio">, y 300 a 1392) ---------- */
-#s3 { background: radial-gradient(ellipse 80% 30% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #12111d; }
-/* v6: la etiqueta, la grabación y la franja suben 26 px (la franja quedaba pegada al subtítulo) */
-.chip-real { position: absolute; left: 80px; top: 262px; height: 62px; padding: 0 28px; border-radius: 999px; background: #241d3d; border: 3px solid var(--lila); color: #fff; font: 700 36px "Inter"; display: flex; gap: 14px; align-items: center; }
-.dominio { position: absolute; left: 580px; right: 96px; top: 262px; height: 62px; font: 600 28px "Inter"; color: #c9c3dd; display: flex; align-items: center; justify-content: flex-end; }
-/* v5: la grabación a 940 x 820 (x 70 a 1010, y 360 a 1180), viewport de 360 css: el texto del sitio queda entre x 127 y 953 */
-#sitio { position: absolute; left: 70px; top: 334px; width: 940px; height: 820px; border-radius: 22px; z-index: 31; opacity: 0; object-fit: cover; }
-#encima { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
-/* v5: el precio en su propia franja, debajo de la grabación (y 1204 a 1384), nunca encima del sitio de Johan */
-.banda { position: absolute; left: 70px; top: 1176px; width: 940px; height: 180px; border-radius: 34px; background: linear-gradient(135deg, #7b2dff, #9d4dff); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 40px; box-shadow: 0 20px 50px rgba(123, 45, 255, .35); opacity: 0; }
-.banda .b0 { font: 700 32px "Inter"; letter-spacing: 5px; color: #ede4ff; }
-.banda .b1 { font: 700 88px/1 "Poppins"; letter-spacing: -2px; margin-top: 6px; display: flex; align-items: baseline; gap: 22px; white-space: nowrap; }
-.banda .b1 span { font: 700 44px "Poppins"; letter-spacing: -0.5px; color: #f3e8ff; }
-/* El dedo: un disco translúcido chico (se lee el botón a través) */
-/* v6 (auditoría de la v5): solo el borde (el relleno tapaba «11:00 AM») */
-.toque { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: none; border: 5px solid rgba(123, 45, 255, .9); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); opacity: 0; }
-.onda { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; border: 4px solid var(--lila); opacity: 0; }
+/* ---------- El recibo (una sola pieza: escenas 1, 2, 5 y 7) ---------- */
+.recibo { position: absolute; }
+.recibo .ranura { position: absolute; left: -34px; right: -34px; height: 36px; border-radius: 18px; z-index: 3; top: -18px;
+  background: linear-gradient(180deg, #3b3657 0%, #24213a 55%, #14121f 100%); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .14), 0 0 0 3px rgba(185, 140, 255, .45); }
+.recibo .ranura::after { content: ""; position: absolute; left: 26px; right: 26px; top: 15px; height: 6px; border-radius: 3px; background: #050409; }
+.recibo.corto .ranura { left: -16px; right: -16px; }
+.recibo .ventana { position: absolute; left: 0; right: 0; overflow: hidden; filter: drop-shadow(0 34px 34px rgba(0, 0, 0, .38)); }
+.recibo.abajo .ventana { top: 0; }
+.recibo.arriba .ventana { bottom: 0; }
+.papel { position: absolute; left: 0; top: 0; width: 100%; color: var(--tinta);
+  background:
+    linear-gradient(90deg, rgba(22, 16, 31, .05) 0, rgba(22, 16, 31, 0) 7%, rgba(22, 16, 31, 0) 93%, rgba(22, 16, 31, .05) 100%),
+    radial-gradient(rgba(22, 16, 31, .07) 1.1px, transparent 1.5px) 0 0/9px 9px,
+    var(--papel); }
+.papel.corte-abajo { -webkit-mask: linear-gradient(#000 0 0) top/100% calc(100% - 13px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/26px 13px repeat-x;
+  mask: linear-gradient(#000 0 0) top/100% calc(100% - 13px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/26px 13px repeat-x; }
+.papel.corte-arriba { -webkit-mask: linear-gradient(#000 0 0) bottom/100% calc(100% - 13px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/26px 13px repeat-x;
+  mask: linear-gradient(#000 0 0) bottom/100% calc(100% - 13px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/26px 13px repeat-x; }
+.rf { display: flex; align-items: center; padding: 0 36px; font: 700 42px/1 "JBM"; letter-spacing: -0.01em; white-space: nowrap; }
+.rf.chico { font-size: 40px; font-weight: 500; }
+.rf.chico36 { font-size: 36px; font-weight: 500; }   /* v7: el mismo margen que los demás renglones */
+.rf.marca { justify-content: center; font: 700 33px/1 "JBM"; letter-spacing: 0.02em; color: #6d4fb0; }
+.rf.cab { justify-content: center; font-weight: 800; letter-spacing: 0.04em; }
+.rf.cab.chico { font-weight: 700; }
+.rf.par { justify-content: space-between; gap: 20px; }
+.rf.par b { font-weight: 800; }
+.rf.rojo b { color: var(--rojo-papel); }
+.rf.morado { color: var(--morado); background: #efe4ff; font-weight: 800; }
+.rf.morado b { color: var(--morado); }
+.rf { position: relative; }
+.rf .marcador { position: absolute; left: 24px; right: 24px; top: 8px; bottom: 6px; border-radius: 8px; background: rgba(123, 45, 255, .22); transform-origin: 0% 50%; z-index: -1; }
+.rf.sep i { display: block; width: 100%; border-top: 3px dashed rgba(22, 16, 31, .3); }
 
-/* ---------- 4. Tus citas ---------- */
-#s4 { background: linear-gradient(165deg, #3b1578 0%, #6d28d9 50%, #9b5cf0 100%); }
-#s4 .kicker { color: #ede4ff; }
-#s4 .brillo { position: absolute; left: -500px; top: 780px; width: 1000px; height: 800px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, 0) 65%); }
-#s5 .brillo { position: absolute; left: -500px; top: 1000px; width: 1000px; height: 700px; border-radius: 50%; background: radial-gradient(ellipse, rgba(168, 85, 247, .40) 0%, rgba(168, 85, 247, 0) 65%); }
-.titulo4 { position: absolute; left: 80px; top: 326px; font: 700 84px/1 "Poppins"; letter-spacing: -2px; color: #fff; }
-.cita { position: absolute; left: 80px; width: 920px; height: 104px; border-radius: 30px; padding: 0 26px; display: flex; gap: 22px; align-items: center; background: rgba(255, 255, 255, .96); box-shadow: 0 14px 34px rgba(40, 10, 90, .28); opacity: 0; }
-.cita .ic { flex: none; width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(135deg, #7b2dff, #a855f7); }
-.cita .t { font: 700 40px/1.1 "Inter"; color: var(--tinta); }
-.cita .n { font: 500 32px/1.2 "Inter"; color: #4b4560; }
-.cita .rec { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); padding: 6px 18px; border-radius: 999px; background: #efe6ff; color: #6d28d9; font: 700 26px "Inter"; }
-.cal { position: absolute; left: 80px; top: 930px; width: 520px; height: 444px; border-radius: 34px; background: #fff; padding: 24px 26px; box-shadow: 0 20px 50px rgba(40, 10, 90, .3); }
-.cal h3, .calc h3 { font: 700 32px "Inter"; color: #4c1d95; display: flex; gap: 10px; align-items: center; }
-.cal .rej { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.slot { height: 80px; border-radius: 18px; border: 3px dashed #d6d1e4; padding: 0 18px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
-.slot .h { font: 700 30px "Inter"; color: #8a84a0; position: relative; }
-.slot .q { font: 600 30px "Inter"; color: #4c1d95; position: relative; opacity: 0; }
-.slot .lleno { position: absolute; inset: 0; background: #efe6ff; border-left: 10px solid var(--morado); opacity: 0; }
-/* El calendario del cliente: miniatura de su teléfono. v4: sin la rejilla de horas
-   (medía 22 px); solo el día y la cita, todo de 34 px o más. */
-.calc { position: absolute; left: 630px; top: 930px; width: 370px; height: 444px; border-radius: 40px; background: #fff; border: 10px solid #1b1728; padding: 26px 24px; box-shadow: 0 20px 50px rgba(40, 10, 90, .35); }
-.calc h3 { font: 700 34px/1.15 "Inter"; color: #4c1d95; }
-.calc .dia { font: 700 44px "Poppins"; color: var(--tinta); margin-top: 18px; }
-.calc .ev { margin-top: 18px; border-radius: 20px; background: var(--morado); color: #fff; padding: 18px 20px; font: 700 38px/1.15 "Inter"; opacity: 0; }
-.calc .ev small { display: block; font: 700 36px "Inter"; color: #f3e8ff; margin-top: 6px; }
 
-/* ---------- 5. El teléfono del cliente (v5: tono medio oscuro, sin fogonazo blanco entre escenas oscuras) ---------- */
-#s5 { background: radial-gradient(ellipse 80% 40% at 80% 10%, rgba(168, 85, 247, .30), rgba(168, 85, 247, 0) 70%), linear-gradient(180deg, #2a2342 0%, #1c1730 100%); }
-#s5 .kicker { color: var(--lila2); }
-#s5 .chat-cab { top: 330px; border-bottom-color: rgba(255, 255, 255, .1); }
-#s5 .chat-cab small { color: #b9b2cf; }
-.t5 { position: absolute; left: 80px; right: 80px; top: 476px; }
-.t5 .a { font: 700 96px/1 "Poppins"; letter-spacing: -3px; color: #fff; }
-.t5 .b { font: 700 72px/1.15 "Poppins"; letter-spacing: -1.5px; color: #fff; margin-top: 8px; }
-.sms { position: absolute; left: 80px; top: 712px; max-width: 920px; padding: 32px 40px; border-radius: 36px 36px 36px 10px; background: #3a3158; border: 3px solid rgba(216, 180, 254, .45); color: #fff; font: 600 50px/1.3 "Inter"; opacity: 0; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
-.linea5 { position: absolute; left: 80px; right: 80px; top: 970px; display: flex; align-items: center; justify-content: center; gap: 30px; opacity: 0; }
-.linea5 .hc { padding: 18px 34px; border-radius: 28px; background: #3a3158; text-align: center; }
-.linea5 .hc small { display: block; font: 600 32px "Inter"; color: #d6cfe8; }
-.linea5 .hc b { display: block; font: 700 54px/1.1 "Poppins"; color: #fff; }
-.linea5 .hc.fin { background: #7b2dff; }
-.linea5 .hc.fin small { color: #e9d5ff; }
-.linea5 .hc.fin b { color: #fff; }
-.tope { position: absolute; left: 80px; top: 1150px; padding: 18px 32px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 40px "Inter"; display: flex; gap: 14px; align-items: center; box-shadow: 0 14px 34px rgba(123, 45, 255, .35); }
+/* ---------- 1 y 2. El gancho y el chiste ---------- */
+#s12 { z-index: 2; }
+#luz2 { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 95% 48% at 50% 100%, rgba(123, 45, 255, .78) 0%, rgba(90, 31, 204, .35) 45%, rgba(18, 17, 29, 0) 75%); }
+.mundo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+/* El plano abierto: el piso (en el mundo del recibo) y el montón de rollos */
+.mundo .piso { left: -2400px; width: 5880px; height: 2600px; }
+.rollos { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 6; }
+.rollo { position: absolute; border-radius: 999px; transform-origin: 50% 100%; opacity: 0; display: flex; align-items: flex-start; justify-content: flex-start; gap: 30px; padding: 0 0.95em 0 1.1em;
+  font: 700 34px/1 "JBM"; color: rgba(22, 16, 31, .72); white-space: nowrap;
+  background: linear-gradient(180deg, #b9ae9b 0%, #e9e2d4 16%, #fffdf8 40%, #faf6ee 62%, #e2dacb 84%, #a99e8a 100%);
+  box-shadow: 0 14px 22px rgba(0, 0, 0, .42), inset 0 2px 0 rgba(255, 255, 255, .6); }
+.rollo span, .rollo b { display: block; transform: scaleY(.8); margin-top: 9px; }   /* v12: el texto en la franja de arriba, la que queda a la vista */
+.rollo b { color: var(--rojo-papel); font-weight: 800; }
+.rollo .rizo { position: absolute; top: 12%; height: 76%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #d8cfbf 0 16%, #fbf8f1 17% 34%, #cbbfab 35% 40%, #fbf8f1 41% 60%, #cbbfab 61% 66%, #f3eee4 67% 100%);
+  box-shadow: inset 0 0 0 3px rgba(22, 16, 31, .16), 0 2px 4px rgba(0, 0, 0, .2); }
+.sombra-rollos { position: absolute; left: -60px; width: 1200px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.escala { position: absolute; transform-origin: 0 0; }
+#tit1 { top: 262px; z-index: 7; }
+#tit2 { top: 262px; z-index: 8; }
+#banda2 { position: absolute; left: 0; top: 0; width: 1080px; height: 500px; z-index: 7; opacity: 0;
+  background: linear-gradient(180deg, var(--negro) 0, var(--negro) 400px, rgba(18, 17, 29, 0) 490px); }
+#tapa1 { position: absolute; left: 0; width: 1080px; top: 1000px; height: 920px; z-index: 7; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 72px); }
+#cuenta { position: absolute; left: 70px; width: 940px; top: 1080px; z-index: 8; }
+#cuenta .tot { font: 800 170px/1 "PopX"; letter-spacing: -0.045em; color: var(--rojo); margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
+#cuenta .tot small { font: 800 72px/1 "PopX"; letter-spacing: -0.02em; }
+#cuenta .ej { font: 700 36px/1 "JBM"; color: #fff; margin-top: 12px; white-space: nowrap; }
+.piso { position: absolute; left: -100px; right: -100px; height: 1200px; border-top: 6px solid rgba(185, 140, 255, .55);
+  background: linear-gradient(180deg, rgba(42, 30, 80, .55) 0%, rgba(18, 17, 29, .6) 45%, rgba(18, 17, 29, .85) 100%); }
 
-/* v4: los recordatorios van solo a quien los acepta al reservar (citas.ts) */
-/* v5: 40 px, blanco sobre el fondo oscuro, quieto 2.5 s (llega con la escena) */
-.optin { position: absolute; left: 80px; right: 80px; top: 1262px; font: 700 40px "Inter"; color: #fff; display: flex; gap: 14px; align-items: center; }
+/* ---------- 3. Las apps ---------- */
+#s3 { z-index: 3; }
+#tit3 { top: 262px; }
+.editor { position: absolute; left: 70px; width: 850px; top: 500px; height: 816px; border-radius: 30px; background: #fff; border: 3px solid #cfc7b8;
+  box-shadow: 0 40px 70px rgba(22, 16, 31, .18); overflow: hidden; }
+.editor .barra { height: 100px; border-bottom: 3px solid #e4ddd0; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; }
+.editor .paso { font: 700 38px "JBM"; color: var(--tinta); }
+.editor .bts { display: flex; gap: 12px; }
+.editor .bt { font: 600 36px "Poppins"; color: var(--tinta); padding: 8px 20px; border-radius: 14px; border: 3px solid #d6cfc2; }
+.editor .lado { position: absolute; left: 0; top: 100px; bottom: 0; width: 170px; border-right: 3px solid #e4ddd0; padding: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 24px; background: #faf8f4; }
+.editor .blq { width: 104px; height: 80px; border-radius: 16px; background: #ece7de; position: relative; }
+.editor .blq i { position: absolute; left: 20px; right: 20px; height: 10px; border-radius: 5px; background: #cfc8bb; }
+.editor .lienzo { position: absolute; left: 196px; right: 26px; top: 126px; bottom: 26px; }
+.editor .suelta { position: absolute; left: 0; right: 0; top: 0; height: 330px; border: 5px dashed #bdb4a4; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: var(--tinta); font: 600 38px/1.2 "Poppins"; text-align: center; padding: 0 30px; }
+.editor .suelta .mas { width: 84px; height: 84px; border-radius: 50%; border: 5px solid #bdb4a4; display: grid; place-items: center; font: 600 58px/1 "Poppins"; color: var(--tinta); }
+.editor .vacio { position: absolute; left: 0; height: 30px; border-radius: 15px; background: #ece6dc; }
+#cursor { position: absolute; left: 0; top: 0; width: 64px; height: 80px; z-index: 6; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .25)); }
+#plumon { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 7; pointer-events: none; }
 
-/* ---------- 6–8. La pregunta y el recibo ---------- */
-/* v6 (auditoría de la v5): el tramo más largo ya no es negro: fondo de la marca con un brillo que se mueve despacio */
-#s6 { background: radial-gradient(ellipse 80% 45% at 50% 60%, rgba(123, 45, 255, .45), rgba(123, 45, 255, 0) 70%), linear-gradient(170deg, #1c0d40 0%, #331366 50%, #4a1a8f 100%); }
-#s6 .brillo { position: absolute; left: -200px; top: 700px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(216, 180, 254, .30) 0%, rgba(216, 180, 254, 0) 65%); z-index: 0; }
-.pregunta { position: absolute; left: 80px; right: 80px; top: 1000px; text-align: center; font: 700 100px/1.08 "Poppins"; letter-spacing: -2.5px; color: #fff; text-wrap: balance; }
-.ranura { position: absolute; left: 70px; top: 284px; width: 940px; height: 40px; border-radius: 20px; background: #2b2639; box-shadow: inset 0 6px 10px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .06); z-index: 3; }
-.papel { position: absolute; left: 100px; top: 306px; width: 880px; height: 0; overflow: hidden; background: #fbfaf7; border-radius: 0 0 14px 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); z-index: 2; }
-.papel .in { padding: 30px 44px 0; font-family: "JetBrains Mono", monospace; color: #17141f; }
-.papel .r1 { text-align: center; font: 800 52px "JetBrains Mono"; letter-spacing: 2px; }
-.papel .r2 { text-align: center; font: 500 40px "JetBrains Mono"; color: #6b6680; margin-top: 6px; }
-.papel .sep { border-top: 4px dashed #c9c4d6; margin: 20px 0 12px; }
-.papel .fila { display: flex; align-items: baseline; gap: 12px; height: 76px; font: 500 48px "JetBrains Mono"; }
-.papel .fila .pts { flex: 1; border-bottom: 4px dotted #bdb7cc; transform: translateY(-10px); }
-.papel .fila b { font-weight: 800; color: #6d28d9; }
-.papel .plazo { margin-top: 10px; padding: 20px 0 24px; border-top: 4px dashed #c9c4d6; text-align: center; font: 800 46px "JetBrains Mono"; letter-spacing: 1px; color: #6d28d9; }
-/* v4: el centro cambia en tres tiempos (pregunta, precio, aprobado), sin lista de pasos */
-.precio { position: absolute; left: 80px; right: 80px; top: 960px; text-align: center; opacity: 0; }
-.precio small { display: block; font: 700 48px "Inter"; letter-spacing: 6px; text-transform: uppercase; color: #ede4ff; }
-/* v6: 50 px más de aire: la raya de «/» subía hasta «HOSTING» */
-.precio b { display: block; font: 700 190px/1 "Poppins"; letter-spacing: -6px; color: #fff; margin-top: 60px; }
-.empieza { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 960px; white-space: nowrap; padding: 18px 44px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 56px "Poppins"; letter-spacing: -1px; opacity: 0; box-shadow: 0 20px 50px rgba(20, 5, 50, .45); border: 3px solid rgba(255, 255, 255, .35); }
-.aprob { position: absolute; left: 80px; right: 80px; top: 1130px; display: flex; justify-content: center; align-items: center; gap: 28px; }
-.aprob .bo { padding: 14px 34px; border-radius: 22px; background: #241d3d; border: 3px solid rgba(216, 180, 254, .35); font: 700 50px "Inter"; color: #fff; opacity: 0; }
-.aprob .es { font: 700 50px "Inter"; color: #fff; opacity: 0; }
-.aprob .ok { padding: 8px 28px; border: 7px solid #34d399; border-radius: 18px; background: rgba(10, 30, 25, .35); color: #34d399; font: 800 56px "Poppins"; letter-spacing: 3px; transform: rotate(-3deg); opacity: 0; }
+/* ---------- 4. El sitio real de Johan en un teléfono alto (sin precio encima) ---------- */
+#s4 { z-index: 4; }
+.real { position: absolute; left: 60px; width: 850px; top: 248px; display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; }
+.real .rot, .real b { background: var(--negro); padding: 6px 26px; box-shadow: 0 16px 40px rgba(10, 4, 30, .35); }
+.real .rot { color: var(--lila2); font-size: 36px; border-radius: 16px 16px 0 0; padding-top: 12px; }
+.real b { border-radius: 0 0 16px 16px; padding-bottom: 12px; }
+.real b { display: block; font: 700 44px/1.1 "Poppins"; letter-spacing: -0.02em; color: #fff; margin-top: 0; }
+/* v10: el teléfono va de x 60 a 910 (zona de la app); v8: sigue más abajo del cuadro y sigue más abajo del cuadro: se corta en y=1320 con un borde corto */
+#tel { position: absolute; left: 60px; top: 438px; width: 850px; height: 902px; border-radius: 50px 50px 0 0; z-index: 30; opacity: 0;
+  background: linear-gradient(160deg, #2b2840 0%, #0d0c15 60%); box-shadow: 0 50px 90px rgba(10, 4, 30, .55), inset 0 0 0 2px rgba(255, 255, 255, .14);
+  -webkit-mask: linear-gradient(#000 calc(100% - 34px), transparent); mask: linear-gradient(#000 calc(100% - 34px), transparent); }
+#sitio { position: absolute; left: 74px; top: 452px; width: 822px; height: 868px; border-radius: 36px 36px 0 0; z-index: 31; opacity: 0; object-fit: cover; object-position: 50% 0%;
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+#encima { position: absolute; left: 74px; top: 452px; width: 822px; height: 868px; border-radius: 36px 36px 0 0; overflow: hidden; z-index: 40; pointer-events: none; opacity: 0; }
+.anillo { position: absolute; border-radius: 999px; opacity: 0; border: 7px solid var(--morado); background: transparent;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 12px rgba(123, 45, 255, .3); }
+.onda { position: absolute; border-radius: 999px; opacity: 0; border: 5px solid var(--morado); }
 
-/* ---------- 9. El correo (app genérica, modo oscuro: sin fogonazo blanco) ---------- */
-#s9 { background: radial-gradient(ellipse 90% 35% at 50% 0%, #2a1650 0%, rgba(42, 22, 80, 0) 70%), #100e19; }
-.pidelo { position: absolute; left: 80px; right: 80px; top: 280px; font: 700 116px/1 "Poppins"; letter-spacing: -3.5px; color: #fff; }
-.chips9 { position: absolute; left: 80px; right: 80px; top: 422px; display: flex; gap: 18px; }
-.chip-menos { position: relative; padding: 12px 24px; border-radius: 999px; background: var(--morado); color: #fff; font: 700 36px "Inter"; display: flex; gap: 12px; align-items: center; opacity: 0; box-shadow: 0 14px 34px rgba(123, 45, 255, .35); }
-.app9 { position: absolute; left: 0; top: 524px; width: 1080px; height: 866px; overflow: hidden; }
-.lista, .abierto { position: absolute; left: 0; top: 0; width: 1080px; height: 866px; }
-.buzon { position: absolute; left: 80px; top: 20px; font: 700 34px "Inter"; letter-spacing: 2px; text-transform: uppercase; color: #8f89a6; }
-.fila-m { position: absolute; left: 80px; width: 920px; border-radius: 30px; padding: 24px 30px; display: flex; gap: 26px; }
-.fila-m.nuevo { top: 80px; height: 210px; background: #241d3d; border: 2px solid rgba(216, 180, 254, .25); }
-.fila-m.viejo { height: 150px; border-bottom: 2px solid #221f30; border-radius: 0; }
-.fila-m .av { width: 96px; height: 96px; font-size: 36px; background: linear-gradient(135deg, #7b2dff, #a855f7); }
-.fila-m.viejo .av { width: 80px; height: 80px; background: #2a2738; font-size: 30px; color: #8f89a6; }
-.fila-m .cu { flex: 1; min-width: 0; }
-.fila-m .de { display: flex; justify-content: space-between; font: 700 38px "Inter"; color: #fff; }
-.fila-m .de span { font: 600 28px "Inter"; color: var(--lila2); }
-.fila-m .as { font: 700 40px "Inter"; margin-top: 4px; color: #fff; }
-.fila-m .pv { font: 400 32px/1.3 "Inter"; color: #a7a1bd; margin-top: 4px; }
-.fila-m.viejo .de { font-size: 34px; color: #77728c; }
-.fila-m.viejo .pv { color: #5f5a73; white-space: nowrap; overflow: hidden; }
-.abierto { padding: 20px 80px 0; }
-.abierto .de2 { font: 600 30px "Inter"; color: #a7a1bd; }
-.abierto .as { font: 700 60px/1.1 "Poppins"; color: #fff; margin-top: 8px; }
-.abierto .vp { font: 600 36px/1.3 "Inter"; color: var(--lila2); margin-top: 12px; }
-.abierto .marco { margin: 22px auto 0; width: 430px; height: 620px; border-radius: 44px; border: 12px solid #2c2940; overflow: hidden; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
-.maq { height: 100%; background: #faf7f2; padding: 26px 28px; font-family: "Inter"; color: #1d1a16; }
-.mq-top { font: 700 32px "Poppins"; letter-spacing: 1px; border-bottom: 2px solid #e5ded2; padding-bottom: 16px; }
-.mq-h { font: 700 44px/1.05 "Poppins"; margin-top: 24px; }
-.mq-sel { margin-top: 22px; height: 70px; border-radius: 35px; background: #fff; border: 2px solid #ddd4c6; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font: 500 28px "Inter"; }
-.mq-horas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-.mq-horas span { height: 62px; border-radius: 31px; border: 2px solid #ddd4c6; display: grid; place-items: center; font: 500 26px "Inter"; }
-.mq-horas span.on { background: #1d1a16; color: #fff; border-color: #1d1a16; }
-.mq-btn { margin-top: 22px; height: 78px; border-radius: 39px; background: #7b2dff; color: #fff; display: grid; place-items: center; font: 700 32px "Inter"; }
+/* ---------- 5. La reserva de las 2:13 AM: el recibo largo vuelve ---------- */
+#s5 { z-index: 5; }
+#reloj5 { position: absolute; left: 70px; top: 250px; font: 800 200px/1 "PopX"; letter-spacing: -0.05em; color: #fff; z-index: 6; }
+#reloj5 .m { display: block; overflow: hidden; padding-bottom: 0.06em; }
+#reloj5 .m > span { display: block; }
+#reservado { position: absolute; left: 74px; top: 462px; font: 800 80px/1 "PopX"; letter-spacing: -0.03em; color: var(--lila2); z-index: 6; }
+#reservado.m { overflow: hidden; padding-bottom: 0.1em; }
+#reservado > span { display: block; }
+#mundo5 { position: absolute; inset: 0; }
+#puente5 { position: absolute; left: 60px; width: fit-content; top: 262px; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 16px 30px 16px 22px; border-radius: 999px; white-space: nowrap;
+  background: var(--sup); border: 3px solid rgba(185, 140, 255, .6); font: 700 34px/1 "Poppins"; letter-spacing: -0.01em; color: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+#tapa5 { position: absolute; left: 0; width: 1080px; top: 1010px; height: 910px; z-index: 4; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 70px); }
+/* v12: fichas más grandes bajo el recibo entero: la hora en grande, el día debajo */
+.cals { position: absolute; left: 60px; width: 860px; top: 1034px; display: flex; gap: 22px; z-index: 6; }
+.calc { flex: 1; height: 256px; border-radius: 30px; padding: 24px 26px; background: var(--sup); border: 3px solid rgba(185, 140, 255, .45); box-shadow: 0 -20px 50px rgba(0, 0, 0, .55); }
+.calc .r { display: flex; align-items: center; gap: 12px; font: 700 40px/1.1 "Poppins"; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+.calc .hora { font: 800 72px/1 "PopX"; letter-spacing: -0.03em; color: #fff; margin-top: 18px; white-space: nowrap; }
+.calc .h { font: 700 38px/1 "JBM"; color: #e9e2f8; margin-top: 14px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.calc .h .ok { width: 48px; height: 48px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; flex: none; }
 
-/* ---------- 10. Cierre ---------- */
-#s10 { background: radial-gradient(ellipse 80% 40% at 50% 30%, rgba(123, 45, 255, .45), rgba(123, 45, 255, 0) 75%), linear-gradient(180deg, #171328 0%, #0c0b13 100%); }
-.logo { position: absolute; left: 540px; top: 360px; width: 440px; margin-left: -220px; opacity: 0; }
-.marca { position: absolute; left: 80px; right: 80px; top: 770px; text-align: center; font: 700 46px "Poppins"; color: #fff; letter-spacing: -0.5px; opacity: 0; }
-.url { position: absolute; left: 90px; width: 900px; top: 870px; height: 120px; border-radius: 60px; background: #1d1a2c; border: 4px solid var(--lila); display: flex; align-items: center; padding: 0 44px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; }
-.url .tx { font: 700 50px "Inter"; color: #fff; white-space: nowrap; letter-spacing: -0.5px; }
-.url .car { display: inline-block; width: 5px; height: 58px; background: var(--lila2); vertical-align: middle; margin-left: 2px; }
-.cta { position: absolute; left: 540px; top: 1060px; transform: translateX(-50%); white-space: nowrap; padding: 30px 64px; border-radius: 999px; background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; font: 700 64px "Poppins"; letter-spacing: -1px; box-shadow: 0 24px 60px rgba(123, 45, 255, .5), inset 0 2px 0 rgba(255, 255, 255, .25); opacity: 0; display: flex; gap: 20px; align-items: center; }
-.linea { position: absolute; left: 80px; right: 80px; top: 1250px; text-align: center; font: 700 44px "Inter"; color: var(--lila2); opacity: 0; }
-.linea.dos { top: 1316px; color: #fff; }
+/* ---------- 6. El texto 1 hora antes: una tarjeta de papel (sin ícono ni hora) ---------- */
+#s6 { z-index: 6; }
+.aviso6 { position: absolute; left: 70px; width: 850px; top: 300px; padding: 70px 64px 78px; color: var(--tinta); background: var(--papel);
+  box-shadow: 0 50px 80px rgba(22, 16, 31, .22), 0 0 0 3px rgba(22, 16, 31, .08);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/30px 15px repeat-x, linear-gradient(#000 0 0) center/100% calc(100% - 30px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/30px 15px repeat-x;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/30px 15px repeat-x, linear-gradient(#000 0 0) center/100% calc(100% - 30px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/30px 15px repeat-x; }
+.aviso6 .rot { color: var(--morado); font-size: 40px; font-weight: 800; }
+.aviso6 .sep { border-top: 4px dashed rgba(22, 16, 31, .35); margin: 34px 0; }
+.aviso6 p { font: 800 92px/1.08 "PopX"; letter-spacing: -0.035em; }
+.aviso6 p em, .aviso6 p span { display: block; white-space: nowrap; }
+.aviso6 p em { color: var(--morado); }
+.aviso6 .chico { font: 500 40px/1.5 "JBM"; color: var(--tinta); }
+.aviso6 .chico span { display: block; white-space: nowrap; padding-left: 40px; position: relative; }
+.aviso6 .chico .barre6 { position: absolute; left: 30px; right: 0; top: 6px; bottom: 4px; border-radius: 8px; background: rgba(123, 45, 255, .16); transform-origin: 0% 50%; z-index: -1; }
+.aviso6 .chico { position: relative; z-index: 0; }
+.aviso6 .chico span::before { content: ""; position: absolute; left: 0; top: 22px; width: 18px; height: 18px; border-radius: 4px; background: var(--morado); }
 
-/* ---------- Subtítulos de la voz (franja 1400–1500, libre en todas las escenas) ---------- */
+/* ---------- 7. Los dos recibos: el largo de punta a punta, tijeras grandes; el de Judo chico en el centro ---------- */
+#s7 { z-index: 7; }
+#rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
+#tijeras { position: absolute; left: 0; top: 0; width: 440px; height: 264px; z-index: 8; transform-origin: 275px 132px; filter: drop-shadow(0 14px 16px rgba(10, 4, 30, .55)); }
+/* v9: los dos totales en la misma línea (y 1150): «−$800/mes» rojo a la izquierda y «$60/mes» a la derecha (x ≤ 940) */
+.total7 { position: absolute; top: 1166px; display: none; z-index: 6; font: 800 104px/1 "PopX"; letter-spacing: -0.05em; white-space: nowrap; }
+.total7 .m { display: block; overflow: hidden; padding: 0 6px 0.08em; }
+.total7 .m > span { display: block; }
+.total7 small { font: 800 54px/1 "PopX"; letter-spacing: -0.03em; }
+.total7 .rot7 { font: 700 30px/1 "JBM"; letter-spacing: 0.05em; margin-top: 8px; color: #f3ecff; }
+#tot800 { left: 56px; color: var(--rojo); }
+#tot800 .rot7 { color: #ffd0d5; }
+#grande7 { right: 160px; text-align: right; color: #fff; }
+/* v10: «Los $60 empiezan cuando apruebas tu borrador», un solo bloque bajo el recibo corto, alineado a la izquierda */
+#empiezan { position: absolute; left: 162px; width: 700px; top: 1046px; z-index: 6; font: 700 42px/1.22 "Poppins"; letter-spacing: -0.02em; color: #fff; text-align: left; }
+#empiezan .m { display: block; overflow: hidden; padding-bottom: 0.08em; }
+#empiezan .m > span { display: block; white-space: nowrap; }
+#empiezan em { color: var(--lila2); font-weight: 800; }
+#rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
+/* El sello: la palabra entera dentro del borde (v7: la «O» se salía) */
+#aprobado { position: absolute; left: 695px; top: 1094px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
+  font: 800 54px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
+
+/* ---------- 8. Papel: el borrador en máximo 2 días ---------- */
+#s8 { z-index: 8; }
+#tit8 { top: 262px; }
+#cero8 { position: absolute; left: 70px; top: 490px; display: flex; align-items: center; gap: 16px; padding: 14px 34px 16px 16px; border-radius: 999px; white-space: nowrap;
+  font: 800 54px/1 "PopX"; letter-spacing: -0.03em; color: #fff; background: var(--morado); box-shadow: 0 16px 34px rgba(123, 45, 255, .3); }
+#cero8 .ok { width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.tira8 { position: absolute; left: 70px; width: 940px; top: 610px; height: 190px; }
+.dia8 { position: absolute; left: 0; height: 80px; display: flex; align-items: center; gap: 22px; font: 600 50px/1 "Poppins"; letter-spacing: -0.02em; color: var(--tinta); white-space: nowrap; }
+#dia1 { top: 0; } #dia2 { top: 104px; }
+.dia8 b { color: var(--morado); font-weight: 800; }
+.dia8 .m { display: block; overflow: hidden; padding: 6px 0 10px; }
+.dia8 .m > span { display: block; }
+.dia8 .bola { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 5px solid var(--morado); background: var(--papel); display: grid; place-items: center; position: relative; z-index: 2; }
+.dia8 .bola i { display: grid; place-items: center; }
+.hilo8 { position: absolute; left: 30px; top: 66px; width: 6px; height: 52px; border-radius: 3px; background: var(--morado); }
+#caja8 { position: absolute; left: 70px; width: 848px; top: 828px; height: 492px; border-radius: 30px; overflow: hidden; background: #fff;
+  box-shadow: 0 40px 70px rgba(22, 16, 31, .2), 0 0 0 3px rgba(22, 16, 31, .1); }
+.form8, .mini8 { position: absolute; inset: 0; }
+.form8 { padding: 32px 48px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
+.form8 .campo .k { font: 700 32px/1 "JBM"; letter-spacing: 0.04em; color: var(--morado); text-transform: uppercase; }
+.form8 .campo .v { margin-top: 10px; height: 68px; font-size: 44px !important; border-radius: 16px; border: 3px solid #d6cfc2; padding: 0 22px; display: flex; align-items: center; font: 600 40px/1 "Poppins"; color: var(--tinta); white-space: nowrap; }
+.form8 .campo .v span { display: block; }
+.enviar8 { position: absolute; right: 44px; bottom: 20px; width: 70px; height: 70px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; }
+/* La miniatura del borrador: la portada de un sitio de ejemplo (sin barra de navegador, sin marcas ajenas) */
+.mini8 { background: #fbf8f3; color: #1b1424; font-family: "Poppins", sans-serif; }
+.mini8 .mh { height: 86px; display: flex; align-items: center; padding: 0 36px; background: #fff; border-bottom: 2px solid #ece6dc; }
+.mini8 .mh b { font: 800 40px/1 "PopX"; letter-spacing: 0.08em; }
+.mini8 .mhero { position: relative; height: 270px; padding: 34px 36px 0; background: radial-gradient(ellipse 70% 90% at 85% 10%, rgba(214, 120, 160, .55), rgba(214, 120, 160, 0) 70%), linear-gradient(135deg, #2a1a3f 0%, #4b2a66 100%); color: #fff; }
+.mini8 .mt span { display: block; font: 800 70px/1 "PopX"; letter-spacing: -0.035em; }
+.mini8 .mb { position: absolute; right: 36px; bottom: 30px; font: 700 36px/1 "Poppins"; color: #2a1a3f; background: #f6c9dc; padding: 18px 32px; border-radius: 999px; }
+.mini8 .mhoras { display: flex; gap: 18px; padding: 30px 36px 0; }
+.mini8 .mhoras span { flex: 1; font: 700 36px/1 "Poppins"; text-align: center; padding: 22px 0; border-radius: 18px; border: 3px solid #d9cfe0; }
+.mini8 .mhoras span.sel { background: #2a1a3f; color: #fff; border-color: #2a1a3f; }
+#tag8 { position: absolute; right: 180px; top: 788px; z-index: 3; font: 800 30px/1 "JBM"; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: var(--morado); padding: 12px 20px; border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(123, 45, 255, .35); }
+
+/* ---------- 9. Cierre ---------- */
+#s9 { z-index: 9; }
+#logo9 { position: absolute; left: 390px; top: 280px; width: 300px; filter: drop-shadow(0 10px 30px rgba(185, 140, 255, .35)); }
+#ranura9 { position: absolute; left: 76px; width: 928px; top: 660px; height: 38px; border-radius: 19px; z-index: 3;
+  background: linear-gradient(180deg, #2a2740 0%, #1b1928 55%, #100f19 100%); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .08); }
+#ranura9::after { content: ""; position: absolute; left: 26px; right: 26px; top: 16px; height: 6px; border-radius: 3px; background: #050409; }
+#ticket9 { position: absolute; left: 110px; width: 860px; top: 679px; height: 240px; overflow: hidden; z-index: 2; }
+#ticket9 .papel { height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+#ticket9 .rot { color: var(--morado); font-size: 36px; }
+#url9 { position: relative; display: inline-block; font: 800 70px/1.1 "PopX"; letter-spacing: -0.035em; color: var(--tinta); white-space: nowrap; }
+#marca9 { position: absolute; left: 0; right: 0; top: 4px; bottom: 0; border-radius: 6px; background: rgba(123, 45, 255, .2); box-shadow: 0 0 0 8px rgba(123, 45, 255, .2); z-index: -1; transform: scaleX(0); transform-origin: 0% 50%; }
+#url9 { z-index: 0; }
+#raya9 { position: absolute; left: 0; right: 0; bottom: -10px; height: 8px; border-radius: 4px; background: var(--morado); transform: scaleX(0); transform-origin: 0% 50%; }
+#cta9 { position: absolute; left: 50%; top: 960px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 30px 58px; border-radius: 999px;
+  background: var(--morado); color: #fff; font: 700 58px/1 "Poppins"; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 24px 50px rgba(123, 45, 255, .5), inset 0 0 0 2px rgba(255, 255, 255, .18); }
+#hoy9 { position: absolute; left: 70px; width: 940px; top: 1100px; text-align: center; font: 800 52px/1.12 "PopX"; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+#hoy9 span { display: block; }
+#chico9 { position: absolute; left: 70px; width: 940px; top: 1232px; text-align: center; font: 600 38px/1.25 "Poppins"; color: #ece7f7; }
+#chico9 span { display: block; white-space: nowrap; }
+
+/* Grano fino en todo el video */
+#grano { position: absolute; inset: 0; z-index: 150; pointer-events: none; opacity: .075; mix-blend-mode: overlay; background: url("../img/grano.png") 0 0/400px 400px; }
+
+/* Subtítulos: un carril fijo (y 1354 a 1486, v8: 30 px más arriba), una placa por frase, siempre del mismo alto (132 px) */
 #caps { position: absolute; inset: 0; z-index: 200; pointer-events: none; }
-.cap { position: absolute; left: 70px; right: 70px; top: 1410px; text-align: center; color: #fff; font: 700 52px/1.5 "Poppins"; letter-spacing: -0.5px; opacity: 0; text-wrap: balance; }
-/* v5: un solo estilo en todo el video: la placa se ve igual sobre fondo oscuro, morado o negro */
-.cap .pl { background: #2a2240; box-shadow: 0 0 0 3px rgba(216, 180, 254, .45); padding: 4px 22px 6px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cap { position: absolute; left: 60px; width: 860px; top: 1356px; height: 128px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.cap .pl { display: flex; align-items: center; justify-content: center; height: 128px; width: max-content; min-width: 360px; max-width: 860px; padding: 0 32px; border-radius: 14px; text-align: center;
+  background: rgba(18, 17, 29, .85); box-shadow: 0 0 0 2px rgba(185, 140, 255, .45), 0 12px 30px rgba(0, 0, 0, .25);
+  color: #fff; font: 700 50px/62px "Poppins"; letter-spacing: -0.5px; }
 .cap b { color: var(--lila2); font-weight: 700; white-space: nowrap; }
+.cap .pl > span { display: block; }
+/* v10: sobre papel, más liviano: caja lila clara, letra tinta, la palabra clave en morado */
+.cap.claro .pl { background: rgba(239, 228, 255, .96); color: var(--tinta); box-shadow: 0 0 0 2px rgba(123, 45, 255, .35), 0 10px 24px rgba(22, 16, 31, .12); }
+.cap.claro b { color: var(--morado); }
+
+/* Zonas (solo para revisar: ?zonas=1) */
+.zona { position: absolute; z-index: 300; pointer-events: none; border: 0 solid rgba(255, 0, 0, .8); }
+
+/* v9: el recibo de la escena 5 sube desde su ranura (y=1082); arriba se pierde en un borde corto */
+.ventana.funde-arriba { -webkit-mask: linear-gradient(transparent 0, #000 44px); mask: linear-gradient(transparent 0, #000 44px); }
+.ventana.funde-abajo { -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent); mask: linear-gradient(#000 calc(100% - 40px), transparent); }
+
+/* v11: los rótulos del sitio de Johan, con la voz («TU NOMBRE», «TUS SERVICIOS», «LISTO PARA RESERVAR») */
+.rot4 { position: absolute; left: 60px; width: 850px; top: 378px; z-index: 32; display: flex; justify-content: center; pointer-events: none; }
+.rot4 span { font: 800 34px/1 "JBM"; letter-spacing: 0.06em; color: var(--negro); background: var(--lila2); padding: 10px 22px 11px; border-radius: 999px; box-shadow: 0 10px 26px rgba(10, 4, 30, .4); }
+/* v11: escena 7, los dos recibos en el mismo cuadro */
+/* v11: el brillo del morado más contenido en la escena del precio: el titular blanco queda a 4.8:1 o más en todo el fondo */
+#s7.f-morado { background: radial-gradient(ellipse 90% 60% at 20% 10%, #8a45ff 0%, rgba(138, 69, 255, 0) 70%), linear-gradient(170deg, #7b2dff 0%, #5a1fcc 100%); }
+#tit7, #tit7b { top: 250px; }
+#tit7b { font-size: 62px; line-height: 1.08; }
+#tit7b em { color: #fff; text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 8px; text-decoration-color: var(--lila2); }
+.placa7 { position: absolute; z-index: 6; background: var(--negro); border-radius: 22px; padding: 14px 24px 16px; box-shadow: 0 16px 34px rgba(10, 4, 30, .4); white-space: nowrap; }
+.placa7 .m { font: 800 74px/1 "PopX"; letter-spacing: -0.045em; }
+.placa7 small { font: 800 40px/1 "PopX"; letter-spacing: -0.02em; }
+.placa7 .rot7 { font: 700 26px/1 "JBM"; letter-spacing: 0.05em; margin-top: 8px; color: #e9e2f8; }
+#tot800 { left: 60px; right: auto; top: 1140px; color: var(--rojo); }
+.placa7 .ej7 { font: 700 24px/1 "JBM"; letter-spacing: 0.12em; color: #cbb6ff; margin-bottom: 8px; }   /* v12: la pérdida es un ejemplo */
+#grande7 { left: 470px; right: auto; top: 1172px; color: #fff; text-align: left; }
+.recibo.estrecho .rf { padding: 0 22px; font-size: 40px; }
+.recibo.estrecho .rf.chico { font-size: 36px; }
+.recibo.estrecho .rf.chico36 { font-size: 35px; }
+.recibo.estrecho .rf.c40 { font-size: 40px; font-weight: 600; }
+.recibo.estrecho .rf.par.c40 { font-weight: 700; }
+.recibo.estrecho .rf .marcador { left: 8px; right: 6px; }   /* v12: el lila cubre «Hosting $60/mes» entero */
+#rec7L .ventana { transform-origin: 0% 100%; }
+.recibo.estrecho .ranura { left: -18px; right: -18px; }
