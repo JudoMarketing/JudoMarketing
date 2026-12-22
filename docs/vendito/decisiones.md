@@ -8,6 +8,18 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Servicios en cinco categorías y solo colores de marca.** «Estos
+  colores le quitan seriedad al website… Somos una agencia de marketing cara y
+  profesional». Fuera el naranja, el rosado y el cian de las tarjetas. Las
+  categorías: app development, websites, diagnostics, ads in social media,
+  automations and virtual agents; cada una con su página que explica más
+  (automations: los planes de Juditos y qué tiene el chat).
+- **22 dic · El home habla de Judo Marketing, no del $99.** «Somos muy
+  fuertes en business development, app development, automation, website
+  design». El diagnóstico queda como una opción más.
+- **22 dic · Se publica lo que estaba en la rama** (plan Citas $60, Juditos
+  $35/$59/$79, los tres caminos, borrador gratis) sin esperar la migración:
+  los pedidos llegan completos por correo mientras tanto.
 - **22 dic · La cita entra en los dos calendarios.** «Sí, entra en los dos»:
   la del dueño y la del cliente. El video de Citas dice «y cae en tu
   calendario y en el suyo».
