@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · La cita entra en los dos calendarios.** «Sí, entra en los dos»:
+  la del dueño y la del cliente. El video de Citas dice «y cae en tu
+  calendario y en el suyo».
 - **22 dic · El recordatorio por texto se queda en el video.** «Dejarlo, ya
   viene». La escena del texto 1 hora antes va en el video de Citas; el envío
   lo termina el chat de Twilio antes de pautar.
