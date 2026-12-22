@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Delivery Rush vanes: los datos.** «El cargo de carga y descarga son
+  $10 y $10. Son vanes que cargan de 1000 a 1800 kg. 1 - 2 pales… los vanes
+  pueden salir de una vez. Las entregas se mantienen same day». En los textos
+  se escribe «palé» («palés»), no «pallet».
+
 - **22 dic · Delivery Rush: video de vanes para warehouses y fábricas.** «Esta
   vez va a ser con personitas 3d y con vectores… directo a los dueños de
   warehouse y fábricas». Datos de Junior: el servicio ya no es solo paquetería

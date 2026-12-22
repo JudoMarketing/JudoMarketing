@@ -12,11 +12,11 @@
 - **La promesa:** una van solo para su carga, para hoy o programada.
 - **La prueba:** precio dicho de frente, foto al recoger y al entregar con el
   nombre de quien recibió.
-- **La oferta:** $7 la milla de base en Miami más carga y descarga; lejos se
-  negocia.
+- **La oferta:** $7 la milla de base en Miami, más $10 por cargar y $10 por
+  descargar; de 1 a 2 palés; mismo día; lejos se negocia.
 - **Formato:** vertical, 3D más vectores, español, unos 40 s.
-- **Lo que no se dice:** mudanza, «Miami-Dade», seguro de carga, tiempos
-  exactos, garantías, libras sin confirmar.
+- **Lo que no se dice:** mudanza, «Miami-Dade», seguro de carga, horas
+  exactas, garantías.
 - **Guion:** `scripts/video/delivery-rush-van-es/guion.md`.
 
 ## Ángulos
