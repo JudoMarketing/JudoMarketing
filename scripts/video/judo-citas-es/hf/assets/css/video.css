@@ -106,7 +106,7 @@ em { font-style: normal; color: var(--lila2); }
 #cuenta { position: absolute; left: 70px; width: 940px; top: 1080px; z-index: 8; }
 #cuenta .tot { font: 800 170px/1 "PopX"; letter-spacing: -0.045em; color: var(--rojo); margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
 #cuenta .tot small { font: 800 72px/1 "PopX"; letter-spacing: -0.02em; }
-#cuenta .ej { font: 700 42px/1 "JBM"; color: #fff; margin-top: 12px; white-space: nowrap; }
+#cuenta .ej { font: 700 36px/1 "JBM"; color: #fff; margin-top: 12px; white-space: nowrap; }
 .piso { position: absolute; left: -100px; right: -100px; height: 1200px; border-top: 6px solid rgba(185, 140, 255, .55);
   background: linear-gradient(180deg, rgba(42, 30, 80, .55) 0%, rgba(18, 17, 29, .6) 45%, rgba(18, 17, 29, .85) 100%); }
 

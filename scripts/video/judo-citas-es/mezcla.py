@@ -73,7 +73,7 @@ SILENCIO = (E["corte"], E["ini"]["7"])
 # La vuelta de la música: (segundo donde se salta, segundo al que vuelve, fundido cruzado).
 LAZO = (29.0, 12.2155, 1.5)
 # v12: la música baja sola bajo la voz (umbral, razón) para quedar unos 10 a 12 dB debajo mientras habla.
-SC_MUS = (0.015, 5)
+SC_MUS = (0.015, 4)
 # Efectos que cuentan algo: bajan poco bajo la voz.
 CLAVE = {"sello", "tijera"}
 
@@ -128,14 +128,20 @@ def main():
     inputs += ["-i", str(lazo)]
     m = len(inputs) // 2 - 1
     g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
-    g += 2 - 2                           # v12: 2 dB menos (la voz queda 10 a 12 dB arriba sin el loudnorm dinámico); v5: más baja y espaciada; v11: 5 dB más (sigue unos 12 dB bajo la voz) para que los huecos no bajen de -30 dB
+    g += 2 - 1.5                         # v13: release de 500 ms (sin bombeo), piso en paralelo y la cama 0.5 dB arriba de la v12; v12: 2 dB menos (la voz queda 10 a 12 dB arriba sin el loudnorm dinámico); v5: más baja y espaciada; v11: 5 dB más (sigue unos 12 dB bajo la voz) para que los huecos no bajen de -30 dB
     filt.append(f"[{m}:a]afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.0}:d=1.0,volume={g:.2f}dB,"
                 f"volume='1-0.4*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame,"
                 # v11: la pista tiene un respiro propio entre 18.45 y 18.80 s (sin voz encima): se sube ahí unos 8 dB
                 f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max((18.84-t)/0.06,0),1)':eval=frame,"
                 # v12: en el gancho (hasta el corte a la escena 3) la cama va 2 dB más baja: la impresora y la música no compiten con la voz
-                f"volume='1-0.21*min(max(({E['c3']:.3f}-t)/0.3,0),1)':eval=frame[mus0]")
-    filt.append(f"[mus0][vozsc]sidechaincompress=threshold={SC_MUS[0]}:ratio={SC_MUS[1]}:attack=30:release=180:makeup=1,asplit=2[mus][musp]")
+                f"volume='1-0.21*min(max(({E['c3']:.3f}-t)/0.3,0),1)':eval=frame,"
+                # v13: 4 dB menos en la plantilla (escena 3) y en el precio (escena 7, desde «¿El precio?»)
+                f"volume='1-0.37*(min(max((t-{E['c3']:.3f})/0.3,0),1)*min(max(({E['c4']:.3f}-t)/0.3,0),1)+min(max((t-{E['ini']['7'] - 0.1:.3f})/0.3,0),1)*min(max(({E['c8']:.3f}-t)/0.3,0),1))':eval=frame[mus0]")
+    # v13: un piso de música sin agachar (−20 dB) en paralelo: en las pausas cortas la cama no se hunde ni bombea
+    filt.append("[mus0]asplit=2[musa][musb]")
+    filt.append(f"[musa][vozsc]sidechaincompress=threshold={SC_MUS[0]}:ratio={SC_MUS[1]}:attack=30:release=500:makeup=1[musc]")
+    filt.append(f"[musb]volume=0.1[musf]")
+    filt.append(f"[musc][musf]amix=inputs=2:normalize=0,asplit=2[mus][musp]")
     labels, claves = [], []
     for k, (t, dt, name, var, db, dmax, *extra) in enumerate(CUES):
         vel = [extra[0]] if extra and extra[0] else []

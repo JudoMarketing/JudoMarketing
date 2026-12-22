@@ -109,7 +109,7 @@ const ZOOM = 1.3;
   // Los dos títulos de servicio, centrados en lo que queda bajo la barra; el acercamiento se centra en ellos.
   const medio = (t1.top + t2.top + t2.h) / 2;
   const Y1 = Math.round(medio - (hdr + (VH - hdr) / 2));
-  const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58));
+  const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58 - 40));   // v13: 40 px css (unos 84 px en el video) menos: el pie «JOHAN MORENO TAILORING» queda fuera del teléfono, no cortado
   const zoom = { s: ZOOM, ox: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
     oy: Math.round(medio - Y1), Z1, Z2, hdr: Math.ceil(hdr) };
   let YC = 0;                                      // en /appointment, se mide al llegar

@@ -50,7 +50,7 @@ def main():
         dif = sum(abs(x - y) for x, y in zip(a, b)) / len(a)
         if dif > 1.5 and quieto(j / FPS) and quieto((j - 1) / FPS):
             saltos.append(j)
-    FUNDE, DESL = 6, 9
+    FUNDE, DESL = 6, 10
     navF = round(info["scroll"]["NAV"] * FPS)
     nav = min(saltos, key=lambda j: abs(j - navF)) if saltos else -1
     print("saltos de un cuadro (se funden):", [round(k / FPS + info["t0"], 2) for k in saltos])
@@ -73,7 +73,7 @@ def main():
                 # El cambio de página: la nueva entra deslizándose desde la derecha (9 cuadros), sin fantasmas.
                 prev = Image.open(fs[j - 1]).convert("RGB")
                 u = (n - j + 1) / DESL
-                e = 1 - (1 - u) ** 3            # v11: frena al final: los últimos cuadros no dejan una franja de la página vieja
+                e = u * u                       # v13: entra suave desde 0 % (10 cuadros) y termina entera: sin franja de la página vieja
                 W = im.size[0]; dx = round(W * e)
                 lienzo = Image.new("RGB", im.size)
                 lienzo.paste(prev.crop((dx, 0, W, im.size[1])), (0, 0))

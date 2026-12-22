@@ -156,7 +156,7 @@
   const r4 = document.createElement("div"); r4.className = "rot4"; r4.innerHTML = X.rotulos4.map((r, i) => `<span id="r4-${i}" style="position:absolute;opacity:0">${r}</span>`).join(""); $("#root").insertBefore(r4, $("#sitio"));
 
   // v12: las fichas de los calendarios más grandes: la hora en grande y el día debajo
-  const [DIA5, ...HH5] = X.calCita.split(" "), HORA5 = HH5.join(" ");
+  const [DIA0, ...HH5] = X.calCita.split(" "), HORA5 = HH5.join(" "), DIA5 = X.calDia || DIA0;   // v13: «mar 22» (Johan reserva el 22)
   // 5. Negro: el mismo teléfono (calendario) con el puente; después 2:13 AM, el recibo largo vuelve y los dos calendarios
   esc("s5", "f-negro", `<div id="puente5">${I.enlace("#b98cff", 40)}<span>${X.puente}</span></div><div id="mundo5"></div>
     <div id="reloj5"><span class="m"><span>${X.reloj}</span></span></div><div id="reservado" class="m"><span>${X.reservado}</span></div>
@@ -197,7 +197,7 @@
   const S7 = 0.455, TX7 = 60 - S7 * X1, TY7 = 410 - S7 * RAN1, F7 = (1120 - TY7) / S7, VEN7 = (F7 - 410 - RAN1) / S1;   // v12: el papel entra en el montón (termina detrás del rollo de arriba: nada asoma entre los rollos)
   mundo7.style.transform = `translate(${TX7}px, ${TY7}px) scale(${S7})`;
   piso(mundo7, F7);
-  const rec7L = Recibo({ id: "rec7L", padre: mundo7, x: X1, ranuraY: RAN1, ancho: 760, escala: S1, ventana: VEN7, corte: false, bloques: perdidas(10, 15).map(bloquePerdida) });
+  const rec7L = Recibo({ id: "rec7L", padre: mundo7, x: X1, ranuraY: RAN1, ancho: 760, escala: S1, ventana: VEN7, corte: false, bloques: perdidas(6, 0).map(bloquePerdida) });   // v13: los mismos renglones del gancho, en el mismo orden
   const rollos7 = Rollos(mundo7, 10, 1, F7, 0.85);
   // v12: el corte se ve: el pedazo que cae tiene el borde de arriba dentado y en la ranura queda un cabo dentado.
   rec7L.papel.classList.add("corte-arriba");
@@ -359,7 +359,7 @@
   const T4 = [E.nombre, E.servicios, E.reservar];
   T4.forEach((t, i) => {
     tl.fromTo(`#r4-${i}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.27, ease: sale, immediateRender: false }, t - 0.08);
-    const fin = i + 1 < T4.length ? T4[i + 1] - 0.1 : E.nav;
+    const fin = i + 1 < T4.length ? T4[i + 1] - 0.1 : E.c5 + 0.05;   // v13: «LISTO PARA RESERVAR» se queda hasta el corte y se apaga en 8 cuadros
     tl.to(`#r4-${i}`, { opacity: 0, duration: 0.25, ease: "sine.inOut" }, fin - 0.15);
   });
 
