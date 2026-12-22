@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Plan Citas: trabajamos primero, cobramos luego.** «Debería
+  dejarme hacer el website y cuando mande el borrador ahí mandaré el link de
+  pago». El pedido no cobra ni guarda tarjeta; el pago ($60/mes + $20 si no
+  tiene dominio) se abre al aprobar el borrador. /citas va al español o al
+  inglés según el idioma del navegador.
+- **22 dic · Hasta 2 Juditos por cuenta, no 3.** «Si, hasta 2 juditos no 3».
+- **22 dic · Johan dio permiso** para salir en el video de Citas.
 - **22 dic · Servicios en cinco categorías y solo colores de marca.** «Estos
   colores le quitan seriedad al website… Somos una agencia de marketing cara y
   profesional». Fuera el naranja, el rosado y el cian de las tarjetas. Las

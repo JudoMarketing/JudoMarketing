@@ -15,7 +15,7 @@ Leído el 21 de diciembre de 2026:
 
 | Hoy en /juditos | Lo decidido |
 | --- | --- |
-| Juditos **$25/mes**, «2,000 messages a month included», hasta 3 Juditos | **Contesta $35/mes**, 300 conversaciones, 1 canal |
+| Juditos **$25/mes**, «2,000 messages a month included», hasta 3 Juditos | **Contesta $35/mes**, 300 conversaciones, 1 canal, **hasta 2 Juditos** |
 | Juditos Pro **$60/mes**, sin cupo de mensajes escrito | **Pro $79/mes**, 1,000 conversaciones |
 | (no existe) | **Agenda y vende $59/mes** (el recomendado), 800 conversaciones, Instagram, Facebook, WhatsApp y el chat del website, agenda citas |
 | Se cobra por **mensajes** | Se cobra por **conversaciones**: una persona en un día cuenta como una conversación |
@@ -46,6 +46,8 @@ Leído el 21 de diciembre de 2026:
 > before we charge. Setup $99 ($149 on Pro), free on Book & Sell if your
 > website is with Judo.
 >
+> Every plan includes up to 2 Juditos.
+>
 > Pay your plan and your Judito is answering in under 3 business days.
 
 ## Texto para pegar (español)
@@ -70,6 +72,8 @@ Leído el 21 de diciembre de 2026:
 > avisamos antes de cobrar. Instalación $99 ($149 en Pro), gratis en Agenda y
 > vende si tu página web es con Judo.
 >
+> Todos los planes incluyen hasta 2 Juditos.
+>
 > Pagas el plan y en menos de 3 días hábiles tu Judito está contestando.
 
 ## Lo que el chat de Juditos tiene que revisar además del texto
@@ -77,7 +81,8 @@ Leído el 21 de diciembre de 2026:
 - Que **Stripe cobre esos montos** (los tres planes, los bloques y la
   instalación) y que el contador cuente **conversaciones** (persona y día),
   no mensajes.
-- Qué pasa con «hasta 3 Juditos» en cada plan: Junior no lo decidió para los
+- **Hasta 2 Juditos por cuenta, no 3** (Junior, 22 dic 2026: «si, hasta 2
+  juditos no 3»). Antes:
   planes nuevos. Preguntarle antes de escribirlo.
 - Qué se le dice a quien ya paga $25 o $60 (si conserva su precio): Junior
   no lo decidió.
