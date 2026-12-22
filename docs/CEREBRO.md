@@ -116,10 +116,12 @@ como variables CSS en `:root` y todo lo demás derivado de él (Paradise:
 `--brand-bark`, `--bg-raised`…). Oro para Gerald, naranja de atardecer para
 Paradise, rosa pastel para Melanie y Zanoah, verde clínico para Denali, teal
 para The Notes, fuego para Pachy. Si el sitio tiene varias ofertas que
-conviene distinguir, cada familia toma su propio color y TODO lo que la
-representa (etiqueta, borde, botón, viñetas, resplandor) sale de la misma
-variable — así se lee como sistema y no como decisiones sueltas (patrón
-`.svc-*` de judomarketing.net).
+distinguir, NO se pinta cada una de un color: se distinguen por número,
+icono, orden y peso de la letra, y todas salen de la misma variable de
+marca. En judomarketing.net hubo un color por servicio (magenta, cian,
+ámbar) y Junior lo rechazó el 22 dic 2026: «estos colores le quitan
+seriedad… somos una agencia cara y profesional». Desde entonces las clases
+`.svc-*` valen todas el morado de la casa.
 
 **Dos tipografías, con papeles claros.** Una display con carácter para
 titulares + una sans tranquila para el cuerpo: Anton + Inter (Pachy), Domine

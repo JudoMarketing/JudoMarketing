@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Judo Marketing | Agencia de Marketing Digital y SEO",
-    "description": "Agencia de marketing digital en español e inglés para EE. UU. y Latinoamérica: SEO, anuncios en Google, Facebook e Instagram, websites y apps."
+    "title": "Judo Marketing | Páginas Web, Apps y Automatización",
+    "description": "Agencia de Miami para hacer crecer negocios: diseño de páginas web, apps, automatización y agentes virtuales. En español e inglés, EE. UU. y Latinoamérica."
   },
   "nav": {
     "home": "Inicio",
@@ -17,14 +17,15 @@
     "loginAiWhat": "Asistentes con IA que contestan a tus clientes",
     "mentalHealth": "Salud mental",
     "diagnostic": "Diagnóstico {price}",
+    "bookCall": "Agendar llamada",
     "menu": "Menú"
   },
   "hero": {
-    "title": "Gánale a tu",
-    "titleAccent": "competencia en internet.",
-    "subtitle": "Posicionamiento en Google, anuncios en Google y redes, y websites y apps que venden. Empieza con un diagnóstico de {price}: estudiamos tu negocio y tu competencia y te entregamos la estrategia.",
-    "ctaPrimary": "Quiero mi diagnóstico de {price}",
-    "ctaCall": "O agenda una videollamada"
+    "title": "Páginas web, apps y automatización",
+    "titleAccent": "para crecer.",
+    "subtitle": "Judo Marketing es una agencia de Miami que hace crecer negocios: páginas web, apps a la medida y agentes virtuales que contestan y agendan por ti. En español y en inglés, para EE. UU. y Latinoamérica.",
+    "ctaPrimary": "Agenda una videollamada",
+    "ctaServices": "Ver nuestros servicios"
   },
   "plans": {
     "title": "Tres servicios",
@@ -99,65 +100,6 @@
   "services": {
     "title": "Servicios",
     "subtitle": "Estrategias para escalar tu negocio en internet y ganarle a tu competencia.",
-    "cajas": {
-      "diag": {
-        "name": "Diagnóstico de {price}",
-        "tagline": "Con la estrategia incluida.",
-        "priceNote": "Un solo pago",
-        "features": [
-          "Revisamos Google, Google Maps y lo que dice la IA de tu negocio",
-          "Tu página web, tus redes y tu WhatsApp",
-          "Tu competencia, tu seguridad y tu reputación",
-          "Tu estrategia con fechas, en PDF, en {days} días hábiles"
-        ],
-        "cta": "Quiero mi diagnóstico"
-      },
-      "ads": {
-        "name": "JuditoADS",
-        "tagline": "Anuncios en Facebook e Instagram para tu negocio.",
-        "priceNote": "14 días de prueba gratis",
-        "features": [
-          "Arma tu campaña con el objetivo, el público y las ubicaciones correctos",
-          "Conecta tu Facebook e Instagram con un clic",
-          "Tú decides el presupuesto, y pausas o reanudas cuando quieras",
-          "Mira quién te escribe o te compra, a qué costo, y descarga reportes en PDF"
-        ],
-        "note": "Lo que inviertes en los anuncios se lo pagas directo a Meta, aparte de la suscripción.",
-        "cta": "Conocer JuditoADS"
-      },
-      "webs": {
-        "name": "Websites y apps de teléfono",
-        "tagline": "Tu negocio en internet. Tres caminos para empezar.",
-        "apps": "Apps de teléfono",
-        "monthly": "{price}/mes + {fee} de inicio",
-        "year": "o {total} el año completo, sin cuota de inicio",
-        "features": [
-          "Hecho para que te encuentren Google, Bing y la IA",
-          "Soporte y mantenimiento incluidos"
-        ],
-        "note": "Apps de teléfono: contrato de 12 meses.",
-        "start": "Empezar",
-        "essentialNote": "Sitios más grandes, con tienda, cobros en línea o más páginas: Website Esencial, {price}/mes + {fee} de inicio, o {total} el año completo (contrato de 12 meses). Lista en menos de un mes, o te devolvemos tu primer pago. Los websites complejos se cotizan.",
-        "appsTitle": "Apps de teléfono"
-      }
-    },
-    "crecer": {
-      "title": "Así hacemos crecer tu negocio",
-      "sub": "El SEO y los anuncios van dentro de la estrategia de tu diagnóstico.",
-      "seo": {
-        "name": "Posicionamiento web (SEO)",
-        "text": "Que te encuentren en Google, Bing, Maps y la IA."
-      },
-      "google": {
-        "name": "Anuncios en Google",
-        "text": "Aparece cuando te buscan, desde {budget} al día."
-      },
-      "social": {
-        "name": "Anuncios en Facebook e Instagram",
-        "text": "Campañas que medimos y ajustamos contigo cada mes."
-      },
-      "more": "Ver más"
-    },
     "faq": {
       "title": "Preguntas frecuentes",
       "items": [
@@ -175,11 +117,15 @@
         },
         {
           "q": "¿Qué son los Juditos y cuánto cuestan?",
-          "a": "Los Juditos son nuestros agentes virtuales en vivo: contestan a tus clientes en Instagram, Facebook, WhatsApp y el chat de tu página web con tus precios y tus horarios, y le pasan la conversación a una persona cuando hace falta. Contesta: {juditosAnswer}/mes, {convAnswer} conversaciones al mes, 1 canal. Agenda y vende (el recomendado): {juditosBook}/mes, {convBook} conversaciones, los cuatro canales, y agenda citas. Pro: {juditosPro}/mes, {convPro} conversaciones. Una persona que te escribe en un día cuenta como una conversación. Pagas el plan primero y en menos de {juditosDays} días hábiles tu Judito está contestando."
+          "a": "Los Juditos son nuestros agentes virtuales en vivo: contestan a tus clientes en Instagram, Facebook, WhatsApp y el chat de tu página web con tus precios y tus horarios, y le pasan la conversación a una persona cuando hace falta. En su primer mensaje dicen que son un asistente automático. Contesta: {juditosAnswer}/mes, {convAnswer} conversaciones al mes, 1 canal. Agenda y vende (el recomendado): {juditosBook}/mes, {convBook} conversaciones, los cuatro canales, y agenda citas. Pro: {juditosPro}/mes, {convPro} conversaciones. Una persona que te escribe en un día cuenta como una conversación. Pagas el plan primero y en menos de {juditosDays} días hábiles tu Judito está contestando."
         },
         {
-          "q": "¿Cuánto cuesta una página web o una app?",
-          "a": "Tres caminos para empezar: si no tienes página web, pide tu borrador gratis; si ya tienes una, el diagnóstico de {diagnostic}; si solo necesitas citas, el Plan Citas con diseño $0 y {citas} al mes. Los sitios más grandes son el Website Esencial: {essential} al mes más {setup} de inicio, una sola vez, o {oneTime} el año completo, con contrato de 12 meses. Apps de teléfono: {apps} al mes más {setup}, o {appsOneTime} el año completo. Los websites complejos se cotizan en una videollamada."
+          "q": "¿Cuánto cuesta una página web?",
+          "a": "Tres caminos para empezar: si no tienes página web, pide tu borrador gratis; si ya tienes una, el diagnóstico de {diagnostic}; si solo necesitas citas, el Plan Citas con diseño $0 y {citas} al mes de hosting. Los sitios más grandes son la página web Esencial: {essential} al mes más {setup} de inicio, una sola vez, o {oneTime} el año completo, con contrato de 12 meses. Las páginas web complejas se cotizan en una videollamada."
+        },
+        {
+          "q": "¿Cuánto cuesta una app?",
+          "a": "Las apps para teléfonos cuestan {apps} al mes más {appsSetup} de inicio, una sola vez, o {appsOneTime} el año completo sin cuota de inicio, con contrato de 12 meses. Las aplicaciones web y las automatizaciones a la medida se cotizan por proyecto."
         },
         {
           "q": "¿Qué incluye su posicionamiento web (SEO)?",
@@ -190,8 +136,8 @@
           "a": "Sí. Somos de Miami y trabajamos con negocios de todo Estados Unidos y Latinoamérica, en español y en inglés. Todo se puede hacer en línea, incluida la videollamada por Google Meet."
         },
         {
-          "q": "¿Cuánto tardan en entregar mi website?",
-          "a": "Menos de un mes. Y lo respaldamos con garantía: si no terminamos tu proyecto en menos de un mes, te devolvemos tu primer pago."
+          "q": "¿Cuánto tardan en entregar mi página web?",
+          "a": "En el Plan Citas, tu borrador llega en máximo 2 días. Una página web Esencial se entrega en menos de un mes, y lo respaldamos con garantía: si no terminamos en menos de un mes, te devolvemos tu primer pago."
         },
         {
           "q": "¿El código de mi página web será mío?",
@@ -262,8 +208,9 @@
       "googleAds": "Publicidad en Google",
       "socialAds": "Anuncios en redes sociales",
       "growth": "Estrategia para escalar",
-      "websiteDesign": "Diseño de páginas web",
-      "appDevelopment": "Desarrollo de apps"
+      "websiteDesign": "Páginas web",
+      "appDevelopment": "Desarrollo de apps",
+      "automations": "Automatizaciones y agentes virtuales"
     }
   },
   "about": {
@@ -688,64 +635,61 @@
     "formWebsitePlaceholder": "tunegocio.com"
   },
   "home": {
-    "kicker": "EE. UU. y Latinoamérica · Español e inglés · Te contesta una persona",
-    "necesitasKicker": "Lo que hacemos",
-    "necesitasTitle": "¿Qué necesitas?",
-    "seo": {
-      "kicker": "SEO",
-      "name": "Salir en Google",
-      "text": "Que te encuentren cuando buscan lo que vendes, en Google, Bing y la IA.",
-      "cta": "Ver posicionamiento web"
-    },
-    "ads": {
-      "kicker": "Anuncios pagados",
-      "name": "Anuncios en Google, Facebook e Instagram",
-      "text": "Tú pones el presupuesto, desde {budget} al día. Nosotros los armamos, medimos y ajustamos.",
-      "google": "En Google",
-      "social": "En Facebook e Instagram"
-    },
-    "website": {
-      "kicker": "Páginas web",
-      "name": "Una página web que vende",
-      "text": "¿No tienes página web? Pide un borrador gratis. ¿Ya tienes una? El diagnóstico de {diagnostic}. ¿Solo necesitas citas? Una página de citas por {citas} al mes.",
-      "cta": "Ver páginas web"
-    },
-    "apps": {
-      "kicker": "Apps",
-      "name": "Apps y automatizaciones",
-      "text": "Tu app a la medida, y el trabajo repetitivo hecho solo.",
-      "cta": "Ver apps"
-    },
-    "pasosKicker": "Cómo funciona",
-    "pasosTitle": "Tres pasos, y el primero es el diagnóstico.",
+    "kicker": "Miami · EE. UU. y Latinoamérica · Español e inglés",
+    "pasosKicker": "Cómo trabajamos",
+    "pasosTitle": "De una primera llamada a un negocio que funciona mejor.",
     "pasos": [
       {
-        "title": "Diagnóstico de {price}",
-        "text": "Estudiamos tu negocio y tu competencia. PDF en {days} días hábiles."
+        "title": "Hablamos",
+        "text": "Una videollamada con una persona de verdad: cómo trabaja tu negocio y dónde está perdiendo clientes."
       },
       {
-        "title": "Estrategia con fechas",
-        "text": "Qué hacer primero, cuánto cuesta y para cuándo."
+        "title": "Planeamos y construimos",
+        "text": "Un plan con fechas, y después la página web, la app o la automatización que te sirve."
       },
       {
-        "title": "La ejecutamos y medimos",
+        "title": "Lo ejecutamos y medimos",
         "text": "Cada mes revisamos los números contigo y ajustamos."
       }
     ],
     "pruebaKicker": "Nuestro trabajo",
     "pruebaTitle": "Websites que hicimos para nuestros clientes, en línea hoy.",
-    "ancla": "Desliza para ver más. Toca uno para abrir el portafolio.",
+    "ancla": "Desliza para ver más. Toca uno para abrir su página web.",
     "verTodo": "Ver todo nuestro trabajo",
     "resenasTitle": "Lo que dicen nuestros clientes",
     "cincoEstrellas": "5 de 5 estrellas",
-    "diagKicker": "Empieza aquí",
-    "diagTitle": "El diagnóstico de {price}",
-    "diagSub": "Lo que revisamos",
-    "diagNote": "Un solo pago · PDF en {days} días hábiles · Sin compromiso",
-    "cierreTitle": "Cuéntanos qué frena tu negocio.",
+    "cierreTitle": "Cuéntanos qué quieres construir.",
     "cierreSub": "Te contesta una persona de verdad, en español o en inglés. Si no podemos ayudarte, te lo decimos.",
     "desde": "Desde Miami para EE. UU. y Latinoamérica",
-    "showAlt": "Portada de {nombre}"
+    "showAlt": "Portada de {nombre}",
+    "fuertesKicker": "Lo que hacemos",
+    "fuertesTitle": "Estrategia, software y páginas web, bajo un mismo techo.",
+    "fuertesSub": "Cuatro cosas que hacemos todos los días para negocios que quieren crecer.",
+    "fuertes": {
+      "business": {
+        "name": "Desarrollo de negocios",
+        "text": "Estudiamos tu mercado y tu competencia y lo convertimos en un plan con fechas: posicionamiento y anuncios en Google, Facebook e Instagram.",
+        "cta": "Ver estrategia para escalar"
+      },
+      "apps": {
+        "name": "Desarrollo de apps",
+        "text": "Aplicaciones web y para teléfonos a la medida de tu negocio: pedidos, entregas, citas y pagos.",
+        "cta": "Ver desarrollo de apps"
+      },
+      "automation": {
+        "name": "Automatización y agentes virtuales",
+        "text": "Agentes virtuales que contestan a tus clientes y agendan citas, y el trabajo repetitivo hecho solo.",
+        "cta": "Ver automatizaciones"
+      },
+      "websites": {
+        "name": "Diseño de páginas web",
+        "text": "Páginas web que venden y salen en Google y en la IA, con tu propio panel. Tres caminos para empezar.",
+        "cta": "Ver páginas web"
+      }
+    },
+    "todosServicios": "Ver todos los servicios y precios",
+    "diagLinea": "¿Prefieres primero una estrategia por escrito? El diagnóstico de {price}: un PDF en {days} días hábiles.",
+    "diagCta": "O empieza con el diagnóstico de {price}"
   },
   "landings": {
     "nav": {

@@ -7,6 +7,7 @@ import TresCaminos from "@/components/TresCaminos";
 import { dictCaminos } from "@/content/caminos";
 import { AREA_INTERNACIONAL, RUTA_LANDING, sinPalabraSola as j, trabajosDe } from "@/content/landings";
 import { COMUN, FICHAS, llenar, paginaDe, RUTA_SERVICIO, SERVICIOS, type Servicio } from "@/content/servicios";
+import type { Ruta } from "@/content/categorias";
 import { SITE_URL, urlDe } from "@/lib/seo";
 import {
   cuotaInicio,
@@ -187,6 +188,56 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
       </section>
 
       {esWeb && <TresCaminos locale={locale} />}
+
+      {/* ── LAS FORMAS DE CONTRATAR (anuncios en redes: JuditoADS, lo
+          hacemos por ti, y Google y SEO en la misma estrategia) ──────── */}
+      {t.opciones && (
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="kicker">{t.opciones.kicker}</p>
+            <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{j(t.opciones.title)}</h2>
+          </Reveal>
+          <ul className="mt-10 grid gap-6 lg:grid-cols-3 lg:items-stretch">
+            {t.opciones.items.map((o, i) => {
+              const href = es && o.hrefEs ? o.hrefEs : o.href;
+              const boton = o.destacada ? "btn-primary" : "btn-secondary";
+              return (
+                <li key={o.nombre} className="h-full">
+                  <Reveal paso={i} className="h-full">
+                    <article className={`plan-auto ${o.destacada ? "plan-auto-si" : ""}`}>
+                      <p className="text-xs font-semibold tracking-[0.14em] text-judo-fog/55 uppercase">{o.etiqueta}</p>
+                      <h3 className="mt-2 text-xl font-semibold">{o.nombre}</h3>
+                      {o.precio && (
+                        <p className="mt-4 leading-none">
+                          <span className="display-num text-4xl font-bold text-white">{llenar(o.precio)}</span>
+                          <span className="ml-0.5 text-base font-semibold text-judo-lilac">{o.despues}</span>
+                        </p>
+                      )}
+                      <p className="mt-3 text-sm leading-relaxed text-pretty text-judo-fog/60">{j(llenar(o.nota))}</p>
+                      <ul className="mt-5 flex-1 space-y-2.5 border-t border-white/10 pt-5">
+                        {o.puntos.map((x) => (
+                          <li key={x} className="check-item text-base leading-snug text-judo-fog/80">
+                            {j(llenar(x))}
+                          </li>
+                        ))}
+                      </ul>
+                      {o.externa ? (
+                        <a href={href} className={`${boton} mt-6 w-full`}>
+                          {llenar(o.cta)}
+                        </a>
+                      ) : (
+                        <Link href={href as Ruta} className={`${boton} mt-6 w-full`}>
+                          {llenar(o.cta)}
+                        </Link>
+                      )}
+                    </article>
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* ── LA PRUEBA: sitios reales, en vivo ─────────────────────────── */}
       {t.examples && ejemplos.length > 0 && (
@@ -408,6 +459,17 @@ export default function LandingServicio({ servicio, locale }: { servicio: Servic
               </Link>
             </li>
           ))}
+          {/* Las dos categorías de /services que no usan esta plantilla */}
+          <li>
+            <Link href="/diagnostic" className={pastilla}>
+              {llenar(c.diagnostic)}
+            </Link>
+          </li>
+          <li>
+            <Link href="/automations" className={pastilla}>
+              {c.automations}
+            </Link>
+          </li>
         </ul>
         {servicio === "websiteDesign" && (
           <>

@@ -9,9 +9,11 @@ import {
   PLAN_CITAS,
   precioTexto,
   PRECIO_DIAGNOSTICO,
+  PRECIO_JUDITOADS,
   PRESUPUESTO_MINIMO_ANUNCIOS,
   usd,
 } from "@/lib/pricing";
+import type { Ruta } from "@/content/categorias";
 
 /**
  * Las seis páginas de servicio (docs/POSICIONAMIENTO-JUDO.md, sección 3; sitio
@@ -46,11 +48,31 @@ export const RUTA_SERVICIO = {
   websiteDesign: "/website-design",
 } as const satisfies Record<Servicio, string>;
 
-/** La familia de color de /services (.svc-websites, .svc-ads, .svc-ai, .svc-diag en globals.css). */
+/**
+ * La familia de servicio. Desde el 22 de diciembre de 2026 todas llevan el
+ * mismo color (el morado de la casa, globals.css): se queda como etiqueta.
+ */
 export type Familia = "websites" | "ads" | "ai" | "diag";
 
 type Grupo = { title: string; items: string[]; familia?: Familia };
 type Pregunta = { q: string; a: string };
+
+/** Una opción dentro de la categoría (por ejemplo, JuditoADS o lo hacemos por ti). */
+export type Opcion = {
+  etiqueta: string;
+  nombre: string;
+  /** La cifra grande, con {marcas}; vacía si la opción no lleva precio. */
+  precio: string;
+  despues: string;
+  nota: string;
+  puntos: string[];
+  cta: string;
+  /** Ruta interna, o la app hermana (/juditoads) con `externa`. */
+  href: Ruta | string;
+  hrefEs?: string;
+  externa?: boolean;
+  destacada?: boolean;
+};
 
 export type Pagina = {
   /** El nombre corto: enlaces entre páginas hermanas, migas y el Service del JSON-LD. */
@@ -68,6 +90,8 @@ export type Pagina = {
   honest?: string;
   /** El bloque de precio o de presupuesto, si la página lo lleva. */
   price?: { title: string; sub: string };
+  /** Las formas de contratar dentro de la categoría, en tarjetas, debajo de la entrada. */
+  opciones?: { kicker: string; title: string; items: Opcion[] };
   serviceType: string;
   faq: Pregunta[];
 };
@@ -99,7 +123,8 @@ export function llenar(texto: string): string {
     .replaceAll("{appsOneTime}", pagoUnicoTexto("apps") ?? "")
     .replaceAll("{appsFree}", String(mesesGratisPagoUnico("apps")))
     .replaceAll("{citas}", usd(PLAN_CITAS.mensual))
-    .replaceAll("{juditos}", usd(JUDITOS.planes.contesta.precio));
+    .replaceAll("{juditos}", usd(JUDITOS.planes.contesta.precio))
+    .replaceAll("{juditoads}", usd(PRECIO_JUDITOADS));
 }
 
 /** Lo que se repite en las seis páginas. */
@@ -144,6 +169,8 @@ export const COMUN = {
     },
     home: "Home",
     services: "Services",
+    automations: "Automations and virtual agents",
+    diagnostic: "{diagnostic} diagnostic",
   },
   es: {
     diagnosticCta: "Quiero mi diagnóstico de {diagnostic}",
@@ -185,6 +212,8 @@ export const COMUN = {
     },
     home: "Inicio",
     services: "Servicios",
+    automations: "Automatizaciones y agentes virtuales",
+    diagnostic: "Diagnóstico de {diagnostic}",
   },
 } as const;
 
@@ -459,12 +488,64 @@ export const FICHAS: Record<Servicio, Ficha> = {
     precio: "presupuesto",
     plataforma: "Meta",
     en: {
-      nav: "Facebook and Instagram ads",
-      kicker: "Facebook and Instagram · Done for you",
+      nav: "Ads in social media",
+      kicker: "Ads in social media · Facebook and Instagram",
       h1: "Facebook and Instagram ads management for small businesses",
       intro:
-        "We create, run and adjust your ads on Facebook and Instagram while you focus on your business. You set the budget and pay it directly to Meta.",
-      trust: ["Done for you", "Budget from {budget} a day", "English and Spanish"],
+        "Two ways to run your Facebook and Instagram ads: yourself, with JuditoADS from {juditoads} a month, or done for you by our team. Either way, you set the budget and pay it directly to Meta.",
+      trust: ["JuditoADS: 14-day free trial", "Or done for you", "Budget from {budget} a day"],
+      opciones: {
+        kicker: "Two ways",
+        title: "Run them yourself, or let us run them",
+        items: [
+          {
+            etiqueta: "Do it yourself",
+            nombre: "JuditoADS",
+            precio: "{juditoads}",
+            despues: "/mo",
+            nota: "14-day free trial. Ad spend is paid to Meta, separately from the subscription.",
+            puntos: [
+              "Builds your campaign with the right objective, audience and placements",
+              "Connect your Facebook and Instagram in one click",
+              "You set the budget and pause or resume whenever you want",
+              "See who messages you or buys, what each one costs, and PDF reports",
+            ],
+            cta: "Try JuditoADS",
+            href: "/juditoads",
+            hrefEs: "/juditoads/es",
+            externa: true,
+          },
+          {
+            etiqueta: "Done for you",
+            nombre: "Managed ads",
+            precio: "{budget}",
+            despues: "/day, your budget",
+            nota: "Your budget, from {budget} a day, paid directly to Meta. Management goes in the monthly plan from your diagnostic.",
+            puntos: [
+              "We make the vertical videos, carousels and photos",
+              "We set up and run the campaigns in your ad account",
+              "Every month we measure what each customer costs and adjust",
+            ],
+            cta: "Start with the diagnostic",
+            href: "/diagnostic",
+            destacada: true,
+          },
+          {
+            etiqueta: "In the same strategy",
+            nombre: "Google Ads and SEO",
+            precio: "",
+            despues: "",
+            nota: "When your customers search instead of scroll, we add Google to the plan from your diagnostic.",
+            puntos: [
+              "Google Ads: show up when they search, from {budget} a day paid to Google",
+              "SEO: get found on Google, Bing, Maps and AI answers",
+              "Measured every month, with no ranking promises",
+            ],
+            cta: "See Google Ads",
+            href: "/google-ads",
+          },
+        ],
+      },
       includedTitle: "What we do for you on Facebook and Instagram",
       included: [
         {
@@ -485,6 +566,14 @@ export const FICHAS: Record<Servicio, Ficha> = {
       serviceType: "Facebook and Instagram ads management",
       faq: [
         {
+          q: "JuditoADS or do you run my ads?",
+          a: "With JuditoADS you run your own Facebook and Instagram ads, for {juditoads} a month with a 14-day free trial. If you'd rather we do it, managed ads go in the monthly plan from your {diagnostic} diagnostic. In both cases the ad budget is yours and you pay it directly to Meta.",
+        },
+        {
+          q: "Do you also do Google Ads and SEO?",
+          a: "Yes. They go in the same strategy from your diagnostic: Google Ads for people who search, and SEO so you show up on Google, Bing, Maps and AI answers without paying per click.",
+        },
+        {
           q: "How much do I need to spend on Facebook and Instagram ads?",
           a: "You set the budget, from {budget} a day, and pay it directly to Meta. We recommend starting small, measuring for a month and then deciding with data.",
         },
@@ -501,12 +590,64 @@ export const FICHAS: Record<Servicio, Ficha> = {
       ],
     },
     es: {
-      nav: "Anuncios en Facebook e Instagram",
-      kicker: "Facebook e Instagram · Lo hacemos por ti",
+      nav: "Anuncios en redes sociales",
+      kicker: "Anuncios en redes sociales · Facebook e Instagram",
       h1: "Agencia de anuncios en Facebook e Instagram para negocios",
       intro:
-        "Creamos, publicamos y ajustamos tus anuncios en Facebook e Instagram, y tú te enfocas en tu negocio. Tú pones el presupuesto y se lo pagas directo a Meta.",
-      trust: ["Lo hacemos por ti", "Presupuesto desde {budget} al día", "En español y en inglés"],
+        "Dos formas de tener tus anuncios en Facebook e Instagram: lanzarlos tú con JuditoADS, desde {juditoads} al mes, o que nuestro equipo los haga por ti. En las dos, tú pones el presupuesto y se lo pagas directo a Meta.",
+      trust: ["JuditoADS: 14 días de prueba gratis", "O lo hacemos por ti", "Presupuesto desde {budget} al día"],
+      opciones: {
+        kicker: "Dos formas",
+        title: "Lánzalos tú, o déjanos manejarlos",
+        items: [
+          {
+            etiqueta: "Lo haces tú",
+            nombre: "JuditoADS",
+            precio: "{juditoads}",
+            despues: "/mes",
+            nota: "14 días de prueba gratis. Lo que inviertes en los anuncios se lo pagas a Meta, aparte de la suscripción.",
+            puntos: [
+              "Arma tu campaña con el objetivo, el público y las ubicaciones correctos",
+              "Conecta tu Facebook e Instagram con un clic",
+              "Tú decides el presupuesto y pausas o reanudas cuando quieras",
+              "Ves quién te escribe o te compra, cuánto te cuesta cada uno y reportes en PDF",
+            ],
+            cta: "Probar JuditoADS",
+            href: "/juditoads",
+            hrefEs: "/juditoads/es",
+            externa: true,
+          },
+          {
+            etiqueta: "Lo hacemos por ti",
+            nombre: "Anuncios manejados",
+            precio: "{budget}",
+            despues: "/día, tu presupuesto",
+            nota: "Tu presupuesto, desde {budget} al día, se lo pagas directo a Meta. El manejo va en el plan mensual que sale de tu diagnóstico.",
+            puntos: [
+              "Hacemos los videos verticales, los carruseles y las fotos",
+              "Armamos y manejamos las campañas en tu cuenta de anuncios",
+              "Cada mes medimos cuánto te cuesta cada cliente y ajustamos",
+            ],
+            cta: "Empezar con el diagnóstico",
+            href: "/diagnostic",
+            destacada: true,
+          },
+          {
+            etiqueta: "En la misma estrategia",
+            nombre: "Google Ads y SEO",
+            precio: "",
+            despues: "",
+            nota: "Cuando tus clientes buscan en vez de deslizar, sumamos Google al plan que sale de tu diagnóstico.",
+            puntos: [
+              "Publicidad en Google: sal cuando te buscan, desde {budget} al día pagados a Google",
+              "Posicionamiento web (SEO): sal en Google, Bing, Maps y las respuestas de la IA",
+              "Medido cada mes, sin promesas de posiciones",
+            ],
+            cta: "Ver publicidad en Google",
+            href: "/google-ads",
+          },
+        ],
+      },
       includedTitle: "Lo que hacemos por ti en Facebook e Instagram",
       included: [
         {
@@ -526,6 +667,14 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       serviceType: "Manejo de anuncios en Facebook e Instagram",
       faq: [
+        {
+          q: "¿JuditoADS o ustedes manejan mis anuncios?",
+          a: "Con JuditoADS lanzas tú tus anuncios en Facebook e Instagram, por {juditoads} al mes y con 14 días de prueba gratis. Si prefieres que lo hagamos nosotros, el manejo va en el plan mensual que sale de tu diagnóstico de {diagnostic}. En los dos casos el presupuesto de anuncios es tuyo y se lo pagas directo a Meta.",
+        },
+        {
+          q: "¿También hacen publicidad en Google y SEO?",
+          a: "Sí. Van en la misma estrategia que sale de tu diagnóstico: publicidad en Google para quien busca, y posicionamiento web para que salgas en Google, Bing, Maps y las respuestas de la IA sin pagar por clic.",
+        },
         {
           q: "¿Cuánto tengo que invertir en anuncios en Facebook e Instagram?",
           a: "Tú pones el presupuesto, desde {budget} al día, y se lo pagas directo a Meta. Te recomendamos empezar con poco, medir un mes y decidir con datos.",
@@ -642,10 +791,10 @@ export const FICHAS: Record<Servicio, Ficha> = {
     precio: "apps",
     en: {
       nav: "App development",
-      kicker: "Apps · Automations",
+      kicker: "App development · Web and phone",
       h1: "Custom app development for small and growing businesses",
       intro:
-        "We build web apps, phone apps and automations around how your business works. From orders and deliveries to bookings and AI chat.",
+        "We build web apps and phone apps around how your business works: orders, deliveries, bookings and payments, with your own admin panel.",
       trust: ["iOS and Android", "Web apps", "Your code after 12 months"],
       includedTitle: "What we build",
       included: [
@@ -658,7 +807,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
           items: ["iOS and Android", "Push notifications", "Native design", "Updates included"],
         },
         {
-          title: "Automations",
+          title: "Automations inside your app",
           items: [
             "Emails, reminders and reports that go out on their own",
             "Forms that land in your admin panel",
@@ -672,7 +821,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "Phone apps, with a clear price",
-        sub: "Web apps and automations are quoted per project.",
+        sub: "A monthly plan with design and updates included. Web apps are quoted per project.",
       },
       serviceType: "Custom app development",
       faq: [
@@ -683,7 +832,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
         DUENO_CODIGO.en,
         {
           q: "What can you automate in my business?",
-          a: "The same things we run in our own business: emails and reminders that go out on their own, forms that land in your admin panel, reports sent to your email and bookings in your Google Calendar with a Meet link. Each automation is quoted on its own. To answer and book on Instagram, Facebook, WhatsApp or your website chat, there are Juditos, from {juditos} a month.",
+          a: "The same things we run in our own business: emails and reminders that go out on their own, forms that land in your admin panel, reports sent to your email and bookings in your Google Calendar with a Meet link. Each automation is quoted on its own. To answer and book on Instagram, Facebook, WhatsApp or your website chat, there are Juditos, from {juditos} a month: see Automations and virtual agents.",
         },
         {
           q: "Do I need an app or a website?",
@@ -693,10 +842,10 @@ export const FICHAS: Record<Servicio, Ficha> = {
     },
     es: {
       nav: "Desarrollo de apps",
-      kicker: "Apps · Automatizaciones",
+      kicker: "Desarrollo de apps · Web y teléfono",
       h1: "Desarrollo de aplicaciones a medida para negocios que quieren crecer",
       intro:
-        "Hacemos aplicaciones web, apps para teléfonos y automatizaciones a la medida de cómo trabaja tu negocio. De pedidos y entregas a citas y chat con IA.",
+        "Hacemos aplicaciones web y apps para teléfonos a la medida de cómo trabaja tu negocio: pedidos, entregas, citas y pagos, con tu propio panel de control.",
       trust: ["iOS y Android", "Aplicaciones web", "El código es tuyo a los 12 meses"],
       includedTitle: "Lo que construimos",
       included: [
@@ -709,7 +858,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
           items: ["iOS y Android", "Notificaciones en el teléfono", "Diseño nativo", "Actualizaciones incluidas"],
         },
         {
-          title: "Automatizaciones",
+          title: "Automatizaciones dentro de tu app",
           items: [
             "Correos, recordatorios y reportes que salen solos",
             "Formularios que llegan a tu panel",
@@ -723,7 +872,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "Apps para teléfonos, con precio claro",
-        sub: "Las aplicaciones web y las automatizaciones se cotizan por proyecto.",
+        sub: "Un plan mensual con el diseño y las actualizaciones incluidos. Las aplicaciones web se cotizan por proyecto.",
       },
       serviceType: "Desarrollo de aplicaciones a medida",
       faq: [
@@ -734,7 +883,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
         DUENO_CODIGO.es,
         {
           q: "¿Qué pueden automatizar en mi negocio?",
-          a: "Lo mismo que usamos en nuestro propio negocio: correos y recordatorios que salen solos, formularios que llegan a tu panel, reportes a tu correo y citas en tu Google Calendar con enlace de Meet. Cada automatización se cotiza aparte. Para contestar y agendar en Instagram, Facebook, WhatsApp o el chat de tu página están los Juditos, desde {juditos} al mes.",
+          a: "Lo mismo que usamos en nuestro propio negocio: correos y recordatorios que salen solos, formularios que llegan a tu panel, reportes a tu correo y citas en tu Google Calendar con enlace de Meet. Cada automatización se cotiza aparte. Para contestar y agendar en Instagram, Facebook, WhatsApp o el chat de tu página están los Juditos, desde {juditos} al mes: mira Automatizaciones y agentes virtuales.",
         },
         {
           q: "¿Necesito una app o una página web?",

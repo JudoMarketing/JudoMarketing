@@ -22,6 +22,9 @@ export const routing = defineRouting({
     "/growth-strategy": { es: "/estrategia-para-escalar", en: "/growth-strategy" },
     "/app-development": { es: "/desarrollo-de-apps", en: "/app-development" },
     "/website-design": { es: "/diseno-paginas-web", en: "/website-design" },
+    // Automatizaciones y agentes virtuales (Juditos): una de las cinco
+    // categorías de /services (Junior, 22 dic 2026).
+    "/automations": { es: "/automatizaciones", en: "/automations" },
     "/showcase": "/showcase",
     "/intake": "/intake",
     "/about": { es: "/nosotros", en: "/about" },

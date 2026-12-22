@@ -1,4 +1,4 @@
-import { DIAS_DIAGNOSTICO, PLAN_CITAS, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
+import { DIAS_DIAGNOSTICO, JUDITOS, PLAN_CITAS, precioDesde, precioTexto, PRECIO_DIAGNOSTICO, PRECIO_JUDITOADS, PRESUPUESTO_MINIMO_ANUNCIOS, usd } from "./pricing";
 import type { Metadata } from "next";
 import { dictCitas } from "@/content/citas";
 import { dictBorrador } from "@/content/borrador";
@@ -34,7 +34,9 @@ type PageKey =
   | "socialAds"
   | "growth"
   | "appDevelopment"
-  | "websiteDesign";
+  | "websiteDesign"
+  // Automatizaciones y agentes virtuales (Juditos), 22 dic 2026
+  | "automations";
 
 const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   home: { en: "/", es: "/es" },
@@ -56,6 +58,7 @@ const PATHS: Record<PageKey | "home", { en: string; es: string }> = {
   growth: { en: "/growth-strategy", es: "/es/estrategia-para-escalar" },
   appDevelopment: { en: "/app-development", es: "/es/desarrollo-de-apps" },
   websiteDesign: { en: "/website-design", es: "/es/diseno-paginas-web" },
+  automations: { en: "/automations", es: "/es/automatizaciones" },
 };
 
 /** La dirección completa de una página pública en un idioma. */
@@ -130,6 +133,18 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
       description: `Diseño de páginas web para negocios, en español y en inglés. Desde ${precioDesde()} al mes con tu panel de control, alojamiento y soporte. Mira ejemplos reales.`,
     },
   },
+  // Automatizaciones y agentes virtuales (Junior, 22 dic 2026): los Juditos y
+  // las automatizaciones a la medida. Precios de pricing.json (juditos).
+  automations: {
+    en: {
+      title: "AI Virtual Agents and Automations | Judo Marketing",
+      description: `Juditos answer your customers on Instagram, Facebook, WhatsApp and your website, and book appointments. From ${DESDE_JUDITOS}/month, live in under ${JUDITOS.diasHabiles} business days.`,
+    },
+    es: {
+      title: "Agentes Virtuales con IA y Automatización | Judo Marketing",
+      description: `Los Juditos contestan a tus clientes en Instagram, Facebook, WhatsApp y tu página web, y agendan citas. Desde ${DESDE_JUDITOS}/mes, listos en menos de ${JUDITOS.diasHabiles} días hábiles.`,
+    },
+  },
   // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md, 7 dic 2026).
   // Título de 60 caracteres o menos y descripción de 155 o menos, con la
   // palabra clave al principio. Desde el 14 dic 2026 solo la de diseño web
@@ -179,14 +194,14 @@ const COPY: Record<PageKey, Record<"en" | "es", { title: string; description: st
   },
   services: {
     es: {
-      title: "SEO, Anuncios, Páginas Web y Apps | Judo Marketing",
+      title: "Apps, Páginas Web, Anuncios y Agentes IA | Judo Marketing",
       description:
-        `Diagnóstico de ${usd(PRECIO_DIAGNOSTICO)} con estrategia, JuditoADS a ${usd(PRECIO_JUDITOADS)} al mes, páginas web, apps y agentes virtuales Juditos desde ${DESDE_JUDITOS} al mes.`,
+        `Desarrollo de apps, páginas web con diseño $0 y ${usd(PLAN_CITAS.mensual)}/mes, diagnóstico de ${usd(PRECIO_DIAGNOSTICO)}, anuncios en redes desde ${usd(PRECIO_JUDITOADS)}/mes y agentes virtuales desde ${DESDE_JUDITOS}/mes.`,
     },
     en: {
-      title: "SEO, Paid Ads, Websites and Apps | Judo Marketing",
+      title: "Apps, Websites, Social Ads and AI Agents | Judo Marketing",
       description:
-        `A ${usd(PRECIO_DIAGNOSTICO)} diagnostic with your strategy, JuditoADS at ${usd(PRECIO_JUDITOADS)} a month, websites, apps and Juditos virtual agents from ${DESDE_JUDITOS} a month.`,
+        `App development, websites with $0 design and ${usd(PLAN_CITAS.mensual)}/mo hosting, a ${usd(PRECIO_DIAGNOSTICO)} diagnostic, social media ads from ${usd(PRECIO_JUDITOADS)}/mo and AI agents from ${DESDE_JUDITOS}/mo.`,
     },
   },
   // El diagnóstico se busca como «website audit», «SEO audit», «auditoría
@@ -267,6 +282,7 @@ const KEYWORDS_SERVICIOS: Record<"en" | "es", string[]> = {
     "paginas web por suscripcion",
     "desarrollo de aplicaciones a medida",
     "automatizacion para pequeños negocios",
+    "agentes virtuales para negocios",
     "diagnostico de marketing digital",
   ],
   en: [
@@ -278,6 +294,7 @@ const KEYWORDS_SERVICIOS: Record<"en" | "es", string[]> = {
     "subscription website design",
     "custom app development",
     "business automation for small business",
+    "ai virtual agents for small business",
     "online presence audit",
   ],
 };
@@ -405,6 +422,12 @@ const KEYWORDS_PAGINAS_SERVICIO: Record<
   },
 };
 
+/** Keywords de la página de automatizaciones y agentes virtuales (22 dic 2026). */
+const KEYWORDS_AUTOMATIZACIONES: Record<"en" | "es", string[]> = {
+  en: ["ai virtual agent for small business", "ai chatbot for instagram and whatsapp", "appointment booking chatbot", "business automation for small business", "ai receptionist"],
+  es: ["agente virtual con ia para negocios", "chatbot para instagram y whatsapp", "chatbot que agenda citas", "automatización para negocios", "asistente virtual para negocios"],
+};
+
 /** Canonical y hreflang de la portada; el título y la descripción los pone el layout. */
 export function homeAlternates(locale: string): Metadata["alternates"] {
   const loc = locale === "es" ? "es" : "en";
@@ -439,6 +462,7 @@ export function pageMetadata(page: PageKey, locale: string): Metadata {
     description,
     ...(page === "services" ? { keywords: KEYWORDS_SERVICIOS[loc] } : {}),
     ...(page === "mentalHealth" ? { keywords: KEYWORDS_SALUD_MENTAL[loc] } : {}),
+    ...(page === "automations" ? { keywords: KEYWORDS_AUTOMATIZACIONES[loc] } : {}),
     ...(page in KEYWORDS_LANDINGS ? { keywords: KEYWORDS_LANDINGS[page as keyof typeof KEYWORDS_LANDINGS][loc] } : {}),
     ...(page in KEYWORDS_PAGINAS_SERVICIO
       ? { keywords: KEYWORDS_PAGINAS_SERVICIO[page as keyof typeof KEYWORDS_PAGINAS_SERVICIO][loc] }

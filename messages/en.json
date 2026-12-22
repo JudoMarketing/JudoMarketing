@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Judo Marketing | Digital Marketing Agency, SEO and Ads",
-    "description": "Bilingual digital marketing agency for the US and Latin America: SEO, Google, Facebook and Instagram ads, and websites and apps that sell."
+    "title": "Judo Marketing | Websites, Apps and Automation Agency",
+    "description": "Miami agency for business development: website design, custom apps, automation and AI virtual agents. English and Spanish, for the US and Latin America."
   },
   "nav": {
     "home": "Home",
@@ -17,14 +17,15 @@
     "loginAiWhat": "AI assistants that answer your customers",
     "mentalHealth": "Mental health",
     "diagnostic": "{price} Diagnostic",
+    "bookCall": "Book a call",
     "menu": "Menu"
   },
   "hero": {
-    "title": "Outrank your",
-    "titleAccent": "competition online.",
-    "subtitle": "SEO, Google and social media ads, and websites and apps that sell. Start with a {price} diagnostic: we study your business and your competitors and hand you the strategy.",
-    "ctaPrimary": "Get my {price} diagnostic",
-    "ctaCall": "Or book a video call"
+    "title": "Websites, apps and automation",
+    "titleAccent": "built to grow.",
+    "subtitle": "Judo Marketing is a Miami agency for business development: websites, custom apps and virtual agents that answer and book for you. In English and Spanish, for the US and Latin America.",
+    "ctaPrimary": "Book a video call",
+    "ctaServices": "See our services"
   },
   "plans": {
     "title": "Three services",
@@ -99,65 +100,6 @@
   "services": {
     "title": "Services",
     "subtitle": "Strategies to grow your business online and outrank your competition.",
-    "cajas": {
-      "diag": {
-        "name": "{price} Diagnostic",
-        "tagline": "Strategy included.",
-        "priceNote": "One-time payment",
-        "features": [
-          "We check Google, Google Maps and what AI says about your business",
-          "Your website, your social media and your WhatsApp",
-          "Your competitors, your security and your reputation",
-          "Your strategy with dates, in a PDF, in {days} business days"
-        ],
-        "cta": "Get my diagnostic"
-      },
-      "ads": {
-        "name": "JuditoADS",
-        "tagline": "Facebook and Instagram ads for your business.",
-        "priceNote": "14-day free trial",
-        "features": [
-          "Builds your campaign with the right objective, audience and placements",
-          "Connect your Facebook and Instagram in one click",
-          "You set the budget and pause or resume whenever you want",
-          "See who messages you or buys, what each one costs, and PDF reports"
-        ],
-        "note": "Ad spend is paid directly to Meta, separately from the subscription.",
-        "cta": "See JuditoADS"
-      },
-      "webs": {
-        "name": "Websites and phone apps",
-        "tagline": "Your business online. Three ways to start.",
-        "apps": "Phone apps",
-        "monthly": "{price}/mo + {fee} setup",
-        "year": "or {total} for the full year, no setup fee",
-        "features": [
-          "Built to be found on Google, Bing and AI",
-          "Support and maintenance included"
-        ],
-        "note": "Phone apps: 12-month agreement.",
-        "start": "Get started",
-        "essentialNote": "Bigger sites with a store, online payments or more pages: Essential Website, {price}/mo + {fee} setup, or {total} for the full year (12-month agreement). Delivered in under a month, or we refund your first payment. Complex websites are quoted.",
-        "appsTitle": "Phone apps"
-      }
-    },
-    "crecer": {
-      "title": "How we grow your business",
-      "sub": "SEO and ads are part of the strategy from your diagnostic.",
-      "seo": {
-        "name": "SEO",
-        "text": "Get found on Google, Bing, Maps and AI answers."
-      },
-      "google": {
-        "name": "Google Ads",
-        "text": "Show up when they search, from {budget} a day."
-      },
-      "social": {
-        "name": "Facebook and Instagram ads",
-        "text": "Campaigns we measure and adjust with you every month."
-      },
-      "more": "Learn more"
-    },
     "faq": {
       "title": "Frequently asked questions",
       "items": [
@@ -175,11 +117,15 @@
         },
         {
           "q": "What are Juditos and how much do they cost?",
-          "a": "Juditos are our live virtual agents: they answer your customers on Instagram, Facebook, WhatsApp and your website chat with your prices and hours, and hand the conversation to a person when needed. Answer: {juditosAnswer}/mo, {convAnswer} conversations a month, 1 channel. Book & Sell (recommended): {juditosBook}/mo, {convBook} conversations, all four channels, and it books appointments. Pro: {juditosPro}/mo, {convPro} conversations. One person writing to you in one day counts as one conversation. You pay your plan first and your Judito is answering in under {juditosDays} business days."
+          "a": "Juditos are our live virtual agents: they answer your customers on Instagram, Facebook, WhatsApp and your website chat with your prices and hours, and hand the conversation to a person when needed. Their first message says they are an automatic assistant. Answer: {juditosAnswer}/mo, {convAnswer} conversations a month, 1 channel. Book & Sell (recommended): {juditosBook}/mo, {convBook} conversations, all four channels, and it books appointments. Pro: {juditosPro}/mo, {convPro} conversations. One person writing to you in one day counts as one conversation. You pay your plan first and your Judito is answering in under {juditosDays} business days."
         },
         {
-          "q": "How much does a website or an app cost?",
-          "a": "Three ways to start: if you don't have a website, ask for your free draft; if you already have one, the {diagnostic} diagnostic; if you only need bookings, the Booking Plan with $0 design and {citas} a month. Bigger sites are the Essential Website: {essential} a month plus a one-time {setup} setup fee, or {oneTime} for the full year, with a 12-month agreement. Phone apps: {apps} a month plus {setup}, or {appsOneTime} for the full year. Complex websites are quoted on a call."
+          "q": "How much does a website cost?",
+          "a": "Three ways to start: if you don't have a website, ask for your free draft; if you already have one, the {diagnostic} diagnostic; if you only need bookings, the Booking Plan with $0 design and {citas} a month of hosting. Bigger sites are the Essential Website: {essential} a month plus a one-time {setup} setup fee, or {oneTime} for the full year, with a 12-month agreement. Complex websites are quoted on a call."
+        },
+        {
+          "q": "How much does an app cost?",
+          "a": "Phone apps are {apps} a month plus a one-time {appsSetup} setup fee, or {appsOneTime} for the full year with no setup fee, with a 12-month agreement. Web apps and custom automations are quoted per project."
         },
         {
           "q": "What does your SEO include?",
@@ -191,7 +137,7 @@
         },
         {
           "q": "How long does it take to deliver my website?",
-          "a": "Less than a month. And we back it with a guarantee: if we don't finish your project in under a month, we refund your first payment."
+          "a": "On the Booking Plan, your draft arrives within 2 days. An Essential Website is delivered in under a month, and we back it with a guarantee: if we don't finish in under a month, we refund your first payment."
         },
         {
           "q": "Will the code of my website be mine?",
@@ -260,10 +206,11 @@
     "servicios": {
       "seo": "SEO services",
       "googleAds": "Google Ads management",
-      "socialAds": "Facebook and Instagram ads",
+      "socialAds": "Ads in social media",
       "growth": "Growth strategy",
-      "websiteDesign": "Website design",
-      "appDevelopment": "App development"
+      "websiteDesign": "Websites",
+      "appDevelopment": "App development",
+      "automations": "Automations and virtual agents"
     }
   },
   "about": {
@@ -688,44 +635,17 @@
     "formWebsitePlaceholder": "yourbusiness.com"
   },
   "home": {
-    "kicker": "US & Latin America · English & Spanish · A real person answers",
-    "necesitasKicker": "What we do",
-    "necesitasTitle": "What do you need?",
-    "seo": {
-      "kicker": "SEO",
-      "name": "Show up on Google",
-      "text": "Get found when people search for what you sell, on Google, Bing and AI.",
-      "cta": "See SEO"
-    },
-    "ads": {
-      "kicker": "Paid ads",
-      "name": "Ads on Google, Facebook and Instagram",
-      "text": "You set the budget, from {budget} a day. We build, measure and adjust.",
-      "google": "Google Ads",
-      "social": "Facebook and Instagram"
-    },
-    "website": {
-      "kicker": "Websites",
-      "name": "A website that sells",
-      "text": "No website yet? Ask for a free draft. Already have one? The {diagnostic} diagnostic. Only need bookings? A booking page for {citas} a month.",
-      "cta": "See websites"
-    },
-    "apps": {
-      "kicker": "Apps",
-      "name": "Apps and automations",
-      "text": "Your custom app, and the repetitive work running on its own.",
-      "cta": "See apps"
-    },
-    "pasosKicker": "How it works",
-    "pasosTitle": "Three steps, starting with the diagnostic.",
+    "kicker": "Miami · US & Latin America · English & Spanish",
+    "pasosKicker": "How we work",
+    "pasosTitle": "From a first call to a business that runs better.",
     "pasos": [
       {
-        "title": "{price} diagnostic",
-        "text": "We study your business and your competitors. PDF in {days} business days."
+        "title": "We talk",
+        "text": "A video call with a real person: how your business works and where it's losing customers."
       },
       {
-        "title": "Strategy with dates",
-        "text": "What to do first, what it costs and by when."
+        "title": "We plan and build",
+        "text": "A plan with dates, then the website, the app or the automation that fits."
       },
       {
         "title": "We run it and measure it",
@@ -734,18 +654,42 @@
     ],
     "pruebaKicker": "Our work",
     "pruebaTitle": "Websites we built for our clients, live today.",
-    "ancla": "Swipe or drag to see more. Tap one to open our showcase.",
+    "ancla": "Swipe or drag to see more. Tap one to open the website.",
     "verTodo": "See all our work",
     "resenasTitle": "What our clients say",
     "cincoEstrellas": "5 out of 5 stars",
-    "diagKicker": "Start here",
-    "diagTitle": "The {price} diagnostic",
-    "diagSub": "What we review",
-    "diagNote": "One payment · PDF in {days} business days · No commitment",
-    "cierreTitle": "Tell us what's holding your business back.",
+    "cierreTitle": "Tell us what you want to build.",
     "cierreSub": "A real person answers, in English or Spanish. If we can't help, we'll tell you.",
     "desde": "From Miami to the US and Latin America",
-    "showAlt": "{nombre} home page"
+    "showAlt": "{nombre} home page",
+    "fuertesKicker": "What we do",
+    "fuertesTitle": "Strategy, software and websites, under one roof.",
+    "fuertesSub": "Four things we do every day for businesses that want to grow.",
+    "fuertes": {
+      "business": {
+        "name": "Business development",
+        "text": "We study your market and your competitors and turn it into a plan with dates: SEO and ads on Google, Facebook and Instagram.",
+        "cta": "See growth strategy"
+      },
+      "apps": {
+        "name": "App development",
+        "text": "Web and phone apps built around how your business works: orders, deliveries, bookings and payments.",
+        "cta": "See app development"
+      },
+      "automation": {
+        "name": "Automation and virtual agents",
+        "text": "Virtual agents that answer your customers and book appointments, and the repetitive work running on its own.",
+        "cta": "See automations"
+      },
+      "websites": {
+        "name": "Website design",
+        "text": "Websites that sell and get found on Google and AI, with your own admin panel. Three ways to start.",
+        "cta": "See websites"
+      }
+    },
+    "todosServicios": "See all services and prices",
+    "diagLinea": "Prefer a written strategy first? The {price} diagnostic: a PDF in {days} business days.",
+    "diagCta": "Or start with the {price} diagnostic"
   },
   "landings": {
     "nav": {

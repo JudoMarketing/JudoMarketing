@@ -13,12 +13,12 @@ import { dictCaminos, RUTA_CAMINO, type CaminoClave } from "@/content/caminos";
  *   id="empezar" para el botón de arriba.
  * - «filas»: tres renglones compactos, para la caja de websites de /services.
  *
- * Todo el texto sale del servidor. Cada camino lleva su color de /services:
- * el borrador y las citas son websites (morado), el diagnóstico es ámbar.
+ * Todo el texto sale del servidor. Los tres van en el morado de la casa
+ * (Junior, 22 dic 2026: nada de un color por servicio); los distingue su
+ * icono y su pregunta.
  */
 
 const ICONO: Record<CaminoClave, IconName> = { borrador: "navegador", diagnostico: "brujula", citas: "calendario" };
-const COLOR: Record<CaminoClave, string> = { borrador: "svc-websites", diagnostico: "svc-diag", citas: "svc-websites" };
 
 export default function TresCaminos({
   locale,
@@ -66,7 +66,7 @@ export default function TresCaminos({
         {t.caminos.map((c, i) => (
           <li key={c.clave} className="h-full">
             <Reveal paso={i} className="h-full">
-              <div className={`svc ${COLOR[c.clave]} svc-card flex h-full flex-col p-6 sm:p-7`}>
+              <div className="svc-card flex h-full flex-col p-6 sm:p-7">
                 <span className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--svc-luz)" }}>
                   <Icono nombre={ICONO[c.clave]} tamano={18} /> {c.pregunta}
                 </span>

@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { en: "/growth-strategy", es: "/es/estrategia-para-escalar", priority: 0.9 },
     { en: "/app-development", es: "/es/desarrollo-de-apps", priority: 0.8 },
     { en: "/website-design", es: "/es/diseno-paginas-web", priority: 0.9 },
+    // Automatizaciones y agentes virtuales: categoría de /services (22 dic 2026)
+    { en: "/automations", es: "/es/automatizaciones", priority: 0.9 },
     { en: "/mental-health", es: "/es/salud-mental", priority: 0.8 },
     // Las tres páginas para buscadores (docs/PLAN-BUSCADORES.md)
     { en: "/website-design-miami", es: "/es/diseno-paginas-web-miami", priority: 0.9 },

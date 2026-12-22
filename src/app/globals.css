@@ -498,41 +498,30 @@ h1,
   }
 }
 
-/* ── Un color por familia de servicio ──────────────────────────────────
-   Tres servicios que no se distinguían entre sí: todo era morado y el
-   visitante no sabía dónde terminaba uno y empezaba el otro. Cada familia
-   tiene ahora su color, y todo lo que la representa (etiqueta, borde, ícono,
-   botón, resplandor) lo toma de la misma variable, así que se ve como un
-   sistema y no como tres decisiones sueltas.
+/* ── Un solo color: el de la marca ────────────────────────────────────
+   Junior, 22 de diciembre de 2026, sobre /services: «Estos colores le quitan
+   seriedad al website… Somos una agencia de marketing cara y profesional,
+   nuestros colores son fuertes y difícil de trabajar con ellos y aun así los
+   hacemos lucir bien.»
 
-   Viven en la misma vecindad fría-a-cálida del morado de la marca, por eso
-   conviven sin pelearse:
-     websites  violeta, el color de la casa
-     ads       magenta, el de las redes donde corren los anuncios
-     ai        cian, el del asistente (apps y automatizaciones)
-     diag      ámbar, el de la brújula: el Full Diagnostic (desde el 7 de
-               diciembre de 2026, cuando /services pasó a cuatro servicios
-               y el cian quedó para apps y automatizaciones)
+   Antes cada familia de servicio tenía su color (websites violeta, anuncios
+   magenta, apps y agentes cian, diagnóstico ámbar). Ya no: todo lleva el
+   morado de la casa y el lila como luz, sobre la noche morada y el blanco
+   plata. Los servicios se distinguen por número, icono, orden y peso de la
+   letra, nunca por un arcoíris. Las clases .svc-websites, .svc-ads, .svc-ai
+   y .svc-diag se quedan como alias (las usan muchas páginas) y valen lo
+   mismo. Si alguien vuelve a pintar un servicio de naranja, rosa o cian,
+   está rompiendo una decisión de Junior (docs/vendito/decisiones.md).
+   Los colores con significado (el rojo de un error, el verde de «aprobado»,
+   el ámbar de un aviso) sí se quedan: dicen algo, no decoran.
    -------------------------------------------------------------------- */
-.svc {
-  --svc: var(--color-judo-purple);
-  --svc-luz: var(--color-judo-lilac);
-}
-.svc-websites {
+.svc,
+.svc-websites,
+.svc-ads,
+.svc-ai,
+.svc-diag {
   --svc: #7b2dff;
   --svc-luz: #b98cff;
-}
-.svc-ads {
-  --svc: #e0399b;
-  --svc-luz: #ff8ecb;
-}
-.svc-ai {
-  --svc: #12a8c8;
-  --svc-luz: #6fe3f5;
-}
-.svc-diag {
-  --svc: #d97706;
-  --svc-luz: #fbbf5a;
 }
 
 /* Tarjeta de servicio: hereda el color de la sección que la contiene */
@@ -545,13 +534,15 @@ h1,
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* El filo de color arriba: lo que hace que se lean como familia de un vistazo */
+/* El filo de arriba: una línea de luz fina que se apaga hacia los lados.
+   Antes era una barra de 3 px de color; con un solo color se veía de
+   plantilla. Así se lee como borde de metal, no como etiqueta. */
 .svc-card::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--svc), var(--svc-luz));
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--svc-luz) 70%, transparent), transparent);
 }
 
 .svc-card:hover {
@@ -587,7 +578,7 @@ h1,
   padding: 0.8rem 1.5rem;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(120deg, var(--svc), var(--svc-luz));
+  background: linear-gradient(120deg, var(--svc), #9a4dff);
   box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--svc) 85%, transparent);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
@@ -673,4 +664,203 @@ h1,
     color-mix(in srgb, var(--svc) 45%, transparent),
     transparent 70%
   );
+}
+
+/* ── El índice de servicios (/services, 22 dic 2026) ─────────────────────
+   Cinco categorías como un índice editorial: número, nombre, una línea,
+   precio y botón, separados por una línea fina. Lo que dice «agencia cara»
+   es la contención: un solo color, mucho aire, la cifra grande en Poppins y
+   el resto callado. Al pasar el mouse, una línea morada a la izquierda y el
+   botón se llena; nada salta. */
+.cat-indice {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cat-indice > li {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cat-fila {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  padding: 2rem 0;
+}
+.cat-fila::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 2rem;
+  bottom: 2rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-judo-purple);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cat-fila:hover::before {
+  opacity: 1;
+}
+.cat-num {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: rgba(245, 245, 247, 0.4);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.cat-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  color: #b98cff;
+  border: 1px solid rgba(185, 140, 255, 0.28);
+  background: rgba(123, 45, 255, 0.08);
+}
+.cat-precio {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* El botón: en el teléfono, a lo ancho y con su texto; en la computadora,
+   un círculo con la flecha (el texto queda para lectores de pantalla). */
+.cat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid rgba(185, 140, 255, 0.45);
+  background: rgba(123, 45, 255, 0.1);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.cat-btn:hover,
+.cat-fila:hover .cat-btn {
+  background: var(--color-judo-purple);
+  border-color: var(--color-judo-purple);
+}
+@media (min-width: 768px) {
+  .cat-fila {
+    grid-template-columns: 5.5rem minmax(0, 1fr) 13rem 3.5rem;
+    align-items: center;
+    gap: 2rem;
+    padding: 2.5rem 0;
+  }
+  .cat-fila::before {
+    top: 2.5rem;
+    bottom: 2.5rem;
+  }
+  .cat-num {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    align-self: start;
+    padding-top: 0.35rem;
+  }
+  .cat-precio {
+    padding-top: 0;
+    border-top: 0;
+    padding-left: 2rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .cat-btn {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+  }
+  .cat-btn-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .cat-fila:hover .cat-btn {
+    transform: translateX(4px);
+  }
+}
+@media (min-width: 1024px) {
+  .cat-fila {
+    grid-template-columns: 6rem minmax(0, 1fr) 15rem 3.5rem;
+    gap: 3rem;
+  }
+}
+
+/* ── Los planes de /automations (22 dic 2026) ─────────────────────────────
+   Tarjeta sobria: fondo apenas más claro que la página, borde fino, la cifra
+   grande. El recomendado no cambia de color: lleva el borde morado, un sello
+   claro y el botón lleno. */
+.plan-auto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.plan-auto-si {
+  background: linear-gradient(180deg, rgba(123, 45, 255, 0.12), rgba(123, 45, 255, 0.02) 55%);
+  border-color: rgba(123, 45, 255, 0.65);
+  box-shadow: 0 30px 70px -40px rgba(123, 45, 255, 0.7);
+}
+.plan-sello {
+  flex: none;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1b1928;
+  background: #ebe3ff;
+}
+@media (min-width: 640px) {
+  .plan-auto {
+    padding: 2.25rem;
+  }
+}
+
+/* ── Los cuatro fuertes del home (22 dic 2026) ────────────────────────────
+   Columnas separadas por líneas finas, como un índice: en el teléfono, una
+   debajo de otra; en la computadora, cuatro con una línea entre cada una. */
+.fuerte {
+  padding: 2rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+@media (min-width: 640px) {
+  .fuerte {
+    padding: 2.25rem 1.75rem 2.25rem 0;
+  }
+  .fuerte:nth-child(2n) {
+    padding-left: 1.75rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+@media (min-width: 1024px) {
+  .fuerte {
+    padding: 2.5rem 1.75rem;
+    border-bottom: 0;
+  }
+  .fuerte:first-child {
+    padding-left: 0;
+  }
+  .fuerte + .fuerte {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .fuerte:last-child {
+    padding-right: 0;
+  }
 }

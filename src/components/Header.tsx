@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NavLink from "./NavLink";
 
@@ -40,7 +39,6 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [apps, setApps] = useState(false);
   const cajaApps = useRef<HTMLDivElement>(null);
-  const diagnostico = t("diagnostic", { price: usd(PRECIO_DIAGNOSTICO) });
   // El cuestionario del Plan Citas va sin salidas: mientras alguien llena, la
   // única puerta es el logo (CEREBRO, regla 41; docs/CITAS.md).
   const enfoque = usePathname() === "/booking-site/order";
@@ -137,12 +135,14 @@ export default function Header() {
 
           <LanguageSwitcher />
 
-          {/* La acción principal: visible siempre, también en el teléfono */}
+          {/* La acción principal: visible siempre, también en el teléfono. Es la
+              videollamada, no el $99 (Junior, 22 dic 2026: «el home tampoco lo
+              hagas todo sobre los $99, hazlo sobre judomarketing»). */}
           <Link
-            href="/diagnostic"
+            href={{ pathname: "/contact", hash: "agendar" }}
             className="btn-3d min-h-10 shrink-0 px-3 text-[13px] whitespace-nowrap sm:px-[1.35rem] sm:text-sm"
           >
-            {diagnostico}
+            {t("bookCall")}
           </Link>
 
           {/* Hamburguesa (móvil) */}

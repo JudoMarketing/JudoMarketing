@@ -120,8 +120,9 @@ export default function JsonLd({ locale }: { locale: string }) {
           description: es
             ? "Correos, recordatorios y reportes automáticos, formularios que llegan al panel y conexión con Google Calendar y Meet. Se cotiza aparte."
             : "Automatic emails, reminders and reports, forms that land in your admin panel, and Google Calendar and Meet connected. Quoted per project.",
-          // Sin precio a propósito: cada una se cotiza aparte.
-          url: urlDe("appDevelopment", locale),
+          // Sin precio a propósito: cada una se cotiza aparte. Desde el 22 dic
+          // 2026 viven en su categoría, con los Juditos (/automations).
+          url: urlDe("automations", locale),
         },
         {
           "@type": "Offer",

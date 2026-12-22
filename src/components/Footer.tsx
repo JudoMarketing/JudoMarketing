@@ -22,14 +22,20 @@ const NAVEGACION = [
   { href: "/contact", key: "contact" },
 ] as const;
 
-/** Las páginas de servicio, en el orden de /services. */
+/**
+ * Las páginas de servicio: primero las cinco categorías de /services, en su
+ * orden (Junior, 22 dic 2026), y después las que viven dentro de ellas (SEO,
+ * Google Ads y la estrategia para escalar).
+ */
 const SERVICIOS = [
+  { href: "/app-development", key: "appDevelopment" },
+  { href: "/website-design", key: "websiteDesign" },
+  { href: "/diagnostic", key: "diagnostic" },
+  { href: "/social-media-ads", key: "socialAds" },
+  { href: "/automations", key: "automations" },
   { href: "/seo", key: "seo" },
   { href: "/google-ads", key: "googleAds" },
-  { href: "/social-media-ads", key: "socialAds" },
   { href: "/growth-strategy", key: "growth" },
-  { href: "/website-design", key: "websiteDesign" },
-  { href: "/app-development", key: "appDevelopment" },
 ] as const;
 
 export default function Footer() {
@@ -70,11 +76,6 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/diagnostic" className={enlace}>
-                  {tNav("diagnostic", { price: usd(PRECIO_DIAGNOSTICO) })}
-                </Link>
-              </li>
             </ul>
           </nav>
 
@@ -85,7 +86,9 @@ export default function Footer() {
               {SERVICIOS.map((s) => (
                 <li key={s.key}>
                   <Link href={s.href} className={enlace}>
-                    {t(`servicios.${s.key}`)}
+                    {s.key === "diagnostic"
+                      ? tNav("diagnostic", { price: usd(PRECIO_DIAGNOSTICO) })
+                      : t(`servicios.${s.key}`)}
                   </Link>
                 </li>
               ))}

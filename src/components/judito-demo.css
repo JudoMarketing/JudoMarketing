@@ -3,6 +3,8 @@
  * propio importado desde su componente: un CSS nuevo no sale de la caché del
  * build de Vercel (CEREBRO, sección 10). App de mensajes genérica, con los
  * colores de Judo: nada del verde de WhatsApp ni del degradado de Instagram.
+ * Desde el 22 de diciembre de 2026, solo morado, lila, noche y blanco (Junior:
+ * los colores de servicio le quitaban seriedad). Sin cian ni ámbar.
  */
 
 .jd {
@@ -28,8 +30,8 @@
   border-radius: 40px;
   padding: 12px;
   background: linear-gradient(160deg, #2c2940, #15131f);
-  border: 1px solid rgba(111, 227, 245, 0.35);
-  box-shadow: 0 32px 64px -24px rgba(18, 168, 200, 0.5);
+  border: 1px solid rgba(185, 140, 255, 0.3);
+  box-shadow: 0 32px 64px -24px rgba(123, 45, 255, 0.55);
 }
 /* «Ejemplo» dentro de la cabecera: nunca lo corta un contenedor. */
 .jd-rotulo {
@@ -37,8 +39,8 @@
   margin-left: auto;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fbbf24;
-  color: #1b1928;
+  background: #ebe3ff;
+  color: #3d1a8c;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -78,7 +80,7 @@
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #7b2dff, #12a8c8);
+  background: linear-gradient(135deg, #7b2dff, #3d1a8c);
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -92,7 +94,7 @@
 .jd-estado {
   display: block;
   font-size: 12px;
-  color: #0e7f97;
+  color: #5b2bc4;
   line-height: 1.3;
 }
 
@@ -145,7 +147,7 @@
 .jd-bot {
   background: #fff;
   color: #1b1928;
-  border: 1px solid rgba(18, 168, 200, 0.25);
+  border: 1px solid rgba(123, 45, 255, 0.18);
   border-bottom-left-radius: 4px;
 }
 .jd-horas {
@@ -157,8 +159,8 @@
 .jd-hora {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid #12a8c8;
-  color: #0e7f97;
+  border: 1px solid #7b2dff;
+  color: #5b2bc4;
   font-size: 12.5px;
   font-weight: 700;
   transition:
@@ -166,7 +168,7 @@
     color 0.3s;
 }
 .jd-hora-si {
-  background: #12a8c8;
+  background: #7b2dff;
   color: #fff;
 }
 .jd-cita {
@@ -176,9 +178,9 @@
   max-width: 90%;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #e6f8fb;
-  border: 1px solid rgba(18, 168, 200, 0.4);
-  color: #0b5a6b;
+  background: #f1ebff;
+  border: 1px solid rgba(123, 45, 255, 0.3);
+  color: #3d1a8c;
   font-size: 12.5px;
   line-height: 1.35;
 }
@@ -201,7 +203,7 @@
   line-height: 1.35;
 }
 .jd-aviso b {
-  color: #fbbf24;
+  color: #b98cff;
 }
 .jd-escribe {
   display: inline-flex;
@@ -212,7 +214,7 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #12a8c8;
+  background: #7b2dff;
   animation: jd-punto 1s infinite ease-in-out;
 }
 .jd-escribe i:nth-child(2) {

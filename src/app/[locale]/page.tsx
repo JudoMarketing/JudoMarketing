@@ -8,7 +8,8 @@ import ShowDeWebsites from "@/components/ShowDeWebsites";
 import ResenasComunidad from "@/components/ResenasComunidad";
 import { PERFIL_GOOGLE } from "@/components/SocialLinks";
 import ListoOverlay from "@/components/ListoOverlay";
-import { DIAS_DIAGNOSTICO, PLAN_CITAS, PRECIO_DIAGNOSTICO, PRESUPUESTO_MINIMO_ANUNCIOS, precioDesde, usd } from "@/lib/pricing";
+import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
+import type { Ruta } from "@/content/categorias";
 import { homeAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -25,39 +26,33 @@ export async function generateMetadata({
 }
 
 /*
- * El home de Judo Marketing (Junior, 14 de diciembre de 2026: «Sí, haz el
- * sitio nuevo, manteniendo mis visuales»; docs/POSICIONAMIENTO-JUDO.md,
- * sección 2).
+ * El home de Judo Marketing. Junior, 22 de diciembre de 2026: «el home
+ * tampoco lo hagas todo sobre los $99, hazlo sobre judomarketing y a lo que
+ * se dedica. Somos muy fuertes en business development, app development,
+ * automation, website design». Cambia la del 14 dic (el diagnóstico de $99
+ * como acción principal y su bloque arriba).
  *
- * Judo: estrategias para escalar negocios en internet y ganarle a la
- * competencia. El fuerte es el SEO y los anuncios pagados; también websites y
- * apps. La acción principal es el diagnóstico de $99; la secundaria, agendar
- * videollamada. JuditoADS y Juditos son negocios aparte: viven solo en el
- * header, nunca en el cuerpo de esta página.
+ * Seis secciones: hero sobre Judo (la acción principal es hablar con una
+ * persona: la videollamada; los servicios, de segunda) → el show de websites
+ * (cada uno abre su sitio en otra pestaña, 21 dic) → lo que hacemos, en los
+ * cuatro fuertes de Junior → cómo trabajamos (y el diagnóstico de $99 como
+ * UNA opción, discreta) → reseñas → cierre.
  *
- * Siete secciones. Junior, 14 dic 2026: «la lista de websites y el diagnóstico
- * sea lo primero que salga»: hero corto → el show de websites → el diagnóstico
- * → ¿qué necesitas? (4 servicios) → cómo funciona (3 pasos) → reseñas → cierre.
- * Mismos visuales de siempre: .svc-*, Reveal, iconos de Icono.tsx, nunca
- * emoji. Espacios de una sola serie (4, 8, 12, 16, 24, 32, 48, 64, 96).
+ * Un solo color (el morado de la casa, 22 dic 2026): los cuatro fuertes se
+ * distinguen por número e icono, no por color. Iconos de Icono.tsx, nunca
+ * emoji. JuditoADS y Juditos no se nombran aquí: los agentes van como
+ * «automatización y agentes virtuales» y su página es /automations.
  */
 
-type Necesidad = {
-  id: "seo" | "ads" | "website" | "apps";
-  clase: string;
-  icono: IconName;
-};
+type Fuerte = { id: "business" | "apps" | "automation" | "websites"; icono: IconName; href: Ruta };
 
-/** Lo que hace Judo, en el orden de Junior: SEO, anuncios, websites y apps. */
-const NECESIDADES: readonly Necesidad[] = [
-  { id: "seo", clase: "svc-websites", icono: "buscar" },
-  { id: "ads", clase: "svc-ads", icono: "crecer" },
-  { id: "website", clase: "svc-websites", icono: "navegador" },
-  { id: "apps", clase: "svc-ai", icono: "chispa" },
+/** Los cuatro fuertes de Judo, en las palabras de Junior (22 dic 2026). */
+const FUERTES: readonly Fuerte[] = [
+  { id: "business", icono: "crecer", href: "/growth-strategy" },
+  { id: "apps", icono: "telefono", href: "/app-development" },
+  { id: "automation", icono: "mensaje", href: "/automations" },
+  { id: "websites", icono: "navegador", href: "/website-design" },
 ];
-
-/** Google, Maps, IA, website, redes, competencia, seguridad y reputación (como /diagnostic). */
-const ICONOS_REVISION: IconName[] = ["buscar", "pin", "chispa", "navegador", "mensaje", "barras", "escudo", "estrella"];
 
 type Paso = { title: string; text: string };
 type Review = { text: string; name: string; place: string };
@@ -66,8 +61,9 @@ type Review = { text: string; name: string; place: string };
 const DISCRETO =
   "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-judo-fog/75 underline decoration-judo-lilac/40 underline-offset-4 transition hover:text-judo-fog hover:decoration-judo-lilac";
 
-/** El enlace de color al pie de cada tarjeta de servicio. */
-const ENLACE_SVC = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition hover:gap-3";
+/** El enlace al pie de cada fuerte. */
+const ENLACE_FUERTE =
+  "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-judo-lilac transition hover:gap-3 hover:text-judo-fog";
 
 export default function HomePage({
   params,
@@ -81,10 +77,6 @@ export default function HomePage({
   const precio = usd(PRECIO_DIAGNOSTICO);
   const pasos = t.raw("home.pasos") as Paso[];
   const reviews = t.raw("reviews.items") as Review[];
-  const revisamos = (t.raw("diagnostic.items") as { title: string }[]).map((item, i) => ({
-    title: item.title,
-    icono: ICONOS_REVISION[i] ?? ("check" as IconName),
-  }));
   const conDatos = (texto: string) =>
     texto.replace("{price}", precio).replace("{days}", String(DIAS_DIAGNOSTICO));
 
@@ -121,7 +113,7 @@ export default function HomePage({
           }}
         />
 
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <p className="kicker hero-in">
             {/* Se parte solo entre piezas, nunca a mitad de una */}
             {t("home.kicker")
@@ -152,12 +144,12 @@ export default function HomePage({
             className="hero-in mt-8 flex flex-col items-center gap-4 sm:flex-row sm:gap-6"
             style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
           >
-            <Link href="/diagnostic" className="btn-primary">
-              {conDatos(t.raw("hero.ctaPrimary") as string)}
+            <Link href={{ pathname: "/contact", hash: "agendar" }} className="btn-primary">
+              {t("hero.ctaPrimary")}
               <Icono nombre="flecha" tamano={18} />
             </Link>
-            <Link href={{ pathname: "/contact", hash: "agendar" }} className={DISCRETO}>
-              {t("hero.ctaCall")}
+            <Link href="/services" className={DISCRETO}>
+              {t("hero.ctaServices")}
             </Link>
           </div>
         </div>
@@ -180,105 +172,44 @@ export default function HomePage({
         </p>
       </section>
 
-      {/* ── 3. EL DIAGNÓSTICO: qué revisamos, $99 y el botón ─────────────
-          Solo los títulos, cada uno con su icono (Junior, 25 nov 2026). */}
-      <section className="svc svc-diag mx-auto max-w-6xl px-6 py-12 sm:py-16">
-        <Reveal>
-          <div className="svc-card p-7 sm:p-10">
-            <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-center">
-              <div>
-                <span className="svc-tag">
-                  <Icono nombre="brujula" tamano={14} /> {t("home.diagKicker")}
-                </span>
-                <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{conDatos(t.raw("home.diagTitle") as string)}</h2>
-                <p className="mt-6 text-xs font-bold tracking-wide text-judo-fog/55 uppercase">{t("home.diagSub")}</p>
-                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-                  {revisamos.map((item) => (
-                    <li key={item.title} className="flex items-center gap-2.5 text-sm font-semibold leading-snug">
-                      <span className="flex-none" style={{ color: "var(--svc-luz)" }}>
-                        <Icono nombre={item.icono} tamano={18} />
-                      </span>
-                      {item.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="text-center lg:text-left">
-                <p className="display-num text-6xl font-bold">{precio}</p>
-                <p className="mt-2 text-sm text-judo-fog/65">{conDatos(t.raw("home.diagNote") as string)}</p>
-                <Link href="/diagnostic" className="svc-btn mt-6">
-                  {conDatos(t.raw("hero.ctaPrimary") as string)}
-                  <Icono nombre="flecha" tamano={18} />
-                </Link>
-              </div>
-            </div>
-          </div>
+      {/* ── 3. LO QUE HACEMOS: los cuatro fuertes ───────────────────────
+          Un índice de cuatro, separado por líneas finas: número, icono,
+          nombre, una línea y su página. Sin tarjetas de colores. */}
+      <section className="mx-auto max-w-6xl px-6 py-12 sm:py-20">
+        <Reveal className="max-w-2xl">
+          <p className="kicker">{t("home.fuertesKicker")}</p>
+          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-5xl">{t("home.fuertesTitle")}</h2>
+          <p className="mt-4 text-lg leading-relaxed text-pretty text-judo-fog/65">{t("home.fuertesSub")}</p>
         </Reveal>
-      </section>
-
-      {/* ── 4. ¿QUÉ NECESITAS? ───────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="kicker">{t("home.necesitasKicker")}</p>
-          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("home.necesitasTitle")}</h2>
-        </Reveal>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {NECESIDADES.map((n, i) => (
-            <Reveal key={n.id} paso={i} className="h-full">
-              <div className={`svc ${n.clase} svc-card flex h-full flex-col p-7`}>
-                <span
-                  className="flex h-12 w-12 items-center justify-center rounded-xl"
-                  style={{
-                    color: "var(--svc-luz)",
-                    background: "color-mix(in srgb, var(--svc) 16%, transparent)",
-                    border: "1px solid color-mix(in srgb, var(--svc) 35%, transparent)",
-                  }}
-                >
-                  <Icono nombre={n.icono} tamano={26} />
-                </span>
-                <p className="mt-6 text-xs font-bold tracking-wide uppercase" style={{ color: "var(--svc-luz)" }}>
-                  {t(`home.${n.id}.kicker`)}
-                </p>
-                <h3 className="mt-2 text-xl font-bold text-balance">{t(`home.${n.id}.name`)}</h3>
-                <p className="mt-3 flex-1 text-sm text-pretty text-judo-fog/70">
-                  {(t.raw(`home.${n.id}.text`) as string)
-                    .replace("{budget}", usd(PRESUPUESTO_MINIMO_ANUNCIOS))
-                    .replace("{price}", precioDesde())
-                    .replace("{diagnostic}", usd(PRECIO_DIAGNOSTICO))
-                    .replace("{citas}", usd(PLAN_CITAS.mensual))}
-                </p>
-                <div className="mt-4 flex flex-col items-start" style={{ color: "var(--svc-luz)" }}>
-                  {n.id === "seo" && (
-                    <Link href="/seo" className={ENLACE_SVC}>
-                      {t("home.seo.cta")} <Icono nombre="flecha" tamano={16} />
-                    </Link>
-                  )}
-                  {/* Anuncios: dos páginas, una por búsqueda (Google y redes) */}
-                  {n.id === "ads" && (
-                    <>
-                      <Link href="/google-ads" className={ENLACE_SVC}>
-                        {t("home.ads.google")} <Icono nombre="flecha" tamano={16} />
-                      </Link>
-                      <Link href="/social-media-ads" className={ENLACE_SVC}>
-                        {t("home.ads.social")} <Icono nombre="flecha" tamano={16} />
-                      </Link>
-                    </>
-                  )}
-                  {n.id === "website" && (
-                    <Link href="/website-design" className={ENLACE_SVC}>
-                      {t("home.website.cta")} <Icono nombre="flecha" tamano={16} />
-                    </Link>
-                  )}
-                  {n.id === "apps" && (
-                    <Link href="/app-development" className={ENLACE_SVC}>
-                      {t("home.apps.cta")} <Icono nombre="flecha" tamano={16} />
-                    </Link>
-                  )}
+        <ul className="mt-12 grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {FUERTES.map((f, i) => (
+            <li key={f.id} className="fuerte">
+              <Reveal paso={i} className="flex h-full flex-col">
+                <div className="flex items-center justify-between">
+                  <span className="display-num text-sm font-semibold tracking-[0.08em] text-judo-fog/40">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="cat-icono" aria-hidden>
+                    <Icono nombre={f.icono} tamano={20} />
+                  </span>
                 </div>
-              </div>
-            </Reveal>
+                <h3 className="mt-8 text-2xl font-semibold text-balance">{t(`home.fuertes.${f.id}.name`)}</h3>
+                <p className="mt-3 flex-1 text-base leading-relaxed text-pretty text-judo-fog/65">
+                  {t(`home.fuertes.${f.id}.text`)}
+                </p>
+                <Link href={f.href} className={`${ENLACE_FUERTE} mt-5`}>
+                  {t(`home.fuertes.${f.id}.cta`)} <Icono nombre="flecha" tamano={16} />
+                </Link>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
+        <p className="mt-8">
+          <Link href="/services" className={DISCRETO}>
+            {t("home.todosServicios")}
+            <Icono nombre="flecha" tamano={16} />
+          </Link>
+        </p>
       </section>
 
       {/* ── 5. CÓMO FUNCIONA: 3 pasos ────────────────────────────────── */}
@@ -300,13 +231,23 @@ export default function HomePage({
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="text-lg font-semibold md:mt-4">{conDatos(paso.title)}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-pretty text-judo-fog/65">{conDatos(paso.text)}</p>
+                  <h3 className="text-lg font-semibold md:mt-4">{paso.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-pretty text-judo-fog/65">{paso.text}</p>
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
+        {/* El diagnóstico de $99: una opción, discreta (Junior, 22 dic 2026) */}
+        <Reveal>
+          <div className="mx-auto mt-12 flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-6 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+            <p className="text-sm text-pretty text-judo-fog/70">{conDatos(t.raw("home.diagLinea") as string)}</p>
+            <Link href="/diagnostic" className={`${DISCRETO} flex-none`}>
+              {conDatos(t.raw("home.diagCta") as string)}
+              <Icono nombre="flecha" tamano={16} />
+            </Link>
+          </div>
+        </Reveal>
       </section>
 
       {/* ── 6. RESEÑAS ─────────────────────────────────────────────── */}
@@ -366,12 +307,12 @@ export default function HomePage({
               <h2 className="text-3xl font-bold text-balance sm:text-4xl">{t("home.cierreTitle")}</h2>
               <p className="mx-auto mt-6 max-w-xl text-pretty text-judo-fog/70">{t("home.cierreSub")}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
-                <Link href="/diagnostic" className="btn-primary">
-                  {conDatos(t.raw("hero.ctaPrimary") as string)}
+                <Link href={{ pathname: "/contact", hash: "agendar" }} className="btn-primary">
+                  {t("hero.ctaPrimary")}
                   <Icono nombre="flecha" tamano={18} />
                 </Link>
-                <Link href={{ pathname: "/contact", hash: "agendar" }} className={DISCRETO}>
-                  {t("hero.ctaCall")}
+                <Link href="/diagnostic" className={DISCRETO}>
+                  {conDatos(t.raw("home.diagCta") as string)}
                 </Link>
               </div>
               <div className="mt-12 flex flex-col items-center justify-center gap-2 border-t border-white/10 pt-8 text-sm text-judo-fog/65 sm:flex-row sm:gap-8">
