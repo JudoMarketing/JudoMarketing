@@ -927,7 +927,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "One clear monthly price",
-        sub: "The Essential Website is for bigger sites: an online store, online payments or several pages that sell your services. If you only need bookings, the Booking Plan is {citas} a month with $0 design. Delivery, virtual classes and custom integrations are quoted.",
+        sub: "The Essential Website is for bigger sites: up to 5 pages, SEO and room to grow online, with an online store or online payments if you need them. If you only need bookings, the Booking Plan is {citas} a month with $0 design. Delivery, virtual classes and custom integrations are quoted.",
       },
       serviceType: "Website design for small businesses",
       faq: [
@@ -981,7 +981,7 @@ export const FICHAS: Record<Servicio, Ficha> = {
       },
       price: {
         title: "Un precio al mes, claro",
-        sub: "La página web Esencial es para los sitios más grandes: una tienda en línea, cobros en línea o varias páginas que venden tus servicios. Si solo necesitas citas, el Plan Citas cuesta {citas} al mes con diseño $0. Las entregas, las clases virtuales y las integraciones se cotizan.",
+        sub: "La página web Esencial es para los sitios más grandes: hasta 5 páginas, SEO y espacio para crecer en línea, con tienda o cobros en línea si los necesitas. Si solo necesitas citas, el Plan Citas cuesta {citas} al mes con diseño $0. Las entregas, las clases virtuales y las integraciones se cotizan.",
       },
       serviceType: "Diseño de páginas web para negocios",
       faq: [

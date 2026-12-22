@@ -196,8 +196,9 @@ export default function ServicesPage({
 
                   <div className="cat-precio">
                     <p className="text-xs font-semibold tracking-[0.14em] text-judo-fog/50 uppercase">{cat.antes}</p>
-                    <p className="mt-1 leading-none">
-                      <span className="display-num text-4xl font-bold text-white">{cat.cifra}</span>
+                    <p className="mt-1 leading-none whitespace-nowrap">
+                      {/* Los rangos ($60–$250) van un punto más chicos para caber en una línea */}
+                      <span className={`display-num font-bold text-white ${cat.cifra.length > 6 ? "text-[1.95rem]" : "text-4xl"}`}>{cat.cifra}</span>
                       {cat.despues && <span className="ml-0.5 text-base font-semibold text-judo-lilac">{cat.despues}</span>}
                     </p>
                     <p className="mt-2 text-sm leading-snug text-pretty text-judo-fog/55">{cat.nota}</p>

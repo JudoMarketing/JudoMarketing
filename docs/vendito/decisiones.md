@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Websites en servicios: de $60 a $250.** «No te enfoques en los
+  landing page… coloca los distintos precios, $60 - $250». Plan Citas $60/mes
+  es una landing page; la Esencial $250/mes incluye hasta 5 páginas, SEO y
+  escalabilidad en línea. Automations muestra $35, $59 y $79. App development
+  se queda igual. Con esto cierra lo visual del sitio.
 - **22 dic · Los pagos de Citas los manda Junior.** «Yo les envío el link de
   pago, no te preocupes en colección de pagos. Solo que llenen la forma y
   notifícame por texto que alguien la llenó». El correo del borrador ya no
