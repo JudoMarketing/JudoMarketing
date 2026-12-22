@@ -8,6 +8,16 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Delivery Rush: video de vanes para warehouses y fábricas.** «Esta
+  vez va a ser con personitas 3d y con vectores… directo a los dueños de
+  warehouse y fábricas». Datos de Junior: el servicio ya no es solo paquetería
+  pequeña y rápida; hay 3 vanes; en van, $7 la milla de precio base en Miami
+  más un cargo de recogida y entrega, que es un incentivo para el conductor
+  porque carga cajas; si va lejos se negocia; la van entera es del cliente.
+  Mismo enfoque de completar la misión. Empieza con el pallet que se quedó en
+  el warehouse. «Comencemos por el guion». Guion v2 por aprobar en
+  `scripts/video/delivery-rush-van-es/guion.md`.
+
 - **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
   crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
   marketing judomarketing». El chat de videos empieza por
