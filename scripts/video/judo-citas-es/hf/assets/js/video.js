@@ -77,12 +77,13 @@
   // Coordenadas del «mundo» del recibo (sin escalar): la ranura en y=520 (el recibo de 760 px
   // escalado a 864, x de 108 a 972) y el piso en y=1800. El papel cuelga recto de la ranura al
   // piso y se enrolla en el piso: cada rollo es un cilindro de papel con su renglón y su −$40.
-  const S1 = 864 / 760, X1 = 108, RAN1 = 520, F = 1760;            // v9: el piso 40 px más arriba (el rollo no toca el subtítulo)
+  const S1 = 836 / 760, X1 = 112, RAN1 = 520, F = 1760;   // v10: 836 px (x 112 a 948): los −$40 terminan antes de x 920            // v9: el piso 40 px más arriba (el rollo no toca el subtítulo)
   const VEN = (F - RAN1) / S1;                                 // papel que cuelga (px del recibo)
   const S_OPEN = (1320 - 470) / (F - RAN1);                    // lo más abierto: ranura en y=470, piso en y=1320
   // Los rollos: [ancho, alto, corrimiento x, giro, base sobre el piso, lado del rizo]
-  const ROLLOS = [[1000, 100, 0, -1.4, 0, 1], [970, 96, 60, 1.9, -52, -1], [950, 92, -70, -2.4, -102, 1], [930, 90, 70, 1.4, -150, -1],
-    [910, 88, -50, 2.4, -196, 1], [890, 86, 45, -1.7, -240, -1], [875, 84, -40, 1.8, -282, 1], [860, 82, 30, -1.1, -322, -1], [850, 80, -15, 1.5, -360, 1], [840, 78, 20, -1.2, -396, -1]];
+  // v10: el rizo siempre a la derecha (deja aire después del −$40) y nada se corre a la derecha: los −$40 terminan antes de x 920.
+  const ROLLOS = [[940, 100, 0, -1.4, 0, 1], [912, 96, -20, 1.9, -52, 1], [893, 92, -60, -2.4, -102, 1], [874, 90, 20, 1.4, -150, 1],
+    [855, 88, -45, 2.4, -196, 1], [837, 86, 30, -1.7, -240, 1], [822, 84, -35, 1.8, -282, 1], [808, 82, 25, -1.1, -322, 1], [800, 80, -14, 1.5, -360, 1], [790, 78, 15, -1.2, -396, 1]];
   const CAP = 215, CRECE = 170;                                 // papel (px del mundo) por rollo y lo que tarda en formarse
   const Rollos = (padre, n, desde, FF = F, k0 = 1) => {   // FF: el piso de ese mundo; k0: escala de los anchos
     const caja = document.createElement("div"); caja.className = "rollos";
@@ -107,7 +108,7 @@
   esc("s12", "f-negro", `<div id="luz2" class="bg"></div><div id="mundo1" class="mundo"></div>
     <div id="tapa1" class="bg"></div><div id="banda2" class="bg"></div>
     <div class="tit" id="tit1">${lineas([X.gancho1, X.gancho2])}</div>
-    <div class="tit" id="tit2">${lineas([X.sigue])}</div>
+    <div class="tit" id="tit2" style="opacity:0">${lineas([X.sigue])}</div>
     <div id="cuenta"><div class="tot">−$<span id="totnum">40</span><small id="suf1" style="opacity:0">${X.totalSuf}</small></div><div class="ej">${X.ejemplo}</div></div>`);
   const L0 = PAD + ALTO.marca + ALTO.cab + ALTO.sep + (ALTO.txt * 2 + ALTO.chico + ALTO.sep) + 24;   // cuadro 0: un renglón completo ya impreso
   const V1 = 85;
@@ -147,7 +148,7 @@
       <div class="lienzo"><div class="suelta"><span class="mas">+</span>${X.arrastra}</div>
         <div class="vacio" style="top:380px;width:70%"></div><div class="vacio" style="top:436px;width:52%"></div><div class="vacio" style="top:512px;width:84%"></div><div class="vacio" style="top:568px;width:40%"></div></div></div>
     <div id="cursor">${I.cursor}</div>
-    <svg id="plumon" viewBox="0 0 1080 1920"><path id="trazo" d="M140 1230 C 380 1030, 640 820, 945 585" fill="none" stroke="#7b2dff" stroke-width="42" stroke-linecap="round" opacity=".92"/></svg>`);
+    <svg id="plumon" viewBox="0 0 1080 1920"><path id="trazo" d="M140 1230 C 380 1030, 620 820, 890 590" fill="none" stroke="#7b2dff" stroke-width="42" stroke-linecap="round" opacity=".92"/></svg>`);
 
   // 4. Morado: el sitio real de Johan en un teléfono del 85 % del ancho; arriba, quién es (sin precio)
   esc("s4", "f-morado", `<div class="real" id="real"><div class="rot">${X.realRot}</div><b>${X.realNombre}</b></div>`);
@@ -157,56 +158,55 @@
     <div id="reloj5"><span class="m"><span>${X.reloj}</span></span></div><div id="reservado" class="m"><span>${X.reservado}</span></div>
     <div class="cals"><div class="calc" id="cal1"><div class="r">${I.cal("#b98cff", 44)} ${X.cal1}</div><div class="h"><span class="ok">${I.check("#fff", 28)}</span>${X.calCita}</div></div>
       <div class="calc" id="cal2"><div class="r">${I.cal("#b98cff", 44)} ${X.cal2}</div><div class="h"><span class="ok">${I.check("#fff", 28)}</span>${X.calCita}</div></div></div>`);
-  // v9: el recibo largo vuelve con sus renglones rojos ya impresos (ranura abajo, el papel sube) y la
-  // impresora agrega UN renglón morado debajo de ellos: «2:13 AM · RESERVÓ CONTIGO +$40».
-  const RAN5 = 1082, VEN5 = (RAN5 - 566) / S1;
-  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X1, ranuraY: RAN5, ancho: 760, escala: S1, ventana: VEN5, sentido: "arriba", corte: false,
-    bloques: [...perdidas(3, 14).map(bloquePerdida), [...X.reserva.map((f) => f), ["sep"]]] });
-  rec5.ven.classList.add("funde-arriba");
+  // v10: el recibo largo vuelve con dos renglones rojos ya impresos, colgando de su ranura (arriba, como en
+  // todo el video), y la impresora agrega el renglón morado junto a la ranura; la cámara se acerca a él.
+  const S5 = 1.0, X5 = 160, RAN5 = 600, VEN5 = (1084 - RAN5) / S5;
+  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X5, ranuraY: RAN5, ancho: 760, escala: S5, ventana: VEN5,
+    bloques: [...perdidas(2, 14).map(bloquePerdida), [...X.reserva.map((f) => f), ["sep"]]] });
+  rec5.ven.classList.add("funde-abajo");
   const H_RES = X.reserva.reduce((s, f) => s + altoFila(f), 0) + ALTO.sep;
   // 6. Papel: el texto 1 hora antes (se puede quitar): una tarjeta de papel con el nombre del negocio
   if (REC) esc("s6", "f-papel", `<div class="aviso6" id="aviso6"><div class="rot">${X.smsRot}</div><div class="sep"></div>
     <p>${X.smsNegocio.map((l) => `<em>${l}</em>`).join("")}${X.sms.map((l) => `<span>${l}</span>`).join("")}</p><div class="sep"></div><div class="chico">${X.smsChico.map((l) => `<span>${l}</span>`).join("")}</div></div>`);
 
-  // 7. Morado: el cuadro de los dos recibos (v9). A la izquierda, el recibo largo colgando de su ranura
-  // hasta su montón de rollos (crema, con los −$40 en rojo) y «−$800/mes» al pie; a la derecha, la ranura
-  // de Judo, que saca el recibo corto de un tirón, con «$60/mes» al pie. Los dos totales en la misma línea.
-  const TIJ_SVG = $("#s12") && `<svg id="tijeras" viewBox="0 0 400 240">
+  // 7. Morado (v10): el recibo largo cuelga de la ranura (85 % del ancho) y sigue por debajo del cuadro; unas tijeras
+  // grandes, enteras dentro del cuadro, entran por la derecha y lo cortan en la ranura; el recibo cae entero y sale
+  // por abajo. Por la misma ranura sale el corto de $60, centrado y grande, a golpes con la voz. Abajo, la tira
+  // «−$800/mes · CONTESTAR TARDE» contra «$60/mes · TU WEBSITE DE CITAS».
+  const TIJ_SVG = `<svg id="tijeras" viewBox="0 0 400 240">
       <g id="hojaB" style="transform-origin:250px 120px"><path d="M256 110 L16 120 Q2 126 16 132 L256 146 Z" fill="#2a2140" stroke="#5a4a80" stroke-width="3"/>
         <path d="M248 126 L300 162" stroke="#16101f" stroke-width="22" stroke-linecap="round"/><ellipse cx="336" cy="180" rx="56" ry="38" fill="none" stroke="#16101f" stroke-width="22"/></g>
       <g id="hojaA" style="transform-origin:250px 120px"><path d="M256 94 L16 108 Q2 114 16 120 L256 130 Z" fill="#16101f" stroke="#5a4a80" stroke-width="3"/>
         <path d="M26 112 L250 100" stroke="#8a76b8" stroke-width="3" stroke-linecap="round"/>
         <path d="M248 114 L300 78" stroke="#16101f" stroke-width="22" stroke-linecap="round"/><ellipse cx="336" cy="60" rx="56" ry="38" fill="none" stroke="#16101f" stroke-width="22"/></g>
       <circle cx="250" cy="120" r="16" fill="#7b2dff" stroke="#16101f" stroke-width="4"/><circle cx="250" cy="120" r="6" fill="#d9c4ff"/></svg>`;
-  esc("s7", "f-morado", `<div id="mundo7" class="mundo"></div>${TIJ_SVG}
+  esc("s7", "f-morado", `<div id="rendija"></div>${TIJ_SVG}
     <div class="total7" id="tot800"><div class="m"><span>${X.total800}<small>${X.totalSuf}</small></span></div><div class="rot7">${X.lado1}</div></div>
     <div class="total7 der" id="grande7"><div class="m"><span>${X.grande}<small>${X.grandeSuf}</small></span></div><div class="rot7">${X.lado2}</div></div>
     <div id="empiezan">${lineas(X.empiezan)}</div>
     <div id="aprobado">${X.aprobado}</div>`);
-  const mundo7 = $("#mundo7");
-  // El mundo del recibo largo a media escala: ranura en y=252 del cuadro (columna izquierda, centro x=255) y piso en y=1120.
-  const S7 = 0.5, TX7 = 255 - S7 * 540, TY7 = 252 - S7 * RAN1, F7 = (1120 - TY7) / S7, VEN7 = (F7 - RAN1) / S1;
-  mundo7.style.transform = `translate(${TX7}px, ${TY7}px) scale(${S7})`;
-  piso(mundo7, F7);
-  const rec7L = Recibo({ id: "rec7L", padre: mundo7, x: X1, ranuraY: RAN1, ancho: 760, escala: S1, ventana: VEN7, corte: false, bloques: perdidas(10, 15).map(bloquePerdida) });
-  const rollos7 = Rollos(mundo7, 9, 1, F7, 0.85);
-  const cajaRollos7 = rollos7.caja;
-  // El papel corre (la impresora sigue) hasta el «snip»; entonces cae 140 px del recibo en 10 cuadros, se apoya
-  // en el montón (rebote de 9 cuadros) y se queda a la vista; con el golpe se forma un rollo más.
-  const CAE7 = 140;
-  const L7 = (t) => {
-    if (t <= E.corte) return rec7L.H - 300 * (E.corte - t);
-    const u1 = clamp((t - E.corte) / (E.cae - E.corte), 0, 1), u2 = clamp((t - E.cae) / 0.3, 0, 1);
-    return rec7L.H + CAE7 * p2in(u1) + 16 * Math.sin(Math.PI * u2) * (1 - u2);
-  };
-  // Tijeras: vienen de la izquierda (espejadas), abiertas en la ranura; cierran una vez barriendo el papel y se van.
-  const Y_CORTE = 252 + 26 * S1 * S7, TJ1 = E.corte - 0.26;
-  const tijX = (t) => (t < TJ1 ? -60 : t < E.corte ? lerp(-60, 120, p1io((t - TJ1) / (E.corte - TJ1))) : 120 - 760 * p2in(clamp((t - E.corte - 0.02) / 0.36, 0, 1)));
-  // El recibo corto de Judo: ranura arriba a la derecha (x 554 a 1000); sale de un tirón (0.6 s), con la cabecera arriba.
-  const S7C = 0.72, ANCHO7 = 620, X7 = 1000 - ANCHO7 * S7C, RAN7 = 420;
-  const rec7 = Recibo({ id: "rec7", padre: "#s7", x: X7, ranuraY: RAN7, ancho: ANCHO7, escala: S7C, sentido: "abajo", ventana: 640, bloques: X.recPlan.map((f) => [f]).reverse(), clase: "corto" });
-  rec7.el.style.zIndex = 5;
-  const L7c = (t) => clamp((t - E.t7p) / 0.6, 0, 1) * rec7.H;
+  // El recibo largo: x 60 a 920 (1.13x, letra de 47 px); la ranura en y=380; el papel baja hasta y≈1330 (borde corto).
+  const S7L = 860 / 760, X7L = 60, RAN7L = 380, VEN7L = (1336 - RAN7L) / S7L;
+  const rec7L = Recibo({ id: "rec7L", padre: "#s7", x: X7L, ranuraY: RAN7L, ancho: 760, escala: S7L, ventana: VEN7L, corte: false, bloques: perdidas(8, 15).map(bloquePerdida) });
+  rec7L.ven.classList.add("funde-abajo");
+  rec7L.el.style.zIndex = 3;
+  // Corre (la impresora sigue) hasta el «snip»; entonces cae entero y sale por abajo (12 cuadros, aceleración).
+  const L7 = (t) => (t <= E.corte ? rec7L.H - 300 * (E.corte - t) : rec7L.H + (VEN7L + 60) * p2in(clamp((t - E.corte - 0.02) / (E.cae - E.corte - 0.02), 0, 1)));
+  // Tijeras: 1.25x (blancas de 330 px), enteras dentro del cuadro; entran por la derecha abiertas, cierran barriendo el
+  // papel a la altura de la ranura (el eje va de x 860 a 400; las puntas no pasan de x 70) y se van por la derecha.
+  const TJS = 1.25, Y_CORTE = RAN7L + 30, TJ1 = E.corte - 0.3;
+  const tijX = (t) => (t < TJ1 ? 860 : t <= E.corte ? lerp(860, 400, p1io((t - TJ1) / (E.corte - TJ1))) : lerp(400, 1560, p2in(clamp((t - E.corte - 0.17) / 0.32, 0, 1))));   // se van antes de que salga el corto
+  // El recibo corto de Judo: por la misma ranura, centrado en x 490, 1.06x (letra de 44 px). Sale a golpes:
+  // la cabecera en «precio», «Diseño $0» en «diseño», «Hosting $60/mes» en «sesenta», las tres chicas después y el
+  // espacio del sello en «empiezan». El papel crece hacia abajo con la letra quieta (se lee mientras sale).
+  const S7C = 1.06, ANCHO7 = 620, X7 = 490 - 310 * S7C, RAN7 = RAN7L;
+  const rec7 = Recibo({ id: "rec7", padre: "#s7", x: X7, ranuraY: RAN7, ancho: ANCHO7, escala: S7C, ventana: 640, corte: true, bloques: X.recPlan.map((f) => [f]).reverse(), clase: "corto" });
+  rec7.el.style.zIndex = 4; rec7.el.querySelector(".ranura").style.display = "none";   // usa la ranura del largo
+  const altos7 = X.recPlan.map(altoFila);
+  const hasta7 = (n) => PAD + altos7.slice(0, n).reduce((a, b) => a + b, 0);       // largo con los primeros n renglones
+  const GOLPES7 = [[E.t7p, 0.32, hasta7(3)], [E.diseno - 0.1, 0.22, hasta7(4)], [E.sesenta - 0.12, 0.22, hasta7(5)],
+    [E.sesenta + 0.55, 0.2, hasta7(6)], [E.sesenta + 0.85, 0.2, hasta7(7)], [E.sesenta + 1.15, 0.2, hasta7(8)], [E.empiezan - 0.2, 0.3, rec7.H]];
+  const L7c = (t) => { let L = 0; for (const [t0, d, v] of GOLPES7) { if (t < t0) break; L = t >= t0 + d ? v : L + (v - L) * p1io((t - t0) / d); } return L; };
 
   // 8. Papel: el borrador en máximo 2 días. La tira de dos días y, abajo, el formulario (día 1) y la miniatura del borrador (día 2).
   const M = X.mini;
@@ -224,7 +224,7 @@
   // 9. Cierre: logo, la ranura de la impresora (empalma con el gancho), el ticket con la dirección, botón y letra chica
   esc("s9", "f-mezcla", `<img id="logo9" src="assets/img/logo-blanco.png" alt="Judo Marketing"><div id="ranura9"></div>
     <div id="ticket9"><div class="papel corte-abajo"><div id="url9">${X.url}<i id="raya9"></i></div></div></div>
-    <div id="cta9">${X.cta} ${I.flecha("#fff")}</div><div id="hoy9">${X.hoy9}</div><div id="chico9">${X.chico.map((c) => `<span>${c}</span>`).join("")}</div>`);
+    <div id="cta9">${X.cta} ${I.flecha("#fff")}</div><div id="hoy9">${X.hoy9.map((l) => `<span>${l}</span>`).join("")}</div><div id="chico9">${X.chico.map((c) => `<span>${c}</span>`).join("")}</div>`);
 
   // Encima: el teléfono neutro (85 % del ancho) y los anillos de toque, recortados por su pantalla
   const tel = document.createElement("div"); tel.id = "tel"; $("#root").insertBefore(tel, $("#sitio"));
@@ -250,7 +250,7 @@
   };
 
   // ---- Teléfono: un punto de la grabación (px css de la vista de 390) en la pantalla ----
-  const PANT = { x: 94, y: 392, w: 892, h: 928 };
+  const PANT = { x: 74, y: 392, w: 822, h: 928 };   // v10: el teléfono termina en x 910 (zona de la app)
   const K = PANT.w / (S ? S.vw : 390);
   // Anillo de toque: rodea el botón (no lo tapa), aprieta, onda y se va; recortado por la pantalla.
   const anillo = (i, t) => {
@@ -264,9 +264,9 @@
   };
 
   // ---- La función del segundo t ----
-  const L5stop = rec5.H - H_RES - PAD, T5P = E.t5p;
-  const L5 = (t) => L5stop + (H_RES + PAD) * p1io(clamp((t - T5P) / 0.5, 0, 1));    // imprime el renglón morado (0.5 s) y se detiene
-  const tij = $("#tijeras");
+  const L5stop = rec5.H - H_RES, T5P = E.t5p;
+  const L5 = (t) => L5stop + H_RES * p1io(clamp((t - T5P) / 0.5, 0, 1));    // imprime el renglón morado (0.5 s) y se detiene
+  const tij = $("#tijeras"), rend = $("#rendija");
   const pinta = (t) => {
     // 1 y 2: la cámara, el recibo largo y los rollos en el piso
     const c = cam1(t);
@@ -278,12 +278,15 @@
     rollos1.pinta(Math.max(0, L - VEN) * S1);
     // 5: el recibo largo imprime el renglón morado debajo de los rojos y se detiene
     rec5.papel.style.transform = `translateY(${rec5.y(L5(t)).toFixed(2)}px)`;
-    // 7: el recibo largo corre, se corta en la ranura y cae sobre su montón; las tijeras
+    // 7: el recibo largo corre, se corta en la ranura y cae; las tijeras y la rendija del corte
     rec7L.papel.style.transform = `translateY(${rec7L.y(L7(t)).toFixed(2)}px)`;
-    rollos7.pinta(t < E.cae ? 8 * CAP - 5 : 8 * CAP - 5 + 600 * (t - E.cae));
-    tij.style.transform = `translate(${(tijX(t) - 275).toFixed(2)}px, ${(Y_CORTE - 132).toFixed(2)}px) scale(-1.3, 1.3)`;
-    // 7: el recibo corto de Judo sale de un tirón
-    rec7.papel.style.transform = `translateY(${rec7.y(L7c(t)).toFixed(2)}px)`;
+    const x = tijX(t);
+    tij.style.transform = `translate(${(x - 275).toFixed(2)}px, ${(Y_CORTE - 132).toFixed(2)}px) scale(${TJS})`;
+    const der = X7L + 860, r0 = clamp(x, X7L, der), opR = t < TJ1 ? 0 : t <= E.corte ? 1 : clamp(1 - (t - E.corte) / 0.2, 0, 1);
+    rend.style.cssText = `left:${r0.toFixed(1)}px;top:${(Y_CORTE - 3).toFixed(1)}px;width:${(der - r0).toFixed(1)}px;opacity:${opR.toFixed(3)}`;
+    // 7: el corto de Judo: el papel crece hacia abajo desde la ranura, la letra quieta
+    rec7.papel.style.transform = "translateY(0px)";
+    rec7.ven.style.height = L7c(t).toFixed(2) + "px";
   };
   const drv = { t: 0 };
   tl.fromTo(drv, { t: 0 }, { t: E.dur, duration: E.dur, ease: "none", immediateRender: true, onUpdate: () => pinta(drv.t) }, 0);
@@ -296,9 +299,10 @@
   tl.fromTo("#suf1", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: sale, immediateRender: false }, T800 - 0.05);   // «/mes» solo cuando llega a −$800
   tl.fromTo("#cuenta .tot", { scale: 1 }, { scale: 1.05, duration: 0.2, ease: sale, yoyo: true, repeat: 1, transformOrigin: "0% 60%" }, T800);
   // ---- 2. «Sigue imprimiendo…»: el titular y el total salen en 0.42 s (13 cuadros); la tapa baja (sin velo gris) ----
-  tl.to("#tit1 .m > span", { yPercent: -110, duration: 0.42, ease: "power1.inOut", stagger: 0.06 }, E.c2);
-  tl.set("#tit2 .m > span", { yPercent: 110 }, 0);
-  mascara("#tit2", E.c2 + 0.3);
+  // v10: el titular se apaga en 6 cuadros y el nuevo se enciende en 7 (nada de letras partidas ni encimadas)
+  tl.to("#tit1", { opacity: 0, duration: 0.2, ease: "sine.in" }, E.c2);
+  tl.set("#tit2", { opacity: 0 }, 0);
+  tl.to("#tit2", { opacity: 1, duration: 0.22, ease: "sine.out" }, E.c2 + 0.2);
   tl.to("#cuenta", { opacity: 0, y: 40, duration: 0.42, ease: "power1.inOut" }, E.c2);
   tl.set(["#banda2", "#luz2"], { opacity: 0 }, 0);
   tl.to("#banda2", { opacity: 1, duration: 0.4, ease: "sine.inOut" }, E.c2);
@@ -341,8 +345,11 @@
   tl.set(["#reloj5 .m > span", "#reservado > span"], { yPercent: 0 }, E.reloj);
   tl.set("#mundo5", { opacity: 0 }, 0);
   tl.set("#mundo5", { opacity: 1 }, E.reloj);
+  // v10: el pago del gancho: la cámara se acerca 1.2x al renglón morado (ding) y vuelve antes de las tarjetas.
+  tl.fromTo("#mundo5", { scale: 1 }, { scale: 1.2, duration: 0.4, ease: "power2.out", transformOrigin: "740px 684px", immediateRender: false }, E.zin5);
+  tl.to("#mundo5", { scale: 1, duration: 0.4, ease: "power2.inOut", transformOrigin: "740px 684px" }, E.zout5);
   tl.set(["#cal1", "#cal2"], { opacity: 0 }, 0);
-  tl.fromTo("#cal1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.38, ease: sale, immediateRender: false }, E.calendario - 0.2);
+  tl.fromTo("#cal1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.38, ease: sale, immediateRender: false }, Math.max(E.calendario - 0.2, E.zout5 + 0.3));
   tl.fromTo("#cal2", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.38, ease: sale, immediateRender: false }, Math.max(E.calendario + 0.1, E.suyo - 0.3));
   tl.to("#cal2", { borderColor: "rgba(185, 140, 255, 1)", duration: 0.3, ease: "sine.inOut" }, E.suyo - 0.05);
 
@@ -361,23 +368,24 @@
 
   // ---- 7. Los dos recibos ----
   empuja(antes7, "#s7", E.c7, "derecha");
-  tl.set("#hojaA", { rotation: -24, svgOrigin: "250 120" }, 0); tl.set("#hojaB", { rotation: 24, svgOrigin: "250 120" }, 0);
+  tl.set("#hojaA", { rotation: -26, svgOrigin: "250 120" }, 0); tl.set("#hojaB", { rotation: 26, svgOrigin: "250 120" }, 0);
   ["#hojaA", "#hojaB"].forEach((h) => tl.to(h, { rotation: 0, duration: E.corte - TJ1, ease: "power2.in" }, TJ1));   // un solo «snip», en la ranura
-  // Al caer, el montón se asienta (golpe sordo, 11 cuadros).
-  tl.fromTo(cajaRollos7, { scaleY: 1 }, { keyframes: { scaleY: [1, 0.965, 1.01, 1] }, duration: 0.36, ease: "none", transformOrigin: `50% ${F7}px`, immediateRender: false }, E.cae);
-  // Los dos totales en la misma línea: «−$800/mes» con el corte, «$60/mes» cuando sale el corto.
+  // La tira de abajo: «−$800/mes» cuando el recibo largo se va; «$60/mes» en «sesenta».
   tl.set(["#tot800 .m > span", "#grande7 .m > span", "#empiezan .m > span"], { yPercent: 135 }, 0);
   tl.set(["#tot800 .rot7", "#grande7 .rot7"], { opacity: 0 }, 0);
-  tl.fromTo("#tot800 .m > span", { yPercent: 135 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.corte + 0.12);
-  tl.fromTo("#tot800 .rot7", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: sale, immediateRender: false }, E.corte + 0.3);
-  tl.fromTo("#grande7 .m > span", { yPercent: 135 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.t7p + 0.5);
-  tl.fromTo("#grande7 .rot7", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: sale, immediateRender: false }, E.t7p + 0.68);
+  tl.fromTo("#tot800 .m > span", { yPercent: 135 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.cae - 0.1);
+  tl.fromTo("#tot800 .rot7", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: sale, immediateRender: false }, E.cae + 0.1);
+  tl.fromTo("#grande7 .m > span", { yPercent: 135 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.sesenta + 0.05);
+  tl.fromTo("#grande7 .rot7", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: sale, immediateRender: false }, E.sesenta + 0.25);
   document.querySelectorAll("#empiezan .m > span").forEach((s, i) => tl.fromTo(s, { yPercent: 135 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.empiezan - 0.15 + i * 0.12));
-  const filaHosting = [...rec7.papel.querySelectorAll(".rf.par")].find((r) => r.textContent.includes("60"));
+  // «$0» da un golpe de escala en «cero»; «Hosting $60/mes» se resalta en «sesenta».
+  const filas7 = [...rec7.papel.querySelectorAll(".rf.par")];
+  const fila0 = filas7.find((r) => r.textContent.includes("$0")), filaHosting = filas7.find((r) => r.textContent.includes("60"));
+  if (fila0) tl.fromTo(fila0.querySelector("b"), { scale: 1 }, { keyframes: { scale: [1, 1.18, 1] }, duration: 0.36, ease: "sine.inOut", transformOrigin: "100% 60%", immediateRender: false }, E.cero - 0.05);
   if (filaHosting) {
     const mk = document.createElement("i"); mk.className = "marcador"; filaHosting.appendChild(mk);
     tl.set(mk, { scaleX: 0 }, 0);
-    tl.to(mk, { scaleX: 1, duration: 0.4, ease: "power1.inOut" }, E.sesenta + 0.05);
+    tl.to(mk, { scaleX: 1, duration: 0.4, ease: "power1.inOut" }, E.sesenta + 0.12);
   }
   tl.set("#aprobado", { opacity: 0, rotation: -7 }, 0);
   tl.fromTo("#aprobado", { opacity: 0, scale: 1.6, rotation: -12 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.27, ease: "power1.in", immediateRender: false }, E.apruebas - 0.1);   // 8 cuadros
@@ -388,7 +396,8 @@
   mascara("#tit8", E.c8 + 0.06);
   tl.set(["#cero8", "#hilo8", "#ok1", "#ok2", "#tag8"], { opacity: 0 }, 0);
   tl.fromTo("#cero8", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.38, ease: sale, immediateRender: false }, E.c8 + 0.32);
-  tl.set(["#dia1 .m > span", "#dia2 .m > span"], { yPercent: 140 }, 0);
+  tl.set("#dia1 .m > span", { yPercent: 140 }, 0);
+  tl.set("#dia2", { opacity: 0.42 }, 0);   // v10: «Día 2» está desde el principio, en gris, y se marca en «días»
   // v9: «Día 1» entra con la escena (la voz ya dice «formulario»); el formulario se llena y se marca.
   tl.fromTo("#dia1 .m > span", { yPercent: 140 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.c8 + 0.12);
   const nF = X.form.length, tF0 = E.c8 + 0.35, dF = 0.32;
@@ -397,7 +406,7 @@
   tl.to("#bola1", { backgroundColor: "#7b2dff", borderColor: "#7b2dff", duration: 0.3, ease: "sine.inOut" }, tOk1);
   tl.fromTo("#ok1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: sale, immediateRender: false }, tOk1 + 0.05);
   tl.fromTo("#hilo8", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.4, ease: "power1.inOut", transformOrigin: "50% 0%", immediateRender: false }, tOk1 + 0.25);
-  tl.fromTo("#dia2 .m > span", { yPercent: 140 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.dias - 0.2);
+  tl.to("#dia2", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, E.dias - 0.1);
   tl.fromTo("#ok2", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: sale, immediateRender: false }, E.dias + 0.2);
   tl.to("#bola2", { backgroundColor: "#7b2dff", borderColor: "#7b2dff", duration: 0.3, ease: "sine.inOut" }, E.dias + 0.15);
   // Día 2: el formulario se va a la izquierda y entra la miniatura del borrador (las dos opacas), con «Ejemplo».
@@ -418,7 +427,7 @@
   tl.fromTo("#raya9", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out", transformOrigin: "0% 50%" }, E.c9 + 0.85);
 
   // ---------- Deriva: la cámara se acerca despacio en las escenas que quedan quietas (sin llegar al carril) ----------
-  const deriva = (sel, t0, t1, a = 1.025) => tl.fromTo(sel, { scale: 1 }, { scale: a, duration: t1 - t0, ease: "none", transformOrigin: "50% 45%", immediateRender: false }, t0);
+  const deriva = (sel, t0, t1, a = 1.025) => tl.fromTo(sel, { scale: 1 }, { scale: a, duration: t1 - t0, ease: "none", transformOrigin: "920px 45%", immediateRender: false }, t0);   // v10: el borde x 920 queda fijo (nada entra en la zona de la app)
   deriva("#s3", E.c3 + 0.44, E.c4 + 0.44, 1.03);
   deriva("#s5", E.reloj + 0.6, E.c6 + 0.44, 1.03);
   if (REC) deriva("#s6", E.c6 + 0.44, E.c7 + 0.44, 1.06);
@@ -434,13 +443,14 @@
   const T = SUBS.map((s, i, all) => {
     const next = all[i + 1];
     let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? Math.min(next.t0, s.t1 + 0.6) : Math.min(s.t1 + 0.5, next.t0);
-    if (s.t0 < E.c7 && end > E.c7 + 0.1) end = E.c7 + 0.1;
-    return { s, t0: s.t0, end: Math.min(end, E.c9 - 0.05) };
+    return { s, t0: s.t0, end: Math.min(end, E.c9 + 0.12) };   // v10: «le llega un texto.» cruza el corte; «te llega tu borrador.» llega hasta el 38.3
   });
   const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06 && T[i + 1].s.clip === T[i].s.clip;
   T.forEach(({ s, t0, end }, i) => {
     const el = document.createElement("div");
-    el.className = "cap";
+    // v10: sobre papel, el subtítulo va claro (caja lila clara, letra tinta); sobre negro y morado, la placa oscura.
+    const papel = [[E.c3, E.c4], [E.c6, E.c7], [E.c8, E.c9]].some(([a, b]) => a !== undefined && s.t0 + 0.1 >= a && s.t0 + 0.1 < b);
+    el.className = "cap" + (papel ? " claro" : "");
     el.innerHTML = `<span class="pl"><span>${s.txt.replace(/\*([^*]+)\*/g, "<b>$1</b>").replace("|", "<br>")}</span></span>`;
     $("#caps").appendChild(el);
     if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1 }, t0);

@@ -76,7 +76,7 @@ window.TEXTOS = {
     ],
     grande: "$60", grandeSuf: "/mes",
     aprobado: "APROBADO",
-    empiezan: ["Los *$60* empiezan", "cuando *apruebas*", "*tu borrador*"],
+    empiezan: ["Los *$60* empiezan cuando", "*apruebas* tu borrador"],
     // v9: el cuadro de los dos recibos lleva los dos totales en la misma línea
     total800: "−$800", lado1: "CONTESTAR TARDE", lado2: "TU WEBSITE DE CITAS",
     // 8. Por qué hoy
@@ -89,7 +89,7 @@ window.TEXTOS = {
     mini: { marca: "ESTUDIO LUNA", titulo: ["Cortes y color", "en Miami"], boton: "Reservar cita", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
     // 9. Cierre
     url: "judomarketing.net/citas", cta: "Pide tu borrador",
-    hoy9: "Hoy $0 · sin tarjeta · pagas al aprobar",
+    hoy9: ["Hoy $0 · sin tarjeta", "pagas al aprobar"],
     chico: ["Website: diseño $0 · hosting $60/mes", "Sin plazo mínimo"],
   },
   en: {
@@ -149,7 +149,7 @@ window.TEXTOS = {
     ],
     grande: "$60", grandeSuf: "/mo",
     aprobado: "APPROVED",
-    empiezan: ["*$60/mo* starts", "when you *approve*", "*your draft*"],
+    empiezan: ["*$60/mo* starts when you", "*approve* your draft"],
     total800: "−$800", lado1: "SLOW REPLIES", lado2: "YOUR BOOKING SITE",
     hoy1: "Your draft in", hoy2: "*2 days, max*", hoyCero: "Today $0, no card",
     dia1: "Day 1:", dia1b: "you fill out the form", dia2: "Day 2:", dia2b: "your draft",
@@ -157,7 +157,7 @@ window.TEXTOS = {
     ejemploTag: "Example",
     mini: { marca: "LUNA STUDIO", titulo: ["Cuts and color", "in Miami"], boton: "Book now", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
     url: "judomarketing.net/booking-site", cta: "Get your draft",
-    hoy9: "Today $0 · no card · pay when you approve",
+    hoy9: ["Today $0 · no card", "pay when you approve"],
     chico: ["Website: design $0 · hosting $60/mo", "No minimum term"],
   },
 };

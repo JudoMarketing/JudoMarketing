@@ -49,14 +49,16 @@ CUES = [
     (E["c4"], 0, "desliza", 2, -12, None), (TOQ[0], -0.02, "toque", 1, -10, None),
     # 5. Fondo negro; toques en el 22 y en 11:00 AM; el reloj; el recibo vuelve (frena) e imprime; los dos calendarios
     (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -11, None), (TOQ[2], -0.02, "toque", 1, -5, None),
-    (E["reloj"], 0, "ding", 1, -9, None),
+    (E["reloj"], 0, "ding", 1, -9, None), (E["zin5"], 0.05, "ding", 3, -8, None),
     (E["t5p"], 0, "imprime", 1, -5, 0.55),
     (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
-    # 7. v9: el cuadro de los dos recibos; la impresora corre y se calla en seco con el «snip» en la ranura; el
-    # recibo cae sobre su montón (golpe sordo); el corto de Judo sale de un tirón (0.6 s); cae APROBADO.
+    # 7. v10: la impresora corre y se calla en seco con el «snip» en la ranura; el recibo largo cae y sale por
+    # abajo (golpe sordo); el corto de Judo imprime a golpes con la voz; golpe suave en «cero»; APROBADO.
     (E["c7"], 0, "brrrt", 1, -14, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
-    (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.03, "sello", 2, -17, None),
-    (E["t7p"], 0, "imprime", 2, -19, 0.6),
+    (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.12, "sello", 2, -21, None),
+    (E["t7p"], 0, "imprime", 2, -18, 0.32), (E["diseno"], -0.1, "imprime", 1, -19, 0.22), (E["cero"], -0.03, "sello", 2, -16, None),
+    (E["sesenta"], -0.12, "imprime", 2, -18, 0.22), (E["sesenta"], 0.55, "imprime", 1, -20, 0.2), (E["sesenta"], 0.85, "imprime", 2, -20, 0.2),
+    (E["sesenta"], 1.15, "imprime", 1, -20, 0.2),
     (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
     (E["c8"], 0, "desliza", 1, -12, None), (E["c8"], 0.35, "teclea", 1, -11, 0.95), (E["dias"], 0.12, "correo", 1, -13, None),
@@ -107,19 +109,24 @@ def main():
     # Ancla de silencio desde 0 en cada amix (CEREBRO, «todos los efectos sonaban 0.93 s antes»).
     filt.append("[zero]asplit=3[z1][z2][z3]")
     filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=4[voz][vozsc][vozsc2][vozsc3]")
-    # Música: se alarga sin costura hasta el final (LAZO), fundido de entrada corto y de salida en el último 1.6 s; baja sola bajo la voz.
+    # Música: se alarga sin costura hasta el final (LAZO), fundido de entrada corto y de salida en el último 1.0 s; baja sola bajo la voz.
+    # v10: el lazo se arma ANTES, en su propio archivo, leyendo la música dos veces (dos entradas).
+    # En la v9 se partía con asplit dentro del grafo grande y la segunda rama llegaba vacía:
+    # la música se iba en el 28.1 s y el cierre quedaba en silencio digital.
     musica = SFX / "musica-1.mp3"
-    inputs += ["-i", str(musica)]
-    m = len(inputs) // 2 - 1
-    g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
-    g -= 3                               # v5: más baja y espaciada
     T1, T2, XF = LAZO
     a_fin = T1 + XF / 2
     b_ini = T2 - XF / 2
-    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[mA][mB]")
-    filt.append(f"[mA]atrim=0:{a_fin},asetpts=PTS-STARTPTS[mA1]")
-    filt.append(f"[mB]atrim={b_ini}:{b_ini + DUR - T1 + XF + 1},asetpts=PTS-STARTPTS[mB1]")
-    filt.append(f"[mA1][mB1]acrossfade=d={XF}:c1=qsin:c2=qsin,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.6}:d=1.6,volume={g:.2f}dB,"
+    lazo = A / "_musica_lazo.wav"
+    ff(["-i", str(musica), "-i", str(musica), "-filter_complex",
+        f"[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{a_fin},asetpts=PTS-STARTPTS[a];"
+        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim={b_ini}:{b_ini + DUR - T1 + XF + 1},asetpts=PTS-STARTPTS[b];"
+        f"[a][b]acrossfade=d={XF}:c1=qsin:c2=qsin,atrim=0:{DUR},apad=whole_dur={DUR}[o]", "-map", "[o]", "-ar", "48000", str(lazo)])
+    inputs += ["-i", str(lazo)]
+    m = len(inputs) // 2 - 1
+    g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
+    g -= 3                               # v5: más baja y espaciada
+    filt.append(f"[{m}:a]afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.0}:d=1.0,volume={g:.2f}dB,"
                 f"volume='1-0.65*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
     labels, claves = [], []

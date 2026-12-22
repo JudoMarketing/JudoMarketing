@@ -94,19 +94,21 @@ def main():
     ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.5), 3)     # corte directo a 2:13 AM
     if rec:
         ev["c6"] = round(ini[6] - 0.24, 3)      # -> papel: el texto 1 hora antes
-    # 7. v9: el cuadro de los dos recibos. Entra con el recibo largo colgando a la izquierda (sobre su
-    # montón) y la ranura de Judo vacía a la derecha. Las tijeras cortan en la ranura (un «snip», en el
-    # respiro antes de «¿El precio?»); el recibo cae sobre el montón y se queda a la vista; aparece
-    # «−$800/mes»; el corto de $60 sale de un tirón (0.6 s) con «$60/mes»; los dos quietos con
-    # «¿El precio? Diseño: cero»; APROBADO en «apruebas».
-    ev["c7"] = round(ini[7] - 0.77, 3)
-    ev["corte"] = round(ev["c7"] + 0.5, 3)      # el «snip»
+    # 7. v10: el recibo largo cuelga de la ranura (85 % del ancho); unas tijeras grandes entran por la derecha
+    # y lo cortan en la ranura (un «snip»); el recibo cae entero y sale por abajo (12 cuadros, golpe sordo).
+    # Por la misma ranura sale el corto de $60, el protagonista, a golpes con la voz: la cabecera en
+    # «precio», «Diseño $0» en «diseño» (golpe en «cero»), «Hosting $60/mes» en «sesenta», las tres líneas
+    # chicas después; APROBADO en «apruebas». El corte a la escena 8 llega con su voz («Llenas»).
+    ev["c7"] = round(ini[7] - 1.1, 3)
+    ev["corte"] = round(ev["c7"] + 0.83, 3)      # el «snip» (las tijeras ya están enteras en cuadro 0.25 s antes)
     ev["snip1"] = ev["corte"]
-    ev["cae"] = round(ev["corte"] + 0.32, 3)    # el recibo se apoya en el montón (cae en 10 cuadros)
-    ev["t7p"] = round(ev["corte"] + 0.3, 3)     # el corto sale de un tirón (0.6 s)
-    # El recibo largo vuelve en la escena 5 con el corte: ya trae sus renglones rojos e imprime el morado.
-    ev["t5p"] = round(ev["reloj"] + 0.5, 3)
-    ev["c8"] = round(max(ini[8] - 0.24, ev["apruebas"] + 2.15), 3)   # APROBADO queda 2 s o más; la voz del 8 ya empezó
+    ev["cae"] = round(ev["corte"] + 0.42, 3)    # el recibo largo ya salió por abajo
+    ev["t7p"] = round(max(ev["precio"], ev["corte"] + 0.3), 3)   # el corto empieza a salir
+    ev["c8"] = round(ini[8] - 0.1, 3)           # con «Llenas»
+    # 5. El recibo largo vuelve con el corte (ranura arriba) e imprime el renglón morado; la cámara se acerca a él.
+    ev["t5p"] = round(ev["reloj"] + 0.45, 3)
+    ev["zin5"] = round(ev["t5p"] + 0.5, 3)
+    ev["zout5"] = round(max(ev["zin5"] + 0.9, ev["calendario"] - 0.6), 3)
     ev["c9"] = round(ini[9] - 0.3, 3)           # -> cierre
     ev["fin_u"] = round(fin[9], 3)
     ev["ini"] = ini
@@ -123,7 +125,7 @@ def main():
         (AQUI / "hf" / "assets" / "js" / "sitio.js").write_text("// Generado por escenas.py desde sitio.json (grabar-sitio.cjs).\nwindow.SITIO = " + json.dumps(sitio) + ";\n")
         h = re.sub(r'(id="sitio"[^>]*data-start=")[0-9.]+(" data-duration=")[0-9.]+', lambda m: m.group(1) + str(sitio["t0"]) + m.group(2) + str(round(sitio["dur"], 3)), h)
     idx.write_text(h)
-    for k in ["c2", "abre0", "abre1", "c3", "c4", "s1a", "s1b", "zin", "zout", "s2a", "s2b", "tb", "nav", "c5", "s3a", "t22", "thora", "reloj", "c6", "c7", "corte", "cae", "t7p", "apruebas", "c8", "c9", "fin_u", "dur"]:
+    for k in ["c2", "abre0", "abre1", "c3", "c4", "s1a", "s1b", "zin", "zout", "s2a", "s2b", "tb", "nav", "c5", "s3a", "t22", "thora", "reloj", "c6", "t5p", "zin5", "zout5", "c7", "corte", "cae", "t7p", "apruebas", "c8", "c9", "fin_u", "dur"]:
         if k in ev:
             print(f"{k:11s} {ev[k]:6.2f}")
 

@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FPS = 30;
-const VW = 390, VH = 406, DSF = 3;
+const VW = 390, VH = 440, DSF = 3;   // v10: pantalla de 822 x 928 en el video (el teléfono termina en x 910)
 const DIA = '22', HORA = '11:00 AM';
 const ZOOM = 1.3;
 
