@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · El recordatorio por texto se queda en el video.** «Dejarlo, ya
+  viene». La escena del texto 1 hora antes va en el video de Citas; el envío
+  lo termina el chat de Twilio antes de pautar.
 - **22 dic · Video de Citas: guion v5 «Dos recibos» aprobado.** «Guion v5
   aprobado». Es la dirección del director visual
   (`scripts/video/judo-citas-es/guion-v5-dos-recibos.md`): un recibo largo de
