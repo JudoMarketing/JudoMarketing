@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · «Cinco centavos» (JuditoADS), aprobado.** «Apruebo cinco
+  centavos». Con la voz de Junior pareja («Yudito»), $40 al mes y «Mucho menos
+  de lo que le pagarías a una compañía de ads management. Aquí lo haces tú.»
+
 - **22 dic · Judito se pronuncia «Yudito».** Pedido en la Biblioteca sobre
   «Cinco centavos»: «Dice judito y es Yudito». En el texto para la voz va
   «Yudito»; escrito en pantalla sigue «Judito» / «JuditoADS».
