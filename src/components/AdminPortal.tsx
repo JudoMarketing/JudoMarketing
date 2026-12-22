@@ -1441,6 +1441,7 @@ export default function AdminPortal() {
     id: s.id,
     name: s.name,
     domain: s.domain,
+    status: s.status,
   }));
 
   /** Salta a un website y lo deja abierto. Lo usan los formularios. */

@@ -3,14 +3,19 @@
 /**
  * Pestaña «Citas» del portal: los pedidos del Plan Citas (docs/CITAS.md).
  *
- * El flujo de cada pedido, en el orden en que pasa:
- * 1. «Sin tarjeta»: llenó el cuestionario y no terminó en Stripe. Llámale.
- * 2. «Listo para el borrador»: guardó la tarjeta (o pagó $20). Hay que
- *    mandarle el borrador en máximo 2 días: pegar el enlace y «Mandar
- *    borrador» (le llega con el botón «Aprobar y publicar»).
- * 3. «Borrador enviado»: cada cambio que pide se cuenta aquí (0 a 3).
- * 4. «Aprobar e iniciar cobro» crea la suscripción de $60/mes con su tarjeta.
- *    Lo mismo pasa si el cliente aprueba desde su correo.
+ * Trabajamos primero, cobramos luego (Junior, 22 dic 2026). El flujo de cada
+ * pedido, en el orden en que pasa:
+ * 1. «Nuevo»: llenó el cuestionario (hoy no pagó nada). Hay que mandarle el
+ *    borrador en máximo 2 días: pegar el enlace y «Mandar borrador». Le llega
+ *    con el botón «Aprobar y pagar».
+ * 2. «Borrador enviado»: cada cambio que pide se cuenta aquí (0 a 3).
+ * 3. «Aprobado y pagado»: aprobó y pagó en Stripe ($60/mes + $20 si no tenía
+ *    dominio). Lo marca el webhook. Toca publicarlo con el kit de apagado.
+ * 4. «Publicado»: aprobado y con su website del portal vinculado y activo
+ *    (así entra al apagado por impago). No es un estado de la tabla: sale
+ *    del website vinculado.
+ * «Copiar enlace de pago» da el mismo enlace del botón del correo, para
+ * mandarlo por WhatsApp.
  *
  * Lee la tabla con la sesión de admin (RLS) y hace las acciones por
  * /api/admin/citas, que comprueba la sesión en el servidor. Una lectura que
@@ -40,6 +45,7 @@ type Pedido = {
   pago_hoy_cents: number;
   stripe_customer: string | null;
   stripe_subscription: string | null;
+  pagado_at: string | null;
   borrador_url: string | null;
   borrador_enviado_at: string | null;
   cambios_usados: number;
@@ -48,13 +54,18 @@ type Pedido = {
   site_id: string | null;
 };
 
+// «listo», «aprobando» y «tarjeta_rechazada» son del flujo anterior (tarjeta
+// guardada al pedir): se muestran como el paso equivalente de hoy.
+const NUEVO = { texto: "Nuevo · hacer borrador", clase: "bg-amber-400/15 text-amber-200 border-amber-300/40" };
+const ENVIADO = { texto: "Borrador enviado", clase: "bg-sky-400/15 text-sky-200 border-sky-300/40" };
 const ESTADO: Record<string, { texto: string; clase: string }> = {
-  nuevo: { texto: "Sin tarjeta", clase: "bg-amber-400/15 text-amber-200 border-amber-300/40" },
-  listo: { texto: "Listo para el borrador", clase: "bg-emerald-400/15 text-emerald-200 border-emerald-300/40" },
-  borrador_enviado: { texto: "Borrador enviado", clase: "bg-sky-400/15 text-sky-200 border-sky-300/40" },
-  aprobando: { texto: "Aprobando…", clase: "bg-sky-400/15 text-sky-200 border-sky-300/40" },
-  aprobado: { texto: "Aprobado · cobrando", clase: "bg-judo-purple/25 text-judo-fog border-judo-lilac/40" },
-  tarjeta_rechazada: { texto: "Tarjeta rechazada", clase: "bg-red-400/15 text-red-200 border-red-300/40" },
+  nuevo: NUEVO,
+  listo: NUEVO,
+  borrador_enviado: ENVIADO,
+  aprobando: ENVIADO,
+  tarjeta_rechazada: ENVIADO,
+  aprobado: { texto: "Aprobado y pagado · publicar", clase: "bg-emerald-400/15 text-emerald-200 border-emerald-300/40" },
+  publicado: { texto: "Publicado", clase: "bg-judo-purple/25 text-judo-fog border-judo-lilac/40" },
   descartado: { texto: "Descartado", clase: "bg-white/5 text-judo-fog/50 border-white/10" },
 };
 
@@ -92,7 +103,7 @@ export default function CitasPedidos({
     const { data, error } = await supabase
       .from("citas_pedidos")
       .select(
-        "id,created_at,locale,business_name,contact_name,contact_email,contact_phone,tiene_dominio,dominio,datos,archivos,estado,pago_hoy_cents,stripe_customer,stripe_subscription,borrador_url,borrador_enviado_at,cambios_usados,aprobado_at,aprobado_por,site_id"
+        "id,created_at,locale,business_name,contact_name,contact_email,contact_phone,tiene_dominio,dominio,datos,archivos,estado,pago_hoy_cents,stripe_customer,stripe_subscription,pagado_at,borrador_url,borrador_enviado_at,cambios_usados,aprobado_at,aprobado_por,site_id"
       )
       .order("created_at", { ascending: false })
       .limit(200);
@@ -138,6 +149,34 @@ export default function CitasPedidos({
     }
   };
 
+  // El enlace de «Aprobar y pagar», copiado para mandarlo por WhatsApp.
+  const copiarEnlace = async (id: string) => {
+    if (ocupado) return;
+    setOcupado(id);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) return flash("Tu sesión se cerró: vuelve a entrar.");
+      const r = await fetch("/api/admin/citas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id, accion: "enlace" }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { error?: string; enlace?: string };
+      if (!r.ok || !d.enlace) return flash(`No se pudo: ${d.error ?? `error ${r.status}`}`);
+      try {
+        await navigator.clipboard.writeText(d.enlace);
+        flash("Enlace de pago copiado ✓");
+      } catch {
+        window.prompt("Copia el enlace de aprobar y pagar:", d.enlace);
+      }
+    } catch {
+      flash("No se pudo: sin conexión. Inténtalo otra vez.");
+    } finally {
+      setOcupado(null);
+    }
+  };
+
   const verArchivos = async (p: Pedido) => {
     if (!p.archivos.length) return;
     const { data, error } = await supabase.storage.from(BUCKET_CITAS).createSignedUrls(p.archivos, 60 * 60);
@@ -156,7 +195,7 @@ export default function CitasPedidos({
         <div>
           <h2 className="text-lg font-semibold">Pedidos del Plan Citas</h2>
           <p className="text-xs text-judo-fog/55">
-            Diseño $0 · {usd(PLAN_CITAS.mensual)}/mes al aprobar · {usd(PLAN_CITAS.dominio)} si no tiene dominio · borrador en máximo 2 días · {PLAN_CITAS.cambios} cambios.
+            Hoy $0 · borrador en máximo 2 días · {PLAN_CITAS.cambios} cambios · paga al aprobar: {usd(PLAN_CITAS.mensual)}/mes + {usd(PLAN_CITAS.dominio)} si no tiene dominio.
           </p>
         </div>
         <label className="flex items-center gap-2 text-xs text-judo-fog/60">
@@ -169,11 +208,12 @@ export default function CitasPedidos({
 
       {visibles.map((p) => {
         const abiertoAqui = abierto === p.id;
-        const e = ESTADO[p.estado] ?? { texto: p.estado, clase: "border-white/10" };
-        const d = p.datos;
-        const puedeBorrador = ["listo", "borrador_enviado", "tarjeta_rechazada"].includes(p.estado);
-        const puedeAprobar = ["listo", "borrador_enviado", "tarjeta_rechazada"].includes(p.estado);
         const sitio = sitios.find((s) => s.id === p.site_id);
+        const publicado = p.estado === "aprobado" && sitio?.status === "activo";
+        const e = ESTADO[publicado ? "publicado" : p.estado] ?? { texto: p.estado, clase: "border-white/10" };
+        const d = p.datos;
+        const puedeBorrador = p.estado !== "aprobado" && p.estado !== "descartado";
+        const puedeEnlace = puedeBorrador && Boolean(p.borrador_url);
         return (
           <div key={p.id} className={`rounded-2xl border bg-judo-surface ${abiertoAqui ? "border-emerald-400/60" : "border-judo-lilac/15"}`}>
             <button onClick={() => setAbierto(abiertoAqui ? null : p.id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left">
@@ -199,7 +239,18 @@ export default function CitasPedidos({
                     {!p.tiene_dominio && p.dominio ? ` · elegido: ${p.dominio}` : ""}
                   </p>
                   <p>
-                    <b>Hoy pagó:</b> {usd((p.pago_hoy_cents ?? 0) / 100)} {p.stripe_customer && <a className="text-judo-lilac underline" href={`https://dashboard.stripe.com/customers/${p.stripe_customer}`} target="_blank" rel="noreferrer">cliente en Stripe</a>}
+                    <b>Pago:</b>{" "}
+                    {p.estado === "aprobado" ? (
+                      <span className="text-emerald-200">
+                        pagó {usd((p.pago_hoy_cents ?? 0) / 100)}
+                        {p.pagado_at ? ` el ${fecha(p.pagado_at)}` : ""}
+                      </span>
+                    ) : (
+                      <span className="text-judo-fog/60">
+                        sin pagar (paga al aprobar: {usd((PLAN_CITAS.mensual + (p.tiene_dominio ? 0 : PLAN_CITAS.dominio)))} hoy, luego {usd(PLAN_CITAS.mensual)}/mes)
+                      </span>
+                    )}{" "}
+                    {p.stripe_customer && <a className="text-judo-lilac underline" href={`https://dashboard.stripe.com/customers/${p.stripe_customer}`} target="_blank" rel="noreferrer">cliente en Stripe</a>}
                     {p.stripe_subscription && (
                       <>
                         {" · "}
@@ -327,16 +378,8 @@ export default function CitasPedidos({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-                  <button
-                    className={btnGreen}
-                    disabled={!puedeAprobar || ocupado === p.id}
-                    onClick={() => {
-                      if (window.confirm(`¿Aprobar ${p.business_name} y empezar a cobrarle ${usd(PLAN_CITAS.mensual)}/mes con su tarjeta guardada?`)) {
-                        void accion(p.id, { accion: "aprobar" }, "Aprobado: la suscripción quedó creada ✓");
-                      }
-                    }}
-                  >
-                    {ocupado === p.id ? "Un momento…" : "Aprobar e iniciar cobro"}
+                  <button className={btnGreen} disabled={!puedeEnlace || ocupado === p.id} onClick={() => copiarEnlace(p.id)}>
+                    {ocupado === p.id ? "Un momento…" : "Copiar enlace de pago"}
                   </button>
                   {p.estado !== "aprobado" && p.estado !== "descartado" && (
                     <button className={btnDanger} disabled={ocupado === p.id} onClick={() => accion(p.id, { accion: "estado", estado: "descartado" }, "Descartado")}>
@@ -344,16 +387,17 @@ export default function CitasPedidos({
                     </button>
                   )}
                   {p.estado === "descartado" && (
-                    <button className={btnGhost} disabled={ocupado === p.id || !p.stripe_customer} onClick={() => accion(p.id, { accion: "estado", estado: "listo" }, "Recuperado ✓")}>
+                    <button className={btnGhost} disabled={ocupado === p.id} onClick={() => accion(p.id, { accion: "estado", estado: "recuperar" }, "Recuperado ✓")}>
                       Recuperar
                     </button>
                   )}
-                  {p.aprobado_at && (
-                    <span className="text-xs text-judo-fog/55">
-                      Aprobado {fecha(p.aprobado_at)} ({p.aprobado_por === "cliente" ? "por el cliente" : "desde el portal"})
+                  {p.aprobado_at && <span className="text-xs text-judo-fog/55">Aprobado y pagado {fecha(p.aprobado_at)}</span>}
+                  {puedeBorrador && !p.borrador_url && <span className="text-xs text-amber-200/80">Primero manda el borrador: con él le llega el botón «Aprobar y pagar».</span>}
+                  {p.estado === "aprobado" && !publicado && (
+                    <span className="text-xs text-emerald-200/80">
+                      Siguiente: publícalo con el kit de apagado, vincula su website arriba y déjalo «activo» en la pestaña Websites.
                     </span>
                   )}
-                  {!puedeAprobar && p.estado === "nuevo" && <span className="text-xs text-amber-200/80">Sin tarjeta guardada todavía: no se puede aprobar.</span>}
                 </div>
               </div>
             )}

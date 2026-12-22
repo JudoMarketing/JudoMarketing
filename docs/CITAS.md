@@ -7,19 +7,22 @@ cómo cada sitio nuevo queda conectado al portal para poder apagarlo.
 
 ## La oferta, en corto
 
-- **Diseño $0.** Solo paga **$60/mes de hosting**, que empiezan cuando el
-  cliente **aprueba su borrador**.
-- **$20 una sola vez** solo si no tiene dominio. Cubre el registro; la
-  renovación anual va incluida en los $60. El dominio queda a nombre del
-  cliente.
+- **Trabajamos primero, cobramos luego** (Junior, 22 dic 2026: «Debería
+  dejarme hacer el website y cuando mande el borrador ahí mandaré el link de
+  pago»). Al pedir, **hoy $0 y sin tarjeta**. Paga cuando **aprueba su
+  borrador**, en Stripe.
+- **Diseño $0.** Solo paga **$60/mes de hosting**, desde el día que aprueba.
+- **$20 una sola vez** solo si no tiene dominio, junto con el primer mes al
+  aprobar. Cubre el registro; la renovación anual va incluida en los $60. El
+  dominio queda a nombre del cliente.
 - **Borrador por correo en máximo 2 días** y **hasta 3 cambios sin costo**.
 - **Sin plazo mínimo:** activo mientras paga. Si deja de pagar, se apaga como
   los demás (pantalla «Temporarily out of service» del kit).
 - **Recordatorio por texto 1 hora antes** de cada cita, hasta **300 al mes**.
 - **Alcance fijo:** un website de citas. Cobros en línea, tienda, blog o más
   páginas son el Website Esencial ($250/mes + $500), que no cambia.
-- En los anuncios: «diseño $0» y «solo pagas $60/mes de hosting». Nunca
-  «website gratis» a secas.
+- En los anuncios: «diseño $0», «hoy $0, pagas cuando apruebas» y «solo pagas
+  $60/mes de hosting». Nunca «website gratis» a secas.
 
 Los números viven en `src/content/pricing.json` (bloque `citas`). Si cambia
 un precio, se cambia ahí y la página, el cuestionario, Stripe y los correos
@@ -29,97 +32,107 @@ lo toman solos.
 
 | Qué | Español | Inglés |
 | --- | --- | --- |
-| La oferta (la del video) | `judomarketing.net/citas` → `/es/citas` | `/booking-site` |
+| La oferta (la del video) | `judomarketing.net/citas` → `/es/citas` | `judomarketing.net/citas` → `/booking-site` |
 | El cuestionario | `/es/citas/pedido` | `/booking-site/order` |
 | Aprobar el borrador (enlace del correo) | `/es/citas/aprobar?p=…&t=…` | `/booking-site/approve?p=…&t=…` |
 | El portal | `/es/admin`, pestaña **Citas** | |
 
 `judomarketing.net/citas` es una redirección temporal en `next.config.ts`
-(como `/card`): si la campaña cambia, se cambia ahí.
+(como `/card`): si el navegador está en español (cabecera `Accept-Language`
+que empieza con `es`) lleva a `/es/citas`; si no, a `/booking-site`. Igual
+`/citas/pedido` y `/citas/aprobar`. Si la campaña cambia, se cambia ahí. Los
+botones de cada página llevan al cuestionario de su idioma.
 
 ## Antes de publicar (una sola vez)
 
-1. **La base de datos.** Abre Supabase, proyecto `ajsuskyeatgatbubctzl`, SQL
-   Editor, pega entero `supabase/migrations/0033_plan_citas.sql` y dale Run.
-   Crea la tabla de pedidos y el bucket de fotos. Al final del archivo hay una
-   consulta para comprobarlo. Sin esto, cada pedido te llega igual completo
-   por correo, pero la pestaña Citas no funciona y no se puede aprobar.
+1. **La base de datos: ya está.** La migración
+   `supabase/migrations/0033_plan_citas.sql` ya se aplicó en producción
+   (tabla de pedidos y bucket de fotos). El flujo nuevo usa los mismos
+   estados y columnas: no hace falta otra migración.
 2. **Variables en Vercel** (proyecto `judo-marketing`). Las dos son
    **opcionales**; sin ellas funciona:
    - `STRIPE_PRICE_CITAS`: el precio de $60/mes, si prefieres crearlo tú en
      Stripe. Si está vacía, el sistema busca un precio con la lookup key
      `citas_hosting_mensual` y, si no hay, crea solo el producto «Plan Citas:
-     hosting mensual» la primera vez que se aprueba un pedido.
-   - `CITAS_SECRET`: la llave de los enlaces «Aprobar y publicar». Si está
+     hosting mensual» la primera vez que un cliente toca «Aprobar y pagar».
+   - `CITAS_SECRET`: la llave de los enlaces «Aprobar y pagar». Si está
      vacía, se usa `LEADS_SECRET`, que ya está. Si un día la cambias, los
      enlaces que ya salieron dejan de servir.
    Las que ya existen y se usan: `STRIPE_SECRET_KEY`,
    `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`,
    `SMTP_PASS`.
-3. **El webhook de Stripe.** En Stripe, Developers, Webhooks, el de
-   `https://www.judomarketing.net/api/stripe/webhook`: confirma que en la
-   lista de eventos está `checkout.session.completed` (ya lo usa el
-   diagnóstico de $99). Sin ese evento el pedido nunca pasa a «Listo».
-   Después de publicar, manda un evento de prueba y mira que conteste 200
+3. **El webhook de Stripe: ya está.** El de
+   `https://www.judomarketing.net/api/stripe/webhook` ya escucha
+   `checkout.session.completed` (lo usan el diagnóstico de $99 y los planes de
+   /pay). Con ese evento el pedido pasa a «Aprobado y pagado». Si algún día
+   se cambia el webhook, manda un evento de prueba y mira que conteste 200
    (CEREBRO, sección 10, «Cobros y Stripe»).
 4. **Publicar** y abrir `judomarketing.net/citas` en el teléfono.
 
-En Stripe **no hay que crear nada más**: el cobro de $20 se arma con el monto
-de `pricing.json`, y guardar la tarjeta (sin cobrar) usa el modo «setup» de
-Checkout.
+En Stripe **no hay que crear nada**: el Checkout de «Aprobar y pagar» va en
+modo suscripción con Managed Payments apagado (como `/api/checkout`; con él
+encendido Stripe rechaza la sesión, que fue el error del 22 dic), con el
+precio mensual y, si no tiene dominio, una línea de $20 de una sola vez
+armada con el monto de `pricing.json`.
 
 ## Cómo llega un pedido
 
 1. El cliente ve el video, entra a `/citas` y toca **Pide tu website de
-   citas**.
-2. Llena el cuestionario (9 pasos, unos 5 minutos). Su avance se guarda en su
-   teléfono: si se va y vuelve, sigue donde lo dejó. **En el paso 1 pone su
-   nombre y su teléfono**, y al pasar ese paso te llega un correo
-   («empezó el pedido», `/api/citas/contacto`): si no termina, ya tienes a
-   quién llamar (desde el 21 dic 2026).
-3. Al terminar, **se guarda el pedido y te llega un correo** con todo. Ahí
-   todavía no pagó: si no termina, en la pestaña Citas sale en amarillo como
-   «Sin tarjeta». **Llámale en la primera hora**: es cuando más cierra. El
-   **texto a tu teléfono** llega solo en el paso 5, cuando Stripe confirma
-   (Junior, 21 dic 2026: texto solo con pago; `docs/COBROS.md`).
-4. Stripe:
-   - **Sin dominio:** paga $20 y Stripe guarda su tarjeta.
-   - **Con dominio:** no paga nada; solo guarda la tarjeta.
-   La página de Stripe dice «Hoy pagas $20» o «Hoy no pagas nada», que el
-   borrador llega en máximo 2 días y que los $60 empiezan al aprobar.
-5. Cuando Stripe confirma, el pedido pasa a **«Listo para el borrador»**, al
-   cliente le llega «Recibimos tu pedido» y a ti el aviso con todo, por correo
-   y por texto.
+   citas** (o **Get my booking website** en inglés).
+2. Llena el cuestionario (9 pasos, unos 5 minutos), en español o en inglés
+   según la página. Su avance se guarda en su teléfono: si se va y vuelve,
+   sigue donde lo dejó. **En el paso 1 pone su nombre y su teléfono**, y al
+   pasar ese paso te llega un correo («empezó el pedido»,
+   `/api/citas/contacto`): si no termina, ya tienes a quién llamar.
+3. Al enviar, **hoy no paga nada ni da tarjeta**. Se guarda el pedido, a ti
+   te llega el correo con todo y un texto, y al cliente le llega «Recibimos
+   tu pedido» en su idioma: el borrador llega en máximo 2 días, hasta 3
+   cambios sin costo y paga al aprobar. En pantalla ve «¡Listo!» con lo mismo.
+   En la pestaña Citas sale como **«Nuevo · hacer borrador»**.
 
 ## El día a día de cada pedido (pestaña Citas)
 
+Los estados: **Nuevo** → **Borrador enviado** → **Aprobado y pagado** →
+**Publicado**. «Publicado» no es un estado de la tabla: sale solo cuando el
+pedido está aprobado y su website del portal (vinculado en la ficha) está
+«activo».
+
 1. **Haz el borrador** con los datos del pedido (los abres en la ficha; el
-   logo y las fotos con «Abrir», enlaces que duran 1 hora). Tienes menos de
-   1 día: es lo que promete el anuncio.
+   logo y las fotos con «Abrir», enlaces que duran 1 hora). Tienes máximo
+   2 días: es lo que promete la página.
 2. **Crea su website en la pestaña Websites** (Nuevo website: nombre,
    dominio, precio 60, en desarrollo) y en la ficha del pedido elige ese
-   website en «Website del portal». Si no tenía dominio, registra uno de sus 3
-   nombres a nombre del cliente y escríbelo en «Dominio final».
+   website en «Website del portal». Si no tenía dominio, escribe en «Dominio
+   final» el que vas a registrar de sus 3 nombres.
 3. **Manda el borrador:** pega el enlace (por ejemplo, el de Vercel del
-   borrador) y toca **Mandar borrador**. Le llega un correo con «Ver mi
-   borrador» y **«Aprobar y publicar»**.
+   borrador) y toca **Mandar borrador**. Le llega un correo, en su idioma,
+   con «Ver mi borrador» y **«Aprobar y pagar»**. Si prefieres mandárselo por
+   WhatsApp, **Copiar enlace de pago** te da el mismo enlace.
 4. **Cambios:** responde su correo con el cambio hecho y toca **+1 cambio**.
    El contador va de 0 a 3. Si pide un cuarto cambio, tú decides si lo haces
    o lo cotizas. Para mandarle el borrador nuevo, «Mandar borrador otra vez».
-5. **Aprobación**, de dos maneras (las dos hacen lo mismo):
-   - el cliente toca **Aprobar y publicar** en su correo, o
-   - tú tocas **Aprobar e iniciar cobro** en la ficha.
-   Se crea la suscripción de **$60/mes** con su tarjeta guardada y empieza
-   ese día. Te llega «Plan Citas aprobado». Tiene candado: dos clics no
-   cobran dos veces.
-6. **Publica** el sitio con el kit de apagado instalado (abajo), cambia el
-   website del portal a «activo» y avísale.
+5. **Aprobación y pago:** el cliente toca **Aprobar y pagar**. La página le
+   muestra el resumen y lo que paga hoy ($60, o $80 si no tenía dominio, y
+   después $60/mes), y el botón lo lleva al Checkout de Stripe (tarjeta, en
+   su idioma). Dos clics no abren dos suscripciones: se reusa la sesión
+   abierta del pedido. Si la tarjeta no pasa, Stripe se lo dice ahí mismo y
+   no se crea nada.
+6. Cuando paga, el pedido pasa a **«Aprobado y pagado»** (lo marca el webhook
+   o, si llega antes, la página al volver de Stripe; los avisos salen una sola
+   vez). Al cliente le llega «Pago recibido» y a ti «✅ X aprobó y pagó el
+   Plan Citas: publica su website», por correo y por texto.
+7. **Publica** el sitio con el kit de apagado instalado (abajo), registra el
+   dominio si no tenía, cambia su website del portal a «activo» y avísale. La
+   ficha pasa a **«Publicado»**.
 
-Si **la tarjeta no pasa** al aprobar, no se cobra nada: el pedido queda en
-«Tarjeta rechazada», al cliente le llega «Actualizar mi tarjeta» y a ti el
-aviso. Cuando la cambie, te llega «tarjeta nueva» y se aprueba otra vez.
+Si **el cliente desaparece**, «Descartar». Se puede «Recuperar» después
+(vuelve a «Nuevo» o a «Borrador enviado»).
 
-Si **el cliente desaparece**, «Descartar». Se puede «Recuperar» después.
+Pedidos del flujo anterior (antes del 22 dic, con tarjeta guardada): se ven
+como «Nuevo» o «Borrador enviado» y pagan igual, con «Aprobar y pagar». Si
+llega una sesión vieja de Stripe, el webhook te avisa por correo y no cambia
+nada más. El enlace viejo «Actualizar mi tarjeta» lleva a la página de
+aprobar y pagar.
 
 ## Cada sitio de citas queda conectado para apagarlo
 
@@ -140,12 +153,13 @@ Es lo que deja ponerle «Temporarily out of service» desde el portal.
 5. Comprueba que el **dominio del portal** sea el mismo que el del sitio en
    vivo: con ese dominio lo encuentra el apagado automático.
 
-**Cómo queda dentro de los cobros:** al aprobar, el dominio se anota en el
-cliente de Stripe (metadata `website`) y en la suscripción. Así la revisión
+**Cómo queda dentro de los cobros:** al abrir el pago y al confirmarlo, el
+dominio se anota en el cliente de Stripe (metadata `website`) y en la
+suscripción. Así la revisión
 diaria (`src/lib/cobros.ts`) le manda los avisos de pago y, si se juntan dos
 meses sin pagar, el apagado automático (`src/lib/sitios.ts`) lo desconecta
 con el kit; cuando paga, vuelve solo (`docs/COBROS.md`). Si al aprobar no
-había dominio anotado, el correo de «aprobado» te avisa: escríbelo en el
+había dominio anotado, el correo de «aprobó y pagó» te avisa: escríbelo en el
 pedido o en Stripe (cliente, metadata `website`).
 
 A mano, sin esperar la regla: el botón del portal, o
@@ -175,13 +189,13 @@ para que ese lado lo cumpla:
 | --- | --- |
 | La página y los textos (ES y EN) | `src/app/[locale]/booking-site/page.tsx`, `src/content/citas.ts` |
 | El cuestionario | `src/components/CitasCuestionario.tsx`, `src/lib/citas-datos.ts` |
-| Guardar el pedido y abrir Stripe | `src/app/api/citas/pedido/route.ts` |
+| Guardar el pedido y confirmar al cliente (sin Stripe) | `src/app/api/citas/pedido/route.ts` |
 | Subir logo y fotos | `src/app/api/citas/subir/route.ts`, bucket `citas-archivos` |
-| Lo que confirma Stripe | `src/app/api/stripe/webhook/route.ts` (`citasCompletado`) |
-| Aprobar (cliente) | `src/app/[locale]/booking-site/approve/page.tsx`, `src/app/api/citas/aprobar/route.ts` |
-| Cambiar la tarjeta | `src/app/api/citas/tarjeta/route.ts` |
+| Lo que confirma Stripe | `src/app/api/stripe/webhook/route.ts` (`citasCompletado`) y `marcarPagado` en `src/lib/citas.ts` |
+| Aprobar y pagar (cliente) | `src/app/[locale]/booking-site/approve/page.tsx`, `src/components/CitasAprobar.tsx`, `src/app/api/citas/aprobar/route.ts` |
+| Enlace viejo «Actualizar mi tarjeta» | `src/app/api/citas/tarjeta/route.ts` (lleva a aprobar y pagar) |
 | El portal | `src/components/CitasPedidos.tsx`, `src/app/api/admin/citas/route.ts` |
-| La suscripción, los enlaces firmados y los correos | `src/lib/citas.ts` |
+| El Checkout de aprobar, los enlaces firmados y los correos | `src/lib/citas.ts` (`sesionAprobacion`, `marcarPagado`) |
 | La tabla y el bucket | `supabase/migrations/0033_plan_citas.sql` |
 
 ## Pruebas antes de cada cambio
@@ -190,8 +204,11 @@ para que ese lado lo cumpla:
 - `node scripts/auditoria/movil.mjs <sitio>/es/citas` y
   `<sitio>/es/citas/pedido`.
 - `node scripts/auditoria/buscadores.mjs <sitio>`.
-- Recorrer el cuestionario en el teléfono (390 y 360 px), con y sin dominio.
-- Con Stripe en modo prueba: un pedido sin dominio (tarjeta 4242…, paga $20),
-  uno con dominio (guarda la tarjeta, $0), mandar borrador, aprobar desde el
-  correo y desde el portal, y una tarjeta que se rechaza al aprobar
-  (4000 0000 0000 0341 se guarda bien y falla al cobrar).
+- Recorrer el cuestionario en el teléfono (390 y 360 px), en español y en
+  inglés, con y sin dominio: termina en «¡Listo!», sin Stripe.
+- `curl -sI -H 'Accept-Language: es-ES' <sitio>/citas` lleva a `/es/citas` y
+  con `en-US` a `/booking-site`.
+- Con Stripe en modo prueba: mandar borrador, «Aprobar y pagar» desde el
+  correo con dominio ($60) y sin dominio ($80), tocar dos veces (una sola
+  sesión), volver atrás desde Stripe (aviso «no se completó») y una tarjeta
+  que se rechaza (4000 0000 0000 0002: Stripe lo dice y no se crea nada).

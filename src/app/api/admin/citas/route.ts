@@ -1,6 +1,9 @@
 // Las acciones del portal sobre los pedidos del Plan Citas (pestaña Citas):
-// mandar el borrador, contar los cambios, anotar el dominio, colgarlo de un
-// website, descartar y «Aprobar e iniciar cobro».
+// mandar el borrador (le llega con «Aprobar y pagar»), contar los cambios,
+// anotar el dominio, colgarlo de un website, descartar o recuperar y copiar
+// el enlace de aprobar y pagar (para mandarlo por WhatsApp). El cobro lo hace
+// el cliente en Stripe al aprobar (Junior, 22 dic 2026): desde aquí no se
+// cobra nada.
 //
 // Solo Administración: la sesión de Supabase con rol admin (como
 // /api/indexnow) o `Authorization: Bearer LEADS_SECRET` para hacerlo con curl.
@@ -10,7 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { autorizado } from "@/lib/leads";
-import { aprobarPedido, correoBorrador, leerPedido, stripeCitas, supaCitas } from "@/lib/citas";
+import { correoBorrador, enlaceAprobar, leerPedido, supaCitas } from "@/lib/citas";
 import { dominioLimpio } from "@/lib/citas-datos";
 import { PLAN_CITAS } from "@/lib/pricing";
 
@@ -53,12 +56,14 @@ export async function POST(req: NextRequest) {
     case "borrador": {
       const url = String(b.url ?? "").trim();
       if (!/^https:\/\/[^\s"'<>]+$/.test(url) || url.length > 300) return NextResponse.json({ error: "El enlace del borrador tiene que empezar con https://" }, { status: 400 });
-      if (!["listo", "borrador_enviado", "tarjeta_rechazada"].includes(p.estado)) {
-        return NextResponse.json({ error: `El pedido está «${p.estado}»: el borrador se manda cuando ya guardó la tarjeta` }, { status: 409 });
+      if (p.estado === "aprobado" || p.estado === "descartado") {
+        return NextResponse.json({ error: `El pedido está «${p.estado}»: ${p.estado === "aprobado" ? "ya aprobó y pagó" : "recupéralo primero"}` }, { status: 409 });
       }
-      const estado = p.estado === "tarjeta_rechazada" ? "tarjeta_rechazada" : "borrador_enviado";
-      if (!(await guardar({ borrador_url: url, borrador_enviado_at: ahora, estado }))) return NextResponse.json({ error: "No se guardó" }, { status: 500 });
-      const enviado = await correoBorrador({ ...p, borrador_url: url }, url).catch((e) => {
+      const estados = ["nuevo", "listo", "borrador_enviado", "aprobando", "tarjeta_rechazada"];
+      if (!(await guardar({ borrador_url: url, borrador_enviado_at: ahora, estado: "borrador_enviado", aprobando_desde: null }, estados))) {
+        return NextResponse.json({ error: "No se guardó (¿cambió de estado? recarga)" }, { status: 409 });
+      }
+      const enviado = await correoBorrador({ ...p, borrador_url: url, estado: "borrador_enviado" }, url).catch((e) => {
         console.error("admin/citas: correo del borrador", (e as Error).message);
         return false;
       });
@@ -81,28 +86,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     case "estado": {
-      const estado = b.estado === "descartado" ? "descartado" : b.estado === "listo" ? "listo" : null;
+      // Descartar, o recuperar un descartado: vuelve a «borrador enviado» si
+      // ya tenía borrador, o a «nuevo».
+      const estado = b.estado === "descartado" ? "descartado" : b.estado === "recuperar" ? (p.borrador_url ? "borrador_enviado" : "nuevo") : null;
       if (!estado) return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
-      if (estado === "listo" && !p.stripe_customer) return NextResponse.json({ error: "Sin tarjeta guardada no puede quedar listo" }, { status: 409 });
-      if (!(await guardar({ estado }, ["nuevo", "listo", "borrador_enviado", "tarjeta_rechazada", "descartado"]))) {
+      const desde = estado === "descartado" ? ["nuevo", "listo", "borrador_enviado", "aprobando", "tarjeta_rechazada"] : ["descartado"];
+      if (!(await guardar({ estado, aprobando_desde: null }, desde))) {
         return NextResponse.json({ error: "No se cambió (¿ya está aprobado?)" }, { status: 409 });
       }
       return NextResponse.json({ ok: true, estado });
     }
-    case "aprobar": {
-      const st = stripeCitas();
-      if (!st) return NextResponse.json({ error: "Falta STRIPE_SECRET_KEY" }, { status: 503 });
-      const r = await aprobarPedido(st, sb, id, "admin", req.nextUrl.origin);
-      if (r.ok) return NextResponse.json({ ok: true, ya: Boolean(r.ya), suscripcion: r.suscripcion, aviso: r.aviso });
-      const texto: Record<string, string> = {
-        no_existe: "No existe ese pedido",
-        no_listo: "Todavía no se puede aprobar: falta que guarde la tarjeta (o ya está descartado)",
-        en_curso: "Ya se está aprobando: espera un minuto y recarga",
-        sin_tarjeta: "No hay tarjeta guardada en Stripe",
-        tarjeta: "La tarjeta no pasó. Al cliente le llegó el enlace para cambiarla",
-        error: "Stripe no dejó crear la suscripción. Mira los logs de Vercel",
-      };
-      return NextResponse.json({ error: texto[r.motivo] ?? "No se pudo", codigo: r.detalle }, { status: r.motivo === "tarjeta" ? 402 : 409 });
+    case "enlace": {
+      // El mismo enlace del botón «Aprobar y pagar» del correo.
+      if (!p.borrador_url) return NextResponse.json({ error: "Primero manda el borrador" }, { status: 409 });
+      const enlace = enlaceAprobar(p.id, p.locale);
+      if (!enlace) return NextResponse.json({ error: "Falta CITAS_SECRET o LEADS_SECRET en Vercel" }, { status: 503 });
+      return NextResponse.json({ ok: true, enlace });
     }
     default:
       return NextResponse.json({ error: "Acción desconocida" }, { status: 400 });

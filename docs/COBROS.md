@@ -116,9 +116,9 @@ de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale en estos casos:
 | Sale texto | Cuándo |
 | --- | --- |
 | Diagnóstico de $99 pagado | Webhook, `checkout.session.completed`, `producto: diagnostico`, `paid` (nunca antes del pago: Junior, 20 dic) |
-| Plan Citas completado | Webhook, `checkout.session.completed`, `plan: citas` (pagó $20 o guardó la tarjeta) |
+| Plan Citas aprobado y pagado | Webhook, `checkout.session.completed`, `plan: citas`, `tipo: aprobacion` (aprobó su borrador y pagó $60/mes + $20 si no tenía dominio; «✅ X aprobó y pagó el Plan Citas: publica su website») |
 | Plan pagado desde /pay | Webhook, `checkout.session.completed`, `plan` Esencial, Complejo o Apps, `paid` |
-| Pedido del Plan Citas llenado | `/api/citas/pedido` (antes de pagar: es el momento de llamarle) |
+| Pedido del Plan Citas llenado | `/api/citas/pedido` (hoy no paga: el borrador en máximo 2 días, paga al aprobar; es el momento de llamarle) |
 | El chat del sitio pide una persona | `src/lib/chat-herramientas.ts`, `pedirPersona` |
 | Videollamada agendada | `src/lib/agendar.ts` |
 | Último aviso de cobro | `src/lib/cobros.ts` |

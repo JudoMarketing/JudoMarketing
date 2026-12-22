@@ -1,23 +1,28 @@
 // Plan Citas, lado del servidor (Junior, 19 de diciembre de 2026;
-// docs/CITAS.md). Lo usan:
-// - /api/citas/pedido: guarda el pedido y abre el Checkout ($20 o $0).
-// - /api/stripe/webhook: cuando Stripe confirma, deja el pedido «listo» con
-//   la tarjeta guardada y avisa.
-// - /api/admin/citas: el portal manda el borrador, cuenta los cambios y aprueba.
+// docs/CITAS.md). Desde el 22 de diciembre: «trabajamos primero, cobramos
+// luego». El pedido no cobra ni guarda tarjeta; el pago se abre cuando el
+// cliente aprueba su borrador. Lo usan:
+// - /api/citas/pedido: guarda el pedido, avisa a Junior y le confirma al
+//   cliente por correo (correoPedido). Sin Stripe.
+// - /api/admin/citas: el portal manda el borrador (correoBorrador, con el
+//   botón «Aprobar y pagar»), cuenta los cambios y copia el enlace de pago.
 // - /api/citas/aprobar y la página /citas/aprobar: el cliente aprueba desde
-//   el enlace firmado del correo.
-// - /api/citas/tarjeta: el cliente cambia la tarjeta si la suya no pasó.
+//   el enlace firmado del correo y se abre el Checkout de Stripe en modo
+//   suscripción: $60/mes + $20 una sola vez si no tiene dominio
+//   (sesionAprobacion).
+// - /api/stripe/webhook (y la página de aprobar al volver de Stripe): el pago
+//   confirmado deja el pedido «aprobado» y avisa (marcarPagado).
 //
-// La suscripción de $60 se crea al aprobar, con la tarjeta guardada, y lleva
-// el website en la metadata del cliente de Stripe: así entra sola en la
-// revisión diaria de cobros y en el apagado por impago (src/lib/cobros.ts y
-// src/lib/sitios.ts), igual que las demás.
+// La suscripción lleva el website en su metadata y en la del cliente de
+// Stripe: así entra sola en la revisión diaria de cobros y en el apagado por
+// impago (src/lib/cobros.ts y src/lib/sitios.ts), igual que las demás.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import Stripe from "stripe";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { PLAN_CITAS, usd } from "@/lib/pricing";
+import { avisarPorTexto } from "@/lib/texto";
 import { DIAS, type DatosCitas } from "@/lib/citas-datos";
 
 export const ADMIN_CITAS = "admin@judomarketing.net";
@@ -26,6 +31,14 @@ export const SITIO = "https://www.judomarketing.net";
 export const LOOKUP_CITAS = "citas_hosting_mensual";
 const WHATSAPP = "https://wa.me/13059349981";
 
+/**
+ * Los estados de la tabla (0033). Desde el 22 dic 2026 el camino es
+ * nuevo → borrador_enviado → aprobado (aprobó y pagó). «Publicado» no es un
+ * estado: es aprobado con su website del portal vinculado y activo.
+ * «listo», «aprobando» y «tarjeta_rechazada» son del flujo anterior (tarjeta
+ * guardada al pedir): pueden quedar en pedidos viejos y se tratan como
+ * «nuevo» o «borrador enviado».
+ */
 export type EstadoPedido =
   | "nuevo"
   | "listo"
@@ -34,6 +47,9 @@ export type EstadoPedido =
   | "aprobado"
   | "tarjeta_rechazada"
   | "descartado";
+
+/** Estados desde los que el cliente puede aprobar y pagar (si ya tiene borrador). */
+export const ESTADOS_POR_APROBAR: EstadoPedido[] = ["borrador_enviado", "listo", "aprobando", "tarjeta_rechazada"];
 
 export type PedidoCitas = {
   id: string;
@@ -105,11 +121,6 @@ export function enlaceAprobar(id: string, locale: string, origen = SITIO): strin
   return t ? `${origen}${rutaIdioma(locale, "/citas/aprobar", "/booking-site/approve")}?p=${id}&t=${t}` : null;
 }
 
-export function enlaceTarjeta(id: string, locale: string, origen = SITIO): string | null {
-  const t = firmaCitas("tarjeta", id);
-  return t ? `${origen}/api/citas/tarjeta?p=${id}&t=${t}&l=${locale === "es" ? "es" : "en"}` : null;
-}
-
 export const rutaPedido = (locale: string) => rutaIdioma(locale, "/citas/pedido", "/booking-site/order");
 
 // ─────────────────────────────────────────────── base de datos
@@ -178,18 +189,8 @@ export async function precioMensualCitas(st: Stripe): Promise<string> {
   return nuevo.id;
 }
 
-/** La tarjeta para cobrar: la del pedido o la predeterminada del cliente. */
-async function tarjetaDe(st: Stripe, p: PedidoCitas): Promise<string | null> {
-  if (p.stripe_payment_method) return p.stripe_payment_method;
-  if (!p.stripe_customer) return null;
-  const c = await st.customers.retrieve(p.stripe_customer);
-  if ((c as Stripe.DeletedCustomer).deleted) return null;
-  const pm = (c as Stripe.Customer).invoice_settings?.default_payment_method;
-  return typeof pm === "string" ? pm : pm?.id ?? null;
-}
-
-async function dominioFinal(sb: SupabaseClient, p: PedidoCitas): Promise<string> {
-  if (p.site_id) {
+async function dominioFinal(sb: SupabaseClient | null, p: Pick<PedidoCitas, "site_id" | "dominio">): Promise<string> {
+  if (sb && p.site_id) {
     const { data } = await sb.from("sites").select("domain").eq("id", p.site_id).maybeSingle();
     const d = (data as { domain: string | null } | null)?.domain;
     if (d) return d;
@@ -197,148 +198,211 @@ async function dominioFinal(sb: SupabaseClient, p: PedidoCitas): Promise<string>
   return p.dominio ?? "";
 }
 
-export type ResultadoAprobar =
-  | { ok: true; ya?: boolean; suscripcion: string; aviso?: string }
-  | { ok: false; motivo: "no_existe" | "no_listo" | "en_curso" | "sin_tarjeta" | "tarjeta" | "error"; detalle?: string };
+/** Lo que paga al aprobar, en centavos: $60 del primer mes y $20 si no tiene dominio. */
+export function cobroAlAprobar(p: Pick<PedidoCitas, "tiene_dominio">): { mensual: number; dominio: number; total: number } {
+  const mensual = PLAN_CITAS.mensual * 100;
+  const dominio = p.tiene_dominio ? 0 : PLAN_CITAS.dominio * 100;
+  return { mensual, dominio, total: mensual + dominio };
+}
+
+export type ResultadoSesion =
+  | { ok: true; url: string }
+  | { ok: true; ya: true }
+  | { ok: false; motivo: "no_existe" | "no_listo" | "error"; detalle?: string };
 
 /**
- * Aprueba un pedido: crea la suscripción de $60/mes con la tarjeta guardada.
- * Lleva candado (CEREBRO, sección 3): el pedido pasa a «aprobando» con un
- * solo UPDATE condicionado, así dos clics a la vez crean una sola
- * suscripción. Si la tarjeta no pasa, no se crea nada: el pedido queda en
- * «tarjeta_rechazada» y al cliente le llega el enlace para cambiarla.
+ * «Aprobar y pagar»: abre el Checkout de Stripe del pedido en modo
+ * suscripción. $60/mes (el precio de precioMensualCitas) y, si no tiene
+ * dominio, $20 una sola vez en la primera factura. Managed Payments apagado,
+ * como en /api/checkout: un website hecho a la medida no entra ahí, y con él
+ * encendido Stripe rechaza la sesión.
+ *
+ * Una sola suscripción por pedido aunque toquen dos veces:
+ * - si ya está aprobado, no se abre nada;
+ * - si la sesión guardada en el pedido sigue abierta, se devuelve esa;
+ * - si se completó y el aviso de Stripe no ha llegado, se marca pagado aquí;
+ * - dos clics a la vez mandan la misma llave de idempotencia y Stripe
+ *   devuelve la misma sesión.
  */
-export async function aprobarPedido(
-  st: Stripe,
-  sb: SupabaseClient,
-  id: string,
-  por: "cliente" | "admin",
-  origen = SITIO
-): Promise<ResultadoAprobar> {
-  const antes = await leerPedido(sb, id);
-  if (!antes) return { ok: false, motivo: "no_existe" };
-  if (antes.estado === "aprobado" && antes.stripe_subscription) return { ok: true, ya: true, suscripcion: antes.stripe_subscription };
-
-  // El candado: de dos peticiones a la vez, solo una cambia la fila. Si quedó
-  // un «aprobando» de hace más de 5 minutos (un intento que se cortó), se
-  // puede volver a tomar.
-  const marca = { estado: "aprobando", aprobando_desde: new Date().toISOString() };
-  const hace5 = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  let { data: tomado } = await sb
-    .from("citas_pedidos")
-    .update(marca)
-    .eq("id", id)
-    .in("estado", ["listo", "borrador_enviado", "tarjeta_rechazada"])
-    .select("id");
-  if (!tomado?.length && antes.estado === "aprobando") {
-    ({ data: tomado } = await sb.from("citas_pedidos").update(marca).eq("id", id).eq("estado", "aprobando").lt("aprobando_desde", hace5).select("id"));
-  }
-  if (!tomado?.length) return { ok: false, motivo: antes.estado === "aprobando" ? "en_curso" : "no_listo" };
-  const soltar = (estado: EstadoPedido) =>
-    sb.from("citas_pedidos").update({ estado, aprobando_desde: null, updated_at: new Date().toISOString() }).eq("id", id).select("id");
-  const anterior: EstadoPedido = antes.estado === "aprobando" ? (antes.borrador_url ? "borrador_enviado" : "listo") : antes.estado;
+export async function sesionAprobacion(st: Stripe, sb: SupabaseClient, id: string, origen = SITIO): Promise<ResultadoSesion> {
+  const p = await leerPedido(sb, id);
+  if (!p) return { ok: false, motivo: "no_existe" };
+  if (p.estado === "aprobado") return { ok: true, ya: true };
+  if (!ESTADOS_POR_APROBAR.includes(p.estado) || !p.borrador_url) return { ok: false, motivo: "no_listo" };
+  const locale = p.locale === "es" ? "es" : "en";
 
   try {
-    if (!antes.stripe_customer) {
-      await soltar(anterior);
-      return { ok: false, motivo: "sin_tarjeta", detalle: "el pedido no tiene cliente de Stripe" };
-    }
-    const pm = await tarjetaDe(st, antes);
-    if (!pm) {
-      await soltar(anterior);
-      return { ok: false, motivo: "sin_tarjeta", detalle: "no hay tarjeta guardada" };
+    // 1. La sesión que ya tiene (solo las de este flujo: las viejas eran de
+    //    guardar la tarjeta).
+    if (p.stripe_checkout) {
+      const previa = await st.checkout.sessions.retrieve(p.stripe_checkout).catch(() => null);
+      if (previa?.metadata?.tipo === "aprobacion") {
+        if (previa.status === "complete") {
+          await marcarPagado(st, sb, previa, "pagina");
+          return { ok: true, ya: true };
+        }
+        if (previa.status === "open" && previa.url) return { ok: true, url: previa.url };
+      }
     }
 
-    // Si ya hay una suscripción viva de este pedido (un intento anterior que
-    // sí llegó a Stripe), se usa esa en vez de crear otra.
-    const existentes = await st.subscriptions.list({ customer: antes.stripe_customer, status: "all", limit: 20 });
-    const viva = existentes.data.find(
-      (s) => s.metadata?.pedido === id && ["active", "trialing", "past_due", "unpaid"].includes(s.status)
-    );
-    const website = await dominioFinal(sb, antes);
-    let sub: Stripe.Subscription;
-    if (viva) {
-      sub = viva;
-    } else {
-      const precio = await precioMensualCitas(st);
-      sub = await st.subscriptions.create(
-        {
-          customer: antes.stripe_customer,
-          items: [{ price: precio }],
-          default_payment_method: pm,
-          off_session: true,
-          payment_behavior: "error_if_incomplete",
-          description: `Plan Citas: hosting mensual · ${antes.business_name}`,
-          metadata: { plan: "citas", pedido: id, website, aprobado_por: por },
-        },
-        { idempotencyKey: `citas-sub-${id}-${pm}` }
-      );
+    // 2. El cliente de Stripe: el del pedido o uno nuevo con sus datos.
+    let cliente: string | null = null;
+    if (p.stripe_customer) {
+      const c = await st.customers.retrieve(p.stripe_customer).catch(() => null);
+      if (c && !(c as Stripe.DeletedCustomer).deleted) cliente = c.id;
     }
-    // El website en la ficha del cliente: así lo encuentran la revisión de
-    // cobros y el apagado por impago (cobros.ts, fila y sitios.ts).
-    await st.customers.update(antes.stripe_customer, {
-      invoice_settings: { default_payment_method: pm },
-      metadata: { plan: "citas", pedido: id, ...(website ? { website } : {}) },
-    });
-    const { data: guardado } = await sb
+    const website = await dominioFinal(sb, p);
+    const metaCliente = { plan: "citas", pedido: id, contacto: p.contact_name.slice(0, 200), ...(website ? { website } : {}) };
+    if (cliente) {
+      await st.customers.update(cliente, { preferred_locales: [locale], metadata: metaCliente });
+    } else {
+      cliente = (
+        await st.customers.create(
+          {
+            email: p.contact_email,
+            name: p.business_name,
+            phone: p.contact_phone ?? undefined,
+            preferred_locales: [locale],
+            description: `Plan Citas · ${p.contact_name}`,
+            metadata: metaCliente,
+          },
+          { idempotencyKey: `citas-cliente-aprobar-${id}` }
+        )
+      ).id;
+    }
+
+    // 3. La sesión: la mensualidad y, si no tiene dominio, los $20.
+    const precio = await precioMensualCitas(st);
+    const cobro = cobroAlAprobar(p);
+    const M = usd(PLAN_CITAS.mensual);
+    const metadata = { plan: "citas", tipo: "aprobacion", pedido: id, negocio: p.business_name.slice(0, 200) };
+    const volver = enlaceAprobar(id, locale, origen) ?? `${origen}${rutaPedido(locale)}?pedido=${id}`;
+    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: precio, quantity: 1 }];
+    if (cobro.dominio) {
+      line_items.push({
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: cobro.dominio,
+          product_data: {
+            name: locale === "es" ? "Plan Citas: registro de tu dominio" : "Booking Plan: your domain registration",
+            description:
+              locale === "es"
+                ? `Una sola vez. El dominio queda a tu nombre y la renovación anual va incluida en los ${M}/mes.`
+                : `One time. The domain is in your name and the yearly renewal is included in the ${M}/month.`,
+          },
+        },
+      });
+    }
+    const sesion = await st.checkout.sessions.create(
+      {
+        mode: "subscription",
+        managed_payments: { enabled: false },
+        customer: cliente,
+        line_items,
+        locale,
+        metadata,
+        subscription_data: {
+          description: `Plan Citas: hosting mensual · ${p.business_name}`,
+          metadata: { plan: "citas", pedido: id, ...(website ? { website } : {}), aprobado_por: "cliente" },
+        },
+        custom_text: {
+          submit: {
+            message:
+              locale === "es"
+                ? `Al pagar apruebas tu borrador y lo publicamos. ${M}/mes de hosting${cobro.dominio ? `, más ${usd(cobro.dominio / 100)} una sola vez por tu dominio` : ""}. Sin plazo mínimo.`
+                : `By paying you approve your draft and we publish it. ${M}/month for hosting${cobro.dominio ? `, plus ${usd(cobro.dominio / 100)} one time for your domain` : ""}. No minimum term.`,
+          },
+        },
+        success_url: `${volver}&pagado=1&s={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${volver}&volver=1`,
+      },
+      { idempotencyKey: `citas-aprobacion-${id}-${p.stripe_checkout ?? "primera"}` }
+    );
+    await sb
       .from("citas_pedidos")
-      .update({
-        estado: "aprobado",
-        stripe_subscription: sub.id,
-        stripe_payment_method: pm,
-        aprobado_at: new Date().toISOString(),
-        aprobado_por: por,
-        aprobando_desde: null,
-        updated_at: new Date().toISOString(),
-      })
+      .update({ stripe_customer: cliente, stripe_checkout: sesion.id, updated_at: new Date().toISOString() })
       .eq("id", id)
       .select("id");
-    const aviso = !guardado?.length
-      ? "la suscripción se creó, pero el pedido no se pudo marcar como aprobado en la base"
-      : !website
-        ? "sin dominio anotado: pon el website en el pedido o en Stripe (metadata «website» del cliente) para que entre en el apagado por impago"
-        : undefined;
-    await correosAprobado(antes, sub, website, por, aviso).catch((e) => console.error("citas: correo de aprobado", (e as Error).message));
-    return { ok: true, suscripcion: sub.id, aviso };
+    if (!sesion.url) throw new Error("Stripe no devolvió la dirección del pago");
+    return { ok: true, url: sesion.url };
   } catch (e) {
     const err = e as Stripe.errors.StripeError;
-    const esTarjeta = err?.type === "StripeCardError" || err?.code === "card_declined" || err?.code === "authentication_required";
-    console.error("citas: no se pudo aprobar", id, err?.code ?? "", err?.message ?? e);
-    if (esTarjeta) {
-      await soltar("tarjeta_rechazada");
-      await correosTarjeta(antes, err?.message ?? "", origen).catch((x) => console.error("citas: correo de tarjeta", (x as Error).message));
-      return { ok: false, motivo: "tarjeta", detalle: err?.decline_code ?? err?.code ?? "" };
-    }
-    await soltar(anterior);
+    console.error("citas: no se pudo abrir el pago al aprobar", id, err?.code ?? "", err?.message ?? e);
     return { ok: false, motivo: "error", detalle: err?.code ?? "sin código" };
   }
 }
 
-/** Una sesión de Checkout en modo setup para cambiar la tarjeta del pedido. */
-export async function sesionTarjeta(st: Stripe, p: PedidoCitas, origen: string, locale: "es" | "en"): Promise<string> {
-  if (!p.stripe_customer) throw new Error("sin cliente de Stripe");
-  const volver = enlaceAprobar(p.id, locale, origen) ?? `${origen}${rutaPedido(locale)}`;
-  const metadata = { plan: "citas", tipo: "tarjeta", pedido: p.id, negocio: p.business_name.slice(0, 200) };
-  const s = await st.checkout.sessions.create({
-    mode: "setup",
-    currency: "usd",
-    customer: p.stripe_customer,
-    locale,
-    metadata,
-    setup_intent_data: { metadata, description: `Plan Citas · ${p.business_name}` },
-    custom_text: {
-      submit: {
-        message:
-          locale === "es"
-            ? `Hoy no pagas nada. Guardamos tu tarjeta nueva para la mensualidad de ${usd(PLAN_CITAS.mensual)}, que empieza cuando apruebes tu borrador.`
-            : `You pay nothing today. We save your new card for the ${usd(PLAN_CITAS.mensual)}/month, which starts when you approve your draft.`,
-      },
-    },
-    success_url: volver,
-    cancel_url: volver,
-  });
-  if (!s.url) throw new Error("Stripe no devolvió la dirección del pago");
-  return s.url;
+/**
+ * El pago de la aprobación quedó confirmado: el pedido pasa a «aprobado» y
+ * se avisa (correo al cliente, correo y texto a Junior). Lo llaman el webhook
+ * (checkout.session.completed) y la página de aprobar al volver de Stripe,
+ * lo que llegue primero: el UPDATE va condicionado a que no esté aprobado,
+ * así los avisos salen una sola vez. Sin base de datos (o sin el pedido),
+ * solo el webhook avisa, con lo que trae la sesión.
+ */
+export async function marcarPagado(
+  st: Stripe,
+  sb: SupabaseClient | null,
+  s: Stripe.Checkout.Session,
+  quien: "webhook" | "pagina"
+): Promise<"aprobado" | "ya" | "sin_pagar"> {
+  if (s.status !== "complete" || (s.payment_status !== "paid" && s.payment_status !== "no_payment_required")) return "sin_pagar";
+  const id = s.metadata?.pedido ?? "";
+  const clienteId = typeof s.customer === "string" ? s.customer : s.customer?.id ?? null;
+  const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id ?? null;
+  const pedido = sb && id ? await leerPedido(sb, id) : null;
+  const ahora = new Date().toISOString();
+
+  if (sb && pedido) {
+    const { data } = await sb
+      .from("citas_pedidos")
+      .update({
+        estado: "aprobado",
+        stripe_customer: clienteId ?? pedido.stripe_customer,
+        stripe_subscription: subId,
+        stripe_checkout: s.id,
+        pago_hoy_cents: s.amount_total ?? 0,
+        pagado_at: ahora,
+        aprobado_at: ahora,
+        aprobado_por: "cliente",
+        aprobando_desde: null,
+        updated_at: ahora,
+      })
+      .eq("id", id)
+      .neq("estado", "aprobado")
+      .select("id");
+    if (!data?.length) return "ya";
+  } else if (quien !== "webhook") {
+    return "ya";
+  }
+
+  const website = pedido ? await dominioFinal(sb, pedido) : "";
+  // El website en la ficha del cliente: así lo encuentran la revisión de
+  // cobros y el apagado por impago (cobros.ts y sitios.ts).
+  if (clienteId) {
+    await st.customers
+      .update(clienteId, { metadata: { plan: "citas", pedido: id, ...(website ? { website } : {}) } })
+      .catch((e) => console.error("citas: metadata del cliente", (e as Error).message));
+  }
+  const datos = {
+    locale: (pedido?.locale ?? (s.locale === "es" ? "es" : "en")) as "es" | "en",
+    business_name: pedido?.business_name ?? s.metadata?.negocio ?? "",
+    contact_name: pedido?.contact_name ?? s.customer_details?.name ?? "",
+    contact_email: pedido?.contact_email ?? s.customer_details?.email ?? "",
+  };
+  const aviso = !pedido
+    ? "el pedido no está en la base (¿Supabase?): márcalo a mano"
+    : !website
+      ? "sin dominio anotado: ponlo en el pedido («Dominio final») o en Stripe (metadata «website» del cliente) para que entre en el apagado por impago"
+      : undefined;
+  await correosAprobado(datos, { suscripcion: subId, total: s.amount_total ?? 0, website, aviso }).catch((e) =>
+    console.error("citas: correo de aprobado", (e as Error).message)
+  );
+  await avisarPorTexto(
+    `Judo: ✅ ${datos.business_name || "Un cliente"} aprobó y pagó el Plan Citas (${usd((s.amount_total ?? 0) / 100)}). Publica su website.`
+  );
+  return "aprobado";
 }
 
 // ─────────────────────────────────────────────── correos
@@ -369,44 +433,51 @@ export function resumenPedido(d: DatosCitas): string[] {
   ];
 }
 
-/** Al cliente, cuando Stripe confirma: qué pagó hoy y qué sigue. */
-export async function correoConfirmacion(p: Pick<PedidoCitas, "locale" | "business_name" | "contact_name" | "contact_email">, montoCents: number) {
-  if (!isEmailConfigured()) return;
+const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? "";
+
+/**
+ * Al cliente, al llenar el pedido: lo recibimos, el borrador llega en máximo
+ * 2 días y hoy no paga nada (paga al aprobar). En su idioma.
+ */
+export async function correoPedido(p: Pick<PedidoCitas, "locale" | "business_name" | "contact_name" | "contact_email" | "tiene_dominio">) {
+  if (!isEmailConfigured()) return false;
   const es = p.locale === "es";
-  const nombre = p.contact_name.split(/\s+/)[0] ?? "";
-  const hoy = montoCents > 0 ? usd(montoCents / 100) : "";
+  const nombre = primerNombre(p.contact_name);
+  const D = usd(PLAN_CITAS.dominio);
   const html = brandedEmail({
     title: es ? "Recibimos tu pedido" : "We got your order",
     greeting: es ? `Hola ${e(nombre)}` : `Hi ${e(nombre)}`,
     paragraphs: es
       ? [
           `Gracias. Ya tenemos todo para hacer el website de citas de <b>${e(p.business_name)}</b>.`,
-          hoy ? `Hoy pagaste <b>${hoy}</b> por tu dominio, una sola vez.` : "Hoy no pagaste nada: tu tarjeta quedó guardada.",
           `Te mandamos el borrador a este correo en <b>máximo 2 días</b>. Puedes pedir hasta <b>${PLAN_CITAS.cambios} cambios sin costo</b> respondiendo ese correo.`,
-          `La mensualidad de <b>${M}</b> empieza cuando apruebes tu borrador. Sin plazo mínimo.`,
+          `<b>Hoy no pagas nada.</b> Pagas cuando apruebes tu borrador: <b>${M}/mes</b> de hosting${p.tiene_dominio ? "" : `, más <b>${D} una sola vez</b> por tu dominio`}. Sin plazo mínimo.`,
         ]
       : [
           `Thank you. We have everything we need to build the booking website for <b>${e(p.business_name)}</b>.`,
-          hoy ? `Today you paid <b>${hoy}</b> for your domain, one time.` : "Today you paid nothing: your card is saved.",
-          `We'll email your draft to this address in <b>2 days at most</b>. You can ask for up to <b>${PLAN_CITAS.cambios} free changes</b> by replying to that email.`,
-          `The <b>${M}/month</b> starts when you approve your draft. No minimum term.`,
+          `We'll email your draft to this address <b>within 2 days</b>. You can ask for up to <b>${PLAN_CITAS.cambios} free changes</b> by replying to that email.`,
+          `<b>You pay nothing today.</b> You pay when you approve your draft: <b>${M}/month</b> for hosting${p.tiene_dominio ? "" : `, plus <b>${D} one time</b> for your domain`}. No minimum term.`,
         ],
     cta2Label: es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp",
     cta2Url: WHATSAPP,
   });
-  await sendBrandedEmail(p.contact_email, es ? "Recibimos tu pedido: tu borrador llega en máximo 2 días" : "We got your order: your draft arrives within 2 days", html, {
-    replyTo: ADMIN_CITAS,
-    bcc: ADMIN_CITAS,
-  });
+  await sendBrandedEmail(
+    p.contact_email,
+    es ? "Recibimos tu pedido: tu borrador llega en máximo 2 días" : "We got your order: your draft arrives within 2 days",
+    html,
+    { replyTo: ADMIN_CITAS }
+  );
+  return true;
 }
 
-/** Al cliente: su borrador, con «Aprobar y publicar». */
+/** Al cliente: su borrador, con «Aprobar y pagar». */
 export async function correoBorrador(p: PedidoCitas, urlBorrador: string, origen = SITIO): Promise<boolean> {
   if (!isEmailConfigured()) return false;
   const es = p.locale === "es";
   const aprobar = enlaceAprobar(p.id, p.locale, origen);
   const quedan = Math.max(0, PLAN_CITAS.cambios - p.cambios_usados);
-  const nombre = p.contact_name.split(/\s+/)[0] ?? "";
+  const nombre = primerNombre(p.contact_name);
+  const cobro = cobroAlAprobar(p);
   const html = brandedEmail({
     title: es ? "Tu borrador está listo" : "Your draft is ready",
     greeting: es ? `Hola ${e(nombre)}` : `Hi ${e(nombre)}`,
@@ -414,14 +485,14 @@ export async function correoBorrador(p: PedidoCitas, urlBorrador: string, origen
       ? [
           `Este es el borrador del website de citas de <b>${e(p.business_name)}</b>: <a href="${e(urlBorrador)}" style="color:#b98cff">${e(urlBorrador)}</a>`,
           `¿Quieres cambiar algo? Responde este correo con lo que quieres cambiar. Te quedan <b>${quedan} de ${PLAN_CITAS.cambios} cambios sin costo</b>.`,
-          `Si te gusta así, toca <b>Aprobar y publicar</b>. Lo publicamos y la mensualidad de <b>${M}</b> empieza ese día con la tarjeta que guardaste. Sin plazo mínimo.`,
+          `Si te gusta así, toca <b>Aprobar y pagar</b>. Pagas en la página segura de Stripe: <b>${M}/mes</b> de hosting${cobro.dominio ? `, más <b>${usd(cobro.dominio / 100)} una sola vez</b> por tu dominio` : ""}. Y lo publicamos. Sin plazo mínimo.`,
         ]
       : [
           `Here is the draft of the booking website for <b>${e(p.business_name)}</b>: <a href="${e(urlBorrador)}" style="color:#b98cff">${e(urlBorrador)}</a>`,
           `Want something changed? Reply to this email with what you'd like changed. You have <b>${quedan} of ${PLAN_CITAS.cambios} free changes</b> left.`,
-          `If you like it, tap <b>Approve and publish</b>. We publish it and the <b>${M}/month</b> starts that day with the card you saved. No minimum term.`,
+          `If you like it, tap <b>Approve and pay</b>. You pay on Stripe's secure page: <b>${M}/month</b> for hosting${cobro.dominio ? `, plus <b>${usd(cobro.dominio / 100)} one time</b> for your domain` : ""}. Then we publish it. No minimum term.`,
         ],
-    ...(aprobar ? { ctaLabel: es ? "Aprobar y publicar" : "Approve and publish", ctaUrl: aprobar } : {}),
+    ...(aprobar ? { ctaLabel: es ? "Aprobar y pagar" : "Approve and pay", ctaUrl: aprobar } : {}),
     cta2Label: es ? "Ver mi borrador" : "See my draft",
     cta2Url: urlBorrador,
   });
@@ -432,84 +503,52 @@ export async function correoBorrador(p: PedidoCitas, urlBorrador: string, origen
   return true;
 }
 
-async function correosAprobado(p: PedidoCitas, sub: Stripe.Subscription, website: string, por: string, aviso?: string) {
+/** Al cliente (recibo y lo que sigue) y a Junior (publícalo), cuando el pago quedó confirmado. */
+async function correosAprobado(
+  p: Pick<PedidoCitas, "locale" | "business_name" | "contact_name" | "contact_email">,
+  x: { suscripcion: string | null; total: number; website: string; aviso?: string }
+) {
   if (!isEmailConfigured()) return;
   const es = p.locale === "es";
-  const nombre = p.contact_name.split(/\s+/)[0] ?? "";
-  await sendBrandedEmail(
-    p.contact_email,
-    es ? "Aprobado: estamos publicando tu website" : "Approved: we're publishing your website",
-    brandedEmail({
-      title: es ? "¡Aprobado!" : "Approved!",
-      greeting: es ? `Hola ${e(nombre)}` : `Hi ${e(nombre)}`,
-      paragraphs: es
-        ? [
-            `Gracias por aprobar el website de <b>${e(p.business_name)}</b>. Lo estamos publicando y te escribimos cuando esté en línea.`,
-            `Tu mensualidad de <b>${M}</b> empezó hoy con la tarjeta que guardaste. Stripe te manda el recibo. Sin plazo mínimo.`,
-          ]
-        : [
-            `Thanks for approving the <b>${e(p.business_name)}</b> website. We're publishing it and we'll email you when it's live.`,
-            `Your <b>${M}/month</b> started today with the card you saved. Stripe sends you the receipt. No minimum term.`,
-          ],
-      cta2Label: es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp",
-      cta2Url: WHATSAPP,
-    }),
-    { replyTo: ADMIN_CITAS }
-  );
-  await sendBrandedEmail(
-    ADMIN_CITAS,
-    `✅ Plan Citas aprobado · ${p.business_name} · ${M}/mes`,
-    brandedEmail({
-      title: "Aprobaron un website de citas",
-      greeting: "Junior:",
-      paragraphs: [
-        `<b>${e(p.business_name)}</b> quedó aprobado (${por === "cliente" ? "lo aprobó el cliente desde el correo" : "lo aprobaste desde el portal"}).`,
-        `Suscripción ${sub.id} · estado en Stripe: ${sub.status}. Website: ${e(website || "sin dominio anotado")}.`,
-        ...(aviso ? [`<b>Ojo:</b> ${e(aviso)}.`] : []),
-        "Siguiente: publicar con el Kit de apagado instalado (docs/CITAS.md), dejar el website activo en el portal y avisarle al cliente.",
-      ],
-      ctaLabel: "Ver en Stripe",
-      ctaUrl: `https://dashboard.stripe.com/subscriptions/${sub.id}`,
-    })
-  );
-}
-
-async function correosTarjeta(p: PedidoCitas, motivo: string, origen: string) {
-  if (!isEmailConfigured()) return;
-  const es = p.locale === "es";
-  const enlace = enlaceTarjeta(p.id, p.locale, origen);
-  const nombre = p.contact_name.split(/\s+/)[0] ?? "";
-  await sendBrandedEmail(
-    p.contact_email,
-    es ? "Tu tarjeta no pasó: actualízala para publicar tu website" : "Your card didn't go through: update it to publish your website",
-    brandedEmail({
-      title: es ? "Tu tarjeta no pasó" : "Your card didn't go through",
-      greeting: es ? `Hola ${e(nombre)}` : `Hi ${e(nombre)}`,
-      paragraphs: es
-        ? [
-            `Intentamos empezar la mensualidad de ${M} del website de <b>${e(p.business_name)}</b> y el banco no aprobó el cobro. No se cobró nada.`,
-            "Actualiza tu tarjeta en la página segura de Stripe y vuelve a aprobar. Tu borrador sigue guardado.",
-          ]
-        : [
-            `We tried to start the ${M}/month for the <b>${e(p.business_name)}</b> website and the bank declined it. Nothing was charged.`,
-            "Update your card on Stripe's secure page and approve again. Your draft is still saved.",
-          ],
-      ...(enlace ? { ctaLabel: es ? "Actualizar mi tarjeta" : "Update my card", ctaUrl: enlace } : {}),
-      cta2Label: es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp",
-      cta2Url: WHATSAPP,
-    }),
-    { replyTo: ADMIN_CITAS, bcc: ADMIN_CITAS }
-  );
+  const nombre = primerNombre(p.contact_name);
+  const pagado = usd(x.total / 100);
+  if (p.contact_email) {
+    await sendBrandedEmail(
+      p.contact_email,
+      es ? "Pago recibido: estamos publicando tu website" : "Payment received: we're publishing your website",
+      brandedEmail({
+        title: es ? "¡Aprobado y pagado!" : "Approved and paid!",
+        greeting: es ? `Hola ${e(nombre)}` : `Hi ${e(nombre)}`,
+        paragraphs: es
+          ? [
+              `Gracias por aprobar el website de <b>${e(p.business_name)}</b>. Recibimos tu pago de <b>${pagado}</b>; Stripe te manda el recibo a este correo.`,
+              "Lo estamos publicando y te escribimos cuando esté en línea, con los pasos para conectar tu dominio si hace falta.",
+              `Tu mensualidad de <b>${M}</b> se cobra sola cada mes con la misma tarjeta. Sin plazo mínimo.`,
+            ]
+          : [
+              `Thanks for approving the <b>${e(p.business_name)}</b> website. We received your payment of <b>${pagado}</b>; Stripe emails you the receipt.`,
+              "We're publishing it and we'll email you when it's live, with the steps to connect your domain if needed.",
+              `Your <b>${M}/month</b> is charged automatically each month to the same card. No minimum term.`,
+            ],
+        cta2Label: es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp",
+        cta2Url: WHATSAPP,
+      }),
+      { replyTo: ADMIN_CITAS }
+    );
+  }
   await sendBrandedEmail(
     ADMIN_CITAS,
-    `⚠ Plan Citas: la tarjeta no pasó · ${p.business_name}`,
+    `✅ ${p.business_name || "Un cliente"} aprobó y pagó el Plan Citas: publica su website`,
     brandedEmail({
-      title: "La tarjeta no pasó al aprobar",
+      title: "Aprobaron y pagaron un website de citas",
       greeting: "Junior:",
       paragraphs: [
-        `Al aprobar <b>${e(p.business_name)}</b>, Stripe rechazó la tarjeta (${e(motivo || "sin detalle")}). No se creó la suscripción.`,
-        "Al cliente le llegó el enlace para cambiar la tarjeta. Cuando la cambie, aprueba otra vez (él desde su correo o tú desde el portal).",
+        `<b>${e(p.business_name)}</b> aprobó su borrador y pagó <b>${pagado}</b> (${M}/mes${x.total > PLAN_CITAS.mensual * 100 ? ` + ${usd(PLAN_CITAS.dominio)} del dominio` : ""}).`,
+        `Suscripción ${e(x.suscripcion ?? "sin número")} · website: ${e(x.website || "sin dominio anotado")}.`,
+        ...(x.aviso ? [`<b>Ojo:</b> ${e(x.aviso)}.`] : []),
+        "Siguiente: publicar con el Kit de apagado instalado (docs/CITAS.md), dejar su website «activo» en el portal (pestaña Websites, vinculado en la ficha del pedido) y avisarle al cliente.",
       ],
+      ...(x.suscripcion ? { ctaLabel: "Ver en Stripe", ctaUrl: `https://dashboard.stripe.com/subscriptions/${x.suscripcion}` } : {}),
     })
   );
 }

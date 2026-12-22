@@ -67,10 +67,20 @@ const nextConfig: NextConfig = {
         destination: "/showcase?utm_source=business_card&utm_medium=print&utm_campaign=junior_osorio",
         permanent: false,
       },
-      // El enlace corto del video del plan Citas (docs/CITAS.md): la oferta
-      // vive en español en /es/citas y el inglés no tiene /citas. Temporal a
+      // El enlace corto de los videos del plan Citas (docs/CITAS.md):
+      // judomarketing.net/citas lleva al español si el navegador está en
+      // español (Accept-Language que empieza con «es») y a la página en
+      // inglés si no (Junior, 22 dic 2026). Igual /citas/pedido y
+      // /citas/aprobar (la consulta ?p=…&t=… se conserva). Temporal a
       // propósito, como /card: si la campaña cambia, se cambia aquí.
-      { source: "/citas", destination: "/es/citas", permanent: false },
+      ...([
+        ["/citas", "/es/citas", "/booking-site"],
+        ["/citas/pedido", "/es/citas/pedido", "/booking-site/order"],
+        ["/citas/aprobar", "/es/citas/aprobar", "/booking-site/approve"],
+      ] as const).flatMap(([source, es, en]) => [
+        { source, destination: es, permanent: false, has: [{ type: "header" as const, key: "accept-language", value: "[Ee][Ss]([-_,;].*)?" }] },
+        { source, destination: en, permanent: false },
+      ]),
       { source: "/citas/:path*", destination: "/es/citas/:path*", permanent: false },
       // El acceso ahora es de los clientes de JuditoADS; el portal de
       // vendedores se retiró. Las direcciones viejas llevan al portal nuevo.

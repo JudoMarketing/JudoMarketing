@@ -13,7 +13,10 @@ import { PLAN_CITAS, usd } from "@/lib/pricing";
  * - se dice «diseño $0» y «solo pagas $60/mes de hosting», nunca «website
  *   gratis» a secas;
  * - solo se promete lo que se cumple: borrador en máximo 2 días, 3 cambios,
- *   la mensualidad al aprobar, sin plazo mínimo, 300 textos al mes;
+ *   sin plazo mínimo, 300 textos al mes;
+ * - trabajamos primero, cobras después (Junior, 22 dic 2026): hoy $0, sin
+ *   tarjeta; paga al aprobar su borrador ($60/mes y $20 una sola vez si no
+ *   tiene dominio);
  * - sin rayas largas.
  */
 
@@ -37,8 +40,8 @@ const en = {
     intro:
       "Your clients book on your site and the appointment lands on your calendar and theirs. One hour before, they get a text. No more chasing clients.",
     cta: "Get my booking website",
-    ctaNota: `No domain yet? ${D} one time. You start paying ${M}/month only when you approve your draft.`,
-    confianza: ["Draft within 2 days", `Up to ${C} free changes`, "Pay monthly only after you approve"],
+    ctaNota: `We work first, you pay after you approve: $0 today, no card. Then ${M}/month (+${D} one time if you have no domain).`,
+    confianza: ["$0 today, no card", "Draft within 2 days", `Up to ${C} free changes`, "Pay only when you approve"],
     porqueKicker: "Why $0",
     porqueTitulo: "Miami taught us to work fast",
     porqueTexto:
@@ -89,10 +92,10 @@ const en = {
     precioTitulo: "Pay for hosting. The design is on us.",
     filas: [
       { que: "Design", cuanto: "$0", nota: `Draft within 2 days and up to ${C} changes` },
-      { que: "Hosting", cuanto: `${M}/mo`, nota: "Starts when you approve your draft" },
-      { que: "Domain", cuanto: `${D} once`, nota: "Only if you don't have one. Renewal included" },
+      { que: "Hosting", cuanto: `${M}/mo`, nota: "You pay when you approve your draft" },
+      { que: "Domain", cuanto: `${D} once`, nota: "Only if you don't have one, paid when you approve. Renewal included" },
     ],
-    hoy: `Today you pay ${D} if you need a domain, or $0 if you already have one. You only save your card.`,
+    hoy: `We work first, you pay after you approve: today you pay $0 and we don't ask for a card. No minimum term.`,
     ejemplosKicker: "Live",
     ejemplosTitulo: "Booking websites we already built",
     ejemplosSub: "Open them: they're live, and their clients book there.",
@@ -100,15 +103,15 @@ const en = {
     faq: [
       {
         q: "What if I don't have a domain?",
-        a: `Give us 3 names you like. We register the one that's available, in your name. You pay ${D} one time, and the yearly renewal is included in the ${M}.`,
+        a: `Give us 3 names you like. We register the one that's available, in your name. You pay ${D} one time when you approve your draft, and the yearly renewal is included in the ${M}.`,
       },
       {
         q: "What if I already have a domain?",
-        a: "Tell us which one and where it's registered (GoDaddy, Namecheap or another). Today you pay nothing: you only save your card. We help you connect it when you approve your draft.",
+        a: "Tell us which one and where it's registered (GoDaddy, Namecheap or another). There's no domain fee. We help you connect it when you approve your draft.",
       },
       {
-        q: `When do I start paying the ${M}?`,
-        a: `When you approve your draft. Today you only save your card (and pay ${D} if you need a domain). If you don't approve the draft, the monthly fee is never charged.`,
+        q: "Do I pay anything today?",
+        a: `No. We work first, you pay after: today you pay $0 and we don't ask for a card. When you like your draft, you tap «Approve and pay» in our email and pay on Stripe's secure page: ${M}/month (+${D} one time if you need a domain). If you don't approve it, you never pay anything.`,
       },
       {
         q: `How do the ${C} free changes work?`,
@@ -132,7 +135,7 @@ const en = {
       },
     ] as Pregunta[],
     cierreTitulo: "Your draft, in your inbox tomorrow",
-    cierreTexto: `Fill in your business details in about 5 minutes. You only start paying ${M}/month when you approve your draft.`,
+    cierreTexto: `Fill in your business details in about 5 minutes. $0 today: you pay ${M}/month only when you approve your draft.`,
   },
   form: {
     titulo: "Your booking website",
@@ -152,7 +155,7 @@ const en = {
       "Where you get bookings",
       "Your brand",
       "Cancellations",
-      "Review and save your card",
+      "Review and send",
     ],
     negocio: "Business name",
     tipo: "Type of business",
@@ -167,7 +170,7 @@ const en = {
     registradores: ["GoDaddy", "Namecheap", "Squarespace (Google Domains)", "Wix", "Other", "I don't know"],
     nombres: "3 names you like",
     nombresAyuda: "We register the first one that's available, in your name.",
-    avisoDominio: `Without a domain you pay ${D} one time today. It covers the registration, and the yearly renewal is included in the ${M}/month.`,
+    avisoDominio: `Without a domain, you pay ${D} one time when you approve your draft (nothing today). It covers the registration, and the yearly renewal is included in the ${M}/month.`,
     servicios: "Your services",
     serviciosAyuda: "One row per service. You can change them later.",
     servicio: "Service",
@@ -219,15 +222,14 @@ const en = {
     },
     cancelacionTexto: "Your policy, in your words",
     resumen: "Your order",
-    hoyPagas: (monto: number) => (monto > 0 ? `Today you pay ${usd(monto)}` : "Today you pay nothing"),
-    hoyNota: (monto: number) =>
-      monto > 0
-        ? `One time, for your domain. Stripe also saves your card for the ${M}/month, which starts when you approve your draft.`
-        : `You only save your card. The ${M}/month starts when you approve your draft.`,
+    hoyTitulo: "Today you pay $0",
+    hoyNota: (dominio: number) =>
+      `No card today. You pay when you approve your draft: ${M}/month for hosting${dominio > 0 ? `, plus ${usd(dominio)} one time for your domain` : ""}. No minimum term.`,
     condicionesTitulo: "The Booking Plan, in short",
     condiciones: [
-      `Design $0. Hosting ${M}/month, which starts when you approve your draft.`,
-      `${D} one time only if you don't have a domain. The domain is in your name and its renewal is included.`,
+      `We work first, you pay after: $0 today. You pay when you approve your draft.`,
+      `Design $0. Hosting ${M}/month, from the day you approve your draft.`,
+      `${D} one time only if you don't have a domain, paid when you approve. The domain is in your name and its renewal is included.`,
       `Draft by email within 2 days and up to ${C} free changes.`,
       `No minimum term: your site is live while you pay. If two months go unpaid, it goes offline until you catch up.`,
       `Text reminders to your clients 1 hour before, up to ${T} a month, only to those who accept them when they book.`,
@@ -235,22 +237,18 @@ const en = {
     ],
     terminos: "I accept the Booking Plan terms above and the",
     terminosEnlace: "Service Policy",
-    enviarPago: (monto: number) => `Pay ${usd(monto)} and send`,
-    enviarTarjeta: "Save my card and send",
-    enviando: "Opening the secure payment…",
-    stripeNota: "The payment and your card go through Stripe. We never see your card number.",
-    errorEnvio: "We couldn't open the payment. Your details are still here on this device: try again, or",
-    sinPago:
-      "We got your details, but online payment isn't available right now. We'll write to you today to finish. You don't need to do anything else.",
+    enviar: "Send my order",
+    enviando: "Sending your order…",
+    nota: "No payment and no card today. We email you your draft within 2 days.",
+    errorEnvio: "We couldn't send your order. Your details are still here on this device: try again, or",
     whatsapp: "Message us on WhatsApp",
     escribenos: "message us on WhatsApp",
-    volvio: "The payment wasn't completed. Your details are still here: you can try again.",
     listoTitulo: "Got it! Your draft is on its way",
-    listoHoy: (monto: number) => (monto > 0 ? `Today you paid ${usd(monto)} for your domain.` : "Today you paid nothing: your card is saved."),
+    listoHoy: "Nothing to pay today.",
     listoTexto: [
       "We'll email you your draft within 2 days.",
       `You can ask for up to ${C} free changes.`,
-      `The ${M}/month starts when you approve your draft.`,
+      `When you like it, you approve and pay: ${M}/month for hosting (+${D} one time if you have no domain). No minimum term.`,
     ],
     listoCorreo: "You'll also get a confirmation email. If you don't see it, check spam.",
   },
@@ -260,16 +258,23 @@ const en = {
     ver: "See my draft",
     cambios: (usados: number) => `Changes used: ${usados} of ${C}.`,
     pedirCambio: "Want a change first? Reply to the draft email with what you'd like changed.",
-    cobro: `When you approve, we publish your website and the ${M}/month starts today with the card you saved. No minimum term.`,
-    boton: "Approve and publish",
-    aprobando: "Approving…",
-    hecho: "Approved! We're publishing your website and we'll email you when it's live.",
-    ya: "This website is already approved.",
+    resumen: "Your booking website",
+    dominioPropio: (d: string) => `Domain: ${d}`,
+    dominioNuevo: (nombres: string) => `New domain, in your name: ${nombres}`,
+    precioTitulo: "What you pay",
+    filaMensual: "Hosting, every month",
+    filaDominio: "Domain registration, one time",
+    hoy: (total: number) => `Today: ${usd(total)}. Then ${M}/month.`,
+    cobro: `When you pay, you approve your draft and we publish it. Stripe charges the ${M} each month to the same card. No minimum term: it stays live while you pay.`,
+    boton: "Approve and pay",
+    aprobando: "Opening the secure payment…",
+    stripeNota: "The payment goes through Stripe. We never see your card number.",
+    pagado: "Payment received! We're publishing your website and we'll email you when it's live.",
+    ya: "This website is already approved and paid. Thank you!",
+    volvio: "The payment wasn't completed. Nothing was charged: you can try again.",
     noListo: "This draft isn't ready to approve yet. If you think it's a mistake, message us on WhatsApp.",
     invalido: "This link isn't valid. Use the button in the email we sent you, or message us on WhatsApp.",
-    tarjeta: "Your card didn't go through. Update it and approve again.",
-    tarjetaBoton: "Update my card",
-    error: "It could not be approved right now. Try again in a minute, or message us on WhatsApp.",
+    error: "We couldn't open the payment right now. Try again in a minute, or message us on WhatsApp.",
   },
 };
 
@@ -287,8 +292,8 @@ const es: DictCitas = {
     intro:
       "Tus clientes reservan en tu sitio y la cita entra en tu calendario y en el suyo. Una hora antes le llega un texto. Así no persigues clientes.",
     cta: "Pide tu website de citas",
-    ctaNota: `¿No tienes dominio? ${D} una sola vez. Los ${M}/mes empiezan solo cuando apruebas tu borrador.`,
-    confianza: ["Borrador en máximo 2 días", `Hasta ${C} cambios sin costo`, "Pagas la mensualidad al aprobar"],
+    ctaNota: `Trabajamos primero, pagas cuando apruebas: hoy $0, sin tarjeta. Después ${M}/mes (+${D} una sola vez si no tienes dominio).`,
+    confianza: ["Hoy $0, sin tarjeta", "Borrador en máximo 2 días", `Hasta ${C} cambios sin costo`, "Pagas solo al aprobar"],
     porqueKicker: "Por qué $0",
     porqueTitulo: "Miami nos enseñó a trabajar rápido",
     porqueTexto:
@@ -339,10 +344,10 @@ const es: DictCitas = {
     precioTitulo: "Pagas el hosting. El diseño va por nuestra cuenta.",
     filas: [
       { que: "Diseño", cuanto: "$0", nota: `Borrador en máximo 2 días y hasta ${C} cambios` },
-      { que: "Hosting", cuanto: `${M}/mes`, nota: "Empieza cuando apruebas tu borrador" },
-      { que: "Dominio", cuanto: `${D} una vez`, nota: "Solo si no tienes. Renovación incluida" },
+      { que: "Hosting", cuanto: `${M}/mes`, nota: "Lo pagas cuando apruebas tu borrador" },
+      { que: "Dominio", cuanto: `${D} una vez`, nota: "Solo si no tienes, al aprobar. Renovación incluida" },
     ],
-    hoy: `Hoy pagas ${D} si necesitas dominio, o $0 si ya tienes uno. Solo guardas tu tarjeta.`,
+    hoy: "Trabajamos primero, cobramos después: hoy pagas $0 y no te pedimos tarjeta. Sin plazo mínimo.",
     ejemplosKicker: "En vivo",
     ejemplosTitulo: "Websites de citas que ya hicimos",
     ejemplosSub: "Entra: están en línea y sus clientes reservan ahí.",
@@ -350,15 +355,15 @@ const es: DictCitas = {
     faq: [
       {
         q: "¿Qué pasa si no tengo dominio?",
-        a: `Nos das 3 nombres que te gusten y registramos el que esté libre, a tu nombre. Pagas ${D} una sola vez, y la renovación de cada año va incluida en los ${M}.`,
+        a: `Nos das 3 nombres que te gusten y registramos el que esté libre, a tu nombre. Pagas ${D} una sola vez cuando apruebas tu borrador, y la renovación de cada año va incluida en los ${M}.`,
       },
       {
         q: "¿Y si ya tengo dominio?",
-        a: "Nos dices cuál es y dónde está registrado (GoDaddy, Namecheap u otro). Hoy no pagas nada: solo guardas tu tarjeta. Te ayudamos a conectarlo cuando apruebes tu borrador.",
+        a: "Nos dices cuál es y dónde está registrado (GoDaddy, Namecheap u otro). No pagas nada por el dominio. Te ayudamos a conectarlo cuando apruebes tu borrador.",
       },
       {
-        q: `¿Cuándo empiezo a pagar los ${M}?`,
-        a: `Cuando apruebes tu borrador. Hoy solo guardas tu tarjeta (y pagas ${D} si necesitas dominio). Si no apruebas el borrador, la mensualidad no se cobra nunca.`,
+        q: "¿Pago algo hoy?",
+        a: `No. Trabajamos primero, cobramos después: hoy pagas $0 y no te pedimos tarjeta. Cuando te guste tu borrador, tocas «Aprobar y pagar» en nuestro correo y pagas en la página segura de Stripe: ${M}/mes (+${D} una sola vez si necesitas dominio). Si no lo apruebas, no pagas nada.`,
       },
       {
         q: `¿Cómo funcionan los ${C} cambios sin costo?`,
@@ -382,7 +387,7 @@ const es: DictCitas = {
       },
     ],
     cierreTitulo: "Tu borrador, mañana en tu correo",
-    cierreTexto: `Llena los datos de tu negocio en unos 5 minutos. Los ${M}/mes empiezan solo cuando apruebas tu borrador.`,
+    cierreTexto: `Llena los datos de tu negocio en unos 5 minutos. Hoy $0: pagas ${M}/mes solo cuando apruebas tu borrador.`,
   },
   form: {
     titulo: "Tu website de citas",
@@ -402,7 +407,7 @@ const es: DictCitas = {
       "Dónde recibes las citas",
       "Tu marca",
       "Cancelaciones",
-      "Revisa y guarda tu tarjeta",
+      "Revisa y envía",
     ],
     negocio: "Nombre del negocio",
     tipo: "Tipo de negocio",
@@ -417,7 +422,7 @@ const es: DictCitas = {
     registradores: ["GoDaddy", "Namecheap", "Squarespace (Google Domains)", "Wix", "Otro", "No sé"],
     nombres: "3 nombres que te gusten",
     nombresAyuda: "Registramos el primero que esté libre, a tu nombre.",
-    avisoDominio: `Sin dominio pagas ${D} una sola vez hoy. Cubre el registro, y la renovación de cada año va incluida en los ${M}/mes.`,
+    avisoDominio: `Sin dominio pagas ${D} una sola vez cuando apruebes tu borrador (hoy nada). Cubre el registro, y la renovación de cada año va incluida en los ${M}/mes.`,
     servicios: "Tus servicios",
     serviciosAyuda: "Una fila por servicio. Los puedes cambiar después.",
     servicio: "Servicio",
@@ -469,15 +474,14 @@ const es: DictCitas = {
     },
     cancelacionTexto: "Tu política, en tus palabras",
     resumen: "Tu pedido",
-    hoyPagas: (monto: number) => (monto > 0 ? `Hoy pagas ${usd(monto)}` : "Hoy no pagas nada"),
-    hoyNota: (monto: number) =>
-      monto > 0
-        ? `Una sola vez, por tu dominio. Stripe también guarda tu tarjeta para los ${M}/mes, que empiezan cuando apruebes tu borrador.`
-        : `Solo guardas tu tarjeta. Los ${M}/mes empiezan cuando apruebes tu borrador.`,
+    hoyTitulo: "Hoy pagas $0",
+    hoyNota: (dominio: number) =>
+      `Hoy no te pedimos tarjeta. Pagas cuando apruebes tu borrador: ${M}/mes de hosting${dominio > 0 ? `, más ${usd(dominio)} una sola vez por tu dominio` : ""}. Sin plazo mínimo.`,
     condicionesTitulo: "El Plan Citas, en corto",
     condiciones: [
-      `Diseño $0. Hosting ${M}/mes, que empieza cuando apruebas tu borrador.`,
-      `${D} una sola vez solo si no tienes dominio. El dominio queda a tu nombre y su renovación va incluida.`,
+      "Trabajamos primero, cobramos después: hoy $0. Pagas cuando apruebas tu borrador.",
+      `Diseño $0. Hosting ${M}/mes, desde el día que apruebas tu borrador.`,
+      `${D} una sola vez solo si no tienes dominio, al aprobar. El dominio queda a tu nombre y su renovación va incluida.`,
       `Borrador por correo en máximo 2 días y hasta ${C} cambios sin costo.`,
       "Sin plazo mínimo: tu sitio está activo mientras pagas. Si se juntan dos meses sin pagar, se desconecta hasta que te pongas al día.",
       `Recordatorios por texto a tus clientes 1 hora antes, hasta ${T} al mes, solo a quien los acepta al reservar.`,
@@ -485,22 +489,18 @@ const es: DictCitas = {
     ],
     terminos: "Acepto las condiciones del Plan Citas de arriba y la",
     terminosEnlace: "Política de servicio",
-    enviarPago: (monto: number) => `Pagar ${usd(monto)} y enviar`,
-    enviarTarjeta: "Guardar mi tarjeta y enviar",
-    enviando: "Abriendo el pago seguro…",
-    stripeNota: "El pago y tu tarjeta van por Stripe. Nosotros nunca vemos el número de tu tarjeta.",
-    errorEnvio: "No pudimos abrir el pago. Tus datos siguen aquí en este dispositivo: inténtalo otra vez o",
-    sinPago:
-      "Recibimos tus datos, pero el pago en línea no está disponible ahora mismo. Te escribimos hoy para terminar. No tienes que hacer nada más.",
+    enviar: "Enviar mi pedido",
+    enviando: "Enviando tu pedido…",
+    nota: "Hoy no pagas ni das tarjeta. Te mandamos el borrador por correo en máximo 2 días.",
+    errorEnvio: "No pudimos enviar tu pedido. Tus datos siguen aquí en este dispositivo: inténtalo otra vez o",
     whatsapp: "Escríbenos por WhatsApp",
     escribenos: "escríbenos por WhatsApp",
-    volvio: "El pago no se completó. Tus datos siguen aquí: puedes intentarlo otra vez.",
     listoTitulo: "¡Listo! Tu borrador ya está en camino",
-    listoHoy: (monto: number) => (monto > 0 ? `Hoy pagaste ${usd(monto)} por tu dominio.` : "Hoy no pagaste nada: tu tarjeta quedó guardada."),
+    listoHoy: "Hoy no pagas nada.",
     listoTexto: [
       "Te mandamos el borrador por correo en máximo 2 días.",
       `Puedes pedir hasta ${C} cambios sin costo.`,
-      `La mensualidad de ${M} empieza cuando apruebes tu borrador.`,
+      `Cuando te guste, lo apruebas y pagas: ${M}/mes de hosting (+${D} una sola vez si no tienes dominio). Sin plazo mínimo.`,
     ],
     listoCorreo: "También te llega un correo de confirmación. Si no lo ves, revisa el spam.",
   },
@@ -510,16 +510,23 @@ const es: DictCitas = {
     ver: "Ver mi borrador",
     cambios: (usados: number) => `Cambios usados: ${usados} de ${C}.`,
     pedirCambio: "¿Quieres un cambio antes? Responde el correo del borrador con lo que quieres cambiar.",
-    cobro: `Al aprobar, publicamos tu website y la mensualidad de ${M} empieza hoy con la tarjeta que guardaste. Sin plazo mínimo.`,
-    boton: "Aprobar y publicar",
-    aprobando: "Aprobando…",
-    hecho: "¡Aprobado! Estamos publicando tu website y te escribimos cuando esté en línea.",
-    ya: "Este website ya está aprobado.",
+    resumen: "Tu website de citas",
+    dominioPropio: (d: string) => `Dominio: ${d}`,
+    dominioNuevo: (nombres: string) => `Dominio nuevo, a tu nombre: ${nombres}`,
+    precioTitulo: "Lo que pagas",
+    filaMensual: "Hosting, cada mes",
+    filaDominio: "Registro del dominio, una sola vez",
+    hoy: (total: number) => `Hoy: ${usd(total)}. Después ${M}/mes.`,
+    cobro: `Al pagar apruebas tu borrador y lo publicamos. Stripe cobra los ${M} cada mes con la misma tarjeta. Sin plazo mínimo: está activo mientras pagas.`,
+    boton: "Aprobar y pagar",
+    aprobando: "Abriendo el pago seguro…",
+    stripeNota: "El pago va por Stripe. Nosotros nunca vemos el número de tu tarjeta.",
+    pagado: "¡Pago recibido! Estamos publicando tu website y te escribimos cuando esté en línea.",
+    ya: "Este website ya está aprobado y pagado. ¡Gracias!",
+    volvio: "El pago no se completó. No se cobró nada: puedes intentarlo otra vez.",
     noListo: "Este borrador todavía no se puede aprobar. Si crees que es un error, escríbenos por WhatsApp.",
     invalido: "Este enlace no es válido. Usa el botón del correo que te mandamos o escríbenos por WhatsApp.",
-    tarjeta: "Tu tarjeta no pasó. Actualízala y vuelve a aprobar.",
-    tarjetaBoton: "Actualizar mi tarjeta",
-    error: "No se pudo aprobar ahora mismo. Inténtalo en un minuto o escríbenos por WhatsApp.",
+    error: "No pudimos abrir el pago ahora mismo. Inténtalo en un minuto o escríbenos por WhatsApp.",
   },
 };
 

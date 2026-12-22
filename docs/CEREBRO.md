@@ -1625,6 +1625,15 @@ Los errores de diseño de los sitios están en la sección 2 y en
     tenía el kit (`kit/README.md`).
   - Regla: el kit se instala el día que el sitio sale a producción. Los
     sitios estáticos (Vite, Cloudflare) necesitan otra forma de apagarse.
+- **El pedido del Plan Citas abría Checkout en modo «setup»** (2026-12-22).
+  - Qué pasó: Stripe lo rechazó («Invalid mode: setup. Managed Payments…
+    only supports mode: subscription or mode: payment») y el cliente vio «No
+    pudimos abrir el pago». Nunca se probó con la cuenta real.
+  - Qué costó: un cliente real no pudo terminar el pedido.
+  - Regla: todo Checkout nuevo lleva `managed_payments: { enabled: false }`
+    y va en modo `payment` o `subscription`, como `/api/checkout`. Y Junior
+    decidió que el Plan Citas no cobra al pedir: se paga al aprobar el
+    borrador (docs/CITAS.md).
 
 ### Rendimiento: el código que pesa
 

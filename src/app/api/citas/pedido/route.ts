@@ -1,24 +1,20 @@
 // El pedido del Plan Citas (docs/CITAS.md): llega del cuestionario de
-// /citas/pedido, se guarda, se avisa a Junior y se abre el pago de Stripe.
+// /citas/pedido (o /booking-site/order), se guarda, se avisa a Junior y se le
+// confirma al cliente por correo, en su idioma.
 //
-// - Sin dominio: Checkout en modo «payment» por $20 (pricing.json), que
-//   además guarda la tarjeta para la mensualidad (setup_future_usage).
-// - Con dominio: Checkout en modo «setup»: hoy no se cobra nada, solo se
-//   guarda la tarjeta.
-// En los dos casos el cliente de Stripe se crea antes (con el correo, el
-// nombre y el teléfono del cuestionario) y se le pasa a Checkout: en modo
-// setup Checkout no crea clientes, y así los dos caminos dejan la tarjeta en
-// el mismo cliente. La mensualidad de $60 se crea al aprobar el borrador
-// (src/lib/citas.ts, aprobarPedido).
+// Sin Stripe (Junior, 22 dic 2026: «trabajamos primero, cobramos luego»):
+// hoy no se cobra ni se guarda tarjeta. El pago ($60/mes y $20 una sola vez
+// si no tiene dominio) se abre cuando el cliente aprueba su borrador, desde
+// el botón «Aprobar y pagar» del correo (src/lib/citas.ts, sesionAprobacion).
 //
-// El monto lo decide el servidor (tiene dominio o no); del navegador solo
-// llegan los datos. Lo primero que se hace es guardar y avisar: si Stripe
-// falla, el pedido no se pierde.
+// El pedido cuenta como recibido si quedó en algún lado: la base o el correo
+// a Junior. Si no quedó en ninguno, se devuelve error y el cuestionario
+// conserva los datos para intentarlo otra vez.
 
 import { NextRequest, NextResponse } from "next/server";
 import { ipDe, limitePorIp } from "@/lib/limite";
 import { limpiarDatos } from "@/lib/citas-datos";
-import { ADMIN_CITAS, resumenPedido, rutaPedido, stripeCitas, supaCitas } from "@/lib/citas";
+import { ADMIN_CITAS, correoPedido, resumenPedido, supaCitas } from "@/lib/citas";
 import { PLAN_CITAS, usd } from "@/lib/pricing";
 import { brandedEmail, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
 import { avisarPorTexto, telefonoE164 } from "@/lib/texto";
@@ -39,7 +35,6 @@ export async function POST(req: NextRequest) {
   if (!d) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
   const tieneDominio = d.tieneDominio === "si";
-  const montoCents = tieneDominio ? 0 : PLAN_CITAS.dominio * 100;
 
   // 1. Guardar. Si la tabla no existe todavía (migración 0033 sin aplicar),
   //    el pedido igual llega entero por correo a Junior.
@@ -58,27 +53,27 @@ export async function POST(req: NextRequest) {
         dominio: tieneDominio ? d.dominio : null,
         datos: d,
         archivos: [...d.logo, ...d.fotos],
-        pago_hoy_cents: montoCents,
+        pago_hoy_cents: 0,
       })
       .select("id");
     if (error || !data?.length) console.error("citas/pedido: no se guardó en la base", error?.message ?? "sin fila");
     else id = String((data[0] as { id: string }).id);
   }
 
-  // 2. Avisar a Junior ya (correo y texto), aunque no termine de pagar: es el
-  //    momento de llamarle (contestar en la primera hora multiplica los cierres).
+  // 2. Avisar a Junior ya (correo y texto): toca hacer el borrador en máximo
+  //    2 días, y llamarle en la primera hora multiplica los cierres.
   let avisado = false;
   if (isEmailConfigured()) {
     avisado = await sendBrandedEmail(
       ADMIN_CITAS,
-      `Plan Citas · ${d.negocio} llenó el pedido (${tieneDominio ? "falta guardar la tarjeta" : `falta pagar ${usd(PLAN_CITAS.dominio)}`})`,
+      `Plan Citas · ${d.negocio} pidió su website de citas (borrador en máximo 2 días)`,
       brandedEmail({
         title: "Llegó un pedido de website de citas",
         greeting: "Junior:",
         paragraphs: [
           ...resumenPedido(d),
           `Idioma: ${locale === "es" ? "español" : "inglés"}. ${id ? "Está en el portal, pestaña Citas." : "<b>No se guardó en la base</b> (¿falta la migración 0033?): este correo es la única copia."}`,
-          "Ya lo mandamos a Stripe. Si termina, te llega otro aviso; si no, puedes escribirle para ayudarle.",
+          `Hoy no pagó nada: paga al aprobar el borrador (${usd(PLAN_CITAS.mensual)}/mes${tieneDominio ? "" : ` + ${usd(PLAN_CITAS.dominio)} del dominio`}). Siguiente: el borrador en máximo 2 días; pega su enlace en el portal (pestaña Citas, «Mandar borrador») y le llega con el botón «Aprobar y pagar».`,
         ],
         ctaLabel: "Abrir el portal",
         ctaUrl: "https://www.judomarketing.net/es/admin",
@@ -91,7 +86,7 @@ export async function POST(req: NextRequest) {
   }
   // «Guardado» solo si de verdad quedó en algún lado: la base o el correo.
   const guardado = Boolean(id) || avisado;
-  await avisarPorTexto(`Judo: ${d.negocio} (${d.tipo}, ${d.ciudad}) llenó el pedido del Plan Citas. Tel ${d.telefono} · ${d.correo}. Falta ${tieneDominio ? "guardar la tarjeta" : "pagar $20"}.`);
+  await avisarPorTexto(`Judo: ${d.negocio} (${d.tipo}, ${d.ciudad}) pidió el Plan Citas. Tel ${d.telefono} · ${d.correo}. Borrador en máximo 2 días; paga al aprobar.`);
 
   // 3. El consentimiento de SMS de su cuenta (la casilla de siempre; vale
   //    como el del intake: docs/SMS-CONSENTIMIENTO.md). Si la tabla 0032 no
@@ -110,85 +105,11 @@ export async function POST(req: NextRequest) {
     }).catch((e) => console.error("citas/pedido: consentimiento", e instanceof Error ? e.message : e));
   }
 
-  // 4. Stripe. Sin clave, el pedido ya quedó guardado y avisado.
-  const st = stripeCitas();
-  if (!st) return NextResponse.json({ error: "not_configured", guardado }, { status: 503 });
-
-  const origen = req.nextUrl.origin;
-  const pagina = `${origen}${rutaPedido(locale)}`;
-  const metadata = { plan: "citas", tipo: "pedido", pedido: id ?? "", negocio: d.negocio.slice(0, 200), dominio: tieneDominio ? "si" : "no" };
-  const M = usd(PLAN_CITAS.mensual);
-  const C = PLAN_CITAS.cambios;
-  const mensaje =
-    locale === "es"
-      ? `${montoCents ? `Hoy pagas ${usd(PLAN_CITAS.dominio)}, una sola vez, por tu dominio.` : "Hoy no pagas nada: solo guardas tu tarjeta."} Te mandamos el borrador en máximo 2 días, con hasta ${C} cambios sin costo. La mensualidad de ${M} empieza cuando apruebes tu borrador.`
-      : `${montoCents ? `Today you pay ${usd(PLAN_CITAS.dominio)}, one time, for your domain.` : "Today you pay nothing: you only save your card."} We'll send your draft within 2 days, with up to ${C} free changes. The ${M}/month starts when you approve your draft.`;
-
-  try {
-    const cliente = await st.customers.create(
-      {
-        email: d.correo,
-        name: d.negocio,
-        phone: telefono ?? undefined,
-        preferred_locales: [locale],
-        description: `Plan Citas · ${d.contacto}`,
-        metadata: { plan: "citas", pedido: id ?? "", contacto: d.contacto.slice(0, 200) },
-      },
-      id ? { idempotencyKey: `citas-cliente-${id}` } : undefined
-    );
-    const comun = {
-      customer: cliente.id,
-      locale,
-      metadata,
-      custom_text: { submit: { message: mensaje } },
-      success_url: `${pagina}?listo=1&hoy=${montoCents / 100}`,
-      cancel_url: `${pagina}?volver=1`,
-    } as const;
-    const sesion = montoCents
-      ? await st.checkout.sessions.create({
-          ...comun,
-          mode: "payment",
-          // Como en /api/checkout: un servicio hecho a la medida no entra en
-          // Managed Payments.
-          managed_payments: { enabled: false },
-          line_items: [
-            {
-              quantity: 1,
-              price_data: {
-                currency: "usd",
-                unit_amount: montoCents,
-                product_data: {
-                  name: locale === "es" ? "Plan Citas: dominio y puesta en marcha" : "Booking Plan: domain and setup",
-                  description:
-                    locale === "es"
-                      ? `Una sola vez: el registro de tu dominio, a tu nombre. La renovación anual va incluida en los ${M}/mes, que empiezan cuando apruebes tu borrador.`
-                      : `One time: your domain registration, in your name. Yearly renewal is included in the ${M}/month, which starts when you approve your draft.`,
-                },
-              },
-            },
-          ],
-          invoice_creation: { enabled: true },
-          payment_intent_data: {
-            setup_future_usage: "off_session",
-            metadata,
-            description: `Plan Citas: dominio y puesta en marcha · ${d.negocio}`,
-          },
-        })
-      : await st.checkout.sessions.create({
-          ...comun,
-          mode: "setup",
-          currency: "usd",
-          setup_intent_data: { metadata, description: `Plan Citas · ${d.negocio}` },
-        });
-    if (sb && id) {
-      await sb.from("citas_pedidos").update({ stripe_customer: cliente.id, stripe_checkout: sesion.id }).eq("id", id).select("id");
-    }
-    if (!sesion.url) throw new Error("sin url");
-    return NextResponse.json({ url: sesion.url });
-  } catch (e) {
-    // El detalle va al log; al navegador, solo que no se pudo (el pedido ya
-    // quedó guardado y avisado).
-    console.error("citas/pedido: Stripe", e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: "stripe_error", guardado }, { status: 502 });
-  }
+  // 4. Al cliente: lo recibimos, el borrador llega en máximo 2 días y hoy no
+  //    paga nada. Solo si el pedido quedó guardado en algún lado.
+  if (!guardado) return NextResponse.json({ error: "no_guardado" }, { status: 503 });
+  await correoPedido({ locale, business_name: d.negocio, contact_name: d.contacto, contact_email: d.correo, tiene_dominio: tieneDominio }).catch((e) =>
+    console.error("citas/pedido: confirmación al cliente", e instanceof Error ? e.message : e)
+  );
+  return NextResponse.json({ ok: true });
 }

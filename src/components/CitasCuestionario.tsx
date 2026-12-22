@@ -2,9 +2,10 @@
 
 /**
  * El cuestionario del Plan Citas (docs/CITAS.md), por pasos y de lo fácil a
- * lo difícil: primero el nombre del negocio, al final la tarjeta (pie en la
- * puerta: un sí pequeño lleva al grande). Una barra de avance dice cuánto
- * falta.
+ * lo difícil: primero el nombre del negocio, al final las condiciones (pie en
+ * la puerta: un sí pequeño lleva al grande). Una barra de avance dice cuánto
+ * falta. Hoy no se paga ni se pide tarjeta (Junior, 22 dic 2026: «trabajamos
+ * primero, cobramos luego»): se paga al aprobar el borrador.
  *
  * - El avance se guarda en este dispositivo (localStorage) y se retoma al
  *   volver. Se lee DESPUÉS de montar, nunca en el primer render (rompe la
@@ -16,8 +17,9 @@
  *   se puede seguir: se mandan después por correo.
  * - Al pasar el paso 1 (negocio, nombre y teléfono), /api/citas/contacto le
  *   avisa a Junior por correo: si no termina, ya tiene cómo llamarle.
- * - Al final, /api/citas/pedido guarda, avisa y devuelve el pago de Stripe.
- *   El monto ($20 o $0) lo decide el servidor.
+ * - Al final, /api/citas/pedido guarda el pedido, avisa a Junior y le manda
+ *   al cliente la confirmación por correo. Aquí se muestra la pantalla de
+ *   «Listo» (lo mismo con `terminado`, que además borra el avance guardado).
  *
  * Los campos viven FUERA del componente: definidos adentro, React los
  * vuelve a montar con cada tecla y el cursor se sale (IntakeForm.tsx).
@@ -26,6 +28,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import CasillaSms from "@/components/CasillaSms";
+import Icono from "@/components/Icono";
 import { getSupabase } from "@/lib/supabase";
 import { safeUuid } from "@/lib/safe";
 import { PLAN_CITAS } from "@/lib/pricing";
@@ -234,7 +237,8 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
   const [restaurado, setRestaurado] = useState(false);
   const [mostrarFaltas, setMostrarFaltas] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<"" | "envio" | "sinPago">("");
+  const [error, setError] = useState<"" | "envio">("");
+  const [hecho, setHecho] = useState(terminado);
   const [trampa, setTrampa] = useState("");
   const primerPaso = useRef(true);
 
@@ -257,13 +261,13 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
   }, [terminado]);
 
   useEffect(() => {
-    if (!restaurado || terminado) return;
+    if (!restaurado || terminado || hecho) return;
     try {
       localStorage.setItem(CLAVE, JSON.stringify({ paso, datos, carpeta }));
     } catch {
       /* sin almacenamiento: se sigue igual */
     }
-  }, [restaurado, terminado, paso, datos, carpeta]);
+  }, [restaurado, terminado, hecho, paso, datos, carpeta]);
 
   // Cada paso empieza arriba (no en la primera carga).
   useEffect(() => {
@@ -277,12 +281,13 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
   }, [paso]);
 
-  if (terminado) return null;
+  if (hecho) return <Listo t={t} />;
 
   const set = <K extends keyof DatosCitas>(k: K, v: DatosCitas[K]) => setDatos((d) => ({ ...d, [k]: v }));
   const faltas = faltaEnPaso(paso, datos);
   const falta = (k: string) => mostrarFaltas && faltas.includes(k);
-  const monto = datos.tieneDominio === "no" ? PLAN_CITAS.dominio : 0;
+  // Lo que pagará al aprobar por el dominio (hoy no paga nada).
+  const dominio = datos.tieneDominio === "no" ? PLAN_CITAS.dominio : 0;
 
   const siguiente = () => {
     if (faltas.length) {
@@ -339,37 +344,24 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locale, datos, trampa }),
       });
-      const d = (await r.json().catch(() => ({}))) as { url?: string; error?: string; guardado?: boolean };
-      if (d.url) {
-        window.location.href = d.url;
-        return;
-      }
-      if (r.status === 503 && d.guardado) {
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && d.ok) {
+        // Recibido: se borra el avance de este dispositivo y se muestra «Listo».
         try {
           localStorage.removeItem(CLAVE);
         } catch {
           /* nada */
         }
-        setError("sinPago");
-      } else {
-        setError("envio");
+        setHecho(true);
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+        return;
       }
+      setError("envio");
     } catch {
       setError("envio");
     }
     setEnviando(false);
   };
-
-  if (error === "sinPago") {
-    return (
-      <div role="status" className="svc-card p-6 text-center sm:p-8">
-        <p className="text-lg text-pretty">{t.sinPago}</p>
-        <a href={WHATSAPP_CITAS} target="_blank" rel="noopener noreferrer" className="citas-btn-sec mt-6">
-          {t.whatsapp}
-        </a>
-      </div>
-    );
-  }
 
   const progreso = Math.round((paso / TOTAL_PASOS) * 100);
 
@@ -675,8 +667,8 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
         {paso === 9 && (
           <>
             <div className="rounded-2xl border border-[#b98cff]/40 bg-[#7b2dff]/10 p-5 text-center">
-              <p className="text-2xl font-bold">{t.hoyPagas(monto)}</p>
-              <p className="mt-2 text-sm text-pretty text-judo-fog/75">{t.hoyNota(monto)}</p>
+              <p className="text-2xl font-bold">{t.hoyTitulo}</p>
+              <p className="mt-2 text-sm text-pretty text-judo-fog/75">{t.hoyNota(dominio)}</p>
             </div>
             <div>
               <h3 className="text-base font-bold">{t.resumen}</h3>
@@ -738,12 +730,36 @@ export default function CitasCuestionario({ locale, terminado = false }: { local
             <span />
           )}
           <button type="submit" className="svc-btn min-h-12 sm:w-auto sm:min-w-[16rem]" disabled={enviando}>
-            {paso < TOTAL_PASOS ? `${t.siguiente} →` : enviando ? t.enviando : monto > 0 ? t.enviarPago(monto) : t.enviarTarjeta}
+            {paso < TOTAL_PASOS ? `${t.siguiente} →` : enviando ? t.enviando : `${t.enviar} →`}
           </button>
         </div>
-        {paso === TOTAL_PASOS && <p className="-mt-2 text-center text-xs text-pretty text-judo-fog/50">{t.stripeNota}</p>}
+        {paso === TOTAL_PASOS && <p className="-mt-2 text-center text-xs text-pretty text-judo-fog/50">{t.nota}</p>}
       </form>
       <p className="mt-4 text-center text-xs text-judo-fog/45">{t.guardado}</p>
+    </div>
+  );
+}
+
+/** La pantalla de «Listo»: hoy no paga nada, el borrador llega en máximo 2 días. */
+function Listo({ t }: { t: DictCitas["form"] }) {
+  return (
+    <div role="status" className="svc-card p-6 text-center sm:p-10">
+      <Icono nombre="check" tamano={44} className="mx-auto text-[#b98cff]" />
+      <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t.listoTitulo}</h2>
+      <p className="mt-4 text-lg font-semibold" style={{ color: "var(--svc-luz)" }}>
+        {t.listoHoy}
+      </p>
+      <ul className="mx-auto mt-6 max-w-md space-y-3 text-left">
+        {t.listoTexto.map((x) => (
+          <li key={x} className="svc-check text-judo-fog/85">
+            {x}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-sm text-pretty text-judo-fog/60">{t.listoCorreo}</p>
+      <a href={WHATSAPP_CITAS} target="_blank" rel="noopener noreferrer" className="citas-btn-sec mt-6">
+        {t.whatsapp}
+      </a>
     </div>
   );
 }

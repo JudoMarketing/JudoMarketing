@@ -12,7 +12,7 @@ import { getSupabase } from "@/lib/supabase";
  */
 
 /** Los websites a los que se puede colgar un formulario. */
-export type SitioBreve = { id: string; name: string; domain: string | null };
+export type SitioBreve = { id: string; name: string; domain: string | null; status?: string };
 
 type Intake = {
   id: string;
