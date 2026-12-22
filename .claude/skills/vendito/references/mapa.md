@@ -22,6 +22,7 @@ hace falta. Si algo se mueve o nace, se actualiza aquí el mismo día.
 | Qué | Dónde |
 | --- | --- |
 | La Biblioteca Judo (todo lo terminado, los pedidos de Junior) | Artifact `https://claude.ai/artifact/4KiYxCkFTvDfuuQayTYJYr`; cómo se sube, `docs/BIBLIOTECA.md` |
+| El chat de videos (desde el 22 dic 2026 los videos y pedidos de la Biblioteca van en un chat aparte) | `docs/vendito/estudio-de-videos.md` |
 | Los videos (cada uno en su carpeta, con `armar.py`) | `scripts/video/` (`judo-phone-off-en` es «Count your yeses») |
 | Los carruseles | `scripts/carrusel/` |
 | La fábrica de videos | skill `judo-video-vertical` (`.claude/skills/`) |

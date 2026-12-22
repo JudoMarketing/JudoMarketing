@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
+  crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
+  marketing judomarketing». El chat de videos empieza por
+  `docs/vendito/estudio-de-videos.md`; el chat principal queda para el website.
+
 - **22 dic · «Cinco centavos» (JuditoADS), aprobado.** «Apruebo cinco
   centavos». Con la voz de Junior pareja («Yudito»), $40 al mes y «Mucho menos
   de lo que le pagarías a una compañía de ads management. Aquí lo haces tú.»
