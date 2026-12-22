@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Momentos del video «Judo Marketing: plan Citas» v6 «Dos recibos», anclados a la voz.
+"""Momentos del video «Judo Marketing: plan Citas» v7 «Dos recibos», anclados a la voz.
 
 Lee tiempos.json (voz.py) y escribe:
 - hf/assets/js/eventos.js  (window.EV: segundo de cada momento; lo usa video.js)
@@ -67,27 +67,30 @@ def main():
     ev["dur"] = d["duracion"]
     ev["recordatorio"] = rec
     # Cortes: cada escena empieza un poco antes de la primera palabra de su clip.
-    ev["c2"] = round(ini[2] - 0.12, 3)          # mismo plano: el titular se va, la impresora acelera y la cámara baja
+    ev["c2"] = round(ini[2] - 0.12, 3)          # mismo plano: «Sigue imprimiendo…», la impresora acelera y la cámara baja
     ev["c3"] = round(ini[3] - 0.22, 3)          # -> papel: el editor de plantillas
-    ev["c4"] = round(ini[4] - 0.24, 3)          # -> morado: la tarjeta de TU website (precio) en «hacemos»
-    ev["tel4"] = round(ev["con"] - 0.32, 3)     # entra el teléfono con el sitio real de Johan (empieza la grabación)
-    ev["c5"] = round(ini[5] - 0.26, 3)          # -> negro: acercamiento al calendario del sitio
+    ev["c4"] = round(ini[4] - 0.24, 3)          # -> morado: el teléfono alto con el sitio real de Johan (sin precio)
+    ev["tel4"] = ev["c4"]                       # la grabación empieza con el empuje
+    ev["c5"] = round(ini[5] - 0.26, 3)          # -> negro: el mismo teléfono sigue (calendario)
     # Toques de la grabación (grabar-sitio.cjs los usa tal cual): «Book an appointment»,
     # el día 22 y la hora 11:00 AM. Cada toque con la página quieta alrededor.
     ev["tb"] = round(ev["reservar"] + 0.04, 3)
-    ev["nav"] = round(ev["tb"] + 0.36, 3)        # la página cambia cuando el anillo ya se fue
-    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["nav"] + 1.0), 3)
-    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 1.05), 3)
-    ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.5), 3)     # -> 2:13 AM y vuelve el recibo largo
+    ev["nav"] = round(ev["tb"] + 0.36, 3)        # la página cambia (fundido de 8 cuadros) cuando el anillo ya se fue
+    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["nav"] + 1.3), 3)
+    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 0.95), 3)
+    ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.55), 3)     # -> 2:13 AM y vuelve el recibo largo
     if rec:
         ev["c6"] = round(ini[6] - 0.24, 3)      # -> papel: el texto 1 hora antes
-    ev["c7"] = round(ini[7] - 0.26, 3)          # -> morado: los dos recibos
-    ev["corte"] = round(ev["precio"] + 0.3, 3)  # las tijeras terminan de cortar
+    # 7. El recibo enorme entra imprimiendo; las tijeras cortan (dos golpes); en el
+    # «snip» final la impresora se calla; medio segundo de silencio; «¿El precio?».
+    ev["c7"] = round(ini[7] - 1.35, 3)          # voz.py deja 1.45 s desde el final real del clip anterior
+    ev["corte"] = round(ev["c7"] + 0.85, 3)     # el último «snip»: el papel se separa
+    ev["snip1"] = round(ev["corte"] - 0.4, 3)
     # El recibo largo vuelve en la escena 5 (rápido, frena en 0.7 s) e imprime la reserva;
     # el corto de la escena 7 imprime a 660 px/s y «Diseño $0» sale con «diseño».
-    ev["t5s"] = round(ev["reloj"] + 0.1, 3)
+    ev["t5s"] = round(ev["reloj"] + 0.3, 3)     # el recibo entra cuando el teléfono ya se fue
     ev["t5p"] = round(max(ev["t5s"] + 0.85, ev["manana_"] - 0.15), 3)
-    ev["t7p"] = round(max(ev["corte"] + 0.55, ev["diseno"] - (26 + 66 + 52 + 30 + 58) / 660), 3)
+    ev["t7p"] = round(max(ev["corte"] + 0.5, ev["diseno"] - (26 + 66 + 52 + 30 + 58) / 660), 3)
     ev["c8"] = round(ini[8] - 0.24, 3)          # -> negro: por qué hoy
     ev["c9"] = round(ini[9] - 0.3, 3)           # -> cierre
     ev["fin_u"] = round(fin[9], 3)
@@ -105,7 +108,7 @@ def main():
         (AQUI / "hf" / "assets" / "js" / "sitio.js").write_text("// Generado por escenas.py desde sitio.json (grabar-sitio.cjs).\nwindow.SITIO = " + json.dumps(sitio) + ";\n")
         h = re.sub(r'(id="sitio"[^>]*data-start=")[0-9.]+(" data-duration=")[0-9.]+', lambda m: m.group(1) + str(sitio["t0"]) + m.group(2) + str(round(sitio["dur"], 3)), h)
     idx.write_text(h)
-    for k in ["c2", "c3", "c4", "tel4", "c5", "tb", "nav", "t22", "thora", "reloj", "c6", "c7", "corte", "c8", "c9", "fin_u", "dur"]:
+    for k in ["c2", "c3", "c4", "tel4", "c5", "tb", "nav", "t22", "thora", "reloj", "c6", "c7", "snip1", "corte", "t7p", "c8", "c9", "fin_u", "dur"]:
         if k in ev:
             print(f"{k:11s} {ev[k]:6.2f}")
 

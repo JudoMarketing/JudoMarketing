@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mezcla de «Judo Marketing: plan Citas» v6 «Dos recibos»: voz + música + efectos.
+"""Mezcla de «Judo Marketing: plan Citas» v7 «Dos recibos»: voz + música + efectos.
 
 El mismo archivo sirve para español e inglés: los efectos se ponen en los
 momentos de eventos.json (escenas.py), que salen de las palabras de la voz, y
@@ -35,33 +35,36 @@ E = json.load(open(AQUI / "eventos.json"))
 SITIO = json.load(open(AQUI / "sitio.json"))
 TOQ = [SITIO["t0"] + q["t"] for q in SITIO["toques"]]
 
-# (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None[, velocidad])
+# (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None[, velocidad o None[, "seco"]])
+# "seco": termina con un fundido de 15 ms (la impresora que se calla con el «snip», el «snip» mismo).
 tA, tC = E["c2"] + 0.15, E["c2"] + 1.45      # la impresora pasa a 2x y a 4x (video.js)
 CUES = [
-    # 1 y 2. La impresora térmica no para: normal, más rápida y más rápida todavía; se apaga al cortar
+    # 1 y 2. La impresora térmica no para: normal, más rápida y más rápida todavía; se apaga en el corte a la escena 3
     (0.0, 0, "brrrt", 1, -9, 4.8), (4.72, 0, "brrrt", 2, -10, tA + 0.08 - 4.72),
     (tA - 0.04, 0, "brrrt", 1, -11, tC - tA + 0.12, 1.25), (tC - 0.04, 0, "brrrt", 2, -12, E["c3"] + 0.3 - tC, 1.5),
     # 3. Entra el papel; el plumón tacha
     (E["c3"], 0, "desliza", 1, -12, None), (E["toca"], -0.05, "desliza", 2, -6, None),
-    # 4. Entra la tarjeta; el $0 se estampa en «hacemos»; sube el teléfono; el toque en «Book an appointment»
-    (E["c4"], 0, "desliza", 2, -12, None), (E["hacemos"], 0.2, "sello", 2, -4, None),
-    (E["tel4"], 0, "desliza", 1, -13, None), (TOQ[0], -0.02, "toque", 1, -6, None),
+    # 4. Entra el teléfono alto con el sitio real; el toque en «Book an appointment»
+    (E["c4"], 0, "desliza", 2, -12, None), (TOQ[0], -0.02, "toque", 1, -6, None),
     # 5. Fondo negro; toques en el 22 y en 11:00 AM; el reloj; el recibo vuelve (frena) e imprime; los dos calendarios
-    (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -6, None), (TOQ[2], -0.02, "toque", 1, -5, None),
-    (E["reloj"], 0.12, "ding", 1, -9, None), (E["t5s"], 0, "brrrt", 2, -13, 0.75, 1.3),
+    (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -11, None), (TOQ[2], -0.02, "toque", 1, -5, None),
+    (E["reloj"], 0.3, "ding", 1, -9, None), (E["t5s"], 0, "brrrt", 2, -13, 0.75, 1.3),
     (E["t5p"], 0, "imprime", 1, -5, 0.55),
     (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
-    # 7. Entra el recibo largo; dos tijeretazos; cae la parte de abajo; el corto imprime; $60/mes; APROBADO
-    (E["c7"], 0, "desliza", 2, -12, None), (E["corte"], -0.42, "tijera", 1, -4, None), (E["corte"], -0.03, "tijera", 2, -3, None),
-    (E["corte"], 0.05, "desliza", 1, -14, None), (E["t7p"], 0, "imprime", 2, -5, 0.95),
-    (E["apruebas"], 0.14, "sello", 1, -3, None),
+    # 7. El recibo enorme entra imprimiendo rápido (la impresora acelera) y se calla en seco con el segundo «snip»;
+    # medio segundo de silencio (la música baja) y «¿El precio?». Después el corto imprime y cae APROBADO.
+    (E["c7"], 0, "brrrt", 1, -9, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
+    (E["snip1"], -0.02, "tijera", 2, -5, 0.13, None, "seco"), (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"),
+    (E["t7p"], 0, "imprime", 2, -11, 0.9), (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
-    (E["c8"], 0, "desliza", 1, -12, None), (E["formulario"], 0, "teclea", 1, -10, 0.7), (E["dias"], 0.12, "correo", 1, -7, None),
+    (E["c8"], 0, "desliza", 1, -12, None), (E["formulario"], 0, "teclea", 1, -10, 0.7), (E["dias"], 0.12, "correo", 1, -13, None),
     # 9. Cierre: el ticket con la dirección sale de la ranura
     (E["c9"], 0, "desliza", 2, -12, None), (E["c9"], 0.3, "imprime", 1, -7, 0.5), (E["c9"], 0.62, "ding", 3, -9, None),
 ]
 if E.get("recordatorio") and "c6" in E:
     CUES += [(E["c6"], 0, "desliza", 1, -12, None), (E["c6"], 0.45, "ding", 2, -7, None)]
+# El silencio antes de «¿El precio?»: la música baja 9 dB del «snip» a la primera palabra del clip 07.
+SILENCIO = (E["corte"], E["ini"]["7"])
 # La vuelta de la música: (segundo donde se salta, segundo al que vuelve, fundido cruzado).
 LAZO = (29.0, 12.2155, 1.5)
 # Efectos que cuentan algo: bajan poco bajo la voz.
@@ -114,21 +117,26 @@ def main():
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[mA][mB]")
     filt.append(f"[mA]atrim=0:{a_fin},asetpts=PTS-STARTPTS[mA1]")
     filt.append(f"[mB]atrim={b_ini}:{b_ini + DUR - T1 + XF + 1},asetpts=PTS-STARTPTS[mB1]")
-    filt.append(f"[mA1][mB1]acrossfade=d={XF}:c1=qsin:c2=qsin,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.6}:d=1.6,volume={g:.2f}dB[mus0]")
+    filt.append(f"[mA1][mB1]acrossfade=d={XF}:c1=qsin:c2=qsin,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.6}:d=1.6,volume={g:.2f}dB,"
+                f"volume='1-0.65*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
     labels, claves = [], []
-    for k, (t, dt, name, var, db, dmax, *vel) in enumerate(CUES):
+    for k, (t, dt, name, var, db, dmax, *extra) in enumerate(CUES):
+        vel = [extra[0]] if extra and extra[0] else []
+        seco = "seco" in extra
         f = SFX / f"{name}-{var}.mp3"
         inputs += ["-i", str(f)]
         idx = len(inputs) // 2 - 1
         ms = int(round((t + dt) * 1000))
         ini = inicio(f)
         gain = -20 - lufs(f) + db
-        trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.2)}:d=0.2" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
+        fo = 0.015 if seco else 0.2
+        trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - fo)}:d={fo}" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
         rate = f",asetrate={int(48000 * vel[0])},aresample=48000" if vel else ""
         if vel and dmax:   # la duración máxima se cuenta en el tiempo del video (ya acelerado)
             trim = f",atrim={ini}:{ini + dmax * vel[0]},asetpts=PTS-STARTPTS"
-            fin = f",afade=t=in:d=0.06,afade=t=out:st={max(0, dmax - 0.15)}:d=0.15"
+            fo = 0.015 if seco else 0.15
+            fin = f",afade=t=in:d=0.06,afade=t=out:st={max(0, dmax - fo)}:d={fo}"
         else:
             fin = ",afade=t=in:d=0.005" if name == "brrrt" else ""
         filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim}{rate}{fin},volume={gain:.2f}dB,adelay={ms}|{ms}[s{k}]")

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Portada de «Judo Marketing: plan Citas» v6 «Dos recibos»: el gancho con la marca.
+"""Portada de «Judo Marketing: plan Citas» v7 «Dos recibos»: el gancho con la marca.
+
+v7 (auditoría de la v6): el logo va sobre una placa oscura (#12111d) dentro de la
+franja lila, porque el logo plateado se perdía sobre el lila.
 
 Sale del cuadro del gancho cuando el total ya llegó a −$800/mes (titular, el
 recibo largo y la cuenta), sin subtítulos, con una placa de la marca: el logo
@@ -29,13 +32,14 @@ const { chromium } = require("playwright");
   await p.evaluate(() => document.fonts.ready.then(() => 1));
   await p.evaluate((t) => { window.__timelines.main.seek(t, false); return 1; }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    #tit1 { top: 296px !important; } #mundo1 { transform: translateY(40px) !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 1160px !important; }
-    .placa-p { position: absolute; left: 70px; width: 870px; top: 1306px; z-index: 300; display: flex; align-items: center; gap: 30px; padding: 24px 34px; border-radius: 40px;
+    #tit1 { top: 286px !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 900px !important; }
+    .placa-p { position: absolute; left: 70px; width: 940px; top: 1290px; z-index: 300; display: flex; align-items: center; gap: 28px; padding: 22px 30px; border-radius: 40px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
-    .placa-p img { width: 120px; flex: none; }
+    .placa-p .logo-p { flex: none; width: 150px; height: 132px; border-radius: 26px; background: #12111d; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+    .placa-p img { width: 118px; }
     .placa-p b { display: block; font: 800 60px/1.05 "PopX"; letter-spacing: -0.03em; }
-    .placa-p span { display: block; font: 700 40px "Inter"; margin-top: 8px; }` });
-  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<img src="assets/img/logo-blanco.png" alt=""><div><b>${a}</b><span>${c}</span></div>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
+    .placa-p span { display: block; font: 700 40px "Poppins"; margin-top: 8px; }` });
+  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<div class="logo-p"><img src="assets/img/logo-blanco.png" alt=""></div><div><b>${a}</b><span>${c}</span></div>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: out });
   await b.close();

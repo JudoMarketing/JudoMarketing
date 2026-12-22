@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Subtítulos de «Judo Marketing: plan Citas» v5 «Dos recibos»: tiempos de cada frase.
+"""Subtítulos de «Judo Marketing: plan Citas» v7 «Dos recibos»: tiempos de cada frase.
+
+v7: el subtítulo dice «incluso a las 2 de la mañana» (la voz dice «hasta a las
+dos de la mañana»; el número de palabras habladas va en la tupla).
 
 Lee tiempos.json (voz.py, tiempos por palabra de ElevenLabs ya en segundos
 del video). Cada frase entra cuando se dice su primera palabra y se queda
@@ -27,7 +30,7 @@ FRASES = {
         2: ["Te escriben de noche,", "contestas en la mañana,", "y ya reservaron *en otro lado.*"],
         3: ["Las apps te dan *una plantilla,*", "y armarla *te toca a ti.*"],
         4: ["Nosotros te hacemos *tu website.*", "Con tu nombre, tus servicios,", "y *listo para reservar.*"],
-        5: ["Tu cliente reserva *a cualquier hora,*", "hasta a las *2 de la mañana,*", "y cae en *tu calendario*", "*y en el suyo.*"],
+        5: ["Tu cliente reserva *a cualquier hora,*", ("incluso a las *2 de la mañana,*", 7), "y cae en *tu calendario*", "*y en el suyo.*"],
         6: ["Una hora antes,", "le llega *un texto.*"],
         7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "~y empiezan cuando *apruebas tu borrador.*"],
         8: ["Llenas un formulario corto,", "y en *máximo 2 días*", "te llega tu borrador."],

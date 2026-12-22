@@ -31,15 +31,17 @@ INICIO = 0.12          # la primera palabra entra aquí (el gancho ya se mueve d
 # v6 (22 dic): sin huecos muertos entre clips (dirección y auditoría de la v5:
 # 47.4 s contra unos 40). Silencio entre clips (fin de la última palabra ->
 # primera del siguiente); un poco más antes del precio y de la dirección.
-HUECO = 0.16
-HUECO_ESP = {"07": 0.22, "09": 0.22}
-COLA = 2.0             # el cierre queda quieto 2 s con la dirección después de la última palabra
+HUECO = 0.14
+# v7: antes de «¿El precio?» entra el recibo enorme, las tijeras lo cortan (el «snip»
+# seco) y queda medio segundo de silencio: 0.1 + 0.85 + 0.5 s desde el fin del clip 06.
+HUECO_ESP = {"07": 1.45, "09": 0.2}
+COLA = 1.6             # el cierre queda quieto 2 s con la dirección después de la última palabra
 # El gancho a 1.05 como máximo (v5 iba a 1.12); los demás, como estaban (no se acelera más).
 ATEMPO = {"01": 1.05, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}
 # Pausas largas dentro de una toma que se acortan (voz.md: «se acorta una pausa
 # larga dentro del silencio»): clip -> [(palabra después de la que va la pausa, pausa que queda en s)].
 # Se quita solo silencio medido (-45 dB), del medio, con fundidos de 10 ms.
-PAUSAS = {"01": [(6, 0.26)]}
+PAUSAS = {"01": [(6, 0.26)], "03": [(5, 0.2)], "04": [(4, 0.24)], "07": [(1, 0.36), (3, 0.28), (9, 0.22)]}
 
 
 def lufs(f):
