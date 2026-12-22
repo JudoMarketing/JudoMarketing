@@ -8,6 +8,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Video de Citas: guion v5 «Dos recibos» aprobado.** «Guion v5
+  aprobado». Es la dirección del director visual
+  (`scripts/video/judo-citas-es/guion-v5-dos-recibos.md`): un recibo largo de
+  lo que cuesta contestar tarde contra uno corto de $60, el sitio real de
+  Johan grande, «las apps te dan una plantilla», borrador en máximo 2 días.
+  Se hace en español («Junior v2») y en inglés («Junior English»). La escena
+  del recordatorio por texto se arma aparte para poder quitarla si no está
+  funcionando al publicar; sin «y en el suyo» hasta confirmar el calendario
+  del cliente.
 - **21 dic · El borrador de Citas llega en máximo 2 días.** «El draft lo
   reciben en máximo 2 días». Reemplaza «menos de 1 día» en la página, el
   cuestionario, los correos, el chat, llms.txt y los videos.
