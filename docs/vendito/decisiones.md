@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · «Dos recibos» en español, aprobado.** Con la voz pareja: «Excelente,
+  hazme el de inglés». Queda en la Biblioteca como aprobado; la versión en
+  inglés usa las mismas escenas y la voz «Junior English» con el mismo tono
+  parejo (`[confident]`, stability 0.7), llamado a judomarketing.net/booking-site.
+
 - **22 dic · La voz va pareja, en un punto medio.** Sobre «Dos recibos»: «Los
   visuales están bien, pero mi voz no me gusta, sube y baja mucho, no se siente
   natural. Empieza súper excitado y termina demasiado relajado. Necesito un
