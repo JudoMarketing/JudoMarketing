@@ -4,6 +4,7 @@ node_modules/
 # La voz clonada de Junior no va al repositorio público (se guarda en la Biblioteca)
 assets/audio/voz-*.mp3
 assets/audio/voz-tomas/
+assets/audio/voz-tomas-v5/
 assets/audio/mezcla.wav
 assets/audio/mezcla.m4a
 assets/audio/mezcla-sin-voz.wav

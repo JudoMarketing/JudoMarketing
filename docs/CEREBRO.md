@@ -2171,6 +2171,21 @@ las trampas técnicas.
     una solicitud. La placa del subtítulo lleva un borde que se vea sobre
     negro, morado y claro.
 
+- **Judo Citas ES v5: un cuadro con la escena nueva en su lugar antes de
+  cada empuje** (2026-12-22).
+  - Qué pasó: la escena nueva se hacía visible (`opacity: 1`) 0.01 s antes
+    de que empezara su empuje desde la derecha, y en ese instante seguía en
+    x = 0. En el render a 30 fps cayó un cuadro entero con la escena 7 ya
+    en su lugar antes del corte (un parpadeo). El teléfono del sitio real
+    tenía la misma trampa. La vista previa con `?t=` no lo mostraba; la
+    tira cuadro a cuadro del render real, sí. Además, la cuenta del gancho
+    tenía fondo al 97 % y el recibo blanco se transparentaba.
+  - Costó: un render completo más (unos 13 minutos), sin entregar nada malo.
+  - Regla: lo que entra con un empuje se pone visible en el mismo `set` que
+    su posición de partida fuera de cuadro (`{ opacity: 1, x: 1080 }`).
+    Una placa que tapa algo claro va opaca. Cada corte se mira en una tira
+    cuadro a cuadro del render real, de 0.1 s antes a 0.6 s después.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

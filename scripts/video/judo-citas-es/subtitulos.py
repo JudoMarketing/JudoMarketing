@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Subtítulos de «Judo Marketing: plan Citas»: tiempos de cada frase en el video.
+"""Subtítulos de «Judo Marketing: plan Citas» v5 «Dos recibos»: tiempos de cada frase.
 
-Copiado de delivery-rush-clientes-es/subtitulos.py. Lee tiempos.json (voz.py,
-tiempos por palabra de ElevenLabs ya en segundos del video). Cada frase entra
-cuando se dice su primera palabra y se queda hasta que entra la siguiente;
-ninguna dura menos de 0.8 s. Escribe hf/assets/js/subs.js.
+Lee tiempos.json (voz.py, tiempos por palabra de ElevenLabs ya en segundos
+del video). Cada frase entra cuando se dice su primera palabra y se queda
+hasta que entra la siguiente; ninguna dura menos de 0.8 s. Escribe
+hf/assets/js/subs.js. Si opciones.json quita el recordatorio, el clip 06 no
+está en tiempos.json y su frase no sale.
 
     python3 subtitulos.py
 
 FRASES[idioma][clip]: (texto, palabras habladas). Si el número no se da, es el
-número de palabras del texto. «$60» se dice «sesenta dólares» (2 palabras).
-*palabra* = resaltada. El clip 10 (la dirección) no lleva subtítulo: la barra
-del navegador la escribe en grande.
+número de palabras del texto. «$800» se dice «ochocientos» (1 palabra en
+español). *palabra* = resaltada. El clip 9 (la dirección) no lleva
+subtítulo: la dirección está escrita en grande.
 """
 import json
 from pathlib import Path
@@ -20,26 +21,25 @@ AQUI = Path(__file__).parent
 LANG = (AQUI / "idioma.txt").read_text().strip()
 FRASES = {
     "es": {
-        1: ["Son las *diez de la noche*", "y sigues *persiguiendo clientes.*"],
-        2: ["Somos de *Miami.*", "Aquí, el lento *se hunde.*"],
-        3: ["Te hacemos tu *website de citas.*", "Diseño: *cero dólares.*"],
-        4: ["Tu cliente *reserva*", "y la cita cae en *los dos calendarios.*"],
-        5: ["Una hora antes,", "le llega *un texto.*"],
-        6: ["¿Y cuánto *pagas?*"],
-        7: ["Solo el *hosting:*", ("*$60 al mes.*", 4)],
-        8: ["Empieza cuando *apruebas tu borrador.*"],
-        9: ["*Pídelo hoy:*", "llega en *menos de un día.*"],
+        1: ["¿Contestas tarde a *5 clientes* por semana?", "Son *$800 al mes* que se van."],
+        2: ["Te escriben de noche,", "contestas en la mañana,", "y ya reservaron *en otro lado.*"],
+        3: ["Las apps te dan *una plantilla,*", "y armarla *te toca a ti.*"],
+        4: ["Nosotros *te lo hacemos.*", "Con tu nombre, tus servicios,", "y *listo para reservar.*"],
+        5: ["Tu cliente reserva *a cualquier hora,*", "hasta a las *2 de la mañana,*", "y cae en *tu calendario*", "*y en el suyo.*"],
+        6: ["Una hora antes,", "le llega *un texto.*"],
+        7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "y empiezan cuando *apruebas tu borrador.*"],
+        8: ["Llenas un formulario corto,", "y en *máximo 2 días*", "te llega tu borrador."],
     },
+    # Inglés (guion v5): por revisar contra las palabras reales de las tomas de «Junior English».
     "en": {
-        1: ["It's *ten at night*", "and you're still *chasing clients.*"],
-        2: ["We're from *Miami.*", "Here, the slow ones *sink.*"],
-        3: ["We build your *booking website.*", "Design: *zero dollars.*"],
-        4: ["Your client *books,*", "and the appointment lands", "on *both calendars.*"],
-        5: ["One hour before,", "they get *a text.*"],
-        6: ["So, what do you *pay?*"],
-        7: ["Just the *hosting:*", ("*$60 a month.*", 4)],
-        8: ["It starts when you", "*approve your draft.*"],
-        9: ["*Order it today:*", "it arrives in *less than a day.*"],
+        1: ["Reply late to *5 clients* a week?", ("That's *$800 a month,* gone.", 6)],
+        2: ["They text at night.", "You answer in the morning.", "They already booked *somewhere else.*"],
+        3: ["Booking apps hand you *a template.*", "*The work is on you.*"],
+        4: ["We build it *for you:*", "your name, your services,", "*ready to book.*"],
+        5: ["Clients book *any time,*", ("even at *2 AM,*", 4), "and it lands in *your calendar*", "*and theirs.*"],
+        6: ["An hour before,", "they get *a text.*"],
+        7: ["The price?", "Design: *$0.*", ("Just *$60 a month* for hosting,", 6), "and it starts when you *approve your draft.*"],
+        8: ["Fill out a short form.", "Your draft arrives", ("in *2 days, max.*", 4)],
     },
 }[LANG]
 MIN = 0.8
@@ -52,6 +52,8 @@ def main():
         por_clip.setdefault(w["clip"], []).append(w)
     subs = []
     for clip, frases in FRASES.items():
+        if clip not in por_clip:
+            continue
         ws = por_clip[clip]
         fr = [(f, len(f.replace("*", "").split())) if isinstance(f, str) else f for f in frases]
         if sum(n for _, n in fr) != len(ws):

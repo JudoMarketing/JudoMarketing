@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Portada de «Judo Marketing: plan Citas»: un cuadro limpio (sin subtítulos) con el gancho.
+"""Portada de «Judo Marketing: plan Citas» v5 «Dos recibos»: el gancho con la marca.
 
-Sale del chat de la escena 1 (las tres burbujas en «Visto»), con el gancho
-«10 PM. Persiguiendo clientes.» bajado al recorte 4:5 del perfil (y 285 a 1635)
-y una placa con la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo).
+Sale del cuadro del gancho cuando el total ya llegó a −$800/mes (titular, el
+recibo largo y la cuenta), sin subtítulos, con una placa de la marca: el logo
+de Judo Marketing y la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo).
+Todo lo importante queda en el recorte 4:5 del perfil (y 285 a 1635).
 Levanta su propio servidor de hf/ y busca el segundo en eventos.json.
 
     python3 portada.py <salida.jpg>
@@ -22,17 +23,18 @@ const { chromium } = require("playwright");
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => console.log("LOG", m.text()));
-  await p.goto(url, { waitUntil: "load" });
+  await p.goto(url, { waitUntil: "domcontentloaded" });
   for (let i = 0; i < 60 && !(await p.evaluate(() => !!(window.__timelines && window.__timelines.main))); i++) await p.waitForTimeout(500);
   await p.evaluate(() => document.fonts.ready.then(() => 1));
-  await p.evaluate((t) => { window.__timelines.main.seek(t, false); }, parseFloat(t));
+  await p.evaluate((t) => { window.__timelines.main.seek(t, false); return 1; }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    .gancho { top: 330px !important; } .burbujas { top: 700px !important; }
-    .placa-p { position: absolute; left: 80px; right: 80px; top: 1290px; z-index: 300; text-align: center; padding: 30px 40px; border-radius: 44px;
+    #tit1 { top: 300px !important; } #mundo1 { transform: translateY(40px) !important; } #cuenta { top: 1140px !important; } #tapa1 { top: 1180px !important; }
+    .placa-p { position: absolute; left: 70px; width: 870px; top: 1370px; z-index: 300; display: flex; align-items: center; gap: 30px; padding: 24px 34px; border-radius: 40px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
-    .placa-p b { display: block; font: 700 64px/1.1 "Poppins"; letter-spacing: -1px; }
-    .placa-p span { display: block; font: 700 44px "Inter"; margin-top: 8px; }` });
-  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<b>${a}</b><span>${c}</span>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
+    .placa-p img { width: 120px; flex: none; }
+    .placa-p b { display: block; font: 800 60px/1.05 "PopX"; letter-spacing: -0.03em; }
+    .placa-p span { display: block; font: 700 40px "Inter"; margin-top: 8px; }` });
+  await p.evaluate(([a, c]) => { const d = document.createElement("div"); d.className = "placa-p"; d.innerHTML = `<img src="assets/img/logo-blanco.png" alt=""><div><b>${a}</b><span>${c}</span></div>`; document.getElementById("root").appendChild(d); }, [p1, p2]);
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: out });
   await b.close();
@@ -49,7 +51,7 @@ def main():
         time.sleep(1)
         with tempfile.TemporaryDirectory() as tmp:
             png = Path(tmp) / "portada.png"
-            subprocess.run(["node", "-e", FOTO, f"http://127.0.0.1:{port}/index.html", str(png), str(ev["c2"] - 0.05), *PLACA], check=True)
+            subprocess.run(["node", "-e", FOTO, f"http://127.0.0.1:{port}/index.html", str(png), str(ev["ochocientos"] + 0.75), *PLACA], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png), "-q:v", "2", str(salida)], check=True)
     finally:
         srv.terminate()

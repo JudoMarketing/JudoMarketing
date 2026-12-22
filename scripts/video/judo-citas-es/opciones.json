@@ -1,0 +1,4 @@
+{
+ "nota": "Interruptores del video v5. recordatorio: la escena del texto 1 hora antes (clip 06). Para quitarla: false y correr voz.py, escenas.py, subtitulos.py, mezcla.py, el render y armar.py.",
+ "recordatorio": true
+}

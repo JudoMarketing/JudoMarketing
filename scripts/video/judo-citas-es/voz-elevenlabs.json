@@ -1,16 +1,150 @@
 {
- "nota": "Voz del 21 dic 2026: eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, guion v3 aprobado, un clip por escena, dos tomas (a, b en el orden de session_ids).",
+ "nota": "Voz v5 «Dos recibos» del 22 dic 2026: eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, una llamada por clip con dos tomas (a, b en el orden de session_ids). Ninguna generación falló ni se repitió. El clip 05 ya lleva «y en el suyo» (Junior confirmó los dos calendarios el 22 dic). Los «:» del guion se leen como «.» o «,» (voz.md). La v1 (guion v3, 21 dic) queda en «v1».",
  "flow_id": "JZUDQIsa1o23cCopMreo",
+ "voice_id": "IoMqoP3UZzPfpNMmlicX",
+ "model_id": "eleven_v4",
+ "textos": {
+  "01": "[annoyed] ¿Contestas tarde a cinco clientes por semana? [frustrated] Son ochocientos al mes que se van.",
+  "02": "[knowingly] Te escriben de noche, contestas en la mañana, y ya reservaron en otro lado.",
+  "03": "[sarcastic] Las apps te dan una plantilla, y armarla te toca a ti.",
+  "04": "[confident] Nosotros te lo hacemos. [warmly] Con tu nombre, tus servicios, y listo para reservar.",
+  "05": "[excited] Tu cliente reserva a cualquier hora, hasta a las dos de la mañana, [confident] y cae en tu calendario y en el suyo.",
+  "06": "[calm] Una hora antes, le llega un texto.",
+  "07": "[curious] ¿El precio? [calm] Diseño, cero. Solo sesenta al mes de hosting, [reassuring] y empiezan cuando apruebas tu borrador.",
+  "08": "[friendly] Llenas un formulario corto, y en máximo dos días te llega tu borrador.",
+  "09": "[slowly] judomarketing punto net barra citas."
+ },
  "sesiones": {
-  "01": ["PQsord4nXKbdTFp6rwSF", "W3gb2tBIkGjaw0r6mOPw"],
-  "02": ["8NU0qBZITllvUVjFD4gn", "3CNNb1182bz0IbzLIBcc"],
-  "03": ["OSlgWarWQa2QZeyyvcF1", "FRPtLoWIDByEfCZMDOyU"],
-  "04": ["qn13TPmq98BSlbvcpt0L", "PvrNJ2O0H3hE8WOqnGZW"],
-  "05": ["CxYUVtLOrQ7dyfiggv2Z", "RnEsEu7qjRTCGhKiJxZd"],
-  "06": ["5zzpLLLLa14mmezFc5v4", "T1JimKYx3WBwwunyDXv6"],
-  "07": ["sfgJplOx8JxR5cW36Euj", "IbLr67XNel20wu8THMQC"],
-  "08": ["s2GAkliyLGiwI6aj38nu", "LHdGOoHZheJGseBbpDO8"],
-  "09": ["TXXihzGnGOWKZD5SBQ4O", "6iW0t5fQect568ZH9hrX"],
-  "10": ["ABqJSzNmlnVU9pfJbUWD", "3XPUrVbewIygNfvK0qPP"]
+  "01": [
+   "6adMuJHkbKcDDAUreR5a",
+   "hokimvdYfOPFytjeQlun"
+  ],
+  "02": [
+   "zg4APQ02yd23ZAo7DBUX",
+   "Oz4IlndrQrKN4Yvd7y5B"
+  ],
+  "03": [
+   "f7QCIy5oHsMOep8ZAys9",
+   "oBgtWqFFEnDBAZKfijlP"
+  ],
+  "04": [
+   "AHbxIYD9Wn4XYpQw7gU0",
+   "C45giPYXR3a1cOmUIILP"
+  ],
+  "05": [
+   "A27n7uikbjhGoq2L8sQn",
+   "b7xww8lCp4IGrkfPEWV8"
+  ],
+  "06": [
+   "bKPqsxt6fBxDe2BjJyHR",
+   "BWjGC2m3ExJXVamTH6oE"
+  ],
+  "07": [
+   "6RUEvr3lkyppQFNmpWmi",
+   "hXl72dZun9A606MQCU55"
+  ],
+  "08": [
+   "pUJo0B0LcSrocoxCHkG1",
+   "vhOULihI9C3f1Ge1Qz2P"
+  ],
+  "09": [
+   "cTKikwjdmhn1KqH3H8nA",
+   "fYauadjwnHGsF7PCZUU1"
+  ]
+ },
+ "generaciones": {
+  "01": [
+   "El8cKe8tdVBf8kk6Ze6v",
+   "bKTzOiO5QBj3d2DzpYSu"
+  ],
+  "02": [
+   "XxMxnEcFB8N69YOS65y3",
+   "w4J9KgenNCsrgHRLlHoO"
+  ],
+  "03": [
+   "Q8Qb8wNGdMUYxm7mjqNy",
+   "wdbhpnWTnDvCTDu254hg"
+  ],
+  "04": [
+   "lKl5imD1qMfrwMqmqvan",
+   "03bXZiY3hMaK0HL8XEf6"
+  ],
+  "05": [
+   "DKOPaYu7eQGdZGzVXEKP",
+   "H0cl756WDTnPnp0TaAui"
+  ],
+  "06": [
+   "ccgcU7Zs7hmI1c82kRJj",
+   "aTOHZ7HUpyr0q8Oa88jW"
+  ],
+  "07": [
+   "eU39xDNdURHYnq88ACzJ",
+   "406dlxEkWK7l7qXlbAdO"
+  ],
+  "08": [
+   "M2pT7VWkLOXsLLS5AqZv",
+   "8Ex5E4UGyKBGVoEehXer"
+  ],
+  "09": [
+   "4mxYexoN06B7JQDUFs8z",
+   "qqmiT89yAftFxf8OV4EC"
+  ]
+ },
+ "elegidas": {
+  "01": "a",
+  "02": "b",
+  "03": "a",
+  "04": "b",
+  "05": "a",
+  "06": "b",
+  "07": "a",
+  "08": "a",
+  "09": "b"
+ },
+ "v1": {
+  "nota": "Voz del 21 dic 2026: eleven_v4, voz «Junior v2» (IoMqoP3UZzPfpNMmlicX), español, guion v3 aprobado, un clip por escena, dos tomas (a, b en el orden de session_ids).",
+  "flow_id": "JZUDQIsa1o23cCopMreo",
+  "sesiones": {
+   "01": [
+    "PQsord4nXKbdTFp6rwSF",
+    "W3gb2tBIkGjaw0r6mOPw"
+   ],
+   "02": [
+    "8NU0qBZITllvUVjFD4gn",
+    "3CNNb1182bz0IbzLIBcc"
+   ],
+   "03": [
+    "OSlgWarWQa2QZeyyvcF1",
+    "FRPtLoWIDByEfCZMDOyU"
+   ],
+   "04": [
+    "qn13TPmq98BSlbvcpt0L",
+    "PvrNJ2O0H3hE8WOqnGZW"
+   ],
+   "05": [
+    "CxYUVtLOrQ7dyfiggv2Z",
+    "RnEsEu7qjRTCGhKiJxZd"
+   ],
+   "06": [
+    "5zzpLLLLa14mmezFc5v4",
+    "T1JimKYx3WBwwunyDXv6"
+   ],
+   "07": [
+    "sfgJplOx8JxR5cW36Euj",
+    "IbLr67XNel20wu8THMQC"
+   ],
+   "08": [
+    "s2GAkliyLGiwI6aj38nu",
+    "LHdGOoHZheJGseBbpDO8"
+   ],
+   "09": [
+    "TXXihzGnGOWKZD5SBQ4O",
+    "6iW0t5fQect568ZH9hrX"
+   ],
+   "10": [
+    "ABqJSzNmlnVU9pfJbUWD",
+    "3XPUrVbewIygNfvK0qPP"
+   ]
+  }
  }
 }

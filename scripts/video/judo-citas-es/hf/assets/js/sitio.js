@@ -1,2 +1,2 @@
 // Generado por escenas.py desde sitio.json (grabar-sitio.cjs).
-window.SITIO = {"boton": "RESERVAR", "frames": 155, "dur": 5.155, "toque": {"x": 823, "y": 1110, "w": 293, "h": 64}, "tBaja0": 0.55, "tBaja1": 2.5559999999999996};
+window.SITIO = {"sitio": "Johan Moreno Tailoring (/services \u2192 /appointment)", "t0": 13.677, "frames": 248, "dur": 8.267, "vw": 390, "vh": 670, "toques": [{"n": "reservar", "t": 4.651, "x": 195, "y": 301}, {"n": "dia", "t": 5.991, "x": 149, "y": 305}, {"n": "hora", "t": 6.776, "x": 314, "y": 450}], "scroll": {"Y1": 327, "Y2": 1610, "YC": 578, "S1": [2.218, 2.968], "S2": [3.5509999999999997, 4.3309999999999995], "S3": [5.0409999999999995, 5.691], "NAV": 4.7909999999999995}};
