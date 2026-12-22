@@ -36,8 +36,8 @@ HUECO = 0.14
 # seco) y queda medio segundo de silencio: 0.1 + 0.85 + 0.5 s desde el fin del clip 06.
 # v9 (dirección y auditoría de la v8): sin huecos sin voz. El clip 07 entra 0.4 s después del 06 (el «snip»
 # cae en ese respiro) y el 08 justo al terminar el 07; APROBADO sigue en pantalla mientras empieza el 08.
-HUECO_ESP = {"07": 0.4, "09": 0.14}
-COLA = 1.4             # v9: el cierre queda quieto desde que se subraya la dirección; 1.4 s después de la última palabra
+HUECO_ESP = {"03": 0.24, "07": 0.4, "09": 0.14}   # v11: el 03 entra 0.1 s más tarde («Las» no pisa «lado.»)
+COLA = 1.3             # v9: el cierre queda quieto desde que se subraya la dirección; 1.4 s después de la última palabra
 # El gancho a 1.05 como máximo (v5 iba a 1.12); los demás, como estaban (no se acelera más).
 ATEMPO = {"01": 1.05, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}
 # Pausas largas dentro de una toma que se acortan (voz.md: «se acorta una pausa

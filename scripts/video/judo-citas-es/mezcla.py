@@ -47,6 +47,7 @@ CUES = [
     (E["c3"], 0, "desliza", 1, -12, None), (E["toca"], -0.05, "desliza", 2, -6, None),
     # 4. Entra el teléfono alto con el sitio real; el toque en «Book an appointment»
     (E["c4"], 0, "desliza", 2, -12, None), (TOQ[0], -0.02, "toque", 1, -10, None),
+    (E["nav"], 0.0, "desliza", 2, -16, None),   # v11: la página nueva del sitio entra con un roce; tapa el hueco de la música (18.5 a 18.8)
     # 5. Fondo negro; toques en el 22 y en 11:00 AM; el reloj; el recibo vuelve (frena) e imprime; los dos calendarios
     (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -11, None), (TOQ[2], -0.02, "toque", 1, -5, None),
     (E["reloj"], 0, "ding", 1, -9, None), (E["zin5"], 0.05, "ding", 3, -8, None),
@@ -54,11 +55,11 @@ CUES = [
     (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
     # 7. v10: la impresora corre y se calla en seco con el «snip» en la ranura; el recibo largo cae y sale por
     # abajo (golpe sordo); el corto de Judo imprime a golpes con la voz; golpe suave en «cero»; APROBADO.
-    (E["c7"], 0, "brrrt", 1, -14, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
+    (E["c7"], 0, "brrrt", 1, -16, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
     (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.12, "sello", 2, -21, None),
-    (E["t7p"], 0, "imprime", 2, -18, 0.32), (E["diseno"], -0.1, "imprime", 1, -19, 0.22), (E["cero"], -0.03, "sello", 2, -16, None),
-    (E["sesenta"], -0.12, "imprime", 2, -18, 0.22), (E["sesenta"], 0.55, "imprime", 1, -20, 0.2), (E["sesenta"], 0.85, "imprime", 2, -20, 0.2),
-    (E["sesenta"], 1.15, "imprime", 1, -20, 0.2),
+    # v11: el corto imprime en dos ráfagas con un «brrt» corto cada una (las mismas de video.js, GOLPES7)
+    (E["diseno"], -0.45, "brrrt", 2, -19, 0.55, 1.6, "seco"), (E["cero"], -0.03, "sello", 2, -16, None),
+    (E["sesenta"], -0.12, "brrrt", 1, -19, 0.45, 1.6, "seco"),
     (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
     (E["c8"], 0, "desliza", 1, -12, None), (E["c8"], 0.35, "teclea", 1, -11, 0.95), (E["dias"], 0.12, "correo", 1, -13, None),
@@ -125,10 +126,12 @@ def main():
     inputs += ["-i", str(lazo)]
     m = len(inputs) // 2 - 1
     g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
-    g -= 3                               # v5: más baja y espaciada
+    g += 2                               # v5: más baja y espaciada; v11: 5 dB más (sigue unos 12 dB bajo la voz) para que los huecos no bajen de -30 dB
     filt.append(f"[{m}:a]afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.0}:d=1.0,volume={g:.2f}dB,"
-                f"volume='1-0.65*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame[mus0]")
-    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
+                f"volume='1-0.4*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame,"
+                # v11: la pista tiene un respiro propio entre 18.45 y 18.80 s (sin voz encima): se sube ahí unos 8 dB
+                f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max((18.84-t)/0.06,0),1)':eval=frame[mus0]")
+    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=220:makeup=1[mus]")
     labels, claves = [], []
     for k, (t, dt, name, var, db, dmax, *extra) in enumerate(CUES):
         vel = [extra[0]] if extra and extra[0] else []

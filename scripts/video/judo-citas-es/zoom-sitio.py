@@ -50,7 +50,7 @@ def main():
         dif = sum(abs(x - y) for x, y in zip(a, b)) / len(a)
         if dif > 1.5 and quieto(j / FPS) and quieto((j - 1) / FPS):
             saltos.append(j)
-    FUNDE, DESL = 6, 8
+    FUNDE, DESL = 6, 9
     navF = round(info["scroll"]["NAV"] * FPS)
     nav = min(saltos, key=lambda j: abs(j - navF)) if saltos else -1
     print("saltos de un cuadro (se funden):", [round(k / FPS + info["t0"], 2) for k in saltos])
@@ -62,13 +62,18 @@ def main():
             W, H = im.size
             ox, oy = z["ox"] * k, z["oy"] * k
             # El punto o queda fijo: un punto p de la salida viene de o + (p - o) / s.
+            orig = im
             im = im.transform((W, H), Image.AFFINE, (1 / s, 0, ox * (1 - 1 / s), 0, 1 / s, oy * (1 - 1 / s)), resample=Image.BICUBIC)
+            # v11: la barra fija del sitio no se acerca: queda quieta arriba (no aparece de golpe al alejarse)
+            hb = round(z.get("hdr", 0) * k)
+            if hb:
+                im.paste(orig.crop((0, 0, W, hb)), (0, 0))
         for j in saltos:
             if j == nav and j <= n < j + DESL:
-                # El cambio de página: la nueva entra deslizándose desde la derecha (8 cuadros), sin fantasmas.
+                # El cambio de página: la nueva entra deslizándose desde la derecha (9 cuadros), sin fantasmas.
                 prev = Image.open(fs[j - 1]).convert("RGB")
                 u = (n - j + 1) / DESL
-                e = 4 * u ** 3 if u < 0.5 else 1 - (-2 * u + 2) ** 3 / 2
+                e = 1 - (1 - u) ** 3            # v11: frena al final: los últimos cuadros no dejan una franja de la página vieja
                 W = im.size[0]; dx = round(W * e)
                 lienzo = Image.new("RGB", im.size)
                 lienzo.paste(prev.crop((dx, 0, W, im.size[1])), (0, 0))

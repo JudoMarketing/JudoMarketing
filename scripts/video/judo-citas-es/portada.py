@@ -32,7 +32,7 @@ const { chromium } = require("playwright");
   await p.evaluate(() => document.fonts.ready.then(() => 1));
   await p.evaluate((t) => { window.__timelines.main.seek(t, false); return 1; }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    #tit1 { top: 286px !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 900px !important; }
+    #tit1 { top: 286px !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 900px !important; height: 1100px !important; }
     .placa-p { position: absolute; left: 70px; width: 940px; top: 1290px; z-index: 300; display: flex; align-items: center; gap: 28px; padding: 22px 30px; border-radius: 40px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
     .placa-p .logo-p { flex: none; width: 150px; height: 132px; border-radius: 26px; background: #12111d; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }

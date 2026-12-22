@@ -67,7 +67,7 @@ em { font-style: normal; color: var(--lila2); }
 .rf { display: flex; align-items: center; padding: 0 36px; font: 700 42px/1 "JBM"; letter-spacing: -0.01em; white-space: nowrap; }
 .rf.chico { font-size: 40px; font-weight: 500; }
 .rf.chico36 { font-size: 36px; font-weight: 500; }   /* v7: el mismo margen que los demás renglones */
-.rf.marca { justify-content: center; font: 700 28px/1 "JBM"; letter-spacing: 0.02em; color: #6d4fb0; }
+.rf.marca { justify-content: center; font: 700 33px/1 "JBM"; letter-spacing: 0.02em; color: #6d4fb0; }
 .rf.cab { justify-content: center; font-weight: 800; letter-spacing: 0.04em; }
 .rf.cab.chico { font-weight: 700; }
 .rf.par { justify-content: space-between; gap: 20px; }
@@ -137,12 +137,12 @@ em { font-style: normal; color: var(--lila2); }
 .real b { border-radius: 0 0 16px 16px; padding-bottom: 12px; }
 .real b { display: block; font: 700 44px/1.1 "Poppins"; letter-spacing: -0.02em; color: #fff; margin-top: 0; }
 /* v10: el teléfono va de x 60 a 910 (zona de la app); v8: sigue más abajo del cuadro y sigue más abajo del cuadro: se corta en y=1320 con un borde corto */
-#tel { position: absolute; left: 60px; top: 378px; width: 850px; height: 952px; border-radius: 66px 66px 0 0; z-index: 30; opacity: 0;
+#tel { position: absolute; left: 60px; top: 438px; width: 850px; height: 902px; border-radius: 50px 50px 0 0; z-index: 30; opacity: 0;
   background: linear-gradient(160deg, #2b2840 0%, #0d0c15 60%); box-shadow: 0 50px 90px rgba(10, 4, 30, .55), inset 0 0 0 2px rgba(255, 255, 255, .14);
   -webkit-mask: linear-gradient(#000 calc(100% - 34px), transparent); mask: linear-gradient(#000 calc(100% - 34px), transparent); }
-#sitio { position: absolute; left: 74px; top: 392px; width: 822px; height: 928px; border-radius: 52px 52px 0 0; z-index: 31; opacity: 0; object-fit: cover; object-position: 50% 0%;
+#sitio { position: absolute; left: 74px; top: 452px; width: 822px; height: 868px; border-radius: 36px 36px 0 0; z-index: 31; opacity: 0; object-fit: cover; object-position: 50% 0%;
   -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
-#encima { position: absolute; left: 74px; top: 392px; width: 822px; height: 928px; border-radius: 52px 52px 0 0; overflow: hidden; z-index: 40; pointer-events: none; opacity: 0; }
+#encima { position: absolute; left: 74px; top: 452px; width: 822px; height: 868px; border-radius: 36px 36px 0 0; overflow: hidden; z-index: 40; pointer-events: none; opacity: 0; }
 .anillo { position: absolute; border-radius: 999px; opacity: 0; border: 7px solid var(--morado); background: transparent;
   box-shadow: 0 0 0 4px #fff, 0 0 0 12px rgba(123, 45, 255, .3); }
 .onda { position: absolute; border-radius: 999px; opacity: 0; border: 5px solid var(--morado); }
@@ -187,7 +187,7 @@ em { font-style: normal; color: var(--lila2); }
 #rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
 #tijeras { position: absolute; left: 0; top: 0; width: 440px; height: 264px; z-index: 8; transform-origin: 275px 132px; filter: drop-shadow(0 14px 16px rgba(10, 4, 30, .55)); }
 /* v9: los dos totales en la misma línea (y 1150): «−$800/mes» rojo a la izquierda y «$60/mes» a la derecha (x ≤ 940) */
-.total7 { position: absolute; top: 1166px; z-index: 6; font: 800 104px/1 "PopX"; letter-spacing: -0.05em; white-space: nowrap; }
+.total7 { position: absolute; top: 1166px; display: none; z-index: 6; font: 800 104px/1 "PopX"; letter-spacing: -0.05em; white-space: nowrap; }
 .total7 .m { display: block; overflow: hidden; padding: 0 6px 0.08em; }
 .total7 .m > span { display: block; }
 .total7 small { font: 800 54px/1 "PopX"; letter-spacing: -0.03em; }
@@ -202,8 +202,8 @@ em { font-style: normal; color: var(--lila2); }
 #empiezan em { color: var(--lila2); font-weight: 800; }
 #rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
 /* El sello: la palabra entera dentro del borde (v7: la «O» se salía) */
-#aprobado { position: absolute; left: 490px; top: 952px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
-  font: 800 60px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
+#aprobado { position: absolute; left: 664px; top: 1058px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
+  font: 800 54px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
 
 /* ---------- 8. Papel: el borrador en máximo 2 días ---------- */
 #s8 { z-index: 8; }
@@ -220,7 +220,7 @@ em { font-style: normal; color: var(--lila2); }
 .dia8 .bola { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 5px solid var(--morado); background: var(--papel); display: grid; place-items: center; position: relative; z-index: 2; }
 .dia8 .bola i { display: grid; place-items: center; }
 .hilo8 { position: absolute; left: 30px; top: 66px; width: 6px; height: 52px; border-radius: 3px; background: var(--morado); }
-#caja8 { position: absolute; left: 70px; width: 850px; top: 828px; height: 492px; border-radius: 30px; overflow: hidden; background: #fff;
+#caja8 { position: absolute; left: 70px; width: 848px; top: 828px; height: 492px; border-radius: 30px; overflow: hidden; background: #fff;
   box-shadow: 0 40px 70px rgba(22, 16, 31, .2), 0 0 0 3px rgba(22, 16, 31, .1); }
 .form8, .mini8 { position: absolute; inset: 0; }
 .form8 { padding: 32px 48px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
@@ -282,3 +282,23 @@ em { font-style: normal; color: var(--lila2); }
 /* v9: el recibo de la escena 5 sube desde su ranura (y=1082); arriba se pierde en un borde corto */
 .ventana.funde-arriba { -webkit-mask: linear-gradient(transparent 0, #000 44px); mask: linear-gradient(transparent 0, #000 44px); }
 .ventana.funde-abajo { -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent); mask: linear-gradient(#000 calc(100% - 40px), transparent); }
+
+/* v11: los rótulos del sitio de Johan, con la voz («TU NOMBRE», «TUS SERVICIOS», «LISTO PARA RESERVAR») */
+.rot4 { position: absolute; left: 60px; width: 850px; top: 378px; z-index: 32; display: flex; justify-content: center; pointer-events: none; }
+.rot4 span { font: 800 34px/1 "JBM"; letter-spacing: 0.06em; color: var(--negro); background: var(--lila2); padding: 10px 22px 11px; border-radius: 999px; box-shadow: 0 10px 26px rgba(10, 4, 30, .4); }
+/* v11: escena 7, los dos recibos en el mismo cuadro */
+/* v11: el brillo del morado más contenido en la escena del precio: el titular blanco queda a 4.8:1 o más en todo el fondo */
+#s7.f-morado { background: radial-gradient(ellipse 90% 60% at 20% 10%, #8a45ff 0%, rgba(138, 69, 255, 0) 70%), linear-gradient(170deg, #7b2dff 0%, #5a1fcc 100%); }
+#tit7, #tit7b { top: 250px; }
+#tit7b { font-size: 62px; line-height: 1.08; }
+#tit7b em { color: #fff; text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 8px; text-decoration-color: var(--lila2); }
+.placa7 { position: absolute; z-index: 6; background: var(--negro); border-radius: 22px; padding: 14px 24px 16px; box-shadow: 0 16px 34px rgba(10, 4, 30, .4); white-space: nowrap; }
+.placa7 .m { font: 800 74px/1 "PopX"; letter-spacing: -0.045em; }
+.placa7 small { font: 800 40px/1 "PopX"; letter-spacing: -0.02em; }
+.placa7 .rot7 { font: 700 26px/1 "JBM"; letter-spacing: 0.05em; margin-top: 8px; color: #e9e2f8; }
+#tot800 { left: 60px; right: auto; top: 1180px; color: var(--rojo); }
+#grande7 { left: 470px; right: auto; top: 1118px; color: #fff; text-align: left; }
+.recibo.estrecho .rf { padding: 0 22px; font-size: 40px; }
+.recibo.estrecho .rf.chico { font-size: 36px; }
+.recibo.estrecho .rf.chico36 { font-size: 35px; }
+.recibo.estrecho .ranura { left: -18px; right: -18px; }

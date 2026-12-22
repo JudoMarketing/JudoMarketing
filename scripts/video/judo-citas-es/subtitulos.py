@@ -33,7 +33,7 @@ FRASES = {
         4: ["Nosotros te hacemos *tu website.*", "Con tu nombre, tus servicios,", "y *listo para reservar.*"],
         5: ["Tu cliente reserva *a cualquier hora,*", "hasta a las *dos de la mañana,*", "y cae en *tu calendario*", "*y en el suyo.*"],
         6: ["Una hora antes,", "le llega *un texto.*"],
-        7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "~y empiezan cuando *apruebas tu borrador.*"],
+        7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "y empiezan cuando *apruebas tu borrador.*"],
         8: ["Llenas un formulario corto,", "y en *máximo 2 días*", "te llega tu borrador."],
     },
     # Inglés (guion v5): por revisar contra las palabras reales de las tomas de «Junior English».
@@ -44,7 +44,7 @@ FRASES = {
         4: ["We build it *for you:*", "your name, your services,", "*ready to book.*"],
         5: ["Clients book *any time,*", ("even at *2 AM,*", 4), "and it lands in *your calendar*", "*and theirs.*"],
         6: ["An hour before,", "they get *a text.*"],
-        7: ["The price?", "Design: *$0.*", ("Just *$60 a month* for hosting,", 6), "~and it starts when you *approve your draft.*"],
+        7: ["The price?", "Design: *$0.*", ("Just *$60 a month* for hosting,", 6), "and it starts when you *approve your draft.*"],
         8: ["Fill out a short form.", "Your draft arrives", ("in *2 days, max.*", 4)],
     },
 }[LANG]

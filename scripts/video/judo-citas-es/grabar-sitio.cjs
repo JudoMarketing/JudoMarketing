@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FPS = 30;
-const VW = 390, VH = 440, DSF = 3;   // v10: pantalla de 822 x 928 en el video (el teléfono termina en x 910)
+const VW = 390, VH = 412, DSF = 3;   // v11: pantalla de 822 x 868 en el video (x 74 a 896, y 452 a 1320)
 const DIA = '22', HORA = '11:00 AM';
 const ZOOM = 1.3;
 
@@ -111,7 +111,7 @@ const ZOOM = 1.3;
   const Y1 = Math.round(medio - (hdr + (VH - hdr) / 2));
   const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58));
   const zoom = { s: ZOOM, ox: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
-    oy: Math.round(medio - Y1), Z1, Z2 };
+    oy: Math.round(medio - Y1), Z1, Z2, hdr: Math.ceil(hdr) };
   let YC = 0;                                      // en /appointment, se mide al llegar
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const tramo = (t, a, b, y0, y1) => (t <= a ? y0 : t >= b ? y1 : y0 + (y1 - y0) * ease((t - a) / (b - a)));
