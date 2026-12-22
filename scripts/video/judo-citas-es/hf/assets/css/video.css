@@ -87,11 +87,11 @@ em { font-style: normal; color: var(--lila2); }
 /* El plano abierto: el piso (en el mundo del recibo) y el montón de rollos */
 .mundo .piso { left: -2400px; width: 5880px; height: 2600px; }
 .rollos { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 6; }
-.rollo { position: absolute; border-radius: 999px; transform-origin: 50% 100%; opacity: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 0.95em 0 1.1em;
-  font: 700 40px/1 "JBM"; color: rgba(22, 16, 31, .72); white-space: nowrap;
+.rollo { position: absolute; border-radius: 999px; transform-origin: 50% 100%; opacity: 0; display: flex; align-items: flex-start; justify-content: flex-start; gap: 30px; padding: 0 0.95em 0 1.1em;
+  font: 700 34px/1 "JBM"; color: rgba(22, 16, 31, .72); white-space: nowrap;
   background: linear-gradient(180deg, #b9ae9b 0%, #e9e2d4 16%, #fffdf8 40%, #faf6ee 62%, #e2dacb 84%, #a99e8a 100%);
   box-shadow: 0 14px 22px rgba(0, 0, 0, .42), inset 0 2px 0 rgba(255, 255, 255, .6); }
-.rollo span, .rollo b { display: block; transform: scaleY(.8); }
+.rollo span, .rollo b { display: block; transform: scaleY(.8); margin-top: 9px; }   /* v12: el texto en la franja de arriba, la que queda a la vista */
 .rollo b { color: var(--rojo-papel); font-weight: 800; }
 .rollo .rizo { position: absolute; top: 12%; height: 76%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, #d8cfbf 0 16%, #fbf8f1 17% 34%, #cbbfab 35% 40%, #fbf8f1 41% 60%, #cbbfab 61% 66%, #f3eee4 67% 100%);
@@ -159,10 +159,12 @@ em { font-style: normal; color: var(--lila2); }
 #puente5 { position: absolute; left: 60px; width: fit-content; top: 262px; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 16px 30px 16px 22px; border-radius: 999px; white-space: nowrap;
   background: var(--sup); border: 3px solid rgba(185, 140, 255, .6); font: 700 34px/1 "Poppins"; letter-spacing: -0.01em; color: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
 #tapa5 { position: absolute; left: 0; width: 1080px; top: 1010px; height: 910px; z-index: 4; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 70px); }
-.cals { position: absolute; left: 60px; width: 860px; top: 1104px; display: flex; gap: 22px; z-index: 6; }
-.calc { flex: 1; height: 210px; border-radius: 30px; padding: 28px 28px; background: var(--sup); border: 3px solid rgba(185, 140, 255, .45); box-shadow: 0 -20px 50px rgba(0, 0, 0, .55); }
-.calc .r { display: flex; align-items: center; gap: 12px; font: 700 36px/1.1 "Poppins"; color: #fff; white-space: nowrap; }
-.calc .h { font: 700 40px/1 "JBM"; color: #fff; margin-top: 28px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+/* v12: fichas más grandes bajo el recibo entero: la hora en grande, el día debajo */
+.cals { position: absolute; left: 60px; width: 860px; top: 1034px; display: flex; gap: 22px; z-index: 6; }
+.calc { flex: 1; height: 256px; border-radius: 30px; padding: 24px 26px; background: var(--sup); border: 3px solid rgba(185, 140, 255, .45); box-shadow: 0 -20px 50px rgba(0, 0, 0, .55); }
+.calc .r { display: flex; align-items: center; gap: 12px; font: 700 40px/1.1 "Poppins"; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+.calc .hora { font: 800 72px/1 "PopX"; letter-spacing: -0.03em; color: #fff; margin-top: 18px; white-space: nowrap; }
+.calc .h { font: 700 38px/1 "JBM"; color: #e9e2f8; margin-top: 14px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .calc .h .ok { width: 48px; height: 48px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; flex: none; }
 
 /* ---------- 6. El texto 1 hora antes: una tarjeta de papel (sin ícono ni hora) ---------- */
@@ -202,7 +204,7 @@ em { font-style: normal; color: var(--lila2); }
 #empiezan em { color: var(--lila2); font-weight: 800; }
 #rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
 /* El sello: la palabra entera dentro del borde (v7: la «O» se salía) */
-#aprobado { position: absolute; left: 664px; top: 1058px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
+#aprobado { position: absolute; left: 695px; top: 1094px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
   font: 800 54px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
 
 /* ---------- 8. Papel: el borrador en máximo 2 días ---------- */
@@ -266,8 +268,8 @@ em { font-style: normal; color: var(--lila2); }
 
 /* Subtítulos: un carril fijo (y 1354 a 1486, v8: 30 px más arriba), una placa por frase, siempre del mismo alto (132 px) */
 #caps { position: absolute; inset: 0; z-index: 200; pointer-events: none; }
-.cap { position: absolute; left: 60px; width: 860px; top: 1354px; height: 132px; display: flex; align-items: center; justify-content: center; opacity: 0; }
-.cap .pl { display: flex; align-items: center; justify-content: center; height: 132px; width: max-content; min-width: 360px; max-width: 860px; padding: 0 32px; border-radius: 14px; text-align: center;
+.cap { position: absolute; left: 60px; width: 860px; top: 1356px; height: 128px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.cap .pl { display: flex; align-items: center; justify-content: center; height: 128px; width: max-content; min-width: 360px; max-width: 860px; padding: 0 32px; border-radius: 14px; text-align: center;
   background: rgba(18, 17, 29, .85); box-shadow: 0 0 0 2px rgba(185, 140, 255, .45), 0 12px 30px rgba(0, 0, 0, .25);
   color: #fff; font: 700 50px/62px "Poppins"; letter-spacing: -0.5px; }
 .cap b { color: var(--lila2); font-weight: 700; white-space: nowrap; }
@@ -296,9 +298,14 @@ em { font-style: normal; color: var(--lila2); }
 .placa7 .m { font: 800 74px/1 "PopX"; letter-spacing: -0.045em; }
 .placa7 small { font: 800 40px/1 "PopX"; letter-spacing: -0.02em; }
 .placa7 .rot7 { font: 700 26px/1 "JBM"; letter-spacing: 0.05em; margin-top: 8px; color: #e9e2f8; }
-#tot800 { left: 60px; right: auto; top: 1180px; color: var(--rojo); }
-#grande7 { left: 470px; right: auto; top: 1118px; color: #fff; text-align: left; }
+#tot800 { left: 60px; right: auto; top: 1140px; color: var(--rojo); }
+.placa7 .ej7 { font: 700 24px/1 "JBM"; letter-spacing: 0.12em; color: #cbb6ff; margin-bottom: 8px; }   /* v12: la pérdida es un ejemplo */
+#grande7 { left: 470px; right: auto; top: 1172px; color: #fff; text-align: left; }
 .recibo.estrecho .rf { padding: 0 22px; font-size: 40px; }
 .recibo.estrecho .rf.chico { font-size: 36px; }
 .recibo.estrecho .rf.chico36 { font-size: 35px; }
+.recibo.estrecho .rf.c40 { font-size: 40px; font-weight: 600; }
+.recibo.estrecho .rf.par.c40 { font-weight: 700; }
+.recibo.estrecho .rf .marcador { left: 8px; right: 6px; }   /* v12: el lila cubre «Hosting $60/mes» entero */
+#rec7L .ventana { transform-origin: 0% 100%; }
 .recibo.estrecho .ranura { left: -18px; right: -18px; }

@@ -92,49 +92,49 @@ window.SUBS = [
 },
 {
 "t0": 26.262,
-"t1": 27.602,
+"t1": 27.614,
 "txt": "le llega *un texto.*",
 "clip": 6
 },
 {
-"t0": 27.602,
-"t1": 28.572,
+"t0": 28.102,
+"t1": 29.072,
 "txt": "¿El precio?",
 "clip": 7
 },
 {
-"t0": 28.572,
-"t1": 30.115,
+"t0": 29.072,
+"t1": 30.615,
 "txt": "Diseño: *$0.*",
 "clip": 7
 },
 {
-"t0": 30.115,
-"t1": 31.926,
+"t0": 30.615,
+"t1": 32.426,
 "txt": "Solo *$60 al mes* de hosting,",
 "clip": 7
 },
 {
-"t0": 31.926,
-"t1": 34.156,
+"t0": 32.426,
+"t1": 34.656,
 "txt": "y empiezan cuando *apruebas tu borrador.*",
 "clip": 7
 },
 {
-"t0": 34.167,
-"t1": 35.714,
+"t0": 34.667,
+"t1": 36.214,
 "txt": "Llenas un formulario corto,",
 "clip": 8
 },
 {
-"t0": 35.714,
-"t1": 37.223,
+"t0": 36.214,
+"t1": 37.723,
 "txt": "y en *máximo 2 días*",
 "clip": 8
 },
 {
-"t0": 37.223,
-"t1": 38.613,
+"t0": 37.723,
+"t1": 39.113,
 "txt": "te llega tu borrador.",
 "clip": 8
 }

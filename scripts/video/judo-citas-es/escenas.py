@@ -99,8 +99,10 @@ def main():
     # Por la misma ranura sale el corto de $60, el protagonista, a golpes con la voz: la cabecera en
     # «precio», «Diseño $0» en «diseño» (golpe en «cero»), «Hosting $60/mes» en «sesenta», las tres líneas
     # chicas después; APROBADO en «apruebas». El corte a la escena 8 llega con su voz («Llenas»).
-    ev["c7"] = round(ini[7] - 1.1, 3)
-    ev["corte"] = round(ev["c7"] + 0.83, 3)      # el «snip» (las tijeras ya están enteras en cuadro 0.25 s antes)
+    # v12: el corte a la escena 7 espera a que termine «le llega un texto» (nunca antes del 27.45); el «snip» llega
+    # cuando el empuje ya cubrió el cuadro, antes de «¿El precio?» (el clip 07 entra 0.9 s después del 06).
+    ev["c7"] = round(max(fin[6] + 0.04, 27.45) if 6 in fin else ini[7] - 1.1, 3)
+    ev["corte"] = round(ev["c7"] + 0.55, 3)      # el «snip»
     ev["snip1"] = ev["corte"]
     ev["cae"] = round(ev["corte"] + 0.42, 3)    # el recibo largo ya salió por abajo
     ev["t7p"] = round(max(ev["precio"], ev["corte"] + 0.3), 3)   # el corto empieza a salir
@@ -108,7 +110,7 @@ def main():
     # 5. El recibo largo vuelve con el corte (ranura arriba) e imprime el renglón morado; la cámara se acerca a él.
     ev["t5p"] = round(ev["reloj"] + 0.45, 3)
     ev["zin5"] = round(ev["t5p"] + 0.5, 3)
-    ev["zout5"] = round(max(ev["zin5"] + 0.9, ev["calendario"] - 0.6), 3)
+    ev["zout5"] = round(ev["zin5"] + 0.6, 3)   # v12: vuelve antes: las fichas de los calendarios quedan quietas 1.2 s
     ev["c9"] = round(ini[9] - 0.3, 3)           # -> cierre
     ev["fin_u"] = round(fin[9], 3)
     ev["ini"] = ini

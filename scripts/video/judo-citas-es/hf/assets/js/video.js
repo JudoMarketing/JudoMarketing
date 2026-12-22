@@ -48,9 +48,9 @@
   // renglones. «abajo»: la ranura arriba y el papel baja (lo nuevo queda junto a
   // la ranura); «arriba»: la ranura abajo y el papel sube. L = largo impreso (px
   // del recibo sin escalar). «escala» agranda el recibo entero (letra incluida).
-  const ALTO = { cab: 66, txt: 58, par: 58, sep: 30, chico: 52, chico36: 50, hueco: 140, marca: 56 };
+  const ALTO = { cab: 66, txt: 58, par: 58, sep: 30, chico: 52, chico36: 50, c40: 50, hueco: 140, marca: 56 };
   const PAD = 26;
-  const altoFila = (f) => (f[0] === "sep" ? ALTO.sep : f[0] === "hueco" ? (f[1] || ALTO.hueco) : f[0] === "marca" ? ALTO.marca : f[3] === "chico" ? ALTO.chico : f[3] === "chico36" ? ALTO.chico36 : f[0] === "cab" ? ALTO.cab : ALTO.txt);
+  const altoFila = (f) => (f[0] === "sep" ? ALTO.sep : f[0] === "hueco" ? (f[1] || ALTO.hueco) : f[0] === "marca" ? ALTO.marca : f[3] === "chico" ? ALTO.chico : f[3] === "chico36" ? ALTO.chico36 : f[3] === "c40" ? ALTO.c40 : f[0] === "cab" ? ALTO.cab : ALTO.txt);
   const htmlFila = (f) => {
     const [tipo, a = "", b = "", cls = ""] = f;
     if (tipo === "sep") return `<div class="rf sep" style="height:${ALTO.sep}px"><i></i></div>`;
@@ -88,7 +88,7 @@
   const Rollos = (padre, n, desde, FF = F, k0 = 1) => {   // FF: el piso de ese mundo; k0: escala de los anchos
     const caja = document.createElement("div"); caja.className = "rollos";
     caja.innerHTML = `<div class="sombra-rollos bg" style="top:${FF - 40}px"></div>` + ROLLOS.slice(0, n).map(([w0, h, dx, r, yb, lado], k, _, w = w0 * k0) =>
-      `<div class="rollo" style="left:${540 + dx * k0 - w / 2}px;width:${w}px;height:${h}px;top:${FF + yb - h}px;z-index:${40 - k};--r:${r}deg;padding-${lado > 0 ? "right" : "left"}:${Math.round(h * 1.05)}px;padding-${lado > 0 ? "left" : "right"}:${Math.round(h * 0.55)}px">` +
+      `<div class="rollo" style="left:${540 + dx * k0 - w / 2}px;width:${w}px;height:${h}px;top:${FF + yb - h}px;z-index:${40 - k};--r:${(r * 0.5).toFixed(2)}deg;padding-${lado > 0 ? "right" : "left"}:${Math.round(h * 1.05)}px;padding-${lado > 0 ? "left" : "right"}:${Math.round(h * 0.95)}px">` +   // v12: medio giro y el texto lejos de los extremos (nada partido)
       `<span>${X.rollo[(k + desde) % X.rollo.length]}</span><b>−$40</b><i class="rizo" style="${lado > 0 ? "right" : "left"}:${h * 0.12}px"></i></div>`).join("");
     padre.appendChild(caja);
     const els = [...caja.querySelectorAll(".rollo")];
@@ -155,17 +155,19 @@
   // Rótulos con la voz, entre la etiqueta y el teléfono (en el cuadro raíz: siguen al teléfono en la escena 5)
   const r4 = document.createElement("div"); r4.className = "rot4"; r4.innerHTML = X.rotulos4.map((r, i) => `<span id="r4-${i}" style="position:absolute;opacity:0">${r}</span>`).join(""); $("#root").insertBefore(r4, $("#sitio"));
 
+  // v12: las fichas de los calendarios más grandes: la hora en grande y el día debajo
+  const [DIA5, ...HH5] = X.calCita.split(" "), HORA5 = HH5.join(" ");
   // 5. Negro: el mismo teléfono (calendario) con el puente; después 2:13 AM, el recibo largo vuelve y los dos calendarios
   esc("s5", "f-negro", `<div id="puente5">${I.enlace("#b98cff", 40)}<span>${X.puente}</span></div><div id="mundo5"></div>
     <div id="reloj5"><span class="m"><span>${X.reloj}</span></span></div><div id="reservado" class="m"><span>${X.reservado}</span></div>
-    <div class="cals"><div class="calc" id="cal1"><div class="r">${I.cal("#b98cff", 44)} ${X.cal1}</div><div class="h"><span class="ok">${I.check("#fff", 28)}</span>${X.calCita}</div></div>
-      <div class="calc" id="cal2"><div class="r">${I.cal("#b98cff", 44)} ${X.cal2}</div><div class="h"><span class="ok">${I.check("#fff", 28)}</span>${X.calCita}</div></div></div>`);
+    <div class="cals">${[X.cal1, X.cal2].map((c, i) => `<div class="calc" id="cal${i + 1}"><div class="r">${I.cal("#b98cff", 44)} ${c}</div><div class="hora">${HORA5}</div><div class="h"><span class="ok">${I.check("#fff", 28)}</span>${DIA5}</div></div>`).join("")}</div>`);
   // v10: el recibo largo vuelve con dos renglones rojos ya impresos, colgando de su ranura (arriba, como en
   // todo el video), y la impresora agrega el renglón morado junto a la ranura; la cámara se acerca a él.
-  const S5 = 1.0, X5 = 160, RAN5 = 600, VEN5 = (1084 - RAN5) / S5;
-  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X5, ranuraY: RAN5, ancho: 760, escala: S5, ventana: VEN5,
-    bloques: [...perdidas(2, 14).map(bloquePerdida), [...X.reserva.map((f) => f), ["sep"]]] });
-  rec5.ven.classList.add("funde-abajo");
+  // v12: un solo renglón rojo y el morado: el recibo se ve entero y termina en su borde dentado (nunca a media línea).
+  const S5 = 1.0, X5 = 160, RAN5 = 600;
+  const B5 = [...perdidas(1, 14).map(bloquePerdida), [...X.reserva.map((f) => f), ["sep"]]];
+  const VEN5 = PAD * 2 + B5.flat().reduce((a, f) => a + altoFila(f), 0) + 24;
+  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X5, ranuraY: RAN5, ancho: 760, escala: S5, ventana: VEN5, bloques: B5 });
   const H_RES = X.reserva.reduce((s, f) => s + altoFila(f), 0) + ALTO.sep;
   // 6. Papel: el texto 1 hora antes (se puede quitar): una tarjeta de papel con el nombre del negocio
   if (REC) esc("s6", "f-papel", `<div class="aviso6" id="aviso6"><div class="rot">${X.smsRot}</div><div class="sep"></div>
@@ -187,16 +189,19 @@
   esc("s7", "f-morado", `<div id="mundo7" class="mundo"></div><div id="rendija"></div>${TIJ_SVG}
     <div class="tit" id="tit7">${lineas([X.precio])}</div>
     <div class="tit" id="tit7b">${lineas(X.empiezan)}</div>
-    <div class="placa7" id="tot800"><div class="m"><span>${X.total800}<small>${X.totalSuf}</small></span></div><div class="rot7">${X.lado1}</div></div>
+    <div class="placa7" id="tot800"><div class="ej7">${X.ej7}</div><div class="m"><span>${X.total800}<small>${X.totalSuf}</small></span></div><div class="rot7">${X.lado1}</div></div>
     <div class="placa7" id="grande7"><div class="m"><span>${X.grande}<small>${X.grandeSuf}</small></span></div><div class="rot7">${X.lado2}</div></div>
     <div id="aprobado">${X.aprobado}</div>`);
-  // El mundo del recibo largo a 0.455x: el papel va de x 60 a 440, la ranura en y=410 y el piso en y=1160.
+  // El mundo del recibo largo a 0.455x: el papel va de x 60 a 440, la ranura en y=410 y el piso en y=1120 (v12: la placa lleva «EJEMPLO»).
   const mundo7 = $("#mundo7");
-  const S7 = 0.455, TX7 = 60 - S7 * X1, TY7 = 410 - S7 * RAN1, F7 = (1160 - TY7) / S7, VEN7 = (F7 - RAN1) / S1;
+  const S7 = 0.455, TX7 = 60 - S7 * X1, TY7 = 410 - S7 * RAN1, F7 = (1120 - TY7) / S7, VEN7 = (F7 - 410 - RAN1) / S1;   // v12: el papel entra en el montón (termina detrás del rollo de arriba: nada asoma entre los rollos)
   mundo7.style.transform = `translate(${TX7}px, ${TY7}px) scale(${S7})`;
   piso(mundo7, F7);
   const rec7L = Recibo({ id: "rec7L", padre: mundo7, x: X1, ranuraY: RAN1, ancho: 760, escala: S1, ventana: VEN7, corte: false, bloques: perdidas(10, 15).map(bloquePerdida) });
   const rollos7 = Rollos(mundo7, 10, 1, F7, 0.85);
+  // v12: el corte se ve: el pedazo que cae tiene el borde de arriba dentado y en la ranura queda un cabo dentado.
+  rec7L.papel.classList.add("corte-arriba");
+  const cabo7 = document.createElement("div"); cabo7.className = "papel corte-abajo cabo7"; cabo7.style.cssText = "height:70px;opacity:0;z-index:2"; rec7L.el.appendChild(cabo7);
   // Corre (la impresora sigue) hasta el «snip»; entonces cae 220 px del recibo sobre el montón (9 cuadros), rebota
   // (9 cuadros) y se queda; al caer se forma un rollo más. La ranura vacía se va hacia arriba.
   const CAE7 = 220;
@@ -206,13 +211,14 @@
     return rec7L.H + CAE7 * p2in(u1) - 26 * Math.sin(Math.PI * u2) * (1 - u2);
   };
   // Tijeras (1.25x), enteras dentro del cuadro: esperan abiertas a la derecha del papel, cierran una vez barriendo el
-  // corte a la altura de la ranura (el eje va de x 640 a 400) y se van por la derecha en 10 cuadros, apagándose.
+  // corte a la altura de la ranura (el eje va de x 640 a 400) y v12: se van hacia arriba, opacas, en 8 cuadros (nunca un fantasma).
   const TJS = 1.25, Y_CORTE = 410 + 30, TJ1 = E.corte - 0.3;
-  const tijX = (t) => (t < TJ1 ? 640 : t <= E.corte ? lerp(640, 400, p1io((t - TJ1) / (E.corte - TJ1))) : lerp(400, 1000, gsap.parseEase("sine.in")(clamp((t - E.corte - 0.1) / 0.34, 0, 1))));
-  const tijOp = (t) => 1 - clamp((t - E.corte - 0.14) / 0.3, 0, 1);
-  // El recibo corto: x 470 a 875, ranura en y=560; la cola en blanco es solo el aire del sello. Dos golpes de impresora: la cabecera y
+  const sIn = gsap.parseEase("sine.in"), uTij = (t) => sIn(clamp((t - E.corte - 0.05) / 0.27, 0, 1));
+  const tijX = (t) => (t < TJ1 ? 640 : t <= E.corte ? lerp(640, 400, p1io((t - TJ1) / (E.corte - TJ1))) : lerp(400, 560, uTij(t)));
+  const tijY = (t) => (t <= E.corte ? Y_CORTE : lerp(Y_CORTE, -260, uTij(t)));
+  // El recibo corto: x 470 a 920, ranura en y=540; la cola en blanco es solo el aire del sello. Dos golpes de impresora: la cabecera y
   // «Diseño $0» en «diseño»; el resto en «sesenta». El papel crece hacia abajo con la letra quieta.
-  const X7 = 470, RAN7 = 560, ANCHO7 = 450, S7C = 0.9;   // 405 px de ancho, letra de 36 px; empieza más abajo y termina antes: es el corto
+  const X7 = 470, RAN7 = 540, ANCHO7 = 450, S7C = 1;   // v12: x 470 a 920, letra mono de 40 px; empieza más abajo y termina antes: es el corto
   const rec7 = Recibo({ id: "rec7", padre: "#s7", x: X7, ranuraY: RAN7, ancho: ANCHO7, escala: S7C, ventana: 700, corte: true, bloques: X.recCorto.map((f) => [f]).reverse(), clase: "corto estrecho" });
   rec7.el.style.zIndex = 4;
   const altos7 = X.recCorto.map(altoFila);
@@ -294,11 +300,12 @@
     // 7: el recibo largo corre, se corta, cae sobre su montón y se queda; las tijeras y la rendija del corte
     rec7L.papel.style.transform = `translateY(${rec7L.y(L7(t)).toFixed(2)}px)`;
     rollos7.pinta(t < E.corte + 0.3 ? 9 * CAP - 5 : 9 * CAP - 5 + 700 * (t - E.corte - 0.3));
-    rec7L.el.querySelector(".ranura").style.transform = `translateY(${(-1400 * p2in(clamp((t - E.corte - 0.3) / 0.4, 0, 1))).toFixed(1)}px)`;
+    // v12: la ranura se queda; el pedazo cae inclinándose a la izquierda sobre su montón; el cabo dentado queda en la ranura
+    rec7L.ven.style.transform = `rotate(${(-3 * p2in(clamp((t - E.corte - 0.02) / 0.3, 0, 1))).toFixed(3)}deg)`;
+    cabo7.style.opacity = t >= E.corte ? "1" : "0";
     const x = tijX(t);
-    tij.style.transform = `translate(${(x - 275).toFixed(2)}px, ${(Y_CORTE - 132).toFixed(2)}px) scale(${TJS})`;
-    tij.style.opacity = tijOp(t).toFixed(3);
-    const der = 440, r0 = clamp(x, 60, der), opR = t < TJ1 ? 0 : t <= E.corte ? 1 : clamp(1 - (t - E.corte) / 0.2, 0, 1);
+    tij.style.transform = `translate(${(x - 275).toFixed(2)}px, ${(tijY(t) - 132).toFixed(2)}px) scale(${TJS})`;
+    const der = 440, r0 = clamp(t <= E.corte ? x : 60, 60, der), opR = t < TJ1 ? 0 : t <= E.corte ? 1 : clamp(1 - (t - E.corte) / 0.2, 0, 1);
     rend.style.cssText = `left:${r0.toFixed(1)}px;top:${(Y_CORTE - 3).toFixed(1)}px;width:${(der - r0).toFixed(1)}px;opacity:${opR.toFixed(3)}`;
     // 7: el corto sale a golpes, el papel crece hacia abajo
     rec7.papel.style.transform = "translateY(0px)";
@@ -329,15 +336,15 @@
   // ---- 3. Las apps: el editor sin marca, el cursor perdido y el plumón ----
   empuja("#s12", "#s3", E.c3, "derecha");
   mascara("#tit3", E.c3 + 0.06);
-  const ruta = [[700, 1200], [560, 860], [420, 740], [780, 780], [620, 950], [340, 1020], [560, 1130], [820, 920], [480, 820]];
+  const ruta = [[700, 1180], [300, 1060], [760, 1010], [120, 900], [420, 1100], [780, 1080]];   // v12: se pierde por las zonas vacías (nunca se queda sobre «Arrastra… aquí»)
   tl.set("#cursor", { x: ruta[0][0], y: ruta[0][1], opacity: 0, scale: 1.5, transformOrigin: "0% 0%" }, 0);
   tl.to("#cursor", { opacity: 1, duration: 0.25 }, E.c3 + 0.5);
-  const tR0 = E.c3 + 0.65, tR1 = E.toca - 0.1, dR = (tR1 - tR0) / (ruta.length - 1);
+  const tR0 = E.c3 + 0.65, tR1 = E.armarla - 0.1, dR = (tR1 - tR0) / (ruta.length - 1);
   ruta.slice(1).forEach((p, i) => tl.to("#cursor", { x: p[0], y: p[1], duration: dR, ease: "sine.inOut" }, tR0 + i * dR));
   const trazo = $("#trazo");
   const largoTrazo = 1180;
   tl.set(trazo, { attr: { "stroke-dasharray": largoTrazo, "stroke-dashoffset": largoTrazo } }, 0);
-  tl.to(trazo, { attr: { "stroke-dashoffset": 0 }, duration: 0.36, ease: "power1.inOut" }, E.toca - 0.05);
+  tl.to(trazo, { attr: { "stroke-dashoffset": 0 }, duration: 0.36, ease: "power1.inOut" }, E.armarla - 0.05);   // v12: el tachón cae en «armarla»
 
   // ---- 4. El sitio real: el teléfono entra con el empuje y la grabación corre de un tirón ----
   empuja("#s3", "#s4", E.c4, "derecha");
@@ -369,11 +376,13 @@
   tl.set("#mundo5", { opacity: 0 }, 0);
   tl.set("#mundo5", { opacity: 1 }, E.reloj);
   // v10: el pago del gancho: la cámara se acerca 1.2x al renglón morado (ding) y vuelve antes de las tarjetas.
-  tl.fromTo("#mundo5", { scale: 1 }, { scale: 1.2, duration: 0.4, ease: "power2.out", transformOrigin: "740px 684px", immediateRender: false }, E.zin5);
+  tl.fromTo("#mundo5", { scale: 1 }, { scale: 1.15, duration: 0.4, ease: "power2.out", transformOrigin: "740px 684px", immediateRender: false }, E.zin5);   // v12: 1.15x, la ranura queda dentro del cuadro
   tl.to("#mundo5", { scale: 1, duration: 0.4, ease: "power2.inOut", transformOrigin: "740px 684px" }, E.zout5);
   tl.set(["#cal1", "#cal2"], { opacity: 0 }, 0);
-  tl.fromTo("#cal1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.38, ease: sale, immediateRender: false }, Math.max(E.calendario - 0.2, E.zout5 + 0.3));
-  tl.fromTo("#cal2", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.38, ease: sale, immediateRender: false }, Math.max(E.calendario + 0.1, E.suyo - 0.3));
+  // v12: las dos fichas entran en 8 cuadros cada una, juntas en «calendario», y quedan quietas 1.2 s; la del cliente se marca en «suyo».
+  const tCal = Math.max(E.calendario - 0.2, E.zout5 + 0.3);
+  tl.fromTo("#cal1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.27, ease: sale, immediateRender: false }, tCal);
+  tl.fromTo("#cal2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.27, ease: sale, immediateRender: false }, tCal + 0.16);
   tl.to("#cal2", { borderColor: "rgba(185, 140, 255, 1)", duration: 0.3, ease: "sine.inOut" }, E.suyo - 0.05);
 
   // ---- 6. El texto 1 hora antes (si está): la tarjeta de papel ya viene en el empuje ----
@@ -400,6 +409,10 @@
   mascara("#tit7", E.precio + 0.05);
   tl.to("#tit7", { opacity: 0, duration: 0.27, ease: "sine.inOut" }, E.empiezan - 0.3);
   mascara("#tit7b", E.empiezan - 0.05, 0.14);
+  // v12: la ranura del corto aparece cuando las tijeras ya se fueron (nada se encima)
+  const ran7 = rec7.el.querySelector(".ranura");
+  tl.set(ran7, { opacity: 0 }, 0);
+  tl.to(ran7, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, E.corte + 0.3);
   // Las placas al pie de cada recibo
   tl.set(["#tot800", "#grande7"], { opacity: 0 }, 0);
   tl.fromTo("#tot800", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.36, ease: sale, immediateRender: false }, E.corte + 0.5);
@@ -423,7 +436,10 @@
   tl.set(["#cero8", "#hilo8", "#ok1", "#ok2", "#tag8"], { opacity: 0 }, 0);
   tl.fromTo("#cero8", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.38, ease: sale, immediateRender: false }, E.c8 + 0.32);
   tl.set("#dia1 .m > span", { yPercent: 140 }, 0);
-  tl.set("#dia2", { opacity: 0.42 }, 0);   // v10: «Día 2» está desde el principio, en gris, y se marca en «días»
+  // v12: «Día 2» está desde el principio como «lo que sigue»: gris oscuro (≥ 4.5:1 sobre el papel) y el círculo punteado; se marca en «días».
+  tl.set("#dia2", { opacity: 1 }, 0);
+  tl.set(["#dia2 .m > span", "#dia2 b"], { color: "#5f5866" }, 0);
+  tl.set("#bola2", { borderColor: "#8a8290", borderStyle: "dashed" }, 0);
   // v9: «Día 1» entra con la escena (la voz ya dice «formulario»); el formulario se llena y se marca.
   tl.fromTo("#dia1 .m > span", { yPercent: 140 }, { yPercent: 0, duration: 0.4, ease: sale, immediateRender: false }, E.c8 + 0.12);
   const nF = X.form.length, tF0 = E.c8 + 0.35, dF = 0.32;
@@ -432,7 +448,9 @@
   tl.to("#bola1", { backgroundColor: "#7b2dff", borderColor: "#7b2dff", duration: 0.3, ease: "sine.inOut" }, tOk1);
   tl.fromTo("#ok1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: sale, immediateRender: false }, tOk1 + 0.05);
   tl.fromTo("#hilo8", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.4, ease: "power1.inOut", transformOrigin: "50% 0%", immediateRender: false }, tOk1 + 0.25);
-  tl.to("#dia2", { opacity: 1, duration: 0.3, ease: "sine.inOut" }, E.dias - 0.1);
+  tl.to("#dia2 .m > span", { color: "#16101f", duration: 0.3, ease: "sine.inOut" }, E.dias - 0.1);
+  tl.to("#dia2 b", { color: "#7b2dff", duration: 0.3, ease: "sine.inOut" }, E.dias - 0.1);
+  tl.set("#bola2", { borderStyle: "solid" }, E.dias + 0.15);
   tl.fromTo("#ok2", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: sale, immediateRender: false }, E.dias + 0.2);
   tl.to("#bola2", { backgroundColor: "#7b2dff", borderColor: "#7b2dff", duration: 0.3, ease: "sine.inOut" }, E.dias + 0.15);
   // Día 2: el formulario se va a la izquierda y entra la miniatura del borrador (las dos opacas), con «Ejemplo».
@@ -469,9 +487,13 @@
   const T = SUBS.map((s, i, all) => {
     const next = all[i + 1];
     let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? Math.min(next.t0, s.t1 + 0.6) : Math.min(s.t1 + 0.5, next.t0);
+    // v12: la última frase de una escena se va con su escena (no se queda sobre la siguiente)
+    const corteFin = next && next.clip !== s.clip ? CORTES.find((c) => c > s.t0 + 0.3 && c < end) : undefined;
+    if (corteFin !== undefined) end = Math.min(end, corteFin + 0.2);
     // v11: un subtítulo que empieza durante un barrido espera a que la escena nueva cubra el cuadro
     const enBarrido = CORTES.find((c) => s.t0 > c - 0.05 && s.t0 < c + 0.42);
-    return { s, t0: enBarrido !== undefined ? enBarrido + 0.42 : s.t0, end: Math.min(end, E.c9 + 0.32) };   // «te llega tu borrador.» llega hasta el 38.35 o más
+    // v12: el de la primera frase de una escena entra con la voz (0.05 s después a lo sumo; legible antes de 0.15 s), aunque el empuje siga
+    return { s, t0: enBarrido !== undefined ? Math.max(s.t0, Math.min(enBarrido + 0.42, s.t0 + 0.05)) : s.t0, end: Math.min(end, E.c9 + 0.32) };
   });
   const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06 && T[i + 1].s.clip === T[i].s.clip;
   T.forEach(({ s, t0, end }, i) => {

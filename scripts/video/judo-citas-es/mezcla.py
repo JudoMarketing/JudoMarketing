@@ -72,6 +72,8 @@ if E.get("recordatorio") and "c6" in E:
 SILENCIO = (E["corte"], E["ini"]["7"])
 # La vuelta de la música: (segundo donde se salta, segundo al que vuelve, fundido cruzado).
 LAZO = (29.0, 12.2155, 1.5)
+# v12: la música baja sola bajo la voz (umbral, razón) para quedar unos 10 a 12 dB debajo mientras habla.
+SC_MUS = (0.015, 5)
 # Efectos que cuentan algo: bajan poco bajo la voz.
 CLAVE = {"sello", "tijera"}
 
@@ -126,12 +128,14 @@ def main():
     inputs += ["-i", str(lazo)]
     m = len(inputs) // 2 - 1
     g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
-    g += 2                               # v5: más baja y espaciada; v11: 5 dB más (sigue unos 12 dB bajo la voz) para que los huecos no bajen de -30 dB
+    g += 2 - 2                           # v12: 2 dB menos (la voz queda 10 a 12 dB arriba sin el loudnorm dinámico); v5: más baja y espaciada; v11: 5 dB más (sigue unos 12 dB bajo la voz) para que los huecos no bajen de -30 dB
     filt.append(f"[{m}:a]afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.0}:d=1.0,volume={g:.2f}dB,"
                 f"volume='1-0.4*min(max((t-{SILENCIO[0]:.3f})/0.06,0),1)*min(max(({SILENCIO[1]:.3f}-t)/0.12,0),1)':eval=frame,"
                 # v11: la pista tiene un respiro propio entre 18.45 y 18.80 s (sin voz encima): se sube ahí unos 8 dB
-                f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max((18.84-t)/0.06,0),1)':eval=frame[mus0]")
-    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=220:makeup=1[mus]")
+                f"volume='1+1.5*min(max((t-18.42)/0.06,0),1)*min(max((18.84-t)/0.06,0),1)':eval=frame,"
+                # v12: en el gancho (hasta el corte a la escena 3) la cama va 2 dB más baja: la impresora y la música no compiten con la voz
+                f"volume='1-0.21*min(max(({E['c3']:.3f}-t)/0.3,0),1)':eval=frame[mus0]")
+    filt.append(f"[mus0][vozsc]sidechaincompress=threshold={SC_MUS[0]}:ratio={SC_MUS[1]}:attack=30:release=180:makeup=1,asplit=2[mus][musp]")
     labels, claves = [], []
     for k, (t, dt, name, var, db, dmax, *extra) in enumerate(CUES):
         vel = [extra[0]] if extra and extra[0] else []
@@ -163,16 +167,15 @@ def main():
     filt.insert(0, f"[{zi}:a]anull[zero]")
     filt.append("[voz]volume=2dB,asplit=2[vozf][vozp]")
     filt.append("[fx]asplit=2[fxm][fxp]")
-    filt.append(f"[vozf][mus][fxm]amix=inputs=3:normalize=0,atrim=0:{DUR}[pre]")
-    filt.append("[pre]loudnorm=I=-16:TP=-2:LRA=11[out]")
+    filt.append(f"[vozf][mus][fxm]amix=inputs=3:normalize=0,atrim=0:{DUR}[out]")   # v12: sin loudnorm dinámico (aplastaba la voz contra la cama); la ganancia es lineal (abajo)
     tmp = A / "_mezcla_pre.wav"
     # Las pistas sueltas de voz y efectos (mismo nivel relativo) para medir efectos contra voz.
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp),
-        "-map", "[vozp]", "-ar", "48000", str(A / "_voz.wav"), "-map", "[fxp]", "-ar", "48000", str(A / "_fx.wav")])
+        "-map", "[vozp]", "-ar", "48000", str(A / "_voz.wav"), "-map", "[fxp]", "-ar", "48000", str(A / "_fx.wav"), "-map", "[musp]", "-ar", "48000", str(A / "_mus.wav")])
     # Segunda pasada: se corrige lo que loudnorm dejó corto y un limitador deja el pico real bajo -1.5 dBTP.
     g = -16.0 - lufs(tmp)
     for k in range(4):
-        ff(["-i", str(tmp), "-af", f"volume={g + 0.1:.2f}dB,alimiter=limit=0.79:level=false", "-ar", "48000", str(out)])
+        ff(["-i", str(tmp), "-af", f"volume={g + 0.1:.2f}dB,alimiter=limit=0.75:level=false", "-ar", "48000", str(out)])
         dif = -16.0 - lufs(out)
         if abs(dif) < 0.15:
             break
