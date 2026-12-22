@@ -2186,6 +2186,18 @@ las trampas técnicas.
     Una placa que tapa algo claro va opaca. Cada corte se mira en una tira
     cuadro a cuadro del render real, de 0.1 s antes a 0.6 s después.
 
+- **La vista previa enseñaba la grabación del sitio congelada en su primer
+  cuadro** (2026-12-22, Judo Citas ES v8).
+  - Qué pasó: `python3 -m http.server` no responde a pedidos por rango
+    (`Range`), así que Chrome no puede saltar dentro de `sitio.mp4`: en las
+    capturas con `?t=` el teléfono mostraba siempre la portada y los anillos de
+    toque caían sobre otra cosa. Parecía un error de tiempos. Además, el Pillow
+    de `python3` (3.11) está roto en esta máquina; el de `python3.13` sirve.
+  - Costó: una vuelta de capturas mirando un video quieto.
+  - Regla: la carpeta `hf/` se sirve con `npx http-server -p 8790 -c-1` (o
+    cualquier servidor que conteste 206 a un `Range`), y la captura espera el
+    evento `seeked` del video antes de la foto.
+
 ## 11. Buscadores e IA: lo que todo sitio trae de fábrica
 
 Un negocio tiene que salir cuando alguien lo busca en Google o en Bing, y

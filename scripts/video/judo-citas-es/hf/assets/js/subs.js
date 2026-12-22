@@ -69,7 +69,7 @@ window.SUBS = [
 {
 "t0": 20.784,
 "t1": 22.537,
-"txt": "incluso a las *2 de la mañana,*",
+"txt": "hasta a las *dos de la mañana,*",
 "clip": 5
 },
 {
@@ -122,21 +122,24 @@ window.SUBS = [
 "oculto": true
 },
 {
-"t0": 35.117,
-"t1": 36.664,
+"t0": 36.127,
+"t1": 37.674,
 "txt": "Llenas un formulario corto,",
-"clip": 8
+"clip": 8,
+"oculto": true
 },
 {
-"t0": 36.664,
-"t1": 38.173,
+"t0": 37.674,
+"t1": 39.183,
 "txt": "y en *máximo 2 días*",
-"clip": 8
+"clip": 8,
+"oculto": true
 },
 {
-"t0": 38.173,
-"t1": 39.563,
+"t0": 39.183,
+"t1": 40.573,
 "txt": "te llega tu borrador.",
-"clip": 8
+"clip": 8,
+"oculto": true
 }
 ];

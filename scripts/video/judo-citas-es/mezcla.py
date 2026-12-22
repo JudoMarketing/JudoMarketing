@@ -37,11 +37,12 @@ TOQ = [SITIO["t0"] + q["t"] for q in SITIO["toques"]]
 
 # (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None[, velocidad o None[, "seco"]])
 # "seco": termina con un fundido de 15 ms (la impresora que se calla con el «snip», el «snip» mismo).
-tA, tC = E["c2"] + 0.15, E["c2"] + 1.45      # la impresora pasa a 2x y a 4x (video.js)
+tA, tC, tE = E["c2"] + 0.15, E["c2"] + 1.45, E["abre0"]      # la impresora pasa a 2x, a 4x y a 8x (video.js)
 CUES = [
     # 1 y 2. La impresora térmica no para: normal, más rápida y más rápida todavía; se apaga en el corte a la escena 3
     (0.0, 0, "brrrt", 1, -9, 4.8), (4.72, 0, "brrrt", 2, -10, tA + 0.08 - 4.72),
-    (tA - 0.04, 0, "brrrt", 1, -11, tC - tA + 0.12, 1.25), (tC - 0.04, 0, "brrrt", 2, -12, E["c3"] + 0.3 - tC, 1.5),
+    (tA - 0.04, 0, "brrrt", 1, -11, tC - tA + 0.12, 1.25), (tC - 0.04, 0, "brrrt", 2, -12, tE - tC + 0.12, 1.5),
+    (tE - 0.04, 0, "brrrt", 1, -12, E["c3"] + 0.3 - tE, 1.75),
     # 3. Entra el papel; el plumón tacha
     (E["c3"], 0, "desliza", 1, -12, None), (E["toca"], -0.05, "desliza", 2, -6, None),
     # 4. Entra el teléfono alto con el sitio real; el toque en «Book an appointment»
@@ -51,13 +52,16 @@ CUES = [
     (E["reloj"], 0.3, "ding", 1, -9, None), (E["t5s"], 0, "brrrt", 2, -13, 0.75, 1.3),
     (E["t5p"], 0, "imprime", 1, -5, 0.55),
     (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
-    # 7. El recibo enorme entra imprimiendo rápido (la impresora acelera) y se calla en seco con el segundo «snip»;
-    # medio segundo de silencio (la música baja) y «¿El precio?». Después el corto imprime y cae APROBADO.
+    # 7. v8: el plano abierto; la impresora corre y se calla en seco con el «snip» en la ranura; el recibo cae
+    # al montón (golpe sordo); la música baja hasta «¿El precio?». Entra la ranura de Judo y el corto imprime
+    # a ráfagas (cabecera, «Diseño $0», el resto en «sesenta»); cae APROBADO.
     (E["c7"], 0, "brrrt", 1, -9, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
-    (E["snip1"], -0.02, "tijera", 2, -5, 0.13, None, "seco"), (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"),
-    (E["t7p"], 0, "imprime", 2, -11, 0.9), (E["apruebas"], 0.14, "sello", 1, -3, None),
+    (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.03, "sello", 2, -9, None),
+    (E["mueve"], 0, "desliza", 2, -13, None),
+    (E["t7p"], 0, "imprime", 2, -11, 0.32), (E["diseno"], -0.12, "imprime", 1, -18, 0.22), (E["sesenta"], -0.25, "imprime", 2, -12, 0.6),
+    (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
-    (E["c8"], 0, "desliza", 1, -12, None), (E["formulario"], 0, "teclea", 1, -10, 0.7), (E["dias"], 0.12, "correo", 1, -13, None),
+    (E["c8"], 0, "desliza", 1, -12, None), (E["c8"], 0.5, "teclea", 1, -11, E["formulario"] - E["c8"] - 0.1), (E["dias"], 0.12, "correo", 1, -13, None),
     # 9. Cierre: el ticket con la dirección sale de la ranura
     (E["c9"], 0, "desliza", 2, -12, None), (E["c9"], 0.3, "imprime", 1, -7, 0.5), (E["c9"], 0.62, "ding", 3, -9, None),
 ]

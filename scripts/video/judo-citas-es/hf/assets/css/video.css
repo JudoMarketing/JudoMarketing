@@ -9,7 +9,11 @@
    en un carril fijo (y 1384 a 1516, una placa por frase, siempre del mismo alto) y nada entra
    ahí mientras hay subtítulo (revisar-subs.cjs lo comprueba). Lo que es fondo lleva .bg.
    Zonas: nada importante arriba de y=240 ni a la derecha de x=1000 (entre y 1037 y 1534).
-   Sin 3D y sin nada que imite iOS, WhatsApp o Gmail. */
+   Sin 3D y sin nada que imite iOS, WhatsApp o Gmail.
+   v8 (dirección y auditoría de la v7): el recibo es un objeto físico (ranura, papel colgando,
+   rollos en el piso) que la cámara abre en la escena 2 y que vuelve en la 7; el contenido vive
+   entre y=240 y y=1320 y el carril de subtítulos sube 30 px (1354 a 1486); el teléfono del sitio
+   real ocupa el 85 % del ancho; la escena 8 va en papel. */
 @font-face { font-family: "PopX"; font-weight: 800; src: url("../fonts/Poppins-ExtraBold.woff2") format("woff2"); }
 @font-face { font-family: "Poppins"; font-weight: 700; src: url("../fonts/Poppins-Bold.ttf") format("truetype"); }
 @font-face { font-family: "Poppins"; font-weight: 600; src: url("../fonts/Poppins-SemiBold.ttf") format("truetype"); }
@@ -45,7 +49,7 @@ em { font-style: normal; color: var(--lila2); }
 /* ---------- El recibo (una sola pieza: escenas 1, 2, 5 y 7) ---------- */
 .recibo { position: absolute; }
 .recibo .ranura { position: absolute; left: -34px; right: -34px; height: 36px; border-radius: 18px; z-index: 3; top: -18px;
-  background: linear-gradient(180deg, #2a2740 0%, #1b1928 55%, #100f19 100%); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .08); }
+  background: linear-gradient(180deg, #3b3657 0%, #24213a 55%, #14121f 100%); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .14), 0 0 0 3px rgba(185, 140, 255, .45); }
 .recibo .ranura::after { content: ""; position: absolute; left: 26px; right: 26px; top: 15px; height: 6px; border-radius: 3px; background: #050409; }
 .recibo.corto .ranura { left: -16px; right: -16px; }
 .recibo .ventana { position: absolute; left: 0; right: 0; overflow: hidden; filter: drop-shadow(0 34px 34px rgba(0, 0, 0, .38)); }
@@ -75,35 +79,41 @@ em { font-style: normal; color: var(--lila2); }
 .rf .marcador { position: absolute; left: 24px; right: 24px; top: 8px; bottom: 6px; border-radius: 8px; background: rgba(123, 45, 255, .22); transform-origin: 0% 50%; z-index: -1; }
 .rf.sep i { display: block; width: 100%; border-top: 3px dashed rgba(22, 16, 31, .3); }
 
-/* La pila de papel en el piso: pliegues (fanfold) que caen uno sobre otro, un poco desordenados */
-.pila { position: absolute; left: 0; width: 1080px; height: 0; z-index: 2; }
-.pila .pl { position: absolute; height: 26px; border-radius: 12px 12px 5px 5px; transform-origin: 50% 100%;
-  background: linear-gradient(180deg, #fffdf8 0%, #f4efe5 55%, #d8cfbf 100%); box-shadow: 0 5px 8px rgba(0, 0, 0, .38); }
-.pila .pl::before { content: ""; position: absolute; left: 7%; width: 34%; top: 9px; height: 5px; border-radius: 3px; background: rgba(22, 16, 31, .35); }
-.pila .pl.r::after { content: ""; position: absolute; right: 7%; width: 12%; top: 9px; height: 5px; border-radius: 3px; background: rgba(227, 38, 58, .75); }
 
 /* ---------- 1 y 2. El gancho y el chiste ---------- */
 #s12 { z-index: 2; }
 #luz2 { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 95% 48% at 50% 100%, rgba(123, 45, 255, .78) 0%, rgba(90, 31, 204, .35) 45%, rgba(18, 17, 29, 0) 75%); }
-#mundo1 { position: absolute; left: 0; top: 0; width: 1080px; height: 3600px; }
+.mundo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+/* El plano abierto: el piso (en el mundo del recibo) y el montón de rollos */
+.mundo .piso { left: -2400px; width: 5880px; height: 2600px; }
+.rollos { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 6; }
+.rollo { position: absolute; border-radius: 999px; transform-origin: 50% 100%; opacity: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 0.95em 0 1.1em;
+  font: 700 40px/1 "JBM"; color: rgba(22, 16, 31, .72); white-space: nowrap;
+  background: linear-gradient(180deg, #b9ae9b 0%, #e9e2d4 16%, #fffdf8 40%, #faf6ee 62%, #e2dacb 84%, #a99e8a 100%);
+  box-shadow: 0 14px 22px rgba(0, 0, 0, .42), inset 0 2px 0 rgba(255, 255, 255, .6); }
+.rollo span, .rollo b { display: block; transform: scaleY(.8); }
+.rollo b { color: var(--rojo-papel); font-weight: 800; }
+.rollo .rizo { position: absolute; top: 12%; height: 76%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #d8cfbf 0 16%, #fbf8f1 17% 34%, #cbbfab 35% 40%, #fbf8f1 41% 60%, #cbbfab 61% 66%, #f3eee4 67% 100%);
+  box-shadow: inset 0 0 0 3px rgba(22, 16, 31, .16), 0 2px 4px rgba(0, 0, 0, .2); }
+.sombra-rollos { position: absolute; left: -60px; width: 1200px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
 .escala { position: absolute; transform-origin: 0 0; }
-#tit1 { top: 262px; z-index: 5; }
-#tit2 { top: 262px; z-index: 6; }
-#banda2 { position: absolute; left: 0; top: 0; width: 1080px; height: 500px; z-index: 5; opacity: 0;
+#tit1 { top: 262px; z-index: 7; }
+#tit2 { top: 262px; z-index: 8; }
+#banda2 { position: absolute; left: 0; top: 0; width: 1080px; height: 500px; z-index: 7; opacity: 0;
   background: linear-gradient(180deg, var(--negro) 0, var(--negro) 400px, rgba(18, 17, 29, 0) 490px); }
-#tapa1 { position: absolute; left: 0; width: 1080px; top: 1000px; height: 920px; z-index: 5; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 72px); }
-#cuenta { position: absolute; left: 70px; width: 940px; top: 1076px; z-index: 6; }
-#cuenta .rot { color: var(--rojo); }
+#tapa1 { position: absolute; left: 0; width: 1080px; top: 1000px; height: 920px; z-index: 7; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 72px); }
+#cuenta { position: absolute; left: 70px; width: 940px; top: 1080px; z-index: 8; }
 #cuenta .tot { font: 800 170px/1 "PopX"; letter-spacing: -0.045em; color: var(--rojo); margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
 #cuenta .tot small { font: 800 72px/1 "PopX"; letter-spacing: -0.02em; }
 #cuenta .ej { font: 500 40px/1 "JBM"; color: #f1eef8; margin-top: 10px; white-space: nowrap; }
-.piso { position: absolute; left: -100px; right: -100px; height: 1200px; border-top: 4px solid rgba(185, 140, 255, .55);
+.piso { position: absolute; left: -100px; right: -100px; height: 1200px; border-top: 6px solid rgba(185, 140, 255, .55);
   background: linear-gradient(180deg, rgba(42, 30, 80, .55) 0%, rgba(18, 17, 29, .6) 45%, rgba(18, 17, 29, .85) 100%); }
 
 /* ---------- 3. Las apps ---------- */
 #s3 { z-index: 3; }
 #tit3 { top: 262px; }
-.editor { position: absolute; left: 90px; width: 900px; top: 510px; height: 800px; border-radius: 30px; background: #fff; border: 3px solid #cfc7b8;
+.editor { position: absolute; left: 75px; width: 930px; top: 500px; height: 816px; border-radius: 30px; background: #fff; border: 3px solid #cfc7b8;
   box-shadow: 0 40px 70px rgba(22, 16, 31, .18); overflow: hidden; }
 .editor .barra { height: 100px; border-bottom: 3px solid #e4ddd0; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; }
 .editor .paso { font: 700 38px "JBM"; color: var(--tinta); }
@@ -121,15 +131,17 @@ em { font-style: normal; color: var(--lila2); }
 
 /* ---------- 4. El sitio real de Johan en un teléfono alto (sin precio encima) ---------- */
 #s4 { z-index: 4; }
-.real { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 254px; padding: 12px 30px 14px; border-radius: 22px; background: var(--negro); text-align: center; white-space: nowrap;
+.real { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 250px; padding: 12px 30px 14px; border-radius: 22px; background: var(--negro); text-align: center; white-space: nowrap;
   box-shadow: 0 16px 40px rgba(10, 4, 30, .45); }
 .real .rot { color: var(--lila2); font-size: 30px; }
 .real b { display: block; font: 700 44px/1.1 "Poppins"; letter-spacing: -0.02em; color: #fff; margin-top: 6px; }
-#tel { position: absolute; left: 215px; top: 392px; width: 650px; height: 946px; border-radius: 66px; z-index: 30; opacity: 0;
-  background: linear-gradient(160deg, #2b2840 0%, #0d0c15 60%); box-shadow: 0 50px 90px rgba(10, 4, 30, .55), inset 0 0 0 2px rgba(255, 255, 255, .14); }
-#tel .pantalla { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 52px; background: #fff; }
-#sitio { position: absolute; left: 229px; top: 406px; width: 622px; height: 918px; border-radius: 52px; z-index: 31; opacity: 0; object-fit: cover; object-position: 50% 0%; }
-#encima { position: absolute; left: 229px; top: 406px; width: 622px; height: 918px; border-radius: 52px; overflow: hidden; z-index: 40; pointer-events: none; opacity: 0; }
+/* v8: el teléfono ocupa el 85 % del ancho (920 px) y sigue más abajo del cuadro: se corta en y=1320 con un borde corto */
+#tel { position: absolute; left: 80px; top: 378px; width: 920px; height: 952px; border-radius: 66px 66px 0 0; z-index: 30; opacity: 0;
+  background: linear-gradient(160deg, #2b2840 0%, #0d0c15 60%); box-shadow: 0 50px 90px rgba(10, 4, 30, .55), inset 0 0 0 2px rgba(255, 255, 255, .14);
+  -webkit-mask: linear-gradient(#000 calc(100% - 34px), transparent); mask: linear-gradient(#000 calc(100% - 34px), transparent); }
+#sitio { position: absolute; left: 94px; top: 392px; width: 892px; height: 928px; border-radius: 52px 52px 0 0; z-index: 31; opacity: 0; object-fit: cover; object-position: 50% 0%;
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+#encima { position: absolute; left: 94px; top: 392px; width: 892px; height: 928px; border-radius: 52px 52px 0 0; overflow: hidden; z-index: 40; pointer-events: none; opacity: 0; }
 .anillo { position: absolute; border-radius: 999px; opacity: 0; border: 7px solid var(--morado); background: transparent;
   box-shadow: 0 0 0 4px #fff, 0 0 0 12px rgba(123, 45, 255, .3); }
 .onda { position: absolute; border-radius: 999px; opacity: 0; border: 5px solid var(--morado); }
@@ -143,8 +155,10 @@ em { font-style: normal; color: var(--lila2); }
 #reservado.m { overflow: hidden; padding-bottom: 0.1em; }
 #reservado > span { display: block; }
 #mundo5 { position: absolute; inset: 0; }
+#puente5 { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 262px; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 16px 30px 16px 22px; border-radius: 999px; white-space: nowrap;
+  background: var(--sup); border: 3px solid rgba(185, 140, 255, .6); font: 700 38px/1 "Poppins"; letter-spacing: -0.01em; color: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
 #tapa5 { position: absolute; left: 0; width: 1080px; top: 1010px; height: 910px; z-index: 4; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 70px); }
-.cals { position: absolute; left: 70px; width: 930px; top: 1110px; display: flex; gap: 22px; z-index: 6; }
+.cals { position: absolute; left: 70px; width: 930px; top: 1092px; display: flex; gap: 22px; z-index: 6; }
 .calc { flex: 1; height: 210px; border-radius: 30px; padding: 28px 28px; background: var(--sup); border: 3px solid rgba(185, 140, 255, .45); box-shadow: 0 -20px 50px rgba(0, 0, 0, .55); }
 .calc .r { display: flex; align-items: center; gap: 14px; font: 700 38px/1.1 "Poppins"; color: #fff; white-space: nowrap; }
 .calc .h { font: 700 40px/1 "JBM"; color: #fff; margin-top: 28px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
@@ -169,46 +183,61 @@ em { font-style: normal; color: var(--lila2); }
 
 /* ---------- 7. Los dos recibos: el largo de punta a punta, tijeras grandes; el de Judo chico en el centro ---------- */
 #s7 { z-index: 7; }
-.pieza { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-.sombra7 { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(38, 10, 92, .72) 0%, rgba(38, 10, 92, .6) 100%); opacity: 0; }
 #rendija { position: absolute; height: 6px; border-radius: 3px; background: var(--tinta); z-index: 7; opacity: 0; }
 #tijeras { position: absolute; left: 0; top: 0; width: 440px; height: 264px; z-index: 8; filter: drop-shadow(0 14px 16px rgba(10, 4, 30, .55)); }
-#pila7 { z-index: 3; }
-#grande7 { position: absolute; left: 0; width: 1080px; top: 944px; text-align: center; font: 800 180px/1 "PopX"; letter-spacing: -0.05em; color: #fff; z-index: 6; }
+#grande7 { position: absolute; left: 420px; width: 600px; top: 1046px; text-align: right; font: 800 132px/1 "PopX"; letter-spacing: -0.05em; color: #fff; z-index: 6; }
 #grande7 .m { display: inline-block; overflow: hidden; padding: 0 10px 0.06em; }
 #grande7 .m > span { display: block; }
-#grande7 small { font: 800 96px/1 "PopX"; letter-spacing: -0.03em; }
-#empiezan { position: absolute; left: 70px; width: 940px; top: 1168px; z-index: 6; font: 700 54px/1.25 "Poppins"; letter-spacing: -0.02em; color: #fff; text-align: center; }
+#grande7 small { font: 800 70px/1 "PopX"; letter-spacing: -0.03em; }
+#empiezan { position: absolute; left: 400px; width: 600px; top: 1196px; z-index: 6; font: 700 44px/1.3 "Poppins"; letter-spacing: -0.02em; color: #fff; text-align: right; }
 #empiezan .m { display: block; overflow: hidden; padding-bottom: 0.1em; }
 #empiezan .m > span { display: block; white-space: nowrap; }
-#empiezan em { color: #fff; background: var(--negro); padding: 0 14px 4px; border-radius: 12px; }
-#aprobado { position: absolute; left: 370px; top: 752px; width: 340px; z-index: 9; padding: 12px 0 14px; text-align: center; border: 8px solid var(--verde); border-radius: 18px; color: var(--verde);
-  font: 800 58px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
+#empiezan em { color: #fff; background: var(--negro); padding: 0 12px 4px; border-radius: 12px; }
+/* El sello: la palabra entera dentro del borde (v7: la «O» se salía) */
+#aprobado { position: absolute; left: 615px; top: 912px; z-index: 9; transform-origin: 50% 50%; translate: -50% -50%; padding: 14px 36px 16px; white-space: nowrap; text-align: center; border: 9px solid var(--verde); border-radius: 20px; color: var(--verde);
+  font: 800 64px/1 "PopX"; letter-spacing: 0.02em; background: var(--papel); box-shadow: 0 10px 24px rgba(22, 16, 31, .2); }
 
-/* ---------- 8. Por qué hoy ---------- */
+/* ---------- 8. Papel: el borrador en máximo 2 días ---------- */
 #s8 { z-index: 8; }
 #tit8 { top: 262px; }
-#cero8 { position: absolute; left: 70px; top: 500px; display: flex; align-items: center; gap: 20px; padding: 16px 38px 18px 20px; border-radius: 999px; white-space: nowrap;
-  border: 4px solid var(--lila2); font: 800 66px/1 "PopX"; letter-spacing: -0.03em; color: #fff; background: rgba(123, 45, 255, .45); box-shadow: 0 18px 40px rgba(123, 45, 255, .35); }
-#cero8 .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; flex: none; }
-.dias { position: absolute; left: 70px; width: 930px; top: 640px; height: 176px; display: flex; gap: 80px; }
-.dia { flex: 1; border-radius: 30px; padding: 26px 28px; background: var(--sup); border: 3px solid rgba(255, 255, 255, .1); position: relative; }
-.dia .rot { display: flex; align-items: center; gap: 14px; height: 48px; }
-.dia .rot .ok { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; }
-.dia .q { font: 600 40px/1.2 "Poppins"; color: #fff; margin-top: 22px; white-space: nowrap; }
-#hilo8 { position: absolute; left: 505px; top: 725px; width: 60px; height: 6px; border-radius: 3px; background: rgba(185, 140, 255, .3); }
-#punto8 { position: absolute; left: 500px; top: 717px; width: 22px; height: 22px; border-radius: 50%; background: var(--lila2); box-shadow: 0 0 0 6px rgba(185, 140, 255, .25); }
-.listo { position: absolute; left: 70px; width: 930px; top: 856px; border-radius: 36px; background: var(--papel); color: var(--tinta); padding: 34px; display: flex; gap: 36px; align-items: center;
-  box-shadow: 0 40px 80px rgba(0, 0, 0, .5); }
-.listo .txt { flex: 1; display: grid; align-items: center; }
-.listo .lin { grid-area: 1 / 1; }
-.listo h3 { font: 800 64px/1.06 "PopX"; letter-spacing: -0.03em; }
-.listo h3 .m, .listo p .m { display: block; overflow: hidden; padding-bottom: 0.08em; }
-.listo h3 .m > span, .listo p .m > span { display: block; white-space: nowrap; }
-.listo p { font: 600 40px/1.3 "Poppins"; color: var(--tinta); margin-top: 18px; }
-.mini { flex: none; width: 260px; height: 344px; border-radius: 24px; overflow: hidden; background: #fff; border: 3px solid #d6cfc2; position: relative; }
-.mini > i { position: absolute; display: block; border-radius: 10px; }
-.mini .ok8 { position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(123, 45, 255, .45); }
+#cero8 { position: absolute; left: 70px; top: 490px; display: flex; align-items: center; gap: 16px; padding: 14px 34px 16px 16px; border-radius: 999px; white-space: nowrap;
+  font: 800 54px/1 "PopX"; letter-spacing: -0.03em; color: #fff; background: var(--morado); box-shadow: 0 16px 34px rgba(123, 45, 255, .3); }
+#cero8 .ok { width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.tira8 { position: absolute; left: 70px; width: 940px; top: 610px; height: 190px; }
+.dia8 { position: absolute; left: 0; height: 80px; display: flex; align-items: center; gap: 22px; font: 600 50px/1 "Poppins"; letter-spacing: -0.02em; color: var(--tinta); white-space: nowrap; }
+#dia1 { top: 0; } #dia2 { top: 104px; }
+.dia8 b { color: var(--morado); font-weight: 800; }
+.dia8 .m { display: block; overflow: hidden; padding: 6px 0 10px; }
+.dia8 .m > span { display: block; }
+.dia8 .bola { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 5px solid var(--morado); background: var(--papel); display: grid; place-items: center; position: relative; z-index: 2; }
+.dia8 .bola i { display: grid; place-items: center; }
+.hilo8 { position: absolute; left: 30px; top: 66px; width: 6px; height: 52px; border-radius: 3px; background: var(--morado); }
+#caja8 { position: absolute; left: 130px; width: 820px; top: 830px; height: 486px; border-radius: 30px; overflow: hidden; background: #fff;
+  box-shadow: 0 40px 70px rgba(22, 16, 31, .2), 0 0 0 3px rgba(22, 16, 31, .1); }
+.form8, .mini8 { position: absolute; inset: 0; }
+.form8 { padding: 34px 44px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
+.form8 .campo .k { font: 700 30px/1 "JBM"; letter-spacing: 0.04em; color: var(--morado); text-transform: uppercase; }
+.form8 .campo .v { margin-top: 10px; height: 66px; border-radius: 16px; border: 3px solid #d6cfc2; padding: 0 22px; display: flex; align-items: center; font: 600 40px/1 "Poppins"; color: var(--tinta); white-space: nowrap; }
+.form8 .campo .v span { display: block; }
+.enviar8 { position: absolute; right: 44px; bottom: 20px; width: 70px; height: 70px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; }
+/* La miniatura del borrador: la portada de un sitio de ejemplo (sin barra de navegador, sin marcas ajenas) */
+.mini8 { background: #fbf8f3; color: #1b1424; font-family: "Poppins", sans-serif; }
+.mini8 .mh { height: 74px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #fff; border-bottom: 2px solid #ece6dc; }
+.mini8 .mh b { font: 800 30px/1 "PopX"; letter-spacing: 0.08em; }
+.mini8 .mh span { font: 700 26px/1 "Poppins"; color: #fff; background: #2a1a3f; padding: 12px 20px; border-radius: 999px; }
+.mini8 .mhero { height: 218px; padding: 30px 30px 0; background: radial-gradient(ellipse 70% 90% at 85% 10%, rgba(214, 120, 160, .55), rgba(214, 120, 160, 0) 70%), linear-gradient(135deg, #2a1a3f 0%, #4b2a66 100%); color: #fff; }
+.mini8 .mt span { display: block; font: 800 52px/1.02 "PopX"; letter-spacing: -0.035em; }
+.mini8 .ms { font: 500 28px/1.2 "Poppins"; color: #f3e9f7; margin-top: 12px; }
+.mini8 .mb { position: absolute; right: 30px; top: 196px; font: 700 28px/1 "Poppins"; color: #2a1a3f; background: #f6c9dc; padding: 16px 26px; border-radius: 999px; }
+.mini8 .mrow { display: flex; gap: 26px; padding: 20px 30px 0; }
+.mini8 .mserv { flex: 1; }
+.mini8 .mserv div { display: flex; justify-content: space-between; font: 600 30px/1 "Poppins"; padding: 8px 0 11px; border-bottom: 2px solid #ece6dc; }
+.mini8 .mserv b { font-weight: 800; color: #4b2a66; }
+.mini8 .mhoras { width: 250px; display: flex; flex-direction: column; gap: 8px; }
+.mini8 .mhoras span { font: 600 28px/1 "Poppins"; text-align: center; padding: 10px 0; border-radius: 14px; border: 2px solid #d9cfe0; }
+.mini8 .mhoras span.sel { background: #2a1a3f; color: #fff; border-color: #2a1a3f; }
+#tag8 { position: absolute; right: 100px; top: 790px; z-index: 3; font: 800 30px/1 "JBM"; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: var(--morado); padding: 12px 20px; border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(123, 45, 255, .35); }
 
 /* ---------- 9. Cierre ---------- */
 #s9 { z-index: 9; }
@@ -225,15 +254,16 @@ em { font-style: normal; color: var(--lila2); }
 #raya9 { position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; border-radius: 4px; background: var(--morado); }
 #cta9 { position: absolute; left: 50%; top: 990px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 30px 58px; border-radius: 999px;
   background: var(--morado); color: #fff; font: 700 58px/1 "Poppins"; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 24px 50px rgba(123, 45, 255, .5), inset 0 0 0 2px rgba(255, 255, 255, .18); }
-#chico9 { position: absolute; left: 70px; width: 870px; top: 1160px; text-align: center; font: 600 38px/1.4 "Poppins"; color: #ece7f7; }
+#hoy9 { position: absolute; left: 70px; width: 940px; top: 1132px; text-align: center; font: 700 42px/1.2 "Poppins"; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+#chico9 { position: absolute; left: 70px; width: 940px; top: 1204px; text-align: center; font: 600 36px/1.4 "Poppins"; color: #ece7f7; }
 #chico9 span { display: block; white-space: nowrap; }
 
 /* Grano fino en todo el video */
 #grano { position: absolute; inset: 0; z-index: 150; pointer-events: none; opacity: .075; mix-blend-mode: overlay; background: url("../img/grano.png") 0 0/400px 400px; }
 
-/* Subtítulos: un carril fijo (y 1384 a 1516), una placa por frase, siempre del mismo alto (132 px) */
+/* Subtítulos: un carril fijo (y 1354 a 1486, v8: 30 px más arriba), una placa por frase, siempre del mismo alto (132 px) */
 #caps { position: absolute; inset: 0; z-index: 200; pointer-events: none; }
-.cap { position: absolute; left: 70px; width: 930px; top: 1384px; height: 132px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.cap { position: absolute; left: 70px; width: 930px; top: 1354px; height: 132px; display: flex; align-items: center; justify-content: center; opacity: 0; }
 .cap .pl { display: flex; align-items: center; justify-content: center; height: 132px; min-width: 520px; max-width: 930px; padding: 0 32px; border-radius: 14px; text-align: center;
   background: rgba(18, 17, 29, .85); box-shadow: 0 0 0 2px rgba(185, 140, 255, .45), 0 12px 30px rgba(0, 0, 0, .25);
   color: #fff; font: 700 50px/62px "Poppins"; letter-spacing: -0.5px; text-wrap: balance; }

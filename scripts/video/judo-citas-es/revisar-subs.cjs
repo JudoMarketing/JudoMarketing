@@ -2,7 +2,7 @@
 // - dobles: dos subtítulos a la vez;
 // - vacios: un cuadro sin subtítulo dentro de una misma frase;
 // - sin texto: una placa vacía;
-// - fuera del carril: una placa fuera de y 1376 a 1524 (carril fijo 1384 a 1516);
+// - fuera del carril: una placa fuera de y 1346 a 1494 (carril fijo 1354 a 1486, v8);
 // - ENCIMA (v7): un subtítulo sobre contenido. En cada cuadro con una placa visible se
 //   toman puntos de la placa cada 24 px y se busca lo primero que se pinta debajo
 //   (document.elementsFromPoint, que respeta el orden, los recortes y clip-path). Si es
@@ -40,11 +40,11 @@ const { chromium } = require('playwright');
       const llenos = caps.filter(c => parseFloat(getComputedStyle(c).opacity) > 0.98);
       if (vis.length > 1) out.dobles.push(t.toFixed(2));
       if (vis.some(c => !c.textContent.trim())) out.vacio_texto.push(t.toFixed(2));
-      const habla = (window.SUBS || []).some((s, i, a) => a[i + 1] && a[i + 1].clip === s.clip && Math.abs(t - a[i + 1].t0) < 0.12 && !window.CORTES_X.some(c => Math.abs(c - t) < 0.4));
+      const habla = (window.SUBS || []).filter((s) => !s.oculto).some((s, i, a) => a[i + 1] && a[i + 1].clip === s.clip && Math.abs(t - a[i + 1].t0) < 0.12 && !window.CORTES_X.some(c => Math.abs(c - t) < 0.4));
       if (habla && llenos.length === 0) out.vacios.push(t.toFixed(2));
       for (const c of vis) {
         const pl = c.querySelector('.pl').getBoundingClientRect();
-        if (pl.top < 1376 || pl.bottom > 1524) out.fuera.push(t.toFixed(2));
+        if (pl.top < 1346 || pl.bottom > 1494) out.fuera.push(t.toFixed(2));
         const malos = new Set();
         for (let y = pl.top + 4; y < pl.bottom; y += 24) for (let x = pl.left + 4; x < pl.right; x += 24) {
           for (const el of document.elementsFromPoint(x, y)) {

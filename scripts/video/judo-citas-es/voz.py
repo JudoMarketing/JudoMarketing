@@ -34,7 +34,9 @@ INICIO = 0.12          # la primera palabra entra aquí (el gancho ya se mueve d
 HUECO = 0.14
 # v7: antes de «¿El precio?» entra el recibo enorme, las tijeras lo cortan (el «snip»
 # seco) y queda medio segundo de silencio: 0.1 + 0.85 + 0.5 s desde el fin del clip 06.
-HUECO_ESP = {"07": 1.45, "09": 0.2}
+# v8: «Los $60 empiezan…» y APROBADO necesitan 2.5 s y 2 s quietos: la escena 7 dura 1 s más
+# (el clip 08 entra 1.15 s después del fin del 07, con la música y el sello).
+HUECO_ESP = {"07": 1.45, "08": 1.15, "09": 0.2}
 COLA = 1.6             # el cierre queda quieto 2 s con la dirección después de la última palabra
 # El gancho a 1.05 como máximo (v5 iba a 1.12); los demás, como estaban (no se acelera más).
 ATEMPO = {"01": 1.05, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}

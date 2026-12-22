@@ -9,6 +9,9 @@
 //   clases: "rojo" (pérdida) · "morado" (reserva) · "chico" (letra de 40 px) · "chico36" (36 px, el mínimo)
 // v7: las pérdidas son de varios negocios de citas (salón, barbería, uñas, spa,
 // sastre, consultorio), todas a −$40 (la cuenta cuadra), y ninguna se repite.
+// v8: sin «SE VAN AL MES» (repetía «/mes»); chip del puente en la escena 5; la escena 8
+// en papel con la tira de dos días y la miniatura de un sitio de ejemplo; en el cierre,
+// «Hoy $0 · sin tarjeta · pagas al aprobar» debajo del botón.
 window.TEXTOS = {
   es: {
     // 1 y 2. Lo que cuesta contestar tarde. El recibo largo las imprime en orden y no repite.
@@ -42,7 +45,8 @@ window.TEXTOS = {
       ["MAR 11:33 PM", "\"¿Cejas y pestañas?\"", "RESERVÓ EN OTRO LADO", "−$40"],
       ["MIÉ 9:48 PM", "\"¿Corte y barba hoy?\"", "SE FUE CON OTRO", "−$40"],
     ],
-    totalRot: "SE VAN AL MES", totalSuf: "/mes", ejemplo: "Ejemplo: 5 por semana × $40 × 4",
+    totalSuf: "/mes", ejemplo: "Ejemplo: 5 por semana × $40 × 4",
+    rollo: ["RESERVÓ EN OTRO LADO", "NO VOLVIÓ A ESCRIBIR", "SE FUE CON OTRO"],
     // 3. Las apps
     apps1: "Una plantilla", apps2: "*+ tu fin de semana*",
     paso: "Paso 1 de 37", vistaPrevia: "Vista previa", publicar: "Publicar",
@@ -53,6 +57,7 @@ window.TEXTOS = {
     reloj: "2:13 AM", reservado: "Reservado.",
     reserva: [["txt", "2:13 AM", "", "morado"], ["par", "RESERVÓ CONTIGO", "+$40", "morado"]],
     cal1: "Tu calendario", cal2: "El de tu cliente", calCita: "mar 11:00 AM",
+    puente: "Desde tu link, sin esperar tu respuesta",
     // 6. El texto 1 hora antes (se puede quitar con opciones.json): una tarjeta de papel, sin ícono ni hora
     smsRot: "RECORDATORIO POR TEXTO",
     smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["tu cita es hoy", "a las 11:00 AM."],
@@ -74,10 +79,15 @@ window.TEXTOS = {
     empiezan: ["Los *$60* empiezan cuando", "*apruebas tu borrador*"],
     // 8. Por qué hoy
     hoy1: "Tu borrador en", hoy2: "*máximo 2 días*", hoyCero: "Hoy $0, sin tarjeta",
-    dia1: "DÍA 1", dia2: "DÍA 2", formulario: "Formulario corto", listoCorto: "Borrador listo",
-    haciendo: ["Hacemos tu", "borrador…"], listo: ["Tu borrador", "está listo"], listoSub: ["Lo revisas y pides", "hasta 3 cambios"],
+    dia1: "Día 1:", dia1b: "llenas el formulario", dia2: "Día 2:", dia2b: "tu borrador",
+    // El formulario (día 1) y la miniatura del borrador (día 2): un negocio de ejemplo, marcado «Ejemplo».
+    form: [["Tu negocio", "Estudio Luna · Miami"], ["Servicios", "Corte, color, peinado"], ["Horario", "Mar a sáb, 10 a 7"]],
+    ejemploTag: "Ejemplo",
+    mini: { marca: "ESTUDIO LUNA", titulo: ["Cortes y color", "en Miami"], sub: "Reserva en línea, a cualquier hora", boton: "Reservar cita",
+      servicios: [["Corte", "$35"], ["Color", "$80"], ["Peinado", "$45"]], horas: ["10:00 AM", "11:00 AM", "12:00 PM"], reservar: "Reservar" },
     // 9. Cierre
     url: "judomarketing.net/citas", cta: "Pide tu borrador",
+    hoy9: "Hoy $0 · sin tarjeta · pagas al aprobar",
     chico: ["Website: diseño $0 · hosting $60/mes", "Sin plazo mínimo"],
   },
   en: {
@@ -111,7 +121,8 @@ window.TEXTOS = {
       ["TUE 11:33 PM", "\"Brows and lashes?\"", "BOOKED ELSEWHERE", "−$40"],
       ["WED 9:48 PM", "\"Cut and beard today?\"", "WENT ELSEWHERE", "−$40"],
     ],
-    totalRot: "GONE EVERY MONTH", totalSuf: "/mo", ejemplo: "Example: 5 a week × $40 × 4",
+    totalSuf: "/mo", ejemplo: "Example: 5 a week × $40 × 4",
+    rollo: ["BOOKED ELSEWHERE", "NEVER WROTE BACK", "WENT ELSEWHERE"],
     apps1: "A template", apps2: "*+ your weekend*",
     paso: "Step 1 of 37", vistaPrevia: "Preview", publicar: "Publish",
     arrastra: "Drag your first block here",
@@ -119,6 +130,7 @@ window.TEXTOS = {
     reloj: "2:13 AM", reservado: "Booked.",
     reserva: [["txt", "2:13 AM", "", "morado"], ["par", "BOOKED WITH YOU", "+$40", "morado"]],
     cal1: "Your calendar", cal2: "Your client's", calCita: "Tue 11:00 AM",
+    puente: "From your link, no waiting on your reply",
     smsRot: "TEXT REMINDER",
     smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["your appointment", "is today at 11:00 AM."],
     smsChico: ["1 hour before", "if your client opts in", "up to 300/mo"],
@@ -137,9 +149,13 @@ window.TEXTOS = {
     aprobado: "APPROVED",
     empiezan: ["*$60/mo* starts when you", "*approve your draft*"],
     hoy1: "Your draft in", hoy2: "*2 days, max*", hoyCero: "Today $0, no card",
-    dia1: "DAY 1", dia2: "DAY 2", formulario: "Short form", listoCorto: "Draft ready",
-    haciendo: ["We're building", "your draft…"], listo: ["Your draft", "is ready"], listoSub: ["Review it and ask", "for up to 3 changes"],
+    dia1: "Day 1:", dia1b: "you fill out the form", dia2: "Day 2:", dia2b: "your draft",
+    form: [["Your business", "Luna Studio · Miami"], ["Services", "Cut, color, styling"], ["Hours", "Tue to Sat, 10 to 7"]],
+    ejemploTag: "Example",
+    mini: { marca: "LUNA STUDIO", titulo: ["Cuts and color", "in Miami"], sub: "Book online, any time", boton: "Book now",
+      servicios: [["Cut", "$35"], ["Color", "$80"], ["Styling", "$45"]], horas: ["10:00 AM", "11:00 AM", "12:00 PM"], reservar: "Book" },
     url: "judomarketing.net/booking-site", cta: "Get your draft",
+    hoy9: "Today $0 · no card · pay when you approve",
     chico: ["Website: design $0 · hosting $60/mo", "No minimum term"],
   },
 };

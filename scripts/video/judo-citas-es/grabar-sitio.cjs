@@ -1,41 +1,46 @@
-// Graba de verdad el sitio de Johan Moreno Tailoring para las escenas 4 y 5 (v7 «Dos recibos»).
-// v7 (dirección y auditoría de la v6): un teléfono ALTO (pantalla de 622 x 925 en el
-// video, vista de 390 x 580 css: la grabación llena el ancho de la pantalla y el
-// calendario se ve entero, sin acercamiento) y UN solo recorrido hacia abajo:
-//   /services arriba («WHAT WE DO», con el nombre en la barra) en «Nosotros te hacemos
-//   tu website» (ya bajando despacio desde que el teléfono se asienta) → los servicios en «servicios» → baja a «YOUR TAILOR, AT YOUR
-//   DOOR» y toca «Book an appointment» en «reservar» → /appointment («CHOOSE YOUR
-//   HOUR»; el cambio de página es un fundido de 8 cuadros, en ffmpeg) → baja al
-//   calendario → toca el 22 en «cliente» y 11:00 AM en «hora».
+// Graba de verdad el sitio de Johan Moreno Tailoring para las escenas 4 y 5 (v8 «Dos recibos»).
+// v8 (dirección y auditoría de la v7):
+// - El teléfono ocupa el 85 % del ancho (pantalla de 892 x 928 en el video), así que la vista es
+//   de 390 x 406 css y se graba a 3x (1170 x 1218) para que el acercamiento no se vea borroso.
+// - Empieza ARRIBA, en la PORTADA (/): «PRECISION IN EVERY STITCH», la máquina de coser y el
+//   nombre en la barra, mientras la voz dice «Nosotros te hacemos tu website».
+// - Baja despacio a los servicios («Two kinds of work»: Custom suits & designs, Alterations) y en
+//   «servicios» la cámara se acerca 1.3x a los títulos; en «listo» se aleja mientras baja a
+//   «YOUR TAILOR, AT YOUR DOOR» y toca «Book an appointment» en «reservar».
+// - /appointment entra con un CORTE LIMPIO (sin fundido, sin fantasmas), cuando el anillo ya se
+//   fue. El scroll al calendario empieza cuando el empuje a la escena 5 ya terminó (nunca a la
+//   vez que un corte). Toca el 22 en «cliente» y 11:00 AM en «hora».
 // La página queda quieta de 0.3 s antes a 0.3 s después de cada toque.
+// El acercamiento se hace después, sobre los cuadros (zoom-sitio.py, sin redondear: no tiembla).
 //
 // El deploy de Johan está fuera de servicio, así que se sirve el mismo sitio
 // desde una COPIA de su repo en el scratchpad (nunca el clon
 // /home/user/johan-tailoring, que es de solo lectura, y nunca se sube nada):
-//   cp -r /home/user/johan-tailoring <copia> && rm -rf <copia>/.git
-//   cd <copia> && npm ci --ignore-scripts && npx vite build && npx vite preview --port 8812
+//   mkdir <copia> && (cd /home/user/johan-tailoring && tar --exclude=.git --exclude=node_modules -cf - .) | (cd <copia> && tar xf -)
+//   cd <copia> && npm ci --ignore-scripts && npx vite build && npx vite preview --port 8813
 //
-// Solo en la grabación (CSS inyectado): se esconde todo enlace a WhatsApp, el mes
-// del calendario y la fecha larga de las horas (para que el anuncio no quede
-// viejo), el bloque «We come to you» entre los servicios y el botón, y los
-// bloques entre el servicio y el calendario. El reloj del navegador se fija el
-// lunes 21 de diciembre de 2026 a las 2:13 AM; /api nunca se llama de verdad.
+// Solo en la grabación (CSS inyectado), nunca en el sitio:
+// - se esconde todo enlace a WhatsApp, el mes del calendario y la fecha larga de las horas
+//   (para que el anuncio no quede viejo);
+// - en la portada se esconden la cinta que corre, «We come to you», las cuatro formas de
+//   contacto (traen WhatsApp), la galería y las preguntas, y la foto del segundo servicio,
+//   para que los dos títulos de servicio quepan juntos en el acercamiento;
+// - en /appointment se esconde el paso «where».
+// Las fotos de la portada son las del sitio (de banco, por Wix): no son trabajos de Johan.
+// El reloj del navegador se fija el lunes 21 de diciembre de 2026 a las 2:13 AM; /api nunca se llama.
 //
-//   node grabar-sitio.cjs http://127.0.0.1:8812 <carpeta-de-cuadros>
-//   (después, con el fundido del cambio de página en el cuadro «navF» de sitio.json:
-//    ffmpeg -framerate 30 -i <carpeta>/f%04d.png -filter_complex "[0]split[a][b];
-//      [a]trim=end_frame=N,tpad=stop=8:stop_mode=clone,setpts=PTS-STARTPTS[a1];
-//      [b]trim=start_frame=N,setpts=PTS-STARTPTS[b1];[a1][b1]xfade=duration=0.26667:offset=N/30"
-//      -c:v libx264 -crf 14 -g 30 -pix_fmt yuv420p hf/assets/video/sitio.mp4)
-// Escribe sitio.json: el segundo del video en que empieza (t0), la duración y
-// cada toque en px css de la vista (x, y, w, h), que video.js lleva al teléfono.
+//   node grabar-sitio.cjs http://127.0.0.1:8813 <carpeta-de-cuadros>
+//   python3.13 zoom-sitio.py <carpeta-de-cuadros>     (acercamiento y hf/assets/video/sitio.mp4)
+// Escribe sitio.json: el segundo del video en que empieza (t0), la duración, cada toque en px
+// css de la vista (x, y, w, h) que video.js lleva al teléfono, y el acercamiento (zoom).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const FPS = 30;
-const VW = 390, VH = 580, DSF = 2;
+const VW = 390, VH = 406, DSF = 3;
 const DIA = '22', HORA = '11:00 AM';
+const ZOOM = 1.3;
 
 (async () => {
   const [base, dir] = process.argv.slice(2);
@@ -43,15 +48,16 @@ const DIA = '22', HORA = '11:00 AM';
   const t0 = ev.tel4;                                                   // entra el teléfono
   const R = (t) => +(t - t0).toFixed(3);
   const dur = R(ev.reloj) + 0.6;
-  // Momentos (segundos desde el inicio de la grabación); los toques salen de escenas.py.
-  const S1 = [0.55, R(ev.servicios) - 0.05];                          // a los servicios, despacio desde que el teléfono se asienta
+  const S1 = [R(ev.s1a), R(ev.s1b)];                                    // de la portada a los servicios
+  const Z1 = [R(ev.zin), R(ev.zin) + 0.4];                              // se acerca 1.3x
+  const S2 = [R(ev.zout), R(ev.zout) + 0.55];                           // se aleja y baja al botón
   const TB = R(ev.tb);                                                  // toque en «Book an appointment»
-  const S2 = [S1[1] + 0.45, TB - 0.3];                                  // al botón, bajo «YOUR TAILOR, AT YOUR DOOR»
-  const NAV = R(ev.nav);                                                // se abre /appointment
-  const T22 = R(ev.t22);                                                // toque en el 22
-  const S3 = [NAV + 0.3, T22 - 0.35];                                   // baja al calendario
-  const THORA = R(ev.thora);                                            // toque en 11:00 AM (sin bajar más)
+  const NAV = R(ev.nav);                                                // corte limpio a /appointment
+  const S3 = [R(ev.s3a), R(ev.s3b)];                                    // baja al calendario
+  const T22 = R(ev.t22);
+  const THORA = R(ev.thora);
   fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (/^f\d+\.png$/.test(f)) fs.unlinkSync(path.join(dir, f));
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DSF, isMobile: true, hasTouch: true, locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce' });
   const p = await ctx.newPage();
@@ -59,17 +65,18 @@ const DIA = '22', HORA = '11:00 AM';
   await p.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
   const CSS = `
     a[href*="wa.me"], a[href*="whatsapp"] { display: none !important; }
+    .ribbon, .sec--panel, #contact, section.sec:has(.gal) { display: none !important; }
+    .lane:nth-child(2) .lane__shot { display: none !important; }
     .cal__month, .cal__month * { color: transparent !important; }
     .book__hint, .places, .book__note, .slots__head { display: none !important; }
     .slots { min-height: 300px; }
-    .sec--panel { display: none !important; }
     html { scroll-behavior: auto !important; }
     .hdr.is-stuck { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     img { content-visibility: visible !important; }
     .cal__day:not(:disabled) { box-shadow: inset 0 0 0 2px rgba(10, 10, 10, .5) !important; font-weight: 600 !important; }
     .cal__day:disabled { color: rgba(10, 10, 10, .42) !important; }
     .slot { box-shadow: inset 0 0 0 2px rgba(10, 10, 10, .45) !important; font-weight: 600 !important; }
-    html { filter: contrast(1.12); }`;
+    html { filter: contrast(1.08); }`;
   const prepara = async () => {
     await p.addStyleTag({ content: CSS });
     await p.evaluate(() => {
@@ -77,27 +84,33 @@ const DIA = '22', HORA = '11:00 AM';
       for (const i of document.querySelectorAll('img[loading="lazy"]')) i.loading = 'eager';
     });
   };
-  await p.goto(base + '/services', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
   await prepara();
-  await p.waitForTimeout(2000);
+  await p.waitForTimeout(3000);
 
   const caja = (sel, txt) => p.evaluate(([sel, txt]) => {
     const e = [...document.querySelectorAll(sel)].find((x) => !txt || x.innerText.trim().toLowerCase() === txt.toLowerCase());
     if (!e) return null;
     const r = e.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, top: r.top + scrollY, h: r.height };
+    return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, top: r.top + scrollY, h: r.height, left: r.left, right: r.right, w: r.width };
   }, [sel, txt]);
   const raf = () => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  // La barra fija mide menos al bajar: se mide ya bajada.
+  // Las fotos de la portada tienen que estar cargadas antes del primer cuadro.
+  await p.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })))));
   await p.evaluate(() => window.scrollTo(0, 400)); await p.waitForTimeout(500);
   const hdr = await p.evaluate(() => document.querySelector('.hdr').getBoundingClientRect().height);
-  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
-  const lista = await p.evaluate(() => { const s = [...document.querySelectorAll('section.sec')][0]; return s.getBoundingClientRect().top + scrollY; });
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
+  const t1 = await caja('.lane h3', 'Custom suits & designs');
+  const t2 = await caja('.lane h3', 'Alterations');
   const boton = await caja('a.btn', 'Book an appointment');
   const maxY = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  const Y1 = Math.round(lista + 18 - hdr);                 // los servicios bajo la barra
-  const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.6)); // «YOUR TAILOR, AT YOUR DOOR» y el botón
-  let YC = 0;                                      // en /appointment, se miden al llegar y al tocar el 22
+  // Los dos títulos de servicio, centrados en lo que queda bajo la barra; el acercamiento se centra en ellos.
+  const medio = (t1.top + t2.top + t2.h) / 2;
+  const Y1 = Math.round(medio - (hdr + (VH - hdr) / 2));
+  const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58));
+  const zoom = { s: ZOOM, ox: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
+    oy: Math.round(medio - Y1), Z1, S2 };
+  let YC = 0;                                      // en /appointment, se mide al llegar
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const tramo = (t, a, b, y0, y1) => (t <= a ? y0 : t >= b ? y1 : y0 + (y1 - y0) * ease((t - a) / (b - a)));
   const scrollEn = (t) => {
@@ -107,8 +120,7 @@ const DIA = '22', HORA = '11:00 AM';
   const toques = [];
   const marca = async (sel, txt, t, nombre) => {
     const at = await caja(sel, txt);
-    const w = await p.evaluate(([sel, txt]) => { const e = [...document.querySelectorAll(sel)].find((x) => !txt || x.innerText.trim().toLowerCase() === txt.toLowerCase()); const r = e.getBoundingClientRect(); return [r.width, r.height]; }, [sel, txt]);
-    toques.push({ n: nombre, t: +t.toFixed(3), x: Math.round(at.x), y: Math.round(at.y - scrollEn(t)), w: Math.round(w[0]), h: Math.round(w[1]) });
+    toques.push({ n: nombre, t: +t.toFixed(3), x: Math.round(at.x), y: Math.round(at.y - scrollEn(t)), w: Math.round(at.w), h: Math.round(at.h) });
   };
   const clic = (sel, txt) => p.evaluate(([sel, txt]) => [...document.querySelectorAll(sel)].find((x) => x.innerText.trim().toLowerCase() === txt.toLowerCase()).click(), [sel, txt]);
 
@@ -123,9 +135,10 @@ const DIA = '22', HORA = '11:00 AM';
       await p.waitForSelector('.cal__day');
       await prepara();
       await p.evaluate(() => window.scrollTo(0, 0));
-      await p.waitForTimeout(400);
-      const cal = await caja('.cal', '');
-      YC = Math.round(cal.top - hdr - 8);
+      await p.waitForTimeout(500);
+      // El 22 queda a 200 px de arriba: se ven las semanas y, al tocarlo, las horas debajo.
+      const d22 = await caja('.cal__day', DIA);
+      YC = Math.round(d22.y - 200);
     }
     if (t >= T22 && !hecho.d) {
       hecho.d = 1; await marca('.cal__day', DIA, T22, 'dia'); await clic('.cal__day', DIA); await raf(); await p.waitForTimeout(250);
@@ -137,7 +150,7 @@ const DIA = '22', HORA = '11:00 AM';
     await p.evaluate((y) => window.scrollTo(0, y), y);
     await p.screenshot({ path: path.join(dir, `f${String(f).padStart(4, '0')}.png`) });
   }
-  const info = { sitio: 'Johan Moreno Tailoring (/services → /appointment)', t0, frames: n, dur: +(n / FPS).toFixed(3), vw: VW, vh: VH, navF: Math.ceil(NAV * FPS), toques, scroll: { Y1, Y2, YC, S1, S2, S3, NAV } };
+  const info = { sitio: 'Johan Moreno Tailoring (/ → /appointment)', t0, frames: n, dur: +(n / FPS).toFixed(3), vw: VW, vh: VH, dsf: DSF, navF: Math.ceil(NAV * FPS), toques, zoom, scroll: { Y1, Y2, YC, S1, S2, S3, NAV } };
   fs.writeFileSync(path.join(__dirname, 'sitio.json'), JSON.stringify(info, null, 1));
   console.log(JSON.stringify(info));
   await b.close();

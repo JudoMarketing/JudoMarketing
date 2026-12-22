@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Subtítulos de «Judo Marketing: plan Citas» v7 «Dos recibos»: tiempos de cada frase.
 
-v7: el subtítulo dice «incluso a las 2 de la mañana» (la voz dice «hasta a las
-dos de la mañana»; el número de palabras habladas va en la tupla).
+v8: el subtítulo dice lo mismo que la voz, «hasta a las dos de la mañana»
+(auditoría v7). La escena 8 no lleva subtítulo: la tira «Día 1: llenas el
+formulario / Día 2: tu borrador» y el titular «Tu borrador en máximo 2 días» ya
+lo dicen (dirección v7: ningún subtítulo repite el titular de su escena).
 
 Lee tiempos.json (voz.py, tiempos por palabra de ElevenLabs ya en segundos
 del video). Cada frase entra cuando se dice su primera palabra y se queda
@@ -30,10 +32,10 @@ FRASES = {
         2: ["Te escriben de noche,", "contestas en la mañana,", "y ya reservaron *en otro lado.*"],
         3: ["Las apps te dan *una plantilla,*", "y armarla *te toca a ti.*"],
         4: ["Nosotros te hacemos *tu website.*", "Con tu nombre, tus servicios,", "y *listo para reservar.*"],
-        5: ["Tu cliente reserva *a cualquier hora,*", ("incluso a las *2 de la mañana,*", 7), "y cae en *tu calendario*", "*y en el suyo.*"],
+        5: ["Tu cliente reserva *a cualquier hora,*", "hasta a las *dos de la mañana,*", "y cae en *tu calendario*", "*y en el suyo.*"],
         6: ["Una hora antes,", "le llega *un texto.*"],
         7: ["¿El precio?", "Diseño: *$0.*", "Solo *$60 al mes* de hosting,", "~y empiezan cuando *apruebas tu borrador.*"],
-        8: ["Llenas un formulario corto,", "y en *máximo 2 días*", "te llega tu borrador."],
+        8: ["~Llenas un formulario corto,", "~y en *máximo 2 días*", "~te llega tu borrador."],
     },
     # Inglés (guion v5): por revisar contra las palabras reales de las tomas de «Junior English».
     "en": {
