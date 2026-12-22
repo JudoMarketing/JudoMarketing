@@ -164,10 +164,12 @@
   // v10: el recibo largo vuelve con dos renglones rojos ya impresos, colgando de su ranura (arriba, como en
   // todo el video), y la impresora agrega el renglón morado junto a la ranura; la cámara se acerca a él.
   // v12: un solo renglón rojo y el morado: el recibo se ve entero y termina en su borde dentado (nunca a media línea).
-  const S5 = 1.0, X5 = 160, RAN5 = 600;
+  // EN: el recibo imprime hacia arriba: la ranura abajo (y 1000), el renglón rojo arriba y el morado +$40, el más nuevo,
+  // junto a la ranura: ningún −$40 queda debajo ni encima del +$40.
+  const S5 = 1.0, X5 = 160, RAN5 = 1000;
   const B5 = [...perdidas(1, 14).map(bloquePerdida), [...X.reserva.map((f) => f), ["sep"]]];
   const VEN5 = PAD * 2 + B5.flat().reduce((a, f) => a + altoFila(f), 0) + 24;
-  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X5, ranuraY: RAN5, ancho: 760, escala: S5, ventana: VEN5, bloques: B5 });
+  const rec5 = Recibo({ id: "rec5", padre: "#mundo5", x: X5, ranuraY: RAN5, ancho: 760, escala: S5, ventana: VEN5, bloques: B5, sentido: "arriba" });
   const H_RES = X.reserva.reduce((s, f) => s + altoFila(f), 0) + ALTO.sep;
   // 6. Papel: el texto 1 hora antes (se puede quitar): una tarjeta de papel con el nombre del negocio
   if (REC) esc("s6", "f-papel", `<div class="aviso6" id="aviso6"><div class="rot">${X.smsRot}</div><div class="sep"></div>
@@ -218,12 +220,13 @@
   const tijY = (t) => (t <= E.corte ? Y_CORTE : lerp(Y_CORTE, -260, uTij(t)));
   // El recibo corto: x 470 a 920, ranura en y=540; la cola en blanco es solo el aire del sello. Dos golpes de impresora: la cabecera y
   // «Diseño $0» en «diseño»; el resto en «sesenta». El papel crece hacia abajo con la letra quieta.
-  const X7 = 470, RAN7 = 540, ANCHO7 = 450, S7C = 1;   // v12: x 470 a 920, letra mono de 40 px; empieza más abajo y termina antes: es el corto
+  const X7 = 470, RAN7 = 620, ANCHO7 = 450, S7C = 1;   // EN: ranura más abajo y una cabecera menos: mucho más corto que el largo   // v12: x 470 a 920, letra mono de 40 px; empieza más abajo y termina antes: es el corto
   const rec7 = Recibo({ id: "rec7", padre: "#s7", x: X7, ranuraY: RAN7, ancho: ANCHO7, escala: S7C, ventana: 700, corte: true, bloques: X.recCorto.map((f) => [f]).reverse(), clase: "corto estrecho" });
   rec7.el.style.zIndex = 4;
   const altos7 = X.recCorto.map(altoFila);
   const hasta7 = (n) => PAD + altos7.slice(0, n).reduce((a, b) => a + b, 0);
-  const GOLPES7 = [[E.diseno - 0.45, 0.55, hasta7(4)], [E.sesenta - 0.12, 0.45, rec7.H]];   // v11: la primera ráfaga arranca justo después de «¿El precio?» (el lado derecho no queda vacío)
+  const I_DIS7 = X.recCorto.findIndex((f) => f[2] === "$0") + 1;
+  const GOLPES7 = [[E.diseno - 0.45, 0.55, hasta7(I_DIS7)], [E.sesenta - 0.12, 0.45, rec7.H]];   // v11: la primera ráfaga arranca justo después de «¿El precio?» (el lado derecho no queda vacío)
   const L7c = (t) => { let L = 0; for (const [t0, d, v] of GOLPES7) { if (t < t0) break; L = t >= t0 + d ? v : L + (v - L) * p1io((t - t0) / d); } return L; };
 
   // 8. Papel: el borrador en máximo 2 días. La tira de dos días y, abajo, el formulario (día 1) y la miniatura del borrador (día 2).
@@ -330,7 +333,9 @@
   tl.set(["#banda2", "#luz2"], { opacity: 0 }, 0);
   tl.to("#banda2", { opacity: 1, duration: 0.4, ease: "sine.inOut" }, E.c2);
   tl.to("#luz2", { opacity: 1, duration: 0.7, ease: "sine.inOut" }, E.c2 + 0.05);
-  tl.to("#banda2", { y: -150, duration: E.abre1 - E.abre0, ease: "power2.inOut" }, E.abre0);   // al abrirse, la ranura queda libre bajo el titular
+  // La banda oscura detrás del título se queda quieta (antes subía y dejaba el papel bajo el título): la ranura sale de debajo de ella al abrirse.
+  // El pie del recibo (marca y cabecera) ya pasó bajo la tapa: se apaga ahí para que no vuelva a salir con renglones debajo.
+  tl.to(largo.papel.querySelectorAll(".rf.marca, .rf.cab"), { opacity: 0, duration: 0.25, ease: "sine.inOut" }, E.c2 + 0.02);
   tl.fromTo("#tapa1", { y: 0 }, { y: 940, duration: 0.7, ease: "power1.in", immediateRender: false }, E.c2 + 0.36);   // el borde corto baja: el papel queda limpio
 
   // ---- 3. Las apps: el editor sin marca, el cursor perdido y el plumón ----
@@ -376,8 +381,8 @@
   tl.set("#mundo5", { opacity: 0 }, 0);
   tl.set("#mundo5", { opacity: 1 }, E.reloj);
   // v10: el pago del gancho: la cámara se acerca 1.2x al renglón morado (ding) y vuelve antes de las tarjetas.
-  tl.fromTo("#mundo5", { scale: 1 }, { scale: 1.15, duration: 0.4, ease: "power2.out", transformOrigin: "740px 684px", immediateRender: false }, E.zin5);   // v12: 1.15x, la ranura queda dentro del cuadro
-  tl.to("#mundo5", { scale: 1, duration: 0.4, ease: "power2.inOut", transformOrigin: "740px 684px" }, E.zout5);
+  tl.fromTo("#mundo5", { scale: 1 }, { scale: 1.15, duration: 0.4, ease: "power2.out", transformOrigin: "740px 900px", immediateRender: false }, E.zin5);   // v12: 1.15x, la ranura queda dentro del cuadro
+  tl.to("#mundo5", { scale: 1, duration: 0.4, ease: "power2.inOut", transformOrigin: "740px 900px" }, E.zout5);
   tl.set(["#cal1", "#cal2"], { opacity: 0 }, 0);
   // v12: las dos fichas entran en 8 cuadros cada una, juntas en «calendario», y quedan quietas 1.2 s; la del cliente se marca en «suyo».
   const tCal = Math.max(E.calendario - 0.2, E.zout5 + 0.3);
@@ -457,7 +462,7 @@
   tl.set("#mini8", { x: 960 }, 0);
   tl.to("#form8", { x: -960, duration: 0.44, ease: empuje }, E.dias + 0.1);
   tl.fromTo("#mini8", { x: 960 }, { x: 0, duration: 0.44, ease: empuje, immediateRender: false }, E.dias + 0.1);
-  tl.fromTo("#tag8", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: sale, immediateRender: false }, E.dias + 0.5);
+  tl.fromTo("#tag8", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.27, ease: sale, immediateRender: false }, E.dias + 0.28);   // EN: entra con su tarjeta
 
   // ---- 9. Cierre: el ticket con la dirección sale de la ranura; todo queda quieto 2 s o más al final ----
   empuja("#s8", "#s9", E.c9, "derecha");
@@ -493,6 +498,8 @@
     // v11: un subtítulo que empieza durante un barrido espera a que la escena nueva cubra el cuadro
     const enBarrido = CORTES.find((c) => s.t0 > c - 0.05 && s.t0 < c + 0.42);
     // v12: el de la primera frase de una escena entra con la voz (0.05 s después a lo sumo; legible antes de 0.15 s), aunque el empuje siga
+    const corteIni = CORTES.find((c) => c > s.t0 && c < s.t0 + 0.3 && i > 0 && all[i - 1].clip !== s.clip);   // EN: la primera frase de una escena no entra antes de su corte
+    if (corteIni !== undefined) return { s, t0: corteIni + 0.05, end: Math.min(end, E.c9 + 0.32) };
     return { s, t0: enBarrido !== undefined ? Math.max(s.t0, Math.min(enBarrido + 0.42, s.t0 + 0.05)) : s.t0, end: Math.min(end, E.c9 + 0.32) };
   });
   const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06 && T[i + 1].s.clip === T[i].s.clip;

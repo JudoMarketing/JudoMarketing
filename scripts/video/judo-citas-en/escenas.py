@@ -80,19 +80,19 @@ def main():
     # escena 5 llega 0.25 s después y el scroll al calendario empieza cuando el empuje terminó.
     ev["s1a"] = round(ev["website"] - 0.15, 3)
     ev["s1b"] = round(ev["servicios"] - 0.25, 3)
-    ev["zin"] = round(ev["servicios"] - 0.2, 3)          # se acerca en 0.35 s
+    ev["zin"] = round(ev["servicios"] - 0.3, 3)          # se acerca en 0.35 s (EN: 0.1 s antes)
     ev["zout"] = round(ev["zin"] + 0.65, 3)              # se aleja en 0.35 s
-    ev["s2a"] = round(ev["zout"] + 0.38, 3)              # baja al botón en 0.65 s
-    ev["s2b"] = round(ev["s2a"] + 0.65, 3)
+    ev["s2a"] = round(ev["zout"] + 0.35, 3)              # baja al botón en 0.6 s
+    ev["s2b"] = round(ev["s2a"] + 0.6, 3)
     # EN: la voz en inglés es más corta: el toque y el cambio de página se aprietan (el anillo ya se fue al cambiar)
     ev["tb"] = round(max(ev["reservar"] + 0.04, ev["s2b"] + 0.1), 3)
     ev["nav"] = round(ev["tb"] + 0.36, 3)        # corte limpio a /appointment
-    ev["c5"] = round(max(ini[5] - 0.26, ev["nav"] + 0.25), 3)   # -> negro: el mismo teléfono sigue (calendario)
+    ev["c5"] = round(max(ini[5] - 0.26, ev["nav"] + 0.2), 3)   # -> negro: el mismo teléfono sigue (calendario)
     # EN: el scroll y los dos toques más juntos, para que «2:13 AM» caiga en «two AM»
-    ev["s3a"] = round(ev["c5"] + 0.45, 3)          # baja al calendario después del empuje
-    ev["s3b"] = round(ev["s3a"] + 0.5, 3)
-    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["s3b"] + 0.25), 3)
-    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 0.5), 3)
+    ev["s3a"] = round(ev["c5"] + 0.35, 3)          # baja al calendario al final del empuje
+    ev["s3b"] = round(ev["s3a"] + 0.45, 3)
+    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["s3b"] + 0.2), 3)
+    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 0.4), 3)
     ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.4), 3)     # corte directo a 2:13 AM
     if rec:
         ev["c6"] = round(ini[6] - 0.24, 3)      # -> papel: el texto 1 hora antes

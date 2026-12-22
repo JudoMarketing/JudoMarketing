@@ -330,7 +330,9 @@
   tl.set(["#banda2", "#luz2"], { opacity: 0 }, 0);
   tl.to("#banda2", { opacity: 1, duration: 0.4, ease: "sine.inOut" }, E.c2);
   tl.to("#luz2", { opacity: 1, duration: 0.7, ease: "sine.inOut" }, E.c2 + 0.05);
-  tl.to("#banda2", { y: -150, duration: E.abre1 - E.abre0, ease: "power2.inOut" }, E.abre0);   // al abrirse, la ranura queda libre bajo el titular
+  // La banda oscura detrás del título se queda quieta (antes subía y dejaba el papel bajo el título): la ranura sale de debajo de ella al abrirse.
+  // El pie del recibo (marca y cabecera) ya pasó bajo la tapa: se apaga ahí para que no vuelva a salir con renglones debajo.
+  tl.to(largo.papel.querySelectorAll(".rf.marca, .rf.cab"), { opacity: 0, duration: 0.25, ease: "sine.inOut" }, E.c2 + 0.02);
   tl.fromTo("#tapa1", { y: 0 }, { y: 940, duration: 0.7, ease: "power1.in", immediateRender: false }, E.c2 + 0.36);   // el borde corto baja: el papel queda limpio
 
   // ---- 3. Las apps: el editor sin marca, el cursor perdido y el plumón ----

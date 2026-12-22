@@ -3,7 +3,7 @@
 ```
 What does answering late cost you? 🧾
 
-Every "open tomorrow?" you answer at 10 at night is a client who already booked somewhere else.
+A client texts "open tomorrow?" at 10 PM. You answer the next morning. By then, they already booked somewhere else.
 
 With the Judo Marketing Booking Plan, your clients book on their own, from your link, any time. The appointment lands in your calendar and theirs.
 

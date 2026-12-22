@@ -136,7 +136,9 @@ def main():
                 # v12: en el gancho (hasta el corte a la escena 3) la cama va 2 dB más baja: la impresora y la música no compiten con la voz
                 f"volume='1-0.21*min(max(({E['c3']:.3f}-t)/0.3,0),1)':eval=frame,"
                 # v13: 4 dB menos en la plantilla (escena 3) y en el precio (escena 7, desde «¿El precio?»)
-                f"volume='1-0.37*(min(max((t-{E['c3']:.3f})/0.3,0),1)*min(max(({E['c4']:.3f}-t)/0.3,0),1)+min(max((t-{E['ini']['7'] - 0.1:.3f})/0.3,0),1)*min(max(({E['c8']:.3f}-t)/0.3,0),1))':eval=frame[mus0]")
+                f"volume='1-0.37*(min(max((t-{E['c3']:.3f})/0.3,0),1)*min(max(({E['c4']:.3f}-t)/0.3,0),1)+min(max((t-{E['ini']['7'] - 0.1:.3f})/0.3,0),1)*min(max(({E['c8']:.3f}-t)/0.3,0),1))':eval=frame,"
+                # EN: unos 4.7 dB menos en el sitio real (escena 4) y desde el borrador (escena 8) hasta la dirección del cierre
+                f"volume='1-0.42*(min(max((t-{E['c4']:.3f})/0.3,0),1)*min(max(({E['c5']:.3f}-t)/0.3,0),1)+min(max((t-{E['c8']:.3f})/0.3,0),1)*min(max(({E['fin']['8'] + 0.05:.3f}-t)/0.2,0),1)+min(max((t-{E['ini']['9'] - 0.25:.3f})/0.2,0),1)*min(max(({E['fin_u'] + 0.2:.3f}-t)/0.3,0),1))':eval=frame[mus0]")
     # v13: un piso de música sin agachar (−20 dB) en paralelo: en las pausas cortas la cama no se hunde ni bombea
     filt.append("[mus0]asplit=2[musa][musb]")
     filt.append(f"[musa][vozsc]sidechaincompress=threshold={SC_MUS[0]}:ratio={SC_MUS[1]}:attack=30:release=500:makeup=1[musc]")

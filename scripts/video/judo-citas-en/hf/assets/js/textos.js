@@ -138,7 +138,7 @@ window.TEXTOS = {
     rotulos4: ["YOUR NAME", "YOUR SERVICES", "READY TO BOOK"],
     reloj: "2:13 AM", reservado: "Booked.",
     reserva: [["txt", "2:13 AM", "", "morado"], ["par", "BOOKED WITH YOU", "+$40", "morado"]],
-    cal1: "Your calendar", cal2: "Your client's", calCita: "Tue 11:00 AM", calDia: "Tue 22",
+    cal1: "Your calendar", cal2: "Their calendar", calCita: "Tue 11:00 AM", calDia: "Tue 22",
     puente: "From your link, no waiting on your reply",
     smsRot: "TEXT REMINDER",
     smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["see you today", "at 11:00 AM."],
@@ -154,7 +154,8 @@ window.TEXTOS = {
       ["txt", "NO MINIMUM TERM"],
       ["hueco"],
     ],
-    recCorto: [["cab", "JUDO MARKETING"], ["cab", "BOOKING PLAN", "", "chico"], ["sep"], ["par", "Design", "$0", "c40"], ["par", "Hosting", "$60/mo", "c40"],
+    // EN: sin la segunda cabecera: el recibo de $60 queda bien corto al lado del largo (ese contraste es el chiste)
+    recCorto: [["cab", "JUDO MARKETING"], ["par", "Design", "$0", "c40"], ["par", "Hosting", "$60/mo", "c40"],
       ["txt", "No domain?", "", "c40"], ["par", "", "$20 once", "c40"], ["txt", "3 changes incl.", "", "c40"], ["txt", "NO MINIMUM TERM", "", "c40"], ["hueco", 56]],
     precio: "The price:",
     grande: "$60", grandeSuf: "/mo",

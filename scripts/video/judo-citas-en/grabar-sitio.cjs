@@ -110,7 +110,8 @@ const ZOOM = 1.3;
   const medio = (t1.top + t2.top + t2.h) / 2;
   const Y1 = Math.round(medio - (hdr + (VH - hdr) / 2));
   const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58 - 40));   // v13: 40 px css (unos 84 px en el video) menos: el pie «JOHAN MORENO TAILORING» queda fuera del teléfono, no cortado
-  const zoom = { s: ZOOM, ox: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
+  const zoom = { s: ZOOM, ox: 90,   // EN: el origen a 90 px css: el margen blanco de la tarjeta sale del cuadro con el 1.3x y los títulos caben
+    ox_v: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
     oy: Math.round(medio - Y1), Z1, Z2, hdr: Math.ceil(hdr) };
   let YC = 0;                                      // en /appointment, se mide al llegar
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);

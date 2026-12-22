@@ -99,9 +99,9 @@ em { font-style: normal; color: var(--lila2); }
 .sombra-rollos { position: absolute; left: -60px; width: 1200px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
 .escala { position: absolute; transform-origin: 0 0; }
 #tit1 { top: 262px; z-index: 7; }
-#tit2 { top: 262px; z-index: 8; }
+#tit2 { top: 244px; z-index: 8; }   /* el título del «sigue imprimiendo» nunca toca la ranura (que abierta queda en y 362) */
 #banda2 { position: absolute; left: 0; top: 0; width: 1080px; height: 500px; z-index: 7; opacity: 0;
-  background: linear-gradient(180deg, var(--negro) 0, var(--negro) 400px, rgba(18, 17, 29, 0) 490px); }
+  background: linear-gradient(180deg, var(--negro) 0, var(--negro) 352px, rgba(18, 17, 29, 0) 410px); }   /* tapa el papel detrás del título; no se mueve */
 #tapa1 { position: absolute; left: 0; width: 1080px; top: 1000px; height: 920px; z-index: 7; background: linear-gradient(180deg, rgba(18, 17, 29, 0) 0, var(--negro) 72px); }
 #cuenta { position: absolute; left: 70px; width: 940px; top: 1080px; z-index: 8; }
 #cuenta .tot { font: 800 170px/1 "PopX"; letter-spacing: -0.045em; color: var(--rojo); margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
