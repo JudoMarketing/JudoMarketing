@@ -9,7 +9,15 @@ texto es para que Junior lo pegue en el chat de Juditos y la alinee.
 Los números salen de `src/content/pricing.json` (bloque `juditos`). Si cambian
 allá, se cambian aquí.
 
-## Lo que está distinto hoy en judomarketing.net/juditos
+## Alineado el 22 de diciembre de 2026
+
+La página /juditos ya enseña los tres planes, cobra por conversaciones
+(persona y día) y dice instalación, bloques de 250 y «menos de 3 días
+hábiles». Junior decidió además que **todos los planes incluyen hasta 2
+Juditos**. Queda abierto qué se le dice a quien pagaba $25 o $60: en Juditos
+esos ids viejos apuntan hoy a Contesta y a Pro.
+
+## Lo que estaba distinto el 21 de diciembre en judomarketing.net/juditos
 
 Leído el 21 de diciembre de 2026:
 
