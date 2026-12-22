@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Portada de «Judo Marketing: plan Citas» v5 «Dos recibos»: el gancho con la marca.
+"""Portada de «Judo Marketing: plan Citas» v6 «Dos recibos»: el gancho con la marca.
 
 Sale del cuadro del gancho cuando el total ya llegó a −$800/mes (titular, el
 recibo largo y la cuenta), sin subtítulos, con una placa de la marca: el logo
 de Judo Marketing y la oferta (diseño $0 + hosting $60/mes, nunca el $0 solo).
-Todo lo importante queda en el recorte 4:5 del perfil (y 285 a 1635).
+Todo lo importante queda en el recorte 4:5 del perfil (y 285 a 1635) y la
+franja morada termina antes de y 1500 (auditoría v5).
 Levanta su propio servidor de hf/ y busca el segundo en eventos.json.
 
     python3 portada.py <salida.jpg>
@@ -28,8 +29,8 @@ const { chromium } = require("playwright");
   await p.evaluate(() => document.fonts.ready.then(() => 1));
   await p.evaluate((t) => { window.__timelines.main.seek(t, false); return 1; }, parseFloat(t));
   await p.addStyleTag({ content: `#caps { display: none !important; }
-    #tit1 { top: 300px !important; } #mundo1 { transform: translateY(40px) !important; } #cuenta { top: 1140px !important; } #tapa1 { top: 1180px !important; }
-    .placa-p { position: absolute; left: 70px; width: 870px; top: 1370px; z-index: 300; display: flex; align-items: center; gap: 30px; padding: 24px 34px; border-radius: 40px;
+    #tit1 { top: 296px !important; } #mundo1 { transform: translateY(40px) !important; } #cuenta { top: 1010px !important; } #tapa1 { top: 1160px !important; }
+    .placa-p { position: absolute; left: 70px; width: 870px; top: 1306px; z-index: 300; display: flex; align-items: center; gap: 30px; padding: 24px 34px; border-radius: 40px;
       background: linear-gradient(135deg, #7b2dff, #a855f7); color: #fff; box-shadow: 0 24px 60px rgba(123,45,255,.45); }
     .placa-p img { width: 120px; flex: none; }
     .placa-p b { display: block; font: 800 60px/1.05 "PopX"; letter-spacing: -0.03em; }

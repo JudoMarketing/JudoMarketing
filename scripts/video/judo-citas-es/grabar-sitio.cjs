@@ -1,4 +1,8 @@
-// Graba de verdad el sitio de Johan Moreno Tailoring para las escenas 4 y 5 (v5 «Dos recibos»).
+// Graba de verdad el sitio de Johan Moreno Tailoring para las escenas 4 y 5 (v6 «Dos recibos»).
+// v6: vista de 390 x 414 (el teléfono va al 81 % del ancho del video y se ve más
+// grande y legible), el calendario con más contraste, una bajada del calendario
+// a las horas entre el toque del 22 y el de 11:00 AM, y cada toque guarda el
+// tamaño del botón (el anillo lo rodea sin tapar «11:00 AM»).
 //
 // El deploy de Johan está fuera de servicio, así que se sirve el mismo sitio
 // desde una COPIA de su repo en el scratchpad (nunca el clon
@@ -33,23 +37,24 @@ const fs = require('fs');
 const path = require('path');
 
 const FPS = 30;
-const VW = 390, VH = 670, DSF = 2;
+const VW = 390, VH = 414, DSF = 2;
 const DIA = '22', HORA = '11:00 AM';
 
 (async () => {
   const [base, dir] = process.argv.slice(2);
   const ev = JSON.parse(fs.readFileSync(path.join(__dirname, 'eventos.json'), 'utf8'));
-  const t0 = ev.c4;
+  const t0 = ev.tel4;                                                   // entra el teléfono
   const R = (t) => +(t - t0).toFixed(3);
   const dur = R(ev.reloj) + 0.6;
-  // Momentos (segundos desde el inicio de la grabación)
+  // Momentos (segundos desde el inicio de la grabación); los toques salen de escenas.py.
   const S1 = [R(ev.servicios) - 0.8, R(ev.servicios) - 0.05];          // a los servicios
-  const TB = R(ev.reservar) + 0.04;                                     // toque en «Book an appointment»
+  const TB = R(ev.tb);                                                  // toque en «Book an appointment»
   const S2 = [TB - 1.1, TB - 0.32];                                     // a la franja del botón
-  const NAV = TB + 0.14;                                                // se abre /appointment
-  const T22 = Math.max(R(ev.cliente) + 0.02, NAV + 1.2);                // toque en el 22
-  const S3 = [NAV + 0.25, T22 - 0.3];                                   // baja al calendario
-  const THORA = Math.max(R(ev.toque_hora) + 0.45, T22 + 0.62);          // toque en 11:00 AM
+  const NAV = R(ev.nav);                                                // se abre /appointment
+  const T22 = R(ev.t22);                                                // toque en el 22
+  const S3 = [NAV + 0.2, T22 - 0.3];                                    // baja al calendario
+  const THORA = R(ev.thora);                                            // toque en 11:00 AM
+  const S4 = [T22 + 0.3, THORA - 0.3];                                  // baja a las horas
   fs.mkdirSync(dir, { recursive: true });
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DSF, isMobile: true, hasTouch: true, locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce' });
@@ -63,7 +68,11 @@ const DIA = '22', HORA = '11:00 AM';
     .slots { min-height: 300px; }
     html { scroll-behavior: auto !important; }
     .hdr.is-stuck { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-    img { content-visibility: visible !important; }`;
+    img { content-visibility: visible !important; }
+    .cal__day:not(:disabled) { box-shadow: inset 0 0 0 2px rgba(10, 10, 10, .5) !important; font-weight: 600 !important; }
+    .cal__day:disabled { color: rgba(10, 10, 10, .42) !important; }
+    .slot { box-shadow: inset 0 0 0 2px rgba(10, 10, 10, .45) !important; font-weight: 600 !important; }
+    html { filter: contrast(1.12); }`;
   const prepara = async () => {
     await p.addStyleTag({ content: CSS });
     await p.evaluate(() => {
@@ -91,17 +100,18 @@ const DIA = '22', HORA = '11:00 AM';
   const banda = await p.evaluate(() => { const s = document.querySelector('section.band'); return s.getBoundingClientRect().top + scrollY; });
   const Y1 = Math.round(lista + 28 - hdr);                 // los cuatro servicios bajo la barra
   const Y2 = Math.round(Math.min(banda - hdr - 6, boton.y - VH * 0.45));   // el botón al centro de la vista
-  let YC = 0;                                               // en /appointment, se mide al llegar
+  let YC = 0, YS = 0;                                      // en /appointment, se miden al llegar y al tocar el 22
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const tramo = (t, a, b, y0, y1) => (t <= a ? y0 : t >= b ? y1 : y0 + (y1 - y0) * ease((t - a) / (b - a)));
   const scrollEn = (t) => {
     if (t < NAV) return t < S2[0] ? tramo(t, S1[0], S1[1], 0, Y1) : tramo(t, S2[0], S2[1], Y1, Y2);
-    return tramo(t, S3[0], S3[1], 0, YC);
+    return t < S4[0] ? tramo(t, S3[0], S3[1], 0, YC) : tramo(t, S4[0], S4[1], YC, YS);
   };
   const toques = [];
   const marca = async (sel, txt, t, nombre) => {
     const at = await caja(sel, txt);
-    toques.push({ n: nombre, t: +t.toFixed(3), x: Math.round(at.x), y: Math.round(at.y - scrollEn(t)) });
+    const w = await p.evaluate(([sel, txt]) => { const e = [...document.querySelectorAll(sel)].find((x) => !txt || x.innerText.trim().toLowerCase() === txt.toLowerCase()); const r = e.getBoundingClientRect(); return [r.width, r.height]; }, [sel, txt]);
+    toques.push({ n: nombre, t: +t.toFixed(3), x: Math.round(at.x), y: Math.round(at.y - scrollEn(t)), w: Math.round(w[0]), h: Math.round(w[1]) });
   };
   const clic = (sel, txt) => p.evaluate(([sel, txt]) => [...document.querySelectorAll(sel)].find((x) => x.innerText.trim().toLowerCase() === txt.toLowerCase()).click(), [sel, txt]);
 
@@ -120,7 +130,11 @@ const DIA = '22', HORA = '11:00 AM';
       const cal = await caja('.cal', '');
       YC = Math.round(cal.top - hdr - 10);
     }
-    if (t >= T22 && !hecho.d) { hecho.d = 1; await marca('.cal__day', DIA, T22, 'dia'); await clic('.cal__day', DIA); await raf(); }
+    if (t >= T22 && !hecho.d) {
+      hecho.d = 1; await marca('.cal__day', DIA, T22, 'dia'); await clic('.cal__day', DIA); await raf(); await p.waitForTimeout(250);
+      const h = await caja('.slot', HORA);
+      YS = Math.round(h.y - VH * 0.5);
+    }
     if (t >= THORA && !hecho.h) { hecho.h = 1; await marca('.slot', HORA, THORA, 'hora'); await clic('.slot', HORA); await raf(); }
     const y = Math.round(scrollEn(t));
     await p.evaluate((y) => window.scrollTo(0, y), y);
@@ -128,7 +142,7 @@ const DIA = '22', HORA = '11:00 AM';
     await p.evaluate((y) => window.scrollTo(0, y), y);
     await p.screenshot({ path: path.join(dir, `f${String(f).padStart(4, '0')}.png`) });
   }
-  const info = { sitio: 'Johan Moreno Tailoring (/services → /appointment)', t0, frames: n, dur: +(n / FPS).toFixed(3), vw: VW, vh: VH, toques, scroll: { Y1, Y2, YC, S1, S2, S3, NAV } };
+  const info = { sitio: 'Johan Moreno Tailoring (/services → /appointment)', t0, frames: n, dur: +(n / FPS).toFixed(3), vw: VW, vh: VH, toques, scroll: { Y1, Y2, YC, YS, S1, S2, S3, S4, NAV } };
   fs.writeFileSync(path.join(__dirname, 'sitio.json'), JSON.stringify(info, null, 1));
   console.log(JSON.stringify(info));
   await b.close();

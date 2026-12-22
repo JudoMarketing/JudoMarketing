@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mezcla de «Judo Marketing: plan Citas» v5 «Dos recibos»: voz + música + efectos.
+"""Mezcla de «Judo Marketing: plan Citas» v6 «Dos recibos»: voz + música + efectos.
 
 El mismo archivo sirve para español e inglés: los efectos se ponen en los
 momentos de eventos.json (escenas.py), que salen de las palabras de la voz, y
@@ -13,6 +13,11 @@ en los toques de la grabación real (sitio.json).
   los recibos cortos, «tijera» (nueva) en el corte, «sello» en DISEÑO $0 y en
   APROBADO, «toque» en cada toque del sitio real. Cada uno se lleva a -20 LUFS
   y entra con su nivel; la pista de efectos baja sola bajo la voz (5 ms).
+- v6: la música (36 s, se apaga sola desde el 33) se alarga sin costura hasta el
+  final: se repite desde 12.2155 s, donde el compás coincide con el del 29.0 s
+  (bajo y ritmo medidos, 16.78 s de vuelta), con un fundido cruzado de 1.5 s, y
+  termina con su propio fundido en el último 1.6 s. La impresora acelera con el
+  papel (1.25x y 1.5x de velocidad de lectura, sube de tono como una máquina).
 - Sale a -16 LUFS con pico real bajo -1 dBTP.
 
     python3 mezcla.py
@@ -30,29 +35,35 @@ E = json.load(open(AQUI / "eventos.json"))
 SITIO = json.load(open(AQUI / "sitio.json"))
 TOQ = [SITIO["t0"] + q["t"] for q in SITIO["toques"]]
 
-# (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None)
+# (momento, desfase, efecto, variante, dB sobre -20 LUFS, duración máxima o None[, velocidad])
+tA, tC = E["c2"] + 0.15, E["c2"] + 1.45      # la impresora pasa a 2x y a 4x (video.js)
 CUES = [
-    # 1 y 2. La impresora térmica no para (dos tomas de 5 s seguidas) y se apaga al cortar
-    (0.0, 0, "brrrt", 1, -9, 5.0), (4.9, 0, "brrrt", 2, -13, E["c3"] + 0.3 - 4.9),
+    # 1 y 2. La impresora térmica no para: normal, más rápida y más rápida todavía; se apaga al cortar
+    (0.0, 0, "brrrt", 1, -9, 4.8), (4.72, 0, "brrrt", 2, -10, tA + 0.08 - 4.72),
+    (tA - 0.04, 0, "brrrt", 1, -11, tC - tA + 0.12, 1.25), (tC - 0.04, 0, "brrrt", 2, -12, E["c3"] + 0.3 - tC, 1.5),
     # 3. Entra el papel; el plumón tacha
     (E["c3"], 0, "desliza", 1, -12, None), (E["toca"], -0.05, "desliza", 2, -6, None),
-    # 4. Entra el sitio real; el sello DISEÑO $0; el toque en «Book an appointment»
-    (E["c4"], 0, "desliza", 2, -12, None), (E["hacemos"], 0.45, "sello", 2, -4, None), (TOQ[0], -0.02, "toque", 1, -6, None),
-    # 5. Se centra el teléfono; toques en el 22 y en 11:00 AM; el reloj; el recibo corto; los dos calendarios
+    # 4. Entra la tarjeta; el $0 se estampa en «hacemos»; sube el teléfono; el toque en «Book an appointment»
+    (E["c4"], 0, "desliza", 2, -12, None), (E["hacemos"], 0.2, "sello", 2, -4, None),
+    (E["tel4"], 0, "desliza", 1, -13, None), (TOQ[0], -0.02, "toque", 1, -6, None),
+    # 5. Fondo negro; toques en el 22 y en 11:00 AM; el reloj; el recibo vuelve (frena) e imprime; los dos calendarios
     (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -6, None), (TOQ[2], -0.02, "toque", 1, -5, None),
-    (E["reloj"], 0.12, "ding", 1, -9, None), (E["reloj"], 0.6, "imprime", 1, -5, 0.9),
-    (E["calendario"], -0.2, "ding", 2, -14, None), (E["calendario"], -0.05, "ding", 3, -14, None),
-    # 7. Entra el recibo largo; tijeras; el corto imprime renglón por renglón; APROBADO
-    (E["c7"], 0, "desliza", 2, -12, None), (E["corte"], -0.06, "tijera", 1, -3, None),
-    *[(t0, 0, "imprime", 1 + (i % 2), -5, max(0.25, (b - a) / 240 + 0.05)) for i, (t0, a, b) in enumerate(E["imp7"])],
-    (E["apruebas"], 0.12, "sello", 1, -3, None),
+    (E["reloj"], 0.12, "ding", 1, -9, None), (E["t5s"], 0, "brrrt", 2, -13, 0.75, 1.3),
+    (E["t5p"], 0, "imprime", 1, -5, 0.55),
+    (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
+    # 7. Entra el recibo largo; dos tijeretazos; cae la parte de abajo; el corto imprime; $60/mes; APROBADO
+    (E["c7"], 0, "desliza", 2, -12, None), (E["corte"], -0.42, "tijera", 1, -4, None), (E["corte"], -0.03, "tijera", 2, -3, None),
+    (E["corte"], 0.05, "desliza", 1, -14, None), (E["t7p"], 0, "imprime", 2, -5, 0.95),
+    (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
     (E["c8"], 0, "desliza", 1, -12, None), (E["formulario"], 0, "teclea", 1, -10, 0.7), (E["dias"], 0.12, "correo", 1, -7, None),
-    # 9. Cierre
-    (E["c9"], 0, "desliza", 2, -12, None), (E["c9"], 0.62, "ding", 3, -8, None),
+    # 9. Cierre: el ticket con la dirección sale de la ranura
+    (E["c9"], 0, "desliza", 2, -12, None), (E["c9"], 0.3, "imprime", 1, -7, 0.5), (E["c9"], 0.62, "ding", 3, -9, None),
 ]
 if E.get("recordatorio") and "c6" in E:
     CUES += [(E["c6"], 0, "desliza", 1, -12, None), (E["c6"], 0.45, "ding", 2, -7, None)]
+# La vuelta de la música: (segundo donde se salta, segundo al que vuelve, fundido cruzado).
+LAZO = (29.0, 12.2155, 1.5)
 # Efectos que cuentan algo: bajan poco bajo la voz.
 CLAVE = {"sello", "tijera"}
 
@@ -69,7 +80,7 @@ def lufs(f):
 
 def inicio(f):
     """Segundo donde empieza a sonar el efecto (salta el silencio del principio)."""
-    r = medir(f, "silencedetect=noise=-45dB:d=0.02")
+    r = medir(f, "silencedetect=noise=-38dB:d=0.02")
     m = re.search(r"silence_start: (-?[0-9.]+)", r)
     e = re.search(r"silence_end: ([0-9.]+)", r)
     if m and e and float(m.group(1)) <= 0.01:
@@ -91,16 +102,22 @@ def main():
     # Ancla de silencio desde 0 en cada amix (CEREBRO, «todos los efectos sonaban 0.93 s antes»).
     filt.append("[zero]asplit=3[z1][z2][z3]")
     filt.append("[z1]" + "".join(f"[v{i}]" for i in range(len(OFFSETS))) + f"amix=inputs={len(OFFSETS) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},asplit=4[voz][vozsc][vozsc2][vozsc3]")
-    # Música: fundidos, se hunde 9 dB en el negro (c6 -> c7) y baja sola bajo la voz.
+    # Música: se alarga sin costura hasta el final (LAZO), fundido de entrada corto y de salida en el último 1.6 s; baja sola bajo la voz.
     musica = SFX / "musica-1.mp3"
     inputs += ["-i", str(musica)]
     m = len(inputs) // 2 - 1
     g = -20 - lufs(musica) - 8          # la cama queda unos 8 dB por debajo de los efectos
     g -= 3                               # v5: más baja y espaciada
-    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.3,afade=t=out:st={DUR - 2.0}:d=2.0,volume={g:.2f}dB[mus0]")
+    T1, T2, XF = LAZO
+    a_fin = T1 + XF / 2
+    b_ini = T2 - XF / 2
+    filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[mA][mB]")
+    filt.append(f"[mA]atrim=0:{a_fin},asetpts=PTS-STARTPTS[mA1]")
+    filt.append(f"[mB]atrim={b_ini}:{b_ini + DUR - T1 + XF + 1},asetpts=PTS-STARTPTS[mB1]")
+    filt.append(f"[mA1][mB1]acrossfade=d={XF}:c1=qsin:c2=qsin,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 1.6}:d=1.6,volume={g:.2f}dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
     labels, claves = [], []
-    for k, (t, dt, name, var, db, dmax) in enumerate(CUES):
+    for k, (t, dt, name, var, db, dmax, *vel) in enumerate(CUES):
         f = SFX / f"{name}-{var}.mp3"
         inputs += ["-i", str(f)]
         idx = len(inputs) // 2 - 1
@@ -108,7 +125,13 @@ def main():
         ini = inicio(f)
         gain = -20 - lufs(f) + db
         trim = f",atrim={ini}:{ini + dmax},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, dmax - 0.2)}:d=0.2" if dmax else f",atrim={ini},asetpts=PTS-STARTPTS"
-        filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim},volume={gain:.2f}dB,adelay={ms}|{ms}[s{k}]")
+        rate = f",asetrate={int(48000 * vel[0])},aresample=48000" if vel else ""
+        if vel and dmax:   # la duración máxima se cuenta en el tiempo del video (ya acelerado)
+            trim = f",atrim={ini}:{ini + dmax * vel[0]},asetpts=PTS-STARTPTS"
+            fin = f",afade=t=in:d=0.06,afade=t=out:st={max(0, dmax - 0.15)}:d=0.15"
+        else:
+            fin = ",afade=t=in:d=0.005" if name == "brrrt" else ""
+        filt.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo{trim}{rate}{fin},volume={gain:.2f}dB,adelay={ms}|{ms}[s{k}]")
         (claves if name in CLAVE else labels).append(f"[s{k}]")
     filt.append("[z2]" + "".join(labels) + f"amix=inputs={len(labels) + 1}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[fx0]")
     filt.append("[fx0][vozsc2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=250:makeup=1[fxa]")

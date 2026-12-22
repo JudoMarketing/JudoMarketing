@@ -1,5 +1,5 @@
 {
- "nota": "v5 «Dos recibos» (22 dic 2026): tomas elegidas y tiempos por palabra de ElevenLabs (Junior v2, eleven_v4), sin las etiquetas de dirección. Whisper (small, es) confirmó el texto de las 18 tomas. La v1 (guion v3) queda en «v1».",
+ "nota": "v5 «Dos recibos» (22 dic 2026): tomas elegidas y tiempos por palabra de ElevenLabs (Junior v2, eleven_v4), sin las etiquetas de dirección. Whisper (small, es) confirmó el texto de las 18 tomas. La v1 (guion v3) queda en «v1». · 22 dic (v6 del video): clip 04 regenerado con «website» (toma b); la palabra vieja queda en «04_v1_te_lo_hacemos».",
  "v5": {
   "tomas": {
    "01": "a",
@@ -222,68 +222,73 @@
    "04": [
     [
      "Nosotros",
-     0.16,
-     0.64
+     0.08,
+     0.56
     ],
     [
      "te",
-     0.68,
-     0.72
+     0.6,
+     0.64
     ],
     [
-     "lo",
-     0.8,
-     0.827
-    ],
-    [
-     "hacemos.",
-     0.853,
-     1.56
-    ],
-    [
-     "Con",
-     1.84,
-     2
+     "hacemos",
+     0.693,
+     1.04
     ],
     [
      "tu",
-     2.08,
-     2.16
+     1.12,
+     1.2
+    ],
+    [
+     "website.",
+     1.48,
+     1.92
+    ],
+    [
+     "Con",
+     2.28,
+     2.32
+    ],
+    [
+     "tu",
+     2.4,
+     2.48
     ],
     [
      "nombre,",
-     2.4,
-     2.76
+     2.72,
+     3.12
     ],
     [
      "tus",
-     2.88,
-     3.04
+     3.173,
+     3.28
     ],
     [
      "servicios,",
-     3.16,
-     3.88
+     3.4,
+     4.16
     ],
     [
      "y",
-     4,
-     4.08
+     4.2,
+     4.24
     ],
     [
      "listo",
-     4.24,
-     4.56
+     4.4,
+     4.72
     ],
     [
      "para",
-     4.64,
-     4.8
+     4.8,
+     4.96
     ],
     [
      "reservar.",
-     4.88,
-     5.68
+     5.04,
+     5.84
     ]
    ],
    "05": [
@@ -609,6 +614,73 @@
      "citas.",
      3.44,
      4.24
+    ]
+   ],
+   "04_v1_te_lo_hacemos": [
+    [
+     "Nosotros",
+     0.16,
+     0.64
+    ],
+    [
+     "te",
+     0.68,
+     0.72
+    ],
+    [
+     "lo",
+     0.8,
+     0.827
+    ],
+    [
+     "hacemos.",
+     0.853,
+     1.56
+    ],
+    [
+     "Con",
+     1.84,
+     2
+    ],
+    [
+     "tu",
+     2.08,
+     2.16
+    ],
+    [
+     "nombre,",
+     2.4,
+     2.76
+    ],
+    [
+     "tus",
+     2.88,
+     3.04
+    ],
+    [
+     "servicios,",
+     3.16,
+     3.88
+    ],
+    [
+     "y",
+     4,
+     4.08
+    ],
+    [
+     "listo",
+     4.24,
+     4.56
+    ],
+    [
+     "para",
+     4.64,
+     4.8
+    ],
+    [
+     "reservar.",
+     4.88,
+     5.68
     ]
    ]
   }

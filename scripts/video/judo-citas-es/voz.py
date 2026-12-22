@@ -28,12 +28,18 @@ A = AQUI / "hf" / "assets" / "audio"
 TOMAS = A / "voz-tomas-v5"
 OBJ = -24.0
 INICIO = 0.12          # la primera palabra entra aquí (el gancho ya se mueve desde el cuadro 0)
-HUECO = 0.26           # silencio entre clips (fin de la última palabra -> primera del siguiente)
-# Más aire donde la imagen lo pide: el corte al papel (3), la prueba (4), el
-# reloj de las 2:13 (5), el corte a los recibos (7) y la dirección (9).
-HUECO_ESP = {"03": 0.32, "04": 0.34, "05": 0.36, "06": 0.32, "07": 0.36, "08": 0.34, "09": 0.38}
-COLA = 3.1             # el cierre queda quieto con la dirección después de la última palabra
-ATEMPO = {"01": 1.12, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}
+# v6 (22 dic): sin huecos muertos entre clips (dirección y auditoría de la v5:
+# 47.4 s contra unos 40). Silencio entre clips (fin de la última palabra ->
+# primera del siguiente); un poco más antes del precio y de la dirección.
+HUECO = 0.16
+HUECO_ESP = {"07": 0.22, "09": 0.22}
+COLA = 2.0             # el cierre queda quieto 2 s con la dirección después de la última palabra
+# El gancho a 1.05 como máximo (v5 iba a 1.12); los demás, como estaban (no se acelera más).
+ATEMPO = {"01": 1.05, "02": 1.1, "03": 1.08, "04": 1.08, "05": 1.08, "06": 1.06, "07": 1.04, "08": 1.06, "09": 1.0}
+# Pausas largas dentro de una toma que se acortan (voz.md: «se acorta una pausa
+# larga dentro del silencio»): clip -> [(palabra después de la que va la pausa, pausa que queda en s)].
+# Se quita solo silencio medido (-45 dB), del medio, con fundidos de 10 ms.
+PAUSAS = {"01": [(6, 0.26)]}
 
 
 def lufs(f):
@@ -59,6 +65,28 @@ def cola_real(f):
     return dur
 
 
+def silencios(f):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f), "-af", "silencedetect=noise=-45dB:d=0.1", "-f", "null", "-"], capture_output=True, text=True).stderr
+    return list(zip([float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r)], [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", r)]))
+
+
+def cortes(k, src, w):
+    """Tramos de silencio que se quitan (segundos de la toma) para acortar las pausas de PAUSAS."""
+    out = []
+    sil = silencios(src)
+    for i, queda in PAUSAS.get(k, []):
+        a, b = w[i][2], w[i + 1][1]
+        s = [x for x in sil if x[0] < b and x[1] > a]
+        if not s:
+            continue
+        s0, s1 = s[0]
+        quita = (s1 - s0) - queda
+        if quita > 0.04:
+            m = (s0 + s1) / 2
+            out.append((round(m - quita / 2, 3), round(m + quita / 2, 3)))
+    return out
+
+
 def clips():
     """Los clips que entran, según opciones.json."""
     op = json.loads((AQUI / "opciones.json").read_text())
@@ -80,20 +108,33 @@ def main():
         w = pal[k]
         at = ATEMPO[k]
         ini = max(0.0, min(w[0][1], arranque(src)) - 0.02)
+        cs = cortes(k, src, w)
+        def mueve(x):  # segundo de la toma -> segundo después de quitar los cortes
+            return x - sum(min(max(x - c0, 0), c1 - c0) for c0, c1 in cs)
+        w = [[txt, mueve(a), mueve(b)] for txt, a, b in w]
         if i > 0:
             t = fin_anterior + HUECO_ESP.get(k, HUECO)
         off = round(t - 0.02, 3)
         offsets[k] = off
         for txt, a, b in w:
             palabras.append({"clip": n, "w": txt, "a": round(off + (a - ini) / at, 3), "b": round(off + (b - ini) / at, 3)})
-        fin_anterior = off + (min(w[-1][2], cola_real(src) + 0.04) - ini) / at
+        fin_anterior = off + (min(w[-1][2], mueve(cola_real(src)) + 0.04) - ini) / at
         gain = OBJ - lufs(src)
         out = A / f"voz-{k}.mp3"
         tempo = f",atempo={at}" if at != 1.0 else ""
-        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-af",
-                        f"atrim=start={ini},asetpts=PTS-STARTPTS{tempo},afade=t=in:d=0.005,volume={gain:.2f}dB,alimiter=limit=0.94:level=false",
+        # Tramos que quedan (sin los cortes), cada uno con fundidos de 10 ms, y se pegan.
+        bordes = [0.0] + [x for c in cs for x in c] + [None]
+        tramos = [(bordes[j], bordes[j + 1]) for j in range(0, len(bordes), 2)]
+        fc = []
+        for j, (a, b) in enumerate(tramos):
+            tr = f"atrim=start={a}" + (f":end={b}" if b else "")
+            fi = ",afade=t=in:d=0.01" if j else ""
+            fo = f",areverse,afade=t=in:d=0.01,areverse" if b else ""
+            fc.append(f"[0:a]{tr},asetpts=PTS-STARTPTS{fi}{fo}[t{j}]")
+        fc.append("".join(f"[t{j}]" for j in range(len(tramos))) + f"concat=n={len(tramos)}:v=0:a=1,atrim=start={ini},asetpts=PTS-STARTPTS{tempo},afade=t=in:d=0.005,volume={gain:.2f}dB,alimiter=limit=0.94:level=false[o]")
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-filter_complex", ";".join(fc), "-map", "[o]",
                         "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "160k", str(out)], check=True)
-        print(f"voz-{k} toma {tomas[k]} x{at}  entra {off:6.2f}  fin {fin_anterior:6.2f}  -> {lufs(out):.1f} LUFS")
+        print(f"voz-{k} toma {tomas[k]} x{at} cortes {cs}  entra {off:6.2f}  fin {fin_anterior:6.2f}  -> {lufs(out):.1f} LUFS")
     dur = round(fin_anterior + COLA, 2)
     json.dump({"duracion": dur, "recordatorio": bool(op.get("recordatorio", True)), "clips": ks, "offsets": offsets, "palabras": palabras},
               open(AQUI / "tiempos.json", "w"), ensure_ascii=False, indent=1)

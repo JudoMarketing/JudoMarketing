@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Momentos del video «Judo Marketing: plan Citas» v5 «Dos recibos», anclados a la voz.
+"""Momentos del video «Judo Marketing: plan Citas» v6 «Dos recibos», anclados a la voz.
 
 Lee tiempos.json (voz.py) y escribe:
 - hf/assets/js/eventos.js  (window.EV: segundo de cada momento; lo usa video.js)
@@ -29,8 +29,8 @@ ANCLAS = {
         "cinco": (1, 3, 0.0), "ochocientos": (1, 8, 0.0), "van": (1, 13, 0.0),
         "noche": (2, 3, 0.0), "manana": (2, 7, 0.0), "otro": (2, 10, 0.0),
         "plantilla": (3, 5, 0.0), "armarla": (3, 7, 0.0), "toca": (3, 9, 0.0),
-        "hacemos": (4, 3, 0.0), "nombre": (4, 6, 0.0), "servicios": (4, 8, 0.0), "reservar": (4, 12, 0.0),
-        "cliente": (5, 1, 0.0), "reserva": (5, 2, 0.0), "hasta": (5, 6, 0.0), "dos": (5, 9, 0.0),
+        "hacemos": (4, 2, 0.0), "website": (4, 4, 0.0), "con": (4, 5, 0.0), "nombre": (4, 7, 0.0), "servicios": (4, 9, 0.0), "reservar": (4, 13, 0.0),
+        "cliente": (5, 1, 0.0), "reserva": (5, 2, 0.0), "hora": (5, 5, 0.0), "hasta": (5, 6, 0.0), "dos": (5, 9, 0.0), "manana_": (5, 12, 0.0),
         "calendario": (5, 17, 0.0), "suyo": (5, 21, 0.0),
         "llega": (6, 4, 0.0), "texto": (6, 6, 0.0),
         "precio": (7, 1, 0.0), "diseno": (7, 2, 0.0), "cero": (7, 3, 0.0), "sesenta": (7, 5, 0.0), "mes": (7, 7, 0.0),
@@ -43,8 +43,8 @@ ANCLAS = {
         "cinco": (1, 3, 0.0), "ochocientos": (1, 8, 0.0), "van": (1, 12, 0.0),
         "noche": (2, 3, 0.0), "manana": (2, 8, 0.0), "otro": (2, 11, 0.0),
         "plantilla": (3, 5, 0.0), "armarla": (3, 7, 0.0), "toca": (3, 9, 0.0),
-        "hacemos": (4, 4, 0.0), "nombre": (4, 6, 0.0), "servicios": (4, 8, 0.0), "reservar": (4, 11, 0.0),
-        "cliente": (5, 0, 0.0), "reserva": (5, 1, 0.0), "hasta": (5, 4, 0.0), "dos": (5, 6, 0.0),
+        "hacemos": (4, 1, 0.0), "website": (4, 4, 0.0), "con": (4, 5, 0.0), "nombre": (4, 6, 0.0), "servicios": (4, 8, 0.0), "reservar": (4, 11, 0.0),
+        "cliente": (5, 0, 0.0), "reserva": (5, 1, 0.0), "hora": (5, 3, 0.0), "hasta": (5, 4, 0.0), "dos": (5, 6, 0.0), "manana_": (5, 7, 0.0),
         "calendario": (5, 13, 0.0), "suyo": (5, 15, 0.0),
         "llega": (6, 4, 0.0), "texto": (6, 6, 0.0),
         "precio": (7, 1, 0.0), "diseno": (7, 2, 0.0), "cero": (7, 3, 0.0), "sesenta": (7, 5, 0.0), "mes": (7, 7, 0.0),
@@ -67,38 +67,30 @@ def main():
     ev["dur"] = d["duracion"]
     ev["recordatorio"] = rec
     # Cortes: cada escena empieza un poco antes de la primera palabra de su clip.
-    ev["c2"] = round(ini[2] - 0.12, 3)          # mismo plano: cambia el titular y la cámara baja
+    ev["c2"] = round(ini[2] - 0.12, 3)          # mismo plano: el titular se va, la impresora acelera y la cámara baja
     ev["c3"] = round(ini[3] - 0.22, 3)          # -> papel: el editor de plantillas
-    ev["c4"] = round(ini[4] - 0.24, 3)          # -> morado: el sitio real de Johan
-    ev["c5"] = round(ini[5] - 0.26, 3)          # -> negro: la reserva de noche
-    ev["toque_hora"] = round(ev["reserva"] + 0.05, 3)        # el anillo elige 11:00 AM
-    ev["reloj"] = round(ev["hasta"] - 0.12, 3)               # -> el reloj de las 2:13 AM
+    ev["c4"] = round(ini[4] - 0.24, 3)          # -> morado: la tarjeta de TU website (precio) en «hacemos»
+    ev["tel4"] = round(ev["con"] - 0.32, 3)     # entra el teléfono con el sitio real de Johan (empieza la grabación)
+    ev["c5"] = round(ini[5] - 0.26, 3)          # -> negro: acercamiento al calendario del sitio
+    # Toques de la grabación (grabar-sitio.cjs los usa tal cual): «Book an appointment»,
+    # el día 22 y la hora 11:00 AM. Cada toque con la página quieta alrededor.
+    ev["tb"] = round(ev["reservar"] + 0.04, 3)
+    ev["nav"] = round(ev["tb"] + 0.36, 3)        # la página cambia cuando el anillo ya se fue
+    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["nav"] + 1.0), 3)
+    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 1.05), 3)
+    ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.5), 3)     # -> 2:13 AM y vuelve el recibo largo
     if rec:
         ev["c6"] = round(ini[6] - 0.24, 3)      # -> papel: el texto 1 hora antes
     ev["c7"] = round(ini[7] - 0.26, 3)          # -> morado: los dos recibos
+    ev["corte"] = round(ev["precio"] + 0.3, 3)  # las tijeras terminan de cortar
+    # El recibo largo vuelve en la escena 5 (rápido, frena en 0.7 s) e imprime la reserva;
+    # el corto de la escena 7 imprime a 660 px/s y «Diseño $0» sale con «diseño».
+    ev["t5s"] = round(ev["reloj"] + 0.1, 3)
+    ev["t5p"] = round(max(ev["t5s"] + 0.85, ev["manana_"] - 0.15), 3)
+    ev["t7p"] = round(max(ev["corte"] + 0.55, ev["diseno"] - (26 + 66 + 52 + 30 + 58) / 660), 3)
     ev["c8"] = round(ini[8] - 0.24, 3)          # -> negro: por qué hoy
     ev["c9"] = round(ini[9] - 0.3, 3)           # -> cierre
     ev["fin_u"] = round(fin[9], 3)
-    # Escena 7: las tijeras cortan en «precio» y el recibo corto imprime a
-    # velocidad constante (240 px/s: ningún tramo dura menos de 6 cuadros), frenando para que cada renglón salga en su
-    # palabra. Renglones de recPlan (textos.js): cab, cab chico, sep, par, par,
-    # par chico, txt chico, txt; alto de cada uno como en video.js (ALTO, PAD).
-    ev["corte"] = round(ev["precio"] + 0.45, 3)
-    altos = [66, 52, 30, 58, 58, 52, 52, 58]
-    hasta, acc = [], 26
-    for a in altos:
-        acc += a
-        hasta.append(acc)
-    metas = [(hasta[2], ev["corte"] + 0.75), (hasta[3], ev["cero"] + 0.12), (hasta[4], ev["sesenta"] + 0.15),
-             (hasta[5], ev["mes"] + 0.35), (hasta[6], 0), (acc + 26, 0)]
-    V7 = 240
-    imp, L, fin7 = [], 0, ev["corte"] + 0.45
-    for Lm, tf in metas:
-        d = (Lm - L) / V7
-        t0 = max(fin7 + 0.1, tf - d)
-        imp.append([round(t0, 3), L, Lm])
-        fin7, L = t0 + d, Lm
-    ev["imp7"] = imp
     ev["ini"] = ini
     ev["fin"] = fin
     (AQUI / "eventos.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False))
@@ -113,7 +105,7 @@ def main():
         (AQUI / "hf" / "assets" / "js" / "sitio.js").write_text("// Generado por escenas.py desde sitio.json (grabar-sitio.cjs).\nwindow.SITIO = " + json.dumps(sitio) + ";\n")
         h = re.sub(r'(id="sitio"[^>]*data-start=")[0-9.]+(" data-duration=")[0-9.]+', lambda m: m.group(1) + str(sitio["t0"]) + m.group(2) + str(round(sitio["dur"], 3)), h)
     idx.write_text(h)
-    for k in ["c2", "c3", "c4", "c5", "toque_hora", "reloj", "c6", "c7", "c8", "c9", "fin_u", "dur"]:
+    for k in ["c2", "c3", "c4", "tel4", "c5", "tb", "nav", "t22", "thora", "reloj", "c6", "c7", "corte", "c8", "c9", "fin_u", "dur"]:
         if k in ev:
             print(f"{k:11s} {ev[k]:6.2f}")
 

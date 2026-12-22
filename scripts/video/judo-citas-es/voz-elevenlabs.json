@@ -7,7 +7,7 @@
   "01": "[annoyed] ¿Contestas tarde a cinco clientes por semana? [frustrated] Son ochocientos al mes que se van.",
   "02": "[knowingly] Te escriben de noche, contestas en la mañana, y ya reservaron en otro lado.",
   "03": "[sarcastic] Las apps te dan una plantilla, y armarla te toca a ti.",
-  "04": "[confident] Nosotros te lo hacemos. [warmly] Con tu nombre, tus servicios, y listo para reservar.",
+  "04": "[confident] Nosotros te hacemos tu website. [warmly] Con tu nombre, tus servicios, y listo para reservar.",
   "05": "[excited] Tu cliente reserva a cualquier hora, hasta a las dos de la mañana, [confident] y cae en tu calendario y en el suyo.",
   "06": "[calm] Una hora antes, le llega un texto.",
   "07": "[curious] ¿El precio? [calm] Diseño, cero. Solo sesenta al mes de hosting, [reassuring] y empiezan cuando apruebas tu borrador.",
@@ -28,8 +28,8 @@
    "oBgtWqFFEnDBAZKfijlP"
   ],
   "04": [
-   "AHbxIYD9Wn4XYpQw7gU0",
-   "C45giPYXR3a1cOmUIILP"
+   "UPqtkAwBPCoDE3FD9pTe",
+   "AiqWiJpdiAme7pYc0zcM"
   ],
   "05": [
    "A27n7uikbjhGoq2L8sQn",
@@ -66,8 +66,8 @@
    "wdbhpnWTnDvCTDu254hg"
   ],
   "04": [
-   "lKl5imD1qMfrwMqmqvan",
-   "03bXZiY3hMaK0HL8XEf6"
+   "UUCpMqiZRIUuTVitGEHD",
+   "a3RHVsjbNUTZsBVCmzgK"
   ],
   "05": [
    "DKOPaYu7eQGdZGzVXEKP",
@@ -146,5 +146,18 @@
     "3XPUrVbewIygNfvK0qPP"
    ]
   }
- }
+ },
+ "clip04_v1": {
+  "texto": "[confident] Nosotros te lo hacemos. [warmly] Con tu nombre, tus servicios, y listo para reservar.",
+  "sesiones": [
+   "AHbxIYD9Wn4XYpQw7gU0",
+   "C45giPYXR3a1cOmUIILP"
+  ],
+  "generaciones": [
+   "lKl5imD1qMfrwMqmqvan",
+   "03bXZiY3hMaK0HL8XEf6"
+  ],
+  "elegida": "b"
+ },
+ "nota_clip04": "22 dic 2026, v6 del video: Junior pidió que la voz diga «website». Solo el clip 04 se regeneró, una llamada con dos tomas (eleven_v4, «Junior v2», flujo JZUDQIsa1o23cCopMreo), sin reintentos. Texto pedido: «Nosotros te hacemos tu website: con tu nombre, tus servicios, y listo para reservar.»; los «:» se leen como «.» (voz.md). Whisper (small, es) transcribe las dos tomas igual al texto. Elegida b: habla 5.56 s contra 5.73 s de la a, pausas en las comas (0.38 s tras «website», 0.19 tras «servicios») y menos variación (LRA 2.2 contra 2.9 LU). La toma vieja queda en «clip04_v1»."
 }
