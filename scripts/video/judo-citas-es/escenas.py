@@ -74,37 +74,39 @@ def main():
     # 2. El plano abierto del recibo: la cámara se abre en «mañana» y llega a lo más abierto en «otro lado».
     ev["abre0"] = round(ev["manana"] + 0.05, 3)
     ev["abre1"] = round(max(ev["otro_"], ev["abre0"] + 1.2), 3)
-    ev["c5"] = round(ini[5] - 0.26, 3)          # -> negro: el mismo teléfono sigue (calendario)
-    # v8: la grabación empieza en la PORTADA de Johan. Baja a los servicios (despacio), se acerca
-    # 1.3x en «servicios», se aleja bajando a «Book an appointment», que se toca en «reservar».
-    # La página cambia con un corte limpio (sin fundido) cuando el anillo ya se fue, y el scroll
-    # al calendario empieza cuando el empuje a la escena 5 ya terminó.
+    # v9: la grabación empieza en la PORTADA de Johan. Baja a los servicios (despacio), se acerca
+    # 1.3x en «servicios», se aleja (0.35 s) y DESPUÉS baja al botón (0.65 s, 20 cuadros), que se toca
+    # en «reservar». La página cambia con un corte limpio cuando el anillo ya se fue; el empuje a la
+    # escena 5 llega 0.25 s después y el scroll al calendario empieza cuando el empuje terminó.
     ev["s1a"] = round(ev["website"] - 0.15, 3)
     ev["s1b"] = round(ev["servicios"] - 0.25, 3)
-    ev["zin"] = round(ev["servicios"] - 0.2, 3)          # acercamiento de 0.4 s
-    ev["zout"] = round(max(ev["listo"] - 0.25, ev["zin"] + 0.8), 3)   # se aleja bajando al botón (0.55 s)
-    ev["tb"] = round(max(ev["reservar"] + 0.04, ev["zout"] + 0.9), 3)
-    ev["nav"] = round(ev["tb"] + 0.45, 3)        # corte limpio a /appointment
+    ev["zin"] = round(ev["servicios"] - 0.2, 3)          # se acerca en 0.35 s
+    ev["zout"] = round(ev["zin"] + 0.65, 3)              # se aleja en 0.35 s
+    ev["s2a"] = round(ev["zout"] + 0.38, 3)              # baja al botón en 0.65 s
+    ev["s2b"] = round(ev["s2a"] + 0.65, 3)
+    ev["tb"] = round(max(ev["reservar"] + 0.04, ev["s2b"] + 0.32), 3)
+    ev["nav"] = round(ev["tb"] + 0.42, 3)        # corte limpio a /appointment
+    ev["c5"] = round(max(ini[5] - 0.26, ev["nav"] + 0.25), 3)   # -> negro: el mismo teléfono sigue (calendario)
     ev["s3a"] = round(ev["c5"] + 0.5, 3)          # baja al calendario después del empuje
     ev["s3b"] = round(ev["s3a"] + 0.6, 3)
-    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["s3b"] + 0.35), 3)
-    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 0.7), 3)
-    ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.55), 3)     # -> 2:13 AM y vuelve el recibo largo
+    ev["t22"] = round(max(ev["cliente"] + 0.02, ev["s3b"] + 0.3), 3)
+    ev["thora"] = round(max(ev["hora"] + 0.05, ev["t22"] + 0.6), 3)
+    ev["reloj"] = round(max(ev["hasta"] - 0.12, ev["thora"] + 0.5), 3)     # corte directo a 2:13 AM
     if rec:
         ev["c6"] = round(ini[6] - 0.24, 3)      # -> papel: el texto 1 hora antes
-    # 7. v8: el plano abierto otra vez (ranura, papel colgando, rollos en el piso). Las tijeras
-    # cortan EN LA RANURA (un «snip») y el recibo entero cae al montón (golpe sordo). El montón
-    # se va abajo a la izquierda (atenuado) y a la derecha la ranura de Judo imprime el corto.
-    ev["c7"] = round(ini[7] - 1.35, 3)          # voz.py deja 1.45 s desde el final real del clip anterior
-    ev["corte"] = round(ev["c7"] + 0.45, 3)     # el «snip»: el papel se separa de la ranura
+    # 7. v9: el cuadro de los dos recibos. Entra con el recibo largo colgando a la izquierda (sobre su
+    # montón) y la ranura de Judo vacía a la derecha. Las tijeras cortan en la ranura (un «snip», en el
+    # respiro antes de «¿El precio?»); el recibo cae sobre el montón y se queda a la vista; aparece
+    # «−$800/mes»; el corto de $60 sale de un tirón (0.6 s) con «$60/mes»; los dos quietos con
+    # «¿El precio? Diseño: cero»; APROBADO en «apruebas».
+    ev["c7"] = round(ini[7] - 0.77, 3)
+    ev["corte"] = round(ev["c7"] + 0.5, 3)      # el «snip»
     ev["snip1"] = ev["corte"]
-    ev["cae"] = round(ev["corte"] + 0.4, 3)     # el recibo llega al montón
-    ev["mueve"] = round(ev["cae"] + 0.02, 3)    # el montón se va a la izquierda; entra la ranura de Judo
-    ev["t7p"] = round(ev["mueve"] + 0.3, 3)     # el corto imprime la cabecera; «Diseño $0» en «diseño», el resto en «sesenta»
-    # El recibo largo vuelve en la escena 5 (rápido, frena en 0.7 s) e imprime la reserva y se detiene.
-    ev["t5s"] = round(ev["reloj"] + 0.3, 3)     # el recibo entra cuando el teléfono ya se fue
-    ev["t5p"] = round(max(ev["t5s"] + 0.85, ev["manana_"] - 0.15), 3)
-    ev["c8"] = round(ini[8] - 0.24, 3)          # -> negro: por qué hoy
+    ev["cae"] = round(ev["corte"] + 0.32, 3)    # el recibo se apoya en el montón (cae en 10 cuadros)
+    ev["t7p"] = round(ev["corte"] + 0.3, 3)     # el corto sale de un tirón (0.6 s)
+    # El recibo largo vuelve en la escena 5 con el corte: ya trae sus renglones rojos e imprime el morado.
+    ev["t5p"] = round(ev["reloj"] + 0.5, 3)
+    ev["c8"] = round(max(ini[8] - 0.24, ev["apruebas"] + 2.15), 3)   # APROBADO queda 2 s o más; la voz del 8 ya empezó
     ev["c9"] = round(ini[9] - 0.3, 3)           # -> cierre
     ev["fin_u"] = round(fin[9], 3)
     ev["ini"] = ini
@@ -121,7 +123,7 @@ def main():
         (AQUI / "hf" / "assets" / "js" / "sitio.js").write_text("// Generado por escenas.py desde sitio.json (grabar-sitio.cjs).\nwindow.SITIO = " + json.dumps(sitio) + ";\n")
         h = re.sub(r'(id="sitio"[^>]*data-start=")[0-9.]+(" data-duration=")[0-9.]+', lambda m: m.group(1) + str(sitio["t0"]) + m.group(2) + str(round(sitio["dur"], 3)), h)
     idx.write_text(h)
-    for k in ["c2", "abre0", "abre1", "c3", "c4", "s1a", "s1b", "zin", "zout", "tb", "nav", "c5", "s3a", "t22", "thora", "reloj", "c6", "c7", "corte", "cae", "t7p", "c8", "c9", "fin_u", "dur"]:
+    for k in ["c2", "abre0", "abre1", "c3", "c4", "s1a", "s1b", "zin", "zout", "s2a", "s2b", "tb", "nav", "c5", "s3a", "t22", "thora", "reloj", "c6", "c7", "corte", "cae", "t7p", "apruebas", "c8", "c9", "fin_u", "dur"]:
         if k in ev:
             print(f"{k:11s} {ev[k]:6.2f}")
 

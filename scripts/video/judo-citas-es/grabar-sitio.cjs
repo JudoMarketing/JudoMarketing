@@ -5,8 +5,9 @@
 // - Empieza ARRIBA, en la PORTADA (/): «PRECISION IN EVERY STITCH», la máquina de coser y el
 //   nombre en la barra, mientras la voz dice «Nosotros te hacemos tu website».
 // - Baja despacio a los servicios («Two kinds of work»: Custom suits & designs, Alterations) y en
-//   «servicios» la cámara se acerca 1.3x a los títulos; en «listo» se aleja mientras baja a
-//   «YOUR TAILOR, AT YOUR DOOR» y toca «Book an appointment» en «reservar».
+//   «servicios» la cámara se acerca 1.3x a los títulos; se aleja (v9: el acercamiento termina antes
+//   del scroll) y después baja en 20 cuadros a «YOUR TAILOR, AT YOUR DOOR» y toca «Book an
+//   appointment» en «reservar».
 // - /appointment entra con un CORTE LIMPIO (sin fundido, sin fantasmas), cuando el anillo ya se
 //   fue. El scroll al calendario empieza cuando el empuje a la escena 5 ya terminó (nunca a la
 //   vez que un corte). Toca el 22 en «cliente» y 11:00 AM en «hora».
@@ -49,8 +50,9 @@ const ZOOM = 1.3;
   const R = (t) => +(t - t0).toFixed(3);
   const dur = R(ev.reloj) + 0.6;
   const S1 = [R(ev.s1a), R(ev.s1b)];                                    // de la portada a los servicios
-  const Z1 = [R(ev.zin), R(ev.zin) + 0.4];                              // se acerca 1.3x
-  const S2 = [R(ev.zout), R(ev.zout) + 0.55];                           // se aleja y baja al botón
+  const Z1 = [R(ev.zin), R(ev.zin) + 0.35];                             // se acerca 1.3x
+  const Z2 = [R(ev.zout), R(ev.zout) + 0.35];                           // se aleja (v9: antes de bajar)
+  const S2 = [R(ev.s2a), R(ev.s2b)];                                    // baja al botón (20 cuadros)
   const TB = R(ev.tb);                                                  // toque en «Book an appointment»
   const NAV = R(ev.nav);                                                // corte limpio a /appointment
   const S3 = [R(ev.s3a), R(ev.s3b)];                                    // baja al calendario
@@ -109,7 +111,7 @@ const ZOOM = 1.3;
   const Y1 = Math.round(medio - (hdr + (VH - hdr) / 2));
   const Y2 = Math.round(Math.min(maxY, boton.y - VH * 0.58));
   const zoom = { s: ZOOM, ox: Math.round(Math.min(t1.left, t2.left) * 0.6),   // fijo cerca del borde izquierdo de los títulos: nada se corta
-    oy: Math.round(medio - Y1), Z1, S2 };
+    oy: Math.round(medio - Y1), Z1, Z2 };
   let YC = 0;                                      // en /appointment, se mide al llegar
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const tramo = (t, a, b, y0, y1) => (t <= a ? y0 : t >= b ? y1 : y0 + (y1 - y0) * ease((t - a) / (b - a)));

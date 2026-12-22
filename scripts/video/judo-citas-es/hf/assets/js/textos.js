@@ -61,7 +61,7 @@ window.TEXTOS = {
     // 6. El texto 1 hora antes (se puede quitar con opciones.json): una tarjeta de papel, sin ícono ni hora
     smsRot: "RECORDATORIO POR TEXTO",
     smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["tu cita es hoy", "a las 11:00 AM."],
-    smsChico: ["1 hora antes", "si tu cliente acepta textos", "hasta 300 al mes"],
+    smsChico: ["1 hora antes", "si tu cliente acepta textos"],
     // 7. Los dos recibos: el corto, chico, con 5 renglones
     recPlan: [
       ["cab", "JUDO MARKETING"],
@@ -76,15 +76,17 @@ window.TEXTOS = {
     ],
     grande: "$60", grandeSuf: "/mes",
     aprobado: "APROBADO",
-    empiezan: ["Los *$60* empiezan cuando", "*apruebas tu borrador*"],
+    empiezan: ["Los *$60* empiezan", "cuando *apruebas*", "*tu borrador*"],
+    // v9: el cuadro de los dos recibos lleva los dos totales en la misma línea
+    total800: "−$800", lado1: "CONTESTAR TARDE", lado2: "TU WEBSITE DE CITAS",
     // 8. Por qué hoy
     hoy1: "Tu borrador en", hoy2: "*máximo 2 días*", hoyCero: "Hoy $0, sin tarjeta",
     dia1: "Día 1:", dia1b: "llenas el formulario", dia2: "Día 2:", dia2b: "tu borrador",
     // El formulario (día 1) y la miniatura del borrador (día 2): un negocio de ejemplo, marcado «Ejemplo».
     form: [["Tu negocio", "Estudio Luna · Miami"], ["Servicios", "Corte, color, peinado"], ["Horario", "Mar a sáb, 10 a 7"]],
     ejemploTag: "Ejemplo",
-    mini: { marca: "ESTUDIO LUNA", titulo: ["Cortes y color", "en Miami"], sub: "Reserva en línea, a cualquier hora", boton: "Reservar cita",
-      servicios: [["Corte", "$35"], ["Color", "$80"], ["Peinado", "$45"]], horas: ["10:00 AM", "11:00 AM", "12:00 PM"], reservar: "Reservar" },
+    // v9: la miniatura con menos texto, al ancho útil, para que se lea en el teléfono
+    mini: { marca: "ESTUDIO LUNA", titulo: ["Cortes y color", "en Miami"], boton: "Reservar cita", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
     // 9. Cierre
     url: "judomarketing.net/citas", cta: "Pide tu borrador",
     hoy9: "Hoy $0 · sin tarjeta · pagas al aprobar",
@@ -133,7 +135,7 @@ window.TEXTOS = {
     puente: "From your link, no waiting on your reply",
     smsRot: "TEXT REMINDER",
     smsNegocio: ["Johan Moreno", "Tailoring:"], sms: ["your appointment", "is today at 11:00 AM."],
-    smsChico: ["1 hour before", "if your client opts in", "up to 300/mo"],
+    smsChico: ["1 hour before", "if your client opts in"],
     recPlan: [
       ["cab", "JUDO MARKETING"],
       ["cab", "BOOKING PLAN", "", "chico"],
@@ -147,13 +149,13 @@ window.TEXTOS = {
     ],
     grande: "$60", grandeSuf: "/mo",
     aprobado: "APPROVED",
-    empiezan: ["*$60/mo* starts when you", "*approve your draft*"],
+    empiezan: ["*$60/mo* starts", "when you *approve*", "*your draft*"],
+    total800: "−$800", lado1: "SLOW REPLIES", lado2: "YOUR BOOKING SITE",
     hoy1: "Your draft in", hoy2: "*2 days, max*", hoyCero: "Today $0, no card",
     dia1: "Day 1:", dia1b: "you fill out the form", dia2: "Day 2:", dia2b: "your draft",
     form: [["Your business", "Luna Studio · Miami"], ["Services", "Cut, color, styling"], ["Hours", "Tue to Sat, 10 to 7"]],
     ejemploTag: "Example",
-    mini: { marca: "LUNA STUDIO", titulo: ["Cuts and color", "in Miami"], sub: "Book online, any time", boton: "Book now",
-      servicios: [["Cut", "$35"], ["Color", "$80"], ["Styling", "$45"]], horas: ["10:00 AM", "11:00 AM", "12:00 PM"], reservar: "Book" },
+    mini: { marca: "LUNA STUDIO", titulo: ["Cuts and color", "in Miami"], boton: "Book now", horas: ["10:00 AM", "11:00 AM", "12:00 PM"] },
     url: "judomarketing.net/booking-site", cta: "Get your draft",
     hoy9: "Today $0 · no card · pay when you approve",
     chico: ["Website: design $0 · hosting $60/mo", "No minimum term"],

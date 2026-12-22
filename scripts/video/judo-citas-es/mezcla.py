@@ -46,22 +46,20 @@ CUES = [
     # 3. Entra el papel; el plumón tacha
     (E["c3"], 0, "desliza", 1, -12, None), (E["toca"], -0.05, "desliza", 2, -6, None),
     # 4. Entra el teléfono alto con el sitio real; el toque en «Book an appointment»
-    (E["c4"], 0, "desliza", 2, -12, None), (TOQ[0], -0.02, "toque", 1, -6, None),
+    (E["c4"], 0, "desliza", 2, -12, None), (TOQ[0], -0.02, "toque", 1, -10, None),
     # 5. Fondo negro; toques en el 22 y en 11:00 AM; el reloj; el recibo vuelve (frena) e imprime; los dos calendarios
     (E["c5"], 0, "desliza", 1, -12, None), (TOQ[1], -0.02, "toque", 2, -11, None), (TOQ[2], -0.02, "toque", 1, -5, None),
-    (E["reloj"], 0.3, "ding", 1, -9, None), (E["t5s"], 0, "brrrt", 2, -13, 0.75, 1.3),
+    (E["reloj"], 0, "ding", 1, -9, None),
     (E["t5p"], 0, "imprime", 1, -5, 0.55),
     (E["calendario"], -0.2, "ding", 2, -14, None), (max(E["calendario"] + 0.1, E["suyo"] - 0.3), 0, "ding", 3, -14, None),
-    # 7. v8: el plano abierto; la impresora corre y se calla en seco con el «snip» en la ranura; el recibo cae
-    # al montón (golpe sordo); la música baja hasta «¿El precio?». Entra la ranura de Judo y el corto imprime
-    # a ráfagas (cabecera, «Diseño $0», el resto en «sesenta»); cae APROBADO.
-    (E["c7"], 0, "brrrt", 1, -9, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
-    (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.03, "sello", 2, -9, None),
-    (E["mueve"], 0, "desliza", 2, -13, None),
-    (E["t7p"], 0, "imprime", 2, -11, 0.32), (E["diseno"], -0.12, "imprime", 1, -18, 0.22), (E["sesenta"], -0.25, "imprime", 2, -12, 0.6),
+    # 7. v9: el cuadro de los dos recibos; la impresora corre y se calla en seco con el «snip» en la ranura; el
+    # recibo cae sobre su montón (golpe sordo); el corto de Judo sale de un tirón (0.6 s); cae APROBADO.
+    (E["c7"], 0, "brrrt", 1, -14, E["corte"] - E["c7"] + 0.01, 1.6, "seco"),
+    (E["corte"], -0.02, "tijera", 2, -2, 0.13, None, "seco"), (E["cae"], -0.03, "sello", 2, -17, None),
+    (E["t7p"], 0, "imprime", 2, -19, 0.6),
     (E["apruebas"], 0.14, "sello", 1, -3, None),
     # 8. Día 1, día 2 y el borrador listo
-    (E["c8"], 0, "desliza", 1, -12, None), (E["c8"], 0.5, "teclea", 1, -11, E["formulario"] - E["c8"] - 0.1), (E["dias"], 0.12, "correo", 1, -13, None),
+    (E["c8"], 0, "desliza", 1, -12, None), (E["c8"], 0.35, "teclea", 1, -11, 0.95), (E["dias"], 0.12, "correo", 1, -13, None),
     # 9. Cierre: el ticket con la dirección sale de la ranura
     (E["c9"], 0, "desliza", 2, -12, None), (E["c9"], 0.3, "imprime", 1, -7, 0.5), (E["c9"], 0.62, "ding", 3, -9, None),
 ]

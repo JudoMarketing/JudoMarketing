@@ -2,8 +2,8 @@
 """Acercamiento de la grabación del sitio de Johan (v8) y el MP4 de las escenas 4 y 5.
 
 grabar-sitio.cjs graba a 3x (1170 x 1218) y escribe en sitio.json el acercamiento:
-1.3x sobre los títulos de los servicios (Z1: se acerca en 0.4 s) y se aleja en S2
-mientras la página baja al botón (la misma curva que el scroll). Se hace aquí,
+1.3x sobre los títulos de los servicios (Z1: se acerca en 0.35 s) y se aleja en Z2
+(0.35 s), antes de que la página baje al botón (v9). Se hace aquí,
 cuadro por cuadro, con una transformación afín sin redondear (no tiembla), y se
 codifica hf/assets/video/sitio.mp4 sin fundidos: el cambio de página es un corte limpio.
 
@@ -22,7 +22,7 @@ def ease(u):
 
 
 def escala(t, z):
-    (a0, a1), (b0, b1), s = z["Z1"], z["S2"], z["s"]
+    (a0, a1), (b0, b1), s = z["Z1"], z["Z2"], z["s"]
     if t <= a0 or t >= b1:
         return 1.0
     if t < a1:
