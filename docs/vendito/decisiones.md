@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **22 dic · Judito se pronuncia «Yudito».** Pedido en la Biblioteca sobre
+  «Cinco centavos»: «Dice judito y es Yudito». En el texto para la voz va
+  «Yudito»; escrito en pantalla sigue «Judito» / «JuditoADS».
+
 - **22 dic · «Two receipts» (Citas en inglés), aprobado.** «Sí suena bien,
   súbelo como aprobado». Queda en la Biblioteca como aprobado, con la voz
   «Junior English» pareja y el llamado a judomarketing.net/booking-site.

@@ -106,6 +106,13 @@ debería ser siempre. Que cada escena entregue el mensaje».
 El ejemplo completo está en `scripts/video/judo-behind-3d-en/` (`voz-v4.py`
 elige y prepara las tomas; `subtitulos.py --transcribir` saca los tiempos).
 
+### Judito se dice «Yudito» (22 dic 2026)
+
+Junior, sobre «Cinco centavos»: «Dice judito y es Yudito». Con la voz en
+español, «Judito» sale con la jota española. En el texto que va a ElevenLabs se
+escribe **«Yudito»** (y «Yudito Ads» por JuditoADS); en pantalla y en los
+subtítulos se queda la marca escrita como siempre, «Judito» y «JuditoADS».
+
 ### La voz pareja: un punto medio (Citas «Dos recibos», 22 dic 2026)
 
 Junior: «sube y baja mucho, no se siente natural, empieza súper excitado y
