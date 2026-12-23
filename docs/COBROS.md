@@ -18,9 +18,14 @@ pago. The Notes tiene su propia cuenta de Stripe y no entra aquí.
   de la factura (`judo_aviso_fallo`, `judo_aviso_revision`).
 - **El idioma** es el que el cliente tiene en Stripe (Customer → Language).
   Si no tiene, el correo va en español y en inglés.
-- **El website de cada suscripción:** el anotado en el cliente de Stripe
-  (metadata `website`), el de `COBROS_WEBSITES` en Vercel o el del portal por
-  el correo del cliente, en ese orden.
+- **El website de cada suscripción:** el anotado en la **suscripción** de
+  Stripe (metadata `website`), el del cliente (metadata `website`), el de
+  `COBROS_WEBSITES` en Vercel o el del portal por el correo del cliente, en
+  ese orden. Quien paga más de un website con la misma ficha lleva el suyo en
+  cada suscripción (23 dic 2026).
+- **Cambiar la tarjeta:** en Stripe, la suscripción → Actions → «Share payment
+  update link». El cliente pone la tarjeta en la página de Stripe; el enlace
+  sirve una vez y vence a los 30 días.
 - **Los textos** están en `src/lib/cobros.ts` (función `textos`).
 
 ## El último aviso y 24 horas (Junior, 10 de diciembre de 2026)

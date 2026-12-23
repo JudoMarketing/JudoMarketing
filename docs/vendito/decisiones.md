@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Grether paga ABA for Happiness.** Tiene dos websites (RBT Corner /
+  The ABA Corner y ABA for Happiness): «este pago es for abaforhappiness». La
+  suscripción nueva queda anotada con `website = abaforhappiness.com` y el
+  sistema de cobros ahora distingue el website por suscripción.
+
 - **23 dic · Un chat aparte para el WhatsApp de Judo y Delivery Rush.** «Necesito
   crear un chat nuevo… para conectarlo a un whatsapp. Ese whatsapp va a
   responder mensajes de judomarketing y de delivery rush, para hacer
