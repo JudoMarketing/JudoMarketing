@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: versión 6, la última, y con menos pausas.**
+  «Arréglalo y hay muchas pausas de una escena a otra, revisa si puedes
+  reducirla. Haz esos arreglos y termínalo de una vez por todas, no me pidas más
+  arreglos». Se termina completo (revisión, portada, pie y Biblioteca) sin
+  volver a pedirle vueltas. Para otros videos: entre una escena y la siguiente,
+  la voz calla unas 3 décimas; más solo si en ese silencio pasa algo.
+
 - **23 dic · Delivery Rush vanes: sí a la versión 5.** Arreglar las 16 fallas del
   auditor sobre la v4. Se le avisó que $400 por 100 millas son $4 la milla y que,
   si no daba otro número, se quedaba: no lo cambió. Sigue con «EJEMPLO».

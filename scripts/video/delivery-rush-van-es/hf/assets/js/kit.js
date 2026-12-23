@@ -730,8 +730,12 @@ export function toy(o = {}) {
       }
     }
   } else if (o.hair === "short") {
-    const cap = at(mesh(new THREE.SphereGeometry(0.48, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat), 0, 0.03, -0.02);
-    head.add(cap);
+    // Auditor v5: el casquete de borde recto dejaba la nuca calva (parecía un gorro).
+    const cap = capaPelo(0.482, Math.PI * 0.3, Math.PI * 0.48, Math.PI * 0.72, hairMat, 6);
+    cap.castShadow = true; cap.position.set(0, 0.012, -0.014); head.add(cap);
+    for (const [x, y, z, sx, sy, sz, rz] of [[-0.13, 0.37, 0.12, 0.27, 0.14, 0.26, 0.3], [0.14, 0.38, 0.09, 0.28, 0.14, 0.28, -0.3], [0, 0.34, -0.17, 0.36, 0.17, 0.3, 0],
+      // Mechones cortos en la frente: la línea del pelo no es una raya.
+      ...[-58, -36, -14, 8, 30, 54].map((g, i) => { const a = (g * Math.PI) / 180, l = Math.PI * (0.285 + 0.018 * (i % 2)); return [Math.sin(a) * Math.sin(l) * 0.465, Math.cos(l) * 0.465 + 0.012, Math.cos(a) * Math.sin(l) * 0.465 - 0.014, 0.085, 0.075 + 0.02 * (i % 2), 0.05, (i % 2 ? 1 : -1) * 0.5]; })]) { const b = at(mesh(G.sph(1, 28), hairMat), x, y, z); b.scale.set(sx, sy, sz); b.rotation.z = rz; head.add(b); }
   }
   if (o.beard) {
     // Barba corta: banda de la mandíbula y la barbilla, bigote y patillas.

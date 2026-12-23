@@ -28,14 +28,14 @@ W = lambda c, i: _V[str(c)][i][1]
 F = lambda c, i: _V[str(c)][i][2]
 R = lambda x: round(x, 2)
 S = {"vanes": W(3, 2) - 0.08, "mapa": W(4, 0) - 0.08, "cabe": W(5, 0) - 0.08, "palomitas": W(7, 0) - 0.08, "abanico": W(7, 5) - 0.08, "nevera": W(8, 0) - 0.08,
-     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": F(10, 6) + 0.12, "casa": F(11, len(_V["11"]) - 1) - 0.28, "camion": W(12, 0) - 0.12, "lejos": W(13, 0) - 0.08, "trato": W(14, 0) - 0.12, "cierre": W(15, 0) - 0.1, "bucle": DUR - 0.65}  # como cortes.js
-_TT = F(14, 0) - 0.12  # el letrero gira de $700 a $400
+     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": F(10, 6) + 0.12, "casa": F(11, len(_V["11"]) - 1) - 0.08, "camion": W(12, 0) - 0.12, "lejos": W(13, 0) - 0.08, "trato": W(14, 0) - 0.12, "cierre": W(15, 0) - 0.1, "bucle": DUR - 0.65}  # como cortes.js
+_TT = F(14, 0) - 0.2  # el letrero gira de $700 a $400
 _TP = W(2, 2) + 0.55
 _TE = W(9, 9) + 0.12
 _TS = F(5, len(_V["5"]) - 1) - 0.02
 CUES = [
     # 1 el camión se va, el portón se cierra
-    (0.0, "camion", 2, -21, 1.6), (1.9, "porton", 1, -11, 1.2), (R(F(1, len(_V["1"]) - 1) + 0.28), "moneda", 1, -26, 0.4),
+    (0.0, "camion", 2, -25, 1.5), (1.9, "porton", 1, -11, 1.2), (R(F(1, len(_V["1"]) - 1) + 0.28), "moneda", 1, -26, 0.4),
     # 2 la puerta sube y ahí está el ninja
     (R(_TP - 0.1), "persiana", 1, -13, 1.0),
     # 3 tres vanes, una tras otra; la caja brinca
@@ -48,18 +48,18 @@ CUES = [
     (R(_TS + 0.5), "caja", 1, -12, None), (R(F(6, 3) + 0.02), "moneda", 2, -19, None),
     # 7 cajas como palomitas, y a repartir por el mapa
     *[(R(S["palomitas"] + 0.12 + i * 0.115), ("brinco", "caja")[i % 3 == 2], 1 + (i // 3) % 2 if i % 3 == 2 else 1, -21 + i % 2 * 2, 0.3) for i in range(15)],
-    (R(S["abanico"] - 0.05), "vuelo", 2, -18, None), *[(R(S["abanico"] + x), "van", 1 + i % 2, -21, 0.6) for i, x in enumerate((0.1, 0.42, 1.02))], *[(R(S["abanico"] + x), "caja", 2, -18, None) for x in (1.53, 1.88, 2.2)], (R(W(7, 6)), "moneda", 1, -14, None), (R(W(7, 7) + 0.1), "moneda", 2, -21, None),
+    (R(S["abanico"] - 0.05), "vuelo", 2, -18, None), *[(R(S["abanico"] + x), "van", 1 + i % 2, -21, 0.6) for i, x in enumerate((0.05, 0.25, 0.6))], *[(R(S["abanico"] + x), "caja", 2, -18, None) for x in (1.13, 1.38, 1.63)], (R(W(7, 6)), "moneda", 1, -14, None), (R(W(7, 7) + 0.1), "moneda", 2, -21, None),
     # 8 la nevera salta a la casa
     (R(S["nevera"] + 0.85), "brinco", 1, -15, None), (R(W(8, 3) + 0.2), "caja", 1, -12, None), (R(W(8, 3) + 0.55), "brinco", 1, -15, None), (R(F(8, len(_V["8"]) - 1) - 0.42), "caja", 2, -11, None),
     # 9 el sofá no cabe en el buzón: lo escupe y cae en la van
-    (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -21, 0.7), (R(_TE + 0.62), "caja", 1, -11, None), (R(_TE + 1.0), "eructo", 1, -13, None),
+    (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -21, 0.7), (R(_TE + 0.56), "caja", 1, -11, None), (R(_TE + 0.82), "eructo", 1, -13, None),
     # 10 Rosa espera y la van llega el mismo día
     (R(W(10, 4) - 0.45), "van", 1, -23, 0.95), (R(F(10, 6) + 0.03), "bocina", 1, -17, 0.4),
     # 11 misión cumplida: la nave, la casa y el camión
-    (R(S["nave"] - 0.03), "van", 2, -21, 0.5), *[(R(S["nave"] + 0.52 + i * 0.09), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.6), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -16, 1.3),
+    (R(S["nave"] - 0.03), "van", 2, -25, 0.5), *[(R(S["nave"] + 0.38 + i * 0.07), "brinco", 1, -25, 0.3) for i in range(6)], (R(S["casa"] - 0.02), "brinco", 1, -16, None), (R(S["casa"] + 0.34), "caja", 1, -11, None), (R(S["casa"] + 0.44), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -16, 1.3),
     (R(S["camion"] + 0.02), "van", 1, -22, 0.45), *[(R(S["camion"] + 0.46 + i * 0.2), "brinco", 1, -20, 0.3) for i in range(5)], (R(F(12, 4) + 0.02), "bocina", 1, -18, 0.35),
     # 12 cien millas: despega, corre y se clava el alfiler con el precio
-    (R(S["lejos"] - 0.03), "vuelo", 1, -19, None), (R(S["lejos"] + 0.2), "van", 1, -20, 1.2), (R(S["lejos"] + 1.42), "caja", 2, -13, None), (R(S["lejos"] + 1.5), "moneda", 2, -15, None),
+    (R(S["lejos"] - 0.03), "vuelo", 1, -19, None), (R(S["lejos"] + 0.2), "van", 1, -20, 1.0), (R(S["lejos"] + 1.15), "caja", 2, -13, None), (R(S["lejos"] + 1.22), "moneda", 2, -15, None),
     # 13 el trato: se dan la mano, se tacha el $700 y el letrero gira a $400
     (R(W(14, 0) + 0.1), "caja", 1, -19, None), (R(W(14, 0) + 0.2), "persiana", 1, -24, 0.3), (R(_TT), "puf", 2, -17, None), (R(_TT + 0.3), "moneda", 1, -11, None),
     # 14 el cierre: el grande sí se sube; y el bucle

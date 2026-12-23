@@ -51,6 +51,14 @@ video queda en 47.3 segundos.
 Los $700 y los $400 van siempre con la palabra EJEMPLO: con la tarifa publicada,
 100 millas serían $620 ($600 de millas, más $10 y $10).
 
+## v6 del video (pedido de Junior, 23 dic): menos pausas
+
+Las palabras no cambian. Las pausas entre escenas y dentro de las frases se
+recortaron: de 47.3 a 41.4 segundos. En el cierre, la caja dice «PARA: TI» (Rosa
+ya recibió la suya). Inicio de cada escena: muelle 0, vanes 5.3, mapa 7.5, cabe
+9.8, palomitas 15.0, abanico 17.4, nevera 19.2, buzón 22.2, calle 26.7, nave
+28.7, casa 29.9, camión 31.1, lejos 33.1, trato 35.0, cierre 36.8, bucle 40.7.
+
 ## Datos que se pueden afirmar
 
 - Tiene vanes: son tres (palabra del dueño). También hay auto y moto.

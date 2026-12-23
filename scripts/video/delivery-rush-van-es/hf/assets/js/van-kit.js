@@ -320,6 +320,7 @@ export function vanCarga(o = {}) {
   g.add(at(mesh(G.box(W - 0.1, 0.16, 0.03, 0.012), naranja), 0, y0 + 0.62 - 0.22, 3.11));
   const tx = textoTex("DELIVERY RUSH", { w: 1024, h: 180, size: 118 });
   for (const s of [-1, 1]) { const c = calco(tx, 3.3, 0.58); c.position.set(s * (W / 2 + 0.006), y0 + 1.5, -0.95); c.name = "rotulo"; c.rotation.y = (s * PI) / 2; g.add(c); }
+  { const c = calco(tx, 1.95, 0.44); c.position.set(0, y0 + 0.76 + 0.09, 2.6 + 0.05); c.rotation.x = -1.075; c.name = "capo"; g.add(c); } // la marca se lee de frente (auditor v5)
   // Puertas de atrás con «DR».
   const hojas = [];
   for (const s of [-1, 1]) {
