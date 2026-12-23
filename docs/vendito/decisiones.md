@@ -8,6 +8,14 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Un chat aparte para el WhatsApp de Judo y Delivery Rush.** «Necesito
+  crear un chat nuevo… para conectarlo a un whatsapp. Ese whatsapp va a
+  responder mensajes de judomarketing y de delivery rush, para hacer
+  estimados, responder dudas, y darle información». Se abrió el chat «WhatsApp
+  de Judo Marketing y Delivery Rush»; parte de los Juditos (repo AI-Assistants)
+  y primero le pregunta a Junior el número, la conexión y las reglas de los
+  estimados.
+
 - **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
   crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
   marketing judomarketing». El chat de videos empieza por
