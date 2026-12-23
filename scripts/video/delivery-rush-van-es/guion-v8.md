@@ -1,0 +1,63 @@
+# Delivery Rush: ahora también lo grande · guion v8b (23 dic 2026)
+
+**Estado:** borrador. Falta el sí de Junior; no hay voz grabada de esta versión.
+
+**Idea en una línea:** Delivery Rush ahora tiene vanes y lleva lo que no cabe en
+una moto ni en un auto, seas persona o negocio.
+**Para quién:** cualquiera en Miami con un paquete grande; de paso, la compañía
+que vende cosas grandes y no tiene delivery.
+**Llamado:** cotizar por WhatsApp.
+**Formato:** vertical, 3D con muñecos y vectores, español, voz «Junior v2»
+pareja, unos 42 segundos.
+
+**Los protagonistas:** paquetes de cartón con cara dulce, uno grande («PARA:
+ROSA») y uno pequeño, y muchos amigos de todos los tamaños. Empiezan tristes y a
+oscuras y terminan felices. Sin gorritos, pastel, regalo, confeti ni globos.
+**El mapa:** maqueta de día, con colores claros de mapa. MEDLEY, DORAL y
+HIALEAH, dibujados con datos públicos del Censo.
+
+**La pregunta que aguanta el medio:** el pequeño no tiene etiqueta y no sabe para
+quién es. Se descubre en la escena 9: también es para Rosa.
+**El reloj:** el sol. Alto en la 3, más bajo en la 6, tocando el horizonte en la 8.
+
+| Seg. | # | Voz | Texto en pantalla | Lo que se ve |
+| --- | --- | --- | --- | --- |
+| 0 a 3.5 | 1 | El camión se fue. Tu paquete grande se quedó. | SE FUE SIN ÉL | Un muelle a oscuras. Las luces rojas del camión pasan por la cara del paquete grande («PARA: ROSA»), que llena media pantalla. Se le cae una lágrima. El pequeño, sin etiqueta, estira el bracito hacia el camión. |
+| 3.5 a 9 | 2 | No te preocupes. Delivery Rush ahora tiene vanes para lo grande. | AHORA TENEMOS VANES · PARA PAQUETES GRANDES | Dos luces en lo oscuro: los dos se abrazan de miedo. Son faros. La puerta sube, entra el día y se abren una, dos, tres vanes. El ninja les tiende la mano y sonríen. |
+| 9 a 11.5 | 3 | Rosa lo espera a cinco millas. | ROSA · A 5 MILLAS | El techo se abre y se ve el mapa de día. Una línea naranja sale de MEDLEY y llega a DORAL, donde Rosa mira el reloj en la puerta de su casa. |
+| 11.5 a 16 | 4 | ¿En moto? ¿En auto? Antes no podíamos. En van, ahora sí. | EN MOTO, NO · EN AUTO, NO · EN VAN, SÍ | El grande sube a la moto y la aplasta como acordeón. Se sienta en el auto y las cuatro ruedas se abren. Salta a la van, todos se tapan los ojos, y no pasa nada: sobra espacio. |
+| 16 a 21.5 | 5 | Económico y responsable: tú ofertas, desde seis dólares la milla. | TÚ OFERTAS DESDE $6 LA MILLA EN MIAMI · luego + $10 CARGA + $10 DESCARGA | Decenas de cajas saltan a las tres vanes como palomitas de maíz, cada una con su etiqueta. El pequeño busca la suya, no la encuentra, y el grande lo sube en el último segundo. Las vanes salen por el mapa hacia lugares distintos. |
+| 21.5 a 25 | 6 | ¿Compraste una nevera? Del warehouse a tu casa. | ¿COMPRASTE ALGO GRANDE? · DEL WAREHOUSE A TU CASA | Casa de otra familia. Una nevera con cara salta de la van al jardín y se planta feliz en la puerta; la familia la recibe. |
+| 25 a 31 | 7 | ¿Tu compañía vende cosas grandes y no tiene delivery? Piensa en nosotros. | ¿VENDES COSAS GRANDES? · PIENSA EN NOSOTROS | El dueño de una tienda intenta meter un sofá vendido en un buzón de correo. Empuja con el hombro. Llega la van, el buzón escupe el sofá y cae perfecto adentro. El pequeño asoma por la ventana: tampoco es ahí. |
+| 31 a 33.5 | 8 | ¿Y el de Rosa? El mismo día. | ENTREGA EL MISMO DÍA · etiqueta aparte: CARGA ASEGURADA (solo si se confirma) | El sol baja. Rosa se voltea para entrar a su casa. La van dobla en su calle con sol todavía; el grande va con su cinturón puesto. |
+| 33.5 a 38 | 9 | Misión cumplida. Y este camión sí esperó. | MISIÓN CUMPLIDA | Tres llegadas. Una van llega a un warehouse y las cajas saltan afuera. Otra llega a la casa: el grande salta frente a Rosa y, al voltear al pequeño, se lee «TAMBIÉN PARA: ROSA». La última llega al mismo camión del principio, que espera abierto, y las cajas saltan de la van al camión. |
+| 38 a 42 | 10 | ¿Va más lejos? Negociamos. Cotiza por WhatsApp. | COTIZA POR WHATSAPP · (305) 934-9981 · ¿Más lejos? Negociamos | El teléfono, grande y quieto. Atrás, un paquete grande y uno pequeño llegan corriendo tarde a otro muelle; el camión arranca y sus luces rojas empalman con el primer cuadro. |
+
+Son unas 168 sílabas. Si la voz real se pasa de 42 segundos, «Económico y
+responsable» queda solo como texto. La voz no se acelera.
+
+## Datos que se pueden afirmar
+
+- Tiene vanes: son tres (palabra del dueño). También hay auto y moto.
+- En van, el cliente hace su oferta desde $6 la milla, más $10 por cargar y $10
+  por descargar (deliveryrushflorida.com, leído el 23 dic). El conductor la
+  acepta o contraoferta.
+- La orden de van la puede pedir cualquier persona o negocio: sofás, neveras,
+  electrodomésticos y cajas grandes. No es un servicio de mudanza.
+- Entrega el mismo día. Si va lejos, el costo se negocia.
+- La carga va asegurada (palabra del dueño; falta confirmar que el seguro cubre
+  la carga del cliente).
+- Medley a Doral: unas 5 millas.
+
+## Lo que no se dice
+
+- «El más económico de Miami»: habría que probarlo frente a los demás.
+- «Mudanza», «palé», «pallet», puerto, aeropuerto, «de warehouse a warehouse».
+- «Tu carga va asegurada», en la voz, hasta confirmar la cobertura.
+
+## La auditoría del texto (23 dic)
+
+`auditor-adictivo` le dio 6.5 a la v8a y `auditor-viral`, 7. Las notas son un
+juicio, no una medición. Lo que cambió en la v8b: «grande» en la primera frase,
+el pequeño sin etiqueta, Rosa aparece solo al final, el buzón en la 7, «en van,
+ahora sí», y «WhatsApp» como última palabra. **La v8b no se ha vuelto a leer.**

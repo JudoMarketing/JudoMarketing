@@ -8,6 +8,23 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: Junior vio la v1 y cambia el enfoque.** En sus
+  palabras: «No queda claro que ahora tenemos vanes para warehouses y cajas más
+  grandes»; «no lo enfoquemos tanto a compañías, las personas a veces también
+  tienen paquetes grandes».
+  - **Cajas:** «no se ven amigables, dan un poco de miedo». Al irse el camión,
+    tristes y a oscuras.
+  - **Mensaje:** «No te preocupes, Delivery Rush ahora tiene vanes», «tú ofertas
+    desde $6 la milla», económico y responsable, mismo día. Moto o auto: «antes
+    no podíamos, ahora sí».
+  - **Mapa:** «se ven malos esos colores». Rosa sigue a cinco millas.
+  - **Fuera:** los efectos de cumpleaños o fiesta y «de warehouse a warehouse».
+    Entra «de warehouse a casa» y «si tu compañía vende cosas grandes y aún no
+    tiene delivery, piensa en nosotros».
+  - **Acción:** muchas cajas saltan a las vanes y salen a lugares distintos del
+    mapa. Misión cumplida: una van llega a un warehouse, otra a una casa y otra
+    a un camión, y las cajas saltan afuera.
+
 - **23 dic · Delivery Rush vanes: primero lo ve Junior.** «Avísame cuando el
   video esté listo y muéstramelo antes de seguir haciendo arreglos». La primera
   versión se le manda completa y no se arregla nada hasta que responda.
