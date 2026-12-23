@@ -82,8 +82,8 @@ aviso va **por texto (SMS) al 305-934-9981** (Junior, 23 dic 2026).
 
 - judomarketing.net ya manda textos por Twilio (`src/lib/texto.ts`), pero en el
   historial de Twilio no hay ninguno al 305 (visto el 23 dic 2026): los avisos
-  de `avisarPorTexto` van a otro teléfono. Falta una prueba de que el 305 recibe
-  SMS. Propuesta: una ruta allí, protegida con `JUDITOS_ADMIN_TOKEN`, que mande
+  de `avisarPorTexto` van a otro teléfono. Junior confirmó ese día que un texto de
+  prueba le llegó al 305. Propuesta: una ruta allí, protegida con `JUDITOS_ADMIN_TOKEN`, que mande
   el aviso con `mandarTexto` al 305, puesto en su propia variable. Así las llaves de Twilio
   siguen en un solo lugar. Esa ruta la pide Junior en el chat principal.
 - El texto cabe en 300 caracteres y no lleva enlaces ni lo que el cliente
