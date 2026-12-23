@@ -323,22 +323,29 @@ export function vanCarga(o = {}) {
   g.userData = { ruedas, rodar(d) { for (const r of ruedas) r.rotation.x = d / R; }, puertas(k) { for (const [p, s] of hojas) p.rotation.y = -s * k * 1.95; }, interior(k) { intM.color.set("#20232a").lerp(_ic, clamp(0.12 + k)); intM.emissiveIntensity = 0.28 * k; li.intensity = 7 * k; }, alto: VAN.alto };
   return g;
 }
-// Camión de otra empresa (el que los dejó): caja blanca y cabina azul. Frente +z.
+// Camión de otra empresa (el que los dejó): caja blanca hueca, cabina azul y una
+// curita arriba de la puerta de atrás, para reconocerlo. Frente +z.
+// userData: rodar(d), luces(k), persiana(k) 1 abierta, piso (y del piso de carga).
 export function camion() {
-  const g = new THREE.Group(), W = 2.9, bl = mat("#eef1f4", { r: 0.6 }), az = mat("#3c78b4", { r: 0.55 }), gr = mat("#4a4f59", { r: 0.6 }), ruedas = [];
+  const g = new THREE.Group(), W = 2.9, bl = mat("#f4f6f8", { r: 0.6 }), az = mat("#3c78b4", { r: 0.55 }), gr = mat("#4a4f59", { r: 0.6 }), ruedas = [];
+  const inn = mat("#7f8a96", { r: 0.9 }), y0 = 1.12, y1 = 4.17, zR = -3.6, zC = 1.7, zm = (zR + zC) / 2, L = zC - zR, hv = 2.42;
   for (const z of [2.9, -1.4, -2.5]) for (const s of [-1, 1]) { const r = at(rueda(0.52, 0.4, { aro: "#c9ced6", rayos: "#c9ced6", n: 6 }), s * (W / 2 - 0.2), 0.52, z); g.add(r); ruedas.push(r); }
-  g.add(at(mesh(G.box(W * 0.8, 0.26, 7.2, 0.05), gr), 0, 0.92, 0)); g.add(at(mesh(G.box(W, 3.1, 5.3, 0.09), bl), 0, 2.62, -0.95));
-  g.add(at(mesh(G.box(W + 0.02, 0.34, 5.32, 0.05), az), 0, 1.5, -0.95));
+  g.add(at(mesh(G.box(W * 0.8, 0.26, 7.2, 0.05), gr), 0, 0.92, 0));
+  g.add(at(mesh(G.box(W, 0.12, L, 0.04), bl), 0, y0, zm)); g.add(at(mesh(G.box(W, 0.12, L, 0.04), bl), 0, y1, zm)); g.add(at(mesh(caja0(W - 0.1, y1 - y0, 0.1), inn), 0, (y0 + y1) / 2, zC - 0.05));
+  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.12, y1 - y0, L, 0.04), bl), s * (W / 2 - 0.06), (y0 + y1) / 2, zm)); g.add(at(mesh(caja0(0.02, y1 - y0 - 0.1, L - 0.1), inn, false), s * (W / 2 - 0.13), (y0 + y1) / 2, zm)); g.add(at(mesh(G.box(0.03, 0.34, L + 0.02, 0.01), az), s * (W / 2 + 0.005), 1.5, zm)); g.add(at(mesh(G.box(0.2, y1 - y0, 0.1, 0.03), bl), s * (W / 2 - 0.1), (y0 + y1) / 2, zR)); const l = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 3.0, 0.76); l.rotation.y = (s * PI) / 2; l.position.set(s * (W / 2 + 0.006), 2.9, zm); g.add(l); }
+  g.add(at(mesh(G.box(W, y1 - y0 - hv, 0.12, 0.03), bl), 0, y0 + hv + (y1 - y0 - hv) / 2, zR));
   g.add(at(mesh(G.box(W * 0.94, 2.2, 1.7, 0.2), az), 0, 1.95, 2.75)); g.add(at(mesh(G.box(W * 0.8, 0.8, 0.06, 0.03), mat(DRC.vidrio, { r: 0.25 })), 0, 2.4, 3.6));
-  // Atrás: persiana, letrero, luces y defensa.
-  for (let i = 0; i < 7; i++) g.add(at(mesh(G.box(W * 0.84, 0.33, 0.05, 0.02), i % 2 ? mat("#dde2e8", { r: 0.6 }) : mat("#cfd6de", { r: 0.6 })), 0, 1.92 + i * 0.34, -3.62));
-  const le = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 2.1, 0.53); le.rotation.y = PI; le.position.set(0, 3.1, -3.66); g.add(le);
+  // Persiana de atrás con el letrero.
+  const pe = [], n = 7, dh = hv / n; for (let i = 0; i < n; i++) { const p = at(mesh(G.box(W * 0.87, dh * 0.97, 0.05, 0.02), i % 2 ? mat("#dde2e8", { r: 0.6 }) : mat("#cfd6de", { r: 0.6 })), 0, 0, zR + 0.04); g.add(p); pe.push(p); }
+  const le = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 2.1, 0.53); le.rotation.y = PI; g.add(le);
+  // Curita.
+  const cu = new THREE.Group(), ca = mat("#f0a878", { r: 0.8 }); cu.add(mesh(G.box(0.95, 0.3, 0.03, 0.014), ca)); cu.add(at(mesh(G.box(0.3, 0.27, 0.035, 0.012), mat("#ffd9b8", { r: 0.8 })), 0, 0, 0.006)); for (const x of [-0.36, -0.27, 0.27, 0.36]) for (const y of [-0.07, 0.07]) cu.add(at(mesh(G.sph(0.017, 8), mat("#c97f50", { r: 0.9 }), false), x, y, 0.016)); cu.rotation.set(0, PI, 0.22); cu.position.set(-0.78, y0 + hv + 0.33, zR - 0.08); g.add(cu);
   const luces = luz("#ff3d1f", 1.0), blancas = luz("#fff1d2", 0.2);
-  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.36, 0.26, 0.08, 0.05), luces, false), s * 1.15, 1.2, -3.66)); g.add(at(mesh(G.box(0.2, 0.2, 0.08, 0.04), blancas, false), s * 0.82, 1.2, -3.66)); g.add(at(mesh(G.box(0.46, 0.28, 0.08, 0.06), blancas, false), s * 1.0, 1.35, 3.64)); }
-  g.add(at(mesh(G.box(W, 0.2, 0.2, 0.06), gr), 0, 0.8, -3.62));
+  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.4, 0.28, 0.08, 0.05), luces, false), s * 1.13, 0.86, -3.74)); g.add(at(mesh(G.box(0.46, 0.28, 0.08, 0.06), blancas, false), s * 1.0, 1.35, 3.64)); }
+  g.add(at(mesh(G.box(W, 0.34, 0.16, 0.06), gr), 0, 0.86, -3.64));
   sombras(g);
-  g.userData = { rodar(d) { for (const r of ruedas) r.rotation.x = d / 0.52; }, luces(k) { luces.emissiveIntensity = 0.25 + 2.2 * k; blancas.emissiveIntensity = 0.1 + 1.8 * k; } };
-  return g;
+  g.userData = { piso: y0 + 0.07, zR, rodar(d) { for (const r of ruedas) r.rotation.x = d / 0.52; }, luces(k) { luces.emissiveIntensity = 0.25 + 2.2 * k; blancas.emissiveIntensity = 0.1 + 1.8 * k; }, persiana(k) { const s = hv * clamp(k); pe.forEach((p, i) => { const y = y0 + (i + 0.5) * dh + s; p.position.y = y; p.visible = y < y0 + hv; }); le.position.set(0, y0 + 1.5 + s, zR - 0.01); le.visible = k < 0.25; } };
+  g.userData.persiana(0); return g;
 }
 
 // ---------- mapa del Censo ----------

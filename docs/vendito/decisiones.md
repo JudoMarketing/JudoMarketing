@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: guion v8 y aspecto nuevo aprobados.** Cajas de
+  cara dulce (ojos de botón, boquita, mejillas), tristes y a oscuras al irse el
+  camión, y mapa de día. Sin responder: si el seguro cubre la carga del cliente;
+  mientras tanto el video no dice «carga asegurada».
+
 - **23 dic · Delivery Rush vanes: Junior vio la v1 y cambia el enfoque.** En sus
   palabras: «No queda claro que ahora tenemos vanes para warehouses y cajas más
   grandes»; «no lo enfoquemos tanto a compañías, las personas a veces también

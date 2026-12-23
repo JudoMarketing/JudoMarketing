@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Voz de «El camión se fue» (vanes): elige la toma de cada clip, la recorta y la pone en su segundo.
+"""Voz de «Ahora también lo grande» (vanes, guion v8): elige la toma de cada clip, la recorta y la pone en su segundo.
 
 Voz «Junior v2» de ElevenLabs (eleven_v4, español, [confident], stability 0.7),
-11 clips, dos tomas (voz/NN-a.mp3 y NN-b.mp3; la voz no va a git). Las tomas
+13 clips, dos tomas (voz/NN-a.mp3 y NN-b.mp3; la voz no va a git). Las tomas
 elegidas y sus tiempos por palabra están en voz-palabras-eleven.json.
 
 Por clip: se recorta el silencio hasta 0.02 s antes del primer sonido (fundido
@@ -20,8 +20,8 @@ A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 INICIO = 0.08          # la primera palabra entra aquí
 HUECO = 0.13           # silencio entre clips (fin de la última palabra -> primera del siguiente)
-HUECO_ESP = {3: 0.5, 6: 0.42, 7: 0.4, 8: 0.3, 9: 0.75, 10: 0.45, 11: 0.35}   # el regalo cae a oscuras; los ojitos al fondo; el total quieto; el ninja rueda; el frenazo; la puerta sube; la foto
-COLA = 1.1   # el camión arranca y empalma con el primer cuadro
+HUECO_ESP = {2: 0.62, 3: 0.48, 4: 0.4, 5: 0.35, 6: 0.68, 7: 0.42, 8: 0.62, 9: 0.4, 10: 0.55, 11: 0.45, 12: 1.45, 13: 0.4}   # la puerta baja y los faros; la puerta sube; el techo; la moto; los ojos tapados; sobra espacio; las vanes se abren por el mapa; la familia rebota; el buzón eructa; la van llega; «TAMBIÉN PARA: ROSA» quieta un segundo; el salto al camión
+COLA = 1.15   # el camión arranca y empalma con el primer cuadro
 ATEMPO = 1.1
 INICIO_SUAVE = {}
 

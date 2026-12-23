@@ -1,85 +1,99 @@
 {
- "nota": "23 dic 2026: eleven_v4, voz «Junior v2», español, [confident] en todos los clips, stability 0.7, una llamada por clip con dos tomas (a, b). El guion 8 va en dos clips (08 y 09) por el frenazo.",
+ "nota": "23 dic 2026, guion v8: eleven_v4, voz «Junior v2», español, [confident], stability 0.7, una llamada por clip con dos tomas (a, b). La voz del guion v7 está en voz-v1/.",
  "flow_id": "JZUDQIsa1o23cCopMreo",
  "voice_id": "IoMqoP3UZzPfpNMmlicX",
  "model_id": "eleven_v4",
  "stability": 0.7,
  "clips": {
   "01": {
-   "texto": "[confident] El camión se fue. Tu paquete, no.",
+   "texto": "[confident] El camión se fue. Tu paquete grande se quedó.",
    "sesiones": [
-    "h7KQ9XNqKWJFhCelvkJc",
-    "3JwwhITF9TtHW2jdJ3VG"
+    "0g3bUGojQPmAanfRAY2A",
+    "ojFBbZZrVxikO2l3RoTW"
    ]
   },
   "02": {
-   "texto": "[confident] Cumple una semana esperando. Nadie vino.",
+   "texto": "[confident] No te preocupes.",
    "sesiones": [
-    "8iguFRgHyAHnmAaq5pEZ",
-    "0WAmvfP3j9fbO99JiszY"
+    "LM2SMNK3mDQiwxots2QP",
+    "1dWNtlvYok5Feg2JMXQ4"
    ]
   },
   "03": {
-   "texto": "[confident] Rosa lo espera a cinco millas. Y está cerrando.",
+   "texto": "[confident] Delivery Rush ahora tiene vanes para lo grande.",
    "sesiones": [
-    "2WCn0OzGlavIQjm5Ii1T",
-    "2xej2Ualx3MD24ZObVKu"
+    "SYHftNGnRxOrLUCoohoU",
+    "jk5RMs1QCQp29oeXxZJ9"
    ]
   },
   "04": {
-   "texto": "[confident] Tranquilo. Esa misión es nuestra.",
+   "texto": "[confident] Rosa lo espera a cinco millas.",
    "sesiones": [
-    "DknVqzTQPD7eQ8xizgNP",
-    "GIcUtOQWSXQM7rcHtZ2O"
+    "hSf7RFiy6hxNIFPKP4sN",
+    "CTUCfk4utRxSJYWuyvWj"
    ]
   },
   "05": {
-   "texto": "[confident] ¿En moto? No cabe. Por eso estamos creciendo. Ya son tres vanes.",
+   "texto": "[confident] ¿En moto? ¿En auto? Antes no podíamos.",
    "sesiones": [
-    "MsVvNFNyTqldvEH2bDqm",
-    "S82lPumzq0TzJJxEiHhB"
+    "c41zsovvFEFY9My1vdNR",
+    "rQF9kaHWrEXXKLCUnttn"
    ]
   },
   "06": {
-   "texto": "[confident] Desde seis dólares la milla. Medley a Doral, con carga y descarga, desde cincuenta.",
+   "texto": "[confident] En van, ahora sí.",
    "sesiones": [
-    "D626MBPjhqFNTazDaYjt",
-    "F8WHhmh9uBMTfWfa6ajc"
+    "VXaIJdAoRfIFIiQ3ASFD",
+    "cjp2ZHBdHXuFnH27vRDF"
    ]
   },
   "07": {
-   "texto": "[confident] Tu carga va asegurada. El ninja... casi.",
+   "texto": "[confident] Económico y responsable: tú ofertas, desde seis dólares la milla.",
    "sesiones": [
-    "1RfWLthF24eZ1i6HVcNg",
-    "fyLiRg8r0w5la0FQr8v2"
+    "vvyY9EkLBHOuYG6ps2ee",
+    "8Edma7hoGupf04FFYgmU"
    ]
   },
   "08": {
-   "texto": "[confident] De warehouse a warehouse. ¿Llega?",
+   "texto": "[confident] ¿Compraste una nevera? Del warehouse a tu casa.",
    "sesiones": [
-    "gPix4bMeQlWTQm56kGob",
-    "Ucs1YsjQUGdxbPJpeWOR"
+    "Dlc5s4q41DB30nErK3cT",
+    "EbfKKBA5QMnK2SMeK0dL"
    ]
   },
   "09": {
-   "texto": "[confident] Hoy mismo.",
+   "texto": "[confident] ¿Tu compañía vende cosas grandes y no tiene delivery? Piensa en nosotros.",
    "sesiones": [
-    "hOYg6rGaNmigwbsmCskJ",
-    "Cy7usnM0vHXq3fY9j9ao"
+    "aEmcr6C8FYn9hcX9AkDO",
+    "4DQkAfQMm6OEMWaReMFv"
    ]
   },
   "10": {
-   "texto": "[confident] Misión cumplida. Esta vez vinieron todos.",
+   "texto": "[confident] ¿Y el de Rosa? El mismo día.",
    "sesiones": [
-    "ntKDndV1HK3YTrACkxT5",
-    "gOUP7o5KDYQlnS00cbpg"
+    "71AgutRoynyMZruGfDub",
+    "h4tDa5sMidGIeHu75Cib"
    ]
   },
   "11": {
-   "texto": "[confident] Cotiza por WhatsApp. ¿Va más lejos? Escríbenos y negociamos el costo.",
+   "texto": "[confident] Misión cumplida.",
    "sesiones": [
-    "caS8AdCRuKqPC39YGBRP",
-    "3MkqdKf3GSlqWGYZgVTX"
+    "4epvKK96oj6t4xrDdofq",
+    "hKyrBby2YO4e3ZXeMTbf"
+   ]
+  },
+  "12": {
+   "texto": "[confident] Y este camión sí esperó.",
+   "sesiones": [
+    "p7B7bkcKicPGimu4xjmp",
+    "SZMGHKSVgSrvbTUhDW91"
+   ]
+  },
+  "13": {
+   "texto": "[confident] ¿Va más lejos? Negociamos. Cotiza por WhatsApp.",
+   "sesiones": [
+    "awpuI0QTdm3JphPf1SCu",
+    "LClEWcGyZdPxcqbClzqP"
    ]
   }
  }

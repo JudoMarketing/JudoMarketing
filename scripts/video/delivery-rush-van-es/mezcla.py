@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mezcla de «Delivery Rush: el camión se fue»: voz + música + efectos, en su segundo.
+"""Mezcla de «Delivery Rush: ahora también lo grande» (v2): voz + música + efectos, en su segundo.
 
-- La voz: los 11 clips de «Junior v2» en su lugar (offsets de tiempos.json,
+- La voz: los 13 clips de «Junior v2» en su lugar (offsets de tiempos.json,
   que escribe voz.py).
 - La música (propia, ElevenLabs, 23 dic, comedia con pizzicato y groove latino) baja sola mientras hay voz
   (sidechain) y sube en los huecos.
@@ -27,33 +27,41 @@ _V = {k: v for k, v in json.loads((AQUI / "hf/assets/js/voz-t.js").read_text().s
 W = lambda c, i: _V[str(c)][i][1]
 F = lambda c, i: _V[str(c)][i][2]
 R = lambda x: round(x, 2)
+S = {"vanes": W(3, 2) - 0.08, "mapa": W(4, 0) - 0.08, "cabe": W(5, 0) - 0.08, "palomitas": W(7, 0) - 0.08, "abanico": W(7, 5) - 0.08, "nevera": W(8, 0) - 0.08,
+     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": W(11, 0) - 0.08, "casa": F(11, len(_V["11"]) - 1) - 0.42, "camion": W(12, 0) - 0.12, "cierre": W(13, 0) - 0.08}  # como cortes.js
+_TP = W(2, 2) + 0.55
+_TE = W(9, 9) + 0.12
+_TS = F(5, len(_V["5"]) - 1) - 0.02
 CUES = [
-    # 1 el camión se va
-    (0.0, "camion", 2, -13, 1.9), (1.62, "vuelo", 1, -24, 0.6),
-    # 2 la vela se apaga y nadie vino
-    (R(W(2, 4) - 0.35), "vela", 2, -12, None),
-    # 3 se abre el techo, vuela al mapa, baja a Rosa, la puerta baja
-    (R(W(3, 0) + 0.02), "puf", 2, -20, None), (R(W(3, 3) - 0.15), "vuelo", 1, -15, None), (R(W(3, 5)), "vuelo", 2, -18, None), (R(W(3, 7)), "persiana", 2, -12, 1.1),
-    # 4 el regalo tiembla y sale el ninja; cae con humo
-    (R(W(4, 0) + 0.05), "regalo", 1, -11, None), (11.05, "puf", 2, -17, None),
-    # 5 la caja cae en la moto, la moto se aplasta, dos vanes en el humo y la tercera con bocina
-    (R(W(5, 0) + 0.4), "caja", 1, -12, None), (R(W(5, 2) + 0.08), "acordeon", 1, -13, None), (R(W(5, 4) + 0.02), "puf", 1, -13, None), (R(W(5, 6) + 0.05), "puf", 2, -13, None), (R(W(5, 8) + 0.05), "van", 1, -14, 0.95), (R(W(5, 10) + 0.55), "caja", 2, -20, None),
-    # 6 un «ding» por milla, el papel, las filas y el total
-    *[(R(16.7 + 0.06 + i * 0.36), "moneda", 1 + i % 2, -19, None) for i in range(5)],
-    (R(W(6, 5) - 0.1), "vuelo", 2, -21, None), (R(W(6, 7)), "moneda", 2, -20, None), (R(W(6, 9)), "moneda", 1, -20, None), (R(W(6, 11)), "moneda", 2, -20, None), (R(W(6, 13) + 0.05), "caja", 1, -11, None),
-    # 7 dos correas, la van arranca y el ninja rueda; se rompe la escoba de Rosa
-    (22.62, "correa", 2, -13, None), (R(F(7, 3) - 0.35), "correa", 1, -12, None), (R(W(7, 5) - 0.1), "camion", 1, -16, 1.0), (R(W(7, 5) + 0.25), "rueda", 1, -11, None), (R(F(7, 6) - 0.25), "escoba", 1, -9, None),
-    # 8 carrera y frenazo
-    (R(W(8, 0)), "vuelo", 1, -18, None), (R(W(8, 1) + 0.55), "camion", 2, -18, 1.3), (R(F(8, 4) - 0.2), "freno", 2, -11, None), (28.86, "moneda", 1, -14, None),
-    # 9 la puerta sube
-    (R(W(9, 0) - 0.05), "persiana", 1, -12, None), (R(W(9, 1)), "van", 2, -21, 0.6),
-    # 10 sorpresa, foto
-    (R(W(10, 1)), "fiesta", 1, -12, None), (R(W(10, 5) - 0.2), "foto", 1, -10, None),
-    # 11 el cierre y el bucle
-    (R(W(11, 0) + 0.05), "puf", 2, -18, None), (R(W(11, 3)), "moneda", 2, -18, None), (38.55, "vuelo", 1, -20, None),
+    # 1 el camión se va, el portón se cierra
+    (0.0, "camion", 2, -13, 1.6), (1.9, "porton", 1, -11, 1.2), (R(F(1, len(_V["1"]) - 1) + 0.28), "moneda", 1, -26, 0.4),
+    # 2 la puerta sube y ahí está el ninja
+    (R(_TP - 0.1), "persiana", 1, -13, 1.0),
+    # 3 tres vanes, una tras otra; la caja brinca
+    *[(R(S["vanes"] + x), "van", 1 + i % 2, -16, 0.6) for i, x in enumerate((0.05, 0.32, 0.58))], (R(S["vanes"] + 0.95), "bocina", 1, -15, 0.75), (R(W(3, 7) - 0.05), "brinco", 1, -16, None),
+    # 4 el mapa: se abre el techo y vuela hasta Rosa
+    (R(S["mapa"] - 0.05), "puf", 2, -21, None), (R(W(4, 3) - 0.3), "vuelo", 1, -16, None),
+    # 5 la moto se aplasta, el auto se aplasta
+    (R(W(5, 1) + 0.16), "caja", 1, -12, None), (R(W(5, 1) + 0.24), "acordeon", 1, -13, None), (R(W(5, 2) + 0.12), "brinco", 1, -17, None), (R(W(5, 3) + 0.24), "caja", 2, -12, None), (R(W(5, 3) + 0.3), "acordeon", 2, -13, None), (R(_TS), "brinco", 1, -14, None),
+    # 6 en la van cabe
+    (R(_TS + 0.5), "caja", 1, -12, None), (R(W(6, 2)), "yei", 1, -21, 1.0),
+    # 7 cajas como palomitas, y a repartir por el mapa
+    *[(R(S["palomitas"] + 0.12 + i * 0.115), ("brinco", "caja")[i % 3 == 2], 1 + (i // 3) % 2 if i % 3 == 2 else 1, -21 + i % 2 * 2, 0.3) for i in range(15)],
+    (R(S["abanico"] - 0.05), "vuelo", 2, -18, None), (R(S["abanico"] + 0.15), "van", 1, -20, 0.7), (R(W(7, 6)), "moneda", 1, -14, None), (R(W(7, 7) + 0.1), "moneda", 2, -21, None),
+    # 8 la nevera salta a la casa
+    (R(S["nevera"] + 0.85), "brinco", 1, -15, None), (R(W(8, 3) + 0.2), "caja", 1, -12, None), (R(W(8, 3) + 0.55), "brinco", 1, -15, None), (R(F(8, len(_V["8"]) - 1) - 0.42), "caja", 2, -11, None), (R(F(8, len(_V["8"]) - 1) - 0.2), "yei", 1, -19, 1.1),
+    # 9 el sofá no cabe en el buzón: lo escupe y cae en la van
+    (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -9, 0.7), (R(_TE + 0.62), "caja", 1, -11, None), (R(_TE + 1.0), "eructo", 1, -13, None),
+    # 10 Rosa espera y la van llega el mismo día
+    (R(W(10, 4) - 0.45), "van", 1, -17, 0.95), (R(W(10, 5) - 0.1), "bocina", 1, -15, 0.75),
+    # 11 misión cumplida: la nave, la casa y el camión
+    *[(R(S["nave"] + i * 0.13), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.64), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -13, 1.4),
+    *[(R(S["camion"] + 0.12 + i * 0.23), "brinco", 1, -20, 0.3) for i in range(6)], (R(W(12, 3) + 0.02), "bocina", 1, -14, 0.75),
+    # 12 el cierre y el bucle
+    (R(S["cierre"] - 0.03), "puf", 2, -20, None), (R(W(13, len(_V["13"]) - 1)), "moneda", 2, -18, None), (R(DUR - 0.75), "camion", 1, -20, 0.75),
 ]
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
-CLAVES = {"camion", "vela", "regalo", "acordeon", "rueda", "escoba", "freno", "fiesta", "foto"}
+CLAVES = {"camion", "porton", "acordeon", "escupe", "eructo", "yei", "bocina"}
 CLAVE = {c[0] for c in CUES if c[1] in CLAVES}
 
 

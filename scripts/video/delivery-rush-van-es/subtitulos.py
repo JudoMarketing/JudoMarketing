@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subtítulos de «El camión se fue»: tiempos de cada frase en el video.
+"""Subtítulos de «Ahora también lo grande»: tiempos de cada frase en el video.
 
 Lee tiempos.json (lo escribe voz.py con los tiempos por palabra de
 ElevenLabs, ya en segundos del video). Cada frase entra cuando se dice su
@@ -17,17 +17,19 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 FRASES = {
-    1: ["El camión *se fue.*", "Tu paquete, *no.*"],
-    2: ["Cumple *una semana* esperando.", "*Nadie* vino."],
-    3: ["*Rosa* lo espera", ("a *5 millas.*", 3), "Y *está cerrando.*"],
-    4: ["*Tranquilo.*", "Esa misión *es nuestra.*"],
-    5: ["¿En moto?", "*No cabe.*", "Por eso *estamos creciendo.*", ("Ya son *3 vanes.*", 4)],
-    6: [("Desde *$6 la milla.*", 5), "Medley a Doral,", "con *carga y descarga,*", ("desde *$50.*", 2)],
-    7: ["Tu carga va *asegurada.*", "El ninja… *casi.*"],
-    8: ["De *warehouse a warehouse.*", "*¿Llega?*"],
-    9: ["*Hoy mismo.*"],
-    10: ["Misión *cumplida.*", "Esta vez vinieron *todos.*"],
-    11: ["Cotiza por *WhatsApp.*", "¿Va *más lejos?*", "Escríbenos y *negociamos el costo.*"],
+    1: ["El camión *se fue.*", "Tu paquete *grande* se quedó."],
+    2: ["*No te preocupes.*"],
+    3: ["Delivery Rush", "*ahora tiene vanes*", "para *lo grande.*"],
+    4: ["*Rosa* lo espera", ("a *5 millas.*", 3)],
+    5: ["¿En moto?", "¿En auto?", "Antes *no podíamos.*"],
+    6: ["En van, *ahora sí.*"],
+    7: ["Económico y *responsable:*", "*tú ofertas,*", ("desde *$6 la milla.*", 5)],
+    8: ["¿Compraste *una nevera?*", "Del warehouse *a tu casa.*"],
+    9: ["¿Tu compañía vende", "*cosas grandes*", "y no tiene *delivery?*", "Piensa en *nosotros.*"],
+    10: ["¿Y el de *Rosa?*", "*El mismo día.*"],
+    11: ["Misión *cumplida.*"],
+    12: ["Y este camión *sí esperó.*"],
+    13: ["¿Va *más lejos?*", "*Negociamos.*", "Cotiza por *WhatsApp.*"],
 }
 MIN = 0.8  # regla de video-3d.md: ningún subtítulo dura menos de 0.8 s
 

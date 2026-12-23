@@ -1,4 +1,4 @@
-// Motor de «El camión se fue» (copiado de «Delivery Rush: clientes»): arma las escenas, las pinta
+// Motor de «Ahora también lo grande» (copiado de «Delivery Rush: clientes»): arma las escenas, las pinta
 // que pide HyperFrames y las une con transiciones en un solo shader.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -11,7 +11,6 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
 import { ESCENAS, CORTES } from "./escenas.js";
-import { reloj } from "./reloj.js";
 
 // ?esc=0.5: vista previa a menos resolución (más rápida); el render usa 1.
 const RES = parseFloat(new URLSearchParams(location.search).get("esc") || "1");
@@ -153,7 +152,6 @@ composer.addPass(finish);
 
 let built = [];
 let ready = false;
-let rel = null;
 
 function activas(t) {
   // Escena principal y, si hay un corte cerca, la siguiente con su mezcla.
@@ -177,15 +175,6 @@ function pintar(idx, t0, rt) {
   renderer.setClearColor(0x000000, 1);
   renderer.clear();
   renderer.render(s.scene, s.camera);
-  // El reloj: la puertita de Rosa, arriba a la izquierda, encima de la escena.
-  if (rel && rel.visible(t0)) {
-    rel.update(t0);
-    const [x, y, w] = rel.caja.map((v) => v * RES);
-    rt.viewport.set(x, H - y - w, w, w); rt.scissor.set(x, H - y - w, w, w); rt.scissorTest = true;
-    renderer.setRenderTarget(rt); renderer.autoClear = false; renderer.clearDepth(); renderer.render(rel.scene, rel.camera); renderer.autoClear = true;
-    rt.viewport.set(0, 0, W, H); rt.scissor.set(0, 0, W, H); rt.scissorTest = false;
-    renderer.setRenderTarget(rt);
-  }
 }
 
 function renderAt(t) {
@@ -253,7 +242,6 @@ async function build() {
     if (LOOK !== "actual") afinar(b.scene);
     built.push(b);
   }
-  rel = reloj(ctx); rel.scene.environment = env; rel.scene.environmentIntensity = 0.33; afinar(rel.scene);
   // Compila todo y pinta un cuadro de cada escena para que el primer cuadro
   // real no pague la compilación (contrato de HyperFrames).
   for (let i = 0; i < built.length; i++) {

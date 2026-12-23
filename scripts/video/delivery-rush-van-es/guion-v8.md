@@ -1,6 +1,6 @@
 # Delivery Rush: ahora también lo grande · guion v8b (23 dic 2026)
 
-**Estado:** borrador. Falta el sí de Junior; no hay voz grabada de esta versión.
+**Estado:** aprobado por Junior el 23 dic 2026, con el aspecto de `aspecto-v2/`.
 
 **Idea en una línea:** Delivery Rush ahora tiene vanes y lleva lo que no cabe en
 una moto ni en un auto, seas persona o negocio.
@@ -60,4 +60,17 @@ responsable» queda solo como texto. La voz no se acelera.
 `auditor-adictivo` le dio 6.5 a la v8a y `auditor-viral`, 7. Las notas son un
 juicio, no una medición. Lo que cambió en la v8b: «grande» en la primera frase,
 el pequeño sin etiqueta, Rosa aparece solo al final, el buzón en la 7, «en van,
-ahora sí», y «WhatsApp» como última palabra. **La v8b no se ha vuelto a leer.**
+ahora sí», y «WhatsApp» como última palabra. La v8b, leída limpia: 7.0.
+
+### Mejoras de imagen de la segunda lectura (la voz no cambia)
+
+- 1: cara en rojo y lágrima asomando desde el primer cuadro; la puerta baja y por
+  eso queda oscuro; una esquinita naranja asoma bajo el pequeño.
+- 2: dos luces que parecen ojos; el titular espera a que suba la puerta.
+- 3: ya es media tarde, para que las cinco millas no parezcan un día entero.
+- 4: medio segundo de silencio con los ojos tapados; el pequeño sí cabe en la moto.
+- 5: primero las palomitas, después el precio quieto.
+- 6: la nevera cae y toda la familia rebota; el pequeño lo ve desde la otra van.
+- 7: el buzón eructa. El pequeño solo pasa en otra van: la van es de un cliente.
+- 9: la casa dura más; la etiqueta se queda quieta un segundo.
+- 1 y 9: el camión lleva una curita en la puerta, para reconocerlo.

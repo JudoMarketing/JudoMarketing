@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
-    <title>El camión se fue</title>
+    <title>Ahora también lo grande</title>
     <script src="assets/lib/gsap.min.js"></script>
     <script src="assets/js/voz-t.js"></script>
+    <script src="assets/js/cortes.js"></script>
     <script src="assets/js/subs.js"></script>
     <script type="importmap">
       { "imports": { "three": "./assets/lib/three.module.js", "three/addons/": "./assets/lib/jsm/" } }
@@ -43,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="39.35" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.22" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
       <div id="hls"></div>
       <div id="caps"></div>
@@ -57,29 +58,31 @@
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       const caps = document.getElementById("caps");
-      // Segundos de la voz (voz-t.js) y cortes: iguales a tiempo.js.
-      const DUR = window.VOZ.dur, W = (c, i = 0) => window.VOZ.p[c][i][1], F = (c) => window.VOZ.p[c].at(-1)[2], c0 = (n) => Math.round((W(n) - 0.06) * 1000) / 1000;
-      const S = { cumple: c0(2), mapa: c0(3), ninja: c0(4), vanes: c0(5), cuenta: c0(6), amarre: c0(7), carrera: c0(8), frenazo: F(8) - 0.28, abre: W(9) - 0.12, fiesta: c0(10), cierre: c0(11) };
+      // Segundos de la voz (voz-t.js) y cortes: los cortes, en cortes.js.
+      const DUR = window.VOZ.dur, W = (c, i = 0) => window.VOZ.p[c][i][1], F = (c) => window.VOZ.p[c].at(-1)[2], S = window.S_VIDEO;
       const CORTES_S = Object.values(S);
       window.CORTES_X = CORTES_S; window.DUR_X = DUR;
       // Escenas en las que la acción cae en la franja de subtítulos: [desde, hasta, top]
       const BAJAR = [];
       // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo (palabra de la voz).
       const HL = [
-        [0, 1.62, `<span class="st k">LO DEJARON BOTADO</span>`],
-        [S.cumple, S.mapa, `<span class="st w">DÍA 7.</span><span class="st r" data-t="${W(2, 4)}">SOLITOS.</span>`],
-        [S.mapa, S.ninja, `<span class="st w">A 5 MILLAS.</span><span class="st r" data-t="${W(3, 6)}">Y CERRANDO.</span>`],
-        [W(4, 1) - 0.1, S.vanes, `<span class="st">ESA MISIÓN ES NUESTRA</span>`],
-        [W(5, 4) - 0.1, S.cuenta, `<span class="st k">ESTAMOS CRECIENDO</span><span class="st r" data-t="${W(5, 10)}">3 VANES</span>`],
-        [S.cuenta, S.amarre, `<span class="st">DESDE $6 LA MILLA EN MIAMI</span>`],
-        [S.amarre, S.carrera, `<span class="st w">CARGA ASEGURADA</span>`],
-        [W(9, 0) + 0.12, S.fiesta, `<span class="st">ENTREGA EL MISMO DÍA</span>`],
-        [S.fiesta, S.cierre, `<span class="st">MISIÓN CUMPLIDA</span>`],
+        [0, 1.95, `<span class="st k">SE FUE SIN ÉL</span>`],
+        [W(3, 2) - 0.05, S.mapa, `<span class="st w">AHORA TENEMOS VANES</span><span class="st r" data-t="${W(3, 5)}">PARA PAQUETES GRANDES</span>`],
+        [S.mapa, S.cabe, `<span class="st">ROSA</span><span class="st w r" data-t="${W(4, 3) - 0.05}">A 5 MILLAS</span>`],
+        [W(5, 1) + 0.16, S.palomitas, `<span class="st k">EN MOTO, NO</span><span class="st k r" data-t="${W(5, 3) + 0.24}">EN AUTO, NO</span><span class="st" data-t="${W(6, 1)}">EN VAN, SÍ</span>`],
+        [W(7, 3) - 0.05, S.nevera, `<span class="st" style="font-size:58px">EN MIAMI TÚ OFERTAS</span><span class="st r" style="font-size:88px" data-t="${W(7, 5) - 0.05}">DESDE $6 LA MILLA</span><span class="st w" style="font-size:48px" data-t="${W(7, 7)}">+ $10 CARGA&nbsp;&nbsp; + $10 DESCARGA</span>`, "precio"],
+        [S.nevera, W(8, 3) - 0.05, `<span class="st w">¿COMPRASTE ALGO GRANDE?</span>`],
+        [W(8, 3) - 0.05, S.buzon, `<span class="st">DEL WAREHOUSE A TU CASA</span>`],
+        [S.buzon, W(9, 9) - 0.08, `<span class="st w">¿VENDES COSAS GRANDES?</span>`],
+        [W(9, 9) - 0.08, S.calle, `<span class="st">PIENSA EN NOSOTROS</span>`],
+        [W(10, 4) - 0.05, S.nave, `<span class="st">ENTREGA EL MISMO DÍA</span>`],
+        [S.nave, S.camion, `<span class="st">MISIÓN CUMPLIDA</span>`],
+        [S.camion, S.cierre, `<span class="st w">EL CAMIÓN SÍ ESPERÓ</span>`],
       ];
       const hls = document.getElementById("hls");
-      HL.forEach(([a, z, html]) => {
+      HL.forEach(([a, z, html, cls]) => {
         const el = document.createElement("div");
-        el.className = "hl" + ((html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
+        el.className = "hl" + (cls ? " " + cls : (html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
         // El gancho ya está en pantalla en el cuadro 0.
         if (a === 0) el.style.opacity = 1;
         else tl.fromTo(el, { opacity: 0, scale: 0.85, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(1.6)" }, a + 0.05);
@@ -134,7 +137,7 @@
       });
       // Cierre: entra con la escena y se va en los últimos 0.3 s, para empalmar con el cuadro 0.
       tl.fromTo("#cierre", { opacity: 0, scale: 0.9, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, S.cierre + 0.08);
-      tl.fromTo("#cierre .mas", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, W(11, 3));
+      tl.fromTo("#cierre .mas", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, W(13, 0));
       tl.to("#cierre", { opacity: 0, y: -24, duration: 0.3, ease: "power1.in" }, DUR - 0.34);
       tl.set({}, {}, DUR);
     </script>

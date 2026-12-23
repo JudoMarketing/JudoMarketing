@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma el MP4 final de «Delivery Rush: el camión se fue» (copiado de Delivery Rush: clientes).
+"""Arma el MP4 final de «Delivery Rush: ahora también lo grande» (copiado de Delivery Rush: clientes).
 
 Empalma el render completo con los tramos que se volvieron a renderizar
 (cada tramo reemplaza sus cuadros exactos), le pone la mezcla de audio y
@@ -14,7 +14,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).parent
 FPS = 30
-DUR = 39.35
+DUR = 42.22
 MEZCLA = AQUI / "hf" / "assets" / "audio" / "mezcla.wav"
 
 
@@ -50,13 +50,13 @@ def main():
     filt.append("".join(partes) + f"concat=n={len(partes)}:v=1:a=0,fps={FPS},format=yuv420p[v]")
     inputs += ["-i", str(MEZCLA)]
     a = len(tramos) + 1
-    final = salida / "delivery-rush-camion.mp4"
+    final = salida / "delivery-rush-lo-grande.mp4"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", f"{a}:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-tune", "grain",
         "-c:a", "aac", "-b:a", "256k", "-t", str(DUR), "-movflags", "+faststart", str(final)])
     # Versión para la Biblioteca: dos pasadas a la tasa que deja el archivo bajo 20 MB.
     # (Auditor v12: bloques en los fondos morados lisos. «animation» y aq-mode 3
     # le dan más bits a los degradados planos; la tasa no puede subir por el tope de 20 MB.)
-    bib = salida / "delivery-rush-camion-biblioteca.mp4"
+    bib = salida / "delivery-rush-lo-grande-biblioteca.mp4"
     # El audio se copia tal cual del final (auditor, 4.ª pasada: al recodificarlo
     # quedaba en -17.2 LUFS, distinto del original); 256k de audio, el resto video.
     kbps = int((18.2 * 8 * 1024) / DUR) - 256
