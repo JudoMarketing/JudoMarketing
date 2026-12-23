@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · El WhatsApp del bot es el 305-934-9981.** «Usar el
+  305-934-9981», el mismo de los dos sitios, no un número nuevo. Vendito
+  recomendaba uno nuevo. Los casos para una persona siguen en el mismo chat.
+  Lo de Delivery Rush está en `docs/whatsapp/delivery-rush.md`.
 - **23 dic · Un WhatsApp para Judo Marketing y Delivery Rush, en un chat
   aparte.** «Necesito crear un chat nuevo, que sea de judomarketing, para
   conectarlo a un whatsapp. Ese whatsapp va a responder mensajes de
