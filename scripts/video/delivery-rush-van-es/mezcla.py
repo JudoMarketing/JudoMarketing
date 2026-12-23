@@ -63,7 +63,7 @@ CUES = [
     # 13 el trato: se dan la mano, se tacha el $700 y el letrero gira a $400
     (R(W(14, 0) + 0.1), "caja", 1, -19, None), (R(W(14, 0) + 0.2), "persiana", 1, -24, 0.3), (R(_TT), "puf", 2, -17, None), (R(_TT + 0.3), "moneda", 1, -11, None),
     # 14 el cierre: el grande sí se sube; y el bucle
-    (R(W(15, 2) - 0.02), "brinco", 1, -18, None), (R(W(15, 5) + 0.02), "caja", 1, -13, None), (R(F(15, 5) + 0.02), "bocina", 1, -20, 0.4), (R(F(15, 8) + 0.02), "moneda", 2, -15, None), (R(DUR - 0.65), "camion", 1, -21, 0.65),
+    (R(W(15, 2) - 0.02), "brinco", 1, -18, None), (R(W(15, 5) + 0.16), "caja", 1, -16, None), (R(F(15, 5) + 0.02), "bocina", 1, -20, 0.4), (R(F(15, 8) + 0.02), "moneda", 2, -15, None), (R(DUR - 0.65), "camion", 1, -21, 0.65),
 ]
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
 CLAVES = {"camion", "porton", "acordeon", "escupe", "eructo", "yei", "bocina"}

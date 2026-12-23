@@ -351,6 +351,8 @@ export function camion(o = {}) {
   // Persiana de atrás con el letrero.
   const pe = [], n = 7, dh = hv / n; for (let i = 0; i < n; i++) { const p = at(mesh(G.box(W * 0.87, dh * 0.97, 0.05, 0.02), i % 2 ? mat("#dde2e8", { r: 0.6 }) : mat("#cfd6de", { r: 0.6 })), 0, 0, zR + 0.04); g.add(p); pe.push(p); }
   const le = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 2.1, 0.53); le.rotation.y = PI; g.add(le);
+  // Placa lisa detrás: la ranura entre láminas cortaba la tilde y se leía «ENVĪOS» (auditor v6).
+  le.add(at(mesh(G.box(1.86, 0.62, 0.01, 0.005), mat("#e6eaef", { r: 0.6 }), false), 0, 0.01, -0.012));
   // Curita.
   const cu = new THREE.Group(), ca = mat("#f0a878", { r: 0.8 }); cu.add(mesh(G.box(0.95, 0.3, 0.03, 0.014), ca)); cu.add(at(mesh(G.box(0.3, 0.27, 0.035, 0.012), mat("#ffd9b8", { r: 0.8 })), 0, 0, 0.006)); for (const x of [-0.36, -0.27, 0.27, 0.36]) for (const y of [-0.07, 0.07]) cu.add(at(mesh(G.sph(0.017, 8), mat("#c97f50", { r: 0.9 }), false), x, y, 0.016)); cu.rotation.set(0, PI, 0.22); cu.position.set(-0.78, y0 + hv + 0.33, zR - 0.08); g.add(cu);
   const luces = luz("#ff3d1f", 1.0), blancas = luz("#fff1d2", 0.2);

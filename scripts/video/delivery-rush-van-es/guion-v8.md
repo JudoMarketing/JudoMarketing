@@ -58,6 +58,8 @@ recortaron: de 47.3 a 41.4 segundos. En el cierre, la caja dice «PARA: TI» (Ro
 ya recibió la suya). Inicio de cada escena: muelle 0, vanes 5.3, mapa 7.5, cabe
 9.8, palomitas 15.0, abanico 17.4, nevera 19.2, buzón 22.2, calle 26.7, nave
 28.7, casa 29.9, camión 31.1, lejos 33.1, trato 35.0, cierre 36.8, bucle 40.7.
+Después del auditor: «ENVÍOS» va sobre una placa lisa (la ranura cortaba la
+tilde) y el golpe de la caja del cierre cae después de «van».
 
 ## Datos que se pueden afirmar
 

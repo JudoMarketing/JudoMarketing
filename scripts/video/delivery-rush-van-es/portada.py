@@ -13,7 +13,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
-URL = "http://localhost:8790/index.html?solo=vanes&t=7.35"  # dentro de la escena «vanes» (cortes.js): fuera de ella sale negro
+URL = "http://localhost:8790/index.html?solo=vanes&t=6.0"  # dentro de la escena «vanes» (cortes.js): fuera de ella sale negro
 TITULO = "¿Paquete grande? Va en van."
 BAJADA = "Desde $6 la milla · Miami"
 LOGO = AQUI / "hf" / "assets" / "img" / "logo-drf-alfa.png"
