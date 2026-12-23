@@ -82,3 +82,55 @@ hizo nada.
 **Evidencia:** `planPorId` devolvía el plan base ante cualquier id
 desconocido; con los ids nuevos, toda solicitud vieja habría pasado a
 «Agenda y vende» sin que nadie lo decidiera.
+
+---
+
+### 2026-12-23 · Juditos · un asistente en el WhatsApp del dueño
+**Qué aprendimos:** cuando el asistente comparte número con una persona, la
+regla número uno no es contestar bien: es saber cuándo callarse. La señal
+existe y Meta la manda (el eco del mensaje que el dueño escribe desde su
+teléfono), pero el código la tiraba porque «eco» sonaba a «lo que mandamos
+nosotros». Son dos ecos distintos y se separan por el id de la app: el
+nuestro trae el nuestro; el del dueño, otro o ninguno. El silencio tiene que
+ser por chat y con caducidad (24 horas): por chat, porque la persona atiende
+a uno y el asistente sigue con los demás; con caducidad, porque un chat
+callado para siempre es un chat que nadie atiende el día que la persona se
+olvida. Y callarse incluye CANCELAR la respuesta que ya estaba en cola: si
+no, el asistente contesta encima de la persona diez segundos después.
+**Evidencia:** la prueba que lo fija manda el mensaje de la clienta, deja la
+respuesta en cola, mete el eco del dueño y comprueba que la cola queda vacía,
+que el mensaje del dueño entra al historial como persona del equipo y que la
+clienta puede seguir escribiendo sin que la máquina se meta.
+
+---
+
+### 2026-12-23 · Juditos · esperar a que la persona termine
+**Qué aprendimos:** «espera 50 segundos» no es un número en una columna:
+hay que mirar cuánto puede vivir la función que espera. El webhook vigilaba
+la cola 45 s y moría a los 60, así que una espera de 50 dejaba TODA respuesta
+en manos del cron del minuto siguiente. Y el fallo más feo no era la
+tardanza: la cola tomaba un trabajo a falta de 3 s de vida, la función moría
+pensando, el trabajo quedaba RUNNING y nadie lo rescataba en cinco minutos.
+Tres cosas juntas: el tope de la función acorde con la espera (300 s en el
+plan Pro), una reserva para no empezar lo que no se puede terminar, y una
+comprobación justo antes de enviar de si entró otro mensaje mientras se
+pensaba, porque la persona que escribe en cinco mensajes también escribe el
+sexto cuando el modelo ya va por la mitad.
+**Evidencia:** con el plan de Vercel confirmado por la API (pro, tope 300),
+la prueba mete cinco mensajes separados 20 s y comprueba un solo trabajo en
+cola programado desde el último; toma el trabajo, mete el sexto y comprueba
+que el motor descarta y queda una sola respuesta pendiente.
+
+---
+
+### 2026-12-23 · Juditos · «ya avisé» sin avisar
+**Qué aprendimos:** una herramienta que le dice al modelo «listo, ya avisé a
+una persona» sin avisar a nadie es la peor clase de fallo: el cliente oye
+una promesa, se va tranquilo, y nadie llega. El resultado de la herramienta
+tiene que ser la verdad de lo que pasó, y el texto que se le da al modelo
+tiene que cambiar con ese resultado: si el aviso salió, «di que avisaste»;
+si no salió, «NO digas que avisaste, pide nombre y teléfono». El modelo
+dice lo que la herramienta le deja decir.
+**Evidencia:** `escalar_a_humano` en Juditos devolvía «ya avisé» en todos
+los casos y solo marcaba la conversación como escalada. Ahora manda el
+correo con el resumen y devuelve una frase u otra según salió o no.
