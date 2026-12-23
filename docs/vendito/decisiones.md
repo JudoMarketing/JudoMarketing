@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: sin puerto ni aeropuerto.** «Quitemos lo de los
+  puertos porque no tenemos permiso, pero pongamos otra cosa como logística de
+  entrega de un warehouse a otro». El mapa queda con Medley, Doral y Hialeah.
+  Junior ya cambió el sitio a «desde $6 la milla» en van.
+
 - **23 dic · Delivery Rush vanes: desde $6 la milla, con mapa y para todos.**
   «Oferta desde $6 la milla» (reemplaza los $7; siguen los $10 y $10). El video
   «necesita tener zoom, bastante movimiento, que sea conductualmente adictivo,

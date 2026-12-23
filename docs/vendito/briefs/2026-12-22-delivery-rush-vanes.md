@@ -1,4 +1,4 @@
-# Brief · Delivery Rush: vanes para carga grande · v2
+# Brief · Delivery Rush: vanes para carga grande · v3
 
 - **Pedido de Junior:** un video nuevo, con personitas 3D y vectores, directo a
   dueños de warehouses y fábricas. Delivery Rush está creciendo: ya no es solo
@@ -15,10 +15,11 @@
 - **La oferta:** desde $6 la milla en Miami, más $10 por cargar y $10 por
   descargar; de 1 a 2 palés; mismo día; lejos se negocia.
 - **Formato:** vertical, 3D más vectores, español, unos 40 s.
-- **Lo que no se dice:** mudanza, «Miami-Dade», seguro de carga, horas
+- **Lo que no se dice:** mudanza, «Miami-Dade», puerto, aeropuerto, seguro de carga, horas
   exactas, garantías.
 - **También para quien no tiene warehouse (23 dic):** el palé es un personaje
-  abandonado que tiene que alcanzar su barco.
+  abandonado a cinco millas de quien lo espera; entrega de
+  warehouse a warehouse.
 - **Guion:** `scripts/video/delivery-rush-van-es/guion.md`.
 
 ## Ángulos
