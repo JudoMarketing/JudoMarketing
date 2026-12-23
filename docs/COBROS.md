@@ -18,9 +18,14 @@ pago. The Notes tiene su propia cuenta de Stripe y no entra aquí.
   de la factura (`judo_aviso_fallo`, `judo_aviso_revision`).
 - **El idioma** es el que el cliente tiene en Stripe (Customer → Language).
   Si no tiene, el correo va en español y en inglés.
-- **El website de cada suscripción:** el anotado en el cliente de Stripe
-  (metadata `website`), el de `COBROS_WEBSITES` en Vercel o el del portal por
-  el correo del cliente, en ese orden.
+- **El website de cada suscripción:** el anotado en la **suscripción** de
+  Stripe (metadata `website`), el del cliente (metadata `website`), el de
+  `COBROS_WEBSITES` en Vercel o el del portal por el correo del cliente, en
+  ese orden. Quien paga más de un website con la misma ficha lleva el suyo en
+  cada suscripción (23 dic 2026).
+- **Cambiar la tarjeta:** en Stripe, la suscripción → Actions → «Share payment
+  update link». El cliente pone la tarjeta en la página de Stripe; el enlace
+  sirve una vez y vence a los 30 días.
 - **Los textos** están en `src/lib/cobros.ts` (función `textos`).
 
 ## El último aviso y 24 horas (Junior, 10 de diciembre de 2026)
@@ -121,6 +126,7 @@ de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale en estos casos:
 | Pedido del Plan Citas llenado | `/api/citas/pedido` (hoy no paga: el borrador en máximo 2 días, paga al aprobar; es el momento de llamarle) |
 | El chat del sitio pide una persona | `src/lib/chat-herramientas.ts`, `pedirPersona` |
 | Videollamada agendada | `src/lib/agendar.ts` |
+| Un cliente de WhatsApp necesita a una persona (lo pide Juditos; va a `AVISO_PERSONA_SMS_A`) | `/api/avisos/persona`; contrato en `docs/juditos-integracion.md` |
 | Último aviso de cobro | `src/lib/cobros.ts` |
 | Website apagado por impago | `src/lib/sitios.ts` |
 

@@ -601,8 +601,9 @@ export async function fila(st: Stripe, s: Stripe.Subscription, websites: Map<str
     renovado: renovacion(s),
     proximo: proximoCobro(s),
     factura: inv?.status ?? "sin factura",
-    // El website: el anotado en el cliente de Stripe (metadata «website»), el de COBROS_WEBSITES en Vercel o el del portal por correo
-    website: viva?.metadata?.website ?? (viva ? websitesDeVercel()[viva.id] : undefined) ?? websites.get(correo.trim().toLowerCase()) ?? "",
+    // El website: el anotado en la suscripción (metadata «website», para quien paga más de un website con la misma ficha),
+    // el del cliente de Stripe, el de COBROS_WEBSITES en Vercel o el del portal por correo
+    website: s.metadata?.website || viva?.metadata?.website || (viva ? websitesDeVercel()[viva.id] : undefined) || websites.get(correo.trim().toLowerCase()) || "",
     cobro: s.collection_method === "send_invoice" ? `factura (${s.days_until_due ?? 30} días para pagar)` : "tarjeta automática",
     vence: vencimiento(inv, s),
     ...(await problemasDe(st, s, viva, inv)),

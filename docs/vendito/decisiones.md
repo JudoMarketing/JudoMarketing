@@ -8,8 +8,6 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
-- **23 dic · WhatsApp: el aviso va por texto.** «Por texto al 305»: cuando un
-  cliente necesita a una persona, a Junior le llega un SMS al 305-934-9981.
 - **23 dic · WhatsApp: un asistente, sin perder el control.** «No quiero perder
   control de mi whatsapp, solo quiero conectarle un asistente.» El número está
   en WhatsApp Business. Solo sirve la conexión que lo deja en su teléfono.
@@ -25,14 +23,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   305-934-9981», el mismo de los dos sitios, no un número nuevo. Vendito
   recomendaba uno nuevo. Los casos para una persona siguen en el mismo chat.
   Lo de Delivery Rush está en `docs/whatsapp/delivery-rush.md`.
-- **23 dic · Un WhatsApp para Judo Marketing y Delivery Rush, en un chat
-  aparte.** «Necesito crear un chat nuevo, que sea de judomarketing, para
-  conectarlo a un whatsapp. Ese whatsapp va a responder mensajes de
-  judomarketing y de delivery rush, para hacer estimados, responder dudas, y
-  darle información.» El asistente se presenta como asistente automático en
-  su primer mensaje. Lo pendiente (número, conexión, cómo distingue el
-  negocio, reglas de estimados y paso a una persona) lo responde Junior en
-  ese chat.
+
+- **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
+  Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp
+  necesite a una persona». Ruta `/api/avisos/persona`; contrato en
+  `docs/juditos-integracion.md`.
+
+- **23 dic · Grether paga ABA for Happiness.** Tiene dos websites (RBT Corner /
+  The ABA Corner y ABA for Happiness): «este pago es for abaforhappiness». La
+  suscripción nueva queda anotada con `website = abaforhappiness.com` y el
+  sistema de cobros ahora distingue el website por suscripción.
+
+- **23 dic · Un chat aparte para el WhatsApp de Judo y Delivery Rush.** «Necesito
+  crear un chat nuevo… para conectarlo a un whatsapp. Ese whatsapp va a
+  responder mensajes de judomarketing y de delivery rush, para hacer
+  estimados, responder dudas, y darle información». Se abrió el chat «WhatsApp
+  de Judo Marketing y Delivery Rush»; parte de los Juditos (repo AI-Assistants)
+  y primero le pregunta a Junior el número, la conexión y las reglas de los
+  estimados.
 
 - **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
   crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
