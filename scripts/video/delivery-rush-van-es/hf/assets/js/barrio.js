@@ -2,7 +2,7 @@
 // baratas (para que salten muchas), buzón con cara y el salto de caricatura.
 import * as THREE from "three";
 import { mat, G, mesh, at, stage, clamp, lerp, canvasTex, prng, seg, E, toy } from "./kit.js";
-import { caja0, sombras, calco, prisma, palmera, textoTex } from "./drf-kit.js";
+import { caja0, sombras, calco, prisma, palmera, textoTex, alcanzar } from "./drf-kit.js";
 import { PI, V3, luz, salto, rebote } from "./van-kit.js";
 import { cara, etiqueta, TONOS } from "./dulce.js";
 
@@ -20,6 +20,37 @@ export function brinca(o, t, t0, a, b, h = 1.2, d = 0.5, giro = 0, ry = 0, ry1 =
   const [p, k] = salto(t, t0, t0 + d, a, b, h), s = o.userData.s ?? 1;
   const q = 0.2 * seg(t, t0 - 0.16, t0 - 0.02) * (1 - seg(t, t0, t0 + 0.08)) - 0.1 * Math.sin(PI * k) + rebote(t, t0 + d, 0.45, 0.22, 22);
   o.position.copy(p); o.scale.set(s * (1 + q * 0.5), s * (1 - q), s * (1 + q * 0.5)); o.rotation.y = lerp(ry, ry1, k) + giro * PI * 2 * E.inOut(k); return k;
+}
+// Viaje por puntos, para entrar o salir por la boca de una van sin cruzar puertas ni techo.
+// pts: puntos; fr: fracción de d en que pasa por cada uno; hs: altura extra de cada tramo.
+// La carita siempre queda a la vista: solo se menea `meneo` radianes. Devuelve k (0..1).
+export function viaje(o, t, t0, d, pts, fr, hs, { ry = 0, ry1 = ry, meneo = 0.35 } = {}) {
+  const k = clamp((t - t0) / d), s = o.userData.s ?? 1; let i = 0; while (i < fr.length - 2 && k > fr[i + 1]) i++;
+  const u = clamp((k - fr[i]) / (fr[i + 1] - fr[i])), a = pts[i], b = pts[i + 1];
+  o.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + 4 * hs[i] * u * (1 - u), lerp(a[2], b[2], u));
+  const q = 0.16 * seg(t, t0 - 0.16, t0 - 0.02) * (1 - seg(t, t0, t0 + 0.08)) - 0.08 * Math.sin(PI * k) + rebote(t, t0 + d, 0.45, 0.18, 22);
+  o.scale.set(s * (1 + q * 0.5), s * (1 - q), s * (1 + q * 0.5)); o.rotation.y = lerp(ry, ry1, E.inOut(k)) + meneo * Math.sin(PI * 2 * k); return k;
+}
+// Deja el pie más bajo del muñeco justo en la altura y (con la pose ya puesta).
+const _pie = new THREE.Vector3();
+export function pisar(m, y = 0) {
+  m.updateMatrixWorld(true); let b = Infinity;
+  for (const s of [-1, 1]) for (const z of [-0.12, 0.24]) b = Math.min(b, m.userData.legs[s].knee.localToWorld(_pie.set(0, -0.315, z)).y);
+  m.position.y += y - b; m.updateMatrixWorld(true);
+}
+// Reloj grande de pulsera en la muñeca derecha del muñeco (la izquierda en pantalla).
+export function reloj(m) {
+  const g = new THREE.Group(), ar = mat("#ff7a3d", { r: 0.5 }), tx = canvasTex(256, 256, (c) => { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill(); c.strokeStyle = "#17171a"; c.lineCap = "round"; c.lineWidth = 12; for (let i = 0; i < 12; i++) { const a = (i * PI) / 6; c.beginPath(); c.moveTo(128 + 98 * Math.cos(a), 128 + 98 * Math.sin(a)); c.lineTo(128 + 112 * Math.cos(a), 128 + 112 * Math.sin(a)); c.stroke(); } c.lineWidth = 20; c.beginPath(); c.moveTo(128, 60); c.lineTo(128, 128); c.lineTo(172, 150); c.stroke(); });
+  const co = mesh(new THREE.TorusGeometry(0.105, 0.032, 12, 28), ar); co.rotation.x = PI / 2; g.add(co); const ca = new THREE.Group(); ca.add(mesh(G.cyl(0.15, 0.15, 0.05, 32).rotateX(PI / 2), ar)); const e = calco(tx, 0.25, 0.25); e.position.z = 0.028; ca.add(e); g.add(ca); m.userData.arms[-1].el.add(g); g.position.y = -0.17; m.userData.reloj = ca; return g;
+}
+// Pose de mirar la hora: el antebrazo cruza delante del pecho y la esfera del reloj da a cámara. k 1 mirando, 0 suelta.
+const _rq = new THREE.Quaternion(), _rp = new THREE.Vector3(), _rm = new Map();
+export function miraReloj(m, k, p, t = 0) {
+  let b = _rm.get(m);
+  if (!b) { const q = { elL: -1.2, shLx: -0.8, shLz: 0.1 }, rot = m.rotation.y, s = m.scale.x; m.rotation.y = 0; m.updateMatrixWorld(true); const o = m.getWorldPosition(new THREE.Vector3()); alcanzar(m, -1, new THREE.Vector3(o.x + 0.1 * s, o.y + 1.1 * s, o.z + 0.56 * s), null, q, { wD: 0.6, dedosDir: new THREE.Vector3(0.94, 0.3, 0.15).normalize() }); m.rotation.y = rot; b = q; _rm.set(m, b); }
+  const f = { shLx: -0.15, shLy: 0, shLz: 0.18, elL: -0.35 }; m.pose({ shRx: -0.1, shRz: 0.55, elR: -1.7, y: 0.012 * Math.abs(Math.sin(t * 6)), ...p, ...Object.fromEntries(Object.keys(f).map((x) => [x, lerp(p[x] ?? f[x], b[x] ?? 0, k)])) });
+  // La esfera se orienta hacia el frente del muñeco, un poco hacia arriba.
+  const c = m.userData.reloj; if (c) { m.updateMatrixWorld(true); c.parent.getWorldQuaternion(_rq).invert(); c.quaternion.copy(_rq).multiply(m.getWorldQuaternion(new THREE.Quaternion())).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.25)); _rp.set(0, 0, 0.11).applyQuaternion(c.quaternion); c.position.copy(_rp); }
 }
 // Cajita: cartón redondeado con la carita pintada (4 mallas).
 const _tx = {};

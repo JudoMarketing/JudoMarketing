@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: v2 aprobada, con final nuevo.** «Sí apruebo,
+  pásala al auditor». Para «¿va más lejos?»: «muestra el mapa, muchas millas
+  como 100 y que muestre $700 y dice negociamos, y dos muñequitos dándose la
+  mano y baja el precio a $400. Y haz un mejor cierre y hay muchos errores
+  pequeños, trabájalos». Los dos precios van marcados «EJEMPLO» en pantalla.
+
 - **23 dic · Delivery Rush vanes: guion v8 y aspecto nuevo aprobados.** Cajas de
   cara dulce (ojos de botón, boquita, mejillas), tristes y a oscuras al irse el
   camión, y mapa de día. Sin responder: si el seguro cubre la carga del cliente;

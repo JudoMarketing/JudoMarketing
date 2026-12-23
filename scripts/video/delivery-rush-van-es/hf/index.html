@@ -35,24 +35,26 @@
       .hl .st.r { transform: rotate(1.5deg); }
       /* Cierre: el teléfono va fijo sobre la escena; solo se mueve lo de atrás. */
       #cierre { position: absolute; left: 0; right: 0; top: 236px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
-      #cierre .tj { width: 840px; background: #111114; border: 5px solid var(--orange); border-radius: 44px; padding: 24px 30px 34px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 0 #000, 0 26px 60px rgba(0, 0, 0, .5); }
+      #cierre .tj { width: 840px; background: #111114; border: 5px solid var(--orange); border-radius: 44px; padding: 18px 30px 26px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 0 #000, 0 26px 60px rgba(0, 0, 0, .5); }
+      #cierre .logo { height: 236px; width: auto; margin: -22px 0 -8px; }
       #cierre .co { display: flex; align-items: center; gap: 18px; color: var(--white); font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; }
       #cierre .co svg { width: 58px; height: 58px; }
-      #cierre .tel { color: var(--orange); font-weight: 700; font-size: 95px; line-height: 1.26; letter-spacing: -1px; white-space: nowrap; }
-      #cierre .mas { color: #0b0b0c; background: var(--white); border-radius: 22px; padding: 10px 26px 12px; font-weight: 700; font-size: 46px; line-height: 1.1; white-space: nowrap; margin-top: -14px; opacity: 0; box-shadow: 0 8px 0 #9a9aa2; border: 4px solid #111114; }
+      #cierre .tel { color: var(--orange); font-weight: 700; font-size: 92px; line-height: 1.16; letter-spacing: -1px; white-space: nowrap; }
+      .hl .st i { font-style: normal; font-size: 0.42em; vertical-align: middle; letter-spacing: 1px; margin-right: 8px; }
       #cierre .web { color: rgba(255, 255, 255, .92); font-weight: 600; font-size: 38px; line-height: 1.1; margin-top: 2px; white-space: nowrap; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="42.22" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="47.31" data-width="1080" data-height="1920">
       <canvas id="gl" width="1080" height="1920"></canvas>
       <div id="hls"></div>
       <div id="caps"></div>
       <div id="cierre"><div class="tj">
+        <img class="logo" src="assets/img/logo-drf-alfa.png" alt="Delivery Rush Florida" />
         <div class="co"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#25d366"/><path fill="#fff" d="M16 6.4a9.5 9.5 0 0 0-8.2 14.3L6.5 25.6l5-1.3A9.5 9.5 0 1 0 16 6.4zm5.5 13.4c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-6.5-5.7c-.4-.6-1.1-1.8 0-3.3.3-.4.6-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.1c.1.2.1.4 0 .5l-.8 1c-.1.2-.3.3-.1.6.9 1.5 2 2.3 3.4 3 .3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4.1.2.1.6-.1 1.1z"/></svg>COTIZA POR WHATSAPP</div>
         <div class="tel">(305) 934-9981</div>
         <div class="web">deliveryrushflorida.com</div>
-      </div><div class="mas">¿Más lejos? Negociamos</div></div>
+      </div></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
@@ -70,14 +72,16 @@
         [W(3, 2) - 0.05, S.mapa, `<span class="st w">AHORA TENEMOS VANES</span><span class="st r" data-t="${W(3, 5)}">PARA PAQUETES GRANDES</span>`],
         [S.mapa, S.cabe, `<span class="st">ROSA</span><span class="st w r" data-t="${W(4, 3) - 0.05}">A 5 MILLAS</span>`],
         [W(5, 1) + 0.16, S.palomitas, `<span class="st k">EN MOTO, NO</span><span class="st k r" data-t="${W(5, 3) + 0.24}">EN AUTO, NO</span><span class="st" data-t="${W(6, 1)}">EN VAN, SÍ</span>`],
-        [W(7, 3) - 0.05, S.nevera, `<span class="st" style="font-size:58px">EN MIAMI TÚ OFERTAS</span><span class="st r" style="font-size:88px" data-t="${W(7, 5) - 0.05}">DESDE $6 LA MILLA</span><span class="st w" style="font-size:48px" data-t="${W(7, 7)}">+ $10 CARGA&nbsp;&nbsp; + $10 DESCARGA</span>`, "precio"],
+        [W(7, 3) - 0.05, S.nevera, `<span class="st" style="font-size:58px">EN MIAMI TÚ OFERTAS</span><span class="st r" style="font-size:88px" data-t="${W(7, 5) - 0.05}">DESDE $6 LA MILLA</span><span class="st w" style="font-size:48px" data-t="${W(7, 6)}">+ $10 CARGA&nbsp;&nbsp; + $10 DESCARGA</span>`, "precio"],
         [S.nevera, W(8, 3) - 0.05, `<span class="st w">¿COMPRASTE ALGO GRANDE?</span>`],
         [W(8, 3) - 0.05, S.buzon, `<span class="st">DEL WAREHOUSE A TU CASA</span>`],
         [S.buzon, W(9, 9) - 0.08, `<span class="st w">¿VENDES COSAS GRANDES?</span>`],
         [W(9, 9) - 0.08, S.calle, `<span class="st">PIENSA EN NOSOTROS</span>`],
         [W(10, 4) - 0.05, S.nave, `<span class="st">ENTREGA EL MISMO DÍA</span>`],
         [S.nave, S.camion, `<span class="st">MISIÓN CUMPLIDA</span>`],
-        [S.camion, S.cierre, `<span class="st w">EL CAMIÓN SÍ ESPERÓ</span>`],
+        [S.camion, S.lejos, `<span class="st w">EL CAMIÓN SÍ ESPERÓ</span>`],
+        [S.lejos, S.trato, `<span class="st w">¿VA MÁS LEJOS?</span><span class="st k r" id="millas" style="width:470px;text-align:center">0 MILLAS</span><span class="st" style="font-size:92px" data-t="${S.lejos + 1.5}"><i>EJEMPLO</i> $700</span>`, "precio"],
+        [S.trato, S.cierre, `<span class="st">NEGOCIAMOS</span>`],
       ];
       const hls = document.getElementById("hls");
       HL.forEach(([a, z, html, cls]) => {
@@ -137,8 +141,9 @@
       });
       // Cierre: entra con la escena y se va en los últimos 0.3 s, para empalmar con el cuadro 0.
       tl.fromTo("#cierre", { opacity: 0, scale: 0.9, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, S.cierre + 0.08);
-      tl.fromTo("#cierre .mas", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, W(13, 0));
-      tl.to("#cierre", { opacity: 0, y: -24, duration: 0.3, ease: "power1.in" }, DUR - 0.34);
+      // El teléfono late cuando la voz dice «WhatsApp».
+      tl.to("#cierre .tj", { scale: 1.05, duration: 0.14, ease: "power2.out" }, W(15, 8)).to("#cierre .tj", { scale: 1, duration: 0.3, ease: "power2.inOut" }, W(15, 8) + 0.14);
+      tl.set("#cierre", { opacity: 0 }, S.bucle + 0.1);
       tl.set({}, {}, DUR);
     </script>
     <script type="module" src="assets/js/main.js"></script>

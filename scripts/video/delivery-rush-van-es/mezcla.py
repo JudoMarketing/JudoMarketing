@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mezcla de «Delivery Rush: ahora también lo grande» (v2): voz + música + efectos, en su segundo.
+"""Mezcla de «Delivery Rush: ahora también lo grande» (v3): voz + música + efectos, en su segundo.
 
-- La voz: los 13 clips de «Junior v2» en su lugar (offsets de tiempos.json,
+- La voz: los 15 clips de «Junior v2» en su lugar (offsets de tiempos.json,
   que escribe voz.py).
 - La música (propia, ElevenLabs, 23 dic, comedia con pizzicato y groove latino) baja sola mientras hay voz
   (sidechain) y sube en los huecos.
@@ -28,13 +28,14 @@ W = lambda c, i: _V[str(c)][i][1]
 F = lambda c, i: _V[str(c)][i][2]
 R = lambda x: round(x, 2)
 S = {"vanes": W(3, 2) - 0.08, "mapa": W(4, 0) - 0.08, "cabe": W(5, 0) - 0.08, "palomitas": W(7, 0) - 0.08, "abanico": W(7, 5) - 0.08, "nevera": W(8, 0) - 0.08,
-     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": W(11, 0) - 0.08, "casa": F(11, len(_V["11"]) - 1) - 0.42, "camion": W(12, 0) - 0.12, "cierre": W(13, 0) - 0.08}  # como cortes.js
+     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": W(11, 0) - 0.08, "casa": F(11, len(_V["11"]) - 1) - 0.42, "camion": W(12, 0) - 0.12, "lejos": W(13, 0) - 0.08, "trato": W(14, 0) - 0.12, "cierre": W(15, 0) - 0.1, "bucle": DUR - 0.65}  # como cortes.js
+_TT = F(14, 0) - 0.12  # el letrero gira de $700 a $400
 _TP = W(2, 2) + 0.55
 _TE = W(9, 9) + 0.12
 _TS = F(5, len(_V["5"]) - 1) - 0.02
 CUES = [
     # 1 el camión se va, el portón se cierra
-    (0.0, "camion", 2, -13, 1.6), (1.9, "porton", 1, -11, 1.2), (R(F(1, len(_V["1"]) - 1) + 0.28), "moneda", 1, -26, 0.4),
+    (0.0, "camion", 2, -21, 1.6), (1.9, "porton", 1, -11, 1.2), (R(F(1, len(_V["1"]) - 1) + 0.28), "moneda", 1, -26, 0.4),
     # 2 la puerta sube y ahí está el ninja
     (R(_TP - 0.1), "persiana", 1, -13, 1.0),
     # 3 tres vanes, una tras otra; la caja brinca
@@ -51,14 +52,18 @@ CUES = [
     # 8 la nevera salta a la casa
     (R(S["nevera"] + 0.85), "brinco", 1, -15, None), (R(W(8, 3) + 0.2), "caja", 1, -12, None), (R(W(8, 3) + 0.55), "brinco", 1, -15, None), (R(F(8, len(_V["8"]) - 1) - 0.42), "caja", 2, -11, None), (R(F(8, len(_V["8"]) - 1) - 0.2), "yei", 1, -19, 1.1),
     # 9 el sofá no cabe en el buzón: lo escupe y cae en la van
-    (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -9, 0.7), (R(_TE + 0.62), "caja", 1, -11, None), (R(_TE + 1.0), "eructo", 1, -13, None),
+    (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -21, 0.7), (R(_TE + 0.62), "caja", 1, -11, None), (R(_TE + 1.0), "eructo", 1, -13, None),
     # 10 Rosa espera y la van llega el mismo día
-    (R(W(10, 4) - 0.45), "van", 1, -17, 0.95), (R(W(10, 5) - 0.1), "bocina", 1, -15, 0.75),
+    (R(W(10, 4) - 0.45), "van", 1, -23, 0.95), (R(F(10, 6) + 0.03), "bocina", 1, -17, 0.4),
     # 11 misión cumplida: la nave, la casa y el camión
     *[(R(S["nave"] + i * 0.13), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.64), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -13, 1.4),
     *[(R(S["camion"] + 0.12 + i * 0.23), "brinco", 1, -20, 0.3) for i in range(6)], (R(W(12, 3) + 0.02), "bocina", 1, -14, 0.75),
-    # 12 el cierre y el bucle
-    (R(S["cierre"] - 0.03), "puf", 2, -20, None), (R(W(13, len(_V["13"]) - 1)), "moneda", 2, -18, None), (R(DUR - 0.75), "camion", 1, -20, 0.75),
+    # 12 cien millas: despega, corre y se clava el alfiler con el precio
+    (R(S["lejos"] - 0.03), "vuelo", 1, -19, None), (R(S["lejos"] + 0.2), "van", 1, -20, 1.2), (R(S["lejos"] + 1.42), "caja", 2, -13, None), (R(S["lejos"] + 1.5), "moneda", 2, -15, None),
+    # 13 el trato: se dan la mano, se tacha el $700 y el letrero gira a $400
+    (R(W(14, 0) + 0.1), "caja", 1, -19, None), (R(W(14, 0) + 0.2), "persiana", 1, -24, 0.3), (R(_TT), "puf", 2, -17, None), (R(_TT + 0.3), "moneda", 1, -11, None), (R(_TT + 0.36), "yei", 1, -14, 1.0),
+    # 14 el cierre: el grande sí se sube; y el bucle
+    (R(W(15, 2) - 0.02), "brinco", 1, -18, None), (R(W(15, 5) + 0.02), "caja", 1, -13, None), (R(F(15, 5) + 0.02), "bocina", 1, -20, 0.4), (R(F(15, 8) + 0.02), "moneda", 2, -15, None), (R(F(15, 8) + 0.1), "yei", 1, -17, 0.9), (R(DUR - 0.65), "camion", 1, -21, 0.65),
 ]
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
 CLAVES = {"camion", "porton", "acordeon", "escupe", "eructo", "yei", "bocina"}
@@ -90,7 +95,7 @@ def ff(args):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     con_voz = "--sin-voz" not in sys.argv
-    musica = int(args[0]) if args else 1
+    musica = int(args[0]) if args else 3
     sfx = A / "sfx"
     out = A / ("mezcla.wav" if con_voz else "mezcla-sin-voz.wav")
     inputs, filt = [], []
@@ -108,9 +113,12 @@ def main():
     # Música con fundidos y baja bajo la voz
     inputs += ["-i", str(sfx / f"musica-{musica}.mp3")]
     m = len(inputs) // 2 - 1
-    # La música dura 45 s: se corta en DUR con un fundido corto (0.5 s), para que el bucle no tenga un hueco.
+    # La música (musica-1 alargada con alarga-musica.py) se corta en DUR con un fundido corto (0.5 s), para que el bucle no tenga un hueco.
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 0.5}:d=0.5,volume=-15dB[mus0]")
-    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus]")
+    filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus1]")
+    # Aire de fondo muy bajo: en los silencios de la canción el sonido caía a -54 dB y parecía un corte (auditor v2).
+    filt.append(f"anoisesrc=color=brown:amplitude=0.02:sample_rate=48000:duration={DUR}:seed=7,highpass=f=90,lowpass=f=1800,aformat=channel_layouts=stereo[aire]")
+    filt.append("[mus1][aire]amix=inputs=2:normalize=0[mus]")
     # Efectos
     labels, claves = [], []
     for k, (t, name, var, db, dmax) in enumerate(CUES):
@@ -143,7 +151,7 @@ def main():
     else:
         filt.append("[voz]anullsink")
         filt.append(f"[mus][fx]amix=inputs=2:normalize=0,atrim=0:{DUR}[pre]")
-        filt.append("[pre]loudnorm=I=-20:TP=-3.0:LRA=11[out]")
+        filt.append("[pre]loudnorm=I=-21:TP=-3.0:LRA=11[out]")
     tmp = A / "_mezcla_pre.wav"
     ff([*inputs, "-filter_complex", ";".join(filt), "-map", "[out]", "-ar", "48000", "-ac", "2", str(tmp)])
     # Segunda pasada: limitador de pico (-1.6 dB con voz, -3 dB la cama).

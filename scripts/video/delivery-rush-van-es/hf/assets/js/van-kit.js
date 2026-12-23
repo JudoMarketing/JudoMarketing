@@ -214,10 +214,12 @@ export function enrollable(w = 3.6, h = 3.4, o = {}) {
   g.add(at(mesh(G.box(w + 0.5, 0.42, 0.46, 0.08), marco), 0, h + 0.24, 0));
   const hoja = new THREE.Group(); g.add(hoja); const ls = [];
   for (let i = 0; i < n; i++) { const l = mesh(G.box(w, dh * 0.96, 0.07, 0.03), i % 2 ? m1 : m2); hoja.add(l); ls.push(l); }
+  // Plano opaco detrás de las lamas (auditor v2: por las rendijas se veía lo de atrás).
+  const fon = mesh(new THREE.BoxGeometry(w, 1, 0.03), mat("#aab2bc", { r: 0.7 })); fon.position.z = -0.03; hoja.add(fon);
   const goma = mesh(G.box(w, 0.09, 0.12, 0.03), mat("#1c1c21", { r: 0.9 })); hoja.add(goma);
   const ray = mesh(caja0(w * 0.98, 0.05, 0.13), mat("#ffd45a", { r: 0.7 })); hoja.add(ray);
   sombras(g);
-  g.userData = { w, h, abrir(k) { const y0 = h * clamp(k); ls.forEach((l, i) => { const y = y0 + (i + 0.5) * dh; l.position.y = Math.min(y, h + 0.1); l.visible = y < h + dh * 0.5; }); goma.position.y = y0 + 0.045; ray.position.y = y0 + 0.12; } };
+  g.userData = { w, h, abrir(k) { const y0 = h * clamp(k); ls.forEach((l, i) => { const y = y0 + (i + 0.5) * dh; l.position.y = Math.min(y, h + 0.1); l.visible = y < h + dh * 0.5; }); const al = Math.max(0.001, h - y0); fon.scale.y = al; fon.position.y = y0 + al / 2; fon.visible = al > 0.02; goma.position.y = y0 + 0.045; ray.position.y = y0 + 0.12; } };
   g.userData.abrir(1); return g;
 }
 
@@ -263,7 +265,7 @@ export function nave(scene, o = {}) {
   const e2 = estante({ largo: 7.5, semilla: 6 }); e2.rotation.y = -PI / 2; e2.position.set(A / 2 - 1.0, 0, -2.4); g.add(e2);
   const te = mat("#28435a", { r: 0.9 }); const tm = mesh(caja0(A, 0.2, F * 2 + 4), te, false); tm.position.set(0, H + 0.1, 2); if (o.techo !== false) g.add(tm);
   const bom = [], lu = [];
-  for (const z of [-3.6, 0.4]) for (const x of [-2.2, 2.2]) {
+  for (const z of o.focos === false ? [] : [-3.6, 0.4]) for (const x of [-2.2, 2.2]) {
     g.add(at(mesh(G.cyl(0.02, 0.02, 0.7, 8), mat("#1c1c21"), false), x, H - 0.35, z));
     g.add(at(mesh(new THREE.ConeGeometry(0.42, 0.34, 28, 1, true), mat("#f2efe8", { r: 0.5, side: THREE.DoubleSide }), false), x, H - 0.78, z));
     const bm = luz("#fff0c8", 2.4), b = at(mesh(G.sph(0.17, 16), bm, false), x, H - 0.92, z); g.add(b); bom.push(bm);
@@ -275,9 +277,11 @@ export function nave(scene, o = {}) {
 
 // ---------- vehículos ----------
 // Van de carga hueca (la marca de drf-kit, a tamaño real junto al muñeco).
-// Frente +z; caja de z -3.0 a 1.2; piso en y 0.72. userData: puertas(k), rodar(d), interior(k).
+// Frente +z; caja de z -3.0 a 1.2; piso en y 0.72. userData: puertas(k) (1.58 abiertas del todo hacia los lados, 2.4 dobladas contra los costados), rodar(d), interior(k).
 export const VAN = { W: 2.5, y0: 0.72, y1: 3.12, zR: -3.0, zC: 1.15, alto: 3.25 };
 const _ic = new THREE.Color("#8d939d");
+let _so = null;
+function sombraTex() { return (_so ??= canvasTex(256, 512, (c, w, h) => { c.clearRect(0, 0, w, h); c.filter = "blur(22px)"; c.fillStyle = "rgba(24,20,30,.62)"; c.fillRect(46, 46, w - 92, h - 92); c.filter = "none"; })); }
 export function vanCarga(o = {}) {
   const g = new THREE.Group(), { W, y0, y1, zR, zC } = VAN, H = y1 - y0, L = zC - zR, zm = (zC + zR) / 2;
   const negro = mat(o.color ?? DRC.cuerpo, { r: 0.5 }), naranja = mat(DRC.naranja, { r: 0.5 }), gris = mat(DRC.gris, { r: 0.55 }), vid = mat(DRC.vidrio, { r: 0.25, m: 0.2 });
@@ -318,9 +322,11 @@ export function vanCarga(o = {}) {
     const l = calco(textoTex(s > 0 ? "D" : "R", { w: 256, h: 256, size: 220 }), 0.62, 0.62); l.rotation.y = PI; l.position.set(-s * (W / 4 + 0.16), y0 + 1.5, -0.046); pv.add(l);
     pv.add(at(mesh(G.box(0.05, 0.34, 0.06, 0.02), mat("#a4a9b2", { r: 0.4, m: 0.6 })), -s * (W / 2 - 0.14), y0 + 0.95, -0.06)); hojas.push([pv, s]);
   }
+  // Sombra de contacto: sin ella la van flota en las escenas de tarde.
+  const so = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, 7.0), new THREE.MeshBasicMaterial({ map: sombraTex(), transparent: true, depthWrite: false, toneMapped: false })); so.rotation.x = -PI / 2; so.position.set(0, 0.014, 0.0); so.userData.sinSombra = true; so.renderOrder = 1; g.add(so);
   const li = new THREE.PointLight("#ffd9a8", 0, 5.5, 1.4); li.position.set(0, y1 - 0.4, zm - 0.3); g.add(li);
   sombras(g);
-  g.userData = { ruedas, rodar(d) { for (const r of ruedas) r.rotation.x = d / R; }, puertas(k) { for (const [p, s] of hojas) p.rotation.y = -s * k * 1.95; }, interior(k) { intM.color.set("#20232a").lerp(_ic, clamp(0.12 + k)); intM.emissiveIntensity = 0.28 * k; li.intensity = 7 * k; }, alto: VAN.alto };
+  g.userData = { ruedas, rodar(d) { for (const r of ruedas) r.rotation.x = d / R; }, puertas(k) { for (const [p, s] of hojas) { p.rotation.y = -s * k * 1.95; p.position.x = s * (W / 2 - 0.02 + 0.13 * clamp((k - 1.6) / 0.7)); } }, interior(k) { intM.color.set("#20232a").lerp(_ic, clamp(0.12 + k)); intM.emissiveIntensity = 0.28 * k; li.intensity = 7 * k; }, alto: VAN.alto };
   return g;
 }
 // Camión de otra empresa (el que los dejó): caja blanca hueca, cabina azul y una
@@ -416,4 +422,9 @@ export function mini(o = {}) {
   const ta = {}; for (const s of [-1, 1]) { const p = at(new THREE.Group(), (s * (W + 0.12)) / 2, H + 0.03, 0); g.add(p); p.add(at(mesh(G.box((W + 0.12) / 2, 0.07, D + 0.14, 0.03), t), (-s * (W + 0.12)) / 4, 0.03, 0)); ta[s] = p; }
   g.userData = { W, H, D, pw, ph, puerta: pu.userData, techo(k) { for (const s of [-1, 1]) ta[s].rotation.z = -s * k * 2.1; } };
   return sombras(g);
+}
+// Alfiler de mapa: cae con cae(k) (0 arriba, 1 clavado) y rebota con r. Punta en y = 0.
+export function alfiler(color = "#ff7a3d", esc = 1) {
+  const g = new THREE.Group(), q = new THREE.Group(), m = mat(color, { r: 0.5 }); g.add(q); q.add(at(mesh(G.sph(0.52, 24), m), 0, 1.7, 0), at(mesh(G.sph(0.24, 16), mat("#ffffff", { r: 0.6 })), 0, 2.0, 0.22)); const c = mesh(new THREE.ConeGeometry(0.42, 1.4, 24), m); c.rotation.x = PI; c.position.y = 0.72; q.add(c);
+  g.userData = { cae(k, r = 0) { q.visible = k > 0; q.position.y = 6 * (1 - k); q.scale.set(esc * (1 + r * 0.5), esc * (1 - r), esc * (1 + r * 0.5)); } }; g.userData.cae(0); return g;
 }

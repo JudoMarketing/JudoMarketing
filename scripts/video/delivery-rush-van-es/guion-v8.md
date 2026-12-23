@@ -36,6 +36,21 @@ quién es. Se descubre en la escena 9: también es para Rosa.
 Son unas 168 sílabas. Si la voz real se pasa de 42 segundos, «Económico y
 responsable» queda solo como texto. La voz no se acelera.
 
+## v9: el final nuevo (pedido de Junior, 23 dic)
+
+Junior aprobó la v2 del video y pidió cambiar el final. Reemplaza la fila 10. El
+video queda en 47.3 segundos.
+
+| Seg. | # | Voz | Texto en pantalla | Lo que se ve |
+| --- | --- | --- | --- | --- |
+| 37.8 a 40.2 | 10 | ¿Va más lejos? | ¿VA MÁS LEJOS? · contador de 0 a 100 MILLAS · EJEMPLO $700 | Mapa real de Florida (Censo). La van sube de MIAMI a STUART dejando su línea naranja y cae el alfiler. |
+| 40.2 a 42.6 | 11 | Negociamos. | NEGOCIAMOS | El ninja y el dueño de la tienda se dan la mano delante de la van. El letrero («EJEMPLO · 100 MILLAS») tacha los $700 y gira a $400. |
+| 42.6 a 46.7 | 12 | Tu paquete grande ya tiene van. Cotiza por WhatsApp. | Logo · COTIZA POR WHATSAPP · (305) 934-9981 · deliveryrushflorida.com | El mismo muelle del principio, ahora con la van en el lugar del camión. El paquete grande salta adentro con el pequeño; Rosa y el ninja celebran. |
+| 46.7 a 47.3 | bucle | | | El camión se va: empalma con el primer cuadro. |
+
+Los $700 y los $400 van siempre con la palabra EJEMPLO: con la tarifa publicada,
+100 millas serían $620 ($600 de millas, más $10 y $10).
+
 ## Datos que se pueden afirmar
 
 - Tiene vanes: son tres (palabra del dueño). También hay auto y moto.

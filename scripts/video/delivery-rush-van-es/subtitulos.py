@@ -29,7 +29,9 @@ FRASES = {
     10: ["¿Y el de *Rosa?*", "*El mismo día.*"],
     11: ["Misión *cumplida.*"],
     12: ["Y este camión *sí esperó.*"],
-    13: ["¿Va *más lejos?*", "*Negociamos.*", "Cotiza por *WhatsApp.*"],
+    13: ["¿Va *más lejos?*"],
+    14: ["*Negociamos.*"],
+    15: ["Tu paquete *grande*", "ya tiene *van.*", "Cotiza por *WhatsApp.*"],
 }
 MIN = 0.8  # regla de video-3d.md: ningún subtítulo dura menos de 0.8 s
 

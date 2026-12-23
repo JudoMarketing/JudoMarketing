@@ -8,7 +8,7 @@ Antes no podíamos en moto ni en auto. Ahora Delivery Rush tiene vanes.
 
 ✅ Tú ofertas, desde $6 la milla en Miami
 ✅ $10 por cargar y $10 por descargar
-✅ El conductor la acepta o te hace una contraoferta
+✅ El conductor acepta tu oferta o te hace una contraoferta
 ✅ Una nevera, un sofá o la caja que no cabe en tu carro
 ✅ Entrega el mismo día
 

@@ -34,9 +34,9 @@ export function cara(u, o = {}) {
   return {
     g, R,
     mirar(x, y) { est.mx = clamp(x, -1, 1); est.my = clamp(y, -1, 1); pinta(); }, parpado(k) { est.p = clamp(k); pinta(); }, animo(k) { est.a = clamp(k, -1, 1); pinta(); }, boca(k) { est.b = clamp(k); pinta(); },
-    // Lágrima: k 0 nace en el ojo, 1 cae fuera de la mejilla.
+    // Lágrima: k 0 nace en el ojo, 1 se seca en la mejilla.
     fijarLagrima(y) { la.visible = y > 0; la.scale.set(0.8, 1.25, 0.4); la.position.set(ex + R * 0.5, -R * (1.1 + y), 0.012); },
-    lagrima(k) { la.visible = k > 0.01 && k < 1; const c = Math.min(1, k * 5); la.scale.set(0.8 * c, 1.25 * c, 0.4); la.position.set(ex + R * 0.5, -R * lerp(1.1, 5.2, k * k), 0.012); },
+    lagrima(k) { la.visible = k > 0.01 && k < 1; const c = Math.min(1, k * 5, (1 - k) * 5); la.scale.set(0.8 * c, 1.25 * c, 0.4); la.position.set(ex + R * 0.5, -R * lerp(1.1, 3.0, k * k), 0.012); },
   };
 }
 // Etiqueta de envío: una línea o dos.

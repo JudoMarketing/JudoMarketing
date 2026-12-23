@@ -1003,7 +1003,7 @@ export function clienta(o = {}) {
     const l = mesh(G.cap(0.1, 0.42, 16), s > 0 ? hm : hm2); l.scale.set(0.95, 1, 0.75); l.position.set(s * 0.4, -0.12, 0.1); l.rotation.set(0.12, 0, s * 0.12); head.add(l);
   }
   // Pelo largo por la espalda: mechones anchos detrás del torso.
-  for (const [x, len, rz, tono] of [[-0.27, 0.62, 0.1, 0], [-0.09, 0.7, 0.03, 1], [0.09, 0.68, -0.03, 0], [0.27, 0.6, -0.1, 1]]) {
+  for (const [x, len, rz, tono] of [[-0.27, 0.34, 0.1, 0], [-0.09, 0.42, 0.03, 1], [0.09, 0.4, -0.03, 0], [0.27, 0.32, -0.1, 1]]) {
     const l = mesh(G.cap(0.12, len, 16), tono ? hm2 : hm); l.scale.set(1.05, 1, 0.62);
     l.position.set(x, -0.3 - len / 2 + 0.25, -0.34); l.rotation.set(-0.16, 0, rz); head.add(l);
   }
@@ -1019,7 +1019,7 @@ export function clienta(o = {}) {
     e.brow.rotation.z = PI / 2 - 0.12 * e.s; e.brow.scale.x = 0.75;
   }
   // Mangas cortas de la camisa.
-  for (const s of [-1, 1]) m.userData.arms[s].sh.add(at(mesh(G.cyl(0.13, 0.125, 0.14, 18), mat(camisa, { r: 0.65 })), 0, -0.07, 0));
+  for (const s of [-1, 1]) m.userData.arms[s].sh.add(at(mesh(G.cyl(0.13, 0.125, 0.14, 18), mat(camisa, { r: 0.65 })), 0, -0.07, 0), at(mesh(G.sph(0.136, 20), mat(camisa, { r: 0.65 })), 0, 0, 0));
   // Pantalón hasta la cintura: debajo del cinturón el torso era de la camisa y
   // se leía como calzones (auditoría v2). Media esfera achatada del color del
   // pantalón, del cinturón para abajo.

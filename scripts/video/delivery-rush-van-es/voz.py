@@ -20,8 +20,8 @@ A = AQUI / "hf" / "assets" / "audio"
 OBJ = -24.0
 INICIO = 0.08          # la primera palabra entra aquí
 HUECO = 0.13           # silencio entre clips (fin de la última palabra -> primera del siguiente)
-HUECO_ESP = {2: 0.62, 3: 0.48, 4: 0.4, 5: 0.35, 6: 0.68, 7: 0.42, 8: 0.62, 9: 0.4, 10: 0.55, 11: 0.45, 12: 1.45, 13: 0.4}   # la puerta baja y los faros; la puerta sube; el techo; la moto; los ojos tapados; sobra espacio; las vanes se abren por el mapa; la familia rebota; el buzón eructa; la van llega; «TAMBIÉN PARA: ROSA» quieta un segundo; el salto al camión
-COLA = 1.15   # el camión arranca y empalma con el primer cuadro
+HUECO_ESP = {2: 0.62, 3: 0.48, 4: 0.4, 5: 0.35, 6: 0.68, 7: 0.42, 8: 0.62, 9: 0.4, 10: 0.55, 11: 0.45, 12: 1.45, 13: 0.4, 14: 1.6, 15: 1.45}   # la puerta baja y los faros; la puerta sube; el techo; la moto; los ojos tapados; sobra espacio; las vanes se abren por el mapa; la familia rebota; el buzón eructa; la van llega; «TAMBIÉN PARA: ROSA» quieta un segundo; el salto al camión
+COLA = 1.45   # el camión arranca y empalma con el primer cuadro
 ATEMPO = 1.1
 INICIO_SUAVE = {}
 
