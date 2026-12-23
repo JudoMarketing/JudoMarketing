@@ -451,6 +451,8 @@ export function toy(o = {}) {
   const sleeve = o.sleeve === "skin" ? skin : shirtMat;
   for (const s of [-1, 1]) {
     const sh = at(new THREE.Group(), 0.43 * s, 0.6, 0); spine.add(sh);
+    // Bola de hombro fija al torso: sin ella el brazo levantado se veía suelto (auditor v4).
+    spine.add(at(mesh(G.sph(0.15, 24), sleeve), 0.365 * s, 0.585, 0));
     const up = at(mesh(G.cap(0.11, 0.2), sleeve), 0, -0.16, 0); sh.add(up);
     const el = at(new THREE.Group(), 0, -0.34, 0); sh.add(el);
     const fore = at(mesh(G.cap(0.1, 0.16), skin), 0, -0.13, 0); el.add(fore);

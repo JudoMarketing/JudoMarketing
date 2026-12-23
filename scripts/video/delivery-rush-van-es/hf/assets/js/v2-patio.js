@@ -1,7 +1,7 @@
 // Escenas 4 (moto no, auto no, van sí) y 5 (las cajas saltan como palomitas).
 import * as THREE from "three";
 import { prng, clamp, lerp, E, seg, mat, G, mesh, at, blinkAt } from "./kit.js";
-import { moto, auto, caja0, palmera } from "./drf-kit.js";
+import { moto, auto, caja0, palmera, alcanzar } from "./drf-kit.js";
 import { PI, V3, vanCarga, VAN, suave, camaraC, cuadro, rebote, humo, parpadea } from "./van-kit.js";
 import { escenario, brinca, viaje, cajita, fila } from "./barrio.js";
 import { grande, chico, vivo } from "./v2-muelle.js";
@@ -14,10 +14,14 @@ export function cabe() {
   const g = new THREE.Group(); const mt = moto(); mt.rotation.y = PI / 2 - 0.25; g.add(mt); g.position.set(XM, 0, 0); scene.add(g);
   const ga = new THREE.Group(), au = auto(); au.rotation.y = PI / 2 - 0.45; ga.add(au); ga.position.set(XA, 0, 0); ga.scale.setScalar(1.12); scene.add(ga); const R0 = au.userData.ruedas.map((r) => [r, r.position.clone(), Math.sign(r.position.x)]), cha = au.children.filter((c) => !au.userData.ruedas.includes(c)).map((c) => [c, c.position.y]);
   const v = vanCarga(); v.rotation.y = PI; scene.add(v); const V = v.userData;
-  const a = grande(), b = chico(), A = a.userData, B = b.userData; scene.add(a); const m2 = moto(), gm = new THREE.Group(); gm.add(m2); gm.position.set(XV + 1.78, 0, 0.75); gm.rotation.y = -0.95; scene.add(gm); b.userData.s = 0.92; b.position.set(0, 0.92, -0.38); b.scale.setScalar(0.92); gm.add(b);
-  const nj = ninjaDR(); nj.position.set(XV - 1.95, 0, 0.9); nj.rotation.y = 0.12; scene.add(nj); const hs = [[XM, 0], [XA, 0], [XV, 1.2]].map(([x, z], i) => { const h = humo(26, 5 + i, "#fffaf0"); h.position.set(x, 0, z); scene.add(h); return h; });
+  const a = grande(), b = chico(), A = a.userData, B = b.userData; scene.add(a); const m2 = moto(), gm = new THREE.Group(); gm.add(m2); gm.position.set(XV + 1.68, 0, 0.75); gm.rotation.y = -0.95; scene.add(gm); b.userData.s = 0.92; b.position.set(0, 0.92, -0.38); b.scale.setScalar(0.92); gm.add(b);
+  const nj = ninjaDR(); nj.position.set(XV - 1.7, 0, 0.9); nj.rotation.y = 0.12; scene.add(nj); const hs = [[XM, 0], [XA, 0], [XV, 1.2]].map(([x, z], i) => { const h = humo(26, 5 + i, "#fffaf0"); h.position.set(x, 0, z); scene.add(h); return h; });
   const TM = W(5, 1) + 0.16, TJ = W(5, 2) + 0.12, TA = W(5, 3) + 0.24, TS = F(5) - 0.02, TE = TS + 0.5, TP = W(6, 1) - 0.02, TV0 = W(5, 4) - 0.3, TV = F(5) - 0.32, ZV = -2.6;
-  const q = (x, o = {}) => cuadro({ z: 0, y0: 0, px0: 1275, y1: 2.6, px1: 640, x, px: 520, alto: 1.7, ...o }), K = [q(XM, { ang: -0.05 }), q(XM), q(XA), q(XA, { px1: 600 }), q(XV, { y1: 3.2, px1: 665, alto: 1.8 }), q(XV, { y1: 3.2, px1: 625, alto: 1.8 })];
+  const q = (x, o = {}) => cuadro({ z: 0, y0: 0, px0: 1275, y1: 2.6, px1: 640, x, px: 520, alto: 1.7, ...o }), K = [q(XM, { ang: -0.05 }), q(XM), q(XA), q(XA, { px1: 600 }), q(XV, { y1: 3.2, px1: 705, alto: 1.8 }), q(XV, { y1: 3.2, px1: 680, alto: 1.8 })];
+  // Manos delante de los ojos: el brazo es corto para esa cabeza, así que se estira un poco mientras tapa.
+  const EST = 0.42, brz = nj.userData.arms, tapa = { bend: 0.14, nod: 0.3, look: 0 }; for (const s of [-1, 1]) brz[s].sh.scale.setScalar(1 + EST); nj.pose(tapa); nj.updateMatrixWorld(true);
+  const oj = nj.userData.eyes.map((e) => e.eye.getWorldPosition(V3())), fr = V3(0, 0, 1).applyQuaternion(nj.userData.head.getWorldQuaternion(new THREE.Quaternion()));
+  for (const s of [-1, 1]) { const o = oj.reduce((a, b) => (s * nj.worldToLocal(a.clone()).x > s * nj.worldToLocal(b.clone()).x ? a : b)), e = alcanzar(nj, s, o.clone().addScaledVector(fr, 0.15), fr.clone().negate(), tapa, { wN: 6, dedosDir: V3(-s * 0.5, 0.85, 0), wD: 0.6 }); if (e > 0.08) console.warn(`mano al ojo a ${e.toFixed(2)}`); }
   return {
     scene, camera, vig: 0.1, envI: 0.7,
     update(t) {
@@ -38,7 +42,7 @@ export function cabe() {
       // La van entra en reversa y abre.
       const kv = seg(t, TV0, TV, E.out), z = lerp(-14, ZV, kv); v.position.set(XV, 0, z); V.rodar(-z); V.puertas(1.58 * seg(t, TV - 0.04, TV + 0.2, E.out)); V.interior(0.9 * seg(t, TV, TV + 0.2)); const me = rebote(t, TE, 0.6, 0.05, 20); v.position.y = -Math.abs(me) * 0.9; v.rotation.x = me * 0.3; if (t > TE) a.position.y += v.position.y;
       // Todos se tapan los ojos, espían y celebran.
-      const ta = seg(t, TS - 0.02, TS + 0.2) * (1 - seg(t, TP + 0.02, TP + 0.28)), ce = seg(t, TP + 0.3, TP + 0.5, E.outBack); nj.pose({ y: 0.16 * Math.abs(Math.sin((t - TP) * 8)) * ce, bend: 0.12 * ta, nod: 0.12 * ta, look: lerp(0.35, 0.75, 1 - ta) * (1 - 0.6 * ce), shLx: lerp(-0.1, -1.75, ta) - 2.5 * ce, shRx: lerp(-0.1, -1.75, ta) - 2.5 * ce, shLz: lerp(0.35, -0.32, ta) + 0.1 * ce, shRz: lerp(0.35, -0.32, ta) + 0.1 * ce, elL: lerp(-0.5, -2.2, ta) + 0.3 * ce, elR: lerp(-0.5, -2.2, ta) + 0.3 * ce, blink: Math.max(ta, blinkAt(t, 3)) }); nj.userData.ojosFelices(ce); nj.userData.viento(0.35, t);
+      const ta = seg(t, TS - 0.02, TS + 0.2) * (1 - seg(t, TP + 0.02, TP + 0.28)), ce = seg(t, TP + 0.3, TP + 0.5, E.outBack); for (const s of [-1, 1]) brz[s].sh.scale.setScalar(1 + EST * ta); const T = (n, a) => lerp(a, tapa[n] ?? 0, ta); nj.pose({ y: 0.16 * Math.abs(Math.sin((t - TP) * 8)) * ce, bend: T("bend", 0), nod: T("nod", 0), look: T("look", 0.75 * (1 - 0.6 * ce)), shLx: T("shLx", -0.1 - 2.5 * ce), shRx: T("shRx", -0.1 - 2.5 * ce), shLy: T("shLy", 0), shRy: T("shRy", 0), shLz: T("shLz", 0.35 + 0.1 * ce), shRz: T("shRz", 0.35 + 0.1 * ce), elL: T("elL", -0.5 + 0.3 * ce), elR: T("elR", -0.5 + 0.3 * ce), blink: Math.max(ta, blinkAt(t, 3)) }); nj.userData.ojosFelices(ce); nj.userData.viento(0.35, t);
       B.parpado(ta); B.brazos(lerp(0.35, 0.95, Math.max(ta, ce)) + 0.08 * ce * Math.sin(t * 14)); B.animo(lerp(0.2, 1, ce)); B.boca(0.8 * ce); B.mirar(-0.7 * (1 - 0.6 * ce), 0.3); vivo(b, t, 1); gm.position.y = 0.1 * Math.abs(Math.sin((t - TP) * 8 + 1)) * ce;
       camaraC(camera, t, [[T0 - 0.1, K[0]], [TJ, K[1]], [TA, K[2]], [TS - 0.05, K[3]], [TE + 0.02, K[4]], [TP, K[4]], [T1 + 0.2, K[5]]]);
       camera.position.y += 0.05 * Math.sin(t * 60) * (rebote(t, TM, 0.25, 1, 0.0001) ? 1 : 0) * 0 ;

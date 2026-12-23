@@ -67,7 +67,7 @@ img.base {{ transform: scale({ZOOM}); transform-origin: {ORIGEN}; }}
   background: #111114; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 3px solid rgba(255, 122, 61, .7); }}
 .placa img {{ display: block; width: 340px; height: auto; }}
 .t {{ position: absolute; left: 540px; top: 500px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
-  font: 700 52px P; color: #0b0b0c; padding: 24px 46px; border-radius: 999px;
+  font: 700 50px P; color: #0b0b0c; padding: 24px 46px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
 .s {{ position: absolute; left: 540px; top: 1372px; transform: translateX(-50%); white-space: nowrap;

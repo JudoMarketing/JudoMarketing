@@ -201,10 +201,16 @@ export function humo(n = 26, semilla = 3, color = "#e9e6e0") {
   const g = new THREE.Group(), r = prng(semilla), ms = [new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.18, roughness: 1 }), new THREE.MeshStandardMaterial({ color: "#d8d3ca", emissive: "#d8d3ca", emissiveIntensity: 0.12, roughness: 1 })];
   for (let i = 0; i < n; i++) { const m = mesh(G.sph(1, 18), ms[i % 3 ? 0 : 1], false); const a = (i / n) * PI * 2 + r() * 0.5; m.userData.d = [Math.cos(a) * (0.5 + r() * 0.6), r(), Math.sin(a) * (0.5 + r() * 0.6), 0.1 + r() * 0.17, r() * 0.25]; g.add(m); }
   // k 0..1 vida; R radio al que llega; A altura.
-  g.userData.poner = (k, R = 1.6, A = 1.2) => g.children.forEach((m) => { const [x, y, z, s, f] = m.userData.d, kk = clamp((k - f * 0.5) / (1 - f * 0.5)); m.visible = kk > 0 && kk < 1; const q = E.out(kk); m.position.set(x * R * q, y * A * q + s * 0.6, z * R * q); m.scale.setScalar(Math.max(0.001, s * 1.7 * Math.sin(PI * Math.pow(kk, 0.55)))); });
+  g.userData.poner = (k, R = 1.6, A = 1.2) => g.children.forEach((m) => { const [x, y, z, s, f] = m.userData.d, kk = clamp((k - f * 0.5) / (1 - f * 0.5)); m.visible = kk > 0 && kk < 1 && Math.sin(PI * Math.pow(kk, 0.55)) > 0.16; const q = E.out(kk); m.position.set(x * R * q, y * A * q + s * 0.6, z * R * q); m.scale.setScalar(Math.max(0.001, s * 1.7 * Math.sin(PI * Math.pow(kk, 0.55)))); });
   g.userData.poner(0); return g;
 }
 
+// Sombra de contacto redonda, pegada al piso: para lo que se posa en una toma quieta.
+let _sc;
+export function contacto(w = 1.6, d = 1.4) {
+  _sc ??= canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); const g = c.createRadialGradient(128, 128, 20, 128, 128, 126); g.addColorStop(0, "rgba(40,22,30,.62)"); g.addColorStop(0.6, "rgba(40,22,30,.38)"); g.addColorStop(1, "rgba(40,22,30,0)"); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
+  const m = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: _sc, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), false); m.rotation.x = -PI / 2; m.receiveShadow = false; return m;
+}
 // ---------- puerta enrollable ----------
 // Hueco de w × h, base en y = 0, cara +z. userData.abrir(k): 1 abierta, 0 cerrada.
 export function enrollable(w = 3.6, h = 3.4, o = {}) {

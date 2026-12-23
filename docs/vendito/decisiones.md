@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: sí a la versión 5.** Arreglar las 16 fallas del
+  auditor sobre la v4. Se le avisó que $400 por 100 millas son $4 la milla y que,
+  si no daba otro número, se quedaba: no lo cambió. Sigue con «EJEMPLO».
+
 - **23 dic · Delivery Rush vanes: el «yei» de los niños, una sola vez.** Vio la
   v3: «La vocecita del yei de los niños está muy repetida». Queda solo cuando
   Rosa recibe su paquete. Para otros videos: una misma voz o gracia de sonido no

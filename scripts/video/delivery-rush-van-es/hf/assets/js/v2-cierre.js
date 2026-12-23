@@ -30,7 +30,7 @@ export function lejos() {
   return {
     scene, camera, vig: 0.1, envI: 0.7,
     update(t) {
-      const k = E.inOut(clamp((t - TV0) / (TV - TV0))); c.getPointAt(clamp(k * 0.9 + 0.012), p); q.copy(c.getPointAt(clamp(k * 0.9 + 0.07))).sub(c.getPointAt(clamp(k * 0.9 - 0.05))); v.position.set(p.x, ALTO + 0.2 + 0.03 * Math.abs(Math.sin(t * 22)), p.z); v.rotation.y = Math.atan2(q.x, q.z); v.scale.setScalar(lerp(0.42, 0.78, k)); V.rodar(k * L * 1.6); V.puertas(0); ln.userData.tramo(0, k * 0.93); const z = E.inOut(clamp((t - T0) / (TV - T0))); cA.scale.setScalar(lerp(0.42, 1, z)); cA.position.z = A.z - lerp(0.2, 1.5, z); cA.position.x = A.x - lerp(2.3, 4.9, z);
+      const k = E.inOut(clamp((t - TV0) / (TV - TV0))); c.getPointAt(clamp(k * 0.8 + 0.012), p); q.copy(c.getPointAt(clamp(k * 0.8 + 0.07))).sub(c.getPointAt(clamp(k * 0.8 - 0.05))); v.position.set(p.x, ALTO + 0.2 + 0.03 * Math.abs(Math.sin(t * 22)), p.z); v.rotation.y = Math.atan2(q.x, q.z); v.scale.setScalar(lerp(0.42, 0.78, k)); V.rodar(k * L * 1.6); V.puertas(0); ln.userData.tramo(0, k * 0.82); const z = E.inOut(clamp((t - T0) / (TV - T0))); cA.scale.setScalar(lerp(0.42, 1, z)); cA.position.z = A.z - lerp(0.2, 1.5, z); cA.position.x = A.x - lerp(2.3, 4.9, z);
       { const s = seg(t, T0 + 0.95, T0 + 1.15, E.outBack); cB.visible = s > 0; cB.scale.setScalar(Math.max(0.001, s)); }
       if (el) { const m = Math.round(k * 100) + " MILLAS"; if (el.textContent !== m) el.textContent = m; }
       const b = seg(t, TV - 0.12, TV + 0.08, E.in), r = rebote(t, TV + 0.08, 0.5, 0.2, 22); pin.userData.cae(b, r);
@@ -51,13 +51,13 @@ function precio() {
 }
 export function trato() {
   const st = escenario("dia", { sombra: 9, suelo: "#e6ddcc" }), { scene, camera } = st, T0 = S.trato, T1 = S.cierre; st.key.position.set(-3, 11, 11); fila(scene, -15, 9, 6.4, -26, 4);
-  const v = vanCarga(), V = v.userData; v.rotation.y = -PI / 2 - 0.06; v.position.set(-0.1, 0, -3.1); scene.add(v); V.puertas(0); V.interior(0); v.traverse((o) => { if (o.name === "rotulo") o.position.y += 0.52; });
+  const v = vanCarga(), V = v.userData; v.rotation.y = -PI / 2 - 0.06; v.position.set(-0.1, 0, -3.1); scene.add(v); V.puertas(0); V.interior(0); v.traverse((o) => { if (o.name === "rotulo") { o.position.y += 0.52; o.position.z += 0.32; } });
   const pr = precio(); pr.position.set(0, VAN.alto, -3.1); scene.add(pr); const P = pr.userData;
   const nj = ninjaDR(), du = toy({ shirt: "#1fa88a", pants: "#3a4660", hair: "short", hairColor: "#3a2418" }); scene.add(nj, du); const X = 0.7; nj.position.set(-X, 0, 0); nj.rotation.y = PI / 2 - 0.08; du.position.set(X, 0, 0); du.rotation.y = -PI / 2 + 0.4;
   // Las dos derechas se encuentran en el centro: se resuelve una vez arriba y otra abajo.
   const mano = (m, z, n) => [0.98, 1.2].map((y) => { const p = { elL: -0.7, shLx: -1.0, elR: -0.2, bend: 0.12, twist: m === nj ? 0.25 : 0.2 }; const e = alcanzar(m, -1, V3(0, y, 0.2 + z), V3(0, 0, n), p, { dedosDir: V3(m === nj ? 1 : -1, 0, 0), wD: 0.3 }); if (e > 0.06) console.warn(`mano a ${e.toFixed(2)}`); return p; });
   const pn = mano(nj, 0.05, -1), pd = mano(du, -0.05, 1), mez = (a, b, k) => Object.fromEntries(Object.keys(a).map((x) => [x, lerp(a[x], b[x], k)]));
-  const so = sofa(), SO = so.userData; so.scale.setScalar(0.7); so.position.set(2.15, 0, -1.3); so.rotation.y = -0.35; scene.add(so);
+  const so = sofa(), SO = so.userData; so.scale.setScalar(0.6); so.position.set(1.86, 0, -0.72); so.rotation.y = -0.35; scene.add(so);
   const TN = W(14, 0), TB = F(14) - 0.12, C0 = cuadro({ z: 0, y0: 0, px0: 1285, y1: 2.1, px1: 860, x: 0, px: 535, alto: 1.9 }), C1 = cuadro({ z: 0, y0: 0, px0: 1292, y1: 2.1, px1: 845, x: 0, px: 535, alto: 1.85 });
   return {
     scene, camera, vig: 0.1, envI: 0.7,
@@ -66,7 +66,7 @@ export function trato() {
       const q = (p, d) => { const m = mez(p[0], p[1], y); for (const x of ["shLx", "shLy", "shLz", "elL"]) if (m[x] !== undefined) m[x] = lerp(x === "shLz" ? 0.15 : x === "elL" ? -0.3 : 0, m[x], j); return { ...m, bend: 0.12 * j, look: lerp(d ? 0.4 : -0.6, d ? 0.6 : -0.95, seg(t, TB, TB + 0.3)), nod: 0.08 * s * Math.sin(t * 17), smile: lerp(0.7, 1.3, fe), brow: 0.05 * fe, shRx: lerp(-0.1, -2.9, fe) + 0.12 * fe * Math.sin(t * 15 + d), shRz: lerp(0.15, d ? 0.8 : 0.45, fe) + 0.7 * Math.sin(PI * fe), elR: -0.3, blink: blinkAt(t, 3 + d) }; };
       nj.pose(q(pn, 0)); du.pose(q(pd, 1)); nj.userData.ojosFelices(fe); nj.userData.viento(0.3, t);
       P.tachar(seg(t, TN + 0.15, TN + 0.4)); const g = seg(t, TB, TB + 0.42, E.outBack); P.giro.rotation.y = PI * g + 0.12 * Math.sin((t - T0) * 5) * (1 - g); P.giro.position.y = 0.82 + 0.04 * Math.sin(PI * clamp((t - TB) / 0.42));
-      SO.animo(1); SO.boca(0.35 + 0.5 * fe); SO.mirar(-0.6, 0.3); so.position.y = 0.16 * Math.abs(Math.sin((t - TB) * 8)) * fe; v.position.y = 0;
+      SO.animo(1); SO.boca(0.35 + 0.5 * fe); SO.mirar(-0.6, 0.3); so.position.y = 0.1 * Math.abs(Math.sin((t - TB) * 8)) * fe; v.position.y = 0;
       camaraC(camera, t, [[T0 - 0.1, C0], [T1 + 0.2, C1]]);
     },
   };

@@ -57,7 +57,7 @@ CUES = [
     (R(W(10, 4) - 0.45), "van", 1, -23, 0.95), (R(F(10, 6) + 0.03), "bocina", 1, -17, 0.4),
     # 11 misión cumplida: la nave, la casa y el camión
     (R(S["nave"] - 0.03), "van", 2, -21, 0.5), *[(R(S["nave"] + 0.52 + i * 0.09), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.6), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -16, 1.3),
-    *[(R(S["camion"] + 0.12 + i * 0.23), "brinco", 1, -20, 0.3) for i in range(5)], (R(F(12, 4) + 0.02), "bocina", 1, -18, 0.35),
+    (R(S["camion"] + 0.02), "van", 1, -22, 0.45), *[(R(S["camion"] + 0.46 + i * 0.2), "brinco", 1, -20, 0.3) for i in range(5)], (R(F(12, 4) + 0.02), "bocina", 1, -18, 0.35),
     # 12 cien millas: despega, corre y se clava el alfiler con el precio
     (R(S["lejos"] - 0.03), "vuelo", 1, -19, None), (R(S["lejos"] + 0.2), "van", 1, -20, 1.2), (R(S["lejos"] + 1.42), "caja", 2, -13, None), (R(S["lejos"] + 1.5), "moneda", 2, -15, None),
     # 13 el trato: se dan la mano, se tacha el $700 y el letrero gira a $400
