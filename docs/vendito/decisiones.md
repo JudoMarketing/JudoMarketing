@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: primero lo ve Junior.** «Avísame cuando el
+  video esté listo y muéstramelo antes de seguir haciendo arreglos». La primera
+  versión se le manda completa y no se arregla nada hasta que responda.
+
 - **23 dic · Delivery Rush vanes: guion v7 aprobado.** «Apruebo el guion v7».
   Se graba la voz y se hacen las escenas.
 
