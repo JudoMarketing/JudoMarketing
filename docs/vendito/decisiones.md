@@ -8,6 +8,12 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: paquetes grandes y pequeños, y carga
+  asegurada.** «Quita mejor lo de pallet, o pale, deja paquetes en general,
+  grande y pequeños». No se quitan los detalles: «lo de que estamos creciendo y
+  la misión es nuestra y todo eso», y se dice que la carga va asegurada.
+  Reemplaza lo de escribir «palé» (22 dic).
+
 - **23 dic · Delivery Rush vanes: sin puerto ni aeropuerto.** «Quitemos lo de los
   puertos porque no tenemos permiso, pero pongamos otra cosa como logística de
   entrega de un warehouse a otro». El mapa queda con Medley, Doral y Hialeah.
