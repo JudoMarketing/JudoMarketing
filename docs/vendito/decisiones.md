@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: 35 segundos.** «Hazlo más corto, menciona que
+  si la carga va para lejos nos escriban y podemos negociar el costo». Solo lo
+  relevante, gracioso, y siempre con el auditor de videos virales mirando qué
+  tiene buen alcance hoy.
+
 - **23 dic · Delivery Rush vanes: paquetes grandes y pequeños, y carga
   asegurada.** «Quita mejor lo de pallet, o pale, deja paquetes en general,
   grande y pequeños». No se quitan los detalles: «lo de que estamos creciendo y

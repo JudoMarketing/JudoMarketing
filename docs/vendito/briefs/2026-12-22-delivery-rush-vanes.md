@@ -1,4 +1,4 @@
-# Brief · Delivery Rush: vanes para carga grande · v4
+# Brief · Delivery Rush: vanes para carga grande · v5
 
 - **Pedido de Junior:** un video nuevo, con personitas 3D y vectores, directo a
   dueños de warehouses y fábricas. Delivery Rush está creciendo: ya no es solo
@@ -14,7 +14,7 @@
   nombre de quien recibió.
 - **La oferta:** desde $6 la milla en Miami, más $10 por cargar y $10 por
   descargar; carga asegurada; mismo día; lejos se negocia.
-- **Formato:** vertical, 3D más vectores, español, unos 40 s.
+- **Formato:** vertical, 3D más vectores, español, 35 segundos.
 - **Lo que no se dice:** mudanza, palé, pallet, «Miami-Dade», puerto, aeropuerto, horas
   exactas, garantías.
 - **También para quien no tiene warehouse (23 dic):** dos paquetes,

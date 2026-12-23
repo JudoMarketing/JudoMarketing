@@ -1,4 +1,4 @@
-# Delivery Rush: paquetes grandes en van · guion v6 (23 dic 2026)
+# Delivery Rush: paquetes grandes en van · guion v7, 35 segundos (23 dic 2026)
 
 **Estado:** guion por aprobar. No se graba voz ni se diseña nada hasta que
 Junior lo apruebe.
@@ -9,35 +9,29 @@ Junior lo apruebe.
 cumpleaños, a cinco millas de quien los espera.
 **Llamado:** cotizar por WhatsApp.
 **Formato:** vertical, 3D con muñecos y vectores, español, voz «Junior v2»
-pareja. Unos 50 s (se confirma con los clips reales).
+pareja. 35 s (se confirma con los clips reales).
 
 **Los protagonistas:** un paquete grande y uno pequeño, con ojos y solapas que
 usan como brazos, sin boca. Dicen sin palabras que Delivery Rush lleva los dos
 tamaños. No se dice «palé» ni «pallet».
 **El mapa:** maqueta 3D iluminada con tres nombres: MEDLEY, DORAL y HIALEAH.
-Sale en las escenas 3, 8 y 11. Se dibuja con datos públicos del Censo; no se
+Sale en las escenas 3, 6 y 8. Se dibuja con datos públicos del Censo; no se
 usa Google Maps ni Google Earth.
-**El reloj:** de la escena 4 a la 11, una puertita enrollable 3D fija arriba a la
-izquierda, con Rosa detrás, baja un tramo por escena (en la 8 se oculta: la
-puerta ya está en el mapa).
+**El reloj:** de la escena 4 a la 7, una puertita enrollable 3D fija arriba a la
+izquierda, con Rosa detrás, baja un tramo por escena.
 
 | Seg. | # | Voz (clip) | Titular | Lo que se ve | Cámara |
 | --- | --- | --- | --- | --- | --- |
-| 0 a 2.4 | 1 | El camión se fue. Tu paquete, no. | LO DEJARON BOTADO | Primer cuadro: el paquete grande, enorme, con su etiqueta «PARA: ROSA»; detrás, el camión saliendo de verdad por la puerta. El pequeño, sentado encima, estira la solapa hacia él. El camión se hace chico en los ojos del grande. | Zoom continuo a los ojos desde medio segundo. |
-| 2.4 a 5.5 | 2 | Cumple una semana esperando. Nadie vino. | DÍA 7. SOLITOS. | La luz barre el muelle una sola vez, suave, con el contador 1, 4, 7. El pequeño le pone un gorrito al grande y le trae un pastel con una velita. La apagan y se apaga todo el warehouse. Cae un regalo. | Media vuelta a su alrededor; se detiene en la velita. |
-| 5.5 a 8.6 | 3 | Rosa lo espera a cinco millas. Y ya está cerrando. | A 5 MILLAS. Y CERRANDO. | El techo se abre y aparece el mapa: ellos en MEDLEY y, ahí mismo, el warehouse de Rosa en DORAL, unidos por una línea punteada cortica. Rosa mira la calle desde su muelle y esconde algo a la espalda (un gorrito, apenas visible). La puerta enrollable empieza a bajar. | Sale disparada hacia arriba, de los paquetes al mapa, y baja en picada hasta Rosa. |
-| 8.6 a 11.5 | 4 | Tranquilo. En Delivery Rush, esa misión es nuestra. | ESA MISIÓN ES NUESTRA | El regalo tiembla, se abre y sale el ninja de Delivery Rush con otro gorrito. | Pegada al regalo; rebota hacia arriba con el ninja. |
-| 11.5 a 14 | 5 | El pequeño cabe en la moto. El grande, no. | ¿Y EL GRANDE? | El pequeño salta a la maleta de la moto: perfecto. Sube el grande y la moto se aplasta como acordeón, con una bocinita triste. | Cae con la moto que se aplasta y termina a ras del piso, en la bocinita. |
-| 14 a 18.2 | 6 | Por eso estamos creciendo: ya tenemos tres vanes esperando tu pedido. | ESTAMOS CRECIENDO: 3 VANES | Humo: una van, dos. La tercera llega tarde y toca la bocina. | Barrido lateral de van en van. |
-| 18.2 a 22.4 | 7 | La van entera es tuya: una nevera nueva, un equipo pesado. Llénala. | LA VAN ENTERA ES TUYA · hasta 3,900 lb, según la van | La van vacía por dentro, inmensa y oscura. El pequeño se pierde y solo se ven dos ojitos al fondo. Se enciende la silueta de luz de una nevera y él está adentro, saludando. Después, la de una máquina. | Entra por la puerta de atrás buscándolo, hasta el fondo. |
-| 22.4 a 27.2 | 8 | ¿Cuánto? Ofertas desde seis dólares la milla. Diez por cargar, diez por descargar. | DESDE $6 LA MILLA EN MIAMI | La línea punteada del mapa se vuelve la cuenta: Medley a Doral, 5 millas. El grande se tapa los ojos, como quien teme la cuenta. Con $30 abre uno; con cada $10, carga y descarga, se vuelve a tapar. La puerta de Rosa baja un tramo antes del total. Sale «desde $50»: baja las solapas, aliviado, y ofrece su velita. | Casi quieta; se mueven los números. El total queda quieto 1 s. |
-| 27.2 a 29.9 | 9 | Esos veinte son para el que suda: tu conductor. | $20 PARA TU CONDUCTOR | El conductor sube al grande por la rampa, en una carretilla. El ninja va sentado encima, con pose de héroe, «ayudando». La puertita baja otro tramo y todos voltean. | Baja de la cara sudada a los pies del ninja, que cuelgan. |
-| 29.9 a 31.8 | 10 | Y tu carga va asegurada. | CARGA ASEGURADA | El ninja le pone el cinturón al grande y un casco diminuto al pequeño, y un escudo vectorial se cierra sobre los dos. Amarró a todos menos a él: la van arranca, la carga ni se mueve y el ninja sale rodando. | Zoom al clic del cinturón. |
-| 31.8 a 35.8 | 11 | De Medley a Doral, de Doral a Hialeah: de warehouse a warehouse. | DE WAREHOUSE A WAREHOUSE | El mapa entero con los tres nombres. Las tres vanes arrancan a la vez con estelas de luz y se cruzan; cada warehouse que tocan se enciende. El camión que los dejó se ve a lo lejos, parado en una fila; la van lo adelanta y los dos paquetes lo saludan. | Vuela bajito detrás de la van, sube, se ven las tres y baja al adelantamiento. |
-| 35.8 a 38.6 | 12 | ¿Llega hoy? (frenazo) Hoy mismo. | ENTREGA EL MISMO DÍA (sale después del frenazo) | La puerta va por la mitad. Las luces de la van le dan en la cara a Rosa, que aprieta el botón verde: la puerta se detiene y vuelve a subir. La van frena, el gorrito sale volando y el ninja lo atrapa. | Desde adentro, con Rosa de espaldas: la van viene de frente y la luz llena el muelle. |
-| 38.6 a 40.8 | 13 | Con foto y nombre: lo recibió Rosa. | FOTO Y NOMBRE · RECIBIÓ: ROSA | La foto se congela con Rosa abrazando a los dos. Detrás, en lo oscuro, brillan muchos pares de ojos. | Encuadre de foto que se congela, sin fogonazo. |
-| 40.8 a 43.3 | 14 | Misión cumplida. Esta vez vinieron todos. | MISIÓN CUMPLIDA | Se encienden las luces: los ojos eran los otros paquetes, grandes y pequeños, todos con gorrito, y Rosa saca el suyo. | Alejamiento entre los estantes, que se van encendiendo. |
-| 43.3 a 50 | 15 | ¿Tienes otro esperando? Escríbenos por WhatsApp: qué llevas, de dónde y a dónde. Si va lejos, negociamos. | COTIZA POR WHATSAPP · (305) 934-9981 · GRANDES Y PEQUEÑOS · CARGA ASEGURADA | Tarjeta con logo y deliveryrushflorida.com. Debajo, desde el primer segundo, otro paquete grande le hace señas a un camión con una solapa. El camión frena y él se ilusiona. En el último segundo arranca sin él, el paquete gira, se lee «PARA: ROSA» y empalma con la escena 1. | El teléfono queda fijo; solo se mueve el fondo. |
+| 0 a 2.1 | 1 | El camión se fue. Tu paquete, no. | LO DEJARON BOTADO | Primer cuadro: el paquete grande, enorme, con su etiqueta «PARA: ROSA» que se lee completa; detrás, el camión saliendo por la puerta. El pequeño, sentado encima, estira la solapa hacia él. El humo pasa por debajo de los ojos y les despeina las solapas; un parpadeo al corte. | Zoom continuo a los ojos desde el primer cuadro; el camión se hace chico en ellos. |
+| 2.1 a 4.7 | 2 | Cumple una semana esperando. Nadie vino. | DÍA 7. SOLITOS. | El pequeño le pone un gorrito al grande y le trae un pastel con una velita. La apagan y se apaga todo el warehouse. En lo oscuro cae un regalo. | Media vuelta a su alrededor; se detiene en la velita. |
+| 4.7 a 7.6 | 3 | Rosa lo espera a cinco millas. Y está cerrando. | A 5 MILLAS. Y CERRANDO. | El techo se abre y aparece el mapa: ellos en MEDLEY y, ahí mismo, Rosa en DORAL. Ella esconde un gorrito a la espalda, apenas visible. Su puerta enrollable empieza a bajar. | Sale disparada hacia arriba, de los paquetes al mapa, y baja en picada hasta Rosa. |
+| 7.6 a 9.8 | 4 | Tranquilo: esa misión es nuestra. | ESA MISIÓN ES NUESTRA | El regalo tiembla, se abre y sale el ninja de Delivery Rush con otro gorrito. | Pegada al regalo; rebota hacia arriba con el ninja. |
+| 9.8 a 13.9 | 5 | ¿En moto? No cabe. Por eso estamos creciendo: ya son tres vanes. | ESTAMOS CRECIENDO: 3 VANES | Sube el grande y la moto se aplasta como acordeón, con una bocinita triste. Humo: una van, dos. La tercera llega tarde y toca la bocina. El grande entra; el pequeño se pierde adentro y solo se ven dos ojitos al fondo. | Cae con la moto hasta el piso y barre de van en van. |
+| 13.9 a 18.7 | 6 | Desde seis dólares la milla. Medley a Doral, con carga y descarga: desde cincuenta. | DESDE $6 LA MILLA EN MIAMI | Primero, en la esquina, Rosa traba su puerta con una escoba, y la esquina se congela. Después la línea del mapa se vuelve la cuenta: 5 millas $30 + carga $10 + descarga $10. El grande se tapa los ojos, como quien teme la cuenta. Al final cae «desde $50» y baja las solapas, aliviado. | Casi quieta; se mueven los números. El total queda quieto 1 s. |
+| 18.7 a 21.3 | 7 | Tu carga va asegurada. El ninja… casi. | CARGA ASEGURADA | El ninja amarra a los dos paquetes y se olvida de él: la van arranca, la carga ni se mueve y el ninja sale rodando. En la esquina, la escoba se parte. | Zoom al clic del cinturón; después sigue al ninja que rueda. |
+| 21.3 a 26.1 | 8 | De warehouse a warehouse. ¿Llega? (frenazo) Hoy mismo. | ENTREGA EL MISMO DÍA (sale cuando la puerta ya subió) | En el mapa, MEDLEY, DORAL y HIALEAH: las tres vanes corren con estelas de luz y la suya, con el ninja colgado atrás, adelanta al camión que los dejó. Frenazo: el gorrito sale volando y cruza por debajo de la puerta casi cerrada; el sensor lo ve y la puerta vuelve a subir. | Vuela bajito detrás de la van y termina adentro, con Rosa de espaldas y la luz llenando el muelle. |
+| 26.1 a 30.1 | 9 | Misión cumplida. Esta vez vinieron todos. | MISIÓN CUMPLIDA | Un golpe a la vez: muchos pares de ojos en lo oscuro; se encienden las luces y son los otros paquetes, todos con gorrito; Rosa saca el suyo; foto: RECIBIÓ: ROSA. Al fondo de la foto, por la puerta, ya asoma el camión del principio. | Alejamiento entre los estantes, que termina en la foto. |
+| 30.1 a 35 | 10 | Cotiza por WhatsApp. ¿Va más lejos? Escríbenos y negociamos el costo. | COTIZA POR WHATSAPP · (305) 934-9981 (grande) · ¿Más lejos? Negociamos · deliveryrushflorida.com (pequeño) | Debajo, otro paquete grande con uno pequeño encima, igual que en la 1, y un camión parado. Al segundo 1 el camión prende las luces: el pequeño lo mira, mira al público y vuelve a mirarlo. Al final estira la solapa, el camión arranca sin ellos, se lee «PARA: ROSA» y empalma con la escena 1. | El teléfono queda fijo; solo se mueve el fondo. |
 
 ## Movimiento
 
@@ -45,23 +39,25 @@ puerta ya está en el mapa).
 - Los zooms son de la cámara 3D, dentro de la escena, de 6 cuadros o más. Entre
   escenas se corta con empujes, nunca con `zoomin`.
 - Sin destellos ni parpadeos: el apagón de la escena 2 dura 6 cuadros o más.
-- Se descansa solo donde hay que leer: el total de la 8 y el teléfono de la 15.
+- Se descansa solo donde hay que leer: el total de la 6 y el teléfono de la 10.
 
 ## Lo que pidió Junior y dónde está
 
 | Pedido | Escena |
 | --- | --- |
 | Empieza con el problema: se quedó en el warehouse | 1 y 2 |
-| Nosotros lo solucionamos; la misión es nuestra | 4 y 14 |
-| Estamos creciendo, no solo paquetería pequeña | 5 y 6 |
-| 3 vanes esperando el pedido | 6 |
-| La van entera es tuya: nevera nueva, equipo pesado | 7 |
-| Desde $6 la milla, más $10 y $10 | 8 |
-| El incentivo del conductor | 9 |
-| Carga asegurada | 10 y tarjeta |
-| Mapa con Medley y Doral, de warehouse a warehouse | 3, 8 y 11 |
-| Mismo día | 12 |
-| Si va lejos, se negocia | 15 |
+| La misión es nuestra | 4 y 9 |
+| Estamos creciendo; 3 vanes | 5 |
+| Desde $6 la milla, más $10 y $10 | 6 |
+| Carga asegurada | 7 |
+| Mapa con Medley y Doral, de warehouse a warehouse | 3, 6 y 8 |
+| Mismo día | 8 |
+| Si va lejos, que escriban y se negocia el costo | 10 |
+
+**Salió para llegar a 35 s, y va en el texto del post:** los $20 son para el
+conductor; la van entera es para un solo cliente; hasta 3,900 lb según la van;
+nevera nueva o equipo pesado; foto y nombre de quien recibe (la foto se ve en la
+9, sin decirlo).
 
 **Afuera, con su razón:** «mudanza» (la ley de Florida, capítulo 507, exige
 registro estatal a quien se anuncie como mudanza, y el sitio dice que no lo es);
@@ -107,8 +103,13 @@ revisor, no una medición.
 | v4c | 7.4 | Pocas sorpresas en el medio | Rosa se nombra en la 3; la van adelanta al camión |
 | v5a | 7.4 | El reloj desaparecía en la 6 y la 7; la tarjeta no preguntaba nada | La puertita en la esquina; el palé nuevo pide parada |
 | v6a | 7.4 | Escenas 6 y 7 sin pregunta propia; el abandono solo se veía en un reflejo | El pequeño se pierde en la van; el camión se ve salir |
+| v7a | 7.8 | 35 s. Precio y seguro seguidos, sin la historia | Rosa traba su puerta con una escoba |
+| v7b | 8.0, «adictivo» | La escoba y la cuenta competían; la tarjeta, quieta | Una cosa a la vez; el camión prende las luces |
 
-Los arreglos de la v6a ya están aquí y la v6 no se volvió a puntuar.
+Los arreglos de la v7b ya están aquí. `auditor-viral` leyó la v7a («mejorable»):
+el ninja sale antes del segundo 8, el total de $50 se dice en voz, la fiesta
+dura 4 s y primero va «cotiza por WhatsApp», para que no parezca que solo
+escribe quien manda lejos.
 `cliente-esceptico`, como encargado de warehouse, le dio 6 de 10 a la v5a: el
 problema es real y el precio claro. Rechazó meter la carga por debajo de una
 puerta que se cierra (ya no está) y pidió ver cómo sube el palé (ya está). Pide
