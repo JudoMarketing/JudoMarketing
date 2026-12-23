@@ -80,12 +80,11 @@ Hoy `escalar_a_humano` le dice al cliente «ya avisé a una persona del equipo»
 negocio y un resumen, y decirle al cliente que se avisó **solo si salió**. El
 aviso va **por texto (SMS) al 305-934-9981** (Junior, 23 dic 2026).
 
-- judomarketing.net ya manda textos por Twilio (`src/lib/texto.ts`), pero en el
-  historial de Twilio no hay ninguno al 305 (visto el 23 dic 2026): los avisos
-  de `avisarPorTexto` van a otro teléfono. Junior confirmó ese día que un texto de
-  prueba le llegó al 305. Propuesta: una ruta allí, protegida con `JUDITOS_ADMIN_TOKEN`, que mande
-  el aviso con `mandarTexto` al 305, puesto en su propia variable. Así las llaves de Twilio
-  siguen en un solo lugar. Esa ruta la pide Junior en el chat principal.
+- La ruta ya existe: `POST /api/avisos/persona`, con `JUDITOS_ADMIN_TOKEN`. El
+  contrato está en `docs/juditos-integracion.md`. Las llaves de Twilio siguen
+  en un solo lugar.
+- Junior confirmó el 23 dic 2026 que un texto de prueba le llegó al 305. Falta
+  probar esta ruta de punta a punta desde Juditos.
 - El texto cabe en 300 caracteres y no lleva enlaces ni lo que el cliente
   escribió tal cual. Ejemplo: «WhatsApp · Delivery Rush: Ana, 786-555-0101, quiere
   un reembolso. Orden ORD-123.»
