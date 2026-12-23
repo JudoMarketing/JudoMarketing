@@ -8,6 +8,48 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: 35 segundos.** «Hazlo más corto, menciona que
+  si la carga va para lejos nos escriban y podemos negociar el costo». Solo lo
+  relevante, gracioso, y siempre con el auditor de videos virales mirando qué
+  tiene buen alcance hoy.
+
+- **23 dic · Delivery Rush vanes: paquetes grandes y pequeños, y carga
+  asegurada.** «Quita mejor lo de pallet, o pale, deja paquetes en general,
+  grande y pequeños». No se quitan los detalles: «lo de que estamos creciendo y
+  la misión es nuestra y todo eso», y se dice que la carga va asegurada.
+  Reemplaza lo de escribir «palé» (22 dic).
+
+- **23 dic · Delivery Rush vanes: sin puerto ni aeropuerto.** «Quitemos lo de los
+  puertos porque no tenemos permiso, pero pongamos otra cosa como logística de
+  entrega de un warehouse a otro». El mapa queda con Medley, Doral y Hialeah.
+  Junior ya cambió el sitio a «desde $6 la milla» en van.
+
+- **23 dic · Delivery Rush vanes: desde $6 la milla, con mapa y para todos.**
+  «Oferta desde $6 la milla» (reemplaza los $7; siguen los $10 y $10). El video
+  «necesita tener zoom, bastante movimiento, que sea conductualmente adictivo,
+  incluso para quienes no tienen warehouses» y que quien pasa Reels rápido se
+  detenga. «Usa mapas, donde se vea Medley y Doral… y que las entregas sean
+  llevadas al puerto y aeropuerto de Miami», con las vanes moviéndose.
+- **23 dic · Un auditor para el texto.** «Crea un auditor para que audite el
+  texto, si tiene buenos ganchos, si se puede hacer viral y si está atractivo».
+  Agente nuevo `auditor-adictivo` (`.claude/agents/`): se usa con cada guion
+  antes de grabar la voz.
+
+- **22 dic · Delivery Rush vanes: los datos.** «El cargo de carga y descarga son
+  $10 y $10. Son vanes que cargan de 1000 a 1800 kg. 1 - 2 pales… los vanes
+  pueden salir de una vez. Las entregas se mantienen same day». En los textos
+  se escribe «palé» («palés»), no «pallet».
+
+- **22 dic · Delivery Rush: video de vanes para warehouses y fábricas.** «Esta
+  vez va a ser con personitas 3d y con vectores… directo a los dueños de
+  warehouse y fábricas». Datos de Junior: el servicio ya no es solo paquetería
+  pequeña y rápida; hay 3 vanes; en van, $7 la milla de precio base en Miami
+  más un cargo de recogida y entrega, que es un incentivo para el conductor
+  porque carga cajas; si va lejos se negocia; la van entera es del cliente.
+  Mismo enfoque de completar la misión. Empieza con el pallet que se quedó en
+  el warehouse. «Comencemos por el guion». Guion v2 por aprobar en
+  `scripts/video/delivery-rush-van-es/guion.md`.
+
 - **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
   crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
   marketing judomarketing». El chat de videos empieza por

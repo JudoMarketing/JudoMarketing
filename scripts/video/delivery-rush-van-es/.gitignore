@@ -1,0 +1,6 @@
+voz/
+tomas/
+*.mp3
+*.wav
+*.m4a
+node_modules/
