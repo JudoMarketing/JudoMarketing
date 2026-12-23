@@ -1,7 +1,6 @@
 # Delivery Rush: paquetes grandes en van · guion v7, 35 segundos (23 dic 2026)
 
-**Estado:** guion por aprobar. No se graba voz ni se diseña nada hasta que
-Junior lo apruebe.
+**Estado:** guion aprobado por Junior el 23 dic 2026. Sigue la voz y las escenas.
 
 **Nombre de trabajo:** «El camión se fue».
 **Compra:** dueños y encargados de warehouses, fábricas y logística.

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>El camión se fue</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/js/voz-t.js"></script>
+    <script src="assets/js/subs.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three.module.js", "three/addons/": "./assets/lib/jsm/" } }
+    </script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
+      /* Marca de Delivery Rush: carbón, naranja y blanco. */
+      :root { --orange: #ff7a3d; --orange2: #e4571f; --ink: #0b0b0c; --white: #f5f5f7; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; font-family: "Poppins", sans-serif; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      /* Subtítulos: franja de y 1328 a 1490 (auditor v1: con top 1378 la segunda línea bajaba a y 1540, dentro de la zona de la app). */
+      .cap { position: absolute; left: 80px; right: 80px; top: 1328px; text-align: center; color: var(--white); font-weight: 700; font-size: 52px; line-height: 1.56; letter-spacing: -0.5px; opacity: 0;
+        text-shadow: 0 4px 0 rgba(8, 8, 10, .55), 0 0 28px rgba(8, 8, 10, .85), 0 0 4px rgba(8, 8, 10, .9); }
+      .cap .pl { background: rgba(14, 14, 16, .82); padding: 2px 18px 4px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .cap b { color: var(--orange); font-weight: 700; white-space: nowrap; }
+      /* Titulares: stickers de la marca arriba (y 240 a 540), uno o varios por escena. */
+      .hl { position: absolute; left: 70px; right: 70px; top: 246px; display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+      .hl.tres { gap: 10px; }
+      .hl.tres .st { font-size: 54px !important; padding: 12px 28px 15px; }
+      .hl .st { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 70px; line-height: 1.0; letter-spacing: 0.5px; padding: 16px 34px 20px; border-radius: 26px; color: #0b0b0c; background: var(--orange); box-shadow: 0 10px 0 #7a2a0b, 0 18px 40px rgba(0, 0, 0, .45); transform: rotate(-1.5deg); }
+      .hl .st.w { background: var(--white); color: #0b0b0c; box-shadow: 0 10px 0 #9a9aa2, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.k { background: #17171a; color: var(--white); border: 4px solid var(--orange); box-shadow: 0 10px 0 #000, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.r { transform: rotate(1.5deg); }
+      /* Cierre: el teléfono va fijo sobre la escena; solo se mueve lo de atrás. */
+      #cierre { position: absolute; left: 0; right: 0; top: 236px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
+      #cierre .tj { width: 840px; background: #111114; border: 5px solid var(--orange); border-radius: 44px; padding: 24px 30px 34px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 0 #000, 0 26px 60px rgba(0, 0, 0, .5); }
+      #cierre .co { display: flex; align-items: center; gap: 18px; color: var(--white); font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; }
+      #cierre .co svg { width: 58px; height: 58px; }
+      #cierre .tel { color: var(--orange); font-weight: 700; font-size: 95px; line-height: 1.26; letter-spacing: -1px; white-space: nowrap; }
+      #cierre .mas { color: #0b0b0c; background: var(--white); border-radius: 22px; padding: 10px 26px 12px; font-weight: 700; font-size: 46px; line-height: 1.1; white-space: nowrap; margin-top: -14px; opacity: 0; box-shadow: 0 8px 0 #9a9aa2; border: 4px solid #111114; }
+      #cierre .web { color: rgba(255, 255, 255, .92); font-weight: 600; font-size: 38px; line-height: 1.1; margin-top: 2px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="39.35" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div id="hls"></div>
+      <div id="caps"></div>
+      <div id="cierre"><div class="tj">
+        <div class="co"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#25d366"/><path fill="#fff" d="M16 6.4a9.5 9.5 0 0 0-8.2 14.3L6.5 25.6l5-1.3A9.5 9.5 0 1 0 16 6.4zm5.5 13.4c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-6.5-5.7c-.4-.6-1.1-1.8 0-3.3.3-.4.6-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.1c.1.2.1.4 0 .5l-.8 1c-.1.2-.3.3-.1.6.9 1.5 2 2.3 3.4 3 .3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4.1.2.1.6-.1 1.1z"/></svg>COTIZA POR WHATSAPP</div>
+        <div class="tel">(305) 934-9981</div>
+        <div class="web">deliveryrushflorida.com</div>
+      </div><div class="mas">¿Más lejos? Negociamos</div></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const caps = document.getElementById("caps");
+      // Segundos de la voz (voz-t.js) y cortes: iguales a tiempo.js.
+      const DUR = window.VOZ.dur, W = (c, i = 0) => window.VOZ.p[c][i][1], F = (c) => window.VOZ.p[c].at(-1)[2], c0 = (n) => Math.round((W(n) - 0.06) * 1000) / 1000;
+      const S = { cumple: c0(2), mapa: c0(3), ninja: c0(4), vanes: c0(5), cuenta: c0(6), amarre: c0(7), carrera: c0(8), frenazo: F(8) - 0.28, abre: W(9) - 0.12, fiesta: c0(10), cierre: c0(11) };
+      const CORTES_S = Object.values(S);
+      window.CORTES_X = CORTES_S; window.DUR_X = DUR;
+      // Escenas en las que la acción cae en la franja de subtítulos: [desde, hasta, top]
+      const BAJAR = [];
+      // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo (palabra de la voz).
+      const HL = [
+        [0, 1.62, `<span class="st k">LO DEJARON BOTADO</span>`],
+        [S.cumple, S.mapa, `<span class="st w">DÍA 7.</span><span class="st r" data-t="${W(2, 4)}">SOLITOS.</span>`],
+        [S.mapa, S.ninja, `<span class="st w">A 5 MILLAS.</span><span class="st r" data-t="${W(3, 6)}">Y CERRANDO.</span>`],
+        [W(4, 1) - 0.1, S.vanes, `<span class="st">ESA MISIÓN ES NUESTRA</span>`],
+        [W(5, 4) - 0.1, S.cuenta, `<span class="st k">ESTAMOS CRECIENDO</span><span class="st r" data-t="${W(5, 10)}">3 VANES</span>`],
+        [S.cuenta, S.amarre, `<span class="st">DESDE $6 LA MILLA EN MIAMI</span>`],
+        [S.amarre, S.carrera, `<span class="st w">CARGA ASEGURADA</span>`],
+        [W(9, 0) + 0.12, S.fiesta, `<span class="st">ENTREGA EL MISMO DÍA</span>`],
+        [S.fiesta, S.cierre, `<span class="st">MISIÓN CUMPLIDA</span>`],
+      ];
+      const hls = document.getElementById("hls");
+      HL.forEach(([a, z, html]) => {
+        const el = document.createElement("div");
+        el.className = "hl" + ((html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
+        // El gancho ya está en pantalla en el cuadro 0.
+        if (a === 0) el.style.opacity = 1;
+        else tl.fromTo(el, { opacity: 0, scale: 0.85, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(1.6)" }, a + 0.05);
+        el.querySelectorAll("[data-t]").forEach((p) => {
+          tl.fromTo(p, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.4)" }, parseFloat(p.dataset.t));
+        });
+        tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+      });
+      // Ningún titular más ancho que 940 px: se achica la letra si hace falta (después de cargar Poppins).
+      // La línea de tiempo se registra al final, ya con la letra medida (lint de HyperFrames).
+      document.fonts.ready.then(() => {
+        document.querySelectorAll(".hl .st").forEach((st) => {
+          const w = st.offsetWidth;
+          const cs = getComputedStyle(st), fs = parseFloat(cs.fontSize);
+          const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+          // Ancho total (con el relleno) de 860 px como máximo: queda entre x 110 y 970 menos la rotación.
+          if (w > 860) st.style.setProperty("font-size", Math.floor(fs * (860 - pad) / (w - pad)) + "px", "important");
+        });
+        window.__timelines["main"] = tl;
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      });
+
+      const T = (window.SUBS || []).map((s, i, all) => {
+        const next = all[i + 1];
+        let t0 = s.t0;
+        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.6, next.t0);
+        for (const c of CORTES_S) {
+          if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
+          else if (t0 < c && c - t0 <= 0.6) continue;
+          if (t0 < c && end > c) end = c;
+        }
+        return { s, t0, end };
+      });
+      T.forEach((a, i) => {
+        const b = T[i + 1];
+        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c >= a.end - 0.01 && c <= b.t0)) a.end = b.t0;
+      });
+      // Misma frase seguida: corte limpio, sin cuadro vacío ni mezcla.
+      // Auditor v1: «…o ella.» quedaba 2 cuadros sobre la escena nueva; nunca se pega a través de un corte.
+      const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06 && !CORTES_S.some((c) => c > T[i].t0 + 0.01 && c <= T[i + 1].t0 + 0.01);
+      T.forEach(({ s, t0, end }, i) => {
+        const el = document.createElement("div");
+        el.className = "cap";
+        const b = BAJAR.find(([a, z]) => t0 >= a && t0 < z);
+        if (b) el.style.top = b[2] + "px";
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b>${w}</b>`)}</span>`;
+        caps.appendChild(el);
+        if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1, y: 0, scale: 1 }, t0);
+        else tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
+        if (pegado(i)) tl.set(el, { opacity: 0 }, T[i + 1].t0);
+        else tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
+      });
+      // Cierre: entra con la escena y se va en los últimos 0.3 s, para empalmar con el cuadro 0.
+      tl.fromTo("#cierre", { opacity: 0, scale: 0.9, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, S.cierre + 0.08);
+      tl.fromTo("#cierre .mas", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, W(11, 3));
+      tl.to("#cierre", { opacity: 0, y: -24, duration: 0.3, ease: "power1.in" }, DUR - 0.34);
+      tl.set({}, {}, DUR);
+    </script>
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>

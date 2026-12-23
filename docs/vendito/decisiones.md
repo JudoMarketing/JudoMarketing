@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: guion v7 aprobado.** «Apruebo el guion v7».
+  Se graba la voz y se hacen las escenas.
+
 - **23 dic · Delivery Rush vanes: 35 segundos.** «Hazlo más corto, menciona que
   si la carga va para lejos nos escriban y podemos negociar el costo». Solo lo
   relevante, gracioso, y siempre con el auditor de videos virales mirando qué
