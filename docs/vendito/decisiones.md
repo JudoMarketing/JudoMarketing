@@ -8,6 +8,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · WhatsApp: el aviso va por texto.** «Por texto al 305»: cuando un
+  cliente necesita a una persona, a Junior le llega un SMS al 305-934-9981.
 - **23 dic · WhatsApp: un asistente, sin perder el control.** «No quiero perder
   control de mi whatsapp, solo quiero conectarle un asistente.» El número está
   en WhatsApp Business. Solo sirve la conexión que lo deja en su teléfono.

@@ -77,8 +77,18 @@ ningún precio antes de tenerlo claro.
 
 Hoy `escalar_a_humano` le dice al cliente «ya avisé a una persona del equipo» y
 **no avisa a nadie**. Tiene que mandar un aviso con el nombre, el teléfono, el
-negocio y un resumen, y decirle al cliente que se avisó **solo si salió**. Falta
-que Junior diga si lo quiere por texto o por correo.
+negocio y un resumen, y decirle al cliente que se avisó **solo si salió**. El
+aviso va **por texto (SMS) al 305-934-9981** (Junior, 23 dic 2026).
+
+- judomarketing.net ya le manda textos a ese teléfono (`src/lib/texto.ts`,
+  `avisarPorTexto`). Propuesta: una ruta allí, protegida con
+  `JUDITOS_ADMIN_TOKEN`, que reciba el aviso y lo mande. Así las llaves de Twilio
+  siguen en un solo lugar. Esa ruta la pide Junior en el chat principal.
+- El texto cabe en 300 caracteres y no lleva enlaces ni lo que el cliente
+  escribió tal cual. Ejemplo: «WhatsApp · Delivery Rush: Ana, 786-555-0101, quiere
+  un reembolso. Orden ORD-123.»
+- Un solo aviso por caso, aunque el cliente siga escribiendo.
+- Si el texto falla, se le da al cliente el teléfono para llamar.
 
 ## Límites
 
