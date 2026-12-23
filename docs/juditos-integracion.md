@@ -119,3 +119,51 @@ aviso**, igual que los pagos pendientes — es dinero esperando a entrar.
 El montaje en sí se hace desde el panel de Juditos
 (`/juditos/solicitudes`), donde un botón crea el cliente, sus Juditos con el
 cerebro ya escrito y los documentos como conocimiento.
+
+---
+
+## Avisarle a Junior que un cliente de WhatsApp necesita a una persona
+
+Junior, 23 de diciembre de 2026: un texto (SMS) a su teléfono. Las llaves de
+Twilio siguen solo en judomarketing.net; Juditos llama a esta ruta desde
+`escalar_a_humano`. Código: `src/app/api/avisos/persona/route.ts` y
+`src/lib/aviso-persona.ts`.
+
+```
+POST https://www.judomarketing.net/api/avisos/persona
+Authorization: Bearer <JUDITOS_ADMIN_TOKEN>
+Content-Type: application/json
+
+{
+  "caso": "id único del caso",
+  "negocio": "judo-marketing" | "delivery-rush",
+  "nombre": "Ana",              // opcional
+  "telefono": "17865550101",    // como lo manda WhatsApp, con o sin +
+  "resumen": "quiere un reembolso",
+  "orden": "ORD-123"            // opcional
+}
+```
+
+Le llega: «WhatsApp · Delivery Rush: Ana, 786-555-0101, quiere un reembolso.
+Orden ORD-123.»
+
+| Respuesta | Qué hace Juditos |
+| --- | --- |
+| 200 `{"enviado": true}` | Le dice al cliente que ya avisó y marca el caso como avisado. |
+| 200 `{"enviado": true, "repetido": true}` | Ese caso ya se había avisado. No salió otro texto. |
+| Cualquier otra, o sin respuesta en 12 segundos | **No** dice que avisó: le da al cliente el teléfono para llamar. |
+
+Los motivos de error: `no_autorizado` (401), `json_invalido`, `falta_caso`,
+`negocio_invalido`, `telefono_invalido` y `falta_resumen` (400),
+`demasiados_avisos` (429, más de 30 por hora), `sin_configurar` (501) y
+`texto_fallo` (502).
+
+- **`enviado` quiere decir que Twilio aceptó el texto**, no que el teléfono ya
+  lo recibió.
+- **Un aviso por caso lo guarda Juditos en su base.** Esta ruta solo lo recuerda
+  en memoria, para frenar un reintento seguido.
+- **El resumen lo escribe el asistente con sus palabras**, nunca lo que el
+  cliente escribió tal cual. Los enlaces se quitan aquí.
+- **El teléfono que recibe** es `AVISO_PERSONA_SMS_A` en Vercel (producción).
+  Nunca viene en el pedido. Es otra variable que `AVISO_SMS_A`, la de los pagos
+  y las citas.

@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
+  Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp
+  necesite a una persona». Ruta `/api/avisos/persona`; contrato en
+  `docs/juditos-integracion.md`.
+
 - **23 dic · Grether paga ABA for Happiness.** Tiene dos websites (RBT Corner /
   The ABA Corner y ABA for Happiness): «este pago es for abaforhappiness». La
   suscripción nueva queda anotada con `website = abaforhappiness.com` y el

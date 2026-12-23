@@ -126,6 +126,7 @@ de Junior (`avisarPorTexto`, `src/lib/texto.ts`) sale en estos casos:
 | Pedido del Plan Citas llenado | `/api/citas/pedido` (hoy no paga: el borrador en máximo 2 días, paga al aprobar; es el momento de llamarle) |
 | El chat del sitio pide una persona | `src/lib/chat-herramientas.ts`, `pedirPersona` |
 | Videollamada agendada | `src/lib/agendar.ts` |
+| Un cliente de WhatsApp necesita a una persona (lo pide Juditos; va a `AVISO_PERSONA_SMS_A`) | `/api/avisos/persona`; contrato en `docs/juditos-integracion.md` |
 | Último aviso de cobro | `src/lib/cobros.ts` |
 | Website apagado por impago | `src/lib/sitios.ts` |
 
