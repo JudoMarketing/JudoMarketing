@@ -134,3 +134,37 @@ dice lo que la herramienta le deja decir.
 **Evidencia:** `escalar_a_humano` en Juditos devolvía «ya avisé» en todos
 los casos y solo marcaba la conversación como escalada. Ahora manda el
 correo con el resumen y devuelve una frase u otra según salió o no.
+
+---
+
+### 2026-12-23 · Behavior for Happiness · salud (ABA)
+**Qué aprendimos:** un formulario sin correo configurado tiene que salir
+cerrado y con el teléfono a la vista. El nuestro decía «recibido» sin la
+clave del proveedor: la familia se iba tranquila y no llegaba nada. Tres
+piezas: en producción, sin credenciales, el envío es un error; la página
+desactiva el botón y enseña el teléfono; y las claves se ponen al final,
+porque ponerlas es lo que abre el formulario (en salud, después de los BAA de
+Google Workspace y del alojamiento).
+**Evidencia:** el sitio salió con `RESEND_API_KEY` vacía y contestaba
+«recibido». Ahora se prueba en las dos situaciones, con y sin claves.
+
+---
+
+### 2026-12-23 · Behavior for Happiness · salud (ABA)
+**Qué aprendimos:** los testimonios de relleno no se publican nunca, y en ABA
+ni siquiera se pueden pedir a familias actuales para publicidad (código de
+ética de la BACB, 5.07). El sitio nace sin esa sección, y se añade cuando
+haya reseñas reales con permiso escrito.
+**Evidencia:** los de muestra llegaron a producción y hubo que quitarlos.
+
+---
+
+### 2026-12-23 · Behavior for Happiness · pruebas
+**Qué aprendimos:** medir `scrollWidth` no detecta un corte lateral si el
+`body` lleva `overflow-x: clip`: la página «no desborda» y las tarjetas
+salen cortadas. Hay que medir el borde derecho de cada elemento contra el
+ancho de la pantalla, y mirar la captura. La causa típica es una cadena larga
+(un email) en una columna `1fr`: se arregla con `minmax(0, 1fr)` y
+`min-width: 0`.
+**Evidencia:** la prueba daba cero desbordes a 390 px y en la captura las
+fichas de contacto estaban cortadas por la derecha.
