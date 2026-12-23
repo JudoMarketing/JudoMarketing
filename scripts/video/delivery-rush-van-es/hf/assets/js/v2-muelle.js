@@ -55,7 +55,7 @@ export function abre() {
       const go = rebote(t, TC, 0.4, 0.09, 24), ba = seg(t, TC - 0.3, TC + 0.2); if (go) { A.aplastar(go); B.aplastar(go); }
       A.fijarLagrima(0); if (t < 0.9) A.fijarLagrima(0.6); else if (t < 1.7) A.lagrima(lerp(0.56, 1, (t - 0.9) / 0.8)); else A.lagrima(clamp((t - 2.25) / 0.85));
       // Faros: se prenden, parpadean como ojos; los dos se abrazan y tiemblan.
-      const fa = seg(t, TL, TL + 0.12), pp = parpadea(t, [TL + 0.62], 0.2), mi = seg(t, TL + 0.1, TL + 0.3), al = seg(t, TP + 0.2, TP + 0.5), br = fa * (1 - 0.85 * pp); vm.color.set("#2a3550").lerp(new THREE.Color("#fff3c9"), br); vm.emissive.set("#2a3550").lerp(new THREE.Color("#ffedb0"), br); vm.emissiveIntensity = 0.2 + 1.9 * br; haz.intensity = 5 * br * (1 - 0.6 * d);
+      const fa = seg(t, TL, TL + 0.12), pp = parpadea(t, [TL + 0.62], 0.2), mi = seg(t, TL + 0.1, TL + 0.3), al = seg(t, TP + 0.2, TP + 0.5), br = fa * (1 - 0.45 * pp); vm.color.set("#2a3550").lerp(new THREE.Color("#fff3c9"), br); vm.emissive.set("#2a3550").lerp(new THREE.Color("#ffedb0"), br); vm.emissiveIntensity = 0.2 + 1.9 * br; haz.intensity = 5 * br * (1 - 0.6 * d);
       const te = mi * (1 - al) * Math.sin(t * 62) * 0.016;
       a.position.x = -0.15 + te; const hb = brinca(b, t, TL + 0.14, posB, [1.46, 0, 0.6], 0.35, 0.26, 0, 0.5, -0.35); b.position.x += te * -1.3; a.rotation.y = lerp(0.16, lerp(0.22, 0.5, al), ba); if (t > TA) b.rotation.y = lerp(-0.35, 0.35, seg(t, TA - 0.2, TA + 0.1)); b.rotation.z = -0.05 * (1 - ba);
       B.brazo(1, lerp(0.75, 0.12, ba) + 0.75 * mi * (1 - al) + 0.55 * al); B.brazo(-1, 0.15 + 0.7 * mi); A.brazo(1, 0.1 + 0.5 * mi); A.brazo(-1, 0.1 + 0.75 * al);

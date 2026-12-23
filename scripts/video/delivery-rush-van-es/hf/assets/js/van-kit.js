@@ -313,7 +313,7 @@ export function vanCarga(o = {}) {
   for (const s of [-1, 1]) g.add(at(mesh(G.box(0.03, 0.2, 5.7, 0.012), naranja), s * (W / 2 + 0.012), y0 + 0.62, -0.1));
   g.add(at(mesh(G.box(W - 0.1, 0.16, 0.03, 0.012), naranja), 0, y0 + 0.62 - 0.22, 3.11));
   const tx = textoTex("DELIVERY RUSH", { w: 1024, h: 180, size: 118 });
-  for (const s of [-1, 1]) { const c = calco(tx, 3.3, 0.58); c.position.set(s * (W / 2 + 0.006), y0 + 1.5, -0.95); c.rotation.y = (s * PI) / 2; g.add(c); }
+  for (const s of [-1, 1]) { const c = calco(tx, 3.3, 0.58); c.position.set(s * (W / 2 + 0.006), y0 + 1.5, -0.95); c.name = "rotulo"; c.rotation.y = (s * PI) / 2; g.add(c); }
   // Puertas de atrás con «DR».
   const hojas = [];
   for (const s of [-1, 1]) {
@@ -332,13 +332,13 @@ export function vanCarga(o = {}) {
 // Camión de otra empresa (el que los dejó): caja blanca hueca, cabina azul y una
 // curita arriba de la puerta de atrás, para reconocerlo. Frente +z.
 // userData: rodar(d), luces(k), persiana(k) 1 abierta, piso (y del piso de carga).
-export function camion() {
+export function camion(o = {}) {
   const g = new THREE.Group(), W = 2.9, bl = mat("#f4f6f8", { r: 0.6 }), az = mat("#3c78b4", { r: 0.55 }), gr = mat("#4a4f59", { r: 0.6 }), ruedas = [];
   const inn = mat("#7f8a96", { r: 0.9 }), y0 = 1.12, y1 = 4.17, zR = -3.6, zC = 1.7, zm = (zR + zC) / 2, L = zC - zR, hv = 2.42;
   for (const z of [2.9, -1.4, -2.5]) for (const s of [-1, 1]) { const r = at(rueda(0.52, 0.4, { aro: "#c9ced6", rayos: "#c9ced6", n: 6 }), s * (W / 2 - 0.2), 0.52, z); g.add(r); ruedas.push(r); }
   g.add(at(mesh(G.box(W * 0.8, 0.26, 7.2, 0.05), gr), 0, 0.92, 0));
   g.add(at(mesh(G.box(W, 0.12, L, 0.04), bl), 0, y0, zm)); g.add(at(mesh(G.box(W, 0.12, L, 0.04), bl), 0, y1, zm)); g.add(at(mesh(caja0(W - 0.1, y1 - y0, 0.1), inn), 0, (y0 + y1) / 2, zC - 0.05));
-  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.12, y1 - y0, L, 0.04), bl), s * (W / 2 - 0.06), (y0 + y1) / 2, zm)); g.add(at(mesh(caja0(0.02, y1 - y0 - 0.1, L - 0.1), inn, false), s * (W / 2 - 0.13), (y0 + y1) / 2, zm)); g.add(at(mesh(G.box(0.03, 0.34, L + 0.02, 0.01), az), s * (W / 2 + 0.005), 1.5, zm)); g.add(at(mesh(G.box(0.2, y1 - y0, 0.1, 0.03), bl), s * (W / 2 - 0.1), (y0 + y1) / 2, zR)); const l = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 3.0, 0.76); l.rotation.y = (s * PI) / 2; l.position.set(s * (W / 2 + 0.006), 2.9, zm); g.add(l); }
+  for (const s of [-1, 1]) { g.add(at(mesh(G.box(0.12, y1 - y0, L, 0.04), bl), s * (W / 2 - 0.06), (y0 + y1) / 2, zm)); g.add(at(mesh(caja0(0.02, y1 - y0 - 0.1, L - 0.1), inn, false), s * (W / 2 - 0.13), (y0 + y1) / 2, zm)); g.add(at(mesh(G.box(0.03, 0.34, L + 0.02, 0.01), az), s * (W / 2 + 0.005), 1.5, zm)); g.add(at(mesh(G.box(0.2, y1 - y0, 0.1, 0.03), bl), s * (W / 2 - 0.1), (y0 + y1) / 2, zR)); const l = calco(textoTex("ENVÍOS", { w: 1024, h: 260, size: 210, color: "#2b5f95" }), 3.0, 0.76); l.rotation.y = (s * PI) / 2; l.position.set(s * (W / 2 + 0.006), 2.9, zm); l.visible = o.lado !== false; g.add(l); }
   g.add(at(mesh(G.box(W, y1 - y0 - hv, 0.12, 0.03), bl), 0, y0 + hv + (y1 - y0 - hv) / 2, zR));
   g.add(at(mesh(G.box(W * 0.94, 2.2, 1.7, 0.2), az), 0, 1.95, 2.75)); g.add(at(mesh(G.box(W * 0.8, 0.8, 0.06, 0.03), mat(DRC.vidrio, { r: 0.25 })), 0, 2.4, 3.6));
   // Persiana de atrás con el letrero.
@@ -410,7 +410,7 @@ export function letrero(txt, o = {}) {
   const h = o.h ?? 0.9, w = o.w ?? h * (0.62 * txt.length + 0.7), g = new THREE.Group();
   const tx = canvasTex(1024, Math.round((1024 * h) / w), (c, W, H) => { c.fillStyle = o.fondo ?? "#fffdf8"; c.fillRect(0, 0, W, H); c.fillStyle = o.color ?? "#17171a"; c.textAlign = "center"; c.textBaseline = "middle"; let s = H * 0.78; c.font = `700 ${s}px Poppins`; const m = c.measureText(txt).width; if (m > W * 0.88) { s *= (W * 0.88) / m; c.font = `700 ${s}px Poppins`; } c.fillText(txt, W / 2, H / 2 + s * 0.06); });
   g.add(mesh(G.box(w + 0.12, h + 0.12, 0.12, 0.06), mat(o.borde ?? "#17171a", { r: 0.6 })));
-  const p = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7, emissive: "#ffffff", emissiveMap: tx, emissiveIntensity: o.ei ?? 0.25 }), false); p.position.z = 0.063; g.add(p); const at2 = p.clone(); at2.position.z = -0.063; at2.rotation.y = PI; g.add(at2);
+  const p = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7, emissive: "#ffffff", emissiveMap: tx, emissiveIntensity: o.ei ?? 0.25 }), false); p.position.z = 0.11; g.add(p); const at2 = p.clone(); at2.position.z = -0.11; at2.rotation.y = PI; g.add(at2);
   g.userData = { w, h }; return g;
 }
 // Warehouse en miniatura para el mapa: caja con portón al frente (+z) y techo en dos tapas.

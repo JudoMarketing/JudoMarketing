@@ -37,7 +37,7 @@
       #cierre { position: absolute; left: 0; right: 0; top: 236px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
       #cierre .tj { width: 840px; background: #111114; border: 5px solid var(--orange); border-radius: 44px; padding: 18px 30px 26px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 0 #000, 0 26px 60px rgba(0, 0, 0, .5); }
       #cierre .logo { height: 236px; width: auto; margin: -22px 0 -8px; }
-      #cierre .co { display: flex; align-items: center; gap: 18px; color: var(--white); font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; }
+      #cierre .co { display: flex; align-items: center; gap: 18px; color: var(--white); font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; margin-bottom: 12px; }
       #cierre .co svg { width: 58px; height: 58px; }
       #cierre .tel { color: var(--orange); font-weight: 700; font-size: 92px; line-height: 1.16; letter-spacing: -1px; white-space: nowrap; }
       .hl .st i { font-style: normal; font-size: 0.42em; vertical-align: middle; letter-spacing: 1px; margin-right: 8px; }
@@ -65,7 +65,7 @@
       const CORTES_S = Object.values(S);
       window.CORTES_X = CORTES_S; window.DUR_X = DUR;
       // Escenas en las que la acción cae en la franja de subtítulos: [desde, hasta, top]
-      const BAJAR = [];
+      const BAJAR = [[W(7, 5) - 0.3, S.nevera, 1396]];
       // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo (palabra de la voz).
       const HL = [
         [0, 1.95, `<span class="st k">SE FUE SIN ÉL</span>`],
@@ -82,6 +82,7 @@
         [S.camion, S.lejos, `<span class="st w">EL CAMIÓN SÍ ESPERÓ</span>`],
         [S.lejos, S.trato, `<span class="st w">¿VA MÁS LEJOS?</span><span class="st k r" id="millas" style="width:470px;text-align:center">0 MILLAS</span><span class="st" style="font-size:92px" data-t="${S.lejos + 1.5}"><i>EJEMPLO</i> $700</span>`, "precio"],
         [S.trato, S.cierre, `<span class="st">NEGOCIAMOS</span>`],
+        [DUR - 0.36, DUR + 1, `<span class="st k">SE FUE SIN ÉL</span>`], // empalma con el cuadro 0
       ];
       const hls = document.getElementById("hls");
       HL.forEach(([a, z, html, cls]) => {
@@ -93,7 +94,7 @@
         el.querySelectorAll("[data-t]").forEach((p) => {
           tl.fromTo(p, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.4)" }, parseFloat(p.dataset.t));
         });
-        tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+        if (z < DUR) tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
       });
       // Ningún titular más ancho que 940 px: se achica la letra si hace falta (después de cargar Poppins).
       // La línea de tiempo se registra al final, ya con la letra medida (lint de HyperFrames).
@@ -143,7 +144,7 @@
       tl.fromTo("#cierre", { opacity: 0, scale: 0.9, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, S.cierre + 0.08);
       // El teléfono late cuando la voz dice «WhatsApp».
       tl.to("#cierre .tj", { scale: 1.05, duration: 0.14, ease: "power2.out" }, W(15, 8)).to("#cierre .tj", { scale: 1, duration: 0.3, ease: "power2.inOut" }, W(15, 8) + 0.14);
-      tl.set("#cierre", { opacity: 0 }, S.bucle + 0.1);
+      tl.to("#cierre", { opacity: 0, duration: 0.14, ease: "power1.in" }, S.bucle - 0.16);
       tl.set({}, {}, DUR);
     </script>
     <script type="module" src="assets/js/main.js"></script>

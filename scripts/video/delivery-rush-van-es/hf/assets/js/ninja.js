@@ -90,8 +90,8 @@ export function ninjaDR(o = {}) {
   }
   // Ojos que sonríen: párpado de abajo del color de la piel que sube.
   const piel = mat(o.piel ?? "#c98b5c", { r: 0.62 });
-  const parpados = m.userData.eyes.map((e) => { const p = mesh(G.sph(1, 16), piel, false); p.scale.set(0.072, 0.06, 0.016); p.position.set(0, -0.135, 0.004); e.eye.add(p); return p; });
-  m.userData.ojosFelices = (k) => { for (const p of parpados) p.position.y = -0.135 + 0.055 * clamp(k); };
+  const parpados = m.userData.eyes.map((e) => { const p = mesh(G.sph(1, 16), piel, false); p.scale.set(0.072, 0.03, 0.016); p.position.set(0, -0.135, 0.004); e.eye.add(p); return p; });
+  m.userData.ojosFelices = (k) => { for (const p of parpados) { p.visible = k > 0.05; p.position.y = -0.11 + 0.038 * clamp(k); } };
   // Cejas firmes y un poco gruesas (se ven sobre la piel de la abertura).
   for (const e of m.userData.eyes) e.brow.scale.set(1.15, 1.1, 0.6);
   m.userData.cintas = cintas;

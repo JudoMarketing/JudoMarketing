@@ -64,7 +64,7 @@ img.base {{ position: absolute; inset: 0; width: 1080px; height: 1920px; }}
    perfil, y 285 a 1635, y arriba de y 1500). */
 img.base {{ transform: scale({ZOOM}); transform-origin: {ORIGEN}; }}
 .placa {{ position: absolute; left: 50%; top: 290px; transform: translateX(-50%); padding: 12px 32px 6px; border-radius: 36px;
-  background: rgba(11, 11, 12, .88); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 3px solid rgba(255, 122, 61, .7); }}
+  background: #111114; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 3px solid rgba(255, 122, 61, .7); }}
 .placa img {{ display: block; width: 340px; height: auto; }}
 .t {{ position: absolute; left: 540px; top: 500px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
   font: 700 52px P; color: #0b0b0c; padding: 24px 46px; border-radius: 999px;

@@ -30,7 +30,8 @@ export function lejos() {
   return {
     scene, camera, vig: 0.1, envI: 0.7,
     update(t) {
-      const k = E.inOut(clamp((t - TV0) / (TV - TV0))); c.getPointAt(clamp(k * 0.9 + 0.012), p); c.getTangentAt(clamp(k * 0.9 + 0.012), q); v.position.set(p.x, ALTO + 0.2 + 0.03 * Math.abs(Math.sin(t * 22)), p.z); v.rotation.y = Math.atan2(q.x, q.z); v.scale.setScalar(lerp(0.42, 0.78, k)); V.rodar(k * L * 1.6); V.puertas(0); ln.userData.tramo(0, k * 0.93); const z = E.inOut(clamp((t - T0) / (TV - T0))); cA.scale.setScalar(lerp(0.42, 1, z)); cA.position.z = A.z - lerp(0.2, 1.5, z); cA.position.x = A.x - lerp(2.3, 4.9, z);
+      const k = E.inOut(clamp((t - TV0) / (TV - TV0))); c.getPointAt(clamp(k * 0.9 + 0.012), p); q.copy(c.getPointAt(clamp(k * 0.9 + 0.07))).sub(c.getPointAt(clamp(k * 0.9 - 0.05))); v.position.set(p.x, ALTO + 0.2 + 0.03 * Math.abs(Math.sin(t * 22)), p.z); v.rotation.y = Math.atan2(q.x, q.z); v.scale.setScalar(lerp(0.42, 0.78, k)); V.rodar(k * L * 1.6); V.puertas(0); ln.userData.tramo(0, k * 0.93); const z = E.inOut(clamp((t - T0) / (TV - T0))); cA.scale.setScalar(lerp(0.42, 1, z)); cA.position.z = A.z - lerp(0.2, 1.5, z); cA.position.x = A.x - lerp(2.3, 4.9, z);
+      { const s = seg(t, T0 + 0.95, T0 + 1.15, E.outBack); cB.visible = s > 0; cB.scale.setScalar(Math.max(0.001, s)); }
       if (el) { const m = Math.round(k * 100) + " MILLAS"; if (el.textContent !== m) el.textContent = m; }
       const b = seg(t, TV - 0.12, TV + 0.08, E.in), r = rebote(t, TV + 0.08, 0.5, 0.2, 22); pin.userData.cae(b, r);
       camara(camera, t, [[T0 - 0.1, [-0.9, 10, 9]], [T0 + 0.25, [-1.0, 11.5, 9.5]], [TV, [-3.2, 53, 12.6]], [T1 + 0.2, [-3.2, 52, 12.4]]], [[T0 - 0.1, [-0.9, 0, -0.5]], [T0 + 0.25, [-1.0, 0, -1.2]], [TV, [-3.2, 0, -10.2]], [T1 + 0.2, [-3.2, 0, -10.2]]]);
@@ -42,15 +43,15 @@ export function lejos() {
 // Letrero giratorio en su poste: $700 por un lado, $400 por el otro.
 function precio() {
   const g = new THREE.Group(), giro = new THREE.Group(); g.add(at(mesh(G.cyl(0.06, 0.06, 0.12, 16), mat("#f5f5f7", { r: 0.6 })), 0, 0.05, 0), at(mesh(G.cyl(0.42, 0.46, 0.1, 28), mat("#2a2b31", { r: 0.7 })), 0, 0.04, 0)); g.add(giro);
-  const w = 3.5, h = 1.55; giro.add(mesh(G.box(w + 0.16, h + 0.16, 0.16, 0.08), mat("#17171a", { r: 0.6 })));
-  const cara = (n, f, tx) => { const t = canvasTex(1024, Math.round((1024 * h) / w), (c, A, B) => { c.fillStyle = f; c.fillRect(0, 0, A, B); c.fillStyle = tx; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 74px Poppins"; c.fillText("EJEMPLO · 100 MILLAS", A / 2, 68); c.font = "700 340px Poppins"; c.fillText(n, A / 2, B * 0.62); }); return mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.25 }), false); };
+  const w = 3.5, h = 1.42; giro.add(mesh(G.box(w + 0.16, h + 0.16, 0.16, 0.08), mat("#17171a", { r: 0.6 })));
+  const cara = (n, f, tx) => { const t = canvasTex(1024, Math.round((1024 * h) / w), (c, A, B) => { c.fillStyle = f; c.fillRect(0, 0, A, B); c.fillStyle = tx; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 70px Poppins"; c.fillText("EJEMPLO · 100 MILLAS", A / 2, 62); c.font = "700 285px Poppins"; c.fillText(n, A / 2, B * 0.645); }); return mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.25 }), false); };
   const a = cara("$700", "#ffffff", "#17171a"), b = cara("$400", "#ff7a3d", "#17171a"); a.position.z = 0.085; b.position.z = -0.085; b.rotation.y = PI; giro.add(a, b);
-  const ra = mesh(G.box(1, 0.11, 0.05, 0.02), mat("#e2342a", { r: 0.5 }), false); ra.position.z = 0.12; ra.rotation.z = 0.16; const rg = new THREE.Group(); rg.position.set(-1.25, -0.42, 0); rg.rotation.z = 0.2; ra.rotation.z = 0; ra.position.x = 0.5; rg.add(ra); giro.add(rg);
-  g.userData = { giro, tachar(k) { rg.visible = k > 0; rg.scale.x = Math.max(0.001, 2.55 * k); } }; return g;
+  const ra = mesh(G.box(1, 0.11, 0.05, 0.02), mat("#e2342a", { r: 0.5 }), false); ra.position.z = 0.12; ra.rotation.z = 0.16; const rg = new THREE.Group(); rg.position.set(-1.05, -0.42, 0); rg.rotation.z = 0.2; ra.rotation.z = 0; ra.position.x = 0.5; rg.add(ra); giro.add(rg);
+  g.userData = { giro, tachar(k) { rg.visible = k > 0; rg.scale.x = Math.max(0.001, 2.15 * k); } }; return g;
 }
 export function trato() {
   const st = escenario("dia", { sombra: 9, suelo: "#e6ddcc" }), { scene, camera } = st, T0 = S.trato, T1 = S.cierre; st.key.position.set(-3, 11, 11); fila(scene, -15, 9, 6.4, -26, 4);
-  const v = vanCarga(), V = v.userData; v.rotation.y = -PI / 2 - 0.06; v.position.set(-0.1, 0, -3.1); scene.add(v); V.puertas(0); V.interior(0);
+  const v = vanCarga(), V = v.userData; v.rotation.y = -PI / 2 - 0.06; v.position.set(-0.1, 0, -3.1); scene.add(v); V.puertas(0); V.interior(0); v.traverse((o) => { if (o.name === "rotulo") o.position.y += 0.52; });
   const pr = precio(); pr.position.set(0, VAN.alto, -3.1); scene.add(pr); const P = pr.userData;
   const nj = ninjaDR(), du = toy({ shirt: "#1fa88a", pants: "#3a4660", hair: "short", hairColor: "#3a2418" }); scene.add(nj, du); const X = 0.7; nj.position.set(-X, 0, 0); nj.rotation.y = PI / 2 - 0.08; du.position.set(X, 0, 0); du.rotation.y = -PI / 2 + 0.4;
   // Las dos derechas se encuentran en el centro: se resuelve una vez arriba y otra abajo.
@@ -61,10 +62,10 @@ export function trato() {
   return {
     scene, camera, vig: 0.1, envI: 0.7,
     update(t) {
-      const j = seg(t, T0 - 0.02, TN + 0.12, E.outBack), s = seg(t, TN + 0.1, TN + 0.2) * (1 - seg(t, TB + 0.5, TB + 0.75)), y = 0.5 + 0.5 * Math.sin((t - TN - 0.1) * 17) * s, fe = seg(t, TB + 0.1, TB + 0.35);
-      const q = (p, d) => { const m = mez(p[0], p[1], y); for (const x of ["shLx", "shLy", "shLz", "elL"]) if (m[x] !== undefined) m[x] = lerp(x === "shLz" ? 0.15 : x === "elL" ? -0.3 : 0, m[x], j); return { ...m, bend: 0.12 * j, look: lerp(d ? 0.4 : -0.6, d ? 0.6 : -0.95, seg(t, TB, TB + 0.3)), nod: 0.08 * s * Math.sin(t * 17), smile: lerp(0.7, 1.3, fe), brow: 0.05 * fe, shRx: lerp(-0.1, -2.9, fe) + 0.12 * fe * Math.sin(t * 15 + d), shRz: lerp(0.15, d ? 0.75 : 0.45, fe), elR: -0.3, blink: blinkAt(t, 3 + d) }; };
+      const j = seg(t, T0 - 0.02, TN + 0.12, E.outBack), s = seg(t, TN + 0.1, TN + 0.2) * (1 - seg(t, TB + 0.5, TB + 0.75)), y = 0.5 + 0.5 * Math.sin((t - TN - 0.1) * 17) * s, fe = seg(t, TB + 0.1, TB + 0.46);
+      const q = (p, d) => { const m = mez(p[0], p[1], y); for (const x of ["shLx", "shLy", "shLz", "elL"]) if (m[x] !== undefined) m[x] = lerp(x === "shLz" ? 0.15 : x === "elL" ? -0.3 : 0, m[x], j); return { ...m, bend: 0.12 * j, look: lerp(d ? 0.4 : -0.6, d ? 0.6 : -0.95, seg(t, TB, TB + 0.3)), nod: 0.08 * s * Math.sin(t * 17), smile: lerp(0.7, 1.3, fe), brow: 0.05 * fe, shRx: lerp(-0.1, -2.9, fe) + 0.12 * fe * Math.sin(t * 15 + d), shRz: lerp(0.15, d ? 0.8 : 0.45, fe) + 0.7 * Math.sin(PI * fe), elR: -0.3, blink: blinkAt(t, 3 + d) }; };
       nj.pose(q(pn, 0)); du.pose(q(pd, 1)); nj.userData.ojosFelices(fe); nj.userData.viento(0.3, t);
-      P.tachar(seg(t, TN + 0.15, TN + 0.4)); const g = seg(t, TB, TB + 0.42, E.outBack); P.giro.rotation.y = PI * g + 0.12 * Math.sin((t - T0) * 5) * (1 - g); P.giro.position.y = 0.88 + 0.1 * Math.sin(PI * clamp((t - TB) / 0.42));
+      P.tachar(seg(t, TN + 0.15, TN + 0.4)); const g = seg(t, TB, TB + 0.42, E.outBack); P.giro.rotation.y = PI * g + 0.12 * Math.sin((t - T0) * 5) * (1 - g); P.giro.position.y = 0.82 + 0.04 * Math.sin(PI * clamp((t - TB) / 0.42));
       SO.animo(1); SO.boca(0.35 + 0.5 * fe); SO.mirar(-0.6, 0.3); so.position.y = 0.16 * Math.abs(Math.sin((t - TB) * 8)) * fe; v.position.y = 0;
       camaraC(camera, t, [[T0 - 0.1, C0], [T1 + 0.2, C1]]);
     },

@@ -71,7 +71,7 @@ export function nevera(o = {}) {
   g.add(at(mesh(G.box(w, h, d, 0.12), bl), 0, h / 2 + 0.06, 0)); g.add(at(mesh(G.box(w * 0.98, 0.022, 0.02, 0.008), gr), 0, h * 0.71, d / 2)); g.add(at(mesh(G.box(0.05, 0.4, 0.07, 0.022), gr), w * 0.36, h * 0.86, d / 2 + 0.04)); g.add(at(mesh(G.box(0.05, 0.6, 0.07, 0.022), gr), w * 0.36, h * 0.3, d / 2 + 0.04));
   const c = cara(1.05, { ceja: "#7f929d", sep: 0.21 }); c.g.position.set(-0.04, h * 0.555, d / 2 + 0.006); g.add(c.g); const brazos = {};
   for (const s of [-1, 1]) { const p = at(new THREE.Group(), s * (w / 2 + 0.01), h * 0.45, 0.12); g.add(p); p.add(at(mesh(new THREE.CapsuleGeometry(0.06, 0.24, 6, 14), br), 0, -0.14, 0)); brazos[s] = p; g.add(at(mesh(G.sph(0.11, 16), br), s * 0.3, 0.05, 0.4)); }
-  if (o.etiqueta) { const e = etiqueta(o.etiqueta, w * 0.8); e.position.set(-0.03, h * 0.27, d / 2 + 0.012); g.add(e); }
+  if (o.etiqueta) { const e = etiqueta(o.etiqueta, w * 0.7); e.position.set(-0.1, h * 0.25, d / 2 + 0.012); g.add(e); }
   sombras(g); c.g.traverse((x) => { x.castShadow = false; }); return mandos(raiz, g, c, brazos, { w, h: h + 0.06, d });
 }
 export function sofa(o = {}) {

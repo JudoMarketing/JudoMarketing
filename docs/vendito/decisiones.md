@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: el «yei» de los niños, una sola vez.** Vio la
+  v3: «La vocecita del yei de los niños está muy repetida». Queda solo cuando
+  Rosa recibe su paquete. Para otros videos: una misma voz o gracia de sonido no
+  se repite.
+
 - **23 dic · Delivery Rush vanes: v2 aprobada, con final nuevo.** «Sí apruebo,
   pásala al auditor». Para «¿va más lejos?»: «muestra el mapa, muchas millas
   como 100 y que muestre $700 y dice negociamos, y dos muñequitos dándose la

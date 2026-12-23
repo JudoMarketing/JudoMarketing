@@ -28,7 +28,7 @@ W = lambda c, i: _V[str(c)][i][1]
 F = lambda c, i: _V[str(c)][i][2]
 R = lambda x: round(x, 2)
 S = {"vanes": W(3, 2) - 0.08, "mapa": W(4, 0) - 0.08, "cabe": W(5, 0) - 0.08, "palomitas": W(7, 0) - 0.08, "abanico": W(7, 5) - 0.08, "nevera": W(8, 0) - 0.08,
-     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": W(11, 0) - 0.08, "casa": F(11, len(_V["11"]) - 1) - 0.42, "camion": W(12, 0) - 0.12, "lejos": W(13, 0) - 0.08, "trato": W(14, 0) - 0.12, "cierre": W(15, 0) - 0.1, "bucle": DUR - 0.65}  # como cortes.js
+     "buzon": W(9, 0) - 0.08, "calle": W(10, 0) - 0.08, "nave": F(10, 6) + 0.12, "casa": F(11, len(_V["11"]) - 1) - 0.28, "camion": W(12, 0) - 0.12, "lejos": W(13, 0) - 0.08, "trato": W(14, 0) - 0.12, "cierre": W(15, 0) - 0.1, "bucle": DUR - 0.65}  # como cortes.js
 _TT = F(14, 0) - 0.12  # el letrero gira de $700 a $400
 _TP = W(2, 2) + 0.55
 _TE = W(9, 9) + 0.12
@@ -39,31 +39,31 @@ CUES = [
     # 2 la puerta sube y ahí está el ninja
     (R(_TP - 0.1), "persiana", 1, -13, 1.0),
     # 3 tres vanes, una tras otra; la caja brinca
-    *[(R(S["vanes"] + x), "van", 1 + i % 2, -16, 0.6) for i, x in enumerate((0.05, 0.32, 0.58))], (R(S["vanes"] + 0.95), "bocina", 1, -15, 0.75), (R(W(3, 7) - 0.05), "brinco", 1, -16, None),
+    *[(R(S["vanes"] + x), "van", 1 + i % 2, -16, 0.6) for i, x in enumerate((0.05, 0.32, 0.58))], (R(W(3, 7) - 0.05), "brinco", 1, -25, None), (R(F(3, 7) + 0.03), "bocina", 1, -18, 0.35),
     # 4 el mapa: se abre el techo y vuela hasta Rosa
     (R(S["mapa"] - 0.05), "puf", 2, -21, None), (R(W(4, 3) - 0.3), "vuelo", 1, -16, None),
     # 5 la moto se aplasta, el auto se aplasta
-    (R(W(5, 1) + 0.16), "caja", 1, -12, None), (R(W(5, 1) + 0.24), "acordeon", 1, -13, None), (R(W(5, 2) + 0.12), "brinco", 1, -17, None), (R(W(5, 3) + 0.24), "caja", 2, -12, None), (R(W(5, 3) + 0.3), "acordeon", 2, -13, None), (R(_TS), "brinco", 1, -14, None),
+    (R(W(5, 1) + 0.16), "caja", 1, -12, None), (R(W(5, 1) + 0.24), "acordeon", 1, -15, 0.45), (R(W(5, 2) + 0.12), "brinco", 1, -17, None), (R(W(5, 3) + 0.24), "caja", 2, -14, 0.35), (R(W(5, 3) + 0.3), "acordeon", 2, -17, 0.35), (R(_TS), "brinco", 1, -14, None),
     # 6 en la van cabe
-    (R(_TS + 0.5), "caja", 1, -12, None), (R(W(6, 2)), "yei", 1, -21, 1.0),
+    (R(_TS + 0.5), "caja", 1, -12, None), (R(F(6, 3) + 0.02), "moneda", 2, -19, None),
     # 7 cajas como palomitas, y a repartir por el mapa
     *[(R(S["palomitas"] + 0.12 + i * 0.115), ("brinco", "caja")[i % 3 == 2], 1 + (i // 3) % 2 if i % 3 == 2 else 1, -21 + i % 2 * 2, 0.3) for i in range(15)],
-    (R(S["abanico"] - 0.05), "vuelo", 2, -18, None), (R(S["abanico"] + 0.15), "van", 1, -20, 0.7), (R(W(7, 6)), "moneda", 1, -14, None), (R(W(7, 7) + 0.1), "moneda", 2, -21, None),
+    (R(S["abanico"] - 0.05), "vuelo", 2, -18, None), *[(R(S["abanico"] + x), "van", 1 + i % 2, -21, 0.6) for i, x in enumerate((0.1, 0.42, 1.02))], *[(R(S["abanico"] + x), "caja", 2, -18, None) for x in (1.53, 1.88, 2.2)], (R(W(7, 6)), "moneda", 1, -14, None), (R(W(7, 7) + 0.1), "moneda", 2, -21, None),
     # 8 la nevera salta a la casa
-    (R(S["nevera"] + 0.85), "brinco", 1, -15, None), (R(W(8, 3) + 0.2), "caja", 1, -12, None), (R(W(8, 3) + 0.55), "brinco", 1, -15, None), (R(F(8, len(_V["8"]) - 1) - 0.42), "caja", 2, -11, None), (R(F(8, len(_V["8"]) - 1) - 0.2), "yei", 1, -19, 1.1),
+    (R(S["nevera"] + 0.85), "brinco", 1, -15, None), (R(W(8, 3) + 0.2), "caja", 1, -12, None), (R(W(8, 3) + 0.55), "brinco", 1, -15, None), (R(F(8, len(_V["8"]) - 1) - 0.42), "caja", 2, -11, None),
     # 9 el sofá no cabe en el buzón: lo escupe y cae en la van
     (R(S["buzon"] + 0.2), "acordeon", 1, -20, None), (R(W(9, 8) - 0.3), "van", 2, -19, 0.7), (R(_TE), "escupe", 1, -21, 0.7), (R(_TE + 0.62), "caja", 1, -11, None), (R(_TE + 1.0), "eructo", 1, -13, None),
     # 10 Rosa espera y la van llega el mismo día
     (R(W(10, 4) - 0.45), "van", 1, -23, 0.95), (R(F(10, 6) + 0.03), "bocina", 1, -17, 0.4),
     # 11 misión cumplida: la nave, la casa y el camión
-    *[(R(S["nave"] + i * 0.13), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.64), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -13, 1.4),
-    *[(R(S["camion"] + 0.12 + i * 0.23), "brinco", 1, -20, 0.3) for i in range(6)], (R(W(12, 3) + 0.02), "bocina", 1, -14, 0.75),
+    (R(S["nave"] - 0.03), "van", 2, -21, 0.5), *[(R(S["nave"] + 0.52 + i * 0.09), "brinco", 1, -21, 0.3) for i in range(6)], (R(S["casa"] + 0.02), "brinco", 1, -13, None), (R(S["casa"] + 0.38), "caja", 1, -10, None), (R(S["casa"] + 0.6), "caja", 2, -14, None), (R(S["casa"] + 0.55), "yei", 1, -16, 1.3),
+    *[(R(S["camion"] + 0.12 + i * 0.23), "brinco", 1, -20, 0.3) for i in range(5)], (R(F(12, 4) + 0.02), "bocina", 1, -18, 0.35),
     # 12 cien millas: despega, corre y se clava el alfiler con el precio
     (R(S["lejos"] - 0.03), "vuelo", 1, -19, None), (R(S["lejos"] + 0.2), "van", 1, -20, 1.2), (R(S["lejos"] + 1.42), "caja", 2, -13, None), (R(S["lejos"] + 1.5), "moneda", 2, -15, None),
     # 13 el trato: se dan la mano, se tacha el $700 y el letrero gira a $400
-    (R(W(14, 0) + 0.1), "caja", 1, -19, None), (R(W(14, 0) + 0.2), "persiana", 1, -24, 0.3), (R(_TT), "puf", 2, -17, None), (R(_TT + 0.3), "moneda", 1, -11, None), (R(_TT + 0.36), "yei", 1, -14, 1.0),
+    (R(W(14, 0) + 0.1), "caja", 1, -19, None), (R(W(14, 0) + 0.2), "persiana", 1, -24, 0.3), (R(_TT), "puf", 2, -17, None), (R(_TT + 0.3), "moneda", 1, -11, None),
     # 14 el cierre: el grande sí se sube; y el bucle
-    (R(W(15, 2) - 0.02), "brinco", 1, -18, None), (R(W(15, 5) + 0.02), "caja", 1, -13, None), (R(F(15, 5) + 0.02), "bocina", 1, -20, 0.4), (R(F(15, 8) + 0.02), "moneda", 2, -15, None), (R(F(15, 8) + 0.1), "yei", 1, -17, 0.9), (R(DUR - 0.65), "camion", 1, -21, 0.65),
+    (R(W(15, 2) - 0.02), "brinco", 1, -18, None), (R(W(15, 5) + 0.02), "caja", 1, -13, None), (R(F(15, 5) + 0.02), "bocina", 1, -20, 0.4), (R(F(15, 8) + 0.02), "moneda", 2, -15, None), (R(DUR - 0.65), "camion", 1, -21, 0.65),
 ]
 # Efectos que cuentan algo y van por el bus que baja poco bajo la voz.
 CLAVES = {"camion", "porton", "acordeon", "escupe", "eructo", "yei", "bocina"}
@@ -117,7 +117,7 @@ def main():
     filt.append(f"[{m}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{DUR},apad=whole_dur={DUR},afade=t=in:st=0:d=0.05,afade=t=out:st={DUR - 0.5}:d=0.5,volume=-15dB[mus0]")
     filt.append("[mus0][vozsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=300:makeup=1[mus1]")
     # Aire de fondo muy bajo: en los silencios de la canción el sonido caía a -54 dB y parecía un corte (auditor v2).
-    filt.append(f"anoisesrc=color=brown:amplitude=0.02:sample_rate=48000:duration={DUR}:seed=7,highpass=f=90,lowpass=f=1800,aformat=channel_layouts=stereo[aire]")
+    filt.append(f"anoisesrc=color=brown:amplitude=0.04:sample_rate=48000:duration={DUR}:seed=7,highpass=f=90,lowpass=f=1800,aformat=channel_layouts=stereo[aire]")
     filt.append("[mus1][aire]amix=inputs=2:normalize=0[mus]")
     # Efectos
     labels, claves = [], []
