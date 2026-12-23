@@ -1,7 +1,7 @@
 """Portada del video: un cuadro limpio (sin subtítulo) con un título propio.
 
 El auditor (5 dic) marcó que la portada era un cuadro del video con el subtítulo
-cortado a media frase. Sale de la vista previa (los dos paquetes botados, sin titulares) y lleva el título en una pastilla.
+cortado a media frase. Sale de la vista previa (las tres vanes con el paquete de Rosa, sin titulares) y lleva el título en una pastilla.
 
 Uso (con el servidor de vista previa corriendo en hf/, puerto 8790):
     python3 portada.py <salida.jpg>
@@ -13,9 +13,9 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 FUENTE = AQUI / "hf" / "assets" / "fonts" / "Poppins-Bold.ttf"
-URL = "http://localhost:8790/index.html?solo=botado&t=0.7"
-TITULO = "El camión se fue."
-BAJADA = "Tu paquete, no. · Miami"
+URL = "http://localhost:8790/index.html?solo=vanes&t=8.1"
+TITULO = "¿Paquete grande? Va en van."
+BAJADA = "Desde $6 la milla · Miami"
 LOGO = AQUI / "hf" / "assets" / "img" / "logo-drf-alfa.png"
 # Acercamiento sobre el ninja (auditor DRC v1: piso vacío abajo).
 ZOOM = 1.0
@@ -66,11 +66,11 @@ img.base {{ transform: scale({ZOOM}); transform-origin: {ORIGEN}; }}
 .placa {{ position: absolute; left: 50%; top: 290px; transform: translateX(-50%); padding: 12px 32px 6px; border-radius: 36px;
   background: rgba(11, 11, 12, .88); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 3px solid rgba(255, 122, 61, .7); }}
 .placa img {{ display: block; width: 340px; height: auto; }}
-.t {{ position: absolute; left: 540px; top: 1250px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
-  font: 700 60px P; color: #0b0b0c; padding: 24px 46px; border-radius: 999px;
+.t {{ position: absolute; left: 540px; top: 500px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15;
+  font: 700 52px P; color: #0b0b0c; padding: 24px 46px; border-radius: 999px;
   background: linear-gradient(135deg, #ff7a3d, #e4571f);
   box-shadow: 0 18px 50px rgba(228, 87, 31, .5), inset 0 2px 0 rgba(255, 255, 255, .35); }}
-.s {{ position: absolute; left: 540px; top: 1388px; transform: translateX(-50%); white-space: nowrap;
+.s {{ position: absolute; left: 540px; top: 1372px; transform: translateX(-50%); white-space: nowrap;
   font: 600 44px P; color: #fff; padding: 14px 32px; border-radius: 999px; background: rgba(11, 11, 12, .82); }}
 </style><img class="base" src="{base.as_uri()}"><div class="placa"><img src="{LOGO.as_uri()}"></div><div class="t">{TITULO}</div><div class="s">{BAJADA}</div>
 <script>Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]).then(() => document.title = "listo");</script>""")

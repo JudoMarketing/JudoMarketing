@@ -94,7 +94,7 @@ export function llegaNave() {
 }
 export function llegaRosa() {
   const o = cuadra("ocaso"), { scene, camera, cs, rosa } = o, T0 = S.casa, T1 = S.camion; cs.userData.puerta(0.8); const v = vanCarga(), V = v.userData; scene.add(v); cola(v, [-1.75, -0.15], [0.62, 0.78], 3.04); V.puertas(1.3); V.interior(1.3);
-  const a = grande(), b = chico({ atras: ["TAMBIÉN PARA:", "ROSA"], anchoAt: 0.94 }), A = a.userData, B = b.userData; scene.add(a, b); const hu = humo(24, 6, "#fff0dc"); hu.position.set(-0.45, 0, 0.7); scene.add(hu); const J = T0 + 0.02, L = J + 0.36, J2 = T0 + 0.24, L2 = J2 + 0.4, pa = [-0.45, 0.05, 0.7], pb = [0.66, 0.05, 3.3];
+  const a = grande(), b = chico({ atras: ["TAMBIÉN PARA:", "ROSA"], anchoAt: 0.94 }), A = a.userData, B = b.userData; scene.add(a, b); const hu = humo(24, 6, "#fff0dc"); hu.position.set(-0.45, 0, 0.7); scene.add(hu); const J = T0 + 0.02, L = J + 0.36, J2 = T0 + 0.24, L2 = J2 + 0.4, pa = [-0.45, 0.05, 0.7], pb = [0.82, 0.05, 3.3];
   const K0 = cuadro({ z: 1, y0: 0, px0: 1240, y1: 2.35, px1: 590, x: 0.25, px: 530, alto: 2.0 }), K1 = cuadro({ z: 1, y0: 0, px0: 1262, y1: 2.35, px1: 560, x: 0.3, px: 530, alto: 1.8 });
   return {
     scene, camera, vig: 0.1, envI: 0.7,

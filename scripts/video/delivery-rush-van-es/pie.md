@@ -1,27 +1,29 @@
-# Pie de video: Delivery Rush · El camión se fue
+# Pie de video: Delivery Rush · Ahora también lo grande
 
 Para Reels, TikTok y el anuncio en Meta.
 
 ```
-¿Se te quedó un paquete en el warehouse? 📦🎂
-El camión se fue. Nosotros no.
+¿Paquete grande y nadie te lo lleva? 📦
+Antes no podíamos en moto ni en auto. Ahora Delivery Rush tiene vanes.
 
-✅ Vanes desde $6 la milla en Miami
-✅ $10 por cargar y $10 por descargar: esos $20 son para tu conductor
-✅ La van entera es solo para ti: hasta 3,900 lb, según la van
-✅ Paquetes grandes y pequeños, una nevera nueva o un equipo pesado
-✅ Tu carga va asegurada y se entrega el mismo día
-✅ Foto y nombre de quien recibe
+✅ Tú ofertas, desde $6 la milla en Miami
+✅ $10 por cargar y $10 por descargar
+✅ El conductor la acepta o te hace una contraoferta
+✅ Una nevera, un sofá o la caja que no cabe en tu carro
+✅ Entrega el mismo día
 
-De warehouse a warehouse: Medley, Doral, Hialeah y todo Miami.
+¿Tu compañía vende cosas grandes y todavía no tiene delivery? Piensa en nosotros.
 ¿Va más lejos? Escríbenos y negociamos el costo.
 
 Cotiza por WhatsApp 👉 (305) 934-9981
 deliveryrushflorida.com
 
-Etiqueta a quien todavía está esperando su paquete. 🥷
+Ejemplo: 5 millas, desde $50 ($30 de millas, más $10 de carga y $10 de descarga).
 
-#Warehouse #Logística #Medley #Doral #Hialeah #Miami
+Etiqueta a quien compró algo grande y no sabe cómo llevarlo. 🥷
+
+#DeliveryMiami #Miami #Doral #Hialeah #Medley #PaquetesGrandes
 ```
 
-Los $50 del video son un ejemplo: 5 millas a $6, más $10 y $10.
+«Carga asegurada» no va en el pie hasta que Junior confirme que el seguro cubre
+la carga del cliente.

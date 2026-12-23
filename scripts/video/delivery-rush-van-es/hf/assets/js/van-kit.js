@@ -299,7 +299,7 @@ export function vanCarga(o = {}) {
   for (const s of [-1, 1]) {
     const v = prisma([[1.25, 1.2], [2.02, 1.2], [1.66, 2.18], [1.25, 2.2]], 0.03, 0.006, vid); v.position.set(s * (W / 2 + 0.003), y0 - 0.12, 0); g.add(v);
     g.add(at(mesh(G.box(0.16, 0.3, 0.1, 0.03), negro), s * (W / 2 + 0.16), 2.1, 1.85));
-    g.add(at(mesh(G.box(0.5, 0.24, 0.07, 0.05), luz("#fff1d2", 1.3), false), s * 0.8, 1.12, 3.09));
+    g.add(at(mesh(G.box(0.5, 0.24, 0.07, 0.05), luz("#fff1d2", 1.3), false), s * 0.8, 1.12, 3.13));
     g.add(at(mesh(G.box(0.16, 0.5, 0.05, 0.03), luz("#ff4a2a", 0.9), false), s * (W / 2 - 0.13), 1.2, zR - 0.1));
   }
   g.add(at(mesh(G.box(W, 0.36, 0.2, 0.09), gris), 0, 0.6, 3.05)); g.add(at(mesh(G.box(W, 0.22, 0.2, 0.08), gris), 0, 0.5, zR - 0.1));
