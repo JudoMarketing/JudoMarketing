@@ -8,6 +8,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · WhatsApp: un asistente, sin perder el control.** «No quiero perder
+  control de mi whatsapp, solo quiero conectarle un asistente.» El número está
+  en WhatsApp Business. Solo sirve la conexión que lo deja en su teléfono.
+- **23 dic · WhatsApp: primero, qué servicio.** «Primero qué servicio quieren,
+  si de marketing o de delivery rush». Antes de eso no se dan precios.
+- **23 dic · WhatsApp: esperar unos 50 segundos.** La gente «nunca envía todo
+  completo»: el asistente espera a que terminen y contesta todo junto.
+- **23 dic · WhatsApp: nunca escribe primero.** «Las personas siempre me escriben
+  a mí, yo nunca».
+- **23 dic · WhatsApp: la conexión la hace Juditos.** «Sí, hazle el encargo a
+  Juditos»: `docs/whatsapp/encargo-juditos.md`.
 - **23 dic · El WhatsApp del bot es el 305-934-9981.** «Usar el
   305-934-9981», el mismo de los dos sitios, no un número nuevo. Vendito
   recomendaba uno nuevo. Los casos para una persona siguen en el mismo chat.
