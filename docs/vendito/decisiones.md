@@ -8,6 +8,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **23 dic · Delivery Rush vanes: desde $6 la milla, con mapa y para todos.**
+  «Oferta desde $6 la milla» (reemplaza los $7; siguen los $10 y $10). El video
+  «necesita tener zoom, bastante movimiento, que sea conductualmente adictivo,
+  incluso para quienes no tienen warehouses» y que quien pasa Reels rápido se
+  detenga. «Usa mapas, donde se vea Medley y Doral… y que las entregas sean
+  llevadas al puerto y aeropuerto de Miami», con las vanes moviéndose.
+- **23 dic · Un auditor para el texto.** «Crea un auditor para que audite el
+  texto, si tiene buenos ganchos, si se puede hacer viral y si está atractivo».
+  Agente nuevo `auditor-adictivo` (`.claude/agents/`): se usa con cada guion
+  antes de grabar la voz.
+
 - **22 dic · Delivery Rush vanes: los datos.** «El cargo de carga y descarga son
   $10 y $10. Son vanes que cargan de 1000 a 1800 kg. 1 - 2 pales… los vanes
   pueden salir de una vez. Las entregas se mantienen same day». En los textos

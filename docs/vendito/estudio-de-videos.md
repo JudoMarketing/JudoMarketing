@@ -25,7 +25,7 @@ el repositorio; aquí está dónde y en qué quedó cada cosa.
 | Voz (reglas, ElevenLabs, voz pareja, «Yudito») | `.claude/skills/judo-video-vertical/references/voz.md` |
 | Biblioteca (subir piezas, pedidos, «calza la voz») | `docs/BIBLIOTECA.md` |
 | Biblioteca (el artifact) | https://claude.ai/artifact/4KiYxCkFTvDfuuQayTYJYr · colecciones `piezas` y `pedidos` |
-| Agentes revisores | `auditor-video`, `director-visual`, `auditor-viral`, `cliente-esceptico` (`.claude/agents/`) |
+| Agentes revisores | `auditor-video`, `director-visual`, `auditor-viral`, `auditor-adictivo`, `cliente-esceptico` (`.claude/agents/`) |
 | Mapa del sistema | `.claude/skills/vendito/references/mapa.md` |
 | Proyectos de video | `scripts/video/<nombre>/` |
 
