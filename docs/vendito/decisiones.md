@@ -8,6 +8,21 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **26 dic · Vuelve la venta en Venezuela, con un vendedor: Angelo.** Junior:
+  «La idea es que pauten citas conmigo o que logren cerrar un cliente».
+  Reemplaza, solo para Venezuela, la decisión del 7 dic de retirar el canal
+  de vendedores. No vuelven el código ni las páginas viejas del programa.
+  - **La «Promoción ANGELO»** tiene su propio precio de website para
+    Venezuela y una comisión mensual. Las cifras viven solo en el PDF, fuera
+    del repositorio. `pricing.json` y el sitio no cambian.
+  - **Un cierre** es que el cliente, ya con el precio sabido, acepte el
+    borrador. El borrador se pide en `/es/borrador-gratis` y en la última
+    pregunta se escribe ANGELO.
+  - **Dos PDF:** el de Angelo (su guía y al final las páginas del cliente) y
+    uno solo con las páginas del cliente, sin la comisión.
+  - **Por confirmar con Junior:** si el website de Venezuela lleva cuota de
+    inicio y plazo mínimo, y cuándo y cómo se le paga a Angelo.
+
 - **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
   Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp
   necesite a una persona». Ruta `/api/avisos/persona`; contrato en
