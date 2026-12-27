@@ -27,8 +27,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     pregunta se escribe ANGELO.
   - **Dos PDF:** el de Angelo (su guía y al final las páginas del cliente) y
     uno solo con las páginas del cliente, sin la comisión.
-  - **Por confirmar con Junior:** si el website de Venezuela lleva cuota de
-    inicio y plazo mínimo, y cuándo y cómo se le paga a Angelo.
+  - **Sin cuota de inicio** en el website de Venezuela (Junior, 27 dic: «Sin
+    cuota inicial»).
+  - **Por confirmar con Junior:** si ese website lleva plazo mínimo, y cuándo
+    y cómo se le paga a Angelo.
 
 - **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
   Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp
