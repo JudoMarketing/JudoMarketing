@@ -8,6 +8,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · «Haz el 0.10».** El anuncio para Venezuela y Colombia sí lleva «así
+  llegué a ti por menos de diez centavos». Se dice como costo de llegar a una
+  persona, nunca como costo por cliente o por venta. Conviene guardar la captura
+  del costo por persona alcanzada cuando corra.
+
 - **27 dic · Cambios de Junior al guion «¿Te consiguen?» (v3).** «Con tu web,
   más» se ve con reseñas de cinco estrellas que se inflan hasta reventar en la
   torre de mensajes. Al barbero, ya vestido, le llega la burbuja «oye, disculpa,

@@ -1,4 +1,4 @@
-# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v3
+# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v4 (borrador 1 en `borrador/`)
 
 - **Pedido de Junior (27 dic 2026, resumido):** publicidad paga para redes en
   Venezuela y Colombia, sobre landing pages, que empiece por un problema: «ya
@@ -22,7 +22,7 @@
 - **La oferta y el llamado:** entrar a judomarketing.net. Un solo llamado.
 - **Formato:** vertical 1080 x 1920, 29.7 s (100 golpes por
   minuto), 3D, voz «Junior v2», español.
-- **Lo que no se dice:** «menos de $0.10» (no hay reporte que lo pruebe),
+- **Lo que no se dice:** «clientes a $0.10» (sí «así llegué a ti por menos de diez centavos»),
   «gratis» a secas para el website, promesas de ventas, precios sin confirmar.
 - **Por confirmar:** a qué página lleva el botón, el reporte del costo por
   resultado, cómo paga un cliente desde Venezuela.
