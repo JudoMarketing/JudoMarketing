@@ -30,8 +30,10 @@ const VISTO_KEY = "judo-lang-chosen";
  * y esas páginas las revisa Twilio (docs/SMS-CONSENTIMIENTO.md).
  */
 // El cuestionario y la aprobación del Plan Citas, por lo mismo: la mascota
-// tapaba los botones de abajo en el teléfono.
-const PORTALES = ["/admin", "/sms", "/acepto", "/intake", "/booking-site/order", "/booking-site/approve", "/sign"];
+// tapaba los botones de abajo en el teléfono. Y el borrador gratis (27 dic
+// 2026): a los 8 segundos su globo tapaba la muestra de la página y ofrecía el
+// diagnóstico de $99 a quien ya estaba llenando el pedido gratis.
+const PORTALES = ["/admin", "/sms", "/acepto", "/intake", "/booking-site/order", "/booking-site/approve", "/sign", "/free-draft"];
 
 /** Lo que se toca: si hay uno debajo de la mascota, ella se esconde. */
 const TOCABLE = "a, button, input, textarea, select, label, summary, [role='button'], form";
