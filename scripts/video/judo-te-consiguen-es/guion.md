@@ -1,28 +1,45 @@
-# Guion v2 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
+# Guion v3 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-29.4 s · 1080 x 1920 · 3D · voz «Junior v2» · 100 golpes por minuto. Todos los
-cortes caen en el golpe o en su mitad. 132 sílabas: unos 23.4 s de voz y 6 s de
-aire para que se oigan los clics y el chiste.
+29.7 s · 1080 x 1920 · 3D · voz «Junior v2» · 100 golpes por minuto. Todos los
+cortes caen en el golpe o en su mitad. 131 sílabas: unos 23.2 s de voz.
 
-**La idea:** todo es una sola cadena de clics, y cada clic abre el mundo
-siguiente. Adentro va una historia sin explicarla: a un barbero bueno nadie lo
-encuentra, y un mismo cliente cruza todo el video hasta llegar a su silla.
+**La idea:** cada clic abre el mundo siguiente. Adentro va la historia de Don
+Toño, un barbero bueno al que nadie encuentra. La energía sube hasta la
+publicidad, revienta en blanco y cae en calma en la tiendita.
 
-| # | Seg. | Voz | Título | Lo que se ve | Cámara | Sonido |
+**Cambios de Junior (27 dic):** las reseñas que se inflan y revientan en la torre
+de mensajes, el mensaje de disculpa con las flores que se duermen, la inversión
+día por día hasta el blanco, y el aviso de la competencia dentro de la tienda.
+
+| # | Seg. | Voz | Texto en pantalla | Lo que se ve | Cámara | Sonido |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0.0 a 3.3 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | TE BUSCAN. ¿Y TE CONSIGUEN? | Una barra de búsqueda de vidrio con «barbería Don Toño» casi escrita. La mano redonda del cliente ya hunde la última tecla. Suben tres tienditas encendidas, una por golpe. En la cuarta ranura, a oscuras, Don Toño saluda con la mano y nadie lo ve | Acercamiento continuo hasta Don Toño | Tecla gruesa, tres encajes a ritmo, y el cuarto es un clic seco sin luz. La música se queda sin bajo medio segundo |
-| 2 | 3.3 a 6.3 | El boca a boca es poderoso. Con tu web, más. | TU PÁGINA DA CONFIANZA | Muñequitos en fila se pasan «es buenísimo» como dominó. Falta una ficha: la última se inclina y tiembla sobre el vacío. Un teléfono entra justo ahí y la cadena sigue | Lateral, siguiendo el globito | Fichas a ritmo, medio golpe de suspenso y un clic profundo |
-| 3 | 6.3 a 8.4 | Comprar por mensajitos cansa. | ¿PRECIO? ¿TALLA? ¿HAY? | Globos de goma se aplastan uno sobre otro. Los puntos de «Escribiendo…» rebotan. El cliente suspira, la torre se desploma ordenada en una bandeja y la bandeja se cierra: es un teléfono | Retrocede con la torre y baja con la caída | Plops que suben y una tapa que cierra |
-| 4 | 8.4 a 11.1 | Dales un menú así. Tocan y piden. | TOCAN Y PIDEN | Un teléfono flota sobre brasas y humo con el menú real de Pachy Pinchos. Toca «Escoger y añadir» y luego «Añadir · $7.00»; con cada toque, un pincho de juguete cae en la parrilla | El teléfono se mece y se acerca; la página siempre de frente | Dos clics; el segundo cae después de la voz. Brasas muy bajas |
-| 5 | 11.1 a 13.8 | O una tienda así. Compran de una. | COMPRAN DE UNA | El teléfono da la vuelta y es Osadía, con el bolso real. Toca «Comprar» y un bolso de juguete baja a su caja con papel de seda. La tapa baja lenta, sacando el aire, y asienta. Chico: «Tienda de ejemplo» | Sigue el giro y baja con la caja | Papel de seda y tapa imantada, casi en silencio |
-| 6 | 13.8 a 16.5 | ¿Das citas? Ven horario, precio y reservan. | HORARIO, PRECIO Y LISTO | Tablero de madera con ranuras. Tres toques: «Corte y barba · 10 USD», «11:30» y «Reservar». Cada bloque se hunde hasta quedar a ras. La cita cae en dos calendarios: «El tuyo» y «El de tu cliente» | Baja en diagonal y se queda quieta mientras se lee | Tres clics cada vez más graves y un encaje doble |
-| 7 | 16.5 a 20.1 | Pa' que no te dejen vestido y alborotado. | QUE NO TE DEJEN PLANTADO | Don Toño de esmoquin, con la silla lista y un ramo. De tanto esperar, le está cortando el pelo al ramo. Silencio. Entra el cliente corriendo, con el pincho en la mano y la bolsa de Osadía, y Don Toño esconde el ramo | Se acerca a la cara y abre suave cuando entra el cliente | Tijera a ritmo, música casi a cero, un grillo solo después de «alborotado», campanita de la puerta y vuelve el ritmo |
-| 8 | 20.1 a 23.1 | ¿Publicidad? Judito Ads, catorce días gratis. | JUDITOADS: 14 DÍAS GRATIS | Cae una factura larguísima y Don Toño la aparta. Hunde un botón pesado, «Publicar», y cientos de teléfonos de juguete voltean a mirar la barbería. Fijo los 3 s: «Después, 40 USD al mes, más lo que pagas a Meta» | Sube y se aleja | Papel que cae, botón en dos tiempos y una onda que se abre |
-| 9 | 23.1 a 26.1 | Te hacemos el sistema. Tú, a atender. | 1.2 s: TE HACEMOS EL SISTEMA. 1.8 s: TU COMPETENCIA NO TUVO ESTA SUERTE | Página, calendario y anuncio encajan como piso, pared y letrero. La barbería baja y llena la ranura oscura del principio, ahora encendida. El vecino se asoma, enterrado en globos de «Escribiendo…» | Gira, pasa por el vecino y sube | Tres encajes, la reja que abre y un plop triste |
-| 10 | 26.1 a 29.4 | Entra a judomarketing punto net. | ENTRA · judomarketing.net · 66 W Flagler St, Suite 900, Miami · Atendemos en Venezuela y Colombia | La misma barra del principio, ya con la dirección web. Detrás, Florida en relieve, vidrio violeta con luz por debajo. En Miami late un punto, sutil pero presente | Planea sobre la península y se queda quieta desde 27.3 s | Última tecla, igual a la primera del video, y un acorde que se abre |
+| 1 | 0.0 a 3.3 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | TE BUSCAN. ¿Y TE CONSIGUEN? | Barra de búsqueda de vidrio con «barbería Don Toño» casi escrita; la mano redonda hunde la última tecla. Suben tres tienditas encendidas, una por golpe. En la cuarta ranura, a oscuras, Don Toño saluda y nadie lo ve | Acercamiento continuo hasta Don Toño | Tecla gruesa, tres encajes a ritmo, y el cuarto es un clic seco sin luz |
+| 2 | 3.3 a 6.3 | El boca a boca es poderoso. Con tu web, más. | ★★★★★ | Del teléfono sale una reseña de cinco estrellas y se infla como globo. Sale otra, y otra, cada vez más rápido, hasta que no caben y se aprietan unas con otras. En el último golpe revientan | Retrocede mientras crecen, como si empujaran la cámara | Infladas de goma que suben de tono, un instante de silencio y un «pop» redondo |
+| 3 | 6.3 a 8.4 | Comprar por mensajitos cansa. | ¿PRECIO? ¿TALLA? ¿HAY? | Del reventón caen los mensajes: todos escriben a la vez. Se apilan en una torre que se tambalea, con «Escribiendo…» rebotando arriba. La torre cae ordenada en una bandeja que se cierra: es un teléfono | Baja con la caída | Plops en cascada y una tapa que cierra |
+| 4 | 8.4 a 10.8 | Dales un menú así. Tocan y piden. | TOCAN Y PIDEN | El menú real de Pachy Pinchos en un teléfono sobre brasas y humo. «Escoger y añadir», «Añadir · $7.00», y un pincho de juguete cae en la parrilla con cada toque | El teléfono se mece y se acerca, siempre de frente | Dos clics y brasas muy bajas |
+| 5 | 10.8 a 13.2 | O una tienda así. Compran de una. | COMPRAN DE UNA. Chico: «Tienda de ejemplo» | El teléfono da la vuelta y es Osadía, con el bolso real. Toca «Comprar» y el bolso baja a su caja con papel de seda. La tapa asienta sacando el aire | Sigue el giro y baja con la caja | Papel de seda y tapa imantada |
+| 6 | 13.2 a 16.8 | ¿Das citas? Que no te dejen vestido y alborotado. | Solo la burbuja: «Oye, disculpa, se me olvidó que hoy teníamos una cita pautada 🙏» | Don Toño se termina de poner el esmoquin, se acomoda el lazo y agarra el ramo. Vibra el teléfono y sale una burbuja enorme que casi lo empuja. Las flores se van durmiendo, tristes, una por una, y a él se le cae el lazo | Se acerca a la cara y baja con las flores | La música se apaga, vibración, y cada flor que se duerme es una notica que baja |
+| 7 | 16.8 a 19.2 | Ven horario, precio y reservan. | HORARIO, PRECIO Y LISTO | Tres bloques de madera se hunden a ras: «Corte y barba · 10 USD», «11:30», «Reservar». La cita cae en dos calendarios, «El tuyo» y «El de tu cliente», y las flores se despiertan de golpe | Diagonal suave y quieta mientras se lee | Tres clics cada vez más graves, encaje doble y vuelve el ritmo |
+| 8 | 19.2 a 23.4 | ¿Publicidad? Judito Ads, catorce días gratis. | JUDITO ADS: 14 DÍAS GRATIS. Fijo: «Después, 40 USD al mes, más lo que pagas a Meta». Contador: DÍA 1, 2, 3… 30 | La barbería por dentro, como un reloj parado y lleno de polvo. Cae una moneda, «DÍA 1 · +5 USD»: el mecanismo despierta y se prende una luz. «DÍA 2 · +5»: más luces, gira más rápido. «DÍA 3 · +5». Luego llueven las monedas, todo gira y brilla más y más, y cae «DÍA 30 · +10»: la luz lo llena todo hasta quedar blanco | Entra al mecanismo y se acerca cada vez más rápido | Moneda y engranaje en cada golpe, se dobla la velocidad, sube un tono largo y, en el blanco, silencio |
+| 9 | 23.4 a 26.7 | Te hacemos el sistema. Tú, a atender. | El aviso en la pared: «Tu competencia no tuvo la suerte de encontrarse con nosotros» | El blanco baja y es la luz de la mañana en la tiendita, como si nada. Don Toño atiende tranquilo, entra gente, el cliente del pincho espera sentado. Detrás, el avisito colgado | Entra despacio por la puerta y se acerca al aviso | Campanita de la puerta, tijera suave y la música en su versión más tranquila |
+| 10 | 26.7 a 29.7 | Entra a judomarketing punto net. | ENTRA · judomarketing.net · 66 W Flagler St, Suite 900, Miami | La barra del principio, ya con la dirección web. Detrás, Florida en relieve, vidrio violeta con luz por debajo. En Miami late un punto, sutil pero presente | Planea sobre la península y se queda quieta los últimos 2 s | Última tecla, igual a la primera, y un acorde que se abre |
 
-**Detalle para quien lo ve dos veces:** el cliente sale de la barbería con el
-mismo corte que Don Toño le hizo al ramo.
+## Por qué la cita va antes que la solución
+
+Si el cliente se olvida **después** de reservar, parece que nuestro sistema falló.
+Por eso primero pasa el plantón (escena 6) y después aparece la página con los
+dos calendarios (escena 7), y las flores se despiertan.
+
+## Cuidados de estas escenas
+
+- **Reseñas:** globos con estrellas y frases cortas («Excelente», «Volveré»), sin
+  logo ni diseño de Google. Nada de nombres ni fotos de personas.
+- **El blanco:** la luz sube una sola vez y sin parpadeos, en 0.6 s, y baja suave.
+  Las monedas rápidas suman luz; no la prenden y apagan.
+- **La inversión:** se ve luz y movimiento, nunca ventas ni ganancias. El dinero
+  va en USD.
+- **El aviso:** entra en cuadro desde 23.9 s, grande y quieto, para que dé tiempo
+  de leerlo.
 
 ## Los cinco ganchos (sobre 14)
 
@@ -46,7 +63,7 @@ venezolanos.
   y llega antes al problema. El gancho D lo conserva casi igual.
 - **«Escribir por WhatsApp es tedioso» pasa a «comprar por mensajitos cansa»:**
   no nombra la marca y no suena a regaño para quien vende así.
-- **«Con notificaciones»:** se ve la cita caer en los dos calendarios. No se
+- **«Con notificaciones»:** en la escena 7 se ve la cita caer en los dos calendarios. No se
   promete un mensaje de texto, que falta probar.
 
 ## Datos que se pueden afirmar

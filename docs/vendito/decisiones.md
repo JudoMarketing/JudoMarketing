@@ -8,6 +8,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Cambios de Junior al guion «¿Te consiguen?» (v3).** «Con tu web,
+  más» se ve con reseñas de cinco estrellas que se inflan hasta reventar en la
+  torre de mensajes. Al barbero, ya vestido, le llega la burbuja «oye, disculpa,
+  se me olvidó que hoy teníamos una cita pautada» y las flores se duermen
+  tristes. La publicidad es el negocio parado al que le caen 5 USD por día,
+  cada vez más rápido, hasta el día 30 (+10) y un blanco total que abre una
+  escena tranquila: la tiendita atendiendo, con el aviso «tu competencia no tuvo
+  la suerte de encontrarse con nosotros».
+
 - **27 dic · Judo Marketing: anuncio para Venezuela y Colombia.** Publicidad
   paga de 30 segundos o menos sobre landing pages. Empieza por el problema: «ya
   sabemos que das buen servicio, pero si te buscan por internet, ¿te consiguen?».
