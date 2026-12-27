@@ -168,3 +168,32 @@ ancho de la pantalla, y mirar la captura. La causa típica es una cadena larga
 `min-width: 0`.
 **Evidencia:** la prueba daba cero desbordes a 390 px y en la captura las
 fichas de contacto estaban cortadas por la derecha.
+
+---
+
+### 2026-12-27 · Behavior for Happiness · formularios
+**Qué aprendimos:** que las variables existan no quiere decir que funcionen.
+Con todas puestas en Vercel, Google rechazó la clave (`EAUTH 535`) y el
+formulario salió abierto sin llegar a nadie. La página ahora prueba el acceso
+al correo (como mucho cada diez minutos) y se cierra sola si lo rechazan. Pasa
+también más adelante: Google anula la contraseña de aplicación cuando la cuenta
+cambia de contraseña. Un corte de red no cierra. Y siempre se termina con un
+envío real: la prueba con correo falso daba todo bien.
+**Evidencia:** tres envíos de prueba en producción, los tres con error 535.
+
+---
+
+### 2026-12-27 · Behavior for Happiness · salud, páginas legales
+**Qué aprendimos:** una agencia de salud que cobra Medicaid necesita en el
+sitio más que una política de privacidad:
+- Aviso HIPAA (45 CFR 164.520), visible en el sitio, con fecha de vigencia y
+  con lo nuevo de 2026 sobre expedientes de consumo de sustancias.
+- No discriminación y ayuda con idiomas (45 CFR 92.10 y 92.11): inglés y los 15
+  idiomas del estado, con la traducción modelo de HHS, sin traducir a mano.
+- Derecho a un estimado de costos (45 CFR 149.610), con el modelo de CMS.
+- Privacidad del sitio y términos.
+Se leen las normas en su fuente antes de redactar, porque cambian: un tribunal
+anuló en 2025 parte de la regla de no discriminación. Los textos los revisa la
+agencia o su abogado: prometen cosas (intérpretes, encargado de privacidad)
+que tiene que cumplir.
+**Evidencia:** `lib/legal.ts` del repo ABA-For-Happiness sirve de base.
