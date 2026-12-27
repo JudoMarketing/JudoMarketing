@@ -14,6 +14,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   - **Osadía Market sí sale en el video.**
   - **Enlace corto:** `judomarketing.net/promo` (redirección en `next.config.ts`).
   - **Judito en el formulario del borrador gratis:** «déjalo pero ponlo pequeño».
+  - **Publicado el 27 dic** con su «sí, dale con el formulario»: el formulario
+    nuevo y `/promo` están en vivo.
   - Sigue **por confirmar** el precio de la promo y hasta cuándo vale.
 - **27 dic · «¿Te consiguen?» borrador 2 (vectores) no gustó: vuelve el 3D con
   muñequitos.** «Solo mejora los visuales anteriores 3D, estos casi no gustan».
