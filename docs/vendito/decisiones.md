@@ -105,6 +105,24 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   el warehouse. «Comencemos por el guion». Guion v2 por aprobar en
   `scripts/video/delivery-rush-van-es/guion.md`.
 
+- **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
+  Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp
+  necesite a una persona». Ruta `/api/avisos/persona`; contrato en
+  `docs/juditos-integracion.md`.
+
+- **23 dic · Grether paga ABA for Happiness.** Tiene dos websites (RBT Corner /
+  The ABA Corner y ABA for Happiness): «este pago es for abaforhappiness». La
+  suscripción nueva queda anotada con `website = abaforhappiness.com` y el
+  sistema de cobros ahora distingue el website por suscripción.
+
+- **23 dic · Un chat aparte para el WhatsApp de Judo y Delivery Rush.** «Necesito
+  crear un chat nuevo… para conectarlo a un whatsapp. Ese whatsapp va a
+  responder mensajes de judomarketing y de delivery rush, para hacer
+  estimados, responder dudas, y darle información». Se abrió el chat «WhatsApp
+  de Judo Marketing y Delivery Rush»; parte de los Juditos (repo AI-Assistants)
+  y primero le pregunta a Junior el número, la conexión y las reglas de los
+  estimados.
+
 - **22 dic · Los videos van en un chat aparte.** «Quiero crear un nuevo chat… para
   crear videos desde un chat nuevo; este chat quiero dejarlo para mi página de
   marketing judomarketing». El chat de videos empieza por
