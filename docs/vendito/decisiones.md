@@ -8,6 +8,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Delivery Rush vanes: «Va en van» aprobado y publicado.** «Perfecto
+  ese video. Ya no le hagamos más nada, ya lo usé». Queda cerrado: no se toca ni
+  se proponen cambios.
+
 - **23 dic · Delivery Rush vanes: versión 6, la última, y con menos pausas.**
   «Arréglalo y hay muchas pausas de una escena a otra, revisa si puedes
   reducirla. Haz esos arreglos y termínalo de una vez por todas, no me pidas más
