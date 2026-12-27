@@ -14,6 +14,7 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   realistas aclaró: «me gustaron más los muñequitos, solo no hagas los escenarios
   tan de niño». La regla para el 3D de Judo desde ahora: **personajes
   muñequitos, escenarios realistas y de adulto** (muebles, texturas y luz de verdad).
+  Vio la muestra del borrador 3 y lo aprobó: «Sigue con este estilo».
 - **27 dic · Más lento, y la voz dice los diez centavos.** «El video va muy
   rápido, y menciona lo de 0.10 centavos». La voz dice «así fue como llegué a ti,
   por menos de diez centavos de dólar». Con eso el video pasa de 30 a 40 segundos.

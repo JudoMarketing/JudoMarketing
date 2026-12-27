@@ -9,7 +9,7 @@ VOZ = json.loads(open(f'{A}/tiempos.js').read().split('window.VOZ=')[1].split(';
 for e, g in zip(VOZ, GR):
     assert sum(g) == len(e), (len(e), g); i = 0
     for n in g: SUB.append(e[i:i + n]); i += n
-T_ = [(s[0][1] - .04, s) for s in SUB]; SUB = [(a, min(T_[i + 1][0] if i + 1 < len(T_) else 99, max(s[-1][2] + .28, a + .8)), s) for i, (a, s) in enumerate(T_)]
+T_ = [(s[0][1] - .04, s) for s in SUB]; SUB = [(a, min(T_[i + 1][0] if i + 1 < len(T_) else 99, max(s[-1][2] + .28, a + .8), min(c for c in CORTES if c > s[-1][2])), s) for i, (a, s) in enumerate(T_)]
 lim = lambda x: x.replace('Yudito', 'Judito').replace('...', ',')
 def sombra(capa, r=10, f=.75, dy=5): a = ImageChops.offset(capa.getchannel('A'), 0, dy).filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v * f * 1.6))); s = Image.new('RGBA', capa.size, (12, 4, 30, 0)); s.putalpha(a); s.alpha_composite(capa); return s
 SC = {}
