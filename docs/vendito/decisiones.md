@@ -21,6 +21,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     datos, tienda virtual y sistema de contabilidad (Junior, 27 dic).
     JuditoADS tiene su propia placa: «no dejes fuera judito ads, que es un
     administrador de publicidad paga en redes sociales».
+  - **El plan de $60 es cualquier página de una sola hoja,** no solo de citas
+    (Junior, 27 dic: «no es solo pagina de citas, son landing page y demas que
+    sean de una sola pagina»): landing page, menú, catálogo, servicios o
+    citas. En las piezas de Angelo se llama «Landing page».
   - **La pantalla muestra trabajo real** (Junior, 27 dic: «se ve como un sitio
     barato. muestra algo mas elaborado como al nivel de lo que hacemos»): va
     Prime Imports & Motors, de San Cristóbal. En piezas de venta no se dibuja
