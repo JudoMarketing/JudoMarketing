@@ -14,6 +14,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   («me gustó»). Pidió además uno clásico y profesional. Los dos van en post
   (4:5) e historia (9:16). El teléfono de Angelo no se escribe en el
   repositorio, que es público.
+  - **La pantalla muestra trabajo real** (Junior, 27 dic: «se ve como un sitio
+    barato. muestra algo mas elaborado como al nivel de lo que hacemos»): va
+    Prime Imports & Motors, de San Cristóbal. En piezas de venta no se dibuja
+    una página de mentira; se usa una del showcase. Si la que se ve es más
+    completa que el plan anunciado, el precio dice de qué plan es.
 
 - **26 dic · Vuelve la venta en Venezuela, con un vendedor: Angelo.** Junior:
   «La idea es que pauten citas conmigo o que logren cerrar un cliente».
