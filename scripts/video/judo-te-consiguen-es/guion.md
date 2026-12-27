@@ -1,38 +1,73 @@
-# Guion v1 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
+# Guion v2 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-28.8 s · 1080 x 1920 · 3D · voz «Junior v2» · 100 golpes por minuto: cada clic
-cae en el golpe.
+29.4 s · 1080 x 1920 · 3D · voz «Junior v2» · 100 golpes por minuto. Todos los
+cortes caen en el golpe o en su mitad. 132 sílabas: unos 23.4 s de voz y 6 s de
+aire para que se oigan los clics y el chiste.
 
-**La idea:** todo el video es una sola cadena de clics. Cada clic que hace el
-cliente abre el mundo siguiente, sin cortes secos: la cámara entra por lo que se
-tocó. Se siente como teclas buenas, cierres imantados y cajitas que encajan.
+**La idea:** todo es una sola cadena de clics, y cada clic abre el mundo
+siguiente. Adentro va una historia sin explicarla: a un barbero bueno nadie lo
+encuentra, y un mismo cliente cruza todo el video hasta llegar a su silla.
 
-| # | Seg. | Voz | En pantalla (título) | Lo que se ve | Cámara | Sonido |
+| # | Seg. | Voz | Título | Lo que se ve | Cámara | Sonido |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0.0 a 3.9 | Épale. Que eres bueno, ya se sabe. Pero si te buscan, ¿te consiguen? | ¿TE BUSCAN Y NO TE CONSIGUEN? | Una barra de búsqueda gigante de vidrio en un estudio violeta oscuro. Un dedo ya está hundiendo una tecla en el primer cuadro. Se escribe «tortas cerca de mí». Suben tres fichas encendidas; en la cuarta hay un hueco apagado con la forma de una tienda: «TU NEGOCIO». | Acercamiento lento y continuo hacia el hueco | Teclas graves y suaves en el golpe; al llegar al hueco, la música se queda sin bajo |
-| 2 | 3.9 a 6.9 | El boca a boca es poderoso. Una web da confianza. | EL BOCA A BOCA + TU PÁGINA | Muñequitos en fila se pasan un globito que dice «es buenísimo», como fichas de dominó. La última ficha es un teléfono que se para solo y se enciende. | Viaje lateral siguiendo el globito | Fichas que caen a ritmo; al encenderse, un clic profundo |
-| 3 | 6.9 a 8.9 | Comprar por mensajitos fastidia. | ¿PRECIO? ¿TALLA? ¿HAY? | Globos de chat se apilan hasta tambalear: «¿Precio?», «¿Hay?», «¿Sigues ahí?», «Escribiendo…». Un dedo los barre de un pase. | Retrocede con la torre y gira con el barrido | Plops que suben; barrido de arena |
-| 4 | 8.9 a 10.9 | Con un menú así, tocan y piden. | TOCAN Y PIDEN | Un teléfono 3D flota sobre brasas y humo, con el menú real de Pachy Pinchos: baja, toca un pincho, toca «+», entra al carrito. | Media vuelta suave alrededor del teléfono, acercándose | Tres clics en tres golpes; brasas muy bajas |
-| 5 | 10.9 a 13.1 | Con una tienda así, compran de una. | COMPRAN DE UNA | El teléfono gira en el aire y al otro lado es Osadía: bolsos, jeans y zapatos reales de la página pasan; alrededor flotan cajas que se cierran solas. | Sigue el giro y baja con las cajas | Clic, papel de seda, tapa imantada |
-| 6 | 13.1 a 15.8 | ¿Das citas? Ven tu horario y precio, y reservan. | HORARIO Y PRECIO A LA VISTA | Un calendario de bloques físicos. Un dedo hunde «Corte y barba · 45 min», «$10», «11:30» y el botón «Reservar». | Desde arriba, baja en diagonal hasta el botón | Cuatro clics distintos, cada uno más grave |
-| 7 | 15.8 a 19.9 | Y el calendario avisa, pa' que no te dejen vestido y alborotado. | QUE NO TE DEJEN PLANTADO | Un barbero de esmoquin, con flores y la silla lista, mira el reloj solo. Un grillo. Suenan los dos calendarios a la vez y el cliente entra corriendo. El barbero se peina disimulando. | Se acerca a la cara del barbero y abre de golpe suave cuando entra el cliente | La música baja casi a cero, un grillo, dos campanitas juntas y vuelve el ritmo |
-| 8 | 19.9 a 22.6 | ¿Publicidad? Judito Ads, catorce días gratis. | JUDITO ADS: 14 DÍAS GRATIS | El dedo hunde «Publicar» y el anuncio sale en ondas hacia muchos teléfonos que se van encendiendo. | Sube y aleja, se ven más y más teléfonos | Botón grande y ondas que se abren |
-| 9 | 22.6 a 24.8 | Te hacemos el sistema. Tú, a atender. | TÚ, A ATENDER | Las piezas del video (página, calendario, anuncio) encajan como un mecanismo y levantan la santamaría de una tienda. El dueño atiende. | Gira alrededor y entra por la puerta | Tres encajes y la santamaría que sube |
-| 10 | 24.8 a 28.8 | Judo Marketing punto net. | Logo · judomarketing.net · 66 W Flagler St, Suite 900, Miami · «Tu competencia no tuvo esta suerte.» | Mapa de Florida en relieve, vidrio violeta con luz por debajo. Un punto pulsa en Miami, sutil. La dirección web se escribe en la misma barra de búsqueda del principio: el último cuadro es el primero. | Planea sobre la península y se queda quieta 2 s | Un acorde que se abre; la última tecla es la primera del video |
+| 1 | 0.0 a 3.3 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | TE BUSCAN. ¿Y TE CONSIGUEN? | Una barra de búsqueda de vidrio con «barbería Don Toño» casi escrita. La mano redonda del cliente ya hunde la última tecla. Suben tres tienditas encendidas, una por golpe. En la cuarta ranura, a oscuras, Don Toño saluda con la mano y nadie lo ve | Acercamiento continuo hasta Don Toño | Tecla gruesa, tres encajes a ritmo, y el cuarto es un clic seco sin luz. La música se queda sin bajo medio segundo |
+| 2 | 3.3 a 6.3 | El boca a boca es poderoso. Con tu web, más. | TU PÁGINA DA CONFIANZA | Muñequitos en fila se pasan «es buenísimo» como dominó. Falta una ficha: la última se inclina y tiembla sobre el vacío. Un teléfono entra justo ahí y la cadena sigue | Lateral, siguiendo el globito | Fichas a ritmo, medio golpe de suspenso y un clic profundo |
+| 3 | 6.3 a 8.4 | Comprar por mensajitos cansa. | ¿PRECIO? ¿TALLA? ¿HAY? | Globos de goma se aplastan uno sobre otro. Los puntos de «Escribiendo…» rebotan. El cliente suspira, la torre se desploma ordenada en una bandeja y la bandeja se cierra: es un teléfono | Retrocede con la torre y baja con la caída | Plops que suben y una tapa que cierra |
+| 4 | 8.4 a 11.1 | Dales un menú así. Tocan y piden. | TOCAN Y PIDEN | Un teléfono flota sobre brasas y humo con el menú real de Pachy Pinchos. Toca «Escoger y añadir» y luego «Añadir · $7.00»; con cada toque, un pincho de juguete cae en la parrilla | El teléfono se mece y se acerca; la página siempre de frente | Dos clics; el segundo cae después de la voz. Brasas muy bajas |
+| 5 | 11.1 a 13.8 | O una tienda así. Compran de una. | COMPRAN DE UNA | El teléfono da la vuelta y es Osadía, con el bolso real. Toca «Comprar» y un bolso de juguete baja a su caja con papel de seda. La tapa baja lenta, sacando el aire, y asienta. Chico: «Tienda de ejemplo» | Sigue el giro y baja con la caja | Papel de seda y tapa imantada, casi en silencio |
+| 6 | 13.8 a 16.5 | ¿Das citas? Ven horario, precio y reservan. | HORARIO, PRECIO Y LISTO | Tablero de madera con ranuras. Tres toques: «Corte y barba · 10 USD», «11:30» y «Reservar». Cada bloque se hunde hasta quedar a ras. La cita cae en dos calendarios: «El tuyo» y «El de tu cliente» | Baja en diagonal y se queda quieta mientras se lee | Tres clics cada vez más graves y un encaje doble |
+| 7 | 16.5 a 20.1 | Pa' que no te dejen vestido y alborotado. | QUE NO TE DEJEN PLANTADO | Don Toño de esmoquin, con la silla lista y un ramo. De tanto esperar, le está cortando el pelo al ramo. Silencio. Entra el cliente corriendo, con el pincho en la mano y la bolsa de Osadía, y Don Toño esconde el ramo | Se acerca a la cara y abre suave cuando entra el cliente | Tijera a ritmo, música casi a cero, un grillo solo después de «alborotado», campanita de la puerta y vuelve el ritmo |
+| 8 | 20.1 a 23.1 | ¿Publicidad? Judito Ads, catorce días gratis. | JUDITOADS: 14 DÍAS GRATIS | Cae una factura larguísima y Don Toño la aparta. Hunde un botón pesado, «Publicar», y cientos de teléfonos de juguete voltean a mirar la barbería. Fijo los 3 s: «Después, 40 USD al mes, más lo que pagas a Meta» | Sube y se aleja | Papel que cae, botón en dos tiempos y una onda que se abre |
+| 9 | 23.1 a 26.1 | Te hacemos el sistema. Tú, a atender. | 1.2 s: TE HACEMOS EL SISTEMA. 1.8 s: TU COMPETENCIA NO TUVO ESTA SUERTE | Página, calendario y anuncio encajan como piso, pared y letrero. La barbería baja y llena la ranura oscura del principio, ahora encendida. El vecino se asoma, enterrado en globos de «Escribiendo…» | Gira, pasa por el vecino y sube | Tres encajes, la reja que abre y un plop triste |
+| 10 | 26.1 a 29.4 | Entra a judomarketing punto net. | ENTRA · judomarketing.net · 66 W Flagler St, Suite 900, Miami · Atendemos en Venezuela y Colombia | La misma barra del principio, ya con la dirección web. Detrás, Florida en relieve, vidrio violeta con luz por debajo. En Miami late un punto, sutil pero presente | Planea sobre la península y se queda quieta desde 27.3 s | Última tecla, igual a la primera del video, y un acorde que se abre |
+
+**Detalle para quien lo ve dos veces:** el cliente sale de la barbería con el
+mismo corte que Don Toño le hizo al ramo.
+
+## Los cinco ganchos (sobre 14)
+
+| | Gancho | Nota |
+| --- | --- | --- |
+| A | **Épale. Te recomiendan, te buscan, ¿y te consiguen?** (elegido) | 13 |
+| B | ¿Precio? ¿Hay? ¿Tienes cupo? Y son las once de la noche. | 12 |
+| C | Si te buscan y no sales, le compran al de al lado. | 12 |
+| D | Épale. Eres bueno, ya se sabe. Te buscan, ¿y te consiguen? (el más parecido al texto de Junior) | 11 |
+| E | Te buscan a ti y sale tu competencia. | 11 |
+
+**Para Colombia:** la misma imagen con otra frase en la escena 1, «Te
+recomiendan, te buscan, ¿y te encuentran?». «Épale» y «te consiguen» suenan
+venezolanos.
+
+## Lo que cambié del texto de Junior
+
+- **«Menos de $0.10» queda fuera** hasta tener el reporte de Meta que lo pruebe.
+- **«Medir tu progreso» queda fuera:** no cabe en 30 s con lo demás.
+- **«Ya sabemos que das buen servicio» pasa a «te recomiendan»:** dice lo mismo
+  y llega antes al problema. El gancho D lo conserva casi igual.
+- **«Escribir por WhatsApp es tedioso» pasa a «comprar por mensajitos cansa»:**
+  no nombra la marca y no suena a regaño para quien vende así.
+- **«Con notificaciones»:** se ve la cita caer en los dos calendarios. No se
+  promete un mensaje de texto, que falta probar.
 
 ## Datos que se pueden afirmar
 
-- Pachy Pinchos (pachypinchos.com) y Osadía son páginas hechas por Judo. Osadía
-  todavía dice «Borrador con catálogo de muestra»: se muestra como ejemplo de
-  tienda, no como caso de éxito.
-- El website de citas muestra horario y precio, y la cita entra en el calendario
-  del negocio y en el del cliente (judomarketing.net/citas).
-- JuditoADS: primeros 14 días gratis; después $40 al mes, más lo que se paga a Meta.
+- Pachy Pinchos (pachypinchos.com): menú con carrito; «Pincho de pollo», $7.00.
+  Los toques «Escoger y añadir» y «Añadir · $7.00» se comprobaron el 27 dic.
+- Osadía: hecha por Judo, con botones «Agregar» y «Comprar». Dice «Borrador con
+  catálogo de muestra»: se rotula «Tienda de ejemplo». Falta ver una compra
+  completa.
+- Citas (judomarketing.net/citas): horario y precio a la vista, y la cita entra
+  en el calendario del negocio y en el del cliente.
+- JuditoADS: primeros 14 días gratis; después 40 USD al mes, más lo que se paga
+  a Meta (judomarketing.net/juditoads).
 - Oficina: 66 W Flagler St Suite 900, Miami, FL 33130.
+- «Atendemos en Venezuela y Colombia»: solo sale si Junior confirma cómo se cobra
+  allá.
 
 ## Reglas
 
 Nada legible a la derecha de x 920 ni debajo de y 1500. Sin marcas de Google ni
-sus mapas (ni el mapa que sale en la página de Pachy). Sin destellos. La página
-real no se deforma ni se recorta tanto que no se lea. Una gracia de sonido no se
-repite. Mapa con datos públicos del Censo.
+sus mapas (ni el que sale en la página de Pachy). Sin logo ni verde de WhatsApp.
+Sin destellos. Las páginas reales siempre de frente y legibles. Una gracia de
+sonido no se repite. Mapa con datos públicos del Censo. Precio de ejemplo en
+USD, porque «$10» en Colombia son diez pesos.

@@ -1,4 +1,4 @@
-# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v1
+# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v2
 
 - **Pedido de Junior (27 dic 2026, resumido):** publicidad paga para redes en
   Venezuela y Colombia, sobre landing pages, que empiece por un problema: «ya
@@ -20,9 +20,28 @@
 - **La promesa:** una página donde el cliente ve, toca y compra o reserva solo.
 - **La prueba:** dos páginas reales hechas por Judo, navegadas en pantalla.
 - **La oferta y el llamado:** entrar a judomarketing.net. Un solo llamado.
-- **Formato:** vertical 1080 x 1920, 28.8 s (12 compases a 100 golpes por
+- **Formato:** vertical 1080 x 1920, 29.4 s (100 golpes por
   minuto), 3D, voz «Junior v2», español.
 - **Lo que no se dice:** «menos de $0.10» (no hay reporte que lo pruebe),
   «gratis» a secas para el website, promesas de ventas, precios sin confirmar.
 - **Por confirmar:** a qué página lleva el botón, el reporte del costo por
   resultado, cómo paga un cliente desde Venezuela.
+
+## Ángulos
+
+1. **Elegido: la cadena de clics con una historia adentro.** A un barbero bueno
+   nadie lo encuentra; un mismo cliente se cansa de los mensajes, pide pinchos,
+   compra un bolso, reserva y llega tarde a su silla.
+2. Una pregunta por escena con el dueño hablando a cámara. Más barato, pero no
+   es la «experiencia» que pidió Junior.
+3. Un video por rubro (comida, tienda, citas). Vende mejor a cada uno; se puede
+   sacar después cortando este mismo material.
+
+## Lo que dijeron los revisores del guion (27 dic)
+
+- `cliente-esceptico`: en Colombia «épale» y «te consiguen» suenan ajenos; falta
+  decir que se atiende allá y cómo se paga; el mapa de Florida solo, espanta.
+- `auditor-adictivo`: 5.8 a la v1. Pidió un protagonista, el mismo cliente de
+  principio a fin, cortes en el golpe y silencio para el chiste.
+- `auditor-viral`: menos sílabas, un solo llamado, «USD» en vez de «$» y la
+  condición de los 14 días a la vista.
