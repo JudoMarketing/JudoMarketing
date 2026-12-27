@@ -1,0 +1,77 @@
+# 4 · ¿das citas? -> la plantan -> recordatorios (13.96 a 19.60)
+from plato import *
+EXPO = .45
+def tulipan(padre, m, mv, i): # tallo que se dobla; f(d): 0 despierta, 1 dormida
+    T_ = tubo([(0, 0, 0)] * 13, [.0075] * 13, mv, padre=padre); c = vacio(padre); a = i * 2.4; h = .34 + .06 * ((i * 5) % 3)
+    for j in range(6): o = bola(.05, m, 16, padre=c, loc=(.022 * cos(j * pi / 3 + (j % 2) * .2), .022 * sin(j * pi / 3 + (j % 2) * .2), .045), rot=(0, 0, j * 60 + 90), esc=(.72, .38, 1.25)); o.rotation_euler.x = rad(-10)
+    ho = loft([(0, .004, .003, 0), (.08, .022, .005, .01), (.18, .020, .005, .03), (.26, .003, .002, .06)], mv, padre=padre, loc=(0, 0, .02), rot=(18, 0, i * 71), sub=True)
+    def f(d, t):
+        dx, dy = cos(a), sin(a); r = .05 + .035 * (i % 3) + .012 * sin(t * 1.6 + i); P_ = []
+        for k in range(13): u = k / 12; ang = u * u * (rad(18) + d * rad(150)); P_.append(ang)
+        p = V((0, 0, 0)); L_ = [p.copy()]
+        for k in range(12): g = P_[k + 1] * 1.0 + rad(10) * r * 6; p = p + V((dx * sin(g), dy * sin(g), cos(g))) * h / 12; L_.append(p.copy())
+        mueve(T_, L_); c.location = L_[-1]; z = (L_[-1] - L_[-2]).normalized(); c.rotation_euler = z.to_track_quat('Z', 'Y').to_euler(); s_ = 1 - .12 * d; c.scale = (s_ * (1 - .15 * d), s_ * (1 - .15 * d), s_)
+    return f
+def esmalte(padre, loc, c, s=1.): g = vacio(padre, loc, esc=s); torno([(.030, 0), (.034, .006), (.034, .045), (.014, .058), (.013, .066), (0, .066)], M(c, .08, coat=1), 18, padre=g); torno([(.0155, .062), (.0145, .125), (.010, .13), (0, .13)], M('#18151b', .25, coat=.5), 14, padre=g); return g
+ROS = ['#e02a5a', '#f58fb0', '#b3123f', '#ffc2d2', '#7d1535', '#ff5f8d', '#f2e3da', '#d94f8a', '#3a1626', '#ff8a6b', '#c9a0dc', '#e8b04a']
+def mesa(padre, loc, giro=0, w=1.25): # mesa de manicure con mármol y dorado
+    g = vacio(padre, loc, (0, 0, giro)); mm = bpy.data.materials.get('marmol') or marmol(); oro = M('#dcae68', .18, 1); placa(w, .52, .045, mm, .06, .012, padre=g, loc=(0, 0, .62), rot=(90, 0, 0)); [tubo([(x, y, .60), (x * .92, y * .9, .0)], [.013, .010], oro, padre=g) for x in (-w / 2 + .09, w / 2 - .09) for y in (-.19, .19)]; placa(.36, .15, .05, M('#f7a9c0', .8, sheen=.6), .06, .022, padre=g, loc=(.0, -.02, .665), rot=(90, 0, 0)); return g
+def marmol():
+    m = bpy.data.materials.new('marmol'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .9; nz.inputs['Detail'].default_value = 8; nz.inputs['Distortion'].default_value = .7; rp = nt.nodes.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements; e[0].position = .485; e[0].color = (.86, .82, .82, 1); e[1].position = .515; e[1].color = (.86, .82, .82, 1); q = e.new(.50); q.color = (.60, .54, .56, 1); nt.links.new(tc.outputs['Object'], nz.inputs[0]); nt.links.new(nz.outputs[0], rp.inputs[0]); nt.links.new(rp.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .18; b.inputs['Coat Weight'].default_value = .6; return m
+def silla(padre, loc, giro, c='#f2a2b8'):
+    g = vacio(padre, loc, (0, 0, giro)); m = M(c, .85, sheen=.7, bump=('piel', 200, .15)); oro = M('#dcae68', .18, 1); placa(.50, .48, .11, m, .12, .045, padre=g, loc=(0, 0, .42), rot=(90, 0, 0)); an = [(.27 * sin(rad(a)), .02 + .22 * cos(rad(a))) for a in range(-100, 101, 20)]; [loft([(.40, .042, .042, 0), (.72, .042, .042, 0), (.90, .040, .040, 0), (.94, .02, .02, 0)], m, padre=g, loc=(x, y, 0)) for x, y in an]; [tubo([(x, y, .38), (x * 1.15, y * 1.15, 0)], [.014, .009], oro, padre=g) for x in (-.18, .18) for y in (-.16, .16)]; return g
+def salon():
+    g = vacio(None); caja(8, .12, 4.4, pbr('painted_plaster_wall', 2.4, '#eeb0be'), 0, padre=g, loc=(0, 3.3, 2.2)); caja(8, 9, .1, pbr('herringbone_parquet', 1.8, '#e6bfa2', brillo=1.1, coat=.3), 0, padre=g, loc=(0, -.5, -.05)); oro = M('#dcae68', .18, 1)
+    for i in range(27): caja(.075, .05, 1.05, M('#c9738a', .55, coat=.1), .018, padre=g, loc=(-2.0 + i * .152, 3.21, .53))
+    caja(4.6, .08, .05, oro, .01, padre=g, loc=(0, 3.20, 1.07))
+    for x, w in ((-.98, 1.02), (.98, 1.02)): # repisas de esmaltes
+        for z in (1.36, 1.62, 1.88): caja(w, .13, .022, pbr('oak_veneer_01', 1, '#e8c4a4'), .005, padre=g, loc=(x, 3.17, z)); [esmalte(g, (x - w / 2 + .07 + i * .087, 3.17, z + .011), ROS[(i * 5 + int(z * 10)) % 12], 1.15) for i in range(11)]
+    aro(.30, .022, oro, padre=g, loc=(0, 3.20, 1.72), rot=(90, 0, 0)); cil(.29, .29, .01, M('#e8eaf2', .02, 1), .002, padre=g, loc=(0, 3.215, 1.72), rot=(90, 0, 0)); aro(.345, .010, M('#ffe3c4', .3, emit=6), padre=g, loc=(0, 3.21, 1.72), rot=(90, 0, 0))
+    letra('nails', .46, M('#ff4f93', .3, emit=5.5), .012, .010, peso='SemiBold', padre=g, loc=(0, 3.17, 2.50)); luz((0, 2.9, 2.5), (0, 3.3, 2.4), 22, .6, '#ff5f9c', padre=g, refl=False)
+    for x in (-.55, .85): tubo([(x, 1.5, 4), (x, 1.5, 2.75)], [.006] * 2, oro, padre=g); bola(.15, M('#fff1e0', .4, emit=4), 28, padre=g, loc=(x, 1.5, 2.62)); aro(.10, .012, oro, padre=g, loc=(x, 1.5, 2.745), seg=28)
+    trae('pachira_aquatica_01', g, (-1.45, 2.75, 0), alto=1.45); trae('anthurium_botany_01', g, (1.55, 2.9, 0), alto=.95); return g
+def arma():
+    rosa = '#ff4f86'; hdr('brown_photostudio_02', .30, 120); X = -20. # A: texto que cae
+    SA = vacio(None, (X, 0, 0)); caja(12, 12, .2, marmol(), .02, padre=SA, loc=(0, 3, -.1)); caja(12, .2, 8, pbr('painted_plaster_wall', 3, '#d9557f'), 0, padre=SA, loc=(0, 3.4, 4)); LA = [luz((X - 3, -4, 5.5), (X, 0, .8), 620, 1.4, '#fff0e6', refl=False), luz((X + 4, -1, 3.5), (X, 0, .8), 260, 1.5, '#ff9ec0', refl=False)]; le = []; mt = M('#fff3ea', .22, coat=.9)
+    for li, (tx, z, tam) in enumerate((('¿Das', 1.56, .62), ('citas?', .98, .62))):
+        W_ = []; 
+        for ch in tx: o = letra(ch, tam, mt, .16, .014, padre=SA); bpy.context.view_layer.update(); W_.append((o, o.dimensions.x))
+        tot = sum(w + .035 for _, w in W_); x = -tot / 2
+        for o, w in W_: le.append((o, x + w / 2, z, len(le), li)); x += w + .035
+    cal = vacio(SA, (.0, -.55, 0)); pap = M('#fffaf3', .75); placa(1.02, .74, .05, M('#c4164f', .4, coat=.4), .05, .012, padre=cal, loc=(0, .02, .40)); placa(.97, .66, .03, pap, .03, .006, padre=cal, loc=(0, -.02, .385)); placa(.97, .16, .034, M('#c4164f', .4, coat=.4), .03, .006, padre=cal, loc=(0, -.024, .655)); letra('DICIEMBRE', .080, M('#fff', .5), .004, .0005, padre=cal, loc=(0, -.044, .652)); [aro(.040, .008, M('#dcae68', .18, 1), padre=cal, loc=(x, -.0, .765), rot=(0, 90, 0), seg=24) for x in (-.36, -.12, .12, .36)]
+    for d in range(28): c_, r_ = d % 7, d // 7; letra(str(d + 1), .058, M('#3b2430', .6) if d != 16 else M('#c4164f', .5), .002, .0003, peso='SemiBold', padre=cal, loc=(-.39 + c_ * .13, -.037, .52 - r_ * .118))
+    ma = tubo([(0, 0, 0)] * 41, [.009] * 41, M('#ff2f6e', .3, coat=.5), padre=cal, loc=(-.39 + 2 * .13 + .13, -.045, .52 - 2 * .118))
+    # B: salón
+    S_ = salon(); ms = mesa(S_, (-.18, .02, 0)); LB = [luz((-3, -3.4, 4), (-.1, .4, 1), 390, 1.6, '#fff2ea', refl=False), luz((3.2, -1.5, 3.2), (.2, .8, 1), 190, 1.6, '#ffb6cd', refl=False), luz((.4, 2.4, 3.2), (-.1, .5, 1.1), 120, .8, '#ffe2ee', refl=False)]
+    A = Muneco('canela', 'mono', '#2a1512', '#fff4f2', mujer=1, delantal='#e8588c', tipo='redondo', aretes='#e8bd5a', padre=S_, loc=(-.20, .50, 0), manos=('suelta', 'agarra')); silla(S_, (-.20, .62, 0), 0); A.sentado(.47, 0, -.16, .09); SC_ = silla(S_, (.64, -.55, 0), 158, '#e98aa6'); [esmalte(ms, (-.46 + i * .085, .13 - .02 * (i % 2), .643), ROS[(i * 3) % 12], 1.1) for i in range(5)]
+    g = vacio(ms, (.40, .06, .645)); placa(.24, .19, .12, M('#ffffff', .2, coat=.8), .06, .02, padre=g, loc=(0, 0, .06)); placa(.16, .03, .055, M('#8a4dff', .3, emit=5), .02, .004, padre=g, loc=(0, -.09, .045), rot=(0, 0, 0)) # lámpara de uñas
+    fl = vacio(ms, (-.30, -.06, .64)); torno([(.045, 0), (.070, .02), (.075, .09), (.045, .16), (.052, .19), (.046, .19), (.038, .15)], M('#fdf3ee', .2, coat=.8), padre=fl); FL = [tulipan(vacio(fl, (.012 * cos(i * 2.4), .012 * sin(i * 2.4), .10)), M(['#ff5f8d', '#ffd0dc', '#e02a5a'][i % 3], .6, sheen=.4), M('#4b8a45', .6), i) for i in range(7)]
+    te = Telefono(S_, (0, 0, 0), esc=.17)
+    m2 = mesa(S_, (.86, 1.95, 0), 0, .62); B = Muneco('durazno', 'cola', '#8a4a22', '#fff4f2', mujer=1, delantal='#e8588c', tipo='redondo', padre=S_, loc=(.42, 1.98, 0), giro=62, manos=('pinza', 'pinza')); D = Muneco('cacao', 'afro', '#170f10', '#f3b13c', mujer=1, tipo='redondo', aretes='#e8bd5a', padre=S_, loc=(1.32, 1.98, 0), giro=-62, manos=('abierta', 'abierta')); [silla(S_, (x, 1.98, 0), r, '#e98aa6') for x, r in ((.36, 62), (1.38, -62))]
+    for m in (B, D): m.sentado(.47, 0, -.16, .08)
+    pin = vacio(S_); cil(.014, .014, .11, M('#18151b', .3), .003, padre=pin); torno([(.007, -.10), (.010, -.06), (.007, -.055)], M('#e02a5a', .3), 12, padre=pin)
+    K = Muneco('trigo', 'largo', '#2b1712', '#7b4dff', mujer=1, tipo='polo', aretes='#ffffff', pant='#f4efe8', zap='#e9d3c0', loc=(1.6, -.55, 0), manos=('abierta', 'suelta'))
+    ho = globo('3:00 PM', .60, .21, '#ffffff', '#3b1226', .122, None, (0, 0, 0), 0); h2 = globo('2:30 PM', .50, .17, '#c4164f', '#ffffff', .098, None, (.90, 1.85, 1.92), 0)
+    dis = globo('Oye, disculpa,\nse me olvidó que\nhoy teníamos una\ncita pautada', 1.30, .70, '#ffffff', '#3b1226', .126, None, (.06, -.25, 2.15), -1, linea=1.08); bo, mb, lb = bombillo(None, (-.20, .25, 2.08), .95)
+    rec = vacio(None, (.12, -.35, 2.24)); placa(1.34, .38, .07, M('#ffffff', .22, coat=.5), .12, .02, padre=rec); ca = vacio(rec, (-.49, -.05, 0)); placa(.24, .24, .03, M('#9422f5', .3, coat=.6), .07, .01, padre=ca); cb = vacio(ca, (0, -.025, .01)); mo = M('#ffffff', .3, coat=.5); torno([(.068, -.052), (.062, -.040), (.046, -.012), (.042, .022), (.026, .048), (.0, .055)], mo, 28, padre=cb, esc=(1, .4, 1)); bola(.017, mo, 14, padre=cb, loc=(0, 0, -.064)); letra('Recordatorio', .120, M('#3b1226', .5), .003, .0005, al='LEFT', padre=rec, loc=(-.32, -.037, .070)); letra('Tu cita es a las 3:00', .102, M('#6b4a5a', .5), .003, .0005, al='LEFT', peso='SemiBold', padre=rec, loc=(-.32, -.037, -.075))
+    chk = vacio(None); cil(.15, .15, .05, M('#15a06a', .25, coat=.8), .015, padre=chk, rot=(90, 0, 0)); tubo([(-.065, -.035, .0), (-.018, -.035, -.048), (.072, -.035, .055)], [.018] * 3, mo, padre=chk); c = Camara(50, 2.8)
+    def f(t):
+        a = t < 15.02; ve(SA, a); [ve(l, a) for l in LA]; ve(S_, not a); ve(K.r, not a and t > 18.2); [ve(l, not a) for l in LB]; ve(h2, not a)
+        if a:
+            for o, x, z, i, li in le: t0 = 13.74 + .020 * i + (0 if li else .06) ; k = P(t, t0, t0 + .30); re = P(t, t0 + .30, t0 + .58); o.location = (x, -.02 * i % .03, z + 1.7 * (1 - k * k) + .10 * math.sin(pi * re) * (re < 1)); o.rotation_euler = (rad(90), rad((14 * (1 - k)) * (-1) ** i + 4 * sin(pi * re) * (-1) ** i), 0)
+            k = P(t, 14.06, 14.34); re = P(t, 14.34, 14.60); cal.location.z = 2.9 * (1 - inn(k)) + .07 * sin(pi * re) * (re < 1); cal.rotation_euler = (rad(-6), rad(9 * (1 - k) - 3 * sin(pi * re)), rad(-5)); n = P(t, 14.62, 14.86); mueve(ma, [(.062 * cos(rad(100 - 380 * n * j / 40)) * (1 + .06 * j / 40), 0, .056 * sin(rad(100 - 380 * n * j / 40)) * (1 + .06 * j / 40)) for j in range(41)]); ve(ma, n > 0)
+            u = P(t, 13.96, 15.02); [ve(x, False) for x in (ho, dis, bo, rec, chk, te.g)]; lb.hide_render = True; c((X + .30 - .3 * u, -5.0 + .45 * u, 1.75), (X, 0, .92), 50, foco=(X, -.3, 1)); return
+        tr = sm(P(t, 16.10, 16.7)) - sm(P(t, 17.62, 18.2)); fe = sm(P(t, 17.6, 18.0)); ms_ = P(t, 15.72, 15.98); br = sm(P(t, 15.80, 16.05)) - sm(P(t, 17.1, 17.4))
+        A.torso(5 * tr + 2 * br, 0, 0); A.t.location.z = .585; A.respira(t); A.cabeza(12 * sin((t - 15) * 2.4) * (1 - P(t, 15.6, 15.8)) + 6 * br + 16 * sm(P(t, 18.4, 18.7)), 4 + 12 * tr + 8 * br - 7 * (sm(P(t, 17.22, 17.4)) - sm(P(t, 17.9, 18.2))), 7 * tr); A.cara('sonrie' if t < 16.05 else 'triste' if t < 17.24 else 'o' if t < 17.55 else 'abierta', .3 * (t < 16.05) - 1. * tr + .9 * fe, 1 if (15.4 < t < 15.5 or 16.72 < t < 16.84 or 18.1 < t < 18.2) else .3 * tr)
+        A.brazo('d', (-.20, -.36, .735), (.8, .2, -.8), dedos=(.6, -.7, -.12), palma=(0, -.2, -1)); w = L3((.20, -.36, .735), (.25, -.40, .80), br); w = L3(w, (.36, -.22, 1.14), fe); wv = 24 * sin((t - 18) * 11) * fe; pz = V((lerp(-.6, -.35, br), -.7, lerp(-.12, .5, br))) if fe < .5 else V((.15 + wv / 60, -.1, 1)); A.brazo('i', w, (.8, .2, -.8), dedos=pz, palma=(0, -.6, -1) if br < .5 and fe < .5 else (0, -1, 0) if fe > .5 else (-.3, .9, .3)); ve(te.g, br > .5 and fe < .4); te.g.location = V((-.20, .50, 0)) + V(w) + V((-.045, -.07, .10)); te.g.rotation_euler = (rad(-25), 0, rad(168)); [d_(sm(P(t, 16.2 + .05 * i, 16.85 + .05 * i)) * (1 - back(P(t, 17.55 + .05 * i, 18.05 + .05 * i), .9)), t) for i, d_ in enumerate(FL)]
+        ho.location = (-.20, .30, 1.93 + .012 * sin(t * 2.2)); e = back(P(t, 15.12, 15.36)) * (1 - inn(P(t, 15.72, 15.86))); ve(ho, e > .01); ho.scale = (max(.001, e),) * 3; e = elas(P(t, 15.84, 16.22)) * (1 - inn(P(t, 17.10, 17.22))); ve(dis, e > .01); dis.scale = (max(.001, e),) * 3; dis.location.z = 2.15 + .012 * sin(t * 2.1); dis.rotation_euler = (0, rad(1.2 * sin(t * 1.7)), 0)
+        e = back(P(t, 17.18, 17.36)); sub = io(P(t, 17.60, 17.86)); ve(bo, e > .01); bo.scale = (max(.001, .95 * e * (1 - .32 * sub)),) * 3; bo.location = L3((-.20, .22, 1.98), (-.20, .22, 1.94), sub); q = 1. * (t > 17.40); q *= 1 - .75 * (17.44 < t < 17.47); fuerza(mb, 45 * q); lb.data.energy = 26 * q; lb.hide_render = q == 0
+        e = elas(P(t, 17.64, 18.0)); ve(rec, e > .01); rec.scale = (max(.001, e),) * 3; rec.location.z = 2.38; cb.rotation_euler = (0, rad(20 * sin((t - 17.7) * 24) * (1 - P(t, 17.7, 18.5))), 0)
+        for m, r_ in ((B, 1), (D, -1)): m.respira(t, r_); m.cabeza(3 * sin(t * 1.5 + r_), 13 if r_ > 0 else 6, 3 * sin(t * 1.9)); m.t.location.z = .585
+        q_ = .02 * sin(t * 6); B.brazo('i', (.10, -.36 + q_, .755), (.8, .2, -.5), dedos=(-.2, -.8, -.55)); B.brazo('d', (-.13, -.33, .735), (.8, .2, -.5), dedos=(.4, -.8, -.2)); D.brazo('d', (-.06, -.36, .74), (.8, .2, -.5), dedos=(.1, -1, -.05), palma=(0, 0, -1)); D.brazo('i', (.12, -.34, .74), (.8, .2, -.5), dedos=(-.1, -1, -.05), palma=(0, 0, -1)); D.cara('sonrie', .5, 0); B.cara('sonrie', .2, 0); pw = B.r.matrix_basis @ B.muneca if False else V((.42, 1.98, 0)) + Matrix.Rotation(rad(62), 3, 'Z') @ V((.09, -.43 + q_, .75)); pin.location = pw; pin.rotation_euler = (0, rad(-40), rad(-28))
+        ss_ = sm(P(t, 18.30, 18.75)); SC_.location = (.64 + .62 * ss_, -.55 - .1 * ss_, 0); SC_.rotation_euler.z = rad(158 + 40 * ss_); k = P(t, 18.28, 18.95); K.r.location = (lerp(1.55, .70, out(k)), lerp(-.95, -.42, k), 0); K.r.rotation_euler.z = rad(lerp(-75, -38, sm(P(t, 18.7, 19.05))));
+        if k < 1: K.camina(t * 2.1, .85)
+        else: K.de_pie()
+        sa = sm(P(t, 18.72, 18.98)); K.brazo('d', L3((-.27, -.05, .48), (-.40, -.16, 1.0), sa), (.7, .2, -1), dedos=(-.1 + .4 * sin((t - 18.8) * 11), 0, 1) if sa > .5 else None, palma=(0, -1, 0)); K.cara('abierta', .9, 0); K.cabeza(6, 0, 4 * sin(t * 5)); e = elas(P(t, 19.02, 19.36)); ve(chk, e > .01); chk.scale = (max(.001, e),) * 3; chk.location = (.70, -.55, 1.86)
+        u = P(t, 15.02, 19.6); z0 = sm(P(t, 15.7, 16.3)); c((.42 - .75 * u, -5.15 + .5 * z0 - .15 * sm(P(t, 18.2, 19)), 1.62), (.12 - .03 * z0 + .05 * sm(P(t, 18.2, 19)), .3, 1.28), 50, foco=(-.1, .25, 1.2))
+    return f

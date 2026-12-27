@@ -8,6 +8,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · «¿Te consiguen?» borrador 2 (vectores) no gustó: vuelve el 3D con
+  muñequitos.** «Solo mejora los visuales anteriores 3D, estos casi no gustan».
+  Pidió más detalle, mejor sombreado y realismo, y al ver el camino de personas
+  realistas aclaró: «me gustaron más los muñequitos, solo no hagas los escenarios
+  tan de niño». La regla para el 3D de Judo desde ahora: **personajes
+  muñequitos, escenarios realistas y de adulto** (muebles, texturas y luz de verdad).
+- **27 dic · Más lento, y la voz dice los diez centavos.** «El video va muy
+  rápido, y menciona lo de 0.10 centavos». La voz dice «así fue como llegué a ti,
+  por menos de diez centavos de dólar». Con eso el video pasa de 30 a 40 segundos.
 - **27 dic · «¿Te consiguen?» borrador 1: cambia el estilo.** Junior: «la música
   parece demasiado IA, ¿no puedes buscar una canción ya hecha? Parece una cosa de
   niños. Usa vectores mejor diseñados, más profesional y menos childish». Para
