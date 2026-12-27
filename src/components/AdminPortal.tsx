@@ -11,6 +11,7 @@ import { getSupabase } from "@/lib/supabase";
 import Turnstile, { bloqueaEnvio, resetTurnstile } from "./Turnstile";
 import SiteDossier from "./SiteDossier";
 import IntakeInbox from "./IntakeInbox";
+import FirmasClientes, { avisosDeFirmas, leerFirmas, type Fila as FilaFirmas } from "@/components/FirmasClientes";
 import CitasPedidos from "./CitasPedidos";
 import { precio, PRECIO_ASISTENTE, PRECIO_JUDITOADS } from "@/lib/pricing";
 import { APPS_INVITADO, nombreApp, type AppInvitado } from "@/content/apps-hermanas";
@@ -387,6 +388,9 @@ export default function AdminPortal() {
 
   // Documentos: contratos que salen de aquí ya firmados y se aceptan por enlace.
   const [documentos, setDocumentos] = useState<DocumentoRow[] | null>(null);
+  // Lo que firman los clientes desde /firmar (docs/FIRMAR.md)
+  const [firmas, setFirmas] = useState<FilaFirmas[] | null>(null);
+  const avisosFirmas = avisosDeFirmas(firmas);
   const [documentosError, setDocumentosError] = useState<string | null>(null);
   const [documentosBusy, setDocumentosBusy] = useState(false);
   const [docTipo, setDocTipo] = useState<TipoDocumento>("websites");
@@ -596,6 +600,22 @@ export default function AdminPortal() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // El contador de Documentos se entera solo de una firma nueva: al entrar, cada
+  // minuto con el portal a la vista y al volver a la pestaña del navegador.
+  useEffect(() => {
+    if (!ready) return;
+    const mirar = () => {
+      if (document.visibilityState === "visible") void leerFirmas().then((l) => l && setFirmas(l));
+    };
+    mirar();
+    const reloj = window.setInterval(mirar, 60_000);
+    document.addEventListener("visibilitychange", mirar);
+    return () => {
+      window.clearInterval(reloj);
+      document.removeEventListener("visibilitychange", mirar);
+    };
+  }, [ready]);
 
   const flash = (text: string, ms = 3000) => {
     setMsg(text);
@@ -1491,9 +1511,9 @@ export default function AdminPortal() {
                   "documentos",
                   "📄",
                   "Documentos",
-                  // Lo urgente: correos que no salieron.
-                  (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length,
-                  (documentos ?? []).length,
+                  // Lo urgente: firmas nuevas, HIPAA por activar y correos que no llegan.
+                  avisosFirmas.total + (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length,
+                  (firmas ?? []).length + (documentos ?? []).length,
                 ],
                 [
                   "pagos",
@@ -1614,6 +1634,10 @@ export default function AdminPortal() {
             ["🔴", "websites caídos según el kit", sites.filter(caido).length, "sitios"],
             ["🔑", "accesos de clientes por conseguir", accessGaps, "sitios"],
             ["🧾", "comprobantes de pago por verificar", proofs.filter((p) => p.status === "pendiente").length, "pagos"],
+            ["✍️", "clientes firmaron sus documentos", avisosFirmas.nuevas, "documentos"],
+            ["🏥", "clientes esperan que actives HIPAA", avisosFirmas.hipaa, "documentos"],
+            ["✉️", "clientes no reciben el correo para firmar", avisosFirmas.sinLlegar, "documentos"],
+            ["⏳", "clientes no han terminado de firmar", avisosFirmas.pendientes, "documentos"],
             ["📄", "contratos enviados que el cliente no ha aceptado", (documentos ?? []).filter((d) => d.sent_at && !d.accepted_at).length, "documentos"],
             ["✉️", "contratos cuyo correo no salió", (documentos ?? []).filter((d) => d.send_error && !d.sent_at).length, "documentos"],
             ["⭐", "reseñas por moderar", reviews.filter((r) => r.status === "pendiente").length, "resenas"],
@@ -2623,9 +2647,10 @@ export default function AdminPortal() {
       {/* ── DOCUMENTOS: contratos firmados que salen por correo ── */}
       {tab === "documentos" && (
         <section className="mt-6">
+          <FirmasClientes flash={flash} onFilas={setFirmas} />
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Documentos</h2>
+              <h2 className="text-lg font-semibold">Contratos por correo</h2>
               <p className="text-sm text-judo-fog/60">
                 El contrato sale ya firmado por Judo Marketing, en PDF, al correo
                 del cliente, con un enlace para que lo acepte. Su aceptación queda

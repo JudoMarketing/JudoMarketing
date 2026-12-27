@@ -16,6 +16,9 @@ export default function robots(): MetadataRoute.Robots {
         // Enlaces de aceptación de contratos: privados, uno por cliente
         "/acepto/",
         "/es/acepto/",
+        // El cliente lee y firma sus documentos: solo para quien tenga el enlace
+        "/sign",
+        "/es/firmar",
         // Landing de promoción: solo para quien tenga el enlace
         "/judimental",
       ],

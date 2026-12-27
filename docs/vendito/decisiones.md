@@ -8,6 +8,33 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · «¿Te consiguen?» borrador 1: cambia el estilo.** Junior: «la música
+  parece demasiado IA, ¿no puedes buscar una canción ya hecha? Parece una cosa de
+  niños. Usa vectores mejor diseñados, más profesional y menos childish». Para
+  todo video de Judo desde ahora:
+  - **Primero el problema, después la solución:** «dales primero un problema
+    siempre antes de hablar de una solución, aprende eso».
+  - **El lugar se reconoce a la primera:** «quiero ese tipo de detalles en los
+    videos para que la gente entienda el contexto en el que se habla» (el nail
+    salon con otra clienta al lado, el consultorio con el paciente de boca
+    abierta y la sala de espera llena).
+  - **Música hecha por músicos,** con licencia que permita anuncios. No
+    sintetizada por nosotros.
+  - Escenas: el barbero saluda desde adentro de su barbería a oscuras; las
+    reseñas se llenan poco a poco sin que la cámara se aleje; el boca a boca son
+    dos personas que se hablan al oído y se vuelven fichas de dominó; citas con
+    recordatorio y un bombillito; anuncios: «tu negocio no está alcanzando
+    suficiente», 14 días gratis, «así fue como llegué a ti»; la competencia, en
+    un consultorio dental con la sala de espera llena.
+- **27 dic · Promoción para Venezuela y Colombia, solo en ese video.** Al final:
+  «estos no son nuestros precios reales, es una promoción que estamos dando solo
+  para Venezuela y Colombia». Y «el CTA es que esa promo está solo en ese video
+  publicitario, que pidan su propio website». En pantalla se escribe «precio
+  regular», porque «no es el precio real» se puede leer como engaño. **Por
+  confirmar:** el precio de la promoción y hasta cuándo vale.
+- **27 dic · El formulario del borrador gratis se rehace.** «Más interesante de
+  llenar, agrega imágenes de vectores y ponle mejor barra de progreso, adáptalo
+  para teléfono, y dale mejores prompts a la gente para que sepa cómo llenarlo».
 - **27 dic · «Haz el 0.10».** El anuncio para Venezuela y Colombia sí lleva «así
   llegué a ti por menos de diez centavos». Se dice como costo de llegar a una
   persona, nunca como costo por cliente o por venta. Conviene guardar la captura
@@ -134,6 +161,68 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   Mismo enfoque de completar la misión. Empieza con el pallet que se quedó en
   el warehouse. «Comencemos por el guion». Guion v2 por aprobar en
   `scripts/video/delivery-rush-van-es/guion.md`.
+
+- **27 dic · Un solo enlace para que el cliente firme todo.** Junior: «quiero
+  enviar un link y que de ahi se complete todo». `judomarketing.net/firmar`:
+  pone su empresa y su nombre, lee cada documento hasta el final (antes no se
+  activa «He leído y acepto»), firma, ve un resumen y pasa al siguiente. Son
+  la política, el contrato y el acuerdo de acceso como administradores y
+  protección de la base de datos; el BAA solo si marca que maneja información
+  de salud. Queda en el portal, pestaña Documentos. Detalle: `docs/FIRMAR.md`.
+  - **La firma de Junior va siempre puesta,** con fecha y correo («Mi firma
+    siempre esta puesta»). El BAA también sale firmado, pero entra en vigor
+    cuando Junior activa HIPAA en el portal: ponerlo en vigor sin tener BAA con
+    los proveedores sería incumplir HIPAA.
+  - **Se manda después de que el cliente aprueba su borrador.** Con su correo,
+    el sitio se lo manda y se lo recuerda hasta que firme, y le avisa a Junior
+    si no le llega.
+  - **Lo firmado se puede borrar** («permiteme borrar»), solo desde el portal y
+    escribiendo el nombre de la empresa. Vale para `/firmar`; los contratos
+    viejos (`signed_contracts`) siguen sin borrarse.
+  - **El portal avisa** de cada firma nueva en la pestaña Documentos y en el
+    Resumen, y al generar el PDF la pantalla dice que no se cierre.
+  - **Vendito se aprende el contrato** y sugiere según él cuando Junior pide
+    algo de un cliente: `.claude/skills/vendito/references/contrato.md`.
+
+- **27 dic · Flyers de Angelo para sus redes, dos estilos.** Junior pidió algo
+  «breve y veneco», serio y «fuera de la caja»: «Tu negocio sin página web es
+  una arepa sin relleno», con la foto de una arepa rellena con un teléfono
+  («me gustó»). Pidió además uno clásico y profesional. Los dos van en post
+  (4:5) e historia (9:16). El teléfono de Angelo no se escribe en el
+  repositorio, que es público.
+  - **Un tercer flyer, serio, en 3D y con los precios** (Junior: «tipo serio que
+    tenga fondo profundo y 3d con los precios»): placas de vidrio con números
+    3D sobre anillos de luz. Todo precio lleva al lado lo que no incluye.
+    El website completo de Venezuela incluye portal de administrador, base de
+    datos, tienda virtual y sistema de contabilidad (Junior, 27 dic).
+    JuditoADS tiene su propia placa: «no dejes fuera judito ads, que es un
+    administrador de publicidad paga en redes sociales».
+  - **El plan de $60 es cualquier página de una sola hoja,** no solo de citas
+    (Junior, 27 dic: «no es solo pagina de citas, son landing page y demas que
+    sean de una sola pagina»): landing page, menú, catálogo, servicios o
+    citas. En las piezas de Angelo se llama «Landing page».
+  - **La pantalla muestra trabajo real** (Junior, 27 dic: «se ve como un sitio
+    barato. muestra algo mas elaborado como al nivel de lo que hacemos»): va
+    Prime Imports & Motors, de San Cristóbal. En piezas de venta no se dibuja
+    una página de mentira; se usa una del showcase. Si la que se ve es más
+    completa que el plan anunciado, el precio dice de qué plan es.
+
+- **26 dic · Vuelve la venta en Venezuela, con un vendedor: Angelo.** Junior:
+  «La idea es que pauten citas conmigo o que logren cerrar un cliente».
+  Reemplaza, solo para Venezuela, la decisión del 7 dic de retirar el canal
+  de vendedores. No vuelven el código ni las páginas viejas del programa.
+  - **La «Promoción ANGELO»** tiene su propio precio de website para
+    Venezuela y una comisión mensual. Las cifras viven solo en el PDF, fuera
+    del repositorio. `pricing.json` y el sitio no cambian.
+  - **Un cierre** es que el cliente, ya con el precio sabido, acepte el
+    borrador. El borrador se pide en `/es/borrador-gratis` y en la última
+    pregunta se escribe ANGELO.
+  - **Dos PDF:** el de Angelo (su guía y al final las páginas del cliente) y
+    uno solo con las páginas del cliente, sin la comisión.
+  - **Sin cuota de inicio** en el website de Venezuela (Junior, 27 dic: «Sin
+    cuota inicial»).
+  - **Por confirmar con Junior:** si ese website lleva plazo mínimo, y cuándo
+    y cómo se le paga a Angelo.
 
 - **23 dic · El aviso de WhatsApp va por texto a Junior.** «Crea la ruta para que
   Juditos me avise por texto al 305-934-9981 cuando un cliente de WhatsApp

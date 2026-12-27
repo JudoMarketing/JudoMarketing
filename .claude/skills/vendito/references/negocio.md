@@ -38,6 +38,8 @@ $40/mes, Juditos (asistentes con IA) $60/mes y Juditos Pro $100/mes.**
 
 **El canal de vendedores en Latinoamérica se retiró el 7 de diciembre de
 2026**, y con él sus precios: hay una sola lista de precios, la de arriba.
+**Excepción desde el 26 de diciembre de 2026:** la «Promoción ANGELO», con un
+vendedor en Venezuela. Sus cifras viven solo en su PDF (`decisiones.md`).
 
 ## Lo que podemos probar (las pruebas de venta)
 

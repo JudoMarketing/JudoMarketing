@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
         ["/citas", "/es/citas", "/booking-site"],
         ["/citas/pedido", "/es/citas/pedido", "/booking-site/order"],
         ["/citas/aprobar", "/es/citas/aprobar", "/booking-site/approve"],
+        // El enlace para firmar documentos (docs/FIRMAR.md); ?c=… se conserva.
+        ["/firmar", "/es/firmar", "/sign"],
       ] as const).flatMap(([source, es, en]) => [
         { source, destination: es, permanent: false, has: [{ type: "header" as const, key: "accept-language", value: "[Ee][Ss]([-_,;].*)?" }] },
         { source, destination: en, permanent: false },

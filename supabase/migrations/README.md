@@ -52,6 +52,21 @@ intake y /sms). Append-only: un trigger impide editar o borrar filas, también
 con la llave de servicio. Sin ella, la casilla dice «No se pudo guardar» y
 `cobros.ts` no manda textos a nadie. Detalle: `docs/SMS-CONSENTIMIENTO.md`.
 
+## `0035_firmas_borrar_y_vistas.sql`
+
+**Pendiente de aplicar.** Deja borrar un expediente firmado, solo con la sesión
+de admin del portal, y agrega `visto_at` (qué firmas son nuevas). Sin ella, lo
+firmado no se borra y toda firma cuenta como nueva. Detalle: `docs/FIRMAR.md`.
+
+## `0034_firmas_clientes.sql`
+
+**Aplicada por Junior el 27 de diciembre de 2026.** Crea `firmas_clientes` (los expedientes que el
+cliente firma desde `/firmar`: sus datos, la copia de lo que firmó con su
+huella, su firma y las horas) y el permiso del admin sobre la carpeta
+`clientes` del bucket `contracts`. Un trigger impide cambiar o borrar lo
+firmado. Sin ella, `/firmar` dice que la firma en línea no está disponible.
+Detalle: `docs/FIRMAR.md`.
+
 ## `0033_plan_citas.sql`
 
 **Pendiente de aplicar.** Crea `citas_pedidos` (los pedidos del Plan Citas:

@@ -41,7 +41,7 @@ export default function Header() {
   const cajaApps = useRef<HTMLDivElement>(null);
   // El cuestionario del Plan Citas va sin salidas: mientras alguien llena, la
   // única puerta es el logo (CEREBRO, regla 41; docs/CITAS.md).
-  const enfoque = usePathname() === "/booking-site/order";
+  const enfoque = ["/booking-site/order", "/sign"].includes(usePathname());
 
   // La lista de apps se cierra al pulsar fuera o con Escape.
   useEffect(() => {

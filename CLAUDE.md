@@ -15,6 +15,11 @@ de `docs/CEREBRO.md`: «Errores que ya cometimos (y cómo no repetirlos)». Si
 te equivocas en algo nuevo, anótalo ahí el mismo día con qué pasó, qué costó
 y la regla.
 
+- **El contrato con los clientes** está resumido en
+  `.claude/skills/vendito/references/contrato.md`. Si Junior pide algo sobre un
+  cliente, léelo y sugiérele lo que toque según el contrato. Si Junior da el
+  correo de un cliente para firmar, los pasos están en `docs/FIRMAR.md`,
+  «Mandar y recordar».
 - Dónde vive cada cosa del sistema: `.claude/skills/vendito/references/mapa.md`.
 - Videos verticales y carruseles: skills `judo-video-vertical` y `judo-carrusel` (`.claude/skills/`). Lo compartido entre las dos se edita en `scripts/skills/compartido/` y se copia con `python3 scripts/skills/empacar.py`.
 - Auditoría de presencia para un cliente (website y fuera del website, PDF): skill `judo-auditoria` y `docs/AUDITORIA-CLIENTES.md`.
