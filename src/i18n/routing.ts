@@ -32,6 +32,9 @@ export const routing = defineRouting({
     "/legal": "/legal",
     "/admin": "/admin",
     "/pay": { es: "/pagar", en: "/pay" },
+    // El cliente lee y firma sus documentos (docs/FIRMAR.md, 27 dic 2026).
+    // judomarketing.net/firmar elige el idioma (next.config.ts).
+    "/sign": { es: "/firmar", en: "/sign" },
     // Consentimiento de SMS de los clientes que ya firmaron (docs/SMS-CONSENTIMIENTO.md)
     "/sms": "/sms",
     // Plan Citas (docs/CITAS.md, 19 dic 2026): la oferta, el cuestionario y

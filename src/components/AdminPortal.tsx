@@ -11,6 +11,7 @@ import { getSupabase } from "@/lib/supabase";
 import Turnstile, { bloqueaEnvio, resetTurnstile } from "./Turnstile";
 import SiteDossier from "./SiteDossier";
 import IntakeInbox from "./IntakeInbox";
+import FirmasClientes from "@/components/FirmasClientes";
 import CitasPedidos from "./CitasPedidos";
 import { precio, PRECIO_ASISTENTE, PRECIO_JUDITOADS } from "@/lib/pricing";
 import { APPS_INVITADO, nombreApp, type AppInvitado } from "@/content/apps-hermanas";
@@ -2623,9 +2624,10 @@ export default function AdminPortal() {
       {/* ── DOCUMENTOS: contratos firmados que salen por correo ── */}
       {tab === "documentos" && (
         <section className="mt-6">
+          <FirmasClientes flash={flash} />
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Documentos</h2>
+              <h2 className="text-lg font-semibold">Contratos por correo</h2>
               <p className="text-sm text-judo-fog/60">
                 El contrato sale ya firmado por Judo Marketing, en PDF, al correo
                 del cliente, con un enlace para que lo acepte. Su aceptación queda

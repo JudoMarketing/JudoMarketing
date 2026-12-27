@@ -8,6 +8,16 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Un solo enlace para que el cliente firme todo.** Junior: «quiero
+  enviar un link y que de ahi se complete todo». `judomarketing.net/firmar`:
+  pone su empresa y su nombre, lee cada documento hasta el final (antes no se
+  activa «He leído y acepto»), firma, ve un resumen y pasa al siguiente. Son
+  la política, el contrato y el acuerdo de acceso como administradores y
+  protección de la base de datos; el BAA solo si marca que maneja información
+  de salud. Queda en el portal, pestaña Documentos. Detalle: `docs/FIRMAR.md`.
+  - **El BAA lo contrafirma Junior en el portal,** no sale firmado solo:
+    firmarlo sin tener BAA con los proveedores sería incumplir HIPAA.
+
 - **27 dic · Flyers de Angelo para sus redes, dos estilos.** Junior pidió algo
   «breve y veneco», serio y «fuera de la caja»: «Tu negocio sin página web es
   una arepa sin relleno», con la foto de una arepa rellena con un teléfono

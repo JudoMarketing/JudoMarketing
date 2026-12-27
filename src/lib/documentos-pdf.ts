@@ -348,3 +348,163 @@ export async function generarPdf(
   pie(l, doc.getPageCount());
   return doc.save();
 }
+
+/* ── El paquete firmado desde /firmar (docs/FIRMAR.md) ─────────────── */
+
+export type PaqueteFirmado = {
+  idioma: "es" | "en";
+  codigo: string;
+  /** Pares etiqueta/valor de la portada. */
+  datos: [string, string][];
+  documentos: {
+    id: string;
+    titulo: string;
+    sub: string;
+    secciones: { titulo: string; parrafos: string[] }[];
+    huella: string;
+    /** Fechas ya formateadas, en hora del Este. */
+    abierto: string;
+    firmado: string;
+  }[];
+  firmaPng: Uint8Array;
+  nombre: string;
+  cargo: string;
+  empresa: string;
+  /** Datos del registro (IP, navegador, consentimiento). */
+  registro: [string, string][];
+  /** Fecha de la contrafirma del BAA; null si está pendiente. */
+  baaJudo: string | null;
+};
+
+const TEXTOS_PAQUETE = {
+  es: {
+    titulo: "Expediente firmado",
+    sub: "Documentos entre el Cliente y Judo Marketing",
+    lista: "Documentos de este expediente",
+    firmas: "Firmas",
+    cliente: "EL CLIENTE",
+    firmado: "Firmado electrónicamente el",
+    hora: "(hora del Este)",
+    pendiente: "Pendiente de contrafirma",
+    pendienteNota: ["Este BAA entra en vigor cuando Judo Marketing", "lo contrafirme. Hasta entonces, el sitio no", "debe recibir información de salud."],
+    registro: "Registro de la firma electrónica",
+    registroNota:
+      "Cada documento se mostró completo y el Cliente tuvo que llegar al final antes de poder aceptarlo y firmarlo. La huella SHA-256 identifica el texto exacto de cada documento.",
+    abierto: "Abierto",
+    huella: "Huella",
+  },
+  en: {
+    titulo: "Signed file",
+    sub: "Documents between the Client and Judo Marketing",
+    lista: "Documents in this file",
+    firmas: "Signatures",
+    cliente: "THE CLIENT",
+    firmado: "Signed electronically on",
+    hora: "(Eastern Time)",
+    pendiente: "Pending countersignature",
+    pendienteNota: ["This BAA takes effect when Judo Marketing", "countersigns it. Until then, the site must", "not receive health information."],
+    registro: "Electronic signature record",
+    registroNota:
+      "Each document was shown in full and the Client had to reach the end before being able to accept and sign it. The SHA-256 fingerprint identifies the exact text of each document.",
+    abierto: "Opened",
+    huella: "Fingerprint",
+  },
+};
+
+/** Parte una huella larga para que quepa en la tabla. */
+const partida = (h: string) => `${h.slice(0, 32)} ${h.slice(32)}`;
+
+export async function generarPaquete(p: PaqueteFirmado): Promise<Uint8Array> {
+  const t = TEXTOS_PAQUETE[p.idioma];
+  const doc = await PDFDocument.create();
+  doc.setTitle(`${t.titulo} · ${p.empresa} · ${p.codigo}`);
+  doc.setAuthor(FIRMANTE.empresa);
+  doc.setSubject(t.sub);
+  doc.setCreator("judomarketing.net");
+  doc.setLanguage(p.idioma);
+
+  const l: Lienzo = {
+    doc,
+    pagina: null as unknown as PDFPage,
+    y: 0,
+    normal: await doc.embedFont(StandardFonts.Helvetica),
+    negrita: await doc.embedFont(StandardFonts.HelveticaBold),
+    cursiva: await doc.embedFont(StandardFonts.TimesRomanItalic),
+    titulo: t.titulo,
+    codigo: p.codigo,
+    numero: 0,
+  };
+  const trazoJudo = await doc.embedPng(Buffer.from(FIRMA_PNG_BASE64, "base64"));
+  const trazoCliente = await doc.embedPng(p.firmaPng);
+
+  // Portada
+  nuevaPagina(l);
+  parrafo(l, t.titulo, { fuente: l.negrita, tam: 20, despues: 2 });
+  parrafo(l, t.sub, { tam: 10.5, color: GRIS, despues: 14 });
+  tablaDatos(l, p.datos);
+  parrafo(l, t.lista, { fuente: l.negrita, tam: 11.5, color: MORADO, despues: 4 });
+  tablaDatos(l, p.documentos.map((d, i) => [`${i + 1}`, `${d.titulo}. ${t.firmado} ${d.firmado} ${t.hora}`] as [string, string]));
+
+  const anchoCol = (ANCHO_TEXTO - 24) / 2;
+  for (const d of p.documentos) {
+    l.titulo = d.titulo;
+    nuevaPagina(l);
+    parrafo(l, d.titulo, { fuente: l.negrita, tam: 17, despues: 2 });
+    parrafo(l, d.sub, { tam: 10, color: GRIS, despues: 12 });
+    for (const s of d.secciones) {
+      asegurar(l, 44);
+      parrafo(l, s.titulo, { fuente: l.negrita, tam: 11.5, color: MORADO, despues: 3 });
+      for (const texto of s.parrafos) clausula(l, texto);
+      l.y -= 4;
+    }
+
+    asegurar(l, ALTO_FIRMA + 40);
+    l.y -= 6;
+    parrafo(l, t.firmas, { fuente: l.negrita, tam: 11.5, color: MORADO, despues: 8 });
+    const y = l.y;
+    const cuandoJudo = d.id === "baa" ? p.baaJudo : d.firmado;
+    if (cuandoJudo) {
+      bloqueFirma(l, MARGEN, anchoCol, "JUDO MARKETING", { trazo: trazoJudo }, [
+        { texto: FIRMANTE.nombre, fuente: l.negrita },
+        { texto: FIRMANTE.cargo },
+        { texto: `${t.firmado} ${cuandoJudo}`, color: GRIS, tam: 8 },
+      ]);
+    } else {
+      bloqueFirma(
+        l,
+        MARGEN,
+        anchoCol,
+        "JUDO MARKETING",
+        { texto: t.pendiente, color: GRIS, tam: 12 },
+        t.pendienteNota.map((texto) => ({ texto, color: GRIS, tam: 8 }))
+      );
+    }
+    l.y = y;
+    const nombreLineas = envolver(sanear(p.nombre), l.negrita, 9, anchoCol).slice(0, 2);
+    const cargoLineas = envolver(sanear(`${p.cargo} · ${p.empresa}`), l.normal, 9, anchoCol).slice(0, 3);
+    bloqueFirma(l, MARGEN + anchoCol + 24, anchoCol, t.cliente, { trazo: trazoCliente }, [
+      ...nombreLineas.map((texto) => ({ texto, fuente: l.negrita })),
+      ...cargoLineas.map((texto) => ({ texto })),
+      { texto: `${t.firmado} ${d.firmado}`, color: GRIS, tam: 8 },
+    ]);
+    l.y = y - ALTO_FIRMA;
+  }
+
+  // Registro de la firma
+  l.titulo = t.registro;
+  nuevaPagina(l);
+  parrafo(l, t.registro, { fuente: l.negrita, tam: 15, despues: 6 });
+  parrafo(l, t.registroNota, { tam: 9.5, color: GRIS, despues: 12 });
+  tablaDatos(l, p.registro);
+  for (const d of p.documentos) {
+    parrafo(l, d.titulo, { fuente: l.negrita, tam: 10.5, color: MORADO, despues: 6 });
+    tablaDatos(l, [
+      [t.abierto, `${d.abierto} ${t.hora}`],
+      [t.firmado.split(" ")[0], `${d.firmado} ${t.hora}`],
+      [t.huella, partida(d.huella)],
+    ]);
+  }
+
+  pie(l, doc.getPageCount());
+  return doc.save();
+}

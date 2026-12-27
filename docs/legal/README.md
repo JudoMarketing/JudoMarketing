@@ -46,6 +46,11 @@ configuración compatible, con costo), límite de responsabilidad (12 meses de
 cuotas), indemnidad, disponibilidad y terceros, ley de Florida y Miami-Dade,
 firma electrónica (E-SIGN y ley de Florida) y acuerdo completo.
 
+**El enlace único para firmar** (27 dic 2026): `judomarketing.net/firmar`. El
+cliente pone sus datos, lee y firma la política, el contrato, el acuerdo de
+acceso y protección de datos y, si maneja información de salud, el BAA. Los
+textos están en `src/content/firmar.ts`; todo lo demás, en `docs/FIRMAR.md`.
+
 **El maestro es el TypeScript:** el PDF se arma en el servidor al pulsar
 «Enviar» (`src/lib/documentos-pdf.ts`, con pdf-lib), con los datos del
 cliente ya puestos. No hay PDF estático que regenerar. La firma de Junior que
