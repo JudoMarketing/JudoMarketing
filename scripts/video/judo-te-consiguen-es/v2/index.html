@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>¿Te consiguen? · v2</title><style>
+@font-face{font-family:P;font-weight:700;src:url(Poppins-Bold.ttf)}@font-face{font-family:P;font-weight:600;src:url(Poppins-SemiBold.ttf)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#0c0620;font-family:P}
+svg.q{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
+.tel{position:absolute;left:0;top:0;overflow:hidden;background:#111;transform-origin:0 0;display:none}.tel img{position:absolute;left:0;top:0;width:390px}
+#logo{position:absolute;display:none;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 10px 26px rgba(0,0,0,.35))}
+#grano{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay}
+
+/* propuestas: ?estilo=noche | papel | linea */
+.noche #A,.noche #B{filter:url(#duo)}
+.papel #A path,.papel #A rect,.papel #A circle,.papel #A ellipse,.papel #B path,.papel #B rect,.papel #B circle{filter:drop-shadow(0 3px 2.5px rgba(30,12,60,.42))}.papel #grano{opacity:.3}
+.linea #A path:not([fill="none"]):not([filter]),.linea #A circle:not([filter]),.linea #A rect:not([filter]):not([rx="0"]){stroke:#2a1450;stroke-width:2.4px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.linea #A,.linea #B{filter:url(#lin)}
+</style></head><body><svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .5 .17 0 0 .33 .5 .17 0 0 .33 .5 .17 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".05 .27 .56 .93 1"/><feFuncG type="table" tableValues=".02 .08 .26 .68 .93"/><feFuncB type="table" tableValues=".17 .55 .93 .72 .72"/></feComponentTransfer></filter>
+<filter id="lin" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="saturate" values="1.1" result="s"/><feComponentTransfer in="s" result="cl"><feFuncR type="linear" slope=".84" intercept=".16"/><feFuncG type="linear" slope=".84" intercept=".15"/><feFuncB type="linear" slope=".84" intercept=".15"/></feComponentTransfer></filter></svg><svg class="q" id="A" viewBox="0 0 1080 1920"></svg>
+<div class="tel" id="tel"><img id="i0" src="img/pachy-menu.png"><img id="i1" src="img/pachy-pincho.png"><img id="i2" src="img/osadia-inicio.png"><img id="i3" src="img/osadia-bolso.png"></div>
+<img id="logo" src="img/logo.png"><svg class="q" id="B" viewBox="0 0 1080 1920"></svg><canvas id="grano" width="1080" height="1920"></canvas><svg class="q" id="C" viewBox="0 0 1080 1920"></svg>
+<script src="piezas.js"></script><script src="florida.js"></script><script src="tiempos.js"></script><script src="lib.js"></script><script src="esc-a.js"></script><script src="esc-b.js"></script><script src="esc-c.js"></script><script src="pinta.js"></script></body></html>

@@ -1,0 +1,6 @@
+voz/*.mp3
+voz/*.wav
+musica/*.mp3
+salida/
+*.wav
+voz/t.f32

@@ -1,45 +1,41 @@
-# Guion v4 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
+# Guion v5 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-29.7 s · 1080 x 1920 · 3D · voz «Junior v2» · 100 golpes por minuto. Todos los
-cortes caen en el golpe o en su mitad. 141 sílabas: unos 25 s de voz.
+30.0 s · 1080 x 1920 · vectores con profundidad · voz «Junior v2» · canción a 101
+golpes por minuto. **Ⓝ = cambió desde el borrador 1.**
 
-**La idea:** cada clic abre el mundo siguiente. Adentro va la historia de Don
-Toño, un barbero bueno al que nadie encuentra. La energía sube hasta la
-publicidad, revienta en blanco y cae en calma en la tiendita.
+| # | Seg. | Voz | Texto en pantalla | Lo que se ve | Sonido |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.0 a 3.3 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | «barbería Don Toño» en la búsqueda; «Don Toño no aparece en internet» | Ⓝ Don Toño saluda **adentro** de su barbería, por la ventana y con las luces apagadas. Las barberías de al lado, encendidas. Una clienta pasa de largo mirando el teléfono | Teclas, y un golpe sordo cuando no aparece |
+| 2 | 3.3 a 7.4 | El boca a boca es poderoso. Con tu web, tienes más y mejor presencia. | Cinco estrellas: Excelente, Volveré, 10 de 10 | Ⓝ Uno le habla al oído a otra; se vuelven fichas de dominó y van cayendo. Con «tu web» aparece la página de Don Toño y las reseñas se inflan **poco a poco**, sin alejar la cámara | Fichas en fila y globos que se inflan |
+| 3 | 7.4 a 11.3 | Comprar por mensajitos cansa. Dales un menú así, o una tienda así. | ¿Precio? ¿Hay talla M? ¿Sigues ahí? «Tienda de ejemplo» | Ⓝ Un vendedor de noche, tapado de mensajes. Después el menú real de Pachy Pinchos entre brasas y luces, y el teléfono gira a Osadía en una boutique | Mensajes que se apilan y cuatro clics |
+| 4 | 11.3 a 15.7 | ¿Das citas? Que no te dejen vestido y alborotado. Con recordatorios, no se les olvida. | «¿Das citas?», «Oye, disculpa, se me olvidó que hoy teníamos una cita pautada», «Recordatorio: tu cita es a las 3:00» | Ⓝ Solo el texto y un calendario cayendo. Entra el salón de uñas: ella espera con las 3:00 encima y la silla vacía; al lado otra sí está haciendo uñas. Llega la disculpa y las flores se duermen. Se prende el **bombillito**, suena el recordatorio, llega la clienta y las flores reviven | La música se apaga; el bombillo hace clic y vuelve |
+| 5 | 15.7 a 19.3 | Ⓝ ¿Tu negocio no está alcanzando suficiente? Prueba la publicidad en redes. | El anuncio de Don Toño | Ⓝ **El problema primero:** la barbería apagada y la gente pasando sin mirar. Con «publicidad» se prende todo, el anuncio les llega al teléfono y voltean | Pasos solos, y un interruptor grande |
+| 6 | 19.3 a 23.2 | Ⓝ Con Judito Ads, te regalamos catorce días. Así fue como llegué a ti. | Judito Ads, 14 días gratis. «Después, 40 USD al mes, más lo que pagas a Meta». «Llegué a ti por menos de $0.10 USD, por persona que ve el anuncio» | Caen 5 dólares por día: el mecanismo de abajo despierta y los teléfonos se van prendiendo. Día 1, 2, 3 y de ahí volando hasta el día 30 (+10), que lo deja todo blanco | Monedas y engranajes cada vez más rápido, y silencio |
+| 7 | 23.2 a 25.2 | Te hacemos el sistema. Tú, a atender. | Aviso: «Tu competencia no tuvo la suerte de encontrarse con nosotros» | Ⓝ Consultorio dental completo: paciente con la boca abierta, lámpara, radiografía, y el aviso de madera con marco dorado. La cámara sale y se ve la sala de espera llena, cada quien con su hora encima | Música tranquila y campanita |
+| 8 | 25.2 a 30.0 | Ⓝ Pide tu propia página web. Esta promo está solo en este video. | Ⓝ «Pide tu propia página web», judomarketing.net, «Promo solo de este video, para Venezuela y Colombia», «Estos no son nuestros precios regulares», 66 W Flagler St, Suite 900, Miami, FL 33130 | Ⓝ El logo grande y limpio sobre la Florida en relieve, con el punto latiendo en Miami | Un clic y la canción se despide |
 
-**Cambios de Junior (27 dic):** las reseñas que se inflan y revientan en la torre
-de mensajes, el mensaje de disculpa con las flores que se duermen, la inversión
-día por día hasta el blanco, y el aviso de la competencia dentro de la tienda.
+## Cambios de este guion
 
-| # | Seg. | Voz | Texto en pantalla | Lo que se ve | Cámara | Sonido |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0.0 a 3.3 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | TE BUSCAN. ¿Y TE CONSIGUEN? | Barra de búsqueda de vidrio con «barbería Don Toño» casi escrita; la mano redonda hunde la última tecla. Suben tres tienditas encendidas, una por golpe. En la cuarta ranura, a oscuras, Don Toño saluda y nadie lo ve | Acercamiento continuo hasta Don Toño | Tecla gruesa, tres encajes a ritmo, y el cuarto es un clic seco sin luz |
-| 2 | 3.3 a 6.3 | El boca a boca es poderoso. Con tu web, más. | ★★★★★ | Del teléfono sale una reseña de cinco estrellas y se infla como globo. Sale otra, y otra, cada vez más rápido, hasta que no caben y se aprietan unas con otras. En el último golpe revientan | Retrocede mientras crecen, como si empujaran la cámara | Infladas de goma que suben de tono, un instante de silencio y un «pop» redondo |
-| 3 | 6.3 a 8.4 | Comprar por mensajitos cansa. | ¿PRECIO? ¿TALLA? ¿HAY? | Del reventón caen los mensajes: todos escriben a la vez. Se apilan en una torre que se tambalea, con «Escribiendo…» rebotando arriba. La torre cae ordenada en una bandeja que se cierra: es un teléfono | Baja con la caída | Plops en cascada y una tapa que cierra |
-| 4 | 8.4 a 10.8 | Dales un menú así. Tocan y piden. | TOCAN Y PIDEN | El menú real de Pachy Pinchos en un teléfono sobre brasas y humo. «Escoger y añadir», «Añadir · $7.00», y un pincho de juguete cae en la parrilla con cada toque | El teléfono se mece y se acerca, siempre de frente | Dos clics y brasas muy bajas |
-| 5 | 10.8 a 13.2 | O una tienda así. Compran de una. | COMPRAN DE UNA. Chico: «Tienda de ejemplo» | El teléfono da la vuelta y es Osadía, con el bolso real. Toca «Comprar» y el bolso baja a su caja con papel de seda. La tapa asienta sacando el aire | Sigue el giro y baja con la caja | Papel de seda y tapa imantada |
-| 6 | 13.2 a 16.5 | ¿Das citas? Que no te dejen vestido y alborotado. | Solo la burbuja: «Oye, disculpa, se me olvidó que hoy teníamos una cita pautada 🙏» | Don Toño se termina de poner el esmoquin, se acomoda el lazo y agarra el ramo. Vibra el teléfono y sale una burbuja enorme que casi lo empuja. Las flores se van durmiendo, tristes, una por una, y a él se le cae el lazo | Se acerca a la cara y baja con las flores | La música se apaga, vibración, y cada flor que se duerme es una notica que baja |
-| 7 | 16.5 a 18.9 | Ven horario, precio y reservan. | HORARIO, PRECIO Y LISTO | Tres bloques de madera se hunden a ras: «Corte y barba · 10 USD», «11:30», «Reservar». La cita cae en dos calendarios, «El tuyo» y «El de tu cliente», y las flores se despiertan de golpe | Diagonal suave y quieta mientras se lee | Tres clics cada vez más graves, encaje doble y vuelve el ritmo |
-| 8 | 18.9 a 23.7 | Judito Ads, catorce días gratis. Así llegué a ti, por menos de diez centavos. | ¿PUBLICIDAD? JUDITO ADS: 14 DÍAS GRATIS, y después LLEGUÉ A TI POR MENOS DE $0.10 USD. Fijo: «Después, 40 USD al mes, más lo que pagas a Meta». Contador: DÍA 1, 2, 3… 30 | La barbería por dentro, como un reloj parado y lleno de polvo. Cae una moneda, «DÍA 1 · +5 USD»: el mecanismo despierta y se prende una luz. «DÍA 2 · +5»: más luces, gira más rápido. «DÍA 3 · +5». Luego llueven las monedas, todo gira y brilla más y más, y cae «DÍA 30 · +10»: la luz lo llena todo hasta quedar blanco | Entra al mecanismo y se acerca cada vez más rápido | Moneda y engranaje en cada golpe, se dobla la velocidad, sube un tono largo y, en el blanco, silencio |
-| 9 | 23.7 a 26.7 | Te hacemos el sistema. Tú, a atender. | El aviso en la pared: «Tu competencia no tuvo la suerte de encontrarse con nosotros» | El blanco baja y es la luz de la mañana en la tiendita, como si nada. Don Toño atiende tranquilo, entra gente, el cliente del pincho espera sentado. Detrás, el avisito colgado | Entra despacio por la puerta y se acerca al aviso | Campanita de la puerta, tijera suave y la música en su versión más tranquila |
-| 10 | 26.7 a 29.7 | Entra a judomarketing punto net. | ENTRA · judomarketing.net · 66 W Flagler St, Suite 900, Miami | La barra del principio, ya con la dirección web. Detrás, Florida en relieve, vidrio violeta con luz por debajo. En Miami late un punto, sutil pero presente | Planea sobre la península y se queda quieta los últimos 2 s | Última tecla, igual a la primera, y un acorde que se abre |
+- **Siempre un problema antes de la solución** (Junior, 27 dic): por eso la escena
+  5 va antes de Judito Ads.
+- «Precios reales» quedó como «precios regulares»: si decimos que un precio no es
+  real, parece un engaño. Dice lo mismo sin esa duda.
+- La línea de la promo va en el cierre, lejos de los 40 USD de Judito Ads, para que
+  nadie crea que ese es el precio en promoción.
 
-## Por qué la cita va antes que la solución
+## Música, voz y figuras (de dónde salen)
 
-Si el cliente se olvida **después** de reservar, parece que nuestro sistema falló.
-Por eso primero pasa el plantón (escena 6) y después aparece la página con los
-dos calendarios (escena 7), y las flores se despiertan.
-
-## Cuidados de estas escenas
-
-- **Reseñas:** globos con estrellas y frases cortas («Excelente», «Volveré»), sin
-  logo ni diseño de Google. Nada de nombres ni fotos de personas.
-- **El blanco:** la luz sube una sola vez y sin parpadeos, en 0.6 s, y baja suave.
-  Las monedas rápidas suman luz; no la prenden y apagan.
-- **La inversión:** se ve luz y movimiento, nunca ventas ni ganancias. El dinero
-  va en USD.
-- **El aviso:** entra en cuadro desde 24.2 s, grande y quieto, para que dé tiempo
-  de leerlo.
+- **Canción:** «Midnight Cruiser», de Zane Little, disco *New Peach Radio*. CC0
+  1.0 (dominio público, sirve para anuncios), marcada como hecha sin IA:
+  https://freemusicarchive.org/music/zane-little/new-peach-radio/midnight-cruiser/
+- **Segunda opción:** «Detour», del mismo disco y con la misma licencia.
+- **Figuras:** Humaaans, de Pablo Stanley (CC0), con rostros, manos, escenarios y
+  objetos dibujados aquí. **Mapa:** U.S. Census Bureau (dato público).
+- La voz y las canciones no se suben al repositorio (`.gitignore`). Para volver a
+  hacerlo: `python3 voz.py`, `python3 sonido.py salida/mezcla-1.wav` y
+  `node ver.cjs tramo carpeta 0 900`.
+- **Propuestas visuales:** el mismo video cambia de estilo con `?estilo=noche`,
+  `?estilo=papel` o `?estilo=linea`.
 
 ## Los cinco ganchos (sobre 14)
 
@@ -65,8 +61,8 @@ venezolanos.
   y llega antes al problema. El gancho D lo conserva casi igual.
 - **«Escribir por WhatsApp es tedioso» pasa a «comprar por mensajitos cansa»:**
   no nombra la marca y no suena a regaño para quien vende así.
-- **«Con notificaciones»:** en la escena 7 se ve la cita caer en los dos calendarios. No se
-  promete un mensaje de texto, que falta probar.
+- **«Con recordatorios»:** el calendario de Google avisa por correo y en el
+  teléfono (comprobado en el código). No se promete un mensaje de texto, que falta probar.
 
 ## Datos que se pueden afirmar
 

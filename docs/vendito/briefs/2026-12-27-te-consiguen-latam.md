@@ -1,4 +1,4 @@
-# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v4 (borrador 1 en `borrador/`)
+# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v5 (borrador 2 en `v2/`)
 
 - **Pedido de Junior (27 dic 2026, resumido):** publicidad paga para redes en
   Venezuela y Colombia, sobre landing pages, que empiece por un problema: «ya
@@ -13,6 +13,10 @@
   Florida de fondo con el punto, sutil pero presente. Tres auditores: audio,
   video y final.
 - **Objetivo:** que toquen el anuncio y entren a judomarketing.net.
+- **Cambios del 27 dic (borrador 2):** vectores de adulto en vez de 3D, canción
+  real, siempre un problema antes de la solución, salón de uñas y consultorio
+  con ambiente, y el cierre con la promo solo para Venezuela y Colombia: que
+  pidan su propia página web.
 - **Para quién:** dueño de un negocio pequeño en Venezuela o Colombia que vive
   de recomendados y de contestar mensajes: comida, tienda, barbería, spa.
 - **Su dolor:** «me recomiendan, pero se me va el día contestando precio, talla
@@ -20,11 +24,11 @@
 - **La promesa:** una página donde el cliente ve, toca y compra o reserva solo.
 - **La prueba:** dos páginas reales hechas por Judo, navegadas en pantalla.
 - **La oferta y el llamado:** entrar a judomarketing.net. Un solo llamado.
-- **Formato:** vertical 1080 x 1920, 29.7 s (100 golpes por
-  minuto), 3D, voz «Junior v2», español.
+- **Formato:** vertical 1080 x 1920, 30 s (101 golpes por
+  minuto), vectores con profundidad, voz «Junior v2», español.
 - **Lo que no se dice:** «clientes a $0.10» (sí «así llegué a ti por menos de diez centavos»),
   «gratis» a secas para el website, promesas de ventas, precios sin confirmar.
-- **Por confirmar:** a qué página lleva el botón, el reporte del costo por
+- **Por confirmar:** el precio de la promo y hasta cuándo vale, a qué página lleva el botón, el reporte del costo por
   resultado, cómo paga un cliente desde Venezuela.
 
 ## Ángulos
