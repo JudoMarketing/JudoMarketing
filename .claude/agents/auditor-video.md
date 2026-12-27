@@ -59,6 +59,19 @@ Lee cada hoja con Read. Mira cada cuadro, no solo el primero de la hoja.
   escena, es una falla.
 - Rastros: manchas de color, objetos a medio cargar, fondos vacíos o negros.
 
+**Páginas reales dentro de un teléfono o de un ambiente** (Junior, 27 dic 2026)
+- La página se ve como es: sin deformarse, sin fotos rotas, sin mapas de Google
+  ni datos de personas, y con letra que se lee en lo que importa.
+- El dedo o el cursor toca **dentro** del botón, el botón responde y la pantalla
+  que sigue es la que de verdad sale al tocarlo.
+- El ambiente acompaña y no tapa: nada pasa por delante del botón que se toca.
+
+**Movimiento que da gusto mirar**
+- La cámara no arranca ni frena en seco: mira la distancia entre cuadros al
+  empezar y al terminar cada viaje. Tampoco tiembla ni cambia de rumbo sin motivo.
+- Lo que encaja, encaja: sin huecos, sin meterse, con peso y un rebote pequeño.
+- Ningún tramo de más de 1.5 s sin que se mueva algo, salvo la tarjeta final.
+
 **Texto en pantalla y subtítulos**
 - Contraste bajo (letra clara sobre algo claro, lila sobre lila), palabras
   tapadas por objetos, etiquetas que se tapan entre sí.

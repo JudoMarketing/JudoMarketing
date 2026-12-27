@@ -8,6 +8,22 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Judo Marketing: anuncio para Venezuela y Colombia.** Publicidad
+  paga de 30 segundos o menos sobre landing pages. Empieza por el problema: «ya
+  sabemos que das buen servicio, pero si te buscan por internet, ¿te consiguen?».
+  Con el menú de Pachy Pinchos y Osadía navegándose dentro de un ambiente, no a
+  pantalla completa; citas con el chiste de que no te dejen plantado; JuditoADS
+  gratis 14 días (en este anuncio sí va, porque él lo pidió); «tu competencia no
+  tuvo la suerte de toparse con nosotros». Tipo venezolano, informativo, 3D
+  cinematográfico, zooms, movimiento suave, clics ASMR y ritmo: «quiero que vivan
+  una experiencia». Cierre: judomarketing.net, la dirección y un mapa de Florida
+  con el punto, «sutil pero presente». Guion en
+  `scripts/video/judo-te-consiguen-es/guion.md`, por aprobar.
+
+- **27 dic · Tres auditores por video: audio, video y final.** «Crea 3
+  auditores, uno de audio, el otro de video y uno final». `auditor-audio` y
+  `auditor-final` son nuevos; `auditor-video` ya existía y se amplió.
+
 - **27 dic · Delivery Rush vanes: «Va en van» aprobado y publicado.** «Perfecto
   ese video. Ya no le hagamos más nada, ya lo usé». Queda cerrado: no se toca ni
   se proponen cambios.
