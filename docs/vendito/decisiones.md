@@ -19,6 +19,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     3D sobre anillos de luz. Todo precio lleva al lado lo que no incluye.
     El website completo de Venezuela incluye portal de administrador, base de
     datos, tienda virtual y sistema de contabilidad (Junior, 27 dic).
+    JuditoADS tiene su propia placa: «no dejes fuera judito ads, que es un
+    administrador de publicidad paga en redes sociales».
   - **La pantalla muestra trabajo real** (Junior, 27 dic: «se ve como un sitio
     barato. muestra algo mas elaborado como al nivel de lo que hacemos»): va
     Prime Imports & Motors, de San Cristóbal. En piezas de venta no se dibuja
