@@ -5,7 +5,7 @@ W, H, FPS, N = 1080, 1920, 24, 960; A = os.path.dirname(os.path.abspath(__file__
 cl = lambda x, a=0., b=1.: max(a, min(b, x)); P = lambda t, a, b: cl((t - a) / (b - a)); out = lambda k: 1 - (1 - k) ** 3; sm = lambda k: k * k * (3 - 2 * k); back = lambda k, s=1.3: 0 if k <= 0 else 1 if k >= 1 else 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2
 FU = {}
 def F(s, p='Bold'): return FU.setdefault((s, p), ImageFont.truetype(f'{A}/Poppins-{p}.ttf', s))
-VOZ = json.loads(open(f'{A}/tiempos.js').read().split('window.VOZ=')[1].split(';')[0]); GR = [[1, 2, 2, 3], [4, 2, 3, 3, 2], [2, 2, 4, 4], [2, 4, 3, 2, 4], [2, 3, 1, 3, 2], [3, 2, 2, 3, 3, 3, 2, 2], [2, 2, 3], [3, 2, 2, 2, 3]]; SUB = []
+VOZ = json.loads(open(f'{A}/tiempos.js').read().split('window.VOZ=')[1].split(';')[0]); GR = [[3, 2, 3], [4, 2, 3, 3, 2], [3, 1, 4, 4], [2, 4, 3, 2, 4], [4, 2, 3, 2], [3, 4, 6, 3, 4], [4, 3], [3, 2, 4, 3]]; SUB = []
 for e, g in zip(VOZ, GR):
     assert sum(g) == len(e), (len(e), g); i = 0
     for n in g: SUB.append(e[i:i + n]); i += n
@@ -18,10 +18,7 @@ def subt(t):
         if a <= t < b:
             j = max([k for k, w in enumerate(s) if t >= w[1] - .03] or [0])
             if (i, j) not in SC:
-                pal = [lim(w[0]) for w in s]; f = F(66); sp = 18; an = [f.getlength(p) for p in pal]; lin = [[]]; x = 0
-                for k, w in enumerate(an):
-                    if x + w > 790 and lin[-1]: lin.append([]); x = 0
-                    lin[-1].append(k); x += w + sp
+                pal = [lim(w[0]) for w in s]; f = F(66); sp = 18; an = [f.getlength(p) for p in pal]; R = list(range(len(an))); an_ = lambda l: sum(an[k] for k in l) + sp * (len(l) - 1); lin = [R] if an_(R) <= 790 else min(([R[:q], R[q:]] for q in R[1:]), key=lambda z: max(map(an_, z)))
                 c = Image.new('RGBA', (1000, 250), (0, 0, 0, 0)); d = ImageDraw.Draw(c); y = 125 - 42 * (len(lin) - 1)
                 for l in lin:
                     x = 500 - (sum(an[k] for k in l) + sp * (len(l) - 1)) / 2
