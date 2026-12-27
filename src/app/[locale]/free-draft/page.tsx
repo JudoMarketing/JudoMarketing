@@ -9,9 +9,10 @@ import "@/components/citas.css";
 
 /**
  * Borrador gratis (/free-draft y /es/borrador-gratis; Junior, 21 dic 2026):
- * el camino de quien no tiene website (src/content/caminos.ts). Formulario
- * corto en la misma página (es corto: 4 campos obligatorios), sin pago. El
- * texto sale del servidor; JSON-LD con la oferta de $0 y las migas.
+ * el camino de quien no tiene website (src/content/caminos.ts). Formulario de
+ * cinco pasos cortos en la misma página (4 datos obligatorios), sin pago, con
+ * una muestra que se arma en vivo. El texto y el primer paso salen del
+ * servidor; JSON-LD con la oferta de $0 y las migas.
  */
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -39,7 +40,7 @@ export default async function BorradorPage({ params }: { params: Promise<{ local
         inLanguage: es ? "es" : "en",
         availableLanguage: ["en", "es"],
         provider: { "@id": `${SITE_URL}/#business` },
-        areaServed: [{ "@type": "Country", name: "United States" }],
+        areaServed: ["United States", "Venezuela", "Colombia"].map((name) => ({ "@type": "Country", name })),
         offers: { "@type": "Offer", name: t.kicker, price: "0", priceCurrency: "USD", url },
       },
       {
@@ -57,21 +58,21 @@ export default async function BorradorPage({ params }: { params: Promise<{ local
 
   return (
     <div className="judo-glow">
-      <section className="svc svc-websites mx-auto max-w-3xl px-4 pt-12 pb-8 text-center sm:px-6 sm:pt-20">
+      <section className="svc svc-websites mx-auto max-w-3xl px-4 pt-8 pb-6 text-center sm:px-6 sm:pt-16 sm:pb-8">
         <span className="hero-in svc-tag">
           <Icono nombre="navegador" tamano={14} /> {t.kicker}
         </span>
-        <h1 className="hero-in mt-5 text-4xl font-bold text-balance sm:text-5xl" style={{ animationDelay: "calc(var(--tiempo) * 1)" }}>
+        <h1 className="hero-in mt-4 text-3xl font-bold text-balance sm:text-5xl" style={{ animationDelay: "calc(var(--tiempo) * 1)" }}>
           {j(t.titulo)}
         </h1>
         <p
-          className="hero-in mx-auto mt-4 max-w-xl text-lg leading-relaxed text-pretty text-judo-fog/75"
+          className="hero-in mx-auto mt-3 max-w-xl text-base leading-relaxed text-pretty sm:mt-4 sm:text-lg text-judo-fog/75"
           style={{ animationDelay: "calc(var(--tiempo) * 2)" }}
         >
           {t.intro}
         </p>
         <ul
-          className="hero-in mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-judo-fog/70"
+          className="hero-in mt-4 flex flex-wrap justify-center gap-x-3 gap-y-2 text-[13px] sm:gap-x-6 sm:text-sm text-judo-fog/70"
           style={{ animationDelay: "calc(var(--tiempo) * 3)" }}
         >
           {t.confianza.map((c) => (
@@ -82,10 +83,8 @@ export default async function BorradorPage({ params }: { params: Promise<{ local
         </ul>
       </section>
 
-      <section className="svc svc-websites mx-auto max-w-3xl px-4 pb-12 sm:px-6">
-        <div className="svc-card p-5 sm:p-8">
-          <BorradorForm locale={locale} />
-        </div>
+      <section className="svc svc-websites mx-auto max-w-6xl px-3 pb-12 sm:px-6">
+        <BorradorForm locale={locale} />
       </section>
 
       <section className="svc svc-websites mx-auto max-w-3xl px-4 pb-10 sm:px-6">

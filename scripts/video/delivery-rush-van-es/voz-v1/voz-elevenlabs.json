@@ -1,0 +1,86 @@
+{
+ "nota": "23 dic 2026: eleven_v4, voz «Junior v2», español, [confident] en todos los clips, stability 0.7, una llamada por clip con dos tomas (a, b). El guion 8 va en dos clips (08 y 09) por el frenazo.",
+ "flow_id": "JZUDQIsa1o23cCopMreo",
+ "voice_id": "IoMqoP3UZzPfpNMmlicX",
+ "model_id": "eleven_v4",
+ "stability": 0.7,
+ "clips": {
+  "01": {
+   "texto": "[confident] El camión se fue. Tu paquete, no.",
+   "sesiones": [
+    "h7KQ9XNqKWJFhCelvkJc",
+    "3JwwhITF9TtHW2jdJ3VG"
+   ]
+  },
+  "02": {
+   "texto": "[confident] Cumple una semana esperando. Nadie vino.",
+   "sesiones": [
+    "8iguFRgHyAHnmAaq5pEZ",
+    "0WAmvfP3j9fbO99JiszY"
+   ]
+  },
+  "03": {
+   "texto": "[confident] Rosa lo espera a cinco millas. Y está cerrando.",
+   "sesiones": [
+    "2WCn0OzGlavIQjm5Ii1T",
+    "2xej2Ualx3MD24ZObVKu"
+   ]
+  },
+  "04": {
+   "texto": "[confident] Tranquilo. Esa misión es nuestra.",
+   "sesiones": [
+    "DknVqzTQPD7eQ8xizgNP",
+    "GIcUtOQWSXQM7rcHtZ2O"
+   ]
+  },
+  "05": {
+   "texto": "[confident] ¿En moto? No cabe. Por eso estamos creciendo. Ya son tres vanes.",
+   "sesiones": [
+    "MsVvNFNyTqldvEH2bDqm",
+    "S82lPumzq0TzJJxEiHhB"
+   ]
+  },
+  "06": {
+   "texto": "[confident] Desde seis dólares la milla. Medley a Doral, con carga y descarga, desde cincuenta.",
+   "sesiones": [
+    "D626MBPjhqFNTazDaYjt",
+    "F8WHhmh9uBMTfWfa6ajc"
+   ]
+  },
+  "07": {
+   "texto": "[confident] Tu carga va asegurada. El ninja... casi.",
+   "sesiones": [
+    "1RfWLthF24eZ1i6HVcNg",
+    "fyLiRg8r0w5la0FQr8v2"
+   ]
+  },
+  "08": {
+   "texto": "[confident] De warehouse a warehouse. ¿Llega?",
+   "sesiones": [
+    "gPix4bMeQlWTQm56kGob",
+    "Ucs1YsjQUGdxbPJpeWOR"
+   ]
+  },
+  "09": {
+   "texto": "[confident] Hoy mismo.",
+   "sesiones": [
+    "hOYg6rGaNmigwbsmCskJ",
+    "Cy7usnM0vHXq3fY9j9ao"
+   ]
+  },
+  "10": {
+   "texto": "[confident] Misión cumplida. Esta vez vinieron todos.",
+   "sesiones": [
+    "ntKDndV1HK3YTrACkxT5",
+    "gOUP7o5KDYQlnS00cbpg"
+   ]
+  },
+  "11": {
+   "texto": "[confident] Cotiza por WhatsApp. ¿Va más lejos? Escríbenos y negociamos el costo.",
+   "sesiones": [
+    "caS8AdCRuKqPC39YGBRP",
+    "3MkqdKf3GSlqWGYZgVTX"
+   ]
+  }
+ }
+}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Ahora también lo grande</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/js/voz-t.js"></script>
+    <script src="assets/js/cortes.js"></script>
+    <script src="assets/js/subs.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three.module.js", "three/addons/": "./assets/lib/jsm/" } }
+    </script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
+      /* Marca de Delivery Rush: carbón, naranja y blanco. */
+      :root { --orange: #ff7a3d; --orange2: #e4571f; --ink: #0b0b0c; --white: #f5f5f7; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; font-family: "Poppins", sans-serif; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      /* Subtítulos: franja de y 1328 a 1490 (auditor v1: con top 1378 la segunda línea bajaba a y 1540, dentro de la zona de la app). */
+      .cap { position: absolute; left: 80px; right: 80px; top: 1328px; text-align: center; color: var(--white); font-weight: 700; font-size: 52px; line-height: 1.56; letter-spacing: -0.5px; opacity: 0;
+        text-shadow: 0 4px 0 rgba(8, 8, 10, .55), 0 0 28px rgba(8, 8, 10, .85), 0 0 4px rgba(8, 8, 10, .9); }
+      .cap .pl { background: rgba(14, 14, 16, .82); padding: 2px 18px 4px; border-radius: 24px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .cap b { color: var(--orange); font-weight: 700; white-space: nowrap; }
+      /* Titulares: stickers de la marca arriba (y 240 a 540), uno o varios por escena. */
+      .hl { position: absolute; left: 70px; right: 70px; top: 246px; display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+      .hl.tres { gap: 10px; }
+      .hl.tres .st { font-size: 54px !important; padding: 12px 28px 15px; }
+      .hl .st { display: inline-block; white-space: nowrap; font-weight: 700; font-size: 70px; line-height: 1.0; letter-spacing: 0.5px; padding: 16px 34px 20px; border-radius: 26px; color: #0b0b0c; background: var(--orange); box-shadow: 0 10px 0 #7a2a0b, 0 18px 40px rgba(0, 0, 0, .45); transform: rotate(-1.5deg); }
+      .hl .st.w { background: var(--white); color: #0b0b0c; box-shadow: 0 10px 0 #9a9aa2, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.k { background: #17171a; color: var(--white); border: 4px solid var(--orange); box-shadow: 0 10px 0 #000, 0 18px 40px rgba(0, 0, 0, .45); }
+      .hl .st.r { transform: rotate(1.5deg); }
+      /* Cierre: el teléfono va fijo sobre la escena; solo se mueve lo de atrás. */
+      #cierre { position: absolute; left: 0; right: 0; top: 236px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
+      #cierre .tj { width: 840px; background: #111114; border: 5px solid var(--orange); border-radius: 44px; padding: 18px 30px 26px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 0 #000, 0 26px 60px rgba(0, 0, 0, .5); }
+      #cierre .logo { height: 236px; width: auto; margin: -22px 0 -8px; }
+      #cierre .co { display: flex; align-items: center; gap: 18px; color: var(--white); font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; margin-bottom: 12px; }
+      #cierre .co svg { width: 58px; height: 58px; }
+      #cierre .tel { color: var(--orange); font-weight: 700; font-size: 92px; line-height: 1.16; letter-spacing: -1px; white-space: nowrap; }
+      .hl .st i { font-style: normal; font-size: 0.42em; vertical-align: middle; letter-spacing: 1px; margin-right: 8px; }
+      #cierre .web { color: rgba(255, 255, 255, .92); font-weight: 600; font-size: 38px; line-height: 1.1; margin-top: 2px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="41.37" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div id="hls"></div>
+      <div id="caps"></div>
+      <div id="cierre"><div class="tj">
+        <img class="logo" src="assets/img/logo-drf-alfa.png" alt="Delivery Rush Florida" />
+        <div class="co"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#25d366"/><path fill="#fff" d="M16 6.4a9.5 9.5 0 0 0-8.2 14.3L6.5 25.6l5-1.3A9.5 9.5 0 1 0 16 6.4zm5.5 13.4c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-6.5-5.7c-.4-.6-1.1-1.8 0-3.3.3-.4.6-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.1c.1.2.1.4 0 .5l-.8 1c-.1.2-.3.3-.1.6.9 1.5 2 2.3 3.4 3 .3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4.1.2.1.6-.1 1.1z"/></svg>COTIZA POR WHATSAPP</div>
+        <div class="tel">(305) 934-9981</div>
+        <div class="web">deliveryrushflorida.com</div>
+      </div></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const caps = document.getElementById("caps");
+      // Segundos de la voz (voz-t.js) y cortes: los cortes, en cortes.js.
+      const DUR = window.VOZ.dur, W = (c, i = 0) => window.VOZ.p[c][i][1], F = (c) => window.VOZ.p[c].at(-1)[2], S = window.S_VIDEO;
+      const CORTES_S = Object.values(S);
+      window.CORTES_X = CORTES_S; window.DUR_X = DUR;
+      // Escenas en las que la acción cae en la franja de subtítulos: [desde, hasta, top]
+      const BAJAR = [];
+      // Titulares: [desde, hasta, html]. Lo que lleva data-t entra en ese segundo (palabra de la voz).
+      const HL = [
+        [0, 1.95, `<span class="st k">SE FUE SIN ÉL</span>`],
+        [W(3, 2) - 0.05, S.mapa, `<span class="st w">AHORA TENEMOS VANES</span><span class="st r" data-t="${W(3, 5)}">PARA PAQUETES GRANDES</span>`],
+        [S.mapa, S.cabe, `<span class="st k">ROSA</span><span class="st w r" data-t="${W(4, 3) - 0.05}">A 5 MILLAS</span>`],
+        [W(5, 1) + 0.16, S.palomitas, `<span class="st k">EN MOTO, NO</span><span class="st k r" data-t="${W(5, 3) + 0.24}">EN AUTO, NO</span><span class="st" data-t="${W(6, 1)}">EN VAN, SÍ</span>`],
+        [W(7, 3) - 0.05, S.nevera, `<span class="st" style="font-size:58px">EN MIAMI TÚ OFERTAS</span><span class="st r" style="font-size:88px" data-t="${W(7, 5) - 0.05}">DESDE $6 LA MILLA</span><span class="st w" style="font-size:48px" data-t="${W(7, 6)}">+ $10 CARGA&nbsp;&nbsp; + $10 DESCARGA</span>`, "precio"],
+        [S.nevera, W(8, 3) - 0.05, `<span class="st w">¿COMPRASTE ALGO GRANDE?</span>`],
+        [W(8, 3) - 0.05, S.buzon, `<span class="st">DEL WAREHOUSE A TU CASA</span>`],
+        [S.buzon, W(9, 9) - 0.08, `<span class="st w">¿VENDES COSAS GRANDES?</span>`],
+        [W(9, 9) - 0.08, S.calle, `<span class="st">PIENSA EN NOSOTROS</span>`],
+        [W(10, 4) - 0.05, S.nave, `<span class="st">ENTREGA EL MISMO DÍA</span>`],
+        [S.nave, S.camion, `<span class="st w">MISIÓN CUMPLIDA</span>`],
+        [S.camion, S.lejos, `<span class="st w">EL CAMIÓN SÍ ESPERÓ</span>`],
+        [S.lejos, S.trato, `<span class="st w">¿VA MÁS LEJOS?</span><span class="st k r" id="millas" style="width:470px;text-align:center">0 MILLAS</span><span class="st" style="font-size:92px" data-t="${S.lejos + 1.2}"><i>EJEMPLO</i> $700</span>`, "precio"],
+        [S.trato, S.cierre, `<span class="st">NEGOCIAMOS</span>`],
+        [DUR - 0.36, DUR + 1, `<span class="st k">SE FUE SIN ÉL</span>`], // empalma con el cuadro 0
+      ];
+      const hls = document.getElementById("hls");
+      HL.forEach(([a, z, html, cls]) => {
+        const el = document.createElement("div");
+        el.className = "hl" + (cls ? " " + cls : (html.match(/class="st/g) || []).length > 2 ? " tres" : ""); el.innerHTML = html; hls.appendChild(el);
+        // El gancho ya está en pantalla en el cuadro 0.
+        if (a === 0) el.style.opacity = 1;
+        else tl.fromTo(el, { opacity: 0, scale: 0.85, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(1.6)" }, a + 0.05);
+        el.querySelectorAll("[data-t]").forEach((p) => {
+          tl.fromTo(p, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.4)" }, parseFloat(p.dataset.t));
+        });
+        if (z < DUR) tl.to(el, { opacity: 0, duration: 0.12, ease: "power1.in" }, z - 0.12);
+      });
+      // Ningún titular más ancho que 826 px (x 920 con la rotación): se achica la letra si hace falta (después de cargar Poppins).
+      // La línea de tiempo se registra al final, ya con la letra medida (lint de HyperFrames).
+      document.fonts.ready.then(() => {
+        document.querySelectorAll(".hl .st").forEach((st) => {
+          const w = st.offsetWidth;
+          const cs = getComputedStyle(st), fs = parseFloat(cs.fontSize);
+          const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+          // Ancho total (con el relleno) de 826 px como máximo: así no pasa de x 920 ni girado.
+          if (w > 826) st.style.setProperty("font-size", Math.floor(fs * (826 - pad) / (w - pad)) + "px", "important");
+        });
+        window.__timelines["main"] = tl;
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      });
+
+      const T = (window.SUBS || []).map((s, i, all) => {
+        const next = all[i + 1];
+        let t0 = s.t0;
+        let end = !next ? s.t1 + 0.3 : next.clip === s.clip ? next.t0 : Math.min(s.t1 + 0.6, next.t0);
+        for (const c of CORTES_S) {
+          if (t0 < c && c - t0 <= 0.3) t0 = c + 0.05;
+          else if (t0 < c && c - t0 <= 0.6) continue;
+          if (t0 < c && end > c) end = c;
+        }
+        return { s, t0, end };
+      });
+      T.forEach((a, i) => {
+        const b = T[i + 1];
+        if (b && b.t0 - a.end > 0 && b.t0 - a.end < 0.15 && !CORTES_S.some((c) => c >= a.end - 0.01 && c <= b.t0)) a.end = b.t0;
+      });
+      // Misma frase seguida: corte limpio, sin cuadro vacío ni mezcla.
+      // Auditor v1: «…o ella.» quedaba 2 cuadros sobre la escena nueva; nunca se pega a través de un corte.
+      const pegado = (i) => i + 1 < T.length && Math.abs(T[i + 1].t0 - T[i].end) < 0.06 && !CORTES_S.some((c) => c > T[i].t0 + 0.01 && c <= T[i + 1].t0 + 0.01);
+      T.forEach(({ s, t0, end }, i) => {
+        const el = document.createElement("div");
+        el.className = "cap";
+        const b = BAJAR.find(([a, z]) => t0 >= a && t0 < z);
+        if (b) el.style.top = b[2] + "px";
+        el.innerHTML = `<span class="pl">${s.txt.replace(/\*([^*]+)\*/g, (_, w) => `<b>${w}</b>`)}</span>`;
+        caps.appendChild(el);
+        if (i > 0 && pegado(i - 1)) tl.set(el, { opacity: 1, y: 0, scale: 1 }, t0);
+        else tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, t0);
+        if (pegado(i)) tl.set(el, { opacity: 0 }, T[i + 1].t0);
+        else tl.to(el, { opacity: 0, y: -8, duration: 0.1, ease: "power1.in" }, Math.max(t0 + 0.2, end - 0.14));
+      });
+      // Cierre: entra con la escena y se va en los últimos 0.3 s, para empalmar con el cuadro 0.
+      tl.fromTo("#cierre", { opacity: 0, scale: 0.9, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, S.cierre + 0.08);
+      // El teléfono late cuando la voz dice «WhatsApp».
+      tl.to("#cierre .tj", { scale: 1.05, duration: 0.14, ease: "power2.out" }, W(15, 8)).to("#cierre .tj", { scale: 1, duration: 0.3, ease: "power2.inOut" }, W(15, 8) + 0.14);
+      tl.to("#cierre", { opacity: 0, duration: 0.14, ease: "power1.in" }, S.bucle - 0.16);
+      tl.set({}, {}, DUR);
+    </script>
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>

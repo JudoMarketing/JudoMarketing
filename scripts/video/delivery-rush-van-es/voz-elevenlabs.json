@@ -1,0 +1,107 @@
+{
+ "nota": "23 dic 2026, guion v8: eleven_v4, voz «Junior v2», español, [confident], stability 0.7, una llamada por clip con dos tomas (a, b). La voz del guion v7 está en voz-v1/.",
+ "flow_id": "JZUDQIsa1o23cCopMreo",
+ "voice_id": "IoMqoP3UZzPfpNMmlicX",
+ "model_id": "eleven_v4",
+ "stability": 0.7,
+ "clips": {
+  "01": {
+   "texto": "[confident] El camión se fue. Tu paquete grande se quedó.",
+   "sesiones": [
+    "0g3bUGojQPmAanfRAY2A",
+    "ojFBbZZrVxikO2l3RoTW"
+   ]
+  },
+  "02": {
+   "texto": "[confident] No te preocupes.",
+   "sesiones": [
+    "LM2SMNK3mDQiwxots2QP",
+    "1dWNtlvYok5Feg2JMXQ4"
+   ]
+  },
+  "03": {
+   "texto": "[confident] Delivery Rush ahora tiene vanes para lo grande.",
+   "sesiones": [
+    "SYHftNGnRxOrLUCoohoU",
+    "jk5RMs1QCQp29oeXxZJ9"
+   ]
+  },
+  "04": {
+   "texto": "[confident] Rosa lo espera a cinco millas.",
+   "sesiones": [
+    "hSf7RFiy6hxNIFPKP4sN",
+    "CTUCfk4utRxSJYWuyvWj"
+   ]
+  },
+  "05": {
+   "texto": "[confident] ¿En moto? ¿En auto? Antes no podíamos.",
+   "sesiones": [
+    "c41zsovvFEFY9My1vdNR",
+    "rQF9kaHWrEXXKLCUnttn"
+   ]
+  },
+  "06": {
+   "texto": "[confident] En van, ahora sí.",
+   "sesiones": [
+    "VXaIJdAoRfIFIiQ3ASFD",
+    "cjp2ZHBdHXuFnH27vRDF"
+   ]
+  },
+  "07": {
+   "texto": "[confident] Económico y responsable: tú ofertas, desde seis dólares la milla.",
+   "sesiones": [
+    "vvyY9EkLBHOuYG6ps2ee",
+    "8Edma7hoGupf04FFYgmU"
+   ]
+  },
+  "08": {
+   "texto": "[confident] ¿Compraste una nevera? Del warehouse a tu casa.",
+   "sesiones": [
+    "Dlc5s4q41DB30nErK3cT",
+    "EbfKKBA5QMnK2SMeK0dL"
+   ]
+  },
+  "09": {
+   "texto": "[confident] ¿Tu compañía vende cosas grandes y no tiene delivery? Piensa en nosotros.",
+   "sesiones": [
+    "aEmcr6C8FYn9hcX9AkDO",
+    "4DQkAfQMm6OEMWaReMFv"
+   ]
+  },
+  "10": {
+   "texto": "[confident] ¿Y el de Rosa? El mismo día.",
+   "sesiones": [
+    "71AgutRoynyMZruGfDub",
+    "h4tDa5sMidGIeHu75Cib"
+   ]
+  },
+  "11": {
+   "texto": "[confident] Misión cumplida.",
+   "sesiones": [
+    "4epvKK96oj6t4xrDdofq",
+    "hKyrBby2YO4e3ZXeMTbf"
+   ]
+  },
+  "12": {
+   "texto": "[confident] Y este camión sí esperó.",
+   "sesiones": [
+    "p7B7bkcKicPGimu4xjmp",
+    "SZMGHKSVgSrvbTUhDW91"
+   ]
+  },
+  "13": {
+   "texto": "[confident] ¿Va más lejos? Negociamos. Cotiza por WhatsApp.",
+   "sesiones": [
+    "awpuI0QTdm3JphPf1SCu",
+    "LClEWcGyZdPxcqbClzqP"
+   ]
+  },
+  "15": {
+   "texto": "[confident] Tu paquete grande ya tiene van. Cotiza por WhatsApp.",
+   "sesiones": [
+    "diVw2tjrxdOA5RRwRbCF",
+    "1GMtHXXKMHfeSQ352Cw7"
+   ]
+  }
+ }
+}

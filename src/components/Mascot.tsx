@@ -33,13 +33,24 @@ const VISTO_KEY = "judo-lang-chosen";
 // tapaba los botones de abajo en el teléfono.
 const PORTALES = ["/admin", "/sms", "/acepto", "/intake", "/booking-site/order", "/booking-site/approve", "/sign"];
 
+/**
+ * Donde sale pequeña y callada (Junior, 27 dic 2026: «déjalo pero ponlo
+ * pequeño»). En el borrador gratis no abre el globo del diagnóstico de $99,
+ * que tapaba la muestra de la página, y en el teléfono flota encima de la
+ * barra de «Siguiente».
+ */
+const PEQUENA = ["/free-draft"];
+
 /** Lo que se toca: si hay uno debajo de la mascota, ella se esconde. */
 const TOCABLE = "a, button, input, textarea, select, label, summary, [role='button'], form";
+/** En las pequeñas la página entera es un formulario: solo estorba sobre un campo o un botón. */
+const TOCABLE_PEQUENA = TOCABLE.replace(", form", "");
 
 export default function Mascot() {
   const t = useTranslations("mascot");
   const pathname = usePathname();
   const router = useRouter();
+  const pequena = PEQUENA.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<SVGGElement>(null);
@@ -60,13 +71,17 @@ export default function Mascot() {
   // el diagnóstico de $99, el primer paso con Judo; JuditoADS quedó solo en el
   // header (Junior).
   useEffect(() => {
+    if (pequena) {
+      setBubble(null);
+      return;
+    }
     if (safeGet(VISTO_KEY)) return;
     // En el teléfono el globo tapaba el botón principal del hero (14 dic 2026);
     // ahí el diagnóstico ya está siempre visible en el header, así que no sale.
     if (window.matchMedia("(max-width: 640px)").matches) return;
     const id = setTimeout(() => setBubble("judito"), 8000);
     return () => clearTimeout(id);
-  }, []);
+  }, [pequena]);
 
   // ¿Hay algo que se toca debajo de la mascota? Se mira al hacer scroll, al
   // cambiar el tamaño y cada segundo y medio (las secciones entran con
@@ -89,7 +104,7 @@ export default function Mascot() {
       const tapa = puntos.some(([x, y]) =>
         document
           .elementsFromPoint(x, y)
-          .some((el) => !caja.contains(el) && !el.closest("[data-mascota]") && el.closest(TOCABLE) !== null)
+          .some((el) => !caja.contains(el) && !el.closest("[data-mascota]") && el.closest(pequena ? TOCABLE_PEQUENA : TOCABLE) !== null)
       );
       setEstorba(tapa);
     };
@@ -106,7 +121,7 @@ export default function Mascot() {
       window.removeEventListener("scroll", pedir);
       window.removeEventListener("resize", pedir);
     };
-  }, [pathname]);
+  }, [pathname, pequena]);
 
   // Parpadeo natural
   useEffect(() => {
@@ -226,7 +241,9 @@ export default function Mascot() {
       inert={escondida}
       // Solo la opacidad: si se moviera, al esconderse cambiaría lo que tiene
       // debajo y aparecería y desaparecería sin parar.
-      className={`fixed right-2 bottom-2 z-40 select-none transition-opacity duration-300 sm:right-6 sm:bottom-6 ${
+      className={`fixed right-2 z-40 select-none transition-opacity duration-300 sm:right-6 sm:bottom-6 ${
+        pequena ? "bottom-[calc(88px+env(safe-area-inset-bottom))]" : "bottom-2"
+      } ${
         escondida ? "pointer-events-none opacity-0" : ""
       }`}
     >
@@ -265,7 +282,9 @@ export default function Mascot() {
           height="132"
           viewBox="0 0 140 158"
           fill="none"
-          className="h-[99px] w-[88px] drop-shadow-[0_10px_30px_rgba(123,45,255,0.35)] sm:h-[132px] sm:w-[118px]"
+          className={`drop-shadow-[0_10px_30px_rgba(123,45,255,0.35)] ${
+            pequena ? "h-[54px] w-[48px] sm:h-[72px] sm:w-[64px]" : "h-[99px] w-[88px] sm:h-[132px] sm:w-[118px]"
+          }`}
         >
           <defs>
             <linearGradient id="mBody" x1="0" y1="0" x2="0" y2="1">
