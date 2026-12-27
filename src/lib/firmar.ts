@@ -7,7 +7,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { fechaHoraEste } from "@/lib/documentos";
 import { generarPaquete } from "@/lib/documentos-pdf";
 import { brandedEmail, escaparHtml, isEmailConfigured, sendBrandedEmail } from "@/lib/email";
-import { SIN_TERMINOS, VERSION_PAQUETE, type DocumentoFirmable, type Idioma, type Terminos } from "@/content/firmar";
+import { FIRMANTE_PAQUETE, SIN_TERMINOS, VERSION_PAQUETE, type DocumentoFirmable, type Idioma, type Terminos } from "@/content/firmar";
 import { dictFirmar } from "@/content/firmar-textos";
 
 export const TABLA = "firmas_clientes";
@@ -142,7 +142,10 @@ export async function pdfDeFirma(f: FilaFirma): Promise<Uint8Array> {
       [es ? "Navegador" : "Browser", f.navegador ?? ""],
       [es ? "Versión de los textos" : "Text version", VERSION_PAQUETE],
     ],
-    baaJudo: f.baa_judo_at ? cuando(f.baa_judo_at) : null,
+    correo: f.correo ?? "",
+    judoCuando: cuando(f.consentimiento_at),
+    judoCorreo: FIRMANTE_PAQUETE.correo,
+    hipaaActivo: f.baa_judo_at ? cuando(f.baa_judo_at) : null,
   });
 }
 
@@ -158,12 +161,12 @@ export async function enviarFirma(f: FilaFirma, pdf: Uint8Array, motivo: "firmad
   const cliente =
     motivo === "baa"
       ? brandedEmail({
-          title: es ? "Tu BAA ya está contrafirmado" : "Your BAA is countersigned",
+          title: es ? "Tu sitio ya está activado para HIPAA" : "Your site is now active for HIPAA",
           greeting: `${es ? "Hola" : "Hi"}, ${e(f.nombre)}`,
           paragraphs: [
             es
-              ? `Judo Marketing contrafirmó el Acuerdo de Asociado de Negocio (BAA) de <b>${e(f.empresa)}</b> y confirma que tu sitio está en su configuración para HIPAA. Ya puede recibir información de salud por las partes del sitio acordadas.`
-              : `Judo Marketing countersigned the Business Associate Agreement (BAA) for <b>${e(f.empresa)}</b> and confirms that your site is in its HIPAA configuration. It can now receive health information through the agreed parts of the site.`,
+              ? `Judo Marketing confirma que el sitio de <b>${e(f.empresa)}</b> está en su configuración para HIPAA. El Acuerdo de Asociado de Negocio (BAA) está en vigor desde hoy. Ya puede recibir información de salud por las partes del sitio acordadas.`
+              : `Judo Marketing confirms that the site of <b>${e(f.empresa)}</b> is in its HIPAA configuration. The Business Associate Agreement (BAA) is in effect as of today. The site can now receive health information through the agreed parts of the site.`,
             es ? "Te adjuntamos la copia final. Guárdala." : "The final copy is attached. Please keep it.",
           ],
         })
@@ -176,7 +179,7 @@ export async function enviarFirma(f: FilaFirma, pdf: Uint8Array, motivo: "firmad
             es ? `Código: <b>${f.codigo}</b>. Si no fuiste tú quien firmó, responde a este correo.` : `Code: <b>${f.codigo}</b>. If it wasn't you who signed, reply to this email.`,
           ],
         });
-  const asunto = motivo === "baa" ? (es ? `BAA contrafirmado · ${f.codigo}` : `BAA countersigned · ${f.codigo}`) : es ? `Tus documentos firmados · ${f.codigo}` : `Your signed documents · ${f.codigo}`;
+  const asunto = motivo === "baa" ? (es ? `Tu sitio está activado para HIPAA · ${f.codigo}` : `Your site is active for HIPAA · ${f.codigo}`) : es ? `Tus documentos firmados · ${f.codigo}` : `Your signed documents · ${f.codigo}`;
 
   let fallo: string | null = null;
   try {
@@ -187,14 +190,14 @@ export async function enviarFirma(f: FilaFirma, pdf: Uint8Array, motivo: "firmad
   if (motivo === "firmado") {
     await sendBrandedEmail(
       ADMIN_FIRMAS,
-      `${pendiente ? "Falta tu firma del BAA" : "Firmado"} · ${(f.empresa ?? "").replace(/[\r\n]+/g, " ")} · ${f.codigo}`,
+      `${pendiente ? "Firmado, falta activar HIPAA" : "Firmado"} · ${(f.empresa ?? "").replace(/[\r\n]+/g, " ")} · ${f.codigo}`,
       brandedEmail({
         title: "Un cliente firmó sus documentos",
         greeting: "Junior:",
         paragraphs: [
           `<b>${e(f.empresa)}</b> firmó. ${e(f.nombre)}, ${e(f.cargo)}, ${e(f.correo)}${f.telefono ? `, ${e(f.telefono)}` : ""}.`,
           lista,
-          ...(pendiente ? ["<b>Maneja información de salud (HIPAA).</b> El BAA no vale hasta que lo contrafirmes en el portal. Hazlo solo cuando el sitio ya esté en proveedores con BAA firmado (docs/FIRMAR.md)."] : []),
+          ...(pendiente ? ["<b>Maneja información de salud (HIPAA).</b> El BAA entra en vigor cuando actives HIPAA en el portal. Hazlo solo cuando el sitio ya esté en proveedores con BAA firmado (docs/FIRMAR.md)."] : []),
           ...(fallo ? [`La copia al cliente no salió: ${e(fallo)}. Descárgala del portal y mándasela.`] : []),
         ],
         ctaLabel: "Abrir el portal",

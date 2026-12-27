@@ -54,7 +54,7 @@ con la llave de servicio. Sin ella, la casilla dice «No se pudo guardar» y
 
 ## `0034_firmas_clientes.sql`
 
-**Pendiente de aplicar.** Crea `firmas_clientes` (los expedientes que el
+**Aplicada por Junior el 27 de diciembre de 2026.** Crea `firmas_clientes` (los expedientes que el
 cliente firma desde `/firmar`: sus datos, la copia de lo que firmó con su
 huella, su firma y las horas) y el permiso del admin sobre la carpeta
 `clientes` del bucket `contracts`. Un trigger impide cambiar o borrar lo

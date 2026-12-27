@@ -7,6 +7,18 @@
     {
       "path": "/api/cobros/revision",
       "schedule": "7 14 * * *"
+    },
+    {
+      "path": "/api/firmar/recordar",
+      "schedule": "12 14 * * *"
+    },
+    {
+      "path": "/api/firmar/recordar",
+      "schedule": "42 17 * * *"
+    },
+    {
+      "path": "/api/firmar/recordar",
+      "schedule": "22 21 * * *"
     }
   ]
 }

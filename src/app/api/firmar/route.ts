@@ -6,6 +6,8 @@
 //   POST { accion: "firmar", codigo, clave, doc, huella, firma? }
 //        → { firmados } y, con el último, { fin: true, correoOk, baaPendiente }
 //   POST { accion: "descargar", codigo, clave }          → { url } (1 hora)
+//   POST { accion: "abierto", c }                        anota que abrió el enlace que se le mandó
+//   GET  ?doc=contrato&locale=es&hipaa=0&c=…             el texto de un documento, para leerlo antes
 //
 // El cliente no tiene cuenta: el servidor actúa con la llave de servicio. La
 // `clave` nace al empezar, vive en el navegador de quien firma y en la base
@@ -14,8 +16,9 @@
 // solo si la huella es la del texto que se guardó al empezar.
 
 import { NextRequest, NextResponse } from "next/server";
-import { paquete, type Idioma } from "@/content/firmar";
+import { FIRMANTE_PAQUETE, paquete, type Idioma } from "@/content/firmar";
 import { clienteDeServicio } from "@/lib/documentos";
+import { cambiarEnvio, envioDe, esPreparado } from "@/lib/firmas-envio";
 import { ipDe, limitePorIp } from "@/lib/limite";
 import {
   BUCKET,
@@ -50,6 +53,8 @@ const linea = (v: unknown, max: number) =>
 const vista = (f: FilaFirma) => ({
   codigo: f.codigo,
   correo: f.correo,
+  // Judo Marketing firma al emitir los documentos.
+  judo: { ...FIRMANTE_PAQUETE, cuando: f.consentimiento_at },
   docs: f.documentos,
   firmados: f.registro.filter((r) => r.firmado_at).map((r) => ({ id: r.id, cuando: r.firmado_at })),
 });
@@ -61,6 +66,7 @@ export async function POST(req: NextRequest) {
   if (!sb) return error("noDisponible", 503);
 
   if (b.accion === "empezar") return empezar(req, sb, ip, b);
+  if (b.accion === "abierto") return abierto(sb, ip, b);
 
   if (await limitePorIp("firmar", ip, 40, 600)) return error("limite", 429);
   const codigo = String(b.codigo ?? "").toUpperCase();
@@ -84,6 +90,46 @@ export async function POST(req: NextRequest) {
   return error("falta", 400);
 }
 
+/** El texto de un documento, para leerlo antes de poner los datos. */
+export async function GET(req: NextRequest) {
+  const q = req.nextUrl.searchParams;
+  if (await limitePorIp("firmar-leer", ipDe(req), 60, 600)) return error("limite", 429);
+  const es = q.get("locale") === "es";
+  const codigo = String(q.get("c") ?? "").toUpperCase();
+  let terminos = limpiarTerminos(null);
+  let empresa: string | null = null;
+  if (esCodigo(codigo)) {
+    const { data } = (await clienteDeServicio()?.from(TABLA).select("empresa, terminos, estado").eq("codigo", codigo).maybeSingle()) ?? { data: null };
+    if (data?.estado === "preparado") {
+      terminos = limpiarTerminos(data.terminos);
+      empresa = data.empresa;
+    }
+  }
+  const doc = paquete(es ? "es" : "en", {
+    codigo: es ? "se asigna al empezar" : "assigned when you start",
+    empresa: empresa ?? (es ? "[tu empresa]" : "[your company]"),
+    nombre: es ? "[tu nombre]" : "[your name]",
+    cargo: es ? "[tu cargo]" : "[your title]",
+    correo: es ? "[tu correo]" : "[your email]",
+    telefono: null,
+    website: null,
+    hipaa: q.get("hipaa") === "1" || q.get("doc") === "baa",
+    terminos,
+  }).find((d) => d.id === q.get("doc"));
+  return doc ? NextResponse.json({ doc }) : error("falta", 404);
+}
+
+/** Abrió el enlace que se le mandó: sabemos que el correo llegó. */
+async function abierto(sb: Servicio, ip: string, b: Record<string, unknown>) {
+  if (await limitePorIp("firmar-abierto", ip, 30, 600)) return error("limite", 429);
+  const codigo = String(b.c ?? "").toUpperCase();
+  if (!esCodigo(codigo)) return error("falta", 400);
+  const { data } = await sb.from(TABLA).select("*").eq("codigo", codigo).maybeSingle();
+  const e = data ? envioDe(data) : null;
+  if (e && !e.abierto_at) await cambiarEnvio(sb, data as FilaFirma, { ...e, abierto_at: new Date().toISOString() });
+  return NextResponse.json({ ok: true });
+}
+
 async function empezar(req: NextRequest, sb: Servicio, ip: string, b: Record<string, unknown>) {
   // La trampa para robots: un campo que una persona no ve.
   if (typeof b.trampa === "string" && b.trampa.trim()) return error("falta", 400);
@@ -105,7 +151,7 @@ async function empezar(req: NextRequest, sb: Servicio, ip: string, b: Record<str
   if (preparado) {
     if (!esCodigo(preparado)) return error("vencida", 400);
     const { data } = await sb.from(TABLA).select("estado, terminos, created_by").eq("codigo", preparado).maybeSingle();
-    if (!data?.created_by || !["preparado", "en_proceso"].includes(data.estado)) return error("vencida", 409);
+    if (!data || !esPreparado(data) || !["preparado", "en_proceso"].includes(data.estado)) return error("vencida", 409);
     terminos = limpiarTerminos(data.terminos);
   }
 

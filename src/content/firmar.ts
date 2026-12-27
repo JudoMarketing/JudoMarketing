@@ -13,15 +13,18 @@
  *
  * Ojo: esto lo escribió una IA con criterio, no un abogado. Que un abogado de
  * Florida lo lea, sobre todo el BAA. El BAA sigue los puntos que exige
- * 45 CFR 164.504(e) y 164.314(a). No se firma por Judo Marketing solo: lo
- * contrafirma Junior desde el portal cuando el sitio ya está en proveedores
- * con BAA (docs/FIRMAR.md, «HIPAA»).
+ * 45 CFR 164.504(e) y 164.314(a). La firma de Junior va puesta, como en todos,
+ * pero el BAA entra en vigor cuando él ACTIVA HIPAA en el portal: antes, el
+ * sitio tiene que estar en proveedores con BAA (docs/FIRMAR.md, «HIPAA»).
  */
 
 import { PRECIO_HOSTING } from "@/lib/pricing";
 import { policyContent } from "@/content/service-policy";
 
-export const VERSION_PAQUETE = "2026-12-27";
+export const VERSION_PAQUETE = "2026-12-27b";
+
+/** Quien firma por Judo Marketing. Su firma va siempre puesta (Junior, 27 dic 2026). */
+export const FIRMANTE_PAQUETE = { nombre: "Junior Osorio", cargo: "Director · Judo Marketing", correo: "admin@judomarketing.net" };
 
 export type Idioma = "es" | "en";
 export type DocId = "politica" | "contrato" | "acceso" | "baa";
@@ -168,7 +171,7 @@ function contratoEs(d: DatosPaquete): DocumentoFirmable {
         parrafos: [
           "Acceso y base de datos. El Cliente autoriza a Judo Marketing a entrar como administrador a su website para arreglos, mantenimiento y chequeos de salud, y Judo Marketing protege su base de datos. Las reglas están en el Acuerdo de acceso y protección de datos, que se firma junto con este contrato.",
           d.hipaa
-            ? "Información de salud (HIPAA). El Cliente declaró que su website recibirá información de salud protegida (PHI). Por eso firma también el Acuerdo de Asociado de Negocio (BAA). El website no recibirá PHI hasta que Judo Marketing contrafirme el BAA y confirme por escrito que el sitio está en su configuración para HIPAA, que puede tener un costo adicional acordado antes por escrito."
+            ? "Información de salud (HIPAA). El Cliente declaró que su website recibirá información de salud protegida (PHI). Por eso firma también el Acuerdo de Asociado de Negocio (BAA). El website no recibirá PHI hasta que Judo Marketing confirme por escrito que el sitio está en su configuración para HIPAA, que puede tener un costo adicional acordado antes por escrito."
             : "Información de salud (HIPAA). El Cliente declaró que su website NO recibirá información de salud protegida (PHI), como diagnósticos, tratamientos o datos de pacientes. Si eso cambia, avisará por escrito antes y firmará un Acuerdo de Asociado de Negocio (BAA). Hasta entonces, el Cliente no pedirá ni enviará PHI por el website, el correo o el chat, y Judo Marketing puede eliminar la que reciba.",
           "Datos de pago. Los pagos con tarjeta los procesa un proveedor certificado. Judo Marketing no guarda números de tarjeta completos.",
         ],
@@ -276,7 +279,7 @@ function contratoEn(d: DatosPaquete): DocumentoFirmable {
         parrafos: [
           "Access and database. The Client authorizes Judo Marketing to enter its website as an administrator for repairs, maintenance and health checks, and Judo Marketing protects its database. The rules are in the Access and data protection agreement, signed together with this agreement.",
           d.hipaa
-            ? "Health information (HIPAA). The Client stated that its website will receive protected health information (PHI). For that reason it also signs the Business Associate Agreement (BAA). The website will not receive PHI until Judo Marketing countersigns the BAA and confirms in writing that the site is in its HIPAA configuration, which may carry an additional cost agreed beforehand in writing."
+            ? "Health information (HIPAA). The Client stated that its website will receive protected health information (PHI). For that reason it also signs the Business Associate Agreement (BAA). The website will not receive PHI until Judo Marketing confirms in writing that the site is in its HIPAA configuration, which may carry an additional cost agreed beforehand in writing."
             : "Health information (HIPAA). The Client stated that its website will NOT receive protected health information (PHI), such as diagnoses, treatments or patient data. If that changes, the Client will give written notice first and sign a Business Associate Agreement (BAA). Until then, the Client will not request or send PHI through the website, email or chat, and Judo Marketing may delete any it receives.",
           "Payment data. Card payments are processed by a certified provider. Judo Marketing does not store full card numbers.",
         ],
@@ -489,7 +492,7 @@ function baaEn(d: DatosPaquete): DocumentoFirmable {
     sub: `Between ${d.empresa} (Covered Entity) and Judo Marketing (Business Associate)`,
     resumen: [
       "It covers your patients' health information (PHI) that passes through the website we manage.",
-      "It is not active yet: it starts when Judo Marketing countersigns it and confirms your site is in its HIPAA configuration.",
+      "It is not active yet: it starts when Judo Marketing confirms in writing that your site is in its HIPAA configuration.",
       "Until then, please do not collect or send patient information through the website, email or chat.",
       "We use PHI only to give you the service, and we protect it as HIPAA requires.",
       "We report breaches to you within 10 days at most.",
@@ -500,7 +503,7 @@ function baaEn(d: DatosPaquete): DocumentoFirmable {
         titulo: "1. Parties and effective date",
         parrafos: [
           `This Business Associate Agreement ("BAA") is between ${d.empresa} ("Covered Entity") and Judo Marketing, ${DIRECCION} ("Business Associate"), and is part of their service agreement. If the Client is itself a business associate of another entity, it acts here in that role and this BAA applies equally.`,
-          "Effective date. This BAA takes effect only on the date Business Associate countersigns it. Until then, and until Business Associate confirms in writing that the site is in its HIPAA configuration, Covered Entity will not send, collect or store Protected Health Information through the services.",
+          "Effective date. Both parties sign this BAA now, but it takes effect only on the date Business Associate confirms in writing that the site is in its HIPAA configuration (the \"Activation Date\"). Until then, Covered Entity will not send, collect or store Protected Health Information through the services.",
           "Definitions. Terms used but not defined here have the meaning given in the HIPAA Rules (45 CFR Parts 160 and 164). \"PHI\" means Protected Health Information that Business Associate creates, receives, maintains or transmits on behalf of Covered Entity.",
         ],
       },
@@ -564,7 +567,7 @@ function baaEs(d: DatosPaquete): DocumentoFirmable {
     sub: `Entre ${d.empresa} (Entidad Cubierta) y Judo Marketing (Asociado de Negocio)`,
     resumen: [
       "Cubre la información de salud de tus pacientes (PHI) que pase por el website que manejamos.",
-      "Todavía no está activo: empieza cuando Judo Marketing lo contrafirme y te confirme que tu sitio está en su configuración para HIPAA.",
+      "Todavía no está activo: empieza cuando Judo Marketing te confirme por escrito que tu sitio está en su configuración para HIPAA.",
       "Hasta entonces, no recojas ni mandes información de pacientes por el website, el correo o el chat.",
       "Usamos la PHI solo para darte el servicio, y la protegemos como exige HIPAA.",
       "Te avisamos de una filtración en un máximo de 10 días.",
@@ -575,7 +578,7 @@ function baaEs(d: DatosPaquete): DocumentoFirmable {
         titulo: "1. Las partes y la fecha de inicio",
         parrafos: [
           `Este Acuerdo de Asociado de Negocio («BAA») es entre ${d.empresa} («Entidad Cubierta») y Judo Marketing, ${DIRECCION} («Asociado de Negocio»), y forma parte de su contrato de servicio. Si el Cliente es a su vez asociado de negocio de otra entidad, actúa aquí en ese papel y este BAA se aplica igual.`,
-          "Fecha de inicio. Este BAA entra en vigor solo en la fecha en que el Asociado de Negocio lo contrafirme. Hasta entonces, y hasta que el Asociado de Negocio confirme por escrito que el sitio está en su configuración para HIPAA, la Entidad Cubierta no enviará, recogerá ni guardará Información de Salud Protegida por medio de los servicios.",
+          "Fecha de inicio. Las dos partes firman este BAA ahora, pero entra en vigor solo en la fecha en que el Asociado de Negocio confirme por escrito que el sitio está en su configuración para HIPAA (la «Fecha de Activación»). Hasta entonces, la Entidad Cubierta no enviará, recogerá ni guardará Información de Salud Protegida por medio de los servicios.",
           "Definiciones. Los términos que se usan y no se definen aquí tienen el significado de las Reglas de HIPAA (45 CFR Partes 160 y 164). «PHI» es la Información de Salud Protegida que el Asociado de Negocio crea, recibe, mantiene o transmite por cuenta de la Entidad Cubierta.",
         ],
       },

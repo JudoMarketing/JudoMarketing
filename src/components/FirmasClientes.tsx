@@ -5,8 +5,9 @@
  * portal (docs/FIRMAR.md): el enlace para mandar, los enlaces con plan y
  * precio puestos, y los expedientes firmados con su PDF.
  *
- * El BAA de HIPAA no se firma solo: Junior lo contrafirma aquí cuando el sitio
- * del cliente ya está en proveedores con BAA.
+ * Con el correo del cliente, el sitio se lo manda y se lo recuerda hasta que
+ * firme (src/lib/firmas-envio.ts). El BAA de HIPAA entra en vigor cuando Junior
+ * activa HIPAA aquí, con el sitio ya en proveedores con BAA.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -25,7 +26,10 @@ type Fila = {
   telefono: string | null;
   website: string | null;
   hipaa: boolean | null;
-  terminos: { plan?: string | null; precioMensual?: number | null; cuotaInicio?: number | null };
+  terminos: {
+    envio?: { correo: string; enviados: string[]; abierto_at: string | null; fallo: string | null; pausado: boolean };
+    plan?: string | null; precioMensual?: number | null; cuotaInicio?: number | null;
+  };
   registro: { id: string; firmado_at: string | null }[];
   firmado_at: string | null;
   baa_judo_at: string | null;
@@ -51,7 +55,7 @@ const boton = "rounded-full border border-judo-lilac/30 px-3.5 py-1.5 text-xs fo
 const ESTADO = {
   preparado: { texto: "Enlace listo, sin abrir", clase: "bg-white/10 text-judo-fog/80" },
   en_proceso: { texto: "A medias", clase: "bg-amber-400/90 text-judo-black" },
-  firmado: { texto: "Falta tu firma del BAA", clase: "bg-red-500/90 text-white" },
+  firmado: { texto: "Firmado · falta activar HIPAA", clase: "bg-red-500/90 text-white" },
   completo: { texto: "Firmado", clase: "bg-emerald-400 text-judo-black" },
 };
 
@@ -64,7 +68,7 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
   const [abierto, setAbierto] = useState(false);
   const [idioma, setIdioma] = useState<"es" | "en">("es");
   const [n, setN] = useState(0);
-  const [c, setC] = useState<{ plan: string; precio: string; cuota: string; plazo: string; empresa: string }>({ plan: PLANES[0].nombre.es, precio: String(PLANES[0].precio), cuota: "0", plazo: "libre", empresa: "" });
+  const [c, setC] = useState<{ plan: string; precio: string; cuota: string; plazo: string; empresa: string; correo: string }>({ plan: PLANES[0].nombre.es, precio: String(PLANES[0].precio), cuota: "0", plazo: "libre", empresa: "", correo: "" });
   const [creado, setCreado] = useState<string | null>(null);
 
   const pedir = useCallback(async (metodo: "GET" | "POST", cuerpo?: Record<string, unknown>, consulta = "") => {
@@ -128,10 +132,12 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
   };
 
   const crear = async () => {
-    const b = await mandar({ accion: "crear", locale: idioma, plan: c.plan, precio: Number(c.precio), cuota: Number(c.cuota || 0), plazo: c.plazo, empresa: c.empresa });
+    const b = await mandar({ accion: "crear", locale: idioma, plan: c.plan, precio: Number(c.precio), cuota: Number(c.cuota || 0), plazo: c.plazo, empresa: c.empresa, correo: c.correo });
     if (b?.enlace) {
       setCreado(b.enlace);
-      void copiar(b.enlace);
+      if (c.correo.trim() && b.ok) flash(`Enviado a ${c.correo.trim()} ✓ Le recuerdo hasta que firme.`);
+      else if (!c.correo.trim()) void copiar(b.enlace);
+      if (b.ok) setC({ ...c, empresa: "", correo: "" });
     }
   };
 
@@ -150,13 +156,13 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
     }
   };
 
-  const contrafirmar = async (f: Fila) => {
+  const activar = async (f: Fila) => {
     const si = window.confirm(
-      `Vas a firmar el BAA de ${f.empresa} por Judo Marketing y a confirmarle por correo que su sitio está en su configuración para HIPAA.\n\nFirma solo si:\n• La base de datos, el alojamiento y el correo de ese sitio están en planes con BAA firmado con cada proveedor.\n• Los formularios con datos de pacientes no pasan por correo ni chat comunes.\n\n¿Ya está todo así?`
+      `Vas a confirmarle a ${f.empresa} por correo que su sitio está en su configuración para HIPAA. Desde hoy el BAA está en vigor.\n\nActívalo solo si:\n• La base de datos, el alojamiento y el correo de ese sitio están en planes con BAA firmado con cada proveedor.\n• Los formularios con datos de pacientes no pasan por correo ni chat comunes.\n\n¿Ya está todo así?`
     );
     if (!si) return;
-    const b = await mandar({ accion: "contrafirmar", id: f.id, confirmo: true });
-    if (b?.ok) flash("BAA contrafirmado y enviado ✓");
+    const b = await mandar({ accion: "activar", id: f.id, confirmo: true });
+    if (b?.ok) flash("HIPAA activado y avisado ✓");
   };
 
   return (
@@ -179,11 +185,11 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
       </div>
 
       <button type="button" aria-expanded={abierto} onClick={() => setAbierto(!abierto)} className={`${boton} mt-3`}>
-        {abierto ? "Cerrar" : "Crear un enlace con plan y precio"}
+        {abierto ? "Cerrar" : "Mandar a firmar a un cliente"}
       </button>
       {abierto && (
         <div className="mt-3 rounded-xl border border-judo-lilac/20 bg-white/[0.03] p-4">
-          <p className="text-sm text-judo-fog/70">El contrato sale con este precio escrito. Es un enlace para un solo cliente.</p>
+          <p className="text-sm text-judo-fog/70">El contrato sale con este precio escrito. Pon su correo: se lo mando y se lo recuerdo hasta que firme. Sin correo, solo crea el enlace.</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="text-xs text-judo-fog/70">
               Idioma
@@ -219,13 +225,17 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
                 <option value="12" className="bg-judo-black">12 meses</option>
               </select>
             </label>
-            <label className="text-xs text-judo-fog/70 sm:col-span-2 lg:col-span-3">
+            <label className="text-xs text-judo-fog/70">
+              Correo del cliente
+              <input type="email" inputMode="email" autoCapitalize="none" value={c.correo} onChange={(e) => setC({ ...c, correo: e.target.value })} maxLength={160} className={`${campo} mt-1`} />
+            </label>
+            <label className="text-xs text-judo-fog/70 sm:col-span-2">
               Empresa (opcional; el cliente la puede corregir)
               <input value={c.empresa} onChange={(e) => setC({ ...c, empresa: e.target.value })} maxLength={160} className={`${campo} mt-1`} />
             </label>
           </div>
           <button type="button" disabled={ocupado || !(Number(c.precio) > 0) || !c.plan.trim()} onClick={() => void crear()} className="mt-3 rounded-full bg-emerald-400 px-5 py-2 text-xs font-bold text-judo-black hover:bg-emerald-300 disabled:opacity-50">
-            Crear y copiar enlace
+            {c.correo.trim() ? "Mandar a firmar" : "Crear y copiar enlace"}
           </button>
           {creado && <p className="mt-3 break-all text-sm text-emerald-200">{creado}</p>}
         </div>
@@ -249,6 +259,13 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
                     {f.hipaa === null ? "" : f.hipaa ? "HIPAA: sí · " : "HIPAA: no · "}
                     {f.firmado_at ? `firmado el ${fecha(f.firmado_at)}` : `creado el ${fecha(f.created_at)}`} · {f.codigo}
                   </p>
+                  {!listo && f.terminos?.envio && (
+                    <p className={`mt-1 text-xs [overflow-wrap:anywhere] ${f.terminos.envio.fallo ? "text-red-300" : "text-judo-fog/75"}`}>
+                      {f.terminos.envio.fallo
+                        ? `No le llega a ${f.terminos.envio.correo}. Verifica el correo.`
+                        : `${f.terminos.envio.enviados.length} ${f.terminos.envio.enviados.length === 1 ? "correo" : "correos"} a ${f.terminos.envio.correo} · ${f.terminos.envio.abierto_at ? `abrió el enlace el ${fecha(f.terminos.envio.abierto_at)}` : "todavía no abre el enlace"}${f.terminos.envio.pausado ? " · recordatorios en pausa" : ""}`}
+                    </p>
+                  )}
                   {f.correo_error && <p className="mt-1 text-xs text-amber-300">La copia no salió por correo: {f.correo_error}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -258,8 +275,28 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
                   </span>
                   {listo && <button type="button" onClick={() => void pdf(f)} className={boton}>PDF</button>}
                   {listo && <button type="button" disabled={ocupado} onClick={() => void mandar({ accion: "reenviar", id: f.id }).then((b) => { if (b?.ok) flash("Copia enviada ✓"); })} className={boton}>Reenviar copia</button>}
-                  {f.estado === "firmado" && <button type="button" disabled={ocupado} onClick={() => void contrafirmar(f)} className="rounded-full bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-judo-black disabled:opacity-50">Contrafirmar BAA</button>}
-                  {!listo && f.created_by && <button type="button" onClick={() => void copiar(enlaceDe(f.locale, f.codigo))} className={boton}>Copiar enlace</button>}
+                  {f.estado === "firmado" && <button type="button" disabled={ocupado} onClick={() => void activar(f)} className="rounded-full bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-judo-black disabled:opacity-50">Activar HIPAA</button>}
+                  {!listo && (f.created_by || f.terminos?.envio) && <button type="button" onClick={() => void copiar(enlaceDe(f.locale, f.codigo))} className={boton}>Copiar enlace</button>}
+                  {!listo && f.terminos?.envio && !f.terminos.envio.fallo && !f.terminos.envio.pausado && (
+                    <>
+                      <button type="button" disabled={ocupado} onClick={() => void mandar({ accion: "mandar", id: f.id }).then((b) => { if (b?.ok) flash("Recordatorio enviado ✓"); })} className={boton}>Recordar ahora</button>
+                      <button type="button" disabled={ocupado} onClick={() => void mandar({ accion: "pausar", id: f.id })} className={boton}>Pausar</button>
+                    </>
+                  )}
+                  {!listo && f.terminos?.envio?.pausado && <button type="button" disabled={ocupado} onClick={() => void mandar({ accion: "reanudar", id: f.id }).then((b) => { if (b?.ok) flash("Enviado otra vez ✓"); })} className={boton}>Reanudar</button>}
+                  {!listo && (
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() => {
+                        const correo = window.prompt("Correo del cliente. Se lo mando ahora y se lo recuerdo hasta que firme:", f.terminos?.envio?.correo ?? f.correo ?? "");
+                        if (correo?.trim()) void mandar({ accion: "mandar", id: f.id, correo: correo.trim() }).then((b) => { if (b?.ok) flash(`Enviado a ${correo.trim()} ✓`); });
+                      }}
+                      className={f.terminos?.envio?.fallo ? "rounded-full bg-amber-300 px-3.5 py-1.5 text-xs font-bold text-judo-black" : boton}
+                    >
+                      {f.terminos?.envio ? "Corregir correo" : "Mandar por correo"}
+                    </button>
+                  )}
                   {!listo && (
                     <button
                       type="button"

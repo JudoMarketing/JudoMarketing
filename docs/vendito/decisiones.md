@@ -15,8 +15,15 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   la política, el contrato y el acuerdo de acceso como administradores y
   protección de la base de datos; el BAA solo si marca que maneja información
   de salud. Queda en el portal, pestaña Documentos. Detalle: `docs/FIRMAR.md`.
-  - **El BAA lo contrafirma Junior en el portal,** no sale firmado solo:
-    firmarlo sin tener BAA con los proveedores sería incumplir HIPAA.
+  - **La firma de Junior va siempre puesta,** con fecha y correo («Mi firma
+    siempre esta puesta»). El BAA también sale firmado, pero entra en vigor
+    cuando Junior activa HIPAA en el portal: ponerlo en vigor sin tener BAA con
+    los proveedores sería incumplir HIPAA.
+  - **Se manda después de que el cliente aprueba su borrador.** Con su correo,
+    el sitio se lo manda y se lo recuerda hasta que firme, y le avisa a Junior
+    si no le llega.
+  - **Vendito se aprende el contrato** y sugiere según él cuando Junior pide
+    algo de un cliente: `.claude/skills/vendito/references/contrato.md`.
 
 - **27 dic · Flyers de Angelo para sus redes, dos estilos.** Junior pidió algo
   «breve y veneco», serio y «fuera de la caja»: «Tu negocio sin página web es

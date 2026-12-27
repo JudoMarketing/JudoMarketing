@@ -14,13 +14,15 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { DocumentoFirmable, Idioma } from "@/content/firmar";
+import type { DocId, DocumentoFirmable, Idioma } from "@/content/firmar";
 import { dictFirmar } from "@/content/firmar-textos";
 
 type Doc = DocumentoFirmable & { huella: string };
 type Firmado = { id: string; cuando: string };
 type Sesion = { codigo: string; clave: string };
+type Judo = { nombre: string; cargo: string; correo: string; cuando: string };
 type Respuesta = {
+  judo?: Judo;
   ok?: boolean;
   error?: string;
   codigo?: string;
@@ -56,11 +58,11 @@ export default function FirmarDocumentos({
   locale: Idioma;
   /** El código de un enlace preparado por Junior, o null en el enlace de siempre. */
   codigo: string | null;
-  preparado: { empresa: string; plan: string; precio: number | null; cuota: number | null } | null;
+  preparado: { empresa: string; correo: string; plan: string; precio: number | null; cuota: number | null } | null;
 }) {
   const t = dictFirmar(locale);
   const guardado = `judo-firmar-${codigo ?? "libre"}`;
-  const [f, setF] = useState({ empresa: preparado?.empresa ?? "", nombre: "", cargo: "", correo: "", telefono: "", website: "" });
+  const [f, setF] = useState({ empresa: preparado?.empresa ?? "", nombre: "", cargo: "", correo: preparado?.correo ?? "", telefono: "", website: "" });
   const [hipaa, setHipaa] = useState<boolean | null>(null);
   const [autorizado, setAutorizado] = useState(false);
   const [electronico, setElectronico] = useState(false);
@@ -69,6 +71,8 @@ export default function FirmarDocumentos({
 
   const [sesion, setSesion] = useState<Sesion | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
+  const [judo, setJudo] = useState<Judo | null>(null);
+  const [leer, setLeer] = useState<DocId | null>(null);
   const [firmados, setFirmados] = useState<Firmado[]>([]);
   const [firma, setFirma] = useState<string | null>(null);
   const [fin, setFin] = useState<Fin | null>(null);
@@ -83,6 +87,11 @@ export default function FirmarDocumentos({
   const doc = !fin && docs[n] ? docs[n] : null;
   const decir = useCallback((e?: string) => setError(t.errores[(e ?? "red") as keyof typeof t.errores] ?? t.errores.red), [t]);
 
+  // Abrió el enlace que se le mandó por correo: así sabemos que le llegó.
+  useEffect(() => {
+    if (codigo) void pedir({ accion: "abierto", c: codigo });
+  }, [codigo]);
+
   // Si dejó una firma a medias en este navegador, sigue donde iba.
   useEffect(() => {
     let s: Sesion | null = null;
@@ -96,6 +105,7 @@ export default function FirmarDocumentos({
         cambio.current = true;
         setSesion(previa);
         setDocs(r.docs);
+        setJudo(r.judo ?? null);
         setFirmados(r.firmados);
         setRetomada(true);
       } else if (r.error === "vencida") {
@@ -145,6 +155,7 @@ export default function FirmarDocumentos({
     } catch {}
     cambio.current = true;
     setSesion(s);
+    setJudo(r.judo ?? null);
     setDocs(r.docs);
     setFirmados([]);
   };
@@ -264,6 +275,8 @@ export default function FirmarDocumentos({
           ocupado={ocupado}
           onFirmar={() => void firmar()}
           aviso={Aviso}
+          judo={judo}
+          locale={locale}
         />
       </div>
     );
@@ -315,15 +328,25 @@ export default function FirmarDocumentos({
         </p>
       )}
       <div className="mt-6 rounded-2xl border border-judo-lilac/15 bg-judo-surface/50 p-5">
-        <h2 className="text-sm font-semibold text-judo-fog/70">{t.pasos}</h2>
-        <ol className="mt-2 space-y-1.5">
+        <h2 className="font-semibold">{t.pasos}</h2>
+        <p className="text-sm text-judo-fog/65">{t.pasosAyuda}</p>
+        <ol className="mt-3 space-y-2">
           {[...t.pasosLista, ...(hipaa ? [t.pasoBaa] : [])].map((p, i) => (
-            <li key={p} className="flex gap-3 text-judo-fog/90">
-              <span className="font-bold text-judo-lilac">{i + 1}</span> {p}
+            <li key={p}>
+              <button
+                type="button"
+                onClick={() => setLeer(ORDEN[i])}
+                className="flex w-full items-center gap-3 rounded-xl border border-judo-lilac/25 px-4 py-3 text-left font-semibold text-judo-fog transition hover:border-judo-lilac hover:bg-judo-purple/15"
+              >
+                <span className="font-bold text-judo-lilac">{i + 1}</span>
+                <span className="flex-1">{p}</span>
+                <span aria-hidden="true" className="text-xl leading-none text-judo-lilac">›</span>
+              </button>
             </li>
           ))}
         </ol>
       </div>
+      {leer && <VistaPrevia t={t} id={leer} locale={locale} codigo={codigo} hipaa={Boolean(hipaa)} onCerrar={() => setLeer(null)} />}
 
       <form
         className="mt-8 space-y-5"
@@ -374,6 +397,96 @@ export default function FirmarDocumentos({
   );
 }
 
+/** El orden de los documentos, igual que en `paquete` (src/content/firmar.ts). */
+const ORDEN: DocId[] = ["politica", "contrato", "acceso", "baa"];
+
+/** Las secciones de un documento, para leer. */
+function Texto({ doc }: { doc: DocumentoFirmable }) {
+  return doc.secciones.map((s) => (
+    <section key={s.titulo}>
+      <h2 className="text-lg font-bold text-white">{s.titulo}</h2>
+      <div className="mt-2 space-y-3 text-base leading-relaxed text-judo-fog/85">
+        {s.parrafos.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+    </section>
+  ));
+}
+
+/** Leer un documento antes de poner los datos: a pantalla completa, sin firmar. */
+function VistaPrevia({
+  t,
+  id,
+  locale,
+  codigo,
+  hipaa,
+  onCerrar,
+}: {
+  t: ReturnType<typeof dictFirmar>;
+  id: DocId;
+  locale: Idioma;
+  codigo: string | null;
+  hipaa: boolean;
+  onCerrar: () => void;
+}) {
+  const caja = useRef<HTMLDialogElement>(null);
+  const [doc, setDoc] = useState<DocumentoFirmable | null>(null);
+  const [falla, setFalla] = useState(false);
+
+  useEffect(() => {
+    const d = caja.current;
+    if (d && !d.open) d.showModal();
+    // Con el documento abierto, la página de atrás no se mueve.
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = antes;
+    };
+  }, []);
+  useEffect(() => {
+    let vivo = true;
+    const q = new URLSearchParams({ doc: id, locale, hipaa: hipaa ? "1" : "0", ...(codigo ? { c: codigo } : {}) });
+    fetch(`/api/firmar?${q}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+      .then((r: { doc: DocumentoFirmable }) => vivo && setDoc(r.doc))
+      .catch(() => vivo && setFalla(true));
+    return () => {
+      vivo = false;
+    };
+  }, [id, locale, hipaa, codigo]);
+
+  return (
+    <dialog ref={caja} onClose={onCerrar} aria-label={doc?.titulo ?? t.leyendo} className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0e0e16] p-0 text-judo-fog backdrop:bg-black/70">
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-4 border-b border-judo-lilac/20 px-4 py-3 sm:px-6">
+          <p className="min-w-0 text-sm text-judo-fog/75">{t.vistaNota}</p>
+          <button type="button" autoFocus onClick={() => caja.current?.close()} className="shrink-0 rounded-full bg-judo-purple px-5 py-2.5 text-sm font-bold text-white">
+            {t.cerrar}
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
+          <div className="mx-auto max-w-2xl">
+            {doc ? (
+              <>
+                <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{doc.titulo}</h1>
+                <p className="mt-2 text-judo-fog/70">{doc.sub}</p>
+                <div className="mt-6 space-y-7">
+                  <Texto doc={doc} />
+                </div>
+              </>
+            ) : (
+              <p role="status" className="py-16 text-center text-judo-fog/70">
+                {falla ? t.errores.red : t.leyendo}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 /** Un documento entero, con la firma al final. */
 function Lectura({
   t,
@@ -386,6 +499,8 @@ function Lectura({
   ocupado,
   onFirmar,
   aviso,
+  judo,
+  locale,
 }: {
   t: ReturnType<typeof dictFirmar>;
   doc: Doc;
@@ -397,6 +512,8 @@ function Lectura({
   ocupado: boolean;
   onFirmar: () => void;
   aviso: React.ReactNode;
+  judo: Judo | null;
+  locale: Idioma;
 }) {
   const [leido, setLeido] = useState(false);
   const [acepta, setAcepta] = useState(false);
@@ -436,16 +553,7 @@ function Lectura({
       <p className="mt-2 text-judo-fog/70">{doc.sub}</p>
 
       <div ref={texto} className="mt-6 space-y-7">
-        {doc.secciones.map((s) => (
-          <section key={s.titulo}>
-            <h2 className="text-lg font-bold text-white">{s.titulo}</h2>
-            <div className="mt-2 space-y-3 text-base leading-relaxed text-judo-fog/85">
-              {s.parrafos.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </section>
-        ))}
+        <Texto doc={doc} />
       </div>
 
       <div ref={zona} className="mt-10 scroll-mt-24 rounded-2xl border border-judo-lilac/30 bg-judo-surface/80 p-5 sm:p-6">
@@ -456,6 +564,17 @@ function Lectura({
           ))}
         </ul>
         <p className="mt-3 text-sm text-judo-fog/60">{t.resumenNota}</p>
+
+        {judo && (
+          <div className="mt-5 rounded-xl border border-judo-lilac/20 px-4 py-3">
+            <p className="text-sm font-semibold text-judo-lilac">{t.judoFirmo}</p>
+            <p className="font-semibold text-white">{judo.nombre}</p>
+            <p className="text-sm text-judo-fog/75 [overflow-wrap:anywhere]">
+              {judo.cargo} · {judo.correo}
+            </p>
+            <p className="text-sm text-judo-fog/75">{new Date(judo.cuando).toLocaleString(locale === "es" ? "es-US" : "en-US", { dateStyle: "long", timeStyle: "short" })}</p>
+          </div>
+        )}
 
         <label className={`mt-5 flex items-start gap-3 rounded-xl border p-4 ${leido ? "cursor-pointer border-judo-lilac/40" : "border-judo-lilac/15 opacity-60"}`}>
           <input type="checkbox" checked={acepta} disabled={!leido} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#7b2dff]" />

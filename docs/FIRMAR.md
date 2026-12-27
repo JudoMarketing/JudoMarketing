@@ -34,19 +34,62 @@ Si cierra la página a la mitad, sigue donde iba en ese mismo navegador.
 | 3 | Acceso como administradores y protección de la base de datos | Siempre |
 | 4 | BAA de HIPAA | Solo si marca que recibe información de salud |
 
+Antes de empezar puede tocar cada documento de la lista para leerlo.
+
+## Mandar y recordar
+
+Se manda **después de que el cliente aprueba su borrador**. En el portal,
+**Documentos → Mandar a firmar a un cliente**, con su correo, plan y precio. El
+sitio hace el resto:
+
+- le escribe ese día, y otra vez a los días 1, 3, 5 y 7; después, cada 7 días,
+  hasta que firme;
+- si el correo rebota o el servidor lo rechaza, deja de escribir a esa
+  dirección y le avisa a Junior: «Verifica el correo»;
+- si después de 3 correos nadie abrió el enlace, también le avisa;
+- a los 60 días sin firma se detiene y le avisa.
+
+Junior puede recordar ya, pausar, reanudar o corregir el correo desde la lista.
+
+La revisión corre tres veces al día (`vercel.json`, `/api/firmar/recordar`). Para
+saber si un correo rebotó, pregunta al buzón de la cuenta que manda (IMAP, solo
+lectura) cuántos avisos de «mailer-daemon» nombran esa dirección: no abre ni
+guarda ningún correo. Si el buzón no deja entrar, queda la señal de que nadie
+abrió el enlace. Prueba: `npx tsx scripts/pruebas/firmas-envio.ts`.
+
+**Desde un chat.** Junior da el correo y Claude lo manda. Antes de mandarlo se
+confirma con él lo que no haya dicho: correo, idioma, plan, precio, cuota de
+inicio y plazo.
+
+```bash
+curl -s https://www.judomarketing.net/api/admin/firmas \
+  -H "Authorization: Bearer $LEADS_SECRET" -H "Content-Type: application/json" \
+  -d '{"accion":"crear","locale":"es","correo":"…","empresa":"…","plan":"Landing page","precio":60,"cuota":0,"plazo":"libre"}'
+```
+
+`plazo` es `libre` o `12`. Con la misma clave: `GET` para ver la lista, y
+`{"accion":"mandar"|"pausar"|"reanudar","id":"…"}`. Activar HIPAA, bajar el PDF y
+borrar se hacen solo desde el portal.
+
 ## Lo que ve Junior
 
 - Un correo cuando alguien termina, con el PDF.
 - El portal, pestaña **Documentos**, «Firmas de clientes»: quién firmó, quién
-  va a medias, el PDF, reenviar la copia.
+  va a medias, a quién no le llega, el PDF, reenviar la copia.
 - Lo firmado no se puede cambiar ni borrar (lo impide la base).
+
+## Las firmas
+
+La firma de Junior va siempre puesta, con su correo y la fecha en que se
+emitieron los documentos. La del cliente lleva su nombre, cargo, empresa, correo
+y la fecha en que firmó cada uno.
 
 ## HIPAA
 
-El BAA **no vale hasta que Junior lo contrafirma** en el portal. No es un
-trámite: al firmarlo, Judo Marketing se compromete a que cada proveedor que
-toque información de pacientes también tenga un BAA firmado. Antes de
-contrafirmar, para ese cliente:
+El BAA sale firmado por los dos, pero **no entra en vigor hasta que Junior
+activa HIPAA** en el portal. No es un trámite: al activarlo, Judo Marketing se
+compromete a que cada proveedor que toque información de pacientes también tenga
+un BAA firmado. Antes de activarlo, para ese cliente:
 
 1. **Base de datos:** Supabase pide el plan Team o superior, su BAA firmado y
    el complemento de HIPAA activado en el proyecto.

@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import FirmarDocumentos from "@/components/FirmarDocumentos";
 import { dictFirmar } from "@/content/firmar-textos";
 import { clienteDeServicio } from "@/lib/documentos";
+import { envioDe, esPreparado } from "@/lib/firmas-envio";
 import { TABLA, esCodigo, limpiarTerminos } from "@/lib/firmar";
 
 /**
@@ -33,7 +34,7 @@ export default async function FirmarPage({
   const codigo = typeof c === "string" ? c.trim().toUpperCase() : "";
 
   let estado: "libre" | "preparado" | "firmado" | "invalido" | "cerrado" = "libre";
-  let preparado: { empresa: string; plan: string; precio: number | null; cuota: number | null } | null = null;
+  let preparado: { empresa: string; correo: string; plan: string; precio: number | null; cuota: number | null } | null = null;
   // Si la base no está lista, se dice antes de que llene nada.
   const base = clienteDeServicio();
   const lista = base ? !(await base.from(TABLA).select("id").limit(1)).error : false;
@@ -41,12 +42,12 @@ export default async function FirmarPage({
   else if (codigo) {
     const sb = esCodigo(codigo) ? base : null;
     const { data } = sb ? await sb.from(TABLA).select("estado, empresa, terminos, created_by").eq("codigo", codigo).maybeSingle() : { data: null };
-    if (!data?.created_by) estado = "invalido";
+    if (!data || !esPreparado(data)) estado = "invalido";
     else if (data.estado === "firmado" || data.estado === "completo") estado = "firmado";
     else {
       estado = "preparado";
       const x = limpiarTerminos(data.terminos);
-      preparado = { empresa: data.empresa ?? "", plan: x.plan ?? "", precio: x.precioMensual, cuota: x.cuotaInicio };
+      preparado = { empresa: data.empresa ?? "", correo: envioDe(data)?.correo ?? "", plan: x.plan ?? "", precio: x.precioMensual, cuota: x.cuotaInicio };
     }
   }
 

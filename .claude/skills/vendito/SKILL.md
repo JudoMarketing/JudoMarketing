@@ -30,6 +30,7 @@ siempre: «Te toca a ti», «Listo» y «Ojo» (CLAUDE.md).
 | `references/conducta.md` | Al buscar el ángulo: dolores, deseos, objeciones y principios de conducta. |
 | `references/metodo.md` | Siempre: cómo se ordena una idea, el brief, la prueba del humano y la entrega. |
 | `references/claude.md` | Antes de delegar, de lanzar subagentes o de escribir un prompt para otro modelo. |
+| `references/contrato.md` | Siempre que Junior pida algo sobre un cliente: qué dice el contrato y qué sugerirle. |
 | `references/mapa.md` | Para encontrar algo del sistema sin leer todo el repositorio. |
 
 ## Cómo trabaja Vendito (el método, resumido)

@@ -372,8 +372,12 @@ export type PaqueteFirmado = {
   empresa: string;
   /** Datos del registro (IP, navegador, consentimiento). */
   registro: [string, string][];
-  /** Fecha de la contrafirma del BAA; null si está pendiente. */
-  baaJudo: string | null;
+  correo: string;
+  /** Cuándo firmó Judo Marketing: al emitir los documentos. */
+  judoCuando: string;
+  judoCorreo: string;
+  /** Cuándo activó Junior HIPAA para este sitio; null si está pendiente. */
+  hipaaActivo: string | null;
 };
 
 const TEXTOS_PAQUETE = {
@@ -385,8 +389,8 @@ const TEXTOS_PAQUETE = {
     cliente: "EL CLIENTE",
     firmado: "Firmado electrónicamente el",
     hora: "(hora del Este)",
-    pendiente: "Pendiente de contrafirma",
-    pendienteNota: ["Este BAA entra en vigor cuando Judo Marketing", "lo contrafirme. Hasta entonces, el sitio no", "debe recibir información de salud."],
+    activo: "En vigor desde el",
+    pendiente: "Pendiente de activación. Este BAA entra en vigor cuando Judo Marketing confirme por escrito que el sitio está en su configuración para HIPAA. Hasta entonces, el sitio no debe recibir información de salud.",
     registro: "Registro de la firma electrónica",
     registroNota:
       "Cada documento se mostró completo y el Cliente tuvo que llegar al final antes de poder aceptarlo y firmarlo. La huella SHA-256 identifica el texto exacto de cada documento.",
@@ -401,8 +405,8 @@ const TEXTOS_PAQUETE = {
     cliente: "THE CLIENT",
     firmado: "Signed electronically on",
     hora: "(Eastern Time)",
-    pendiente: "Pending countersignature",
-    pendienteNota: ["This BAA takes effect when Judo Marketing", "countersigns it. Until then, the site must", "not receive health information."],
+    activo: "In effect since",
+    pendiente: "Pending activation. This BAA takes effect when Judo Marketing confirms in writing that the site is in its HIPAA configuration. Until then, the site must not receive health information.",
     registro: "Electronic signature record",
     registroNota:
       "Each document was shown in full and the Client had to reach the end before being able to accept and sign it. The SHA-256 fingerprint identifies the exact text of each document.",
@@ -458,36 +462,30 @@ export async function generarPaquete(p: PaqueteFirmado): Promise<Uint8Array> {
       l.y -= 4;
     }
 
-    asegurar(l, ALTO_FIRMA + 40);
+    if (d.id === "baa") {
+      const color = p.hipaaActivo ? rgb(0.05, 0.5, 0.35) : GRIS;
+      parrafo(l, p.hipaaActivo ? `${t.activo} ${p.hipaaActivo} ${t.hora}.` : t.pendiente, { fuente: l.negrita, tam: 9.5, color, despues: 8 });
+    }
+    asegurar(l, ALTO_FIRMA + 70);
     l.y -= 6;
     parrafo(l, t.firmas, { fuente: l.negrita, tam: 11.5, color: MORADO, despues: 8 });
     const y = l.y;
-    const cuandoJudo = d.id === "baa" ? p.baaJudo : d.firmado;
-    if (cuandoJudo) {
-      bloqueFirma(l, MARGEN, anchoCol, "JUDO MARKETING", { trazo: trazoJudo }, [
-        { texto: FIRMANTE.nombre, fuente: l.negrita },
-        { texto: FIRMANTE.cargo },
-        { texto: `${t.firmado} ${cuandoJudo}`, color: GRIS, tam: 8 },
-      ]);
-    } else {
-      bloqueFirma(
-        l,
-        MARGEN,
-        anchoCol,
-        "JUDO MARKETING",
-        { texto: t.pendiente, color: GRIS, tam: 12 },
-        t.pendienteNota.map((texto) => ({ texto, color: GRIS, tam: 8 }))
-      );
-    }
+    bloqueFirma(l, MARGEN, anchoCol, "JUDO MARKETING", { trazo: trazoJudo }, [
+      { texto: FIRMANTE.nombre, fuente: l.negrita },
+      { texto: FIRMANTE.cargo },
+      { texto: p.judoCorreo },
+      { texto: `${t.firmado} ${p.judoCuando}`, color: GRIS, tam: 8 },
+    ]);
     l.y = y;
     const nombreLineas = envolver(sanear(p.nombre), l.negrita, 9, anchoCol).slice(0, 2);
     const cargoLineas = envolver(sanear(`${p.cargo} · ${p.empresa}`), l.normal, 9, anchoCol).slice(0, 3);
     bloqueFirma(l, MARGEN + anchoCol + 24, anchoCol, t.cliente, { trazo: trazoCliente }, [
       ...nombreLineas.map((texto) => ({ texto, fuente: l.negrita })),
       ...cargoLineas.map((texto) => ({ texto })),
+      ...envolver(sanear(p.correo), l.normal, 9, anchoCol).slice(0, 2).map((texto) => ({ texto })),
       { texto: `${t.firmado} ${d.firmado}`, color: GRIS, tam: 8 },
     ]);
-    l.y = y - ALTO_FIRMA;
+    l.y = y - ALTO_FIRMA - 20;
   }
 
   // Registro de la firma
