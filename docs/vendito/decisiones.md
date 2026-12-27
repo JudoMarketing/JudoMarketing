@@ -14,6 +14,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   («me gustó»). Pidió además uno clásico y profesional. Los dos van en post
   (4:5) e historia (9:16). El teléfono de Angelo no se escribe en el
   repositorio, que es público.
+  - **Un tercer flyer, serio, en 3D y con los precios** (Junior: «tipo serio que
+    tenga fondo profundo y 3d con los precios»): placas de vidrio con números
+    3D sobre anillos de luz. Todo precio lleva al lado lo que no incluye.
   - **La pantalla muestra trabajo real** (Junior, 27 dic: «se ve como un sitio
     barato. muestra algo mas elaborado como al nivel de lo que hacemos»): va
     Prime Imports & Motors, de San Cristóbal. En piezas de venta no se dibuja
