@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Flyers de Angelo para sus redes, dos estilos.** Junior pidió algo
+  «breve y veneco», serio y «fuera de la caja»: «Tu negocio sin página web es
+  una arepa sin relleno», con la foto de una arepa rellena con un teléfono
+  («me gustó»). Pidió además uno clásico y profesional. Los dos van en post
+  (4:5) e historia (9:16). El teléfono de Angelo no se escribe en el
+  repositorio, que es público.
+
 - **26 dic · Vuelve la venta en Venezuela, con un vendedor: Angelo.** Junior:
   «La idea es que pauten citas conmigo o que logren cerrar un cliente».
   Reemplaza, solo para Venezuela, la decisión del 7 dic de retirar el canal
