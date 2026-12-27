@@ -22,6 +22,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   - **Se manda después de que el cliente aprueba su borrador.** Con su correo,
     el sitio se lo manda y se lo recuerda hasta que firme, y le avisa a Junior
     si no le llega.
+  - **Lo firmado se puede borrar** («permiteme borrar»), solo desde el portal y
+    escribiendo el nombre de la empresa. Vale para `/firmar`; los contratos
+    viejos (`signed_contracts`) siguen sin borrarse.
+  - **El portal avisa** de cada firma nueva en la pestaña Documentos y en el
+    Resumen, y al generar el PDF la pantalla dice que no se cierre.
   - **Vendito se aprende el contrato** y sugiere según él cuando Junior pide
     algo de un cliente: `.claude/skills/vendito/references/contrato.md`.
 

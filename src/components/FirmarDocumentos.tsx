@@ -126,6 +126,15 @@ export default function FirmarDocumentos({
     arriba.current?.focus({ preventScroll: true });
   }, [n, docs, fin]);
 
+  // Mientras se genera el PDF, el navegador también pregunta antes de cerrar.
+  const generando = ocupado && Boolean(doc) && n === docs.length - 1;
+  useEffect(() => {
+    if (!generando) return;
+    const frenar = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", frenar);
+    return () => window.removeEventListener("beforeunload", frenar);
+  }, [generando]);
+
   const correoBien = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.correo.trim());
   const mal = {
     empresa: f.empresa.trim().length < 2,
@@ -255,6 +264,15 @@ export default function FirmarDocumentos({
   if (doc) {
     return (
       <div ref={arriba} tabIndex={-1} className="outline-none">
+        {generando && (
+          <div role="alert" className="fixed inset-0 z-[100] grid place-items-center bg-[#0e0e16]/95 px-6 text-center">
+            <div>
+              <span aria-hidden="true" className="mx-auto block h-14 w-14 animate-spin rounded-full border-4 border-judo-lilac/25 border-t-judo-lilac motion-reduce:animate-none" />
+              <p className="mt-6 text-2xl font-bold text-white">{t.generandoTitulo}</p>
+              <p className="mt-2 text-lg text-judo-fog/80">{t.generandoTexto}</p>
+            </div>
+          </div>
+        )}
         {retomada && (
           <p className="mb-4 rounded-xl border border-judo-lilac/25 bg-judo-surface/70 px-4 py-3 text-sm text-judo-fog/80">
             {t.retomar}{" "}

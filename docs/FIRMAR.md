@@ -76,7 +76,14 @@ borrar se hacen solo desde el portal.
 - Un correo cuando alguien termina, con el PDF.
 - El portal, pestaña **Documentos**, «Firmas de clientes»: quién firmó, quién
   va a medias, a quién no le llega, el PDF, reenviar la copia.
-- Lo firmado no se puede cambiar ni borrar (lo impide la base).
+- El número en ámbar de la pestaña **Documentos** y el «Por hacer» del Resumen:
+  firmas nuevas, clientes que esperan que se active HIPAA y correos que no
+  llegan. Se actualiza solo cada minuto. Una firma deja de ser nueva al abrir la
+  pestaña.
+- Lo firmado no se puede cambiar (lo impide la base). **Borrar** sí, solo desde el
+  portal y escribiendo el nombre de la empresa: se va con su PDF y no se
+  recupera. Si es un cliente de verdad, primero se descarga el PDF: es la prueba
+  del contrato. Un chat no puede borrar lo firmado.
 
 ## Las firmas
 
@@ -111,7 +118,7 @@ de salud.
 - Página: `src/app/[locale]/sign/` y `src/components/FirmarDocumentos.tsx`.
 - Servidor: `/api/firmar` (cliente) y `/api/admin/firmas` (portal);
   `src/lib/firmar.ts` y `generarPaquete` en `src/lib/documentos-pdf.ts`.
-- Base: migración `0034_firmas_clientes.sql`. PDF en el bucket privado
+- Base: migraciones `0034_firmas_clientes.sql` y `0035_firmas_borrar_y_vistas.sql`. PDF en el bucket privado
   `contracts`, carpeta `clientes`.
 - Quien firma tiene una llave de sesión en su navegador; en la base solo está
   su resumen. Con el código a secas nadie ve los datos de otro.

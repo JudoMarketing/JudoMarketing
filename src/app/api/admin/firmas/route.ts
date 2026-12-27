@@ -8,7 +8,8 @@
 //   POST { accion: "pausar" | "reanudar", id }             los recordatorios
 //   POST { accion: "activar", id, confirmo: true }         HIPAA: el BAA entra en vigor
 //   POST { accion: "reenviar", id }                        manda otra vez la copia
-//   POST { accion: "eliminar", id }                        solo lo que no está firmado
+//   POST { accion: "vistas", ids }                         ya las vio: salen del contador
+//   POST { accion: "eliminar", id, confirmo? }             si está firmado, confirmo = nombre de la empresa
 //
 // Con la sesión del admin y sus políticas RLS. Desde un chat de Claude, con
 // `Authorization: Bearer LEADS_SECRET`: solo ver la lista, crear, mandar, pausar
@@ -67,7 +68,10 @@ export async function GET(req: NextRequest) {
       headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${nombrePdfFirma(f)}"`, "Cache-Control": "private, no-store" },
     });
   }
-  const { data, error } = await supabase.from(TABLA).select(COLUMNAS).order("created_at", { ascending: false }).limit(500);
+  const leer = (columnas: string) => supabase.from(TABLA).select(columnas).order("created_at", { ascending: false }).limit(500);
+  let { data, error } = await leer(`${COLUMNAS}, visto_at`);
+  // Sin la migración 0035 no hay visto_at: la lista sale igual.
+  if (error?.code === "42703") ({ data, error } = await leer(COLUMNAS));
   if (error) return deBase(error);
   return NextResponse.json({ firmas: data ?? [] });
 }
@@ -108,15 +112,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: m.ok, enlace, codigo, enviado: m.ok, error: m.ok ? undefined : `El enlace quedó creado, pero el correo no salió: ${m.error}` });
   }
 
+  if (b.accion === "vistas") {
+    const ids = Array.isArray(b.ids) ? b.ids.filter((x): x is string => typeof x === "string").slice(0, 200) : [];
+    if (!ids.length) return NextResponse.json({ ok: true });
+    const { error } = await supabase.from(TABLA).update({ visto_at: new Date().toISOString() }).in("id", ids).is("visto_at", null);
+    return NextResponse.json({ ok: !error });
+  }
+
   if (typeof b.id !== "string") return mal("Petición inválida");
   const { data } = await supabase.from(TABLA).select("*").eq("id", b.id).maybeSingle();
   const f = data as FilaFirma | null;
   if (!f) return mal("Ese expediente ya no existe", 404);
 
   if (b.accion === "eliminar") {
-    if (f.estado === "firmado" || f.estado === "completo") return mal("Ya está firmado y no se borra. Si hace falta anularlo, se hace por escrito.", 409);
-    const { error } = await supabase.from(TABLA).delete().eq("id", f.id);
-    return error ? deBase(error) : NextResponse.json({ ok: true });
+    // Lo firmado se borra solo si escribe el nombre de la empresa: es la única
+    // copia que guarda el sitio.
+    const firmado = f.estado === "firmado" || f.estado === "completo";
+    const igual = (x: unknown) => String(x ?? "").trim().toLowerCase();
+    if (firmado && igual(b.confirmo) !== igual(f.empresa)) return mal("El nombre no coincide. No se borró nada.", 409);
+    const { data: borrada, error } = await supabase.from(TABLA).delete().eq("id", f.id).select("id");
+    if (error) return /ya está firmado/.test(error.message) ? mal("Falta correr la migración 0035 en Supabase para poder borrar lo firmado.", 409) : deBase(error);
+    if (!borrada?.length) return mal("No se borró", 500);
+    if (f.pdf_path) await supabase.storage.from(BUCKET).remove([f.pdf_path]);
+    return NextResponse.json({ ok: true });
   }
 
   if (b.accion === "mandar" || b.accion === "pausar" || b.accion === "reanudar") {

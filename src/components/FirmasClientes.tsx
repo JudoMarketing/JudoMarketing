@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { PLAN_CITAS, precio, cuotaInicio } from "@/lib/pricing";
 
-type Fila = {
+export type Fila = {
   id: string;
   codigo: string;
   estado: "preparado" | "en_proceso" | "firmado" | "completo";
@@ -35,6 +35,8 @@ type Fila = {
   baa_judo_at: string | null;
   correo_error: string | null;
   created_by: string | null;
+  /** Cuándo la vio Junior en el portal. Vacío = nueva. */
+  visto_at?: string | null;
   created_at: string;
 };
 
@@ -61,8 +63,35 @@ const ESTADO = {
 
 const fecha = (iso: string) => new Date(iso).toLocaleString("es-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
 
-export default function FirmasClientes({ flash }: { flash: (m: string) => void }) {
+const firmada = (f: Fila) => f.estado === "firmado" || f.estado === "completo";
+/** Lo que espera por Junior, para el contador de la pestaña y el Resumen. */
+export const avisosDeFirmas = (filas: Fila[] | null) => {
+  const l = filas ?? [];
+  const nuevas = l.filter((f) => firmada(f) && !f.visto_at);
+  const hipaa = l.filter((f) => f.estado === "firmado");
+  const sinLlegar = l.filter((f) => !firmada(f) && f.terminos?.envio?.fallo);
+  return {
+    nuevas: nuevas.length,
+    hipaa: hipaa.length,
+    sinLlegar: sinLlegar.length,
+    pendientes: l.filter((f) => !firmada(f) && f.terminos?.envio && !f.terminos.envio.fallo).length,
+    total: new Set([...nuevas, ...hipaa, ...sinLlegar].map((f) => f.id)).size,
+  };
+};
+
+/** La lista, con la sesión del portal. Null si no se pudo leer. */
+export async function leerFirmas(): Promise<Fila[] | null> {
+  const { data } = await getSupabase().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return null;
+  const r = await fetch("/api/admin/firmas", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+  return r?.ok ? (((await r.json().catch(() => ({}))) as { firmas?: Fila[] }).firmas ?? []) : null;
+}
+
+export default function FirmasClientes({ flash, onFilas }: { flash: (m: string) => void; onFilas: (f: Fila[]) => void }) {
   const [filas, setFilas] = useState<Fila[] | null>(null);
+  // Las que eran nuevas al entrar: se marcan aunque ya cuenten como vistas.
+  const [nuevas, setNuevas] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [abierto, setAbierto] = useState(false);
@@ -89,15 +118,27 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
       if (!r.ok) setError(b.error ?? `Error ${r.status}`);
       else {
         setError(null);
-        setFilas(b.firmas ?? []);
+        const lista = b.firmas ?? [];
+        const sinVer = lista.filter((f) => firmada(f) && !f.visto_at).map((f) => f.id);
+        setFilas(lista);
+        if (sinVer.length) {
+          setNuevas((n) => new Set([...n, ...sinVer]));
+          const v = await pedir("POST", { accion: "vistas", ids: sinVer }).then((x) => x.json()).catch(() => null);
+          const ahora = new Date().toISOString();
+          onFilas(v?.ok ? lista.map((f) => (sinVer.includes(f.id) ? { ...f, visto_at: ahora } : f)) : lista);
+        } else onFilas(lista);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo leer la lista.");
     }
-  }, [pedir]);
+  }, [pedir, onFilas]);
 
   useEffect(() => {
     void cargar();
+    const reloj = window.setInterval(() => {
+      if (document.visibilityState === "visible") void cargar();
+    }, 60_000);
+    return () => window.clearInterval(reloj);
   }, [cargar]);
 
   const copiar = async (enlace: string) => {
@@ -141,8 +182,24 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
     }
   };
 
+  const borrar = async (f: Fila) => {
+    if (!firmada(f)) {
+      if (!window.confirm(`¿Borrar ${f.empresa ?? f.codigo}? Todavía no está firmado.`)) return;
+      const b = await mandar({ accion: "eliminar", id: f.id });
+      if (b?.ok) flash("Borrado ✓");
+      return;
+    }
+    const nombre = window.prompt(
+      `Vas a borrar los documentos FIRMADOS de ${f.empresa}, con su PDF. No se pueden recuperar, y son la prueba del contrato. Si es un cliente de verdad, descarga el PDF antes.\n\nPara borrarlos escribe el nombre de la empresa: ${f.empresa}`
+    );
+    if (nombre === null) return;
+    const b = await mandar({ accion: "eliminar", id: f.id, confirmo: nombre });
+    if (b?.ok) flash(`Documentos de ${f.empresa} borrados ✓`);
+  };
+
   const pdf = async (f: Fila) => {
     const w = window.open("", "_blank");
+    w?.document.write('<title>PDF</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#12111d;color:#f5f5f7;font:18px system-ui;text-align:center"><p>Estamos generando el documento.<br>No cierres esta pantalla.</p>');
     try {
       const r = await pedir("GET", undefined, `?descargar=${encodeURIComponent(f.id)}`);
       if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No se pudo abrir el PDF");
@@ -247,11 +304,14 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
         <ul className="mt-4 divide-y divide-judo-lilac/10 rounded-xl border border-judo-lilac/20">
           {filas.map((f) => {
             const firmados = f.registro.filter((r) => r.firmado_at).length;
-            const listo = f.estado === "firmado" || f.estado === "completo";
+            const listo = firmada(f);
             return (
               <li key={f.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div className="min-w-0 flex-1 basis-64">
-                  <p className="font-semibold text-white">{f.empresa ?? "Sin empresa todavía"}</p>
+                  <p className="font-semibold text-white">
+                    {f.empresa ?? "Sin empresa todavía"}
+                    {nuevas.has(f.id) && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-judo-black">Nuevo</span>}
+                  </p>
                   {f.nombre && <p className="text-sm text-judo-fog/75">{f.nombre}, {f.cargo}</p>}
                   {f.correo && <p className="text-sm text-judo-fog/75 [overflow-wrap:anywhere]">{[f.correo, f.telefono, f.website].filter(Boolean).join(" · ")}</p>}
                   <p className="mt-1 text-xs text-judo-fog/60">
@@ -297,16 +357,9 @@ export default function FirmasClientes({ flash }: { flash: (m: string) => void }
                       {f.terminos?.envio ? "Corregir correo" : "Mandar por correo"}
                     </button>
                   )}
-                  {!listo && (
-                    <button
-                      type="button"
-                      disabled={ocupado}
-                      onClick={() => { if (window.confirm(`¿Borrar ${f.empresa ?? f.codigo}? Todavía no está firmado.`)) void mandar({ accion: "eliminar", id: f.id }); }}
-                      className="rounded-full border border-red-400/40 px-3.5 py-1.5 text-xs text-red-300 disabled:opacity-50"
-                    >
-                      Borrar
-                    </button>
-                  )}
+                  <button type="button" disabled={ocupado} onClick={() => void borrar(f)} className="rounded-full border border-red-400/40 px-3.5 py-1.5 text-xs text-red-300 disabled:opacity-50">
+                    Borrar
+                  </button>
                 </div>
               </li>
             );
