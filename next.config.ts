@@ -83,6 +83,14 @@ const nextConfig: NextConfig = {
         { source, destination: es, permanent: false, has: [{ type: "header" as const, key: "accept-language", value: "[Ee][Ss]([-_,;].*)?" }] },
         { source, destination: en, permanent: false },
       ]),
+      // El enlace corto del video «¿Te consiguen?» (Venezuela y Colombia;
+      // Junior, 27 dic 2026): el formulario en español con la promo puesta.
+      // Temporal, como /card. Lo que agregue el anuncio (fbclid) se conserva.
+      {
+        source: "/promo",
+        destination: "/es/borrador-gratis?promo=ve-co&utm_source=video&utm_medium=paid_social&utm_campaign=te_consiguen_ve_co",
+        permanent: false,
+      },
       { source: "/citas/:path*", destination: "/es/citas/:path*", permanent: false },
       // El acceso ahora es de los clientes de JuditoADS; el portal de
       // vendedores se retiró. Las direcciones viejas llevan al portal nuevo.

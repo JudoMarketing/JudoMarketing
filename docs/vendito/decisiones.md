@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
+  - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
+    y el pie del video dicen que nos contacten.
+  - **Osadía Market sí sale en el video.**
+  - **Enlace corto:** `judomarketing.net/promo` (redirección en `next.config.ts`).
+  - **Judito en el formulario del borrador gratis:** «déjalo pero ponlo pequeño».
+  - Sigue **por confirmar** el precio de la promo y hasta cuándo vale.
 - **27 dic · «¿Te consiguen?» borrador 2 (vectores) no gustó: vuelve el 3D con
   muñequitos.** «Solo mejora los visuales anteriores 3D, estos casi no gustan».
   Pidió más detalle, mejor sombreado y realismo, y al ver el camino de personas

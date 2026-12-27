@@ -367,6 +367,17 @@ export default function BorradorForm({ locale }: { locale: string }) {
     c.scrollTop = c.scrollHeight;
   };
 
+  // Solo a quien viene del video: los métodos de pago se dicen por mensaje
+  // (Junior, 27 dic 2026: «contactar para método de pago»).
+  const pago = (
+    <p className="bf-privacidad bf-pago">
+      {t.pago}{" "}
+      <a href={`${WHATSAPP}?text=${encodeURIComponent(t.pagoMensaje)}`} target="_blank" rel="noopener noreferrer">
+        {t.pagoEnlace}
+      </a>
+    </p>
+  );
+
   if (listo !== null) {
     return (
       <div ref={caja} className="bf-caja bf-listo">
@@ -382,6 +393,7 @@ export default function BorradorForm({ locale }: { locale: string }) {
         </div>
         <TuPagina locale={locale} d={d} siempreAbierta />
         <p className="bf-ayuda">{t.listoMuestra}</p>
+        {promo && pago}
       </div>
     );
   }
@@ -670,6 +682,7 @@ export default function BorradorForm({ locale }: { locale: string }) {
                   ))}
                 </dl>
               </section>
+              {promo && pago}
               <p className="bf-privacidad">{t.privacidad}</p>
             </>
           )}

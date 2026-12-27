@@ -78,6 +78,9 @@ const en = {
     volverRepaso: "Save and go back to the review",
     opcional: "optional",
     promo: "You came from the video: promotion for Venezuela and Colombia only",
+    pago: "Payment methods from Venezuela and Colombia:",
+    pagoEnlace: "contact us on WhatsApp",
+    pagoMensaje: "Hi, I come from the video for Venezuela and Colombia. What payment methods do you take?",
     promoFuera: "The promotion from the video is for Venezuela and Colombia only. You can still ask for your free draft.",
 
     rubroTitulo: "What kind of business do you have?",
@@ -304,6 +307,9 @@ const es: DictBorrador = {
     volverRepaso: "Guardar y volver al repaso",
     opcional: "opcional",
     promo: "Vienes del video: promoción solo para Venezuela y Colombia",
+    pago: "Métodos de pago desde Venezuela y Colombia:",
+    pagoEnlace: "contáctanos por WhatsApp",
+    pagoMensaje: "Hola, vengo del video para Venezuela y Colombia. ¿Qué métodos de pago tienen?",
     promoFuera: "La promoción del video es solo para Venezuela y Colombia. Igual puedes pedir tu borrador gratis.",
 
     rubroTitulo: "¿Qué tipo de negocio tienes?",

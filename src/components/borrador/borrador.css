@@ -754,6 +754,14 @@ input:checked ~ .bf-marca {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.bf-pago a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+  color: #d9c2ff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .bf-privacidad {
   font-size: 14px;
   line-height: 1.5;
