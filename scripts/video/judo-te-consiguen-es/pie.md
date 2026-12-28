@@ -2,10 +2,13 @@
 
 **Texto principal del anuncio (corto, hasta 125 caracteres):**
 
+```
 Te recomiendan, te buscan, ¿y te consiguen? 👇 Pide el borrador de tu página gratis, sin tarjeta.
+```
 
 **Pie completo (publicación):**
 
+```
 Te recomiendan, te buscan en internet, ¿y te consiguen? 👇
 
 Tu página enseña lo que haces, tu horario y tus precios, aunque tú estés atendiendo.
@@ -23,6 +26,7 @@ Promo solo para Venezuela y Colombia. Estos no son nuestros precios regulares.
 ¿A ti te consiguen? Búscate y cuéntanos qué salió.
 
 #NegociosVenezuela #EmprendedoresVenezuela #NegociosColombia #EmprendedoresColombia
+```
 
 **Enlace del anuncio:** https://www.judomarketing.net/promo (nunca la página principal: enseña otros precios).
 

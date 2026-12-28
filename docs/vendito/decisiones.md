@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **28 dic · «¿Te consiguen?»: versión final entregada y en la Biblioteca.** 57
+  segundos, canción B. El auditor final dio «publicar». En la escena de Judito Ads
+  «Día 1 +$5» pasó a «Inviertes $5», porque el «+» parecía una ganancia.
+  - **Por decidir (Junior):** si el cierre dice «judomarketing.net/promo» en vez
+    de «judomarketing.net» (la página principal no enlaza el formulario; el
+    montaje ya está hecho con `WEB=judomarketing.net/promo`), la fecha de fin de
+    la promo y si la prueba de Judito Ads pide tarjeta.
 - **28 dic · «¿Te consiguen?»: borrador 4 aprobado, con la canción B.** «Apruebo
   con canción B» («Detour», CC0). Queda la versión de día con el guion v7 y los
   precios. Sigue la ronda de los tres auditores y la producción en calidad final.

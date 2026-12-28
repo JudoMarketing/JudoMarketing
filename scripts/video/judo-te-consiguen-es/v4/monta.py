@@ -36,7 +36,7 @@ def texto(ls, w=1000): # [(texto, tam, peso, color)]
     h = sum(int(s * 1.32) for _, s, _, _ in ls) + 30; c = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(c); y = 15
     for tx, s, p, co in ls: d.text((w / 2, y + s * .66), tx, font=F(s, p), fill=co, anchor='mm'); y += int(s * 1.32)
     return sombra(c, 9, .95, 3)
-BL = (255, 255, 255, 255); LI = (226, 205, 255, 255); LOGO = logo(760); URL = texto([('Llena la forma. Sin tarjeta.', 45, 'SemiBold', BL), ('judomarketing.net', 73, 'Bold', BL)]); PRO = texto([('Promo solo para Venezuela y Colombia.', 35, 'Bold', (255, 222, 110, 255)), ('Estos no son nuestros precios regulares.', 33, 'SemiBold', BL)]); DIR = texto([('66 W Flagler St, Suite 900', 38, 'SemiBold', BL), ('Miami, FL 33130', 38, 'SemiBold', BL)])
+BL = (255, 255, 255, 255); LI = (226, 205, 255, 255); LOGO = logo(760); WEB = os.environ.get('WEB', 'judomarketing.net'); URL = texto([('Llena la forma. Sin tarjeta.', 45, 'SemiBold', BL), (WEB, 73 if WEB[-1] == 't' else 52, 'Bold', BL)]); PRO = texto([('Promo solo para Venezuela y Colombia.', 35, 'Bold', (255, 222, 110, 255)), ('Estos no son nuestros precios regulares.', 33, 'SemiBold', BL)]); DIR = texto([('66 W Flagler St, Suite 900', 38, 'SemiBold', BL), ('Miami, FL 33130', 38, 'SemiBold', BL)])
 PAN = Image.new('RGBA', (920, 620), (0, 0, 0, 0)); ImageDraw.Draw(PAN).rounded_rectangle((74, 90, 846, 530), 48, fill=(40, 6, 96, 222)); PAN = PAN.filter(ImageFilter.GaussianBlur(1.2))
 def pega(im, c, x, y, e=1., a=1.): # centro x, y
     if a <= 0 or e <= .01: return
