@@ -11,7 +11,7 @@ Te recomiendan, te buscan en internet, ¿y te consiguen? 👇
 Tu página enseña lo que haces, tu horario y tus precios, aunque tú estés atendiendo.
 
 ✅ Landing page: $60 USD al mes, sin pago inicial.
-✅ Websites complejos: desde $150 USD al mes.
+✅ Websites complejos: desde $150 USD al mes, también sin pago inicial.
 Dominio: $20 USD una sola vez, si no tienes.
 
 Llena la forma y te mandamos tu borrador gratis, sin tarjeta. Solo pagas si te gusta.

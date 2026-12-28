@@ -11,6 +11,11 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 - **28 dic · «¿Te consiguen?»: borrador 4 aprobado, con la canción B.** «Apruebo
   con canción B» («Detour», CC0). Queda la versión de día con el guion v7 y los
   precios. Sigue la ronda de los tres auditores y la producción en calidad final.
+- **28 dic · Promo de Venezuela y Colombia: los de $150 tampoco tienen pago
+  inicial.** «Los de $150 no tienen set up fee.» El pie del video ya lo dice; el
+  guion aprobado no cambia.
+- **28 dic · El formulario del borrador gratis, probado por Junior.** «La forma la
+  llené y me llegó todo bien.»
 - **28 dic · «¿Te consiguen?»: el borrador 3 no pasa; guion y luz nuevos.**
   - **De día:** «se ve un poco oscuro el video, como si siempre fuese de noche».
   - **Sus frases van como las dijo:** «Epa, si te buscan en internet, ¿te
