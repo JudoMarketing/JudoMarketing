@@ -23,7 +23,7 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     eso nos encargamos.»
   - **Que venda:** «nada me lleva a hacer una compra». El dolor primero, luego
     la solución, el precio y qué hacer ahora.
-  - Guion v7 propuesto, **sin aprobar**.
+  - **Guion v7 aprobado** («Apruebo el guion v7»), con «desde $150 al mes».
 - **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
   - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
     y el pie del video dicen que nos contacten.

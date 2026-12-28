@@ -1,6 +1,6 @@
 # Guion v7 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-**Estado: propuesto a Junior el 28 dic, sin aprobar.** Cerca de 1 minuto · 1080 x 1920 · muñequitos en 3D ·
+**Estado: aprobado por Junior el 28 dic.** Cerca de 1 minuto · 1080 x 1920 · muñequitos en 3D ·
 escenarios realistas **de día** · voz «Junior v2». Reemplaza el v6 (está en el historial de git).
 
 **Por qué cambió.** Junior, sobre el borrador 3: «se ve un poco oscuro… como si siempre fuese de noche», «cambiaste

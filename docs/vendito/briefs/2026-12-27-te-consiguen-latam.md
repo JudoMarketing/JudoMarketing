@@ -1,4 +1,4 @@
-# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v7 (guion propuesto, sin aprobar)
+# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v7 (guion aprobado, borrador 4 en `v4/`)
 
 - **Pedido de Junior (27 dic 2026, resumido):** publicidad paga para redes en
   Venezuela y Colombia, sobre landing pages, que empiece por un problema: «ya
