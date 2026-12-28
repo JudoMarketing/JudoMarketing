@@ -8,6 +8,22 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **28 dic · «¿Te consiguen?»: el borrador 3 no pasa; guion y luz nuevos.**
+  - **De día:** «se ve un poco oscuro el video, como si siempre fuese de noche».
+  - **Sus frases van como las dijo:** «Epa, si te buscan en internet, ¿te
+    consiguen?», «el boca a boca es poderoso, pero con una web sólida» y «que
+    no te dejen vestido… (se escribe el mensaje, lo demás oscuro y fuera de
+    foco) …y alborotado». «Cambiaste mucho los diálogos… estás omitiendo
+    muchas cosas por ser marketingmente correcto.»
+  - **Lleva precios:** landing page $60 al mes sin cuota de inicio; websites
+    complejos desde $150; llenar la forma da un borrador gratis. En este
+    anuncio el precio de los complejos sí se dice (en el sitio no se muestra).
+  - **La comparación:** hacerlo por tu cuenta y hostearlo te sale en unos $40
+    al mes; nosotros lo hacemos por un poco más. «Y los sistemas complejos, de
+    eso nos encargamos.»
+  - **Que venda:** «nada me lleva a hacer una compra». El dolor primero, luego
+    la solución, el precio y qué hacer ahora.
+  - Guion v7 propuesto, **sin aprobar**.
 - **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
   - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
     y el pie del video dicen que nos contacten.
