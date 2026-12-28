@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Mezcla: voz de Junior + una canción real (CC0) + efectos hechos aquí, cada uno en el cuadro en que se ve.
 python3 sonido.py salida.wav [medianoche|desvio]"""
-import sys, subprocess, numpy as np
+import sys, os, subprocess, numpy as np; EV = []
 SR, DUR = 48000, 57.0; N = int(SR * DUR); rng = np.random.default_rng(5)
 mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
 T = lambda d: np.arange(int(SR * d)) / SR
 def pon(p, t, x, db=0, pan=0.0):
+    if p is fx: EV.append((round(float(t), 3), sys._getframe(1).f_lineno, db))
     i = int(round(t * SR))
     if i >= N or i < 0: return
     x = x[: N - i] * 10 ** (db / 20); p[i:i + len(x), 0] += x * np.sqrt((1 - pan) / 2) * 1.41; p[i:i + len(x), 1] += x * np.sqrt((1 + pan) / 2) * 1.41
@@ -112,3 +113,5 @@ def guarda(f, x): x = np.clip(x, -1.5, 1.5) * .5; subprocess.run(['ffmpeg', '-y'
 guarda(sys.argv[1], total)
 db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); ha = np.repeat(a, n)[:N] > .5
 print(cual, 'voz', round(db(voz[ha]), 1), 'cancion bajo la voz', round(db(mus[ha]), 1), 'cancion en pausas', round(db(mus[~ha]), 1), 'efectos bajo la voz', round(db(fx[ha]), 1), 'tope', round(float(np.abs(total).max()), 2))
+if os.environ.get('PISTAS'): # pistas separadas y lista de efectos, para el auditor de audio
+    d = os.environ['PISTAS'] + '/'; guarda(d + 'voz.wav', np.repeat(voz[:, None], 2, 1)); guarda(d + 'musica.wav', mus); guarda(d + 'efectos.wav', fx * 10 ** (-4 / 20)); open(d + 'efectos.txt', 'w').write('segundo  linea de sonido.py  dB\n' + '\n'.join(f'{t}  {l}  {b}' for t, l, b in sorted(EV)))
