@@ -6,7 +6,7 @@ DIAS = [(24.86, 'Día 1', '+$5'), (25.44, 'Día 2', '+$5'), (26.00, 'Día 3', '+
 def moneda(p, s=1.):
     g = vacio(p, esc=s); o = M('#ffc23a', .25, .55, coat=.6, emit=.28); cil(.15, .15, .035, o, .008, padre=g, rot=(90, 0, 0)); aro(.135, .009, o, padre=g, loc=(0, -.018, 0), rot=(90, 0, 0)); aro(.135, .009, o, padre=g, loc=(0, .018, 0), rot=(90, 0, 0)); [letra('$', .19, M('#c98a1c', .25, 1), .012, .002, padre=g, loc=(0, y, 0), rot=(0, 0, r)) for y, r in ((-.018, 0), (.018, 180))]; return g
 def arma():
-    b = Barberia(dentro=False); calle(pbr('concrete_pavement', 2.2, brillo=1.25)); vecinos(); sol(.92); fr = luz((-1.8, -5.4, 3.2), (-.2, -1.0, 1.0), 120, 1.2, '#fff6ea', refl=False); [borra(o) for o in [b.poste[0]]]
+    b = Barberia(dentro=False); calle(pbr('concrete_pavement', 2.2, brillo=1.25)); vecinos(); sol(1.15); fr = luz((-1.8, -5.4, 3.2), (-.2, -1.0, 1.0), 120, 1.2, '#fff6ea', refl=False); [borra(o) for o in [b.poste[0]]]
     # mecanismo detrás de la vitrina
     I = vacio(None); caja(4.4, .08, 3.2, pbr('metal_plate', 1.1, '#3d5560', brillo=1.4, metal=.6), 0, padre=I, loc=(0, 1.25, 1.6)); lat, cob, ace = M('#e0a63c', .34, .75, coat=.3), M('#c9602c', .36, .7, coat=.3), M('#aebacb', .32, .75, coat=.3); p = .13; ej = (-.52, 1.28); R0 = lambda n: n * p / 2 / pi; RU = [(28, None, 0, lat, cob), (16, 0, 152, cob, lat), (20, 0, 14, ace, cob), (16, 2, 262, lat, ace), (16, 0, 214, ace, lat), (16, 0, 72, cob, ace)]; G = []; pos = []
     for n, pa, d, m, m2 in RU: q = ej if pa is None else (pos[pa][0] + (R0(RU[pa][0]) + R0(n)) * cos(rad(d)), pos[pa][1] + (R0(RU[pa][0]) + R0(n)) * sin(rad(d))); pos.append(q); G.append(rueda(n, p, m, m2, padre=I, loc=(q[0], .86, q[1]))[0]); cil(.045, .045, .5, ace, .004, padre=I, loc=(q[0], 1.05, q[1]), rot=(90, 0, 0))

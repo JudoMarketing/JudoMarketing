@@ -37,6 +37,7 @@ def texto(ls, w=1000): # [(texto, tam, peso, color)]
     for tx, s, p, co in ls: d.text((w / 2, y + s * .66), tx, font=F(s, p), fill=co, anchor='mm'); y += int(s * 1.32)
     return sombra(c, 9, .95, 3)
 BL = (255, 255, 255, 255); LI = (226, 205, 255, 255); LOGO = logo(640); URL = texto([('Llena la forma. Sin tarjeta.', 45, 'SemiBold', BL), ('judomarketing.net', 80, 'Bold', BL)]); PRO = texto([('Promo solo para Venezuela y Colombia.', 40, 'Bold', (255, 222, 110, 255)), ('Estos no son nuestros precios regulares.', 36, 'SemiBold', BL)]); DIR = texto([('66 W Flagler St, Suite 900', 38, 'SemiBold', BL), ('Miami, FL 33130', 38, 'SemiBold', BL)])
+PAN = Image.new('RGBA', (1000, 620), (0, 0, 0, 0)); ImageDraw.Draw(PAN).rounded_rectangle((60, 60, 940, 560), 60, fill=(40, 6, 96, 205)); PAN = PAN.filter(ImageFilter.GaussianBlur(26))
 def pega(im, c, x, y, e=1., a=1.): # centro x, y
     if a <= 0 or e <= .01: return
     if abs(e - 1) > .002: c = c.resize((max(1, int(c.width * e)), max(1, int(c.height * e))), Image.BICUBIC)
@@ -51,11 +52,11 @@ def cuadro(n, D):
     if k > 1.001: w, h = im.size; dx, dy = w * (1 - 1 / k) / 2, h * (1 - 1 / k) / 2; im = im.resize((W, H), Image.LANCZOS, (dx, dy, w - dx, h - dy))
     else: im = im.resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(1.6, 55, 2)); a = LUT[np.asarray(im)].astype('f4'); g = a @ np.array([.3, .59, .11], 'f4'); a = np.clip(g[..., None] + (a - g[..., None]) * 1.13, 0, 255); im = Image.fromarray(a.astype('u1'))
-    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .22 + (.45 * P(t, 44.5, 45.7) if 43 <= t < 45.80 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
+    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .13 + (.45 * P(t, 44.5, 45.7) if 43 <= t < 45.80 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
     if 45.80 <= t < 48.11: f = .45 - .40 * sm(P(t, 45.80, 46.03)) + .5 * sm(P(t, 47.55, 47.9)); im = TINTA(im, sm(P(t, 45.83, 46.03)))
     s = np.asarray(im).astype('f4'); s = 255 - (255 - s) * (1 - np.clip(gl * f, 0, 255) / 255); im = ImageChops.multiply(Image.fromarray(s.astype('u1')), VI)
     if t >= 53.745:
-        k = P(t, 53.80, 54.15); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(t, 53.80, 53.98))); k = back(P(t, 54.32, 54.54)); pega(im, URL, 510, 1128, k, P(t, 54.32, 54.42)); k = back(P(t, 54.62, 54.84)); pega(im, PRO, 480, 1282, k, P(t, 54.62, 54.72)); pega(im, DIR, 440, 1420, 1, sm(P(t, 54.86, 55.05)))
+        k = P(t, 53.80, 54.15); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(t, 53.80, 53.98))); pega(im, PAN, 505, 1272, 1, sm(P(t, 54.24, 54.44))); k = back(P(t, 54.32, 54.54)); pega(im, URL, 510, 1128, k, P(t, 54.32, 54.42)); k = back(P(t, 54.62, 54.84)); pega(im, PRO, 505, 1286, k, P(t, 54.62, 54.72)); pega(im, DIR, 505, 1426, 1, sm(P(t, 54.86, 55.05)))
     c, e = subt(t)
     if c and t < 53.745: pega(im, c, 510, 1386, e, P(t, 0, .01) if t else 1)
     w = sm(P(t, 47.72, 48.07)) if t < 48.10 else 1 - sm(P(t, 48.12, 48.5)) if t < 48.6 else 0

@@ -76,7 +76,7 @@ pon(fx, 20.70, pop(330), -10); pon(fx, 21.26, clic(1700, 170), -5); pon(fx, 21.7
 pon(fx, 26.06, pop(300), -13); pon(fx, 26.92, pop(420), -14); pon(fx, 27.28, pop(220), -10); pon(fx, 27.86, aire(.3, 2600, 600), -20)
 [paso(28.05 + i * .2, -16, .7 - .12 * i) for i in range(5)]; pon(fx, 28.84, aire(.42, 500, 2400), -18); pon(fx, 29.27, golpe(78, .32), -7); pon(fx, 29.27, clic(1000, 140), -8)
 pon(fx, 29.50, clic(2300, 260), -8); pon(fx, 29.60, clic(2300, 260), -7); [pon(fx, 29.60 + i * .07, campana(76 + (0, 4, 7, 12)[i], 1.3), -17, .1) for i in range(4)]
-pon(fx, 30.26, aire(.26, 600, 3200), -18); pon(fx, 30.44, golpe(64, .45), -8); pon(fx, 30.98, pop(440), -12); [pon(fx, 31.0 + i * .06, campana(84 + (0, 7)[i], 1.0), -20) for i in range(2)]; pon(fx, 32.60, pop(560), -10); pon(fx, 32.62, campana(88, 1.0), -19)
+pon(fx, 30.26, aire(.26, 600, 3200), -18); pon(fx, 30.44, golpe(64, .45), -8); pon(fx, 30.98, pop(440), -12); [pon(fx, 31.0 + i * .06, campana(84 + (0, 7)[i], 1.0), -20) for i in range(2)]; pon(fx, 32.38, pop(560), -10); pon(fx, 32.40, campana(88, 1.0), -19)
 # 6 · consultorio, tarjetas, sala, precio
 pon(fx, 34.0, aire(.4, 500, 2600), -18); [pon(fx, 34.7 + i * .11, clic(3800, 700), -27, -.3) for i in range(5)]
 for i in range(3): pon(fx, 35.58 + i * .28, pop(400 + 70 * i), -12, -.3 + .3 * i); [pon(fx, 35.66 + i * .28 + k * .09, clic(2600 + 200 * i, 400), -22, -.3 + .3 * i) for k in range(9)]
