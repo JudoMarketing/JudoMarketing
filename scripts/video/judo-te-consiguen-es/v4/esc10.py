@@ -20,9 +20,9 @@ def arma():
     luz((-3.5, -3.5, 3.6), (0, 0, 0), 330, 1.6, '#cdbcff', refl=False); luz((3.6, -1.2, 1.4), (.2, 0, -.2), 190, .9, '#ff9ac4', refl=False); luz((-2.5, -.6, -2.6), (0, .2, 0), 90, 1.2, '#6f8bff', refl=False); luz((0, -4, 1), (0, -.6, 0), 70, 2, '#ffffff', refl=False); cielo('#d8ecfb', .85); luz((-5, -7, 6), (0, 0, 0), 3.2, 1.5, '#ffe9c6', 'SUN', refl=False); c = Camara(50, 5.6)
     def f(t):
         t -= 19.85 # el reloj de esta escena sigue siendo el del borrador 3
-        e = elas(P(t, 34.28, 34.72)); ve(B, e > .01); pr = sm(P(t, 35.38, 35.46)) - sm(P(t, 35.5, 35.66)); B.scale = (max(.001, e * (1 - .05 * pr)),) * 3; B.location = (0, -.62 + .04 * pr, .02); B.rotation_euler = (rad(1.5 * sin(t * 1.3)), 0, rad(3 * sin(t * 1.1)))
-        k = sm(P(t, 34.8, 35.36)); s_ = sm(P(t, 35.9, 36.3)); ve(K, t > 34.8 and s_ < 1); K.location = L3((1.15, -.80, -.72), (.50, -.80, .0), k); K.location.x += 1.0 * s_; K.location.z -= .7 * s_; K.location.y += .05 * pr
+        e = elas(P(t, 34.02, 34.36)); ve(B, e > .01); pr = 0; B.scale = (max(.001, e * (1 - .05 * pr)),) * 3; B.location = (-.07, -.62, .02); B.rotation_euler = (0, 0, 0)
+        k = sm(P(t, 34.8, 35.36)); s_ = sm(P(t, 35.9, 36.3)); ve(K, False); K.location = L3((1.15, -.80, -.72), (.50, -.80, .0), k); K.location.x += 1.0 * s_; K.location.z -= .7 * s_; K.location.y += .05 * pr
         for i, o in enumerate(AN): u = ((t - 33.9) * .62 + i * .5) % 1; o.scale = (.03 + .17 * u, .03 + .17 * u, .10); fuerza(o.data.materials[0], 5 * (1 - u) ** 1.5)
         for o, r, fa in pu: u = 1 - ((t - 33.8) * .45 + fa) % 1; k = u * 40; i = min(39, int(k)); o.location = r[i].lerp(r[i + 1], k - i); s2 = min(1, u * 6); o.scale = (max(.05, s2),) * 3
-        pi_.scale = (1 + .05 * sin(t * 3.9),) * 3; u = P(t, 33.85, 37.6); v = out(P(t, 33.6, 35.2)); c((-.42 + .48 * sm(u), -5.25 + .12 * sm(u) - .5 * (1 - v), .30 - .28 * sm(u)), (0, 0, .0), 50, foco=(0, -.4, 0))
+        pi_.scale = (1 + .05 * sin(t * 3.9),) * 3; u = P(t, 33.70, 35.0); v = out(P(t, 33.6, 35.2)); c((-.47 + .46 * sm(u), -5.25 + .12 * sm(u) - .5 * (1 - v), .30 - .28 * sm(u)), (-.07, 0, .0), 50, foco=(0, -.4, 0))
     return f

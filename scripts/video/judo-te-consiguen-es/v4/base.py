@@ -9,7 +9,7 @@ def P(t, a, b): return cl((t - a) / (b - a))
 sm = lambda k: k * k * (3 - 2 * k); out = lambda k: 1 - (1 - k) ** 3; inn = lambda k: k ** 3
 io = lambda k: 4 * k ** 3 if k < .5 else 1 - (-2 * k + 2) ** 3 / 2
 def back(k, s=1.5): return 0 if k <= 0 else 1 if k >= 1 else 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2
-def elas(k): return 0 if k <= 0 else 1 if k >= 1 else 1 + 2 ** (-9 * k) * sin((k * 9 - .75) * 2.1)
+def elas(k): return back(k, 1.15) # rebote suave, cerca de 5 %
 def L3(a, b, k): return tuple(lerp(x, y, k) for x, y in zip(a, b))
 def limpia():
     bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); FONT.clear()
@@ -120,9 +120,18 @@ def loft(an, m, seg=40, tapa=True, exp=2.3, sub=True, **k): # anillos (z, ancho,
         for i in range(seg): bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
     if tapa: [bm.faces.new(q) for q in (A[0], A[-1])]
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return de_bm(bm, m, ang=60, **k)
+TI = {}
+def tinta(m): # letra oscura sobre tarjeta: sin brillo y más honda, para que el sol no la lave
+    if m not in TI:
+        b = m.node_tree.nodes.get('Principled BSDF'); v = lambda k: b.inputs[k].default_value; c = v('Base Color')[:]; es = b and v('Emission Strength') * max(v('Emission Color')[:3]) < .01 and v('Metallic') < .3 and v('Coat Weight') < .1 and v('Alpha') > .99 and .3 * c[0] + .6 * c[1] + .1 * c[2] < .30
+        TI[m] = M('#000000', 1., unico=True) if es else m
+        if es: q = TI[m].node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (*[x * .38 for x in c[:3]], 1); q.inputs['Specular IOR Level'].default_value = 0
+    return TI[m]
+def flota(g): # tarjeta que flota: no echa sombra en el piso
+    g.visible_shadow = False; [flota(h) for h in g.children]
 def letra(s, tam, m, d=.01, b=.002, al='CENTER', peso='Bold', linea=1., **k): # texto con relieve, de pie, mirando a -Y
     if peso not in FONT: FONT[peso] = bpy.data.fonts.load(os.path.join(AQUI, f'Poppins-{peso}.ttf'))
-    c = bpy.data.curves.new('x', 'FONT'); c.body = s; c.font = FONT[peso]; c.size = tam; c.extrude = d / 2; c.bevel_depth = b; c.bevel_resolution = 1; c.align_x = al; c.align_y = 'CENTER'; c.space_line = linea; c.materials.append(m); o = bpy.data.objects.new('x', c); r = k.pop('rot', (0, 0, 0)); return liga(o, rot=(90 + r[0], r[1], r[2]), **k)
+    c = bpy.data.curves.new('x', 'FONT'); c.body = s; c.font = FONT[peso]; c.size = tam; c.extrude = d / 2; c.bevel_depth = b; c.bevel_resolution = 1; c.align_x = al; c.align_y = 'CENTER'; c.space_line = linea; c.materials.append(tinta(m)); o = bpy.data.objects.new('x', c); r = k.pop('rot', (0, 0, 0)); return liga(o, rot=(90 + r[0], r[1], r[2]), **k)
 def lamina_r(w, h, m, r=.115, **k): # como lamina, con esquinas redondas (pantallas de teléfono)
     me = bpy.data.meshes.new('p'); P_ = [(sx * (w / 2 - r) + r * cos(rad(a0 + a)), 0, sz * (h / 2 - r) + r * sin(rad(a0 + a))) for sx, sz, a0 in ((1, -1, -90), (1, 1, 0), (-1, 1, 90), (-1, -1, 180)) for a in range(0, 91, 15)]; me.from_pydata(P_, [], [tuple(range(len(P_)))]); u = me.uv_layers.new(); [setattr(u.data[i], 'uv', (x / w + .5, z / h + .5)) for i, (x, _, z) in enumerate(P_)]; me.materials.append(m); return liga(bpy.data.objects.new('p', me), **k)
 def lamina(w, h, m, **k): # imagen de pie, mirando a -Y, con uv

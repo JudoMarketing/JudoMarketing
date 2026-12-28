@@ -16,24 +16,24 @@ def aprieta(x):
         if q == d: y = x[a:b].copy()
         else: m = q//2; y = np.concatenate([x[a:a+m], x[b-(q-m):b]])
         mapa.append((a/SR, b/SR, pos/SR, (pos+q)/SR)); sal.append(y); pos += q
-    y = np.concatenate(sal); y[:F] *= np.linspace(0,1,F); y[-F:] *= np.linspace(1,0,F)
+    y = np.concatenate(sal); y[:F] *= np.linspace(0,1,F); e = x[i1*n:i1*n+int(.22*SR)].copy(); k = len(e); global COLA; COLA = k/SR; e *= np.minimum(1, np.linspace(1, 0, k)/.4) if k else 1; y = np.concatenate([y, e]) # la cola natural de la última palabra, sin cortarla
     def f(t):
         for a, b, c, d in mapa:
             if t < a: return c
             if t <= b: return c + (t-a)*(d-c)/(b-a)
         return mapa[-1][3]
     return y, f
-clips = []; PAUSA = {4: ('vestido...', 3.35)}; AIRE = {1: .35, 2: .25, 3: .55, 5: .45, 6: .45, 7: .35} # silencio dentro de la frase (se escribe el mensaje) y aire al final de la escena
+clips = []; colas = []; COLA = 0; PAUSA = {4: ('vestido...', 3.35)}; AIRE = {1: .35, 2: .25, 3: .55, 5: .45, 6: .45, 7: .35} # silencio dentro de la frase (se escribe el mensaje) y aire al final de la escena
 for c in PAL:
     y, f = aprieta(lee(f"voz/v{c['id']}.mp3"))
     if c['id'] in PAUSA: # corta en el silencio más hondo después de la palabra
         w_, d_ = PAUSA[c['id']]; k = [w for w, _, _ in c['w']].index(w_); a_, b_ = int((f(c['w'][k][2]) - .10) * SR), int((f(c['w'][k + 1][1]) + .06) * SR); h = SR // 100; e_ = [np.abs(y[i:i + h]).mean() for i in range(a_, b_ - h, h // 2)]; q_ = a_ + int(np.argmin(e_)) * (h // 2) + h // 2; print('corte de la pausa', q_ / SR, 'nivel', min(e_)); y = np.concatenate([y[:q_] * np.minimum(1, np.arange(q_, 0, -1) / (.02 * SR)), np.zeros(int(d_ * SR), 'f4'), y[q_:] * np.minimum(1, np.arange(len(y) - q_) / (.008 * SR))]).astype('f4'); f0 = f; f = lambda t, f0=f0, q=q_ / SR, d=d_: f0(t) + (d if f0(t) > q else 0)
-    y.tofile('voz/t.f32')
+    colas.append(COLA); y.tofile('voz/t.f32')
     z = np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','voz/t.f32','-af',f'rubberband=tempo={TEMPO}:formant=preserved:pitchq=quality,highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=6:release=90','-f','f32le','-'],capture_output=True,check=True).stdout,'f4').copy()
     z *= 10**(-20/20)/np.sqrt((z[np.abs(z) > .01]**2).mean()); clips.append((z, [(w, f(a)/TEMPO, f(b)/TEMPO) for w, a, b in c['w']]))
 t, ini = .10, []
 for k, (z, w) in enumerate(clips):
-    ini.append(t); fin = t + len(z)/SR
+    ini.append(t); fin = t + len(z)/SR - colas[k]
     g = np.ceil((fin + .20 + AIRE.get(k + 1, 0) - .15)/(P/2))*(P/2); t = g + .12   # el corte cae en medio golpe; la voz entra 6 centésimas después
     print(k+1, 'voz %.2f a %.2f  dura %.2f' % (ini[-1], fin, len(z)/SR), 'corte %.2f' % g)
 tot = 57.0; print('total', tot); out = np.zeros(int(tot*SR)); W = []

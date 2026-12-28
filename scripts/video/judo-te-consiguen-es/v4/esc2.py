@@ -24,7 +24,7 @@ def arma():
     lim = previo(0); FIN = (N - 1) * SEP - 2.15; T0, PASO = 5.60, .092
     # teléfono al final
     px, py = cam(N + .35); base = vacio(None, (px, py + .95, 0)); cil(.95, 1.0, .16, M('#241b38', .25, .3, coat=.6), .03, padre=base, loc=(0, .1, .08)); el = M('#a03cff', .3, emit=0, unico=True); aro(.86, .030, el, padre=base, loc=(0, .1, .165)); Te = Telefono(base, (0, 0, 1.70), (-5, 0, 0), 1.5); ap = M('#050507', .06, coat=1); en = foto('web-tono.png', 1.0); Te.pantalla(ap); lz = luz((px, py - 1.0, 2.0), (px, py - 3, 1), 0, 1.4, '#b79bff', refl=False)
-    RE = [('Excelente', -.62, 3.02, 6.55, '#9422f5', 'M'), ('Me encantó', .66, 2.62, 6.86, '#ff5b3d', 'L'), ('Volveré', -.70, 2.20, 7.22, '#0f9d8a', 'J'), ('10 de 10', .70, 1.84, 7.56, '#e8436f', 'A'), ('Recomendado', -.64, 1.42, 7.92, '#2b6de8', 'C'), ('De primera', .66, 1.04, 8.24, '#d98a00', 'R'), ('El mejor', -.10, 3.50, 8.52, '#9422f5', 'V')]
+    RE = [('Excelente', -.86, 3.12, 6.55, '#9422f5', 'M'), ('Me encantó', .88, 2.74, 6.86, '#ff5b3d', 'L'), ('Volveré', -.90, 2.16, 7.22, '#0f9d8a', 'J'), ('10 de 10', .90, 1.62, 7.56, '#e8436f', 'A'), ('Recomendado', -.86, 1.12, 7.92, '#2b6de8', 'C'), ('El mejor', .10, 3.56, 8.24, '#9422f5', 'V')]
     RS = [(resena(tx, None, (px + x * 1.02, py + .55 - .05 * i, z * 1.0), 1.12, .50, av=av, ini=ini), t0, i) for i, (tx, x, z, t0, av, ini) in enumerate(RE)]; cam_ = Camara(50, 2.6)
     # con la web salen filas para todos lados
     FM = []; hh, ww, dd, se = .52, .28, .085, .27
@@ -35,7 +35,7 @@ def arma():
         t = W2(t)
         for g, q, t0 in FM: e = back(P(t, 5.9, 6.25)); ve(g, e > .01); g.scale = (max(.001, e),) * 3; q.rotation_euler.x = -rad(74) * P(t, t0, t0 + .22) ** 1.7
         # susurro
-        k = sm(P(t, 4.10, 4.42)); mo = P(t, 5.18, 5.50); g1 = 1 - inn(P(t, 5.22, 5.40)); ap2 = back(P(t, 5.38, 5.60))
+        k = sm(P(t, 4.10, 4.42)); mo = P(t, 5.18, 5.50); g1 = 1 - inn(P(t, 5.30, 5.46)); ap2 = back(P(t, 5.22, 5.44))
         for m, sg in ((A, 1), (B, -1)): m.r.scale = (max(.001, g1),) * 3; ve(m.r, g1 > .02); m.t.scale = (1, 1, 1)
         if g1 > .02:
             A.boca('o' if int(t * 9) % 2 else 'seria'); B.boca('abierta' if t > 4.85 else 'sonrie'); A.r.rotation_euler.z = rad(62 + 200 * inn(mo)); B.r.rotation_euler.z = rad(-8 - 200 * inn(mo)); A.r.location.x = -.52 + .10 * k; A.torso(8 * k, 0, 0); B.torso(0, -5 * k, 0); A.cabeza(8, 0, 6 * k); B.cabeza(10 * k, 0, -7 * k + 1.5 * sin(t * 6)); A.brazo('d', L3((-.27, -.06, .48), (-.14, -.40, 1.02), k), (.9, -.2, -1), dedos=(.05, -.25, 1), palma=(1, -.1, 0)); A.brazo('i', (.28, -.08, .47)); B.brazo('d', L3((-.26, -.05, .47), (-.08, -.23, .74), sm(P(t, 4.7, 4.95)))); B.brazo('i', (.26, -.06, .47)); A.cara(None, .6, 1 if 4.62 < t < 4.72 else 0); B.cara(None, 1. * sm(P(t, 4.75, 4.95)), 1 if 4.9 < t < 4.98 else 0)
@@ -48,6 +48,6 @@ def arma():
         for i, (g, q) in enumerate(T):
             q.rotation_euler.x = -th[i]; e = 1. if i > 1 else ap2; g.scale = (max(.001, e),) * 3; ve(g, e > .01)
         on = P(t, 6.50, 6.62); Te.pantalla(en if on > 0 else ap); fuerza(el, 2.2 * on); lz.data.energy = 260 * on; kk = 1 + .05 * sin(pi * P(t, 6.5, 6.75)); base.scale = (kk, kk, kk)
-        for g, t0, i in RS: k_ = P(t, t0, t0 + .42); e = elas(k_); ve(g, k_ > .01); hi = 1 + .05 * sin((t - t0) * 5) * (1 - P(t, t0, t0 + 1.2)); g.scale = (max(.001, e), max(.001, e * (1.6 - .6 * k_)), max(.001, e * hi)); g.rotation_euler = (0, rad((-4, 5, -3, 4, 3, -5, 2)[i] + 1.5 * sin(t * 2 + i)), rad(-3 * sin(t + i))); g.location.z = RE[i][2] + .035 * sin(t * 1.8 + i * 1.3)
+        for g, t0, i in RS: k_ = P(t, t0, t0 + .42); e = .74 * elas(k_); ve(g, k_ > .01); hi = 1 + .05 * sin((t - t0) * 5) * (1 - P(t, t0, t0 + 1.2)); g.scale = (max(.001, e), max(.001, e * (1.6 - .6 * k_)), max(.001, e * hi)); g.rotation_euler = (0, rad((-4, 5, -3, 4, 3, 2)[i] + 1.5 * sin(t * 2 + i)), rad(-3 * sin(t + i))); g.location.z = RE[i][2] + .035 * sin(t * 1.8 + i * 1.3)
         w = io(P(t, 5.2, 6.75)); w2 = sm(P(t, 6.6, 9.3)); c0, m0 = (.10 - .10 * P(t, 4.1, 5.2), -6.35 + .35 * P(t, 4.1, 5.2), 1.42), (-.02, -2.15, .80); c1, m1 = (px - .30 + .40 * w2, py - 6.35 - .25 * w2, 2.75), (px, py, 1.72); mid = (1.9 * sin(pi * w), 0, 1.5 * sin(pi * w)); c = V(L3(c0, c1, w)) + V(mid); cam_(tuple(c), L3(m0, m1, io(P(t, 5.15, 6.65))), 50, foco=L3((0, -2.3, 1), (px, py - .3, 1.9), io(P(t, 5.2, 6.6))))
     return f
