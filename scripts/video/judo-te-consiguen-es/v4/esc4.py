@@ -27,7 +27,7 @@ def salon():
     for x, w in ((-.98, 1.02), (.98, 1.02)): # repisas de esmaltes
         for z in (1.36, 1.62, 1.88): caja(w, .13, .022, pbr('oak_veneer_01', 1, '#e8c4a4'), .005, padre=g, loc=(x, 3.17, z)); [esmalte(g, (x - w / 2 + .07 + i * .087, 3.17, z + .011), ROS[(i * 5 + int(z * 10)) % 12], 1.15) for i in range(11)]
     aro(.30, .022, oro, padre=g, loc=(0, 3.20, 1.72), rot=(90, 0, 0)); cil(.29, .29, .01, M('#e8eaf2', .02, 1), .002, padre=g, loc=(0, 3.215, 1.72), rot=(90, 0, 0)); aro(.345, .010, M('#ffe3c4', .3, emit=6), padre=g, loc=(0, 3.21, 1.72), rot=(90, 0, 0))
-    letra('nails', .46, M('#ff4f93', .3, emit=1.6), .012, .004, peso='SemiBold', padre=g, loc=(0, 3.17, 2.50)); luz((0, 2.9, 2.5), (0, 3.3, 2.4), 22, .6, '#ff5f9c', padre=g, refl=False)
+    letra('nails', .46, M('#c21560', .7, emit=.45), .012, .004, peso='SemiBold', padre=g, loc=(0, 3.17, 2.50)); luz((0, 2.9, 2.5), (0, 3.3, 2.4), 6, .6, '#ff5f9c', padre=g, refl=False)
     for x in (-.55, .85): tubo([(x, 1.5, 4), (x, 1.5, 2.75)], [.006] * 2, oro, padre=g); bola(.15, M('#fff1e0', .4, emit=4), 28, padre=g, loc=(x, 1.5, 2.62)); aro(.10, .012, oro, padre=g, loc=(x, 1.5, 2.745), seg=28)
     trae('pachira_aquatica_01', g, (-1.45, 2.75, 0), alto=1.45); trae('anthurium_botany_01', g, (1.55, 2.9, 0), alto=.95); return g
 def reloj(padre, loc, r=.24): # reloj de pared; devuelve las agujas
