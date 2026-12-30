@@ -63,7 +63,7 @@ for i, t0 in enumerate((6.55, 6.86, 7.22, 7.56, 7.92, 8.24, 8.52)): pon(fx, V2(t
 for i, t0 in enumerate((8.627, 8.776, 8.924, 9.072, 9.221)): pon(fx, t0, pop(320 + i * 55), -12, .4 * (-1) ** i)
 pon(fx, 9.518, pop(200), -9); pon(fx, 9.518, golpe(75, .3), -11); [pon(fx, 9.667 + i * .13, marimba(67 - 4 * i, .5), -17) for i in range(2)]
 pon(fx, 10.3, aire(.26, 3000, 500), -17); pon(fx, 10.46, aire(.34, 700, 2600), -19); pon(fx, 11.0, golpe(85), -10); x = T(1.9); pon(fx, 10.52, R_(1.9, 3500, 9000) * np.minimum(1, np.minimum(x / .1, (1.9 - x) / .12)) * (rng.random(len(x)) ** 6 + .1), -25)
-for t0, q_ in ((11.55, 1700), (12.07, 1350), (12.70, 1900), (12.98, 1450)): pon(fx, t0, clic(q_, 160), -4); pon(fx, t0, golpe(110, .14), -14)
+for t0, q_ in ((11.55, 1700), (12.07, 1350), (12.70, 1900), (12.98, 2400)): pon(fx, t0, clic(q_, 160), -4 + 4 * (q_ == 2400)); pon(fx, t0, golpe(110, .14), -14)
 pon(fx, 12.22, aire(.42, 600, 3000), -16); pon(fx, 13.06, pop(520), -10); [pon(fx, 13.08 + i * .07, campana(81 + (0, 7)[i], 1.0), -17) for i in range(2)]
 # 4 · reloj, vibra, silencio y se escribe; flores; reserva; recordatorio
 [pon(fx, 13.80 + i * .42, clic(3200 - 500 * (i % 2), 500), -15, -.5) for i in range(5)]; pon(fx, 13.86, pop(480), -15, .3)
@@ -75,7 +75,7 @@ for j, (w_, p_, q_) in enumerate(MS):
     for i in range(0, len(w_), 2): pon(fx, p_ + (q_ - p_) * .8 * i / len(w_), clic(2100 + 260 * ((i + j) % 5), 240), -19 + (i % 3), .12 * (-1) ** i) # teclas suaves, por debajo de su voz
 pon(fx, 19.92 - D8, aire(.42, 2800, 500), -18); pon(fx, 20.32 - D8, golpe(120, .12), -15); VID = 0
 [pon(fx, 19.78 + i * .13, marimba(76 - i * 2 - (i > 2), .7), -14, .3 * np.sin(i)) for i in range(6)]
-pon(fx, 20.70, pop(330), -17); pon(fx, 21.26, clic(1700, 170), -5); pon(fx, 21.76, clic(1300, 150), -4); pon(fx, 21.76, golpe(105, .14), -13); [pon(fx, 22.44 + i * .14, campana(88 + 5 * i, .7), -21, .2) for i in range(2)]; [paso(22.30 + i * .2, -19, .6 - .1 * i) for i in range(4)]; pon(fx, 23.0, goma(260, .24), -19); pon(fx, 23.22, golpe(120, .16), -14, .3); [pon(fx, 23.3 + i * .07, marimba(69 + (0, 4, 7, 12)[i], .6), -17, .2) for i in range(4)]
+pon(fx, 20.70, pop(330), -17); pon(fx, 21.26, clic(1700, 170), -5); pon(fx, 21.76, clic(2300, 150), 0); pon(fx, 21.76, golpe(105, .14), -13); [pon(fx, 22.44 + i * .14, campana(88 + 5 * i, .7), -21, .2) for i in range(2)]; [paso(22.30 + i * .2, -19, .6 - .1 * i) for i in range(4)]; pon(fx, 23.0, goma(260, .24), -19); pon(fx, 23.22, golpe(120, .16), -14, .3); [pon(fx, 23.3 + i * .07, marimba(69 + (0, 4, 7, 12)[i], .6), -17, .2) for i in range(4)]
 # 5 · la arma él y se cae; Judo la trae; precio
 x = T(.3); pon(fx, 25.5, goma(420, .3)[::-1], -17); pon(fx, 26.12, golpe(120, .25), -8, .2); pon(fx, 26.12, clic(700, 160), -8, .2); pon(fx, 26.24, golpe(150, .12), -16, .2); pon(fx, 26.46, golpe(100, .28), -7); pon(fx, 26.46, clic(560, 140), -8); pon(fx, 26.60, golpe(140, .12), -15)
 pon(fx, 26.06, pop(300), -13); pon(fx, 26.92, pop(420), -14); pon(fx, 27.28, pop(220), -10); pon(fx, 27.86, aire(.3, 2600, 600), -20)
