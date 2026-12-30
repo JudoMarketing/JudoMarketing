@@ -8,6 +8,177 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
+  - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
+    y el pie del video dicen que nos contacten.
+  - **Osadía Market sí sale en el video.**
+  - **Enlace corto:** `judomarketing.net/promo` (redirección en `next.config.ts`).
+  - **Judito en el formulario del borrador gratis:** «déjalo pero ponlo pequeño».
+  - Sigue **por confirmar** el precio de la promo y hasta cuándo vale.
+- **27 dic · «¿Te consiguen?» borrador 2 (vectores) no gustó: vuelve el 3D con
+  muñequitos.** «Solo mejora los visuales anteriores 3D, estos casi no gustan».
+  Pidió más detalle, mejor sombreado y realismo, y al ver el camino de personas
+  realistas aclaró: «me gustaron más los muñequitos, solo no hagas los escenarios
+  tan de niño». La regla para el 3D de Judo desde ahora: **personajes
+  muñequitos, escenarios realistas y de adulto** (muebles, texturas y luz de verdad).
+  Vio la muestra del borrador 3 y lo aprobó: «Sigue con este estilo».
+- **27 dic · Más lento, y la voz dice los diez centavos.** «El video va muy
+  rápido, y menciona lo de 0.10 centavos». La voz dice «así fue como llegué a ti,
+  por menos de diez centavos de dólar». Con eso el video pasa de 30 a 40 segundos.
+- **27 dic · «¿Te consiguen?» borrador 1: cambia el estilo.** Junior: «la música
+  parece demasiado IA, ¿no puedes buscar una canción ya hecha? Parece una cosa de
+  niños. Usa vectores mejor diseñados, más profesional y menos childish». Para
+  todo video de Judo desde ahora:
+  - **Primero el problema, después la solución:** «dales primero un problema
+    siempre antes de hablar de una solución, aprende eso».
+  - **El lugar se reconoce a la primera:** «quiero ese tipo de detalles en los
+    videos para que la gente entienda el contexto en el que se habla» (el nail
+    salon con otra clienta al lado, el consultorio con el paciente de boca
+    abierta y la sala de espera llena).
+  - **Música hecha por músicos,** con licencia que permita anuncios. No
+    sintetizada por nosotros.
+  - Escenas: el barbero saluda desde adentro de su barbería a oscuras; las
+    reseñas se llenan poco a poco sin que la cámara se aleje; el boca a boca son
+    dos personas que se hablan al oído y se vuelven fichas de dominó; citas con
+    recordatorio y un bombillito; anuncios: «tu negocio no está alcanzando
+    suficiente», 14 días gratis, «así fue como llegué a ti»; la competencia, en
+    un consultorio dental con la sala de espera llena.
+- **27 dic · Promoción para Venezuela y Colombia, solo en ese video.** Al final:
+  «estos no son nuestros precios reales, es una promoción que estamos dando solo
+  para Venezuela y Colombia». Y «el CTA es que esa promo está solo en ese video
+  publicitario, que pidan su propio website». En pantalla se escribe «precio
+  regular», porque «no es el precio real» se puede leer como engaño. **Por
+  confirmar:** el precio de la promoción y hasta cuándo vale.
+- **27 dic · El formulario del borrador gratis se rehace.** «Más interesante de
+  llenar, agrega imágenes de vectores y ponle mejor barra de progreso, adáptalo
+  para teléfono, y dale mejores prompts a la gente para que sepa cómo llenarlo».
+- **27 dic · «Haz el 0.10».** El anuncio para Venezuela y Colombia sí lleva «así
+  llegué a ti por menos de diez centavos». Se dice como costo de llegar a una
+  persona, nunca como costo por cliente o por venta. Conviene guardar la captura
+  del costo por persona alcanzada cuando corra.
+
+- **27 dic · Cambios de Junior al guion «¿Te consiguen?» (v3).** «Con tu web,
+  más» se ve con reseñas de cinco estrellas que se inflan hasta reventar en la
+  torre de mensajes. Al barbero, ya vestido, le llega la burbuja «oye, disculpa,
+  se me olvidó que hoy teníamos una cita pautada» y las flores se duermen
+  tristes. La publicidad es el negocio parado al que le caen 5 USD por día,
+  cada vez más rápido, hasta el día 30 (+10) y un blanco total que abre una
+  escena tranquila: la tiendita atendiendo, con el aviso «tu competencia no tuvo
+  la suerte de encontrarse con nosotros».
+
+- **27 dic · Judo Marketing: anuncio para Venezuela y Colombia.** Publicidad
+  paga de 30 segundos o menos sobre landing pages. Empieza por el problema: «ya
+  sabemos que das buen servicio, pero si te buscan por internet, ¿te consiguen?».
+  Con el menú de Pachy Pinchos y Osadía navegándose dentro de un ambiente, no a
+  pantalla completa; citas con el chiste de que no te dejen plantado; JuditoADS
+  gratis 14 días (en este anuncio sí va, porque él lo pidió); «tu competencia no
+  tuvo la suerte de toparse con nosotros». Tipo venezolano, informativo, 3D
+  cinematográfico, zooms, movimiento suave, clics ASMR y ritmo: «quiero que vivan
+  una experiencia». Cierre: judomarketing.net, la dirección y un mapa de Florida
+  con el punto, «sutil pero presente». Guion en
+  `scripts/video/judo-te-consiguen-es/guion.md`, por aprobar.
+
+- **27 dic · Tres auditores por video: audio, video y final.** «Crea 3
+  auditores, uno de audio, el otro de video y uno final». `auditor-audio` y
+  `auditor-final` son nuevos; `auditor-video` ya existía y se amplió.
+
+- **27 dic · Delivery Rush vanes: «Va en van» aprobado y publicado.** «Perfecto
+  ese video. Ya no le hagamos más nada, ya lo usé». Queda cerrado: no se toca ni
+  se proponen cambios.
+
+- **23 dic · Delivery Rush vanes: versión 6, la última, y con menos pausas.**
+  «Arréglalo y hay muchas pausas de una escena a otra, revisa si puedes
+  reducirla. Haz esos arreglos y termínalo de una vez por todas, no me pidas más
+  arreglos». Se termina completo (revisión, portada, pie y Biblioteca) sin
+  volver a pedirle vueltas. Para otros videos: entre una escena y la siguiente,
+  la voz calla unas 3 décimas; más solo si en ese silencio pasa algo.
+
+- **23 dic · Delivery Rush vanes: sí a la versión 5.** Arreglar las 16 fallas del
+  auditor sobre la v4. Se le avisó que $400 por 100 millas son $4 la milla y que,
+  si no daba otro número, se quedaba: no lo cambió. Sigue con «EJEMPLO».
+
+- **23 dic · Delivery Rush vanes: el «yei» de los niños, una sola vez.** Vio la
+  v3: «La vocecita del yei de los niños está muy repetida». Queda solo cuando
+  Rosa recibe su paquete. Para otros videos: una misma voz o gracia de sonido no
+  se repite.
+
+- **23 dic · Delivery Rush vanes: v2 aprobada, con final nuevo.** «Sí apruebo,
+  pásala al auditor». Para «¿va más lejos?»: «muestra el mapa, muchas millas
+  como 100 y que muestre $700 y dice negociamos, y dos muñequitos dándose la
+  mano y baja el precio a $400. Y haz un mejor cierre y hay muchos errores
+  pequeños, trabájalos». Los dos precios van marcados «EJEMPLO» en pantalla.
+
+- **23 dic · Delivery Rush vanes: guion v8 y aspecto nuevo aprobados.** Cajas de
+  cara dulce (ojos de botón, boquita, mejillas), tristes y a oscuras al irse el
+  camión, y mapa de día. Sin responder: si el seguro cubre la carga del cliente;
+  mientras tanto el video no dice «carga asegurada».
+
+- **23 dic · Delivery Rush vanes: Junior vio la v1 y cambia el enfoque.** En sus
+  palabras: «No queda claro que ahora tenemos vanes para warehouses y cajas más
+  grandes»; «no lo enfoquemos tanto a compañías, las personas a veces también
+  tienen paquetes grandes».
+  - **Cajas:** «no se ven amigables, dan un poco de miedo». Al irse el camión,
+    tristes y a oscuras.
+  - **Mensaje:** «No te preocupes, Delivery Rush ahora tiene vanes», «tú ofertas
+    desde $6 la milla», económico y responsable, mismo día. Moto o auto: «antes
+    no podíamos, ahora sí».
+  - **Mapa:** «se ven malos esos colores». Rosa sigue a cinco millas.
+  - **Fuera:** los efectos de cumpleaños o fiesta y «de warehouse a warehouse».
+    Entra «de warehouse a casa» y «si tu compañía vende cosas grandes y aún no
+    tiene delivery, piensa en nosotros».
+  - **Acción:** muchas cajas saltan a las vanes y salen a lugares distintos del
+    mapa. Misión cumplida: una van llega a un warehouse, otra a una casa y otra
+    a un camión, y las cajas saltan afuera.
+
+- **23 dic · Delivery Rush vanes: primero lo ve Junior.** «Avísame cuando el
+  video esté listo y muéstramelo antes de seguir haciendo arreglos». La primera
+  versión se le manda completa y no se arregla nada hasta que responda.
+
+- **23 dic · Delivery Rush vanes: guion v7 aprobado.** «Apruebo el guion v7».
+  Se graba la voz y se hacen las escenas.
+
+- **23 dic · Delivery Rush vanes: 35 segundos.** «Hazlo más corto, menciona que
+  si la carga va para lejos nos escriban y podemos negociar el costo». Solo lo
+  relevante, gracioso, y siempre con el auditor de videos virales mirando qué
+  tiene buen alcance hoy.
+
+- **23 dic · Delivery Rush vanes: paquetes grandes y pequeños, y carga
+  asegurada.** «Quita mejor lo de pallet, o pale, deja paquetes en general,
+  grande y pequeños». No se quitan los detalles: «lo de que estamos creciendo y
+  la misión es nuestra y todo eso», y se dice que la carga va asegurada.
+  Reemplaza lo de escribir «palé» (22 dic).
+
+- **23 dic · Delivery Rush vanes: sin puerto ni aeropuerto.** «Quitemos lo de los
+  puertos porque no tenemos permiso, pero pongamos otra cosa como logística de
+  entrega de un warehouse a otro». El mapa queda con Medley, Doral y Hialeah.
+  Junior ya cambió el sitio a «desde $6 la milla» en van.
+
+- **23 dic · Delivery Rush vanes: desde $6 la milla, con mapa y para todos.**
+  «Oferta desde $6 la milla» (reemplaza los $7; siguen los $10 y $10). El video
+  «necesita tener zoom, bastante movimiento, que sea conductualmente adictivo,
+  incluso para quienes no tienen warehouses» y que quien pasa Reels rápido se
+  detenga. «Usa mapas, donde se vea Medley y Doral… y que las entregas sean
+  llevadas al puerto y aeropuerto de Miami», con las vanes moviéndose.
+- **23 dic · Un auditor para el texto.** «Crea un auditor para que audite el
+  texto, si tiene buenos ganchos, si se puede hacer viral y si está atractivo».
+  Agente nuevo `auditor-adictivo` (`.claude/agents/`): se usa con cada guion
+  antes de grabar la voz.
+
+- **22 dic · Delivery Rush vanes: los datos.** «El cargo de carga y descarga son
+  $10 y $10. Son vanes que cargan de 1000 a 1800 kg. 1 - 2 pales… los vanes
+  pueden salir de una vez. Las entregas se mantienen same day». En los textos
+  se escribe «palé» («palés»), no «pallet».
+
+- **22 dic · Delivery Rush: video de vanes para warehouses y fábricas.** «Esta
+  vez va a ser con personitas 3d y con vectores… directo a los dueños de
+  warehouse y fábricas». Datos de Junior: el servicio ya no es solo paquetería
+  pequeña y rápida; hay 3 vanes; en van, $7 la milla de precio base en Miami
+  más un cargo de recogida y entrega, que es un incentivo para el conductor
+  porque carga cajas; si va lejos se negocia; la van entera es del cliente.
+  Mismo enfoque de completar la misión. Empieza con el pallet que se quedó en
+  el warehouse. «Comencemos por el guion». Guion v2 por aprobar en
+  `scripts/video/delivery-rush-van-es/guion.md`.
+
 - **27 dic · Un solo enlace para que el cliente firme todo.** Junior: «quiero
   enviar un link y que de ahi se complete todo». `judomarketing.net/firmar`:
   pone su empresa y su nombre, lee cada documento hasta el final (antes no se

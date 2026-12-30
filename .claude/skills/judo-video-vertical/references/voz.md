@@ -216,3 +216,17 @@ python3 voz.py salida/video.mp4 voz.m4a --desfase 0.2 --efectos -9
   4. saca `salida/<video>-con-voz.mp4`.
 - **Escúchalo entero antes de entregar.** Que ninguna frase pise el sonido
   clave de una escena (la caja registradora, el sello).
+
+## Las pausas entre escenas (Junior, 23 dic 2026)
+
+Vio la v5 de Delivery Rush: «hay muchas pausas de una escena a otra». Los huecos
+estaban puestos en 0.4 s, pero ElevenLabs marca el final de la última palabra
+unos 0.25 s después de que deja de oírse, y dentro de los clips quedaban
+silencios de 0.3 a 0.4 s.
+- El hueco se mide desde el **último sonido** (`silencedetect` a -48 dB), no
+  desde la marca de la palabra.
+- Entre escenas, unos 0.3 s. Más largo (0.5 a 1.2 s) solo cuando la imagen
+  cuenta algo en ese silencio, y se escribe qué.
+- Dentro de un clip, ninguna pausa pasa de 0.2 s. Lo hace `voz.py` de
+  `scripts/video/delivery-rush-van-es/` (PAUSA, HUECO, HUECO_ESP).
+- Al acortar, revisar que cada subtítulo siga en pantalla 0.8 s o más.
