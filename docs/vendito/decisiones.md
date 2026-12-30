@@ -17,6 +17,10 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     necesitas tarjeta.»
   - **La prueba de Judito Ads no pide tarjeta.** Lo dijo Junior; la página de
     registro tampoco la pide. Meta cobra aparte lo que se invierta en anuncios.
+  - **Entregado el mismo día** y puesto en la Biblioteca (1:04). El auditor final
+    dio «publicar». Las voces se midieron; falta que Junior diga si le gusta la
+    voz de la mujer. Siguen por decidir la dirección del cierre y la fecha de fin
+    de la promo.
 - **28 dic · «¿Te consiguen?»: versión final entregada y en la Biblioteca.** 57
   segundos, canción B. El auditor final dio «publicar». En la escena de Judito Ads
   «Día 1 +$5» pasó a «Inviertes $5», porque el «+» parecía una ganancia.

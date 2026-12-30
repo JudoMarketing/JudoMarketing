@@ -1,6 +1,6 @@
 # Guion v8 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-**Estado: el v7 se entregó el 28 dic; el v8 (30 dic) cambia las escenas 4 y 7 (v4/).** 1 minuto y 4 segundos · 1080 x 1920 · muñequitos en 3D ·
+**Estado: v8 final, entregado el 30 dic y en la Biblioteca. Cambia las escenas 4 y 7 del v7 del 28 dic (v4/).** 1 minuto y 4 segundos · 1080 x 1920 · muñequitos en 3D ·
 escenarios realistas **de día** · voz «Junior v2». Las versiones anteriores están en el historial de git.
 
 **Qué cambió en el v8 (Junior, 30 dic).** Escena 4: el teléfono sale mientras se dice «vestido» y una voz de mujer lee
