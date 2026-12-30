@@ -8,6 +8,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **30 dic · Auditoría con propuesta y borrador, para una clínica de Ecuador.**
+  «Hagámosle una auditoría y crea roadmap para mejorar su apariencia digital en
+  1 año. Hazle también dentro del pdf un website de borrador… que se vea bien en
+  teléfono».
+  - El precio sí va en el PDF: Junior dio uno especial para este cliente
+    (mensual y cuota de inicio). No se escribe aquí.
+  - «Luego del año el website es suyo»: igual que el contrato (12 meses pagados).
+  - Se dice que con nosotros van a poder aparecer en los buscadores con IA y que
+    trabajamos su ranking local. Se dice también que el puesto no se garantiza.
+  - Borrador: sus colores, diseño nuevo y botón de agendar con calendario,
+    especialista y nombre.
 - **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
   - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
     y el pie del video dicen que nos contacten.
