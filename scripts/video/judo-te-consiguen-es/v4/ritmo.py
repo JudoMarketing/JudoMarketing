@@ -6,8 +6,9 @@ PAR = [(0, 0), (.30, .30), (.609, .66), (.906, .86), (1.203, 1.06), (1.94, 1.94)
        (35.3, 35.3), (35.652, 35.58), (35.949, 35.86), (36.246, 36.14), (36.95, 36.95), (42.25, 42.25), (42.779, 42.667), (43.076, 43.034), (43.373, 43.387), (45.749, 45.86), (48.11, 48.11), (48.718, 48.86), (49.163, 49.20), (49.609, 49.72), (49.906, 50.12), (51.08, 51.08), (52.3, 52.3), (52.876, 52.98), (53.75, 53.75), (57, 57)]
 def _i(ps, t):
     k = max(1, min(len(ps) - 1, bisect.bisect_right([p[0] for p in ps], t))); (a, u), (b, v) = ps[k - 1], ps[k]; return u + (v - u) * (t - a) / (b - a)
-S4, S7 = 14 / 24, 157 / 24; DUR = 57 + S7            # corrimiento después del mensaje y después de Judito Ads
-VN = [(0, 0), (14.85, 14.85), (19.80 + S4, 19.80), (42.25 + S4, 42.25), (45.749 + S7, 45.749), (48.11 + S7, 48.11), (57 + S7, 57)]
+D8 = 28 / 24                                       # la clienta lee más rápido (30 dic, segunda vuelta): después del mensaje todo va 28 cuadros (2 golpes) antes
+S4, S7 = 14 / 24 - D8, 157 / 24 - D8; DUR = 57 + S7  # corrimiento después del mensaje y después de Judito Ads
+VN = [(0, 0), (14.85, 14.85), (16.2, 14.85 + 1.35 * 4.95 / (4.95 + 14 / 24)), (19.80 + S4, 19.80), (42.25 + S4, 42.25), (45.749 + S7, 45.749), (48.11 + S7, 48.11), (57 + S7, 57)]
 vn = lambda o: _i([(b, a) for a, b in VN], o)      # montaje del 28 dic -> video de hoy
 viejo = lambda t: _i(PAR, _i(VN, t))               # segundo del video -> segundo de la escena
 nuevo = lambda t: vn(_i([(b, a) for a, b in PAR], t))  # segundo de la escena -> segundo del video

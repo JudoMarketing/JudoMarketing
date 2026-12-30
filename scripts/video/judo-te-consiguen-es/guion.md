@@ -1,11 +1,12 @@
 # Guion v8 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-**Estado: v8 final, entregado el 30 dic y en la Biblioteca. Cambia las escenas 4 y 7 del v7 del 28 dic (v4/).** 1 minuto y 4 segundos · 1080 x 1920 · muñequitos en 3D ·
+**Estado: v8 final, entregado el 30 dic y en la Biblioteca. Cambia las escenas 4 y 7 del v7 del 28 dic (v4/).** 1 minuto y 2 segundos · 1080 x 1920 · muñequitos en 3D ·
 escenarios realistas **de día** · voz «Junior v2». Las versiones anteriores están en el historial de git.
 
 **Qué cambió en el v8 (Junior, 30 dic).** Escena 4: el teléfono sale mientras se dice «vestido» y una voz de mujer lee
 el mensaje a la vez que se escribe; después sigue «y alborotado». Escena 7: frase nueva de Judito Ads. «Me gusta todo
-menos esa parte.» Lo demás no se tocó.
+menos esa parte.» Lo demás no se tocó. Segunda vuelta, el mismo día: la mujer habla normal, de corrido y más
+rápido (2,4 s en vez de 3,6), y la escena quedó dos golpes más corta.
 
 **Por qué cambió.** Junior, sobre el borrador 3: «se ve un poco oscuro… como si siempre fuese de noche», «cambiaste
 mucho los diálogos», «nada me lleva a hacer una compra», «recuerda el dolor primero y luego la solución», «necesito

@@ -2,7 +2,7 @@
 from dia import *; from engrane import *
 import ritmo; EXPO = .60
 W7 = warp((40.39, 23.0), (42.25, 24.2), (43.40, 26.02), (45.70, 28.60), (46.15, 29.1), (46.78, 29.62), (48.11, 31.18))
-VA, VB = 42.25 + ritmo.S4, 45.749 + ritmo.S7 # tramo que cambió el 30 dic, en segundos del video; ahí el reloj de la escena corre parejo y termina donde empalma con lo aprobado
+S4, S7 = ritmo.S4 + ritmo.D8, ritmo.S7 + ritmo.D8; VA, VB = 42.25 + S4, 45.749 + S7 # tramo que cambió el 30 dic, en segundos del video; ahí el reloj de la escena corre parejo y termina donde empalma con lo aprobado
 En = lambda v: W7(45.86) - (VB - v) * 1.275 # segundo del video -> reloj de la escena
 DIAS = [(En(45.73), 'Día 1', '$5 USD'), (En(46.33), 'Día 2', '$5 USD'), (En(46.92), 'Día 3', '$5 USD')] + [(27.18 + 1.30 * (i / 21) ** .85, f'Día {d}', '$5 USD' if d < 30 else '$10 USD') for i, d in enumerate([4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30])]
 def moneda(p, s=1.):
@@ -43,7 +43,7 @@ def arma():
     for i in range(1, 24 * 20 + 1): G_.append(G_[-1] + (7.5 * nivel(g0 + i / 24) ** 1.35) / 24)
     def giro(t): x = cl((t - g0) * 24, 0, len(G_) - 1.001); i = int(x); return lerp(G_[i], G_[i + 1], x - i)
     def f(t):
-        T0, nt = t, ritmo.nuevo(t); t = W7(t) if nt >= VB else En(nt); T0 = T0 if nt < VA else nt - ritmo.S4 # antes de VA solo se mueve lo que va con T0
+        T0, nt = t, ritmo.nuevo(t) + ritmo.D8; t = W7(t) if nt >= VB else En(nt); T0 = T0 if nt < VA else nt - S4 # antes de VA solo se mueve lo que va con T0
         n = nivel(t); a = giro(t); A_ = [a]
         for i, (N_, pa, d, _, _) in enumerate(RU): A_ += [fase(N_, RU[pa][0], A_[pa], rad(d))] if pa is not None else []
         for g, x in zip(G, A_): g.rotation_euler = (0, -x, 0)
