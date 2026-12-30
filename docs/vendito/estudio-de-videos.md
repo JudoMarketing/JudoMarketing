@@ -79,9 +79,9 @@ Si se pauta antes, se arma sin la escena del recordatorio:
 
 ## Pendientes de videos
 
+- **JuditoADS, 14 días gratis: es sin tarjeta** (Junior, 30 dic). Ya se puede
+  decir en los videos.
 - **Por confirmar con Junior:**
-  - si la prueba de 14 días de JuditoADS es sin tarjeta (por ahora no se dice
-    en ningún video);
   - las frases viejas de «Cinco centavos» que no están comprobadas: «menos de
     5¢», «5 años de experiencia», «menos de 24 h».
 - **Delivery Rush, video de clientes en inglés:** voz con «Junior English»,

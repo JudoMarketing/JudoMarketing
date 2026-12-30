@@ -1,16 +1,16 @@
 """Une los cuadros 3D con el color, el brillo, los subtítulos y el cierre, a 1080 x 1920. python3 monta.py cuadros salida.mp4 | python3 monta.py cuadros hoja.jpg t1,t2,..."""
-import sys, os, json, subprocess, numpy as np
+import sys, os, json, subprocess, numpy as np, ritmo
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
-W, H, FPS, N = 1080, 1920, 24, 1368; A = os.path.dirname(os.path.abspath(__file__)); CORTES = [0, 3.861, 8.612, 13.66, 24.05, 34.15, 40.388, 48.11, 51.08, 53.75, 57]; CZ = CORTES[:-1]
+W, H, FPS = 1080, 1920, 24; N = round(ritmo.DUR * FPS); A = os.path.dirname(os.path.abspath(__file__)); CORTES = [ritmo.vn(c) for c in (0, 3.861, 8.612, 13.66, 24.05, 34.15, 40.388, 48.11, 51.08, 53.75, 57)]; CZ = CORTES[:-1]
 cl = lambda x, a=0., b=1.: max(a, min(b, x)); P = lambda t, a, b: cl((t - a) / (b - a)); out = lambda k: 1 - (1 - k) ** 3; sm = lambda k: k * k * (3 - 2 * k); back = lambda k, s=1.3: 0 if k <= 0 else 1 if k >= 1 else 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2
 FU = {}
 def F(s, p='Bold'): return FU.setdefault((s, p), ImageFont.truetype(f'{A}/Poppins-{p}.ttf', s))
-VOZ = json.loads(open(f'{A}/tiempos.js').read().split('window.VOZ=')[1].split(';')[0]); GR = [[4, 2, 2], [4, 2, 5, 2], [4, 4, 3], [2, 4, 1, 2, 4, 5], [3, 5, 5, 3, 3, 4, 4, 3], [4, 4, 3, 5], [6, 2, 3, 4, 5], [6, 3, 5]]; SUB = []
+VOZ = json.loads(open(f'{A}/tiempos.js').read().split('window.VOZ=')[1].split(';')[0]); GR = [[4, 2, 2], [4, 2, 5, 2], [4, 4, 3], [2, 4, 1, 2, 4, 5], [3, 5, 5, 3, 3, 4, 4, 3], [4, 4, 3, 5], [6, 2, 5, 5, 4, 4, 3, 4, 5], [6, 3, 5]]; SUB = []
 for e, g in zip(VOZ, GR):
     assert sum(g) == len(e), (len(e), g); i = 0
     for n in g: SUB.append(e[i:i + n]); i += n
 T_ = [(s[0][1] - .05, s) for s in SUB]; SUB = [(a, min(T_[i + 1][0] if i + 1 < len(T_) else 99, max(s[-1][2] + .28, a + .8), min(c for c in CORTES if c > s[-1][2]) - .03, 13.07 if 12 < a < 13 else 99), s) for i, (a, s) in enumerate(T_)]
-lim = lambda x: x.replace('Yudito', 'Judito').replace('vestido...', 'vestido…').replace('...', ',')
+lim = lambda x: x.replace('Yud', 'Jud').replace('vestido...', 'vestido…').replace('...', ',')
 def sombra(capa, r=10, f=.75, dy=5): a = ImageChops.offset(capa.getchannel('A'), 0, dy).filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v * f * 1.6))); s = Image.new('RGBA', capa.size, (12, 4, 30, 0)); s.putalpha(a); s.alpha_composite(capa); return s
 SC = {}
 def subt(t):
@@ -43,20 +43,20 @@ def pega(im, c, x, y, e=1., a=1.): # centro x, y
     if abs(e - 1) > .002: c = c.resize((max(1, int(c.width * e)), max(1, int(c.height * e))), Image.BICUBIC)
     if a < 1: c = c.copy(); c.putalpha(c.getchannel('A').point(lambda v: int(v * a)))
     im.paste(c, (int(x - c.width / 2), int(y - c.height / 2)), c)
-x = np.linspace(0, 1, 256); q = np.clip(x / .925, 0, 1.2); q = np.where(q > .82, .82 + .18 * np.tanh((q - .82) / .18), q); q = q + .055 * np.sin(2 * np.pi * (q - .5)) * 1.0 * (q < 1); LUT = (np.clip(q, 0, 1) * 255).astype('u1'); LUTC = (np.clip(q, 0, 1) ** .86 * 255).astype('u1'); CALLE = (0, 40.388, 51.08) # la fachada, con más luz de mañana
+x = np.linspace(0, 1, 256); q = np.clip(x / .925, 0, 1.2); q = np.where(q > .82, .82 + .18 * np.tanh((q - .82) / .18), q); q = q + .055 * np.sin(2 * np.pi * (q - .5)) * 1.0 * (q < 1); LUT = (np.clip(q, 0, 1) * 255).astype('u1'); LUTC = (np.clip(q, 0, 1) ** .86 * 255).astype('u1'); CALLE = [ritmo.vn(c) for c in (0, 40.388, 51.08)] # la fachada, con más luz de mañana
 yy, xx = np.mgrid[0:H // 4, 0:W // 4]; VI = Image.fromarray((255 * (1 - .13 * np.clip((((xx / (W / 4) - .5) / .72) ** 2 + ((yy / (H / 4) - .5) / .72) ** 2), 0, 1) ** 1.4)).astype('u1')).resize((W, H), Image.BICUBIC); VI = Image.merge('RGB', (VI,) * 3)
 def cuadro(n, D):
-    t = n / FPS; im = Image.open(f'{D}/{n:04d}.jpg').convert('RGB'); c0 = max(c for c in CORTES if c <= t + .02); k = 1 + .045 * (1 - out(P(t, c0, c0 + .30))) * (c0 > 0)
+    t = n / FPS; u = t - ritmo.S7; im = Image.open(f'{D}/{n:04d}.jpg').convert('RGB'); c0 = max(c for c in CORTES if c <= t + .02); k = 1 + .045 * (1 - out(P(t, c0, c0 + .30))) * (c0 > 0)
     if k > 1.001: w, h = im.size; dx, dy = w * (1 - 1 / k) / 2, h * (1 - 1 / k) / 2; im = im.resize((W, H), Image.LANCZOS, (dx, dy, w - dx, h - dy))
     else: im = im.resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(1.6, 55, 2)); a = (LUTC if c0 in CALLE else LUT)[np.asarray(im)].astype('f4'); g = a @ np.array([.3, .59, .11], 'f4'); a = np.clip(g[..., None] + (a - g[..., None]) * 1.13, 0, 255); im = Image.fromarray(a.astype('u1'))
-    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .13 + (.55 * sm(P(t, 47.55, 47.9)) if 47 <= t < 48.11 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
+    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .13 + (.55 * sm(P(u, 47.55, 47.9)) if 47 <= u < 48.11 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
     s = np.asarray(im).astype('f4'); s = 255 - (255 - s) * (1 - np.clip(gl * f, 0, 255) / 255); im = ImageChops.multiply(Image.fromarray(s.astype('u1')), VI)
-    if t >= 53.745:
-        k = P(t, 53.80, 54.15); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(t, 53.80, 53.98))); pega(im, PAN, 432, 1282, 1, sm(P(t, 53.96, 54.12))); k = back(P(t, 54.04, 54.24)); pega(im, URL, 432, 1160, k, P(t, 54.04, 54.12)); k = back(P(t, 54.34, 54.54)); pega(im, PRO, 432, 1302, k, P(t, 54.34, 54.42)); pega(im, DIR, 432, 1426, 1, sm(P(t, 54.62, 54.78)))
+    if u >= 53.745:
+        k = P(u, 53.80, 54.15); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(u, 53.80, 53.98))); pega(im, PAN, 432, 1282, 1, sm(P(u, 53.96, 54.12))); k = back(P(u, 54.04, 54.24)); pega(im, URL, 432, 1160, k, P(u, 54.04, 54.12)); k = back(P(u, 54.34, 54.54)); pega(im, PRO, 432, 1302, k, P(u, 54.34, 54.42)); pega(im, DIR, 432, 1426, 1, sm(P(u, 54.62, 54.78)))
     c, e = subt(t)
-    if c and t < 53.745: pega(im, c, 510, 1386, e, P(t, 0, .01) if t else 1)
-    w = sm(P(t, 47.72, 48.07)) if t < 48.10 else 1 - sm(P(t, 48.12, 48.5)) if t < 48.6 else 0
+    if c and u < 53.745: pega(im, c, 510, 1386, e, P(t, 0, .01) if t else 1)
+    w = sm(P(u, 47.72, 48.07)) if u < 48.10 else 1 - sm(P(u, 48.12, 48.5)) if u < 48.6 else 0
     if w: im = Image.blend(im, Image.new('RGB', (W, H), (255, 252, 248)), w)
     return im
 def _p(a): return cuadro(*a).tobytes()

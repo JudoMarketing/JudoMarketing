@@ -1,6 +1,6 @@
 """Aprieta las pausas de cada clip, lo acelera un poco y lo coloca al golpe. Deja voz/voz.wav y tiempos.js"""
 import json, subprocess, wave, numpy as np
-SR, P, TEMPO = 48000, 60/101.02, 1.0
+SR, P, TEMPO = 48000, 60/101.02, 1.0; import ritmo; TOT = ritmo.DUR
 PAL = json.load(open('voz/palabras.json')); res = []
 def lee(f, af='anull'): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-af',af,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').copy()
 def aprieta(x):
@@ -23,7 +23,7 @@ def aprieta(x):
             if t <= b: return c + (t-a)*(d-c)/(b-a)
         return mapa[-1][3]
     return y, f
-clips = []; colas = []; COLA = 0; PAUSA = {4: ('vestido...', 3.35)}; AIRE = {1: .35, 2: .25, 3: .55, 5: .45, 6: .45, 7: .35} # silencio dentro de la frase (se escribe el mensaje) y aire al final de la escena
+clips = []; colas = []; COLA = 0; PAUSA = {4: ('vestido...', 3.35 + P)}; AIRE = {1: .35, 2: .25, 3: .55, 5: .45, 6: .45, 7: .35} # silencio dentro de la frase (se escribe el mensaje) y aire al final de la escena
 for c in PAL:
     y, f = aprieta(lee(f"voz/v{c['id']}.mp3"))
     if c['id'] in PAUSA: # corta en el silencio más hondo después de la palabra
@@ -36,9 +36,11 @@ for k, (z, w) in enumerate(clips):
     ini.append(t); fin = t + len(z)/SR - colas[k]
     g = np.ceil((fin + .20 + AIRE.get(k + 1, 0) - .15)/(P/2))*(P/2); t = g + .12   # el corte cae en medio golpe; la voz entra 6 centésimas después
     print(k+1, 'voz %.2f a %.2f  dura %.2f' % (ini[-1], fin, len(z)/SR), 'corte %.2f' % g)
-tot = 57.0; print('total', tot); out = np.zeros(int(tot*SR)); W = []
+tot = TOT; print('total', tot); out = np.zeros(int(tot*SR)); W = []
 for (z, w), i in zip(clips, ini):
     a = int(i*SR); z = z[:len(out)-a]; out[a:a+len(z)] += z; W.append([(x, round(i+p, 3), round(i+q, 3)) for x, p, q in w])
+# la clienta lee el mensaje en voz alta apenas termina «vestido…»
+MW = json.load(open('voz/mensaje.json')); y, f = aprieta(lee('voz/mensaje.mp3', 'highpass=f=140,equalizer=f=3000:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=6:release=90')); y = y * 10**(-20/20)/np.sqrt((y[np.abs(y) > .01]**2).mean()); a = next(q for x, p, q in W[3] if x == 'vestido...') + .10; i = int(a*SR); out[i:i+len(y)] += y; MW = [(w, round(a+f(p), 3), round(a+f(q), 3)) for w, p, q in MW]; print('mensaje', MW[0][1], MW[-1][2], 'sigue la voz en', next(p for x, p, q in W[3] if x == 'y'))
 out *= .7/np.abs(out).max(); o = wave.open('voz/voz.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((out*32767).astype('<i2').tobytes()); o.close()
-open('tiempos.js', 'w').write('window.VOZ=' + json.dumps(W, ensure_ascii=False) + ';\n')
+open('tiempos.js', 'w').write('window.VOZ=' + json.dumps(W, ensure_ascii=False) + ';\nwindow.MSJ=' + json.dumps(MW, ensure_ascii=False) + ';\n')
 for w in W: print('  '.join(f'{x} {p:.2f}' for x, p, q in w))

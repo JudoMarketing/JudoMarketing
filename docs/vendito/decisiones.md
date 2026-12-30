@@ -8,13 +8,22 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **30 dic · «¿Te consiguen?» v8: dos cambios, lo demás le gusta.**
+  - **El mensaje lo lee una mujer.** «Cuando está la voz de que no te dejen
+    vestido, se muestra el teléfono y el mensaje comienza a salir de una vez con
+    una voz de mujer que lee el mensaje en voz alta […] y luego continúa.»
+  - **Cómo se presenta Judito Ads:** «Judito Ads, un producto de Judo Marketing
+    que te ayuda a promover tu negocio en redes. Pruébalo 14 días gratis, no
+    necesitas tarjeta.»
+  - **La prueba de Judito Ads no pide tarjeta.** Lo dijo Junior; la página de
+    registro tampoco la pide. Meta cobra aparte lo que se invierta en anuncios.
 - **28 dic · «¿Te consiguen?»: versión final entregada y en la Biblioteca.** 57
   segundos, canción B. El auditor final dio «publicar». En la escena de Judito Ads
   «Día 1 +$5» pasó a «Inviertes $5», porque el «+» parecía una ganancia.
   - **Por decidir (Junior):** si el cierre dice «judomarketing.net/promo» en vez
     de «judomarketing.net» (la página principal no enlaza el formulario; el
-    montaje ya está hecho con `WEB=judomarketing.net/promo`), la fecha de fin de
-    la promo y si la prueba de Judito Ads pide tarjeta.
+    montaje ya está hecho con `WEB=judomarketing.net/promo`), y la fecha de fin
+    de la promo.
 - **28 dic · «¿Te consiguen?»: borrador 4 aprobado, con la canción B.** «Apruebo
   con canción B» («Detour», CC0). Queda la versión de día con el guion v7 y los
   precios. Sigue la ronda de los tres auditores y la producción en calidad final.

@@ -2,11 +2,12 @@
 """Mezcla: voz de Junior + una canción real (CC0) + efectos hechos aquí, cada uno en el cuadro en que se ve.
 python3 sonido.py salida.wav [medianoche|desvio]"""
 import sys, os, json, subprocess, numpy as np, ritmo; EV = []
-SR, DUR = 48000, 57.0; N = int(SR * DUR); rng = np.random.default_rng(5)
+SR, DUR = 48000, ritmo.DUR; N = int(SR * DUR); rng = np.random.default_rng(5)
+VID = 0 # 1 = los segundos que siguen ya son del video de hoy
 mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
 T = lambda d: np.arange(int(SR * d)) / SR
 def pon(p, t, x, db=0, pan=0.0):
-    if p is fx: t = ritmo.nuevo(float(t)); EV.append((round(float(t), 3), sys._getframe(1).f_lineno, db))
+    if p is fx: t = ritmo.nuevo(float(t)) if not VID else float(t); EV.append((round(float(t), 3), sys._getframe(1).f_lineno, db))
     i = int(round(t * SR))
     if i >= N or i < 0: return
     x = x[: N - i] * 10 ** (db / 20); p[i:i + len(x), 0] += x * np.sqrt((1 - pan) / 2) * 1.41; p[i:i + len(x), 1] += x * np.sqrt((1 + pan) / 2) * 1.41
@@ -33,6 +34,7 @@ def curva(ps): # [(seg, valor)] unida con transiciones suaves
     t = np.arange(N) / SR; r = np.full(N, float(ps[0][1]))
     for (a, u), (b, v) in zip(ps, ps[1:]): k = np.clip((t - a) / max(b - a, 1e-3), 0, 1); r = np.where(t >= a, u + (v - u) * sm(k), r)
     return r
+VC = lambda ps: [(ritmo.vn(a), v) for a, v in ps] # segundos del montaje del 28 dic
 def lee(f, af='anull', c=2): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', af, '-ac', str(c), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').reshape(-1, c).astype(float)
 # ── la canción, arrancada en su primer golpe fuerte. «Midnight Cruiser» y «Detour», de Zane Little (CC0)
 cual = sys.argv[2] if len(sys.argv) > 2 else 'medianoche'
@@ -40,7 +42,7 @@ f, ini, af = {'medianoche': ('musica/Midnight_Cruiser.mp3', .630, 'anull'), 'des
 m = lee(f, af)[int(ini * SR):][:N]; mus[:len(m)] = m; mus *= 10 ** (-19 / 20) / np.sqrt((mus ** 2).mean())
 F = np.stack([np.convolve(mus[:, c], np.ones(1), 'same') for c in (0, 1)], 1)
 def bajo_paso(x, hz_): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X * (1 / (1 + (q / hz_) ** 4))[:, None], len(x), axis=0)
-sorda = bajo_paso(mus, 520); w = curva([(0, 0), (15.9, 0), (16.2, 1), (19.5, 1), (19.75, .6), (20.6, .6), (20.75, 0), (41.3, 0), (41.6, .8), (42.2, .8), (42.35, 0), (47.7, 0), (48.05, 1), (48.4, .7), (48.8, 0)])[:, None]
+sorda = bajo_paso(mus, 520); w = curva([(0, 0), (15.4, 0), (15.9, 1), (19.95, 1), (20.3, .6), (21.18, .6), (21.33, 0)] + VC([(41.3, 0), (41.6, .8), (42.2, .8), (42.3, 0), (47.7, 0), (48.05, 1), (48.4, .7), (48.8, 0)]))[:, None]
 mus = mus * (1 - w) + sorda * w * 1.25
 # ── efectos (segundos de esc1.py … esc8.py)
 R_ = lambda d, lo, hi: filtra(rng.normal(size=int(SR * d)), lo, hi)
@@ -65,12 +67,14 @@ for t0, q_ in ((11.55, 1700), (12.07, 1350), (12.70, 1900), (12.98, 1450)): pon(
 pon(fx, 12.22, aire(.42, 600, 3000), -16); pon(fx, 13.06, pop(520), -10); [pon(fx, 13.08 + i * .07, campana(81 + (0, 7)[i], 1.0), -17) for i in range(2)]
 # 4 · reloj, vibra, silencio y se escribe; flores; reserva; recordatorio
 [pon(fx, 13.80 + i * .42, clic(3200 - 500 * (i % 2), 500), -15, -.5) for i in range(5)]; pon(fx, 13.86, pop(480), -15, .3)
-for k in range(2): x = T(.13); pon(fx, 16.04 + k * .17, np.sign(np.sin(2 * np.pi * 150 * x)) * np.minimum(1, (.13 - x) / .02) * np.minimum(1, x / .01), -25, .2)
-pon(fx, 15.96, aire(.36, 2600, 400), -17); pon(fx, 16.26, golpe(58, .5), -9)
-MSJ = 'Oye, disculpa, se me olvidó que hoy teníamos una cita'
-for i, ch in enumerate(MSJ): # la tecla suena cuando sale la letra
-    if ch != ' ': pon(fx, 16.80 + 1.97 * (i + 1) / len(MSJ), clic(2100 + 260 * (i % 5), 240), -13 + (i % 3), .12 * (-1) ** i)
-pon(fx, 18.80, pop(300), -13); pon(fx, 19.24, aire(.32, 500, 2600), -20); [pon(fx, 19.78 + i * .13, marimba(76 - i * 2 - (i > 2), .7), -14, .3 * np.sin(i)) for i in range(6)]
+VID = 1 # vibra en su mano, el teléfono viene al frente, la clienta lee mientras se escribe, y vuelve a la mano
+for k in range(2): x = T(.13); pon(fx, 15.02 + k * .17, np.sign(np.sin(2 * np.pi * 150 * x)) * np.minimum(1, (.13 - x) / .02) * np.minimum(1, x / .01), -24, .2)
+pon(fx, 15.36, aire(.60, 500, 2800), -17); pon(fx, 15.92, golpe(62, .4), -10); pon(fx, 15.94, pop(520), -15)
+MS = json.loads(open('tiempos.js').read().split('window.MSJ=')[1].split(';')[0])
+for j, (w_, p_, q_) in enumerate(MS):
+    for i in range(0, len(w_), 2): pon(fx, p_ + (q_ - p_) * .8 * i / len(w_), clic(2100 + 260 * ((i + j) % 5), 240), -19 + (i % 3), .12 * (-1) ** i) # teclas suaves, por debajo de su voz
+pon(fx, 19.92, aire(.42, 2800, 500), -18); pon(fx, 20.32, golpe(120, .12), -15); VID = 0
+[pon(fx, 19.78 + i * .13, marimba(76 - i * 2 - (i > 2), .7), -14, .3 * np.sin(i)) for i in range(6)]
 pon(fx, 20.70, pop(330), -17); pon(fx, 21.26, clic(1700, 170), -5); pon(fx, 21.76, clic(1300, 150), -4); pon(fx, 21.76, golpe(105, .14), -13); [pon(fx, 22.44 + i * .14, campana(88 + 5 * i, .7), -21, .2) for i in range(2)]; [paso(22.30 + i * .2, -19, .6 - .1 * i) for i in range(4)]; pon(fx, 23.0, goma(260, .24), -19); pon(fx, 23.22, golpe(120, .16), -14, .3); [pon(fx, 23.3 + i * .07, marimba(69 + (0, 4, 7, 12)[i], .6), -17, .2) for i in range(4)]
 # 5 · la arma él y se cae; Judo la trae; precio
 x = T(.3); pon(fx, 25.5, goma(420, .3)[::-1], -17); pon(fx, 26.12, golpe(120, .25), -8, .2); pon(fx, 26.12, clic(700, 160), -8, .2); pon(fx, 26.24, golpe(150, .12), -16, .2); pon(fx, 26.46, golpe(100, .28), -7); pon(fx, 26.46, clic(560, 140), -8); pon(fx, 26.60, golpe(140, .12), -15)
@@ -83,14 +87,18 @@ pon(fx, 34.0, aire(.4, 500, 2600), -18); [pon(fx, 34.7 + i * .11, clic(3800, 700
 for i in range(3): pon(fx, 35.58 + i * .28, pop(400 + 70 * i), -12, -.3 + .3 * i); [pon(fx, 35.55 + i * .28 + (k + 1) / 9, clic(2600 + 200 * i, 400), -22, -.3 + .3 * i) for k in range(9)]
 pon(fx, 37.05, aire(1.3, 2200, 450), -18); [pon(fx, 37.46 + i * .084, pop(420 + 45 * i), -19, -.5 + i * .2) for i in range(6)]; pon(fx, 38.324, golpe(54, .5), -8); pon(fx, 38.324, clic(420, 110), -12); pon(fx, 38.621, pop(350), -12); [pon(fx, 38.63 + i * .06, campana(79 + (0, 5)[i], 1.2), -20) for i in range(2)]
 # 7 · el fajo se va; monedas y engranajes; diez centavos; blanco
-x = T(.2); pon(fx, 41.0, R_(.2, 1800, 6500) * np.sin(np.pi * x / .2), -17, .1); [paso(41.38 + i * .2, -17, min(.9, .2 + .15 * i)) for i in range(6)]; pon(fx, 41.5, pop(210), -13); [pon(fx, 41.62 + i * .14, marimba(64 - 3 * i, .6), -17) for i in range(3)]
-V7 = lambda u: np.interp(u, [23.0, 24.2, 26.02, 28.60, 29.1, 29.62, 31.18], [40.39, 42.25, 43.40, 45.70, 46.15, 46.78, 48.11])
-pon(fx, V7(24.34), pop(330), -11); pon(fx, V7(26.08), pop(440), -11); pon(fx, V7(26.12), campana(86, 1.0), -20); pon(fx, V7(26.48), pop(620), -18)
-MON = [24.86, 25.44, 26.00] + [27.18 + 1.30 * (i / 21) ** .85 for i in range(22)]
-for i, t0 in enumerate(MON): pon(fx, V7(t0), moneda(1250 + i * 38), -14 if i < 3 else -21, .3 + .2 * np.sin(i)); pon(fx, V7(t0) + .05, golpe(80 + i * 2, .2), -11 if i < 3 else -20, .2)
-g, i = 25.0, 0
-while g < 30.7: pon(fx, V7(g), clic(700, 220), -24 if g < 28.7 else -28, .3 * (-1) ** i); g += .26 if g < 25.6 else .17 if g < 27.2 else max(.055, .15 - (g - 27.2) * .07) if g < 28.7 else .085; i += 1
-x = T(1.4); pon(fx, V7(27.18), np.sin(2 * np.pi * np.cumsum(180 * 2 ** (x / 1.4 * 2.3)) / SR) * (x / 1.4) ** 2 * .7 + aire(1.4, 500, 5000) * (x / 1.4), -23)
+x = T(.2); pon(fx, 41.0, R_(.2, 1800, 6500) * np.sin(np.pi * x / .2), -17, .1); [paso(41.38 + i * .2, -17, min(.9, .2 + .15 * i)) for i in range(5)]; pon(fx, 41.5, pop(210), -13); [pon(fx, 41.62 + i * .14, marimba(64 - 3 * i, .6), -17) for i in range(3)]
+VID = 1; VB = 45.749 + ritmo.S7; V7 = lambda u: VB - (28.778 - u) / 1.275 # reloj de esc7 -> segundo del video
+pon(fx, 43.03, pop(330), -11); pon(fx, 43.06, golpe(85, .25), -13); pon(fx, 44.14, pop(410), -13); pon(fx, 44.18, campana(81, 1.0), -21)
+for i, t0 in enumerate((45.73, 46.33, 46.92)): # moneda que entra, anuncio que sale
+    pon(fx, t0, moneda(1250 + i * 38), -14, .4); pon(fx, t0 + .05, golpe(80 + i * 2, .2), -11, .2); pon(fx, t0 + .19, aire(.26, 700, 3000), -20, -.3 + .3 * i); pon(fx, t0 + .42, pop(440 + 70 * i), -13, -.4 + .4 * i)
+for i in range(6): pon(fx, 47.50 + i * .099, pop(620 + 60 * i), -20, .4 * (-1) ** i)
+pon(fx, 48.02, aire(.40, 600, 3600), -18); pon(fx, 48.42, pop(440), -10); [pon(fx, 48.44 + i * .06, campana(81 + (0, 5)[i], 1.1), -18) for i in range(2)]; pon(fx, 48.72, pop(300), -17)
+pon(fx, 49.90, aire(.32, 2600, 600), -18, .3); pon(fx, 50.20, golpe(100, .2), -13); pon(fx, 50.42, pop(500), -15); [(pon(fx, 50.64 + .13 * i, R_(.11, 1500, 6000) * np.hanning(int(SR * .11)), -13, .2 * (-1) ** i), pon(fx, 50.73 + .13 * i, golpe(125 - 20 * i, .16), -10)) for i in range(2)]; pon(fx, 51.14, aire(.34, 2400, 400), -19)
+for i in range(22): t0 = V7(27.18 + 1.30 * (i / 21) ** .85); pon(fx, t0, moneda(1364 + i * 38), -21, .3 + .2 * np.sin(i)); pon(fx, t0 + .05, golpe(86 + i * 2, .2), -20, .2)
+g, i = 45.8, 0
+while g < 52.2: pon(fx, g, clic(700, 220), -25 if g < 51.1 else -24, .3 * (-1) ** i); g += .297 if g < 46.9 else .198 if g < 51 else max(.05, .14 - (g - 51) * .08); i += 1
+x = T(1.3); pon(fx, 50.98, np.sin(2 * np.pi * np.cumsum(180 * 2 ** (x / 1.3 * 2.3)) / SR) * (x / 1.3) ** 2 * .7 + aire(1.3, 500, 5000) * (x / 1.3), -23); VID = 0
 pon(fx, 45.86, golpe(74, .4), -7); pon(fx, 45.86, campana(72, .9), -16); [pon(fx, 46.80 + i * .06, campana(86 + (0, 3, 7)[i], 1.1), -19) for i in range(3)]; pon(fx, 47.45, aire(.75, 900, 6000), -17)
 # 8 · formulario, borrador, vuelve el cliente, cierre
 pon(fx, 48.12, pop(300), -12)
@@ -104,7 +112,7 @@ def eco(p, w): # un cuarto pequeño
     return s
 voz = np.zeros(N); v = lee('voz/voz.wav', c=1)[:, 0][:N]; voz[:len(v)] = v
 # palabras que quedaron bajitas suben hasta 6.5 dB (finales de frase, los «al mes»); luego se liman los picos
-W_ = [w for e_ in json.loads(open('tiempos.js').read().split('window.VOZ=')[1].split(';')[0]) for w in e_]; me = lambda a, b: 20 * np.log10(np.sqrt((voz[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); NW = [me(a, b) for _, a, b in W_]; meta = np.median(NW) - 1.5; gp = np.zeros(N)
+W_ = [w for e_ in json.loads(open('tiempos.js').read().split('window.VOZ=')[1].split(';')[0]) for w in e_] + [tuple(w) for w in MS]; me = lambda a, b: 20 * np.log10(np.sqrt((voz[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); NW = [me(a, b) for _, a, b in W_]; meta = np.median(NW) - 1.5; gp = np.zeros(N)
 for (_, a, b), l in zip(W_, NW): gp[int((a - .01) * SR):int((b + .06) * SR)] = np.clip(meta - l, 0, 6.5)
 k_ = int(.05 * SR); gp = np.convolve(gp, np.ones(k_) / k_, 'same'); voz *= 10 ** (gp / 20)
 def lima(x, tope, h=.004): # limitador con anticipación
@@ -116,7 +124,7 @@ voz = lima(voz, .42)
 n = SR // 100; e = np.array([np.sqrt((voz[i:i + n] ** 2).mean()) for i in range(0, N, n)]); a = (e > .008).astype(float); a = np.array([a[max(0, i - 15):i + 4].max() for i in range(len(a))]); s = np.zeros(len(a)); y = 0
 for i, z in enumerate(a): y += (z - y) * (.35 if z > y else .06); s[i] = y
 duck = np.interp(np.arange(N), np.arange(len(s)) * n, s); gan = 10 ** ((-4 - 11 * duck) / 20)
-mus *= (gan * curva([(0, .9), (.1, 1), (15.9, 1), (16.3, .45), (19.5, .45), (20.7, .8), (20.9, 1), (47.8, 1), (48.05, .4), (48.6, 1), (53.6, 1), (53.9, 1.3), (55.8, 1.25), (57, 0)]))[:, None]
+mus *= (gan * curva([(0, .9), (.1, 1), (15.4, 1), (15.95, .55), (19.95, .55), (21.28, .8), (21.48, 1)] + VC([(47.8, 1), (48.05, .4), (48.6, 1), (53.6, 1), (53.9, 1.3), (55.8, 1.25), (57, 0)])))[:, None]
 fx = eco(fx, .6) * .8 * 10 ** (-7.5 * duck / 20)[:, None]; total = mus + fx * 10 ** (-4 / 20) + voz[:, None]
 def guarda(f, x): x = np.clip(x, -1.5, 1.5) * .5; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', f], input=x.astype('f4').tobytes(), check=True)
 total = lima(total, .80); guarda(sys.argv[1], total)
