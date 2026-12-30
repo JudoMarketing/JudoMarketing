@@ -94,7 +94,7 @@ for i, t0 in enumerate((45.73, 46.33, 46.92)): # moneda que entra, anuncio que s
     pon(fx, t0, moneda(1250 + i * 38), -14, .4); pon(fx, t0 + .05, golpe(80 + i * 2, .2), -11, .2); pon(fx, t0 + .19, aire(.26, 700, 3000), -20, -.3 + .3 * i); pon(fx, t0 + .42, pop(440 + 70 * i), -13, -.4 + .4 * i)
 for i in range(6): pon(fx, 47.50 + i * .099, pop(620 + 60 * i), -20, .4 * (-1) ** i)
 pon(fx, 48.02, aire(.40, 600, 3600), -18); pon(fx, 48.42, pop(440), -10); [pon(fx, 48.44 + i * .06, campana(81 + (0, 5)[i], 1.1), -18) for i in range(2)]; pon(fx, 48.72, pop(300), -17)
-pon(fx, 49.90, aire(.32, 2600, 600), -18, .3); pon(fx, 50.20, golpe(100, .2), -13); pon(fx, 50.42, pop(500), -15); [(pon(fx, 50.64 + .13 * i, R_(.11, 1500, 6000) * np.hanning(int(SR * .11)), -13, .2 * (-1) ** i), pon(fx, 50.73 + .13 * i, golpe(125 - 20 * i, .16), -10)) for i in range(2)]; pon(fx, 51.14, aire(.34, 2400, 400), -19)
+pon(fx, 49.90, aire(.32, 2600, 600), -18, .3); pon(fx, 50.20, golpe(100, .2), -13); [(pon(fx, 50.64 + .13 * i, R_(.11, 1500, 6000) * np.hanning(int(SR * .11)), -13, .2 * (-1) ** i), pon(fx, 50.73 + .13 * i, golpe(125 - 20 * i, .16), -10)) for i in range(2)]; pon(fx, 51.14, aire(.34, 2400, 400), -19)
 for i in range(22): t0 = V7(27.18 + 1.30 * (i / 21) ** .85); pon(fx, t0, moneda(1364 + i * 38), -21, .3 + .2 * np.sin(i)); pon(fx, t0 + .05, golpe(86 + i * 2, .2), -20, .2)
 g, i = 45.8, 0
 while g < 52.2: pon(fx, g, clic(700, 220), -25 if g < 51.1 else -24, .3 * (-1) ** i); g += .297 if g < 46.9 else .198 if g < 51 else max(.05, .14 - (g - 51) * .08); i += 1
