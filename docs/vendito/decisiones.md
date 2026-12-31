@@ -12,8 +12,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
   cámbiala.» Sale «Detour» (la canción B que aprobó el 28 dic). No se vuelve a
   usar «Detour» sin preguntarle. Se le mandaron tres videos v10 completos, iguales
   al v9 salvo la canción, todas CC0 y sin letra: A «Latin Village Party» (John
-  Bartmann), B «Mirihi» (Shaloza), C «Smooth jacket» (TRG Banks). **Falta que
-  escoja una;** después pasa el auditor de audio y se cambia en la Biblioteca.
+  Bartmann), B «Mirihi» (Shaloza), C «Smooth jacket» (TRG Banks). **Escogió la
+  A:** «El de fiesta latina y ese que sea el final.» El v10 con «Latin Village
+  Party» es la versión final; no se le hace nada más salvo que Junior lo pida.
 - **30 dic · «¿Te consiguen?» v8: dos cambios, lo demás le gusta.**
   - **El mensaje lo lee una mujer.** «Cuando está la voz de que no te dejen
     vestido, se muestra el teléfono y el mensaje comienza a salir de una vez con
