@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mezcla: voz de Junior + una canción real (CC0) + efectos hechos aquí, cada uno en el cuadro en que se ve.
-python3 sonido.py salida.wav [medianoche|desvio]"""
+python3 sonido.py salida.wav [medianoche|desvio|fiesta|tropical|suave]"""
 import sys, os, json, subprocess, numpy as np, ritmo; EV = []
 SR, DUR = 48000, ritmo.DUR; N = int(SR * DUR); rng = np.random.default_rng(5)
 D8 = ritmo.D8; VID = 0 # 1 = los segundos que siguen ya son del video de hoy
@@ -38,7 +38,9 @@ VC = lambda ps: [(ritmo.vn(a), v) for a, v in ps] # segundos del montaje del 28 
 def lee(f, af='anull', c=2): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', af, '-ac', str(c), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').reshape(-1, c).astype(float)
 # ── la canción, arrancada en su primer golpe fuerte. «Midnight Cruiser» y «Detour», de Zane Little (CC0)
 cual = sys.argv[2] if len(sys.argv) > 2 else 'medianoche'
-f, ini, af = {'medianoche': ('musica/Midnight_Cruiser.mp3', .630, 'anull'), 'desvio': ('musica/Detour.mp3', .924 / 1.0102, 'atempo=1.0102')}[cual]
+f, ini, af = {'medianoche': ('musica/Midnight_Cruiser.mp3', .630, 'anull'), 'desvio': ('musica/Detour.mp3', .924 / 1.0102, 'atempo=1.0102'),
+    # 31 dic, tres para escoger (CC0, freemusicarchive.org): «Latin Village Party» de John Bartmann, «Mirihi» de Shaloza y «Smooth jacket» de TRG Banks. (archivo, primer golpe del compás donde entra, al tempo del video)
+    'fiesta': ('musica/Latin_Village_Party.mp3', 23.465 * 94.02 / 101.02, 'rubberband=tempo=1.07445'), 'tropical': ('musica/Mirihi.mp3', 38.948 * 100 / 101.02, 'rubberband=tempo=1.0102'), 'suave': ('musica/Smooth_jacket.mp3', 40.383 * 102.49 / 101.02, 'rubberband=tempo=.98566')}[cual]
 m = lee(f, af)[int(ini * SR):][:N]; mus[:len(m)] = m; mus *= 10 ** (-19 / 20) / np.sqrt((mus ** 2).mean())
 F = np.stack([np.convolve(mus[:, c], np.ones(1), 'same') for c in (0, 1)], 1)
 def bajo_paso(x, hz_): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X * (1 / (1 + (q / hz_) ** 4))[:, None], len(x), axis=0)
@@ -125,7 +127,14 @@ n = SR // 100; e = np.array([np.sqrt((voz[i:i + n] ** 2).mean()) for i in range(
 for i, z in enumerate(a): y += (z - y) * (.35 if z > y else .06); s[i] = y
 duck = np.interp(np.arange(N), np.arange(len(s)) * n, s); gan = 10 ** ((-4 - 11 * duck) / 20)
 mus *= (gan * curva([(0, .9), (.1, 1), (15.4, 1), (15.95, .55), (19.95 - D8, .55), (21.28 - D8, .8), (21.48 - D8, 1)] + VC([(47.8, 1), (48.05, .4), (48.6, 1), (53.6, 1), (53.9, 1.3), (55.8, 1.25), (57, 0)])))[:, None]
-fx = eco(fx, .6) * .8 * 10 ** (-7.5 * duck / 20)[:, None]; total = mus + fx * 10 ** (-4 / 20) + voz[:, None]
+fx = eco(fx, .6) * .8 * 10 ** (-7.5 * duck / 20)[:, None]
+if cual not in ('medianoche', 'desvio'): # canciones con más percusión: baja un poco más justo en las palabras que se pierden
+    r_ = lambda x: np.sqrt((x ** 2).mean()) + 1e-6; ex = np.zeros(N)
+    for _, a_, b_ in W_:
+        i, j = int((a_ - .02) * SR), int((b_ + .02) * SR); v_, m_, f_ = r_(voz[i:j]), r_(mus[i:j]), r_(fx[i:j] * .63); q_ = (v_ / 10 ** (7 / 20)) ** 2 - f_ ** 2
+        ex[i:j] = np.maximum(ex[i:j], np.clip(20 * np.log10(m_ / np.sqrt(max(q_, 1e-12))), 0, 6))
+    k_ = int(.09 * SR); mus *= 10 ** (-np.convolve(ex, np.ones(k_) / k_, 'same') / 20)[:, None]
+total = mus + fx * 10 ** (-4 / 20) + voz[:, None]
 def guarda(f, x): x = np.clip(x, -1.5, 1.5) * .5; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', f], input=x.astype('f4').tobytes(), check=True)
 total = lima(total, .80); guarda(sys.argv[1], total)
 db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); ha = np.repeat(a, n)[:N] > .5
