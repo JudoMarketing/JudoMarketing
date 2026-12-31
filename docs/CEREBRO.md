@@ -26,6 +26,7 @@ archivo directo desde otro proyecto: una sola mano lo mantiene coherente.
 
 | Fecha | Qué cambió |
 | --- | --- |
+| 2026-12-31 | **Los aportes curados, segunda vez.** Seis lecciones, comprobadas en el código antes de pasar. En la sección 3: callarse cuando contesta el dueño, esperar a que la persona termine y no decir «ya avisé» sin avisar («Asistentes de IA»); los avisos automáticos a un grupo de WhatsApp (sección propia, con su riesgo); y cambiar la unidad que se cobra o el nombre de un plan («Cambiar cómo se cobra»). La bandeja quedó vacía. |
 | 2026-12-07 | **Los aportes curados.** Lo que esperaba en `CEREBRO-APORTES.md` pasó aquí, cada cosa en su sección: la voz del titular (sección 1); lo que corrigieron los dueños, reglas 35 a 43 de la sección 2 (lo que el cliente describe, efectos, renders, citas, nombres, apps de salud, formularios largos, el auditor de botones); y en la sección 3, lo que la pantalla le promete a la persona, errores que se pueden buscar, botones que tardan, Next.js y Vercel, cuentas y OAuth, pruebas con navegador, Meta (App Review y anuncios) y el precio de un producto con IA. La bandeja quedó vacía y todo aporte va a `master`. |
 | 2026-12-07 | **judomarketing.net con el candado puesto.** Límite por IP compartido en la base (antes, uno por instancia), el bucket de las selfies de los vendedores retirados pasa a privado y, lo más grave que salió, el nombre y la nota de quien agenda una cita entraban sin escapar al HTML de los correos: cualquiera podía mandar correos con la marca de Judo y enlaces falsos. Regla nueva en la fila 2 de la tabla de la sección 9. |
 | 2026-12-05 | **Los 23 ataques y quién los frena (sección 9).** Cada sitio lleva `scripts/seguridad/revisar.mjs` en el `prebuild` y el `postbuild`: si encuentra una clave escrita, una tabla sin RLS, un admin sin guardia, un webhook sin firma, un precio que pone el navegador u otro de los 23 ataques, el build falla y Vercel no publica. Nadie se lo salta, tampoco Junior: las excepciones van en `seguridad.json` con su motivo, y `seguridad.yml` corre la copia oficial en cada push para que nadie la cambie. Lo de las cuentas (segundo factor, claves Sensitive, copias de la base) va en el checklist de la sección 7. |
@@ -821,6 +822,31 @@ la tecnología. (3) No finge ser humano; si le preguntan si es un bot, lo
 dice: además de honesto, varios países ya lo exigen por ley. Y un interruptor
 por cliente, que siempre habrá uno que quiera marca blanca.
 
+**Si el asistente comparte el número con una persona, lo primero es saber
+callarse.** Meta avisa cuando el dueño escribe desde su teléfono: llega un
+«eco», igual que con los mensajes nuestros. Se separan por el id de la app: el
+nuestro trae el nuestro; el del dueño, otro o ninguno.
+- El silencio es **por chat** (los demás siguen atendidos) y **vence 24 horas
+  después de su último mensaje**: un chat callado para siempre no lo atiende
+  nadie.
+- Callarse incluye **cancelar la respuesta que ya estaba en cola**. Si no, el
+  asistente contesta encima de la persona unos segundos después.
+
+**Esperar a que la persona termine de escribir depende de cuánto vive la
+función.** En Juditos, el webhook vivía 60 s y la espera era de 50: todo
+quedaba para el cron, y si la función moría pensando, el trabajo se quedaba
+«en proceso» y nadie lo rescataba. Van tres cosas juntas:
+- el tope de la función (`maxDuration`) acorde con la espera (300 s en Pro);
+- una reserva: no se empieza un trabajo que no da tiempo de terminar;
+- justo antes de enviar, mirar si entró otro mensaje. Si entró, se descarta la
+  respuesta y se piensa de nuevo con todo.
+
+**Una herramienta le devuelve al modelo lo que pasó de verdad.** La de «avisar
+a una persona» contestaba «ya avisé» sin avisar a nadie: el cliente se iba
+tranquilo y nadie llegaba. Si el aviso salió: «di que avisaste». Si no salió:
+«no digas que avisaste; pide nombre y teléfono». El modelo dice lo que la
+herramienta le deja decir.
+
 **El precio de un producto con IA se mide antes de publicarlo.** Con 3 bots y
 2.000 mensajes al mes (precios de agosto de 2026): Opus costaba $40,70,
 Sonnet $16,28 y Haiku $8,14; sobre un plan de $20, Opus perdía el doble de lo
@@ -829,6 +855,82 @@ al modelo que recuerde datos (precios, stock y agenda se validan en las
 herramientas). Y el gasto que no se ve es mantener el prompt caliente en la
 caché: con vida de una hora, la escritura cuesta 2 veces la entrada (con 5
 minutos, 1,25), se paga aunque nadie escriba y se multiplica por cada bot.
+
+### Avisos automáticos a un grupo de WhatsApp (de Marketter y Delivery Rush)
+
+**Se puede, pero no por la vía oficial.** La API de Meta para grupos pide
+cuenta oficial con insignia, grupos creados por la API y pocos miembros. Lo
+que usamos es un número aparte, vinculado como «dispositivo vinculado» con la
+librería Baileys (`@whiskeysockets/baileys`).
+
+> **El riesgo, dicho antes de empezar.** Baileys no es de Meta, y los términos
+> de WhatsApp no permiten clientes no oficiales: pueden bloquear el número sin
+> aviso. Sirve para avisos internos que se pueden perder. No se usa para
+> hablar con clientes ni se vende como función garantizada; para eso está la
+> API oficial (los Juditos).
+
+**Código para copiar** (repos privados):
+- servidor en Railway: `Marketter/lib/whatsapp.js`, `whatsapp-proceso.js` y
+  `whatsapp-tarjeta.js`;
+- sitio en Vercel: `delivery-rush-florida/whatsapp-bot/`, un servicio aparte
+  con su README.
+
+**Para que no bloqueen el número:**
+- un número aparte, nunca la línea del negocio ni la personal;
+- pocos mensajes, con 3 o 4 segundos entre uno y otro;
+- solo al grupo elegido (su id termina en `@g.us`), jamás a personas;
+- `markOnlineOnConnect: false`, sin bajar el historial ni leer lo que llega.
+
+**Dónde corre:**
+- En Railway, con un volumen para la sesión (sin él hay que vincular en cada
+  deploy) y **una sola réplica**: dos con el mismo número se desconectan.
+- Separado de lo que mueve dinero: otro proceso (`fork()`) u otro servicio. Si
+  WhatsApp se cae, el negocio sigue.
+
+**Cómo se vincula:** `requestPairingCode(numero)` da un código de 8 letras que
+se escribe en el teléfono (WhatsApp › Dispositivos vinculados). Un código por
+cada orden, cuando llega el evento `qr`, nunca en bucle. Después se elige el
+grupo de una lista y se manda una prueba.
+
+**Lo que hay que resolver en el código:**
+- Reconectar con espera creciente (de 5 s a 5 min). `restartRequired` es normal
+  al vincular: 1 s. `loggedOut` es otra cosa: se deja de intentar y se avisa.
+- Un aviso se marca como enviado solo cuando WhatsApp lo confirma, y se manda
+  uno a la vez. Dos bucles juntos dejaron una orden sin marcar.
+- Lo viejo no sale: 6 horas en Marketter, 30 minutos en Delivery Rush.
+- Lo que dejó de valer se edita (hay 15 minutos) y después se borra para todos.
+- La tarjeta del enlace se arma a mano (`linkPreview`); si falla, el mensaje
+  sale sin ella.
+- Al grupo no van nombres, teléfonos, direcciones ni números de orden.
+- El dueño tiene sus mandos: vincular, elegir grupo, prueba, pausa y
+  desvincular, con el último error a la vista.
+
+**Hasta dónde está probado** (31 dic 2026): Marketter publica así desde finales
+de noviembre. En Delivery Rush está instalado y probado con WhatsApp simulado;
+falta vincular el número real.
+
+### Cambiar cómo se cobra (de Juditos)
+
+**Pasar de cobrar mensajes a cobrar conversaciones es cambiar la unidad, no un
+texto.** Vive en cuatro sitios que se mueven juntos, o la portada promete una
+cosa y el motor corta por otra:
+1. **El contador:** una conversación es una persona en un día. Se cuenta con su
+   primer mensaje del día, no al crear la fila.
+2. **El tope:** la columna vieja guarda la unidad nueva y el comentario lo dice.
+   Renombrar una columna en producción por estética es riesgo sin beneficio.
+3. **Lo que ve el cliente, los avisos y las facturas:** leen el mismo contador.
+4. **Los textos, en los dos idiomas.** El diccionario tipado señaló los trece
+   archivos que todavía decían «mensajes».
+
+Los números salen de un solo archivo por repo. `planes.ts` de Juditos copia los
+de `src/content/pricing.json` de aquí: si cambia uno, cambia el otro el mismo
+día.
+
+**El nombre de un plan es marca; su id no cambia.** «Contesta» lleva su nombre
+en una tabla por idioma y el id (`contesta`) es el mismo en los dos repos. Los
+ids viejos quedan como alias: hay solicitudes en la base que los usan, y un id
+desconocido caía en el plan base sin que nadie lo decidiera. Quien ya pagaba
+conserva su precio (`docs/vendito/para-juditos.md`).
 
 ---
 
