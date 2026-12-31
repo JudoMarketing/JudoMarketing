@@ -134,3 +134,68 @@ dice lo que la herramienta le deja decir.
 **Evidencia:** `escalar_a_humano` en Juditos devolvía «ya avisé» en todos
 los casos y solo marcaba la conversación como escalada. Ahora manda el
 correo con el resumen y devuelve una frase u otra según salió o no.
+
+---
+
+### 2026-12-31 · Marketter y Delivery Rush · avisos automáticos a un grupo de WhatsApp
+**Qué aprendimos:** sí se puede publicar solo en un grupo normal de WhatsApp.
+La API oficial de Meta no sirve para esto (exige cuenta oficial con insignia,
+grupos creados por la API y pocos miembros). Lo que funciona es un número
+aparte vinculado como «dispositivo vinculado» con la librería Baileys
+(`@whiskeysockets/baileys`). Antes de decirle a Junior que no se puede, se
+busca si otro proyecto de la casa ya lo hace.
+
+**El código para copiar** (repos privados): `Marketter/lib/whatsapp.js`,
+`whatsapp-proceso.js` y `whatsapp-tarjeta.js` si el servidor ya vive en
+Railway; `delivery-rush-florida/whatsapp-bot/` si el sitio está en Vercel
+(servicio aparte, con su README de instalación).
+
+**Dónde corre:**
+- Vercel no mantiene conexiones abiertas: WhatsApp va en Railway, con un
+  volumen para guardar la sesión (sin él hay que vincular en cada deploy) y
+  **una sola réplica** (dos con el mismo número se desconectan entre sí).
+- Nunca dentro del proceso que mueve dinero. Marketter lo arranca aparte con
+  `fork()` y lo reinicia con esperas crecientes; Delivery Rush lo tiene en
+  otro servicio y le habla por HTTP con una clave. Si WhatsApp se cae, el
+  negocio sigue y no se entera.
+
+**Cómo se vincula:** con `requestPairingCode(numero)`, un código de 8 letras
+que se escribe en el teléfono: WhatsApp › Dispositivos vinculados › Vincular
+con el número de teléfono. Se pide UN código por cada orden de vincular,
+cuando llega el evento `qr`, nunca en bucle. Vincular empieza de cero
+(borrando la sesión anterior). Después: crear el grupo en el teléfono,
+elegirlo de una lista (`groupFetchAllParticipating`) y mandar un mensaje de
+prueba.
+
+**Reglas para que no bloqueen el número** (es el riesgo real, y se le dice al
+dueño antes de empezar):
+- Un número aparte, nunca la línea del negocio ni la personal.
+- Pocos mensajes, con 3 o 4 segundos entre uno y otro. Solo al grupo elegido
+  (el id termina en `@g.us`), jamás a personas.
+- `markOnlineOnConnect: false`, sin bajar el historial y sin leer lo que
+  llega.
+
+**Lo que hay que resolver en el código:**
+- Reconectar con espera creciente (5 s hasta 5 min). `restartRequired` es
+  normal al vincular: se reconecta en 1 s. `loggedOut` es otra cosa: se borra
+  la sesión, se deja de intentar y se avisa al dueño.
+- Anotar cada aviso como enviado solo cuando WhatsApp lo confirma, para no
+  repetir ni perder. Al elegir el grupo se guarda la hora: lo anterior no se
+  manda. Lo que envejeció con WhatsApp caído se descarta (6 h en Marketter,
+  30 min en Delivery Rush: una orden vieja ya no sirve).
+- Un solo envío a la vez. Dos bucles arrancados juntos dejaron sin marcar una
+  orden que se tomó justo mientras salía.
+- Un aviso que deja de valer se edita (WhatsApp deja 15 minutos) y después se
+  borra para todos.
+- La tarjeta del enlace no sale sola con Baileys: hay que armar `linkPreview`
+  a mano. Si falla, el mensaje sale igual, sin tarjeta.
+- Privacidad: al grupo no van nombres, teléfonos, direcciones ni números de
+  orden.
+- Mandos para el dueño: vincular, grupos, elegir grupo, prueba, pausa y
+  desvincular, con el estado y el último error a la vista (en Marketter, por
+  el bot de Telegram; en Delivery Rush, en el portal de admin).
+
+**Evidencia:** Marketter publica así sus operaciones cerradas desde finales de
+noviembre de 2026. En Delivery Rush está publicado y probado con WhatsApp
+simulado; falta vincular el número real, así que el paso por WhatsApp de
+verdad solo está demostrado en Marketter.
