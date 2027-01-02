@@ -8,6 +8,9 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Enero de 2027
 
+- **2 ene · La promo de Venezuela y Colombia va sin fecha de fin.** «Sin fecha
+  por ahora.» El anuncio, el pie y la página no dicen hasta cuándo; cuando Junior
+  quiera cerrarla, lo avisa.
 - **2 ene · `/promo` sirve para tres países.** «Arregla el /promo para que sirva
   para los 3 países ahora: Colombia, Venezuela y EE. UU.» El formulario ya no
   avisa «solo Venezuela y Colombia». `/promo` abre en el idioma del teléfono;
@@ -19,6 +22,30 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Diciembre de 2026
 
+- **31 dic · «¿Te consiguen?»: cambia la canción.** «La canción no me gusta,
+  cámbiala.» Sale «Detour» (la canción B que aprobó el 28 dic). No se vuelve a
+  usar «Detour» sin preguntarle. Se le mandaron tres videos v10 completos, iguales
+  al v9 salvo la canción, todas CC0 y sin letra: A «Latin Village Party» (John
+  Bartmann), B «Mirihi» (Shaloza), C «Smooth jacket» (TRG Banks). **Escogió la
+  A:** «El de fiesta latina y ese que sea el final.» El v10 con «Latin Village
+  Party» es la versión final; no se le hace nada más salvo que Junior lo pida.
+- **30 dic · «¿Te consiguen?» v8: dos cambios, lo demás le gusta.**
+  - **El mensaje lo lee una mujer.** «Cuando está la voz de que no te dejen
+    vestido, se muestra el teléfono y el mensaje comienza a salir de una vez con
+    una voz de mujer que lee el mensaje en voz alta […] y luego continúa.»
+  - **Cómo se presenta Judito Ads:** «Judito Ads, un producto de Judo Marketing
+    que te ayuda a promover tu negocio en redes. Pruébalo 14 días gratis, no
+    necesitas tarjeta.»
+  - **La prueba de Judito Ads no pide tarjeta.** Lo dijo Junior; la página de
+    registro tampoco la pide. Meta cobra aparte lo que se invierta en anuncios.
+  - **Entregado el mismo día** y puesto en la Biblioteca (1:04). El auditor final
+    dio «publicar». Siguen por decidir la dirección del cierre y la fecha de fin
+    de la promo.
+  - **La voz de la mujer, segunda vuelta (30 dic).** «La voz suena como
+    pornográfica, hazla más normal y más seguida […] sin tanta pausa. Y hazla más
+    rápida.» La causa: se pidió en tono de disculpa y se le subieron los agudos,
+    y quedó suspirada. **Regla:** las voces que hacen de clienta van en tono de
+    conversación, sin indicación de emoción, de corrido y sin realzar el aire.
 - **30 dic · Auditoría con propuesta y borrador, para una clínica de Ecuador.**
   «Hagámosle una auditoría y crea roadmap para mejorar su apariencia digital en
   1 año. Hazle también dentro del pdf un website de borrador… que se vea bien en
@@ -30,12 +57,45 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     trabajamos su ranking local. Se dice también que el puesto no se garantiza.
   - Borrador: sus colores, diseño nuevo y botón de agendar con calendario,
     especialista y nombre.
+- **28 dic · «¿Te consiguen?»: versión final entregada y en la Biblioteca.** 57
+  segundos, canción B. El auditor final dio «publicar». En la escena de Judito Ads
+  «Día 1 +$5» pasó a «Inviertes $5», porque el «+» parecía una ganancia.
+  - **Por decidir (Junior):** si el cierre dice «judomarketing.net/promo» en vez
+    de «judomarketing.net» (la página principal no enlaza el formulario; el
+    montaje ya está hecho con `WEB=judomarketing.net/promo`), y la fecha de fin
+    de la promo.
+- **28 dic · «¿Te consiguen?»: borrador 4 aprobado, con la canción B.** «Apruebo
+  con canción B» («Detour», CC0). Queda la versión de día con el guion v7 y los
+  precios. Sigue la ronda de los tres auditores y la producción en calidad final.
+- **28 dic · Promo de Venezuela y Colombia: los de $150 tampoco tienen pago
+  inicial.** «Los de $150 no tienen set up fee.» El pie del video ya lo dice; el
+  guion aprobado no cambia.
+- **28 dic · El formulario del borrador gratis, probado por Junior.** «La forma la
+  llené y me llegó todo bien.»
+- **28 dic · «¿Te consiguen?»: el borrador 3 no pasa; guion y luz nuevos.**
+  - **De día:** «se ve un poco oscuro el video, como si siempre fuese de noche».
+  - **Sus frases van como las dijo:** «Epa, si te buscan en internet, ¿te
+    consiguen?», «el boca a boca es poderoso, pero con una web sólida» y «que
+    no te dejen vestido… (se escribe el mensaje, lo demás oscuro y fuera de
+    foco) …y alborotado». «Cambiaste mucho los diálogos… estás omitiendo
+    muchas cosas por ser marketingmente correcto.»
+  - **Lleva precios:** landing page $60 al mes sin cuota de inicio; websites
+    complejos desde $150; llenar la forma da un borrador gratis. En este
+    anuncio el precio de los complejos sí se dice (en el sitio no se muestra).
+  - **La comparación:** hacerlo por tu cuenta y hostearlo te sale en unos $40
+    al mes; nosotros lo hacemos por un poco más. «Y los sistemas complejos, de
+    eso nos encargamos.»
+  - **Que venda:** «nada me lleva a hacer una compra». El dolor primero, luego
+    la solución, el precio y qué hacer ahora.
+  - **Guion v7 aprobado** («Apruebo el guion v7»), con «desde $150 al mes».
 - **27 dic · Lo que falta para el anuncio de Venezuela y Colombia.**
   - **Pago:** «contactar para método de pago». No se enumeran métodos: la página
     y el pie del video dicen que nos contacten.
   - **Osadía Market sí sale en el video.**
   - **Enlace corto:** `judomarketing.net/promo` (redirección en `next.config.ts`).
   - **Judito en el formulario del borrador gratis:** «déjalo pero ponlo pequeño».
+  - **Publicado el 27 dic** con su «sí, dale con el formulario»: el formulario
+    nuevo y `/promo` están en vivo.
   - Sigue **por confirmar** el precio de la promo y hasta cuándo vale.
 - **27 dic · «¿Te consiguen?» borrador 2 (vectores) no gustó: vuelve el 3D con
   muñequitos.** «Solo mejora los visuales anteriores 3D, estos casi no gustan».

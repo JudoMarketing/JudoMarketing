@@ -31,6 +31,7 @@ sale de lo que hace distinta a la pieza, no del número:
 | Carrusel de GTA 6, en inglés (23 nov 2026) | Mission complete |
 | Propuesta del servicio para talleres mecánicos (13 nov 2026) | Judito Taller |
 | Delivery Rush: ahora hay vanes para lo grande (23 dic 2026) | Va en van |
+| Judo Marketing: landing page y websites para Venezuela y Colombia (28 dic 2026) | ¿Te consiguen? |
 | Tarjetas de presentación de Junior (oct 2026). Desde el 7 dic 2026 solo viven aquí: salieron del repositorio | Tarjetas de presentación |
 | Skill `judo-video-vertical` | Fábrica de videos |
 | Skill `judo-carrusel` | Fábrica de carruseles |

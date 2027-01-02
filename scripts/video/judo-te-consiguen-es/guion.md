@@ -1,50 +1,42 @@
-# Guion v6 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
+# Guion v10 · «¿Te consiguen?» · Judo Marketing · Venezuela y Colombia
 
-40.0 s · 1080 x 1920 · 3D con muñequitos y escenarios realistas · voz «Junior
-v2» · canción a 101 golpes por minuto. **Ⓝ = cambió desde el borrador 2.**
+**Estado: v10 final, aprobado por Junior el 31 dic («ese que sea el final»). Mismo guion e imágenes del v9; canción «Latin Village Party», de John Bartmann (CC0). Cambia las escenas 4 y 7 del v7 del 28 dic (v4/).** 1 minuto y 2 segundos · 1080 x 1920 · muñequitos en 3D ·
+escenarios realistas **de día** · voz «Junior v2». Las versiones anteriores están en el historial de git.
 
-| # | Seg. | Voz | Texto en pantalla | Lo que se ve | Sonido |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 0.0 a 4.2 | Épale. Te recomiendan, te buscan, ¿y te consiguen? | «barbería Don Toño» en la búsqueda; «0 resultados. Don Toño no aparece en internet» | Ⓝ Barbería de noche con ladrillo, toldo y sillas de verdad. Don Toño, muñequito, saluda **adentro** por la vitrina con las luces apagadas | Teclas, clic y un golpe sordo |
-| 2 | 4.2 a 9.2 | El boca a boca es poderoso. Con tu web, tienes más y mejor presencia. | Reseñas de cinco estrellas: Excelente, Me encantó, Volveré, 10 de 10… | Ⓝ Uno le habla al oído a otra sobre una mesa de café; se vuelven fichas de dominó que caen y prenden la página de Don Toño. Las reseñas se inflan **una por una** | Fichas en fila y globos |
-| 3 | 9.2 a 14.0 | Comprar por mensajitos cansa. Dales un menú así, o una tienda así. | ¿Precio? ¿Hay talla M? ¿Holaaa? «Tienda de ejemplo» | Ⓝ Un muchacho en su sala, tapado de mensajes. Después el menú real de Pachy Pinchos sobre la parrilla con brasas, y el teléfono gira a Osadía en una boutique | Mensajes que se apilan, brasas y cuatro clics |
-| 4 | 14.0 a 19.6 | ¿Das citas? Que no te dejen vestido y alborotado. Con recordatorios, no se les olvida. | «¿Das citas?», calendario, «3:00 PM», «Oye, disculpa, se me olvidó que hoy teníamos una cita pautada», «Recordatorio. Tu cita es a las 3:00» | Ⓝ Cae el texto con el calendario. Salón de uñas rosado: ella espera con la hora encima y al lado otra está haciendo uñas. Llega la disculpa y los tulipanes se duermen. Se prende el **bombillo**, suena el recordatorio, reviven las flores y llega la clienta | La música se apaga; el bombillo hace clic y vuelve |
-| 5 | 19.6 a 24.1 | ¿Tu negocio no está alcanzando suficiente? Prueba la publicidad en redes. | El anuncio de Don Toño | Ⓝ La barbería apagada y la gente pasa mirando el teléfono. Con «publicidad» se prende todo, el anuncio les llega y voltean | Pasos y un interruptor |
-| 6 | 24.1 a 31.2 | Ⓝ Con Judito Ads, te regalamos catorce días. Así fue como llegué a ti, **por menos de diez centavos de dólar**. | Judito Ads, 14 días gratis. «Después, 40 USD al mes, más lo que pagas a Meta». Día 1 a 30, +$5 y +$10. «Llegué a ti por menos de $0.10 USD, por persona que ve el anuncio» | Ⓝ Caen monedas y el mecanismo de engranajes detrás de la vitrina despierta: día 1, 2, 3 y de ahí volando hasta el 30, con todas las luces, hasta quedar en blanco | Monedas y engranajes cada vez más rápido |
-| 7 | 31.2 a 33.9 | Te hacemos el sistema. Tú, a atender. | Aviso: «Tu competencia no tuvo la suerte de encontrarse con nosotros» | Ⓝ Consultorio dental completo: paciente con la boca abierta, lámpara, radiografía y el aviso de madera con marco dorado. La cámara sale a la sala de espera llena, cada quien con su hora encima | Música tranquila y campanita |
-| 8 | 33.9 a 40.0 | Pide tu propia página web. Esta promo está solo en este video. | «Pide tu página web», judomarketing.net, «Promo solo de este video, para Venezuela y Colombia», «Estos no son nuestros precios regulares», 66 W Flagler St, Suite 900, Miami, FL 33130 | Ⓝ El logo grande y limpio sobre la Florida en relieve, con el punto latiendo en Miami | Un clic y la canción se despide |
+**Qué cambió en el v8 (Junior, 30 dic).** Escena 4: el teléfono sale mientras se dice «vestido» y una voz de mujer lee
+el mensaje a la vez que se escribe; después sigue «y alborotado». Escena 7: frase nueva de Judito Ads. «Me gusta todo
+menos esa parte.» Lo demás no se tocó. Segunda vuelta, el mismo día: la mujer habla normal, de corrido y más
+rápido (2,4 s en vez de 3,6), y la escena quedó dos golpes más corta. En el v10 (31 dic) solo cambió la canción.
 
-## Cambios de este guion
+**Por qué cambió.** Junior, sobre el borrador 3: «se ve un poco oscuro… como si siempre fuese de noche», «cambiaste
+mucho los diálogos», «nada me lleva a hacer una compra», «recuerda el dolor primero y luego la solución», «necesito
+que des precios». La causa: el video contaba qué hacemos, pero no cuánto cuesta ni qué hacer después.
 
-- **Vuelven los muñequitos en 3D** (Junior, 27 dic: «me gustaron más los
-  muñequitos, solo no hagas los escenarios tan de niño»): los personajes son
-  muñequitos y los lugares son realistas, con muebles, ladrillo, madera y luz de verdad.
-- **Más lento** («el video va muy rápido»): pasa de 30 a 40 segundos.
-- **La voz dice los diez centavos** («menciona lo de 0.10 centavos»).
-- **Siempre un problema antes de la solución** (Junior, 27 dic).
-- «Precios reales» quedó como «precios regulares»: si decimos que un precio no es
-  real, parece un engaño.
-- La línea de la promo va en el cierre, lejos de los 40 USD de Judito Ads, para que
-  nadie crea que ese es el precio en promoción.
+| # | Voz | Texto en pantalla | Lo que se ve |
+| --- | --- | --- | --- |
+| 1 | Epa. Si te buscan en internet, ¿te consiguen? | «barbería cerca de mí»: salen otras, Don Toño no | Mañana de sol. El cliente está frente a la barbería mirando el teléfono. Don Toño lo saluda por la vitrina. No lo ve, y se va a la de al lado. La mano de Don Toño baja despacito |
+| 2 | El boca a boca es poderoso, pero con una web sólida, mucho más. | Cinco estrellas que se inflan | Uno le habla al oído a otra y cae una sola fila de dominó. La última ficha toca un teléfono, se prende la página de Don Toño y salen filas para todos lados |
+| 3 | Vender por mensajitos cansa. Con tu página ven, tocan y piden. | «¿Precio?», «¿Hay?», «¿Sigues ahí?», «¿Hola?», «¿Holaaa?», «Ya compré en otro lado». Al pedir: «¡Pedido listo!» | La dueña de una tienda tapada de mensajes; el último la deja con la boca abierta. Golpe: menú real de Pachy Pinchos, toca y sale el pedido; el teléfono gira y es Osadía («Tienda de ejemplo») |
+| 4 | ¿Das citas? Que no te dejen vestido… **[voz de mujer: «Oye, disculpa, se me olvidó que hoy teníamos una cita»]** …y alborotado. Ven tu horario, reservan, y les llega el recordatorio. | «Oye, disculpa, se me olvidó que hoy teníamos una cita», letra por letra | Salón de uñas, silla vacía y reloj. Le vibra el teléfono en la mano y, mientras se dice «vestido», el teléfono viene al frente y todo lo demás se oscurece. La clienta lee y cada palabra se escribe cuando la dice. El teléfono vuelve a la mano, vuelve la luz y las flores se duermen. Después: horario, precio, «Reservar», recordatorio, y la clienta se sienta en esa silla |
+| 5 | Hacerla y mantenerla por tu cuenta te sale en unos cuarenta al mes. Nosotros te hacemos tu landing page por un poco más: sesenta dólares al mes, sin pago inicial. | «Tú solo: unos $40 USD al mes + tus noches». Enorme y quieto 2 s: «LANDING PAGE $60 USD al mes. Sin pago inicial». Chico: «Dominio: $20 USD una sola vez, si no tienes» | Un dueño en el piso arma su página como un mueble: piezas «Menú», «Fotos», «Botón». Se le cae. Llega Judo con la página armada, la cuelga y se prende |
+| 6 | ¿Y los sistemas complejos? De eso nos encargamos. Tú, a atender. Desde ciento cincuenta al mes. | «WEBSITES COMPLEJOS desde $150 USD al mes». Aviso: «Tu competencia no tuvo la suerte de encontrarse con nosotros» | La cámara cruza la pared: consultorio dental lleno de luz, paciente con la boca abierta. Citas, pagos y clientes se mueven solos. Afuera, la sala llena, cada quien con su hora |
+| 7 | ¿Te cobran mucho por la publicidad? Judito Ads, un producto de Judo Marketing que te ayuda a promover tu negocio en redes. Pruébalo catorce días gratis, no necesitas tarjeta. Así llegué a ti, por menos de diez centavos. | «Judito Ads». «Un producto de Judo Marketing». «Anuncio» (tres publicaciones). «14 días gratis». «Después, $40 USD al mes, más lo que pagas a Meta». «Menos de $0.10 USD por persona que ve el anuncio» | Un dueño entrega un fajo de billetes y su local sigue vacío. Llega Judito Ads: cada moneda que cae saca un anuncio por la vitrina, y en «redes» se llenan de corazones y salen volando. Una tarjeta de crédito entra, queda tachada y se cae. El mecanismo despierta, se prenden las luces y brilla hasta el blanco |
+| 8 | Llena la forma y te mandamos tu borrador gratis. Solo pagas si te gusta. | «BORRADOR GRATIS. Sin tarjeta». judomarketing.net. «Promo solo para Venezuela y Colombia. Estos no son nuestros precios regulares». Dirección | Del blanco sale el formulario real: toca, toca, listo, y aparece la página. El cliente de la escena 1 busca otra vez, ahora sale Don Toño, y entra. Cierre: Florida, el punto en Miami y el logo, 2 s quietos |
 
-## De dónde sale cada cosa
+## Lo que se cambió del pedido, y por qué
 
-- **Canción:** «Midnight Cruiser», de Zane Little, disco *New Peach Radio*. CC0
-  1.0 (dominio público, sirve para anuncios), marcada como hecha sin IA:
-  https://freemusicarchive.org/music/zane-little/new-peach-radio/midnight-cruiser/
-  **Segunda opción:** «Detour», del mismo disco y con la misma licencia.
-- **Muñequitos:** hechos con código (`v3/muneco.py`). **Muebles, plantas y
-  texturas:** Poly Haven (CC0, sirve para anuncios). **Mapa:** U.S. Census Bureau.
-- **Producción:** Blender Cycles por código (`bpy` 5.2). `v3/escN.py` es cada
-  escena; `v3/tramos.sh carpeta 576 8` produce los cuadros y `v3/cierra.sh carpeta`
-  los une con el sonido. La voz, las canciones y los modelos no se suben al
-  repositorio (`.gitignore`).
+- **«No te sale en menos de $40» pasa a «unos cuarenta».** Los planes de negocio pagados mes a mes rondan $39 (Wix,
+  Shopify, Squarespace; dic 2026), pero hay más baratos y pagando el año bajan a $29. «No menos de» se desmiente fácil.
+- **«Set up fee» pasa a «pago inicial»** en la voz: se entiende igual en los dos países.
+- **«Solo pagas si te gusta»** es propuesta de Vendito. Es cierto: se paga al aprobar el borrador (plan de $60).
+- **La publicidad va después de los precios,** para no cortar la venta de la página y porque «así llegué a ti» empuja al formulario.
+- **En pantalla no se dice que la página de $60 cobra en línea:** «ven, tocan y piden».
 
-## Los cinco ganchos (sobre 14)
+## Los cinco ganchos de la primera ronda (sobre 14)
 
 | | Gancho | Nota |
 | --- | --- | --- |
-| A | **Épale. Te recomiendan, te buscan, ¿y te consiguen?** (elegido) | 13 |
+| A | **Épale. Te recomiendan, te buscan, ¿y te consiguen?** (elegido hasta el v6; en el v7 Junior dictó el suyo) | 13 |
 | B | ¿Precio? ¿Hay? ¿Tienes cupo? Y son las once de la noche. | 12 |
 | C | Si te buscan y no sales, le compran al de al lado. | 12 |
 | D | Épale. Eres bueno, ya se sabe. Te buscan, ¿y te consiguen? (el más parecido al texto de Junior) | 11 |
@@ -76,7 +68,8 @@ venezolanos.
   completa.
 - Citas (judomarketing.net/citas): horario y precio a la vista, y la cita entra
   en el calendario del negocio y en el del cliente.
-- JuditoADS: primeros 14 días gratis; después 40 USD al mes, más lo que se paga
+- JuditoADS: primeros 14 días gratis, sin tarjeta (Junior, 30 dic; la página de
+  registro no la pide y dice que en la prueba no se cobra nada); después 40 USD al mes, más lo que se paga
   a Meta (judomarketing.net/juditoads).
 - Oficina: 66 W Flagler St Suite 900, Miami, FL 33130.
 - «Atendemos en Venezuela y Colombia»: solo sale si Junior confirma cómo se cobra

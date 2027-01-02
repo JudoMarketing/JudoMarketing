@@ -1,4 +1,4 @@
-# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v6 (borrador 3 en `v3/`)
+# Brief · «¿Te consiguen?» (Judo Marketing, Venezuela y Colombia) · v7 (guion aprobado, borrador 4 en `v4/`)
 
 - **Pedido de Junior (27 dic 2026, resumido):** publicidad paga para redes en
   Venezuela y Colombia, sobre landing pages, que empiece por un problema: «ya
@@ -19,6 +19,10 @@
   pidan su propia página web.
 - **Cambios del 27 dic (borrador 3):** vuelve el 3D con muñequitos en escenarios
   realistas, ritmo más lento (40 s) y la voz dice «por menos de diez centavos de dólar».
+- **Cambios del 28 dic (guion v7):** de día, sus frases como las dijo, precios
+  ($60 la landing page, complejos desde $150), la comparación con hacerlo uno
+  mismo y el borrador gratis. Cerca de 1 minuto. Donde este brief dice otra
+  cosa, manda el guion.
 - **Para quién:** dueño de un negocio pequeño en Venezuela o Colombia que vive
   de recomendados y de contestar mensajes: comida, tienda, barbería, spa.
 - **Su dolor:** «me recomiendan, pero se me va el día contestando precio, talla

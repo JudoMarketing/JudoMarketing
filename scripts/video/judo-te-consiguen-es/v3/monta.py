@@ -36,7 +36,7 @@ def texto(ls, w=1000): # [(texto, tam, peso, color)]
     h = sum(int(s * 1.32) for _, s, _, _ in ls) + 30; c = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(c); y = 15
     for tx, s, p, co in ls: d.text((w / 2, y + s * .66), tx, font=F(s, p), fill=co, anchor='mm'); y += int(s * 1.32)
     return sombra(c, 9, .95, 3)
-BL = (255, 255, 255, 255); LI = (226, 205, 255, 255); LOGO = logo(610); URL = texto([('judomarketing.net', 70, 'Bold', BL)]); PRO = texto([('Promo solo de este video,', 43, 'Bold', (255, 214, 92, 255)), ('para Venezuela y Colombia', 43, 'Bold', (255, 214, 92, 255)), ('Estos no son nuestros precios regulares', 31, 'SemiBold', BL)]); DIR = texto([('66 W Flagler St, Suite 900', 38, 'SemiBold', BL), ('Miami, FL 33130', 38, 'SemiBold', BL)])
+BL = (255, 255, 255, 255); LI = (226, 205, 255, 255); LOGO = logo(610); URL = texto([('judomarketing.net', 70, 'Bold', BL)]); PRO = texto([('Promo solo de este video,', 43, 'Bold', (255, 214, 92, 255)), ('para Venezuela y Colombia', 43, 'Bold', (255, 214, 92, 255)), ('Estos no son nuestros precios regulares', 37, 'SemiBold', BL)]); DIR = texto([('66 W Flagler St, Suite 900', 38, 'SemiBold', BL), ('Miami, FL 33130', 38, 'SemiBold', BL)])
 def pega(im, c, x, y, e=1., a=1.): # centro x, y
     if a <= 0 or e <= .01: return
     if abs(e - 1) > .002: c = c.resize((max(1, int(c.width * e)), max(1, int(c.height * e))), Image.BICUBIC)
@@ -44,17 +44,20 @@ def pega(im, c, x, y, e=1., a=1.): # centro x, y
     im.paste(c, (int(x - c.width / 2), int(y - c.height / 2)), c)
 x = np.linspace(0, 1, 256); q = np.clip(x / .925, 0, 1.2); q = np.where(q > .82, .82 + .18 * np.tanh((q - .82) / .18), q); q = q + .055 * np.sin(2 * np.pi * (q - .5)) * 1.0 * (q < 1); LUT = (np.clip(q, 0, 1) * 255).astype('u1')
 yy, xx = np.mgrid[0:H // 4, 0:W // 4]; VI = Image.fromarray((255 * (1 - .26 * np.clip((((xx / (W / 4) - .5) / .72) ** 2 + ((yy / (H / 4) - .5) / .72) ** 2), 0, 1) ** 1.4)).astype('u1')).resize((W, H), Image.BICUBIC); VI = Image.merge('RGB', (VI,) * 3)
+def TINTA(im, k): # la tarjeta de los $0.10: las letras más oscuras, sin tocar lo demás
+    a = np.asarray(im.crop((60, 240, 1050, 890))).astype('f4'); m = np.clip((a.mean(2, keepdims=True) - 110) / 50, 0, 1); b = 255 * np.clip(a / 236, 0, 1) ** 2.7; im = im.copy(); im.paste(Image.fromarray((a + (b - a) * k * m).clip(0, 255).astype('u1')), (60, 240)); return im
 def cuadro(n, D):
     t = n / FPS; im = Image.open(f'{D}/{n:04d}.jpg').convert('RGB'); c0 = max(c for c in CORTES if c <= t + 1e-6); k = 1 + .045 * (1 - out(P(t, c0, c0 + .30))) * (c0 > 0)
     if k > 1.001: w, h = im.size; dx, dy = w * (1 - 1 / k) / 2, h * (1 - 1 / k) / 2; im = im.resize((W, H), Image.LANCZOS, (dx, dy, w - dx, h - dy))
     else: im = im.resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(1.6, 55, 2)); a = LUT[np.asarray(im)].astype('f4'); g = a @ np.array([.3, .59, .11], 'f4'); a = np.clip(g[..., None] + (a - g[..., None]) * 1.13, 0, 255); im = Image.fromarray(a.astype('u1'))
-    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .34 + (1.0 * P(t, 27.2, 28.6) * (1 - .75 * P(t, 28.7, 29.1)) if 24.05 <= t < 31.18 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
+    ch = im.resize((W // 6, H // 6), Image.BOX); b = np.asarray(ch).astype('f4'); l = b.max(2); b = b * np.clip((l - 205) / 50, 0, 1)[..., None]; b = Image.fromarray(b.astype('u1')); f = .34 + (.62 * P(t, 27.2, 28.6) if 24.05 <= t < 28.72 else 0); gl = np.asarray(b.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC)).astype('f4') * .55 + np.asarray(b.filter(ImageFilter.GaussianBlur(16)).resize((W, H), Image.BICUBIC)).astype('f4') * .8
+    if 28.72 <= t < 31.18: f = .62 - .60 * sm(P(t, 28.72, 28.95)) + .5 * sm(P(t, 30.55, 30.9)); im = TINTA(im, sm(P(t, 28.75, 28.95)))
     s = np.asarray(im).astype('f4'); s = 255 - (255 - s) * (1 - np.clip(gl * f, 0, 255) / 255); im = ImageChops.multiply(Image.fromarray(s.astype('u1')), VI)
     if t >= 33.85:
-        k = P(t, 33.95, 34.35); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(t, 33.95, 34.15))); k = back(P(t, 35.0, 35.24)); pega(im, URL, 510, 1108, k, P(t, 35.0, 35.12)); k = back(P(t, 35.95, 36.2)); pega(im, PRO, 470, 1238, k, P(t, 35.95, 36.07)); pega(im, DIR, 470, 1415, 1, sm(P(t, 38.32, 38.6)))
+        k = P(t, 33.95, 34.35); pega(im, LOGO, 512, 470, .82 + .18 * back(k), sm(P(t, 33.95, 34.15))); k = back(P(t, 35.0, 35.24)); pega(im, URL, 510, 1108, k, P(t, 35.0, 35.12)); k = back(P(t, 35.95, 36.2)); pega(im, PRO, 470, 1236, k, P(t, 35.95, 36.07)); pega(im, DIR, 470, 1415, 1, sm(P(t, 38.32, 38.6)))
     c, e = subt(t)
-    if c: pega(im, c, 510, 1386, e, P(t, 0, .01) if t else 1)
+    if c and not 13.96 <= t < 14.88: pega(im, c, 510 if t < 33.85 else 455, 1386, e, P(t, 0, .01) if t else 1)
     w = sm(P(t, 30.78, 31.14)) if t < 31.18 else 1 - sm(P(t, 31.20, 31.62)) if t < 31.7 else 0
     if w: im = Image.blend(im, Image.new('RGB', (W, H), (255, 252, 248)), w)
     return im
@@ -67,7 +70,7 @@ if __name__ == '__main__':
         o.save(S, quality=92)
     else:
         from multiprocessing import Pool
-        p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', S], stdin=subprocess.PIPE)
+        p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', S], stdin=subprocess.PIPE)
         with Pool(4) as po:
             for b in po.imap(_p, [(n, D) for n in range(N)], 4): p.stdin.write(b)
         p.stdin.close(); p.wait()
