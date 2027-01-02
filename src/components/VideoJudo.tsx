@@ -62,7 +62,7 @@ export default function VideoJudo({
           />
           <span
             aria-hidden
-            className="absolute left-1/2 top-[46%] grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-judo-purple text-white shadow-[0_10px_40px_rgba(123,45,255,0.7)] ring-4 ring-white/25 transition group-hover:scale-110"
+            className="absolute left-1/2 top-[57%] grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-judo-purple text-white shadow-[0_10px_40px_rgba(123,45,255,0.7)] ring-4 ring-white/25 transition group-hover:scale-110"
           >
             <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" className="ml-1">
               <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
