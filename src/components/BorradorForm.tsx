@@ -7,6 +7,7 @@ import {
   NECESIDADES_BORRADOR,
   PAISES_BORRADOR,
   PALETAS_BORRADOR,
+  esPromoBorrador,
   PROMO_BORRADOR,
   RUBROS_BORRADOR,
   type Necesidad,
@@ -34,7 +35,7 @@ import "@/components/borrador/borrador.css";
  *   foco va al título (nunca a un campo: abriría el teclado).
  * - La barra de abajo se queda pegada para el pulgar, pero se suelta mientras
  *   se escribe en un campo: así no tapa nada con el teclado abierto.
- * - ?promo=ve-co (el video para Venezuela y Colombia) enciende la cinta y viaja
+ * - ?promo=ve-co-us (el video para Venezuela, Colombia y EE. UU.) enciende la cinta y viaja
  *   en el pedido. Cualquier otro valor se ignora.
  */
 
@@ -217,7 +218,7 @@ export default function BorradorForm({ locale }: { locale: string }) {
       setPaso(g.paso);
       setLlegado(g.llegado);
     }
-    const deUrl = new URLSearchParams(window.location.search).get("promo") === PROMO_BORRADOR;
+    const deUrl = esPromoBorrador(new URLSearchParams(window.location.search).get("promo"));
     setPromo(deUrl || Boolean(g?.promo));
     setLeido(true);
   }, []);
@@ -508,7 +509,7 @@ export default function BorradorForm({ locale }: { locale: string }) {
                     </label>
                   ))}
                 </div>
-                {promo && (d.pais === "us" || d.pais === "otro") && (
+                {promo && d.pais === "otro" && (
                   <p className="bf-nota" role="status">
                     {t.promoFuera}
                   </p>

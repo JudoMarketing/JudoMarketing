@@ -9,7 +9,8 @@
 // 27 dic 2026: el formulario va por pasos. Lo nuevo (país, redes, colores y la
 // promoción del video) no tiene columna propia: va con su etiqueta dentro de
 // `notes` y en el correo. Cada lista es cerrada y cada texto tiene su tope; lo
-// que no esté en la lista se ignora. La promoción solo acepta «ve-co».
+// que no esté en la lista se ignora. La promoción solo acepta «ve-co-us» y la
+// vieja «ve-co», que hoy son la misma (Junior, 2 ene 2027).
 //
 // Trampa para robots y tope por IP. El correo a admin lleva replyTo con el
 // del cliente, para contestarle desde ahí.
@@ -23,6 +24,7 @@ import {
   NECESIDADES_BORRADOR,
   PAISES_BORRADOR,
   PALETAS_BORRADOR,
+  esPromoBorrador,
   PROMO_BORRADOR,
   RUBROS_BORRADOR,
 } from "@/content/borrador";
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest) {
   const rubro = deLista(RUBROS_BORRADOR, e.rubro);
   const idPais = deLista(PAISES_BORRADOR, e.pais);
   const paleta = deLista(PALETAS_BORRADOR, e.paleta);
-  const promo = cuerpo.promo === PROMO_BORRADOR;
+  const promo = esPromoBorrador(cuerpo.promo);
   const d = {
     negocio: txt(e.negocio, 120),
     tipo: rubro && rubro !== "otro" ? es.rubros[rubro].nombre : txt(e.tipo, 80),
@@ -73,9 +75,9 @@ export async function POST(req: NextRequest) {
   }
 
   const lugar = [d.ciudad, d.pais].filter(Boolean).join(", ");
-  // La promoción es solo para Venezuela y Colombia: si marcó otro país, se avisa
+  // La promoción es para Venezuela, Colombia y Estados Unidos: si marcó otro país, se avisa
   const promoTexto = promo
-    ? `Promo ${PROMO_BORRADOR}: viene del video, solo Venezuela y Colombia${idPais === "us" || idPais === "otro" ? `. Ojo: marcó ${d.pais}` : idPais ? "" : ". No marcó país"}`
+    ? `Promo ${PROMO_BORRADOR}: viene del video, para Venezuela, Colombia y Estados Unidos${idPais === "otro" ? `. Ojo: marcó ${d.pais}` : idPais ? "" : ". No marcó país"}`
     : "";
   const notas = [
     `Borrador gratis (judomarketing.net${locale === "es" ? "/es/borrador-gratis" : "/free-draft"}).`,

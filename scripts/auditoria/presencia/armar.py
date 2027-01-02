@@ -23,6 +23,15 @@
 #            en diagonal en cada hoja y el aviso en la portada
 #   PORTADA_KICKER  el rótulo de la portada ("Full Diagnostic")
 #   CINTA           el rótulo de arriba de cada hoja
+# Opcional, para una auditoría que también es propuesta (una clínica, 30 dic 2026):
+#   PLAN_CORTE      cuántas filas del PLAN van en la primera hoja (12 meses = 6)
+#   PAGINAS_EXTRA   archivos .html de la carpeta (el borrador del website, la
+#                   oferta...), cada uno una hoja, entre el plan y el método.
+#                   {CARPETA} e {IMG} se cambian por sus rutas.
+#   PAGINAS_ANTES_PLAN  igual, pero van entre los hallazgos y el plan
+#   CSS_EXTRA       un .css de la carpeta para esas hojas
+#   REEMPLAZOS      [[texto de la plantilla, texto nuevo]], por ejemplo para
+#                   tratar de usted
 # Escribe <carpeta>/informe.html y, si se da la salida, el PDF (revisando que
 # nada se salga de su hoja).
 import datetime, html, json, math, os, subprocess, sys
@@ -304,6 +313,9 @@ if HALL_F:
 <ol class="hallazgos">{"".join(f"<li>{e(str(h))}</li>" for h in HALL_F)}</ol>
 ''')
 
+for archivo in D.get("PAGINAS_ANTES_PLAN") or []:
+    pagina(open(os.path.join(CARPETA, archivo)).read().replace("{CARPETA}", CARPETA).replace("{IMG}", IMG), "extra")
+
 # Plan (las acciones de fuera se suman a su fase)
 fases = []
 for f in PLAN:
@@ -318,7 +330,15 @@ for n, accion in F.get("FUERA_PLAN", []):
     if 1 <= int(n) <= len(fases): fases[int(n) - 1][2].append(accion)
 def html_fases(lst): return "".join(f"<div class='fase-v'><span class='fase-cuando'>{e(str(c))}</span><div><h3>{e(str(t))}</h3>{lista(i)}</div></div>" for t, c, i in lst)
 # Con muchas acciones el plan pasa a dos hojas: la última fase va con «Cómo lo medimos».
-if sum(len(i) for _, _, i in fases) > 16 and len(fases) > 1:
+CORTE = D.get("PLAN_CORTE")
+if CORTE and CORTE < len(fases):
+    pagina(f'''
+<p class="kicker">{T("El plan", "The plan")}</p>
+<h2>{T(f"De {HOY} a {META} en 12 meses.", f"From {HOY} to {META} in 12 months.")}</h2>
+<div class="fases-v">{html_fases(fases[:CORTE])}</div>
+''', "plan")
+    fases, titulo_plan = fases[CORTE:], T("El plan, segunda mitad del año.", "The plan, second half of the year.")
+elif sum(len(i) for _, _, i in fases) > 16 and len(fases) > 1:
     pagina(f'''
 <p class="kicker">{T("El plan", "The plan")}</p>
 <h2>{T(f"De {HOY} a {META} en 12 meses.", f"From {HOY} to {META} in 12 months.")}</h2>
@@ -333,6 +353,10 @@ pagina(f'''
 <div class="fases-v">{html_fases(fases)}</div>
 <div class="caja verde"><h3>{T("Cómo lo medimos", "How we'll measure it")}</h3><p>{X("MEDIMOS", T("Search Console, Bing Webmaster, Lighthouse, el Perfil de Google y las mismas búsquedas de este informe, cada mes. La meta es un objetivo, no una garantía.", "Search Console, Bing Webmaster, Lighthouse, the Google Business Profile and the same searches in this report, every month. The goal is a target, not a guarantee."))}</p></div>
 ''', "plan")
+
+# Hojas propias de esta auditoría (borrador del website, oferta)
+for archivo in D.get("PAGINAS_EXTRA") or []:
+    pagina(open(os.path.join(CARPETA, archivo)).read().replace("{CARPETA}", CARPETA).replace("{IMG}", IMG), "extra")
 
 # Método y contacto
 metodo = "".join(f"<p>{e(x)}</p>" for x in (D.get("METODO", ""), F.get("METODO_FUERA", "")) if x)
@@ -384,6 +408,7 @@ EXTRA = '''
 .portada-aviso { font-size: 12px; line-height: 1.45; color: #fff; max-width: 560px; margin: 0; border: 1px solid rgba(196, 166, 255, .55); background: rgba(123, 45, 255, .22); border-radius: 10px; padding: 9px 12px; }
 '''
 CSS = open(os.path.join(AQUI, "estilo.css")).read().replace("FUENTES", FUENTES).replace("INTERDIR", os.path.join(AQUI, "fuentes")) + EXTRA
+if D.get("CSS_EXTRA"): CSS += open(os.path.join(CARPETA, D["CSS_EXTRA"])).read()
 total = len(paginas)
 cuerpo = []
 # La marca de agua va encima de todo, clara, para que el texto se siga leyendo.
@@ -397,6 +422,11 @@ for i, (c, clase) in enumerate(paginas, 1):
 <div class="contenido">{c}</div>
 <div class="pie"><img src="{IMG}/logo-negro.jpg" alt=""><span>Judo Marketing · judomarketing.net · 305-934-9981</span></div>{agua}</section>''')
 doc = f'<!doctype html><html lang="{IDIOMA}"><head><meta charset="utf-8"><title>{e(NOMBRE)} · {e(X("PORTADA_KICKER", T("Auditoría", "Audit")))} · Judo Marketing</title><style>{CSS}</style></head><body>{"".join(cuerpo)}</body></html>'
+# REEMPLAZOS: [["tu website", "su website"]...] para tratar de usted o cambiar
+# un rótulo de la casa sin tocar la plantilla (una clínica, 30 dic 2026).
+cab, cuerpo_doc = doc.split("<body>", 1)
+for viejo, nuevo in D.get("REEMPLAZOS") or []: cuerpo_doc = cuerpo_doc.replace(viejo, nuevo)
+doc = cab + "<body>" + cuerpo_doc
 if "—" in doc.split("<body>")[1]: print("AVISO: hay rayas largas (—) en el texto; la casa no las usa.")
 open(os.path.join(CARPETA, "informe.html"), "w").write(doc)
 print(f"páginas {total} · hoy {HOY} (website {HOY_WEB}, fuera {HOY_FUERA if FUERA else 'sin medir'}) · meta {META} · búsquedas {encontrado}/{len(BUS)}")

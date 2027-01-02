@@ -23,7 +23,8 @@ Un PDF de unas 15 páginas, en el idioma del cliente:
 - el plan en 3 fases;
 - el método.
 
-**Solo diagnóstico y plan** (Junior, 27 nov 2026). El precio, si lo hay, va en
+**Solo diagnóstico y plan** (Junior, 27 nov 2026), salvo que Junior pida la
+propuesta en el mismo PDF («Lo aprendido», 30 dic 2026). El precio, si lo hay, va en
 la propuesta, que es otro documento. El PDF y los datos del cliente viven en
 el scratchpad, nunca en el repositorio: es público. El mismo día que Junior
 lo aprueba, el PDF se sube a la Biblioteca (es privada): el scratchpad se
@@ -166,6 +167,8 @@ python3 scripts/seguridad/vigilar-sitios.py <dominio> > <carpeta>/vigilar.txt
   - el contacto (tel, WhatsApp, formularios, si se puede llamar desde la
     primera pantalla);
   - las redes enlazadas, la parte legal y el JSON-LD.
+- **`sitio-grande.py`:** para sitios de más de 100 páginas, en lugar de
+  `rastrear.mjs` («Lo aprendido»).
 - **`rastrear.mjs`:** avisa de títulos y descripciones repetidos entre
   páginas.
 
@@ -336,6 +339,30 @@ revisa **cada página** a ojo:
   con la letra de respaldo sin aviso. Ahora vive en
   `scripts/auditoria/presencia/fuentes/`, junto a Inter. Antes de entregar,
   `pdffonts` tiene que mostrar Poppins.
+
+- **Un sitio grande esconde páginas de prueba** (una clínica, 30 dic
+  2026). Con 650 direcciones en el sitemap, `rastrear.mjs` se quedó sin
+  tiempo, y el hallazgo más fuerte estaba adentro: una plantilla de ventanas
+  en inglés, un «testimonios-prueba» y texto de relleno escondido en la
+  página de precios. Ahora hay un script que sigue donde quedó:
+  `python3 scripts/auditoria/presencia/sitio-grande.py https://<dominio> <carpeta>`.
+  Marca «REVISAR»; se abre cada una antes de afirmar algo.
+- **No se mide la velocidad mientras se recorre el sitio.** Con el recorrido
+  corriendo, el servidor tardaba 9 s en contestar; a solas, 2 s. Lighthouse
+  va antes o después, nunca a la vez, y si coincidió se repite.
+- **El celular se mira como un iPhone de verdad.** Hay sitios de WordPress
+  que mandan otra plantilla según el teléfono. Con una ventana angosta se
+  veía una portada; con el iPhone, otra muy distinta, y los campos de la cita
+  sí tenían 16 px. Se usa `devices['iPhone 13']` de Playwright.
+- **La auditoría puede llevar la propuesta** cuando Junior lo pide (30 dic
+  2026): borrador del website, oferta y trabajos hechos en el mismo PDF.
+  `datos.json` acepta `PLAN_CORTE` (plan mes por mes en dos hojas),
+  `PAGINAS_ANTES_PLAN`, `PAGINAS_EXTRA`, `CSS_EXTRA` y `REEMPLAZOS` (tratar
+  de usted). Sin eso, sale igual que siempre. El precio vive solo en el PDF.
+- **El borrador se arma con lo que el cliente ya publicó:** logo, colores,
+  fotos del equipo, precios y horarios. Lleva una cinta de «Borrador», no
+  envía ni guarda nada, y va con `noindex`. En una clínica, la cita pide solo
+  nombre, celular y correo: nada de salud.
 
 ## Volver a medir
 

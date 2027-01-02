@@ -28,7 +28,7 @@ Promo solo para Venezuela y Colombia. Estos no son nuestros precios regulares.
 #NegociosVenezuela #EmprendedoresVenezuela #NegociosColombia #EmprendedoresColombia
 ```
 
-**Enlace del anuncio:** https://www.judomarketing.net/promo (nunca la página principal: enseña otros precios).
+**Enlace del anuncio:** https://www.judomarketing.net/es/promo (siempre abre en español; `/promo` abre en el idioma del teléfono. Nunca la página principal: enseña otros precios).
 
 **Botón del anuncio en Meta:** «Más información».
 

@@ -83,14 +83,23 @@ const nextConfig: NextConfig = {
         { source, destination: es, permanent: false, has: [{ type: "header" as const, key: "accept-language", value: "[Ee][Ss]([-_,;].*)?" }] },
         { source, destination: en, permanent: false },
       ]),
-      // El enlace corto del video «¿Te consiguen?» (Venezuela y Colombia;
-      // Junior, 27 dic 2026): el formulario en español con la promo puesta.
-      // Temporal, como /card. Lo que agregue el anuncio (fbclid) se conserva.
-      {
-        source: "/promo",
-        destination: "/es/borrador-gratis?promo=ve-co&utm_source=video&utm_medium=paid_social&utm_campaign=te_consiguen_ve_co",
-        permanent: false,
-      },
+      // El enlace corto del video «¿Te consiguen?» (Venezuela, Colombia y
+      // Estados Unidos; Junior, 2 ene 2027): el formulario con la promo puesta.
+      // /promo va en inglés si el teléfono está en inglés y en español en todo
+      // lo demás; /es/promo y /en/promo fijan el idioma (el anuncio de cada
+      // idioma usa el suyo). Temporal, como /card. Lo que agregue el anuncio
+      // (fbclid) se conserva.
+      ...(() => {
+        const q = (i: string) => `promo=ve-co-us&utm_source=video&utm_medium=paid_social&utm_campaign=te_consiguen_${i}`;
+        const es = `/es/borrador-gratis?${q("es")}`;
+        const en = `/en/free-draft?${q("en")}`; // con /en el sitio guarda el idioma y no vuelve al del teléfono
+        return [
+          { source: "/es/promo", destination: es, permanent: false },
+          { source: "/en/promo", destination: en, permanent: false },
+          { source: "/promo", destination: en, permanent: false, has: [{ type: "header" as const, key: "accept-language", value: "[Ee][Nn]([-_,;].*)?" }] },
+          { source: "/promo", destination: es, permanent: false },
+        ];
+      })(),
       { source: "/citas/:path*", destination: "/es/citas/:path*", permanent: false },
       // El acceso ahora es de los clientes de JuditoADS; el portal de
       // vendedores se retiró. Las direcciones viejas llevan al portal nuevo.

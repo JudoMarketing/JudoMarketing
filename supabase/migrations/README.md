@@ -54,7 +54,7 @@ con la llave de servicio. Sin ella, la casilla dice «No se pudo guardar» y
 
 ## `0035_firmas_borrar_y_vistas.sql`
 
-**Pendiente de aplicar.** Deja borrar un expediente firmado, solo con la sesión
+**Aplicada por Junior el 27 de diciembre de 2026.** Deja borrar un expediente firmado, solo con la sesión
 de admin del portal, y agrega `visto_at` (qué firmas son nuevas). Sin ella, lo
 firmado no se borra y toda firma cuenta como nueva. Detalle: `docs/FIRMAR.md`.
 

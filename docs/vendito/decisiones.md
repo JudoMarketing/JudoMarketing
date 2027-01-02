@@ -6,6 +6,20 @@ propone con su razón, sin cambiarlo solo. Lo más nuevo va arriba.
 
 Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
+## Enero de 2027
+
+- **2 ene · La promo de Venezuela y Colombia va sin fecha de fin.** «Sin fecha
+  por ahora.» El anuncio, el pie y la página no dicen hasta cuándo; cuando Junior
+  quiera cerrarla, lo avisa.
+- **2 ene · `/promo` sirve para tres países.** «Arregla el /promo para que sirva
+  para los 3 países ahora: Colombia, Venezuela y EE. UU.» El formulario ya no
+  avisa «solo Venezuela y Colombia». `/promo` abre en el idioma del teléfono;
+  `/es/promo` y `/en/promo` fijan el idioma de cada anuncio.
+  - **Por confirmar:** los precios de la promo en Estados Unidos (la página no
+    dice ninguno).
+- **2 ene · «¿Te consiguen?» en inglés.** «Hazme un te consiguen en inglés.» Es
+  para Estados Unidos.
+
 ## Diciembre de 2026
 
 - **31 dic · «¿Te consiguen?»: cambia la canción.** «La canción no me gusta,
@@ -32,6 +46,17 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
     rápida.» La causa: se pidió en tono de disculpa y se le subieron los agudos,
     y quedó suspirada. **Regla:** las voces que hacen de clienta van en tono de
     conversación, sin indicación de emoción, de corrido y sin realzar el aire.
+- **30 dic · Auditoría con propuesta y borrador, para una clínica de Ecuador.**
+  «Hagámosle una auditoría y crea roadmap para mejorar su apariencia digital en
+  1 año. Hazle también dentro del pdf un website de borrador… que se vea bien en
+  teléfono».
+  - El precio sí va en el PDF: Junior dio uno especial para este cliente
+    (mensual y cuota de inicio). No se escribe aquí.
+  - «Luego del año el website es suyo»: igual que el contrato (12 meses pagados).
+  - Se dice que con nosotros van a poder aparecer en los buscadores con IA y que
+    trabajamos su ranking local. Se dice también que el puesto no se garantiza.
+  - Borrador: sus colores, diseño nuevo y botón de agendar con calendario,
+    especialista y nombre.
 - **28 dic · «¿Te consiguen?»: versión final entregada y en la Biblioteca.** 57
   segundos, canción B. El auditor final dio «publicar». En la escena de Judito Ads
   «Día 1 +$5» pasó a «Inviertes $5», porque el «+» parecía una ganancia.
