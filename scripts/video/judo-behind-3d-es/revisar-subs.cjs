@@ -1,14 +1,14 @@
 // Recorre el video cuadro por cuadro (30 fps) y cuenta subtítulos dobles y cuadros
 // vacíos en los cambios de una misma frase. Los dos tienen que dar 0.
-// Uso: con el servidor de hf/ en 8790, node revisar-subs.cjs
+// Uso: con el servidor de hf/ en 8791, node revisar-subs.cjs
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  await p.goto('http://localhost:8790/index.html?solo=none'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8791/index.html?solo=none'); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => {
-    window.CORTES_X=[5.2,14.8,22.7,34.6,45.0,58.6,63.8,71.0,77.8]; const tl = window.__timelines.main; const caps = [...document.querySelectorAll('#caps .cap')];
+    window.CORTES_X=window.RELOJ.cortes; const tl = window.__timelines.main; const caps = [...document.querySelectorAll('#caps .cap')];
     const out = { vacios: [], dobles: [] };
-    for (let f = 0; f <= 98 * 30; f++) {
+    for (let f = 0; f <= window.RELOJ.dur * 30; f++) {
       const t = f / 30; tl.seek(t, false);
       const vis = caps.filter(c => parseFloat(getComputedStyle(c).opacity) > 0.02);
       const llenos = caps.filter(c => parseFloat(getComputedStyle(c).opacity) > 0.98);
