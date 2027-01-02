@@ -8,6 +8,13 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Enero de 2027
 
+- **2 ene · «Can they find you?» (¿Te consiguen? en inglés): guion aprobado.**
+  «Apruebo el guion en inglés con los $150.» Los websites grandes salen desde $150
+  al mes también en Estados Unidos, solo como promo de ese video.
+- **2 ene · «Behind the screen» en español y el video en la portada del sitio.**
+  «Hazme un behind the screen en español y lo vamos a poner en el home de cada
+  idioma de Judo, luego de los textos de presentación, el video. Y luego los
+  websites que hemos construido.»
 - **2 ene · `/promo` sirve para tres países.** «Arregla el /promo para que sirva
   para los 3 países ahora: Colombia, Venezuela y EE. UU.» El formulario ya no
   avisa «solo Venezuela y Colombia». `/promo` abre en el idioma del teléfono;

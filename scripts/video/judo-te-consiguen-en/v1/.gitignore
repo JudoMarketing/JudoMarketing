@@ -1,0 +1,7 @@
+voz/*.mp3
+voz/*.wav
+voz/t.f32
+musica
+salida
+cuadros
+__pycache__

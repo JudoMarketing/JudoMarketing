@@ -1,6 +1,7 @@
-# Guion v2 · «Can they find you?» · Judo Marketing · Estados Unidos, en inglés
+# Guion v2 (aprobado) · «Can they find you?» · Judo Marketing · Estados Unidos, en inglés
 
-**Estado: por aprobar.** Versión en inglés de «¿Te consiguen?» v10 (la final en
+**Estado: aprobado por Junior el 2 ene 2027, con los $150 («Apruebo el guion en
+inglés con los $150»). En producción (`v1/`).** Versión en inglés de «¿Te consiguen?» v10 (la final en
 español, `judo-te-consiguen-es/v4/` en la rama del chat de videos). Mismas
 escenas, mismos muñequitos, misma canción («Latin Village Party»). Voz «Junior
 English» y una voz de mujer para el mensaje. Cerca de 1 minuto · 1080 x 1920.
@@ -31,12 +32,6 @@ English» y una voz de mujer para el mensaje. Cerca de 1 minuto · 1080 x 1920.
   precios regulares» sería una rebaja falsa.
 - **Cierre con `/promo`:** la página principal enseña otros precios.
 
-## Por confirmar (Junior)
-
-- **Los $150 al mes en Estados Unidos.** En el sitio, el Website Esencial cuesta
-  $250 al mes y $500 de inicio. Si no van, la escena 6 cierra con «Tell us what
-  you need» y «CUSTOM WEBSITES. Free quote», y el cierre pierde el aviso.
-
 ## Lo que dijeron los revisores (2 ene 2027)
 
 - `auditor-viral`: 7 a la v1. Cambió cinco líneas que sonaban traducidas y avisó
@@ -56,3 +51,18 @@ English» y una voz de mujer para el mensaje. Cerca de 1 minuto · 1080 x 1920.
   de un cliente. Guardar la captura a los primeros días en Estados Unidos.
 - «About forty»: planes de negocio mes a mes de Wix, Shopify y Squarespace (dic
   2026, comprobado para el video en español).
+
+## Cómo se rehace
+
+- `v1/baja.py` trae de Poly Haven los muebles y texturas (CC0) a `/opt/b/ph`;
+  Blender es `bpy` 5.2.6 en `/opt/b/v`. La canción («Latin Village Party», de John
+  Bartmann, CC0) va en `v1/musica/` y las voces en `v1/voz/` (no se suben a git).
+- **El tiempo:** las escenas siguen en el reloj del video en español. `voz.py`
+  coloca la voz en inglés y escribe `calce.json`, que une los dos relojes en las
+  palabras que dicen lo mismo; `ritmo.es()` y `ritmo.en()` pasan de uno al otro.
+- **Voz:** ElevenLabs `eleven_v4`, «Junior English», stability 0.7, `[confident]`;
+  la clienta es «Katarina» (`2si7Hctf20mekhWCefRX`), sin indicación de emoción.
+- `capturas.cjs` toma las pantallas en inglés. Osadía es una tienda de muestra en
+  español: se traduce en la captura y sale rotulada «Sample store».
+- `tramos.sh cuadros 720 12` produce los cuadros (unos 20 s cada uno) y
+  `cierra.sh cuadros can-they-find-you` los une con el sonido.

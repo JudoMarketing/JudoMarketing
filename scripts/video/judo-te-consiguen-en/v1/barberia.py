@@ -1,0 +1,39 @@
+"""La barbería de Don Toño: fachada de ladrillo con vitrina y local amueblado. luces(k) la apaga o la prende."""
+from plato import *
+def poste(padre, loc, s=1.): # poste de barbero
+    g = vacio(padre, loc, esc=s); me = M('#d9dde6', .15, 1); cil(.075, .075, .05, me, .01, padre=g, loc=(0, 0, .02)); torno([(.075, .74), (.07, .78), (.03, .80), (.045, .83), (.04, .87), (.012, .90)], me, padre=g); torno([(.075, -.0), (.06, -.05), (.03, -.08)], me, padre=g)
+    m = bpy.data.materials.new('poste'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']; tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); at = N.new('ShaderNodeMath'); at.operation = 'ARCTAN2'; L(tc.outputs['Object'], sp.inputs[0]); L(sp.outputs[1], at.inputs[0]); L(sp.outputs[0], at.inputs[1]); dv = N.new('ShaderNodeMath'); dv.operation = 'DIVIDE'; dv.inputs[1].default_value = 2 * pi; L(at.outputs[0], dv.inputs[0]); ml = N.new('ShaderNodeMath'); ml.operation = 'MULTIPLY_ADD'; ml.inputs[1].default_value = 3.2; L(sp.outputs[2], ml.inputs[0]); L(dv.outputs[0], ml.inputs[2]); ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; L(ml.outputs[0], ad.inputs[0]); fr = N.new('ShaderNodeMath'); fr.operation = 'FRACT'; L(ad.outputs[0], fr.inputs[0]); cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; e = cr.color_ramp.elements; e[0].color = (*hexa('#d3182f'), 1); e[1].position = .25; e[1].color = (.9, .9, .92, 1); q = e.new(.5); q.color = (*hexa('#1f3fa8'), 1); q = e.new(.75); q.color = (.9, .9, .92, 1); L(fr.outputs[0], cr.inputs[0]); L(cr.outputs[0], b.inputs['Base Color']); L(cr.outputs[0], b.inputs['Emission Color']); b.inputs['Roughness'].default_value = .3; b.inputs['Coat Weight'].default_value = 1; b.inputs['Emission Strength'].default_value = 0
+    cil(.056, .056, .70, m, 0, padre=g, loc=(0, 0, .39)); g['m'] = m.name; return g, ad.inputs[1], b.inputs['Emission Strength']
+class Barberia:
+    def __init__(s, padre=None, dentro=True, letrero='TONY’S BARBERSHOP'):
+        s.g = g = vacio(padre); la = pbr('red_brick_03', 1.5, '#d8c4bd', brillo=.9); ne = M('#15141a', .4, .3, coat=.3); md = pbr('wood_cabinet_worn_long', 1.6, '#c9a78a', brillo=.75, coat=.15); v = vidrio('#eef2ff', .07)
+        # vano de la vitrina x -1.60..0.62, z .52..2.12 · puerta x .92..1.74
+        for x0, x1, z0, z1 in ((-2.35, -1.60, 0, 2.12), (.62, .92, 0, 2.12), (1.74, 2.35, 0, 2.12), (-2.35, 2.35, 2.12, 3.5)): caja(x1 - x0, .26, z1 - z0, la, .004, padre=g, loc=((x0 + x1) / 2, .13, (z0 + z1) / 2))
+        caja(2.22, .22, .52, md, .006, padre=g, loc=(-.49, .12, .26)); [placa(.62, .32, .02, md, .02, .008, padre=g, loc=(-1.20 + i * .71, 0, .27)) for i in range(3)]; caja(2.34, .36, .055, M('#2a2630', .45, coat=.3), .012, padre=g, loc=(-.49, .07, .535))
+        marco(2.10, 1.48, ne, .06, .09, padre=g, loc=(-.49, .10, 1.33)); caja(.035, .07, 1.48, ne, .006, padre=g, loc=(.13, .10, 1.33)); lamina(2.10, 1.48, v, padre=g, loc=(-.49, .10, 1.33))
+        s.p = vacio(g, (.93, .10, 0)); marco(.64, 1.86, md, .085, .07, padre=s.p, loc=(.405, 0, 1.12)); lamina(.64, 1.36, v, padre=s.p, loc=(.405, 0, 1.37)); caja(.64, .05, .50, md, .006, padre=s.p, loc=(.405, 0, .44)); tubo([(.70, -.07, .95), (.70, -.07, 1.30)], [.013, .013], M('#d6ab5c', .22, 1), padre=s.p)
+        s.av = vacio(s.p, (.405, -.05, 1.52)); s.aviso = placa(.36, .19, .014, M('#1a1620', .4), .02, .004, padre=s.av); s.at = letra('CLOSED', .058, M('#f4ede0', .5), .004, .0005, padre=s.av, loc=(0, -.010, 0)); tubo([(-.12, 0, .09), (0, .01, .20), (.12, 0, .09)], [.003] * 3, M('#b9a27a', .6), padre=s.av)
+        # letrero
+        pl = pbr('dark_wood', 1.4, '#8d7a72', brillo=.55, coat=.3); caja(3.5, .10, .56, pl, .02, padre=g, loc=(-.05, -.07, 2.52)); marco(3.42, .48, M('#c79a4d', .25, 1), .018, .03, padre=g, loc=(-.05, -.12, 2.52)); s.ml = M('#ffdf9e', .25, .2, emit=.0, coat=.5, unico=True); letra(letrero, .285 if len(letrero) < 19 else .25, s.ml, .035, .004, padre=g, loc=(-.05, -.145, 2.515))
+        # toldo
+        for i in range(12): m = M('#7414c8' if i % 2 else '#efe8dc', .85, sheen=.3, bump=('piel', 160, .2)); o = caja(.200, .74, .016, m, .004, padre=g, loc=(-1.60 + i * .202, -.33, 2.10), rot=(22, 0, 0)); extruye([(-.100, .0), (.100, .0), (.100, -.09), (.05, -.125), (-.05, -.125), (-.100, -.09)], .014, m, .003, padre=g, loc=(-1.60 + i * .202, -.675, 1.965))
+        s.poste = poste(g, (.77, -.10, 1.05)); s.lam = []
+        for x in (-1.25, 0, 1.2): tubo(curva([(x, 0, 2.98), (x, -.20, 3.06), (x, -.34, 3.0), (x, -.36, 2.92)], 10), [.011] * 11, ne, padre=g); torno([(.02, .06), (.05, .05), (.105, -.03), (.108, -.035), (.045, .035), (.0, .04)], ne, padre=g, loc=(x, -.36, 2.89)); mb = M('#ffd9a0', .3, emit=0, unico=True); bola(.034, mb, 16, padre=g, loc=(x, -.36, 2.88)); l = luz((x, -.36, 2.84), (x, -.12, 2.3), 0, .05, '#ffcf91', 'SPOT', 110, padre=g); s.lam.append((mb, l))
+        # interior
+        s.int = i = vacio(g); s.pend = []; caja(4.6, 3.4, .1, pbr('floor_tiles_06', 1.6, r=.5, coat=.2), 0, padre=i, loc=(0, 1.9, -.05)); caja(4.6, .1, 3.4, pbr('painted_plaster_wall', 2, '#3f6257'), 0, padre=i, loc=(0, 3.45, 1.7)); caja(4.6, .06, 1.0, md, .01, padre=i, loc=(0, 3.38, .5)); [caja(.1, 3.4, 3.4, pbr('painted_plaster_wall', 2, '#3f6257'), 0, padre=i, loc=(x, 1.9, 1.7)) for x in (-2.3, 2.3)]; caja(4.6, 3.4, .1, M('#26222b', .8), 0, padre=i, loc=(0, 1.9, 3.3))
+        if dentro:
+            for x in (-1.15, .55):
+                e = trae('ornate_mirror_01', i, (x, 3.33, 1.12), alto=1.25); caja(1.25, .42, .06, pbr('dark_wood', 1.2, coat=.4), .012, padre=i, loc=(x, 3.14, .92)); R_ = random.Random(int(x * 10)); [torno([(.030, 0), (.032, .01), (.032, h * .7), (.012, h * .82), (.012, h), (.0, h)], M(c, .12, coat=.8, alfa=1), 20, padre=i, loc=(x - .45 + .11 * j, 3.12 + R_.random() * .08, .95)) for j, (c, h) in enumerate((('#7b3a14', .20), ('#1f5a4a', .25), ('#e6ded0', .16), ('#2a2f6a', .22), ('#b98a3a', .18), ('#101014', .24), ('#c23b3b', .17)))]
+                trae('BarberShopChair_01', i, (x, 2.1, 0), giro=180 + 12 * x, alto=1.22)
+                tubo([(x, 2.1, 3.3), (x, 2.1, 2.62)], [.008] * 2, ne, padre=i); torno([(.03, .12), (.06, .11), (.19, -.05), (.195, -.06), (.05, .09), (.0, .10)], M('#1c4a3e', .25, .2, coat=.8), padre=i, loc=(x, 2.1, 2.52)); mb = M('#ffd9a0', .3, emit=0, unico=True); bola(.055, mb, 20, padre=i, loc=(x, 2.1, 2.48)); l = luz((x, 2.1, 2.40), (x, 2.1, 0), 0, .12, '#ffcb8a', 'POINT', padre=i); s.pend.append((mb, l))
+        s.rell = luz((-.4, 1.4, 3.1), (-.4, 1.4, 0), 0, 2.2, '#ffd9ab', padre=i)
+    def luces(s, k, giro=0):
+        for m, l in s.pend: fuerza(m, 28 * k); l.data.energy = 60 * k
+        for m, l in s.lam: fuerza(m, 24 * k); l.data.energy = 55 * k
+        s.rell.data.energy = 110 * k; fuerza(s.ml, .9 * k); s.poste[2].default_value = .9 * k; s.poste[1].default_value = -giro; s.at.data.body = 'ABIERTO' if k > .05 else 'CLOSED'
+def calle(m_acera=None): # acera, bordillo, asfalto mojado
+    caja(30, 2.6, .16, m_acera or pbr('concrete_pavement', 2.2, brillo=.8), .02, loc=(0, -1.3, -.08)); caja(30, .16, .17, pbr('brushed_concrete', 1.2, brillo=1.1), .03, loc=(0, -2.68, -.095)); piso(pbr('asphalt_02', 3, r=.45, brillo=.7, coat=.35), 60, -.18)
+def vecinos(noche=True): # edificios a los lados para que la calle siga
+    for x, m, h in ((-4.6, pbr('concrete_wall_007', 3, '#8d8896'), 4.6), (4.6, pbr('brick_wall_006', 2.6, '#8a7f8c', brillo=.7), 4.2)):
+        caja(4.4, .3, h, m, .01, loc=(x, .16, h / 2))
+        for i in (-1, 1): e = M('#ffc774' if (i > 0) == (x > 0) else '#1c2036', .15, emit=(1.6 if (i > 0) == (x > 0) else 0), coat=.6); caja(.95, .04, 1.2, e, .004, loc=(x + i * 1.0, .0, 2.9)); marco(.95, 1.2, M('#17161c', .4), .05, .08, loc=(x + i * 1.0, -.02, 2.9)); caja(1.15, .16, .06, pbr('brushed_concrete', 1.2), .01, loc=(x + i * 1.0, -.06, 2.24))
