@@ -8,6 +8,8 @@ Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
 ## Enero de 2027
 
+- **2 ene · El borrador del website de la clínica de Ecuador no se publica por
+  ahora.** Junior: «Ahora no». Se queda sin enlace hasta que él lo pida.
 - **2 ene · «Can they find you?» (¿Te consiguen? en inglés): guion aprobado.**
   «Apruebo el guion en inglés con los $150.» Los websites grandes salen desde $150
   al mes también en Estados Unidos, solo como promo de ese video.
