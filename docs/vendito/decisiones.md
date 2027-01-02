@@ -6,6 +6,17 @@ propone con su razón, sin cambiarlo solo. Lo más nuevo va arriba.
 
 Formato: **fecha · tema:** la decisión, en sus palabras cuando se puede.
 
+## Enero de 2027
+
+- **2 ene · `/promo` sirve para tres países.** «Arregla el /promo para que sirva
+  para los 3 países ahora: Colombia, Venezuela y EE. UU.» El formulario ya no
+  avisa «solo Venezuela y Colombia». `/promo` abre en el idioma del teléfono;
+  `/es/promo` y `/en/promo` fijan el idioma de cada anuncio.
+  - **Por confirmar:** los precios de la promo en Estados Unidos (la página no
+    dice ninguno).
+- **2 ene · «¿Te consiguen?» en inglés.** «Hazme un te consiguen en inglés.» Es
+  para Estados Unidos.
+
 ## Diciembre de 2026
 
 - **30 dic · Auditoría con propuesta y borrador, para una clínica de Ecuador.**

@@ -8,8 +8,13 @@ export const RUBROS_BORRADOR = ["barberia", "belleza", "comida", "tienda", "salu
 export const PAISES_BORRADOR = ["us", "ve", "co", "otro"] as const;
 export const NECESIDADES_BORRADOR = ["citas", "tienda", "catalogo", "delivery", "cotizador"] as const;
 export const PALETAS_BORRADOR = ["noche", "azul", "rosa", "verde", "calido", "morado", "logo", "libre"] as const;
-/** La promoción del video para Venezuela y Colombia (?promo=ve-co). Sin precio: no está confirmado. */
-export const PROMO_BORRADOR = "ve-co";
+/**
+ * La promoción del video «¿Te consiguen?», para Venezuela, Colombia y Estados
+ * Unidos (Junior, 2 ene 2027; hasta ese día era solo «ve-co»). La página no
+ * dice el precio. Los enlaces viejos con ?promo=ve-co siguen sirviendo.
+ */
+export const PROMO_BORRADOR = "ve-co-us";
+export const esPromoBorrador = (v: unknown) => v === PROMO_BORRADOR || v === "ve-co";
 
 export type Rubro = (typeof RUBROS_BORRADOR)[number];
 export type Pais = (typeof PAISES_BORRADOR)[number];
@@ -77,11 +82,11 @@ const en = {
     siguiente: ["Next: your business", "Next: your website", "Next: the details", "Next: your contact"],
     volverRepaso: "Save and go back to the review",
     opcional: "optional",
-    promo: "You came from the video: promotion for Venezuela and Colombia only",
-    pago: "Payment methods from Venezuela and Colombia:",
+    promo: "You came from the video: promotion for the United States, Venezuela and Colombia",
+    pago: "Payment methods in your country:",
     pagoEnlace: "contact us on WhatsApp",
-    pagoMensaje: "Hi, I come from the video for Venezuela and Colombia. What payment methods do you take?",
-    promoFuera: "The promotion from the video is for Venezuela and Colombia only. You can still ask for your free draft.",
+    pagoMensaje: "Hi, I come from the Judo Marketing video. What payment methods do you take in my country?",
+    promoFuera: "The promotion from the video is for the United States, Venezuela and Colombia. You can still ask for your free draft.",
 
     rubroTitulo: "What kind of business do you have?",
     rubroAyuda: "Tap the closest one. The sample of your website changes with your answers.",
@@ -306,11 +311,11 @@ const es: DictBorrador = {
     siguiente: ["Siguiente: tu negocio", "Siguiente: tu página", "Siguiente: los detalles", "Siguiente: tu contacto"],
     volverRepaso: "Guardar y volver al repaso",
     opcional: "opcional",
-    promo: "Vienes del video: promoción solo para Venezuela y Colombia",
-    pago: "Métodos de pago desde Venezuela y Colombia:",
+    promo: "Vienes del video: promoción para Venezuela, Colombia y Estados Unidos",
+    pago: "Métodos de pago en tu país:",
     pagoEnlace: "contáctanos por WhatsApp",
-    pagoMensaje: "Hola, vengo del video para Venezuela y Colombia. ¿Qué métodos de pago tienen?",
-    promoFuera: "La promoción del video es solo para Venezuela y Colombia. Igual puedes pedir tu borrador gratis.",
+    pagoMensaje: "Hola, vengo del video de Judo Marketing. ¿Qué métodos de pago tienen para mi país?",
+    promoFuera: "La promoción del video es para Venezuela, Colombia y Estados Unidos. Igual puedes pedir tu borrador gratis.",
 
     rubroTitulo: "¿Qué tipo de negocio tienes?",
     rubroAyuda: "Toca el que más se parezca. La muestra de tu página cambia con lo que respondes.",
