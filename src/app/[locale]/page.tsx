@@ -5,12 +5,13 @@ import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
 import Icono, { type IconName } from "@/components/Icono";
 import ShowDeWebsites from "@/components/ShowDeWebsites";
+import VideoJudo from "@/components/VideoJudo";
 import ResenasComunidad from "@/components/ResenasComunidad";
 import { PERFIL_GOOGLE } from "@/components/SocialLinks";
 import ListoOverlay from "@/components/ListoOverlay";
 import { DIAS_DIAGNOSTICO, PRECIO_DIAGNOSTICO, usd } from "@/lib/pricing";
 import type { Ruta } from "@/content/categorias";
-import { homeAlternates } from "@/lib/seo";
+import { homeAlternates, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 
 /** Se regenera cada hora, para que un cambio de precio o de copia salga solo. */
@@ -32,8 +33,10 @@ export async function generateMetadata({
  * automation, website design». Cambia la del 14 dic (el diagnóstico de $99
  * como acción principal y su bloque arriba).
  *
- * Seis secciones: hero sobre Judo (la acción principal es hablar con una
- * persona: la videollamada; los servicios, de segunda) → el show de websites
+ * Siete secciones: hero sobre Judo (la acción principal es hablar con una
+ * persona: la videollamada; los servicios, de segunda) → el video «Behind the
+ * screen» en el idioma de la página (Junior, 2 ene 2027: «luego de los textos
+ * de presentación, el video. Y luego los websites») → el show de websites
  * (cada uno abre su sitio en otra pestaña, 21 dic) → lo que hacemos, en los
  * cuatro fuertes de Junior → cómo trabajamos (y el diagnóstico de $99 como
  * UNA opción, discreta) → reseñas → cierre.
@@ -57,6 +60,12 @@ const FUERTES: readonly Fuerte[] = [
 type Paso = { title: string; text: string };
 type Review = { text: string; name: string; place: string };
 
+/** El video de Judo, uno por idioma (public/video; se hace con scripts/video/web.sh). */
+const VIDEO = {
+  en: { slug: "behind-the-screen-en", duracion: "PT1M38S", subido: "2026-12-06" },
+  es: { slug: "detras-de-la-pantalla-es", duracion: "PT1M44S", subido: "2027-01-02" },
+} as const;
+
 /** La acción discreta: un enlace, no un segundo botón (una acción por pantalla). */
 const DISCRETO =
   "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-judo-fog/75 underline decoration-judo-lilac/40 underline-offset-4 transition hover:text-judo-fog hover:decoration-judo-lilac";
@@ -79,6 +88,20 @@ export default function HomePage({
   const reviews = t.raw("reviews.items") as Review[];
   const conDatos = (texto: string) =>
     texto.replace("{price}", precio).replace("{days}", String(DIAS_DIAGNOSTICO));
+
+  const video = VIDEO[locale === "es" ? "es" : "en"];
+  const datosVideo = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: t("home.videoNombre"),
+    description: t("home.videoDescripcion"),
+    thumbnailUrl: `${SITE_URL}/video/${video.slug}.jpg`,
+    contentUrl: `${SITE_URL}/video/${video.slug}.mp4`,
+    uploadDate: `${video.subido}T12:00:00-05:00`,
+    duration: video.duracion,
+    inLanguage: locale === "es" ? "es" : "en",
+    publisher: { "@id": `${SITE_URL}/#business` },
+  };
 
   return (
     <div className="judo-glow overflow-hidden">
@@ -155,7 +178,25 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ── 2. LOS WEBSITES: el show, lo primero después del título (Junior, 14 dic 2026) ──
+      {/* ── 2. EL VIDEO: quién es Judo, en el idioma de la página (Junior, 2 ene 2027) ──
+          Solo baja la portada; el video viaja cuando lo tocan. */}
+      <section className="px-6 pt-8 pb-10 sm:pt-12 sm:pb-16">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="kicker">{t("home.videoKicker")}</p>
+          <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("home.videoTitle")}</h2>
+        </Reveal>
+        <div className="mt-8">
+          <VideoJudo
+            src={`/video/${video.slug}.mp4`}
+            poster={`/video/${video.slug}.jpg`}
+            portada={t("home.videoPortada")}
+            reproducir={t("home.videoPlay")}
+          />
+        </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosVideo) }} />
+      </section>
+
+      {/* ── 3. LOS WEBSITES: el show, lo primero después del video (antes, del título: Junior, 14 dic 2026) ──
           Sitios de nuestros clientes, en línea hoy, rondando; se pueden
           apurar de lado (components/ShowPista.tsx). Cada ficha abre el
           sitio del cliente de una vez, en otra pestaña (21 dic 2026). */}
@@ -172,7 +213,7 @@ export default function HomePage({
         </p>
       </section>
 
-      {/* ── 3. LO QUE HACEMOS: los cuatro fuertes ───────────────────────
+      {/* ── 4. LO QUE HACEMOS: los cuatro fuertes ───────────────────────
           Un índice de cuatro, separado por líneas finas: número, icono,
           nombre, una línea y su página. Sin tarjetas de colores. */}
       <section className="mx-auto max-w-6xl px-6 py-12 sm:py-20">
